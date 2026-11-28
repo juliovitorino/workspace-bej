@@ -4,6 +4,7 @@ import { t, languageName as localizedLanguageName } from "../i18n";
 import { useTranslation } from "react-i18next";
 import { LANGUAGES, type SourceLanguage, type StudentLanguage } from "../config/languages";
 import { isAuthorMode } from "../utils/authorMode";
+import { nextPillIntentionTransition } from "../utils/pillIntentionTransitions";
 import { useEffect, useRef, useState } from "react";
 import type { Example, MentalIntention } from "../types/hashmap";
 import { ConnectedSpeechButton } from "./ConnectedSpeechStudio";
@@ -519,6 +520,7 @@ export function IntentionDetails({
     const sections = [
       ENGLISH_PILL_OPENINGS[openingIndex],
       `${LANGUAGES[sourceLanguage].flag} *${item.intention.trim()}*`,
+      sourceLanguage === "pt-BR" && language === "en-US" ? nextPillIntentionTransition() : null,
       `${LANGUAGES[language].flag} *${(item.targetIntention ?? item.english ?? "").trim()}*`,
       item.description?.trim() ? `📖 Descrição\n${item.description.trim()}` : null,
       item.pattern?.trim() ? `🧩 Padrão\n${item.pattern.trim()}` : null,
@@ -558,6 +560,7 @@ export function IntentionDetails({
     const sections = [
       ENGLISH_PILL_OPENINGS[openingIndex],
       `${LANGUAGES[sourceLanguage].flag} *${item.intention.trim()}*`,
+      sourceLanguage === "pt-BR" && language === "en-US" ? nextPillIntentionTransition() : null,
       `${LANGUAGES[language].flag} *${(item.targetIntention ?? item.english ?? "").trim()}*`,
       item.description?.trim() ? `📖 Descrição\n${item.description.trim()}` : null,
       item.pattern?.trim() ? `🧩 Padrão\n${item.pattern.trim()}` : null,
