@@ -4,6 +4,7 @@ import { t, languageName as localizedLanguageName } from "../i18n";
 import { useTranslation } from "react-i18next";
 import { LANGUAGES, type SourceLanguage, type StudentLanguage } from "../config/languages";
 import { isAuthorMode } from "../utils/authorMode";
+import { nextPillIntentionTransition } from "../utils/pillIntentionTransitions";
 import { useEffect, useRef, useState } from "react";
 import type { Example, MentalIntention } from "../types/hashmap";
 import { ConnectedSpeechButton } from "./ConnectedSpeechStudio";
@@ -257,6 +258,25 @@ export function IntentionDetails({
   const previousYoutubeTermsIntro = useRef<number | null>(null);
   const previousYoutubeEnding = useRef<number | null>(null);
   const [youtubePillCopyStatus, setYoutubePillCopyStatus] = useState<"copied" | "error" | null>(null);
+  const pillCopyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const youtubePillCopyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function showTemporaryPillCopyStatus(kind: "whatsapp" | "youtube", status: "copied" | "error") {
+    const timer = kind === "whatsapp" ? pillCopyTimer : youtubePillCopyTimer;
+    if (timer.current !== null) clearTimeout(timer.current);
+    const setStatus = kind === "whatsapp" ? setPillCopyStatus : setYoutubePillCopyStatus;
+    setStatus(status);
+    timer.current = setTimeout(() => {
+      setStatus(null);
+      timer.current = null;
+    }, 2500);
+  }
+
+  useEffect(() => () => {
+    if (pillCopyTimer.current !== null) clearTimeout(pillCopyTimer.current);
+    if (youtubePillCopyTimer.current !== null) clearTimeout(youtubePillCopyTimer.current);
+  }, []);
+
   const [hqZoom, setHqZoom] = useState(1);
   const hqViewportRef = useRef<HTMLDivElement | null>(null);
   const detailPanelRef = useRef<HTMLElement | null>(null);
@@ -285,7 +305,12 @@ export function IntentionDetails({
     setShowMetadataModal(false);
     setMetadataSearchTermsCopyState(null);
     setShareError(null);
+    if (pillCopyTimer.current !== null) clearTimeout(pillCopyTimer.current);
+    if (youtubePillCopyTimer.current !== null) clearTimeout(youtubePillCopyTimer.current);
+    pillCopyTimer.current = null;
+    youtubePillCopyTimer.current = null;
     setPillCopyStatus(null);
+    setYoutubePillCopyStatus(null);
     setHqZoom(1);
   }, [item?.id, language]);
 
@@ -519,6 +544,7 @@ export function IntentionDetails({
     const sections = [
       ENGLISH_PILL_OPENINGS[openingIndex],
       `${LANGUAGES[sourceLanguage].flag} *${item.intention.trim()}*`,
+      sourceLanguage === "pt-BR" && language === "en-US" ? nextPillIntentionTransition() : null,
       `${LANGUAGES[language].flag} *${(item.targetIntention ?? item.english ?? "").trim()}*`,
       item.description?.trim() ? `📖 Descrição\n${item.description.trim()}` : null,
       item.pattern?.trim() ? `🧩 Padrão\n${item.pattern.trim()}` : null,
@@ -541,9 +567,9 @@ export function IntentionDetails({
       } else {
         copyIntentionIdFallback(sections);
       }
-      setPillCopyStatus("copied");
+      showTemporaryPillCopyStatus("whatsapp", "copied");
     } catch {
-      setPillCopyStatus("error");
+      showTemporaryPillCopyStatus("whatsapp", "error");
     }
   }
 
@@ -558,6 +584,7 @@ export function IntentionDetails({
     const sections = [
       ENGLISH_PILL_OPENINGS[openingIndex],
       `${LANGUAGES[sourceLanguage].flag} *${item.intention.trim()}*`,
+      sourceLanguage === "pt-BR" && language === "en-US" ? nextPillIntentionTransition() : null,
       `${LANGUAGES[language].flag} *${(item.targetIntention ?? item.english ?? "").trim()}*`,
       item.description?.trim() ? `📖 Descrição\n${item.description.trim()}` : null,
       item.pattern?.trim() ? `🧩 Padrão\n${item.pattern.trim()}` : null,
@@ -644,9 +671,9 @@ export function IntentionDetails({
       previousYoutubePillOpening.current = openingIndex;
       previousYoutubeTermsIntro.current = termsIndex;
       previousYoutubeEnding.current = endingIndex;
-      setYoutubePillCopyStatus("copied");
+      showTemporaryPillCopyStatus("youtube", "copied");
     } catch {
-      setYoutubePillCopyStatus("error");
+      showTemporaryPillCopyStatus("youtube", "error");
     }
   }
 
