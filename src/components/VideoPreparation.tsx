@@ -1,0 +1,157 @@
+import { useEffect, useState } from "react";
+
+interface Production {
+  id: string;
+  intentionId: string;
+  title: string;
+  script: string;
+  createdAt: string;
+  updatedAt: string;
+}
+const STORAGE_KEY = "bej-video-productions-v1";
+
+function readProductions(): Production[] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    if (!Array.isArray(value)) return [];
+    return value.filter((entry): entry is Production =>
+      typeof entry === "object" && entry !== null &&
+      typeof entry.id === "string" && typeof entry.intentionId === "string" &&
+      typeof entry.title === "string" && typeof entry.script === "string" &&
+      typeof entry.createdAt === "string" && typeof entry.updatedAt === "string");
+  } catch { return []; }
+}
+
+export function buildVideoEditingPrompt(production: Pick<Production, "title" | "script">): string {
+  return [
+    "BEJ VIDEO STUDIO — INSTRUÇÕES PARA EDIÇÃO",
+    "Produção: " + production.title,
+    "",
+    "ROTEIRO FINAL (fonte de referência, não reescrever):",
+    production.script,
+    "",
+    "OBJETIVO: entregar um YouTube Short vertical 9:16 em MP4 (H.264/AAC).",
+    "IMPORTANTE: este texto NÃO é o vídeo. Solicite também o arquivo original MOV/MP4.",
+    "1. Inspecione o vídeo e obtenha uma transcrição com timestamps.",
+    "2. Compare a fala ao roteiro final. Detecte pausas longas, tentativas interrompidas e retomadas.",
+    "3. Prefira a tomada completa e correta; não elimine repetições didáticas ou pausas expressivas.",
+    "4. Apresente um plano de cortes com timestamps e justificativas para revisão humana.",
+    "5. Só depois da aprovação, aplique os cortes usando FFmpeg e monte o vídeo com Remotion.",
+    "6. Gere legendas sincronizadas e destaque expressões em inglês sem inventar falas.",
+    "7. Renderize o MP4 final. Se o ambiente não tiver acesso ao vídeo, FFmpeg ou Remotion, explique o que falta e forneça o projeto/instruções executáveis.",
+    "Nunca afirme ter gerado um MP4 sem realmente renderizar e verificar o arquivo."
+  ].join("\n");
+}
+
+export function VideoPreparation({ intentionId, initialTitle, onClose }: {
+  intentionId: string;
+  initialTitle: string;
+  onClose: () => void;
+}) {
+  const [productions, setProductions] = useState<Production[]>(readProductions);
+  const [selectedId, setSelectedId] = useState<string>("");
+  const [title, setTitle] = useState(initialTitle);
+  const [script, setScript] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  const relevant = productions.filter(entry => entry.intentionId === intentionId)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { event.stopImmediatePropagation(); onClose(); }
+    };
+    window.addEventListener("keydown", listener, true);
+    return () => window.removeEventListener("keydown", listener, true);
+  }, [onClose]);
+
+  function save() {
+    if (!title.trim() || !script.trim()) {
+      setError("Informe o título e cole o roteiro final.");
+      return;
+    }
+    const now = new Date().toISOString();
+    const existing = productions.find(entry => entry.id === selectedId);
+    const entry: Production = {
+      id: existing?.id ?? crypto.randomUUID(),
+      intentionId,
+      title: title.trim(),
+      script,
+      createdAt: existing?.createdAt ?? now,
+      updatedAt: now
+    };
+    const next = [entry, ...productions.filter(value => value.id !== entry.id)];
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      setProductions(next);
+      setSelectedId(entry.id);
+      setError("");
+      setMessage("Produção salva neste dispositivo.");
+    } catch {
+      setError("Não foi possível salvar. Verifique o armazenamento do navegador.");
+    }
+  }
+
+  function choose(id: string) {
+    const entry = productions.find(value => value.id === id);
+    if (!entry) return;
+    setSelectedId(entry.id);
+    setTitle(entry.title);
+    setScript(entry.script);
+    setError("");
+    setMessage("");
+  }
+
+  async function copyPrompt() {
+    if (!script.trim()) { setError("Cole o roteiro antes de gerar o prompt."); return; }
+    try {
+      await navigator.clipboard.writeText(buildVideoEditingPrompt({ title, script }));
+      setMessage("Prompt copiado. Anexe também o vídeo original no ambiente de edição.");
+      setError("");
+    } catch { setError("Não foi possível copiar o prompt."); }
+  }
+
+  function exportJson() {
+    if (!script.trim()) { setError("Cole o roteiro antes de exportar."); return; }
+    const entry = productions.find(value => value.id === selectedId);
+    const data = entry && entry.title === title.trim() && entry.script === script
+      ? entry : { id: crypto.randomUUID(), intentionId, title, script, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "bej-video-" + intentionId.replace(/[^a-zA-Z0-9_-]/g, "-") + ".json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  return (
+    <div className="modal-backdrop" onMouseDown={onClose} style={{ zIndex: 1100 }}>
+      <article className="detail-panel" role="dialog" aria-modal="true" aria-label="Preparar vídeo" onMouseDown={event => event.stopPropagation()} style={{ maxWidth: "760px" }}>
+        <button type="button" className="close-button" onClick={onClose} aria-label="Fechar">×</button>
+        <h2>🎬 Preparar vídeo</h2>
+        <p>Modo autor: cole a Pílula YouTube, atualize o roteiro após gravar e exporte o prompt de edição.</p>
+        <label htmlFor="bej-video-existing">Produções desta intenção</label>
+        <select id="bej-video-existing" value={selectedId} onChange={event => {
+          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setMessage(""); }
+          else choose(event.target.value);
+        }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
+          <option value="">Nova produção</option>
+          {relevant.map(entry => <option key={entry.id} value={entry.id}>{entry.title} — {new Date(entry.updatedAt).toLocaleString("pt-BR")}</option>)}
+        </select>
+        <label htmlFor="bej-video-title">Nome da produção</label>
+        <input id="bej-video-title" value={title} onChange={event => setTitle(event.target.value)} style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
+        <label htmlFor="bej-video-script">Roteiro exato do teleprompter</label>
+        <textarea id="bej-video-script" value={script} onChange={event => { setScript(event.target.value); setMessage(""); }} rows={13} placeholder="Cole aqui o texto copiado da Pílula YouTube. Você poderá substituí-lo depois da gravação." style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
+        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+          <button type="button" className="primary-button" onClick={save}>💾 {selectedId ? "Atualizar produção" : "Salvar produção"}</button>
+          <button type="button" className="secondary-button" onClick={() => void copyPrompt()}>📋 Copiar prompt Remotion</button>
+          <button type="button" className="secondary-button" onClick={exportJson}>⬇️ Exportar JSON</button>
+        </div>
+        <p style={{ marginTop: "1rem" }}>Os roteiros ficam no armazenamento local deste navegador; ainda não participam do backup/sincronização Google Drive. Exporte o JSON para preservá-los.</p>
+        {message && <p role="status">{message}</p>}
+        {error && <p role="alert" style={{ color: "var(--bad)" }}>{error}</p>}
+      </article>
+    </div>
+  );
+}
