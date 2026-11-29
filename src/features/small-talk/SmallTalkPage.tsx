@@ -82,6 +82,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
   const [query, setQuery] = useState('');
   const [level, setLevel] = useState<LevelFilter>('all');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [answerStatusFilter, setAnswerStatusFilter] = useState<'all' | 'pending' | 'answered'>('all');
   const [favorites, setFavorites] = useState<string[]>(() => readLocalJson<string[]>(SMALL_TALK_FAVORITES_KEY, []));
   const [settings, setSettings] = useState<SmallTalkWalkingSettings>(readWalkingSettings);
   const [walking, setWalking] = useState(false);
@@ -229,7 +230,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       const updated = createCustomItem(topicId, newQuestion, newAnswer, newLevel || null, nextOrder);
       setCustomItems(updated);
       setNewCardOpen(false); setNewQuestion(''); setNewAnswer(''); setNewLevel('');
-      setQuery(''); setLevel('all'); setFavoritesOnly(false); setEditError('');
+      setQuery(''); setLevel('all'); setFavoritesOnly(false); setAnswerStatusFilter('all'); setEditError('');
     } catch (error) {
       setNewCardError(error instanceof Error ? error.message : 'Não foi possível salvar. Verifique o armazenamento local.');
     }
@@ -586,6 +587,9 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       if (query.trim() && !questionFor(item).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) return false;
       if (level !== 'all' && (level === 'unclassified' ? item.level !== null : item.level !== level)) return false;
       if (favoritesOnly && !favorites.includes(item.id)) return false;
+       const hasAnswer = Boolean(answerFor(item).trim());
+       if (answerStatusFilter === 'pending' && hasAnswer) return false;
+       if (answerStatusFilter === 'answered' && !hasAnswer) return false;
       const count = occurrences[item.id] ?? 0;
       const n = Number.isSafeInteger(count) && count > 0 ? count : 0;
       if (occurrenceFilter === 'zero' && n !== 0) return false;
@@ -600,7 +604,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       const countB = Number.isSafeInteger(occurrences[b.id]) && occurrences[b.id] > 0 ? occurrences[b.id] : 0;
       return occurrenceSort === 'most' ? countB - countA : countA - countB;
     });
-  }, [orderedTopicItems, query, level, favoritesOnly, favorites, questionOverrides, occurrenceFilter, occurrenceSort, occurrences]);
+  }, [orderedTopicItems, query, level, favoritesOnly, favorites, answerStatusFilter, answerOverrides, personalAnswers, questionOverrides, occurrenceFilter, occurrenceSort, occurrences]);
 
   const deepLinkApplied = useRef(false);
   useEffect(() => {
@@ -1039,6 +1043,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       <label>Tópico <select value={topicId} onChange={e => selectTopic(e.target.value)}><option value={ALL_TOPICS}>{allTopicsLabel}</option>{topics.map(t => <option key={t.id} value={t.id}>{topicDisplayName(t.sourceTitle)}</option>)}</select></label>
       <label>Pesquisar pergunta <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search questions..." /></label>
       <label>Nível <select value={level} onChange={e => setLevel(e.target.value as LevelFilter)}>{levelOptions.map(l => <option key={l} value={l}>{l === 'all' ? 'Todos' : l === 'unclassified' ? 'Sem classificação' : l.toUpperCase()}</option>)}</select></label>
+      <label>Respostas <select value={answerStatusFilter} onChange={e => setAnswerStatusFilter(e.target.value as 'all' | 'pending' | 'answered')}><option value="all">Todas as perguntas</option><option value="pending">Somente sem resposta</option><option value="answered">Somente respondidas</option></select></label>
       <label><input type="checkbox" checked={favoritesOnly} onChange={e => setFavoritesOnly(e.target.checked)} /> Apenas favoritos</label>
       {authorMode && <label>Ocorrências HelloTalk <select value={occurrenceFilter} onChange={e => setOccurrenceFilter(e.target.value as OccurrenceFilter)}><option value="all">Todas</option><option value="zero">Sem ocorrências (0)</option><option value="low">Baixa (1–2)</option><option value="medium">Média (3–9)</option><option value="high">Alta (10+)</option></select></label>}
       <label>Ordenar por ocorrências <select value={occurrenceSort} onChange={e => setOccurrenceSort(e.target.value as OccurrenceSort)}><option value="manual">Ordem personalizada</option><option value="most">Maior ocorrência primeiro</option><option value="least">Menor ocorrência primeiro</option></select></label>
@@ -1131,13 +1136,15 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       {orderMode && <p className="settings-dialog-help">Use as setas para mudar a ordem dos cards. A ordem é salva neste dispositivo. Filtros e ordenação por ocorrências também afetam a sequência e a numeração da impressão.</p>}
     </header>
     {duplicateMessage && <p role="status" className="settings-dialog-help">{duplicateMessage}</p>}
+    <p className="small-talk-answer-summary" role="status">{filtered.filter(item => Boolean(answerFor(item).trim())).length} respondidas · {filtered.filter(item => !answerFor(item).trim()).length} pendentes</p>
     <div className="small-talk-question-list">{filtered.map(item => {
       const original = answerFor(item);
+       const hasAnswer = Boolean(original.trim());
       const shown = answerVisible.includes(item.id);
       const modified = Object.prototype.hasOwnProperty.call(answerOverrides, item.id);
       const baseOriginal = personalAnswers?.answersByItemId[item.id]?.original?.segments.map(s => s.text).join('\n\n') ?? '';
       const expanded = expandedCardId === item.id;
-      return <article className={'small-talk-question-card' + (expanded ? ' small-talk-card-expanded' : '')} id={'small-talk-card-' + item.id} key={item.id}>
+      return <article className={'small-talk-question-card' + (expanded ? ' small-talk-card-expanded' : '') + (hasAnswer ? ' small-talk-card-answered' : ' small-talk-card-pending')} id={'small-talk-card-' + item.id} key={item.id}>
         <button type="button" className="small-talk-card-toggle" aria-expanded={expanded}
           aria-controls={'small-talk-card-content-' + item.id}
           onClick={event => {
@@ -1158,7 +1165,8 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
           }}>
           <span className="small-talk-card-number">{printNumbers[item.id] ?? '—'}.</span>
           <span className="small-talk-card-question">{questionFor(item)}</span>
-          <span className="small-talk-card-chevron" aria-hidden="true">{expanded ? '▴' : '▾'}</span>
+          <span className={'small-talk-answer-indicator' + (hasAnswer ? ' is-answered' : ' is-pending')} role="img" aria-label={hasAnswer ? 'Respondida' : 'Sem resposta'} title={hasAnswer ? 'Respondida' : 'Sem resposta'}>{hasAnswer ? '✓' : '!'}</span>
+           <span className="small-talk-card-chevron" aria-hidden="true">{expanded ? '▴' : '▾'}</span>
         </button>
         {expanded && <div id={'small-talk-card-content-' + item.id} className="small-talk-card-content">
         {orderMode && <div className="small-talk-order-controls">
