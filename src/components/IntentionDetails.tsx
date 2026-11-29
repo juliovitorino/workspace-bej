@@ -12,6 +12,7 @@ import { ShareStudyButton, studyShareText } from "./ShareStudyButton";
 import { createStudyDeepLink } from "../utils/studyDeepLink";
 import { useExampleAudio } from "../features/study/useExampleAudio";
 import { DonationFooter } from "../features/donation/DonationFooter";
+import { VideoPreparation } from "./VideoPreparation";
 import type { DonationConfig } from "../features/donation/donationConfig";
 
 
@@ -258,6 +259,7 @@ export function IntentionDetails({
   const previousYoutubeTermsIntro = useRef<number | null>(null);
   const previousYoutubeEnding = useRef<number | null>(null);
   const [youtubePillCopyStatus, setYoutubePillCopyStatus] = useState<"copied" | "error" | null>(null);
+  const [videoPreparationOpen, setVideoPreparationOpen] = useState(false);
   const pillCopyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const youtubePillCopyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -311,6 +313,7 @@ export function IntentionDetails({
     youtubePillCopyTimer.current = null;
     setPillCopyStatus(null);
     setYoutubePillCopyStatus(null);
+    setVideoPreparationOpen(false);
     setHqZoom(1);
   }, [item?.id, language]);
 
@@ -1417,6 +1420,22 @@ Mandatório:
               </svg>
               <span>{youtubePillCopyStatus === "copied" ? "✓ Copiada" : "Pílula YouTube"}</span>
             </button>
+          )}
+          {isAuthorMode() && (
+            <button type="button" className="secondary-button"
+              onClick={() => setVideoPreparationOpen(true)}
+              title="Preparar vídeo a partir do roteiro da Pílula YouTube"
+              aria-label="Preparar vídeo">
+              <span aria-hidden="true">🎬</span>
+              <span>Preparar vídeo</span>
+            </button>
+          )}
+          {isAuthorMode() && videoPreparationOpen && (
+            <VideoPreparation
+              intentionId={item.id}
+              initialTitle={item.intention}
+              onClose={() => setVideoPreparationOpen(false)}
+            />
           )}
           {isAuthorMode() && youtubePillCopyStatus === "error" && (
             <span role="alert">Não foi possível copiar a Pílula do YouTube.</span>
