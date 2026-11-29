@@ -377,3 +377,15 @@
 .small-talk-answer-indicator.is-pending { color: #8b5800; background: #fff0ca; border: 1px solid #c48b2e; }
 .small-talk-answer-summary { margin: .6rem 0; font-size: .9rem; color: var(--text-secondary, var(--text)); }
 @media (prefers-contrast: more) { .small-talk-question-card.small-talk-card-pending { border-width: 2px; } }
+
+/* Identify the currently expanded Small Talk card after automatic scrolling.
+   Keep this rule after pending styling so the active blue border wins. */
+.small-talk-question-card.small-talk-card-expanded,
+.small-talk-question-card.small-talk-card-expanded.small-talk-card-pending {
+  border: 2px solid #1684c7;
+  background: rgba(22, 132, 199, 0.06);
+}
+.small-talk-question-card.small-talk-card-expanded .small-talk-card-number,
+.small-talk-question-card.small-talk-card-expanded .small-talk-card-chevron {
+  color: #1684c7;
+}
