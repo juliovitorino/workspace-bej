@@ -1144,7 +1144,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       const modified = Object.prototype.hasOwnProperty.call(answerOverrides, item.id);
       const baseOriginal = personalAnswers?.answersByItemId[item.id]?.original?.segments.map(s => s.text).join('\n\n') ?? '';
       const expanded = expandedCardId === item.id;
-      return <article className={'small-talk-question-card' + (expanded ? ' small-talk-card-expanded' : '') + (hasAnswer ? ' small-talk-card-answered' : ' small-talk-card-pending')} id={'small-talk-card-' + item.id} key={item.id}>
+      return <article className={'small-talk-question-card' + (expanded ? ' small-talk-card-expanded' : '') + (!hasAnswer ? ' small-talk-card-pending' : '')} id={'small-talk-card-' + item.id} key={item.id}>
         <button type="button" className="small-talk-card-toggle" aria-expanded={expanded}
           aria-controls={'small-talk-card-content-' + item.id}
           onClick={event => {
@@ -1165,7 +1165,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
           }}>
           <span className="small-talk-card-number">{printNumbers[item.id] ?? '—'}.</span>
           <span className="small-talk-card-question">{questionFor(item)}</span>
-          <span className={'small-talk-answer-indicator' + (hasAnswer ? ' is-answered' : ' is-pending')} role="img" aria-label={hasAnswer ? 'Respondida' : 'Sem resposta'} title={hasAnswer ? 'Respondida' : 'Sem resposta'}>{hasAnswer ? '✓' : '!'}</span>
+          {!hasAnswer && <span className="small-talk-answer-indicator is-pending" role="img" aria-label="Sem resposta" title="Sem resposta">!</span>}
            <span className="small-talk-card-chevron" aria-hidden="true">{expanded ? '▴' : '▾'}</span>
         </button>
         {expanded && <div id={'small-talk-card-content-' + item.id} className="small-talk-card-content">
