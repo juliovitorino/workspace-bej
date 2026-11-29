@@ -32,6 +32,13 @@ export function buildVideoEditingPrompt(production: Pick<Production, "title" | "
     "",
     "OBJETIVO: entregar um YouTube Short vertical 9:16 em MP4 (H.264/AAC).",
     "IMPORTANTE: este texto NÃO é o vídeo. Solicite também o arquivo original MOV/MP4.",
+    "ETAPA 1 — PRÉVIA CONSERVADORA DE SILÊNCIOS (sem transcrição):",
+    "No repositório BEJ, execute: python3 scripts/bej-video-silences.py video-original.mp4 --output previa-bej.mp4",
+    "Requer Python 3, FFmpeg e FFprobe instalados no computador. O comando produz MP4 e relatório .cuts.json; não altera o original.",
+    "Parâmetros padrão: limiar -35 dB, silêncio mínimo 0,55 s, corte removível mínimo 2 s e margem de 0,30 s em cada lado.",
+    "Revise visualmente a prévia antes de publicar. O detector não reconhece erros de fala nem repetições didáticas.",
+    "",
+    "ETAPA 2 — EDIÇÃO INTELIGENTE (depende de transcrição):",
     "1. Inspecione o vídeo e obtenha uma transcrição com timestamps.",
     "2. Compare a fala ao roteiro final. Detecte pausas longas, tentativas interrompidas e retomadas.",
     "3. Prefira a tomada completa e correta; não elimine repetições didáticas ou pausas expressivas.",
@@ -143,6 +150,15 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         <input id="bej-video-title" value={title} onChange={event => setTitle(event.target.value)} style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
         <label htmlFor="bej-video-script">Roteiro exato do teleprompter</label>
         <textarea id="bej-video-script" value={script} onChange={event => { setScript(event.target.value); setMessage(""); }} rows={13} placeholder="Cole aqui o texto copiado da Pílula YouTube. Você poderá substituí-lo depois da gravação." style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
+        <section style={{ marginBottom: "1rem" }} aria-label="Prévia de silêncios com FFmpeg">
+          <h3>✂️ Prévia automática de silêncios</h3>
+          <p>Primeira versão validada: reduz apenas pausas longas, preservando as falas. O processamento é executado no seu computador com Python 3, FFmpeg e FFprobe, não no navegador.</p>
+          <p>Coloque o vídeo na pasta de trabalho do repositório e execute:</p>
+          <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>python3 scripts/bej-video-silences.py video-original.mp4 --output previa-bej.mp4</pre>
+          <p>O comando gera a prévia e um relatório <code>previa-bej.cuts.json</code> com os cortes propostos. Valores padrão: −35 dB, silêncio mínimo 0,55s, corte removível mínimo 2s, margem 0,30s em cada extremidade.</p>
+          <button type="button" className="secondary-button" onClick={() => void navigator.clipboard.writeText("python3 scripts/bej-video-silences.py video-original.mp4 --output previa-bej.mp4").then(() => { setMessage("Comando copiado. Substitua video-original.mp4 pelo nome do arquivo."); setError(""); }).catch(() => setError("Não foi possível copiar o comando."))}>📋 Copiar comando FFmpeg</button>
+          <p>O arquivo original não é sobrescrito. Revise a prévia antes de publicar: silêncios não comprovam erros de fala.</p>
+        </section>
         <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
           <button type="button" className="primary-button" onClick={save}>💾 {selectedId ? "Atualizar produção" : "Salvar produção"}</button>
           <button type="button" className="secondary-button" onClick={() => void copyPrompt()}>📋 Copiar prompt Remotion</button>
