@@ -372,7 +372,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     }, 350);
   }
   function printTopic(mode: 'both' | 'questions') {
-    if (!topic || loading || topic.topicId !== topicId) return;
+    if (!authorMode || !topic || loading || topic.topicId !== topicId) return;
     const esc = (value: string) => value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     const items = printableSmallTalkItems(filtered, questionFor);
     const cards = items.map((item,index) => '<article class="qa"><div class="q">' + (index + 1) + '. ' + esc(questionFor(item)) + '</div>' +
@@ -422,7 +422,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     setTopicExportStatus('');
   }
   async function shareOrDownloadTopic() {
-    if (!topicExport || !topicExportApproved) return;
+    if (!authorMode || !topicExport || !topicExportApproved) return;
     const filename = `${topicExport.topicId}.json`;
     const file = new File([topicExport.json], filename, { type: 'application/json' });
     // O compartilhamento nativo permite escolher Google Drive no iOS/Android.
@@ -442,7 +442,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     downloadTopicJson();
   }
   function downloadTopicJson() {
-    if (!topicExport || !topicExportApproved) return;
+    if (!authorMode || !topicExport || !topicExportApproved) return;
     try {
       const blob = new Blob([topicExport.json], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
@@ -460,6 +460,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
   }
 
   function openCardExport(item: SmallTalkItem) {
+    if (!authorMode) return;
     const text = answerFor(item).trim();
     // Cards sem resposta também podem ser exportados.
     const publicItem: SmallTalkItem = { ...itemWithQuestion(item), answer: text ? { text, audio: item.answer?.text === text ? item.answer.audio : null } : null };
@@ -468,7 +469,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     setExportMessage('');
   }
   async function copyCardJson() {
-    if (!exportCard || !exportApproved) return;
+    if (!authorMode || !exportCard || !exportApproved) return;
 
     // A Clipboard API pode estar indisponível em contextos não seguros
     // (por exemplo, acesso à aplicação via IP local no celular).
@@ -505,7 +506,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     setExportMessage('Cópia automática indisponível. O JSON está selecionado: pressione Ctrl+C (ou Copiar no celular), ou use Baixar JSON.');
   }
   function downloadCardJson() {
-    if (!exportCard || !exportApproved) return;
+    if (!authorMode || !exportCard || !exportApproved) return;
     const blob = new Blob([exportCard.json + '\n'], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -1094,7 +1095,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     </div>
     {!allTopicsSelected && <>
     <div className="small-talk-topic-export-bar">
-      <button type="button" className="small-talk-topic-export-trigger" title="Exportar tópico inteiro"
+      {authorMode && <button type="button" className="small-talk-topic-export-trigger" title="Exportar tópico inteiro"
         aria-label="Exportar tópico inteiro" disabled={loading || !topic || topic.topicId !== topicId}
         onClick={prepareTopicExport}>
         <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
@@ -1103,11 +1104,11 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
           <path d="M4 14v4a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-4"/>
         </svg>
         <span>Exportar tópico inteiro</span>
-      </button>
+      </button>}
       <button type="button" className="small-talk-topic-export-trigger" disabled={loading || !topic || topic.topicId !== topicId}
         onClick={() => { setNewCardOpen(true); setNewCardError(''); setEditError(''); }}><SmallTalkIcon name="plus"/> <span>Nova pergunta</span></button>
       <button type="button" className="small-talk-topic-export-trigger" aria-label="Imprimir tópico A4" disabled={loading || !topic || topic.topicId !== topicId} onClick={() => setPrintMode('both')}><SmallTalkIcon name="printer"/> <span>Imprimir tópico</span></button>
-      <span className="settings-dialog-help">Exportação e impressão incluem o tópico inteiro.</span>
+      <span className="settings-dialog-help">{authorMode ? "Exportação e impressão incluem o tópico inteiro." : "A impressão inclui o tópico inteiro."}</span>
     </div>
     {Object.values(customItems).some(entry => entry.topicId === topicId && entry.deleted && !(topic?.items ?? []).some(item => item.id === entry.item.id)) &&
       <div className="small-talk-backup-actions">
@@ -1237,8 +1238,8 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
           <ShareStudyButton className="small-talk-icon-button" label="Compartilhar somente a resposta"
             content={() => studyShareText([original.trim() ? `💬 ${original.trim()}` : null], createStudyDeepLink({ module: 'small-talk', id: item.id, topic: topicId, source: sourceLanguage, target: language }))} />
           <button type="button" className="small-talk-icon-button" aria-label="Imprimir esta pergunta e resposta" title="Imprimir apenas este card (A4)" disabled={!questionFor(item).trim()} onClick={() => printCard(item)}><SmallTalkIcon name="printer"/></button>
-          <button type="button" className="small-talk-icon-button" aria-label="Exportar JSON público deste card"
-            title="Exportar JSON público deste card" onClick={() => openCardExport(item)}><SmallTalkIcon name="clipboard"/></button>
+          {authorMode && <button type="button" className="small-talk-icon-button" aria-label="Exportar JSON público deste card"
+            title="Exportar JSON público deste card" onClick={() => openCardExport(item)}><SmallTalkIcon name="clipboard"/></button>}
           <button type="button" className="small-talk-icon-button small-talk-ai-button"
             aria-label={`Analisar pergunta e resposta com ${aiProvider === 'chatgpt' ? 'ChatGPT' : 'Gemini'}`}
             title={`Analisar com ${aiProvider === 'chatgpt' ? 'ChatGPT' : 'Gemini'}`}
@@ -1331,7 +1332,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
           <button type="button" className="secondary-button" onClick={() => setPrintMode(null)}>Cancelar</button></div>
       </section>
     </div>}
-    {topicExport && <div className="small-talk-export-overlay"
+    {authorMode && topicExport && <div className="small-talk-export-overlay"
       onMouseDown={event => { if (event.target === event.currentTarget) setTopicExport(null); }}>
       <section className="small-talk-export-modal" role="dialog" aria-modal="true"
         aria-labelledby="small-talk-topic-export-title">
@@ -1364,7 +1365,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
         {topicExportStatus && <p role="status">{topicExportStatus}</p>}
       </section>
     </div>}
-    {exportCard && <div className="small-talk-export-overlay"
+    {authorMode && exportCard && <div className="small-talk-export-overlay"
       onMouseDown={event => { if (event.target === event.currentTarget) setExportCard(null); }}>
       <section className="small-talk-export-modal" role="dialog" aria-modal="true" aria-labelledby="small-talk-export-title">
         <header className="small-talk-export-header">
