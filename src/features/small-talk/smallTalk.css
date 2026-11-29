@@ -370,3 +370,11 @@
 .small-talk-card-chevron { flex: 0 0 auto; opacity: 0.7; }
 .small-talk-card-content { padding: 0 1rem 1rem; }
 .small-talk-card-content .small-talk-question-heading { margin-top: 0.25rem; }
+
+/* Answer completion is visible even when the question card is collapsed. */
+.small-talk-question-card.small-talk-card-pending { border-color: #c48b2e; background: rgba(196, 139, 46, .065); }
+.small-talk-answer-indicator { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; font-size: .85rem; font-weight: 800; }
+.small-talk-answer-indicator.is-pending { color: #8b5800; background: #fff0ca; border: 1px solid #c48b2e; }
+.small-talk-answer-indicator.is-answered { color: #12633d; background: #d9f4e4; border: 1px solid #5baf81; }
+.small-talk-answer-summary { margin: .6rem 0; font-size: .9rem; color: var(--text-secondary, var(--text)); }
+@media (prefers-contrast: more) { .small-talk-question-card.small-talk-card-pending { border-width: 2px; } }
