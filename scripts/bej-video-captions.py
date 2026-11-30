@@ -63,7 +63,7 @@ def ass_time(value):
     return f"{h}:{m:02}:{sec:02}.{cent:02}"
 
 def write_ass(path, cues, script):
-    phrases = re.findall(r"(?<!\\*)\\*([^*\\n]+)\\*(?!\\*)", script)
+    phrases = re.findall(r"(?<!\*)\*([^*\n]+)\*(?!\*)", script)
     spoken = [(i, j, norm(w)) for i, (_, _, words) in enumerate(cues) for j, w in enumerate(words)]
     spoken = [item for item in spoken if item[2]]
     selected = set()
