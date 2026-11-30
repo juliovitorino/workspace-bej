@@ -11,6 +11,7 @@ const temporary=join(videos,".pilula-editado.tmp.mp4");
 const subtitles=join(videos,".pilula-legendas.srt");
 const output=join(videos,"pilula-editado.mp4");
 const port=4789;
+const python=existsSync(join(root,".venv","bin","python"))?join(root,".venv","bin","python"):"python3";
 let busy=false;
 function run(command,args){
  return new Promise((ok,fail)=>{
@@ -36,8 +37,8 @@ const server=createServer(async(req,res)=>{
  busy=true;
  try{
   mkdirSync(videos,{recursive:true});
-  await run("python3",["scripts/bej-video-silences.py",input,"--output",preview]);
-  await run("python3",["scripts/bej-video-captions.py",preview,"--output",subtitles]);
+  await run(python,["scripts/bej-video-silences.py",input,"--output",preview]);
+  await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles]);
   await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-i",preview,"-vf","scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,subtitles=videos/.pilula-legendas.srt:force_style=FontName=Arial\\,FontSize=16\\,PrimaryColour=&H00FFFFFF\\,OutlineColour=&H00000000\\,BorderStyle=1\\,Outline=2\\,Shadow=1\\,Alignment=2\\,MarginV=125","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary]);
   if(statSync(temporary).size===0)throw Error("Arquivo renderizado está vazio.");
   renameSync(temporary,output);
