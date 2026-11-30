@@ -598,7 +598,12 @@ export function ChunkFlashcards({
                 <div className="chunk-flashcards-divider" />
                 <p className="chunk-flashcards-language">{localizedLanguageName(sourceLanguage).toUpperCase()} · {sourceLanguage}</p>
                 <p className="chunk-flashcards-portuguese">{currentChunk.intention}</p>
-                {origin && (origin.examples ?? []).map(example => <DailyPhraseButton key={example.id} item={origin} exampleId={example.id} />) }
+                {origin && (origin.examples ?? []).map(example => (
+                  <div key={example.id} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.5rem", marginTop: "0.5rem" }}>
+                    <span>{example.pt} — {example.exampleItem || example.en}</span>
+                    <DailyPhraseButton item={origin} exampleId={example.id} />
+                  </div>
+                ))}
               </>
             ) : (
               <div className="chunk-flashcards-start">
