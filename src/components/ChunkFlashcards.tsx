@@ -505,7 +505,7 @@ export function ChunkFlashcards({
                       active={favorites.some(favorite => favorite.id === favoriteId && favorite.type === favoriteType && favorite.language === language)}
                       onToggle={() => onToggleFavorite(favoriteId!, favoriteType)} />}
                     {origin && origin.allowLanguageChunkPractice === true && (
-                      <DailyPhraseButton item={origin} exampleId={origin.id} />
+                      <DailyPhraseButton item={origin} exampleId={origin.id} circular />
                     )}
                   </div>
                 </div>
