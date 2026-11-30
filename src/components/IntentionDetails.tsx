@@ -726,9 +726,14 @@ export function IntentionDetails({
       <h1>Pílula de Inglês — ${escapeHtml(item.intention)}</h1>
       <div class="subtitle">Roteiro de ensaio e gravação · Brazilian English Journey</div>
       ${formatted}</body></html>`);
+    // afterprint fires when the browser's print dialog closes, including Cancel.
+    // Keep the listener on the print window so the preview tab is not left open.
+    printWindow.addEventListener("afterprint", () => printWindow.close(), { once: true });
+    printWindow.addEventListener("load", () => {
+      printWindow.focus();
+      printWindow.print();
+    }, { once: true });
     printWindow.document.close();
-    printWindow.focus();
-    printWindow.addEventListener("load", () => printWindow.print(), { once: true });
   }
 
   async function handleCopySection(section: "pattern" | "description" | "examples") {
