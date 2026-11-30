@@ -13,13 +13,26 @@ const output=join(videos,"pilula-editado.mp4");
 const port=4789;
 const python=existsSync(join(root,".venv","bin","python"))?join(root,".venv","bin","python"):"python3";
 let busy=false;
-function run(command,args){
+const startedAt=()=>new Date().toLocaleTimeString("pt-BR");
+const elapsed=ms=>Math.max(0,Math.floor(ms/1000))+"s";
+function log(message){console.log("["+startedAt()+"] "+message);}
+function run(command,args,label){
  return new Promise((ok,fail)=>{
+  const started=Date.now();
+  log("▶ "+label+" — iniciando");
   const p=spawn(command,args,{cwd:root,stdio:["ignore","pipe","pipe"]});
   let err="";
   p.stderr.on("data",d=>{err=(err+d.toString()).slice(-4000);});
-  p.on("error",fail);
-  p.on("close",code=>code===0?ok():fail(new Error(command+" falhou: "+err)));
+  const heartbeat=setInterval(()=>log("⏳ "+label+" — em andamento há "+elapsed(Date.now()-started)+" (PID "+p.pid+")"),15000);
+  let settled=false;
+  const finish=(error)=>{
+    if(settled)return;
+    settled=true;clearInterval(heartbeat);
+    if(error){log("❌ "+label+" — falhou após "+elapsed(Date.now()-started));fail(error);}
+    else{log("✅ "+label+" — concluído em "+elapsed(Date.now()-started));ok();}
+  };
+  p.on("error",error=>finish(error));
+  p.on("close",code=>finish(code===0?null:new Error(label+" falhou (código "+code+"): "+err)));
  });
 }
 const allowed=new Set(["http://localhost:5173","http://127.0.0.1:5173","http://localhost:4173","http://127.0.0.1:4173"]);
@@ -37,13 +50,17 @@ const server=createServer(async(req,res)=>{
  busy=true;
  try{
   mkdirSync(videos,{recursive:true});
-  await run(python,["scripts/bej-video-silences.py",input,"--output",preview]);
-  await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles]);
-  await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-i",preview,"-vf","scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,subtitles=videos/.pilula-legendas.srt:force_style=FontName=Arial\\,FontSize=16\\,PrimaryColour=&H00FFFFFF\\,OutlineColour=&H00000000\\,BorderStyle=1\\,Outline=2\\,Shadow=1\\,Alignment=2\\,MarginV=125","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary]);
+  const productionStarted=Date.now();
+  log("🎬 Nova produção solicitada — "+input);
+  log("📋 Roteiro recebido ("+data.script.length+" caracteres)");
+  await run(python,["scripts/bej-video-silences.py",input,"--output",preview],"Etapa 1/3 · Corte de silêncios");
+  await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles],"Etapa 2/3 · Transcrição e legendas Whisper");
+  await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-i",preview,"-vf","scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,subtitles=videos/.pilula-legendas.srt:force_style=FontName=Arial\\,FontSize=16\\,PrimaryColour=&H00FFFFFF\\,OutlineColour=&H00000000\\,BorderStyle=1\\,Outline=2\\,Shadow=1\\,Alignment=2\\,MarginV=125","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary],"Etapa 3/3 · Renderização vertical com legendas");
   if(statSync(temporary).size===0)throw Error("Arquivo renderizado está vazio.");
   renameSync(temporary,output);
+  log("🎉 Vídeo pronto: "+output+" ("+(statSync(output).size/1048576).toFixed(1)+" MB, "+elapsed(Date.now()-productionStarted)+")");
   res.end(JSON.stringify({ok:true,file:"videos/pilula-editado.mp4",note:"MP4 vertical com cortes conservadores de silêncio e legendas automáticas sincronizadas. Revise a transcrição: o reconhecimento pode errar português e inglês; cortes de erros de fala ainda não são automáticos."}));
- }catch(e){res.writeHead(500);res.end(JSON.stringify({error:e instanceof Error?e.message:String(e)}));}
+ }catch(e){log("❌ Erro na produção: "+(e instanceof Error?e.message:String(e)));res.writeHead(500);res.end(JSON.stringify({error:e instanceof Error?e.message:String(e)}));}
  finally{busy=false;rmSync(temporary,{force:true});rmSync(preview,{force:true});rmSync(subtitles,{force:true});}
 });
 server.listen(port,"127.0.0.1",()=>console.log("BEJ Video Studio local: http://127.0.0.1:"+port+" — mantenha este terminal aberto."));
