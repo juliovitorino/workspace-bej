@@ -218,7 +218,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         <button type="button" className="primary-button" disabled={generating || !script.trim()} onClick={() => void generateVideo()}>
           {generating ? "⏳ Gerando vídeo..." : "🎬 Gerar vídeo"}
         </button>
-        <p>Para usar no MacBook: execute <code>npm run studio</code> na raiz do repositório e abra o BEJ localmente com <code>npm run dev</code>. Esta versão remove silêncios e gera MP4 vertical. Transcrição, edição de erros de fala e legendas sincronizadas ainda não são automáticas.</p>
+        <p>Para usar no MacBook: execute <code>npm run studio</code> na raiz do repositório e abra o BEJ localmente com <code>npm run dev</code>. Esta versão remove silêncios, transcreve a fala e incorpora legendas sincronizadas ao MP4 vertical. Revise as legendas: o reconhecimento pode errar. A edição de erros de fala ainda não é automática.</p>
         {message && <p role="status">{message}</p>}
         {error && <p role="alert" style={{ color: "var(--bad)" }}>{error}</p>}
       </article>
