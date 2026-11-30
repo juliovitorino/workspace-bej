@@ -1,3 +1,4 @@
+import { DailyPhraseButton } from "../features/daily-phrases/DailyPhraseButton";
 import { speakStudyAudio, cancelStudyAudio } from "../features/study/studyAudio";
 import type { FavoriteChunk } from "../utils/favoriteChunks";
 import { t, languageName as localizedLanguageName } from "../i18n";
@@ -1686,6 +1687,7 @@ Mandatório:
             <div className="examples">
               {item.examples.map((example, index) => (
                 <div className="example" key={example.id}>
+                  <DailyPhraseButton item={item} exampleId={example.id} />
                   <p>
                     {renderHighlightedText(
                       example.pt,
