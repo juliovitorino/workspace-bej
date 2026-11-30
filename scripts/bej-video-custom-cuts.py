@@ -16,44 +16,65 @@ def main():
     p.add_argument("input", type=Path)
     p.add_argument("--output", required=True, type=Path)
     p.add_argument("--cuts", required=True, type=Path)
+    p.add_argument("--plan", type=Path)
+    p.add_argument("--review", action="store_true")
+    p.add_argument("--approved", type=Path)
     args = p.parse_args()
     phrases = [x.replace("*", "").strip() for x in args.cuts.read_text(encoding="utf-8").split(";") if x.strip().replace("*", "").strip()]
     if not phrases:
         raise ValueError("Nenhum corte por fala informado.")
-    from faster_whisper import WhisperModel
-    model = WhisperModel("small", device="cpu", compute_type="int8")
-    segments, _ = model.transcribe(str(args.input), beam_size=5, vad_filter=True, word_timestamps=True)
-    words = [w for seg in segments for w in (seg.words or []) if w.start is not None and w.end is not None and norm(w.word)]
-    tokens = [norm(w.word) for w in words]
-    transcript = " ".join(w.word.strip() for w in words)
-    report_path = args.cuts.with_suffix(".transcricao.txt")
-    report_path.write_text(transcript, encoding="utf-8")
-    print(f"Transcrição para revisão: {report_path}", flush=True)
-    cuts = []
-    problems = []
-    for number, phrase in enumerate(phrases, 1):
-        target = [norm(t) for t in phrase.split() if norm(t)]
-        matches = [i for i in range(len(tokens)-len(target)+1) if tokens[i:i+len(target)] == target] if target else []
-        if len(matches) != 1:
-            if not matches and target and len(tokens) >= len(target):
-                candidates = [(difflib.SequenceMatcher(None, target, tokens[i:i+len(target)]).ratio(), i) for i in range(len(tokens)-len(target)+1)]
-                score, index = max(candidates)
-                nearby = " ".join(w.word.strip() for w in words[index:index+len(target)])
-                problems.append(f"Corte {number}: frase não encontrada: '{phrase}'. Trecho mais próximo (sem corte automático, similaridade {score:.0%}): '{nearby}'")
+    if args.approved:
+        plan = json.loads(args.approved.read_text(encoding="utf-8"))
+        if not isinstance(plan, list) or not plan:
+            raise ValueError("Plano de cortes vazio.")
+        cuts = []
+        for item in plan:
+            if not isinstance(item, dict) or item.get("approved") is not True:
+                raise ValueError("Todos os cortes precisam de aprovação explícita.")
+            cuts.append((float(item["start"]), float(item["end"]), str(item["phrase"])))
+    else:
+        from faster_whisper import WhisperModel
+        model = WhisperModel("small", device="cpu", compute_type="int8")
+        segments, _ = model.transcribe(str(args.input), beam_size=5, vad_filter=True, word_timestamps=True)
+        words = [w for seg in segments for w in (seg.words or []) if w.start is not None and w.end is not None and norm(w.word)]
+    if not args.approved:
+        tokens = [norm(w.word) for w in words]
+        transcript = " ".join(w.word.strip() for w in words)
+        report_path = args.cuts.with_suffix(".transcricao.txt")
+        report_path.write_text(transcript, encoding="utf-8")
+        proposals = []
+        for number, phrase in enumerate(phrases, 1):
+            target = [norm(t) for t in phrase.split() if norm(t)]
+            exact = [i for i in range(len(tokens)-len(target)+1) if tokens[i:i+len(target)] == target] if target else []
+            if len(exact) == 1:
+                index, score = exact[0], 1.0
+            elif not exact and target and len(tokens) >= len(target):
+                candidates = sorted(((difflib.SequenceMatcher(None,target,tokens[i:i+len(target)]).ratio(),i) for i in range(len(tokens)-len(target)+1)), reverse=True)
+                score, index = candidates[0]
+                if score < 0.65 or (len(candidates)>1 and candidates[1][0] >= score - 0.03):
+                    raise ValueError(f"Corte {number}: correspondência ambígua ou fraca. Consulte {report_path} e ajuste a frase.")
             else:
-                problems.append(f"Corte {number}: {len(matches)} ocorrências para '{phrase}' (exigida exatamente 1)")
-            continue
-        i = matches[0]
-        a = max(0, words[i].start - 0.08)
-        b = words[i+len(target)-1].end + 0.08
-        cuts.append((a,b,phrase))
-    if problems:
-        raise ValueError("Cortes não aplicados. Confira a transcrição em " + str(report_path) + ". " + "; ".join(problems))
+                raise ValueError(f"Corte {number}: {len(exact)} correspondências exatas; refine a frase.")
+            start = max(0,words[index].start-0.08)
+            end = words[index+len(target)-1].end+0.08
+            proposals.append({"id":number,"phrase":phrase,"recognized":" ".join(w.word.strip() for w in words[index:index+len(target)]),"start":round(start,3),"end":round(end,3),"similarity":round(score,3)})
+        if args.plan:
+            args.plan.write_text(json.dumps(proposals,ensure_ascii=False,indent=2),encoding="utf-8")
+        print("Propostas de corte: "+json.dumps(proposals,ensure_ascii=False),flush=True)
+        if args.review:
+            return
+        if any(p["similarity"] < 1 for p in proposals):
+            raise ValueError("Existem cortes aproximados. Use a revisão antes de aplicar.")
+        cuts = [(p["start"],p["end"],p["phrase"]) for p in proposals]
     cuts.sort()
+    if any(a < 0 or b <= a for a,b,_ in cuts):
+        raise ValueError("Intervalos inválidos no plano de cortes.")
     for (a,b,_),(c,d,_) in zip(cuts,cuts[1:]):
         if c < b:
             raise ValueError("Cortes sobrepostos; ajuste as falas para evitar remoção incorreta.")
     duration = float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(args.input)],text=True).strip())
+    if any(b > duration + 0.01 for a,b,_ in cuts):
+        raise ValueError("Corte fora da duração do vídeo.")
     kept = []
     cursor = 0.0
     for a,b,_ in cuts:
