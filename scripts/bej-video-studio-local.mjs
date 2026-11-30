@@ -1,6 +1,6 @@
 import {createServer} from "node:http";
 import {spawn} from "node:child_process";
-import {existsSync,mkdirSync,renameSync,rmSync,statSync,writeFileSync} from "node:fs";
+import {existsSync,mkdirSync,renameSync,rmSync,statSync,writeFileSync,readFileSync} from "node:fs";
 import {resolve,join} from "node:path";
 import {fileURLToPath} from "node:url";
 const root=resolve(fileURLToPath(new URL("..",import.meta.url)));
@@ -12,6 +12,9 @@ const subtitles=join(videos,".pilula-legendas.ass");
 const scriptFile=join(videos,".pilula-roteiro.txt");
 const cutsFile=join(videos,".pilula-cortes.txt");
 const manuallyCut=join(videos,".pilula-cortes-aplicados.mp4");
+const cutPlan=join(videos,".pilula-plano-cortes.json");
+const approvedFile=join(videos,".pilula-cortes-aprovados.json");
+let pendingReview=null;
 const output=join(videos,"pilula-editado.mp4");
 const port=4789;
 const previewSeconds=Number(process.env.BEJ_STUDIO_PREVIEW_SECONDS)||0;
@@ -46,7 +49,7 @@ const server=createServer(async(req,res)=>{
  if(origin&&allowed.has(origin)){res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Access-Control-Allow-Methods","POST, OPTIONS");res.setHeader("Access-Control-Allow-Headers","Content-Type");res.setHeader("Vary","Origin");}
  res.setHeader("Content-Type","application/json; charset=utf-8");
  if(req.method==="OPTIONS"){res.writeHead(origin&&allowed.has(origin)?204:403);res.end();return;}
- if(req.method!=="POST"||req.url!=="/generate"||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
+ if(req.method!=="POST"||!["/generate","/review-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
  if(busy){res.writeHead(409);res.end(JSON.stringify({error:"Já existe uma renderização em andamento."}));return;}
  let body="";for await(const chunk of req){body+=chunk;if(body.length>100000){res.writeHead(413);res.end();return;}}
  let data;try{data=JSON.parse(body);}catch{res.writeHead(400);res.end(JSON.stringify({error:"Roteiro inválido."}));return;}
@@ -59,6 +62,27 @@ const server=createServer(async(req,res)=>{
   const productionStarted=Date.now();
   log("🎬 Nova produção solicitada — "+input);
   log("📋 Roteiro recebido ("+data.script.length+" caracteres)");
+  if(req.url==="/review-cuts"){
+   pendingReview=null;
+   if(!data.customCuts?.trim()){res.writeHead(400);res.end(JSON.stringify({error:"Informe as falas separadas por ponto e vírgula."}));return;}
+   writeFileSync(cutsFile,data.customCuts,"utf-8");
+   const videoStat=statSync(input);
+   await run(python,["scripts/bej-video-custom-cuts.py",input,"--output",manuallyCut,"--cuts",cutsFile,"--review","--plan",cutPlan],"Análise de cortes · Whisper");
+   const proposals=JSON.parse(readFileSync(cutPlan,"utf-8"));
+   pendingReview={script:data.script,customCuts:data.customCuts,videoSize:videoStat.size,videoMtime:videoStat.mtimeMs,proposals};
+   res.end(JSON.stringify({ok:true,proposals}));
+   return;
+  }
+  if(data.customCuts?.trim()){
+   const videoStat=statSync(input);
+   if(!pendingReview||pendingReview.script!==data.script||pendingReview.customCuts!==data.customCuts||pendingReview.videoSize!==videoStat.size||pendingReview.videoMtime!==videoStat.mtimeMs){
+    res.writeHead(409);res.end(JSON.stringify({error:"Analise os cortes novamente antes de gerar. O roteiro, os cortes ou o vídeo mudaram."}));return;
+   }
+   if(!Array.isArray(data.approvedIds)||data.approvedIds.length!==pendingReview.proposals.length||new Set(data.approvedIds).size!==pendingReview.proposals.length||pendingReview.proposals.some(p=>!data.approvedIds.includes(p.id))){
+    res.writeHead(400);res.end(JSON.stringify({error:"Confirme todos os cortes propostos antes de gerar."}));return;
+   }
+   writeFileSync(approvedFile,JSON.stringify(pendingReview.proposals.map(p=>({...p,approved:true}))),"utf-8");
+  }
   if(previewSeconds>0){
    log("🧪 Modo teste: apenas os primeiros "+previewSeconds+" segundos");
    await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-ss","0","-i",input,"-t",String(previewSeconds),"-c","copy","-avoid_negative_ts","make_zero",previewInput],"Amostra curta para teste");
@@ -66,7 +90,7 @@ const server=createServer(async(req,res)=>{
   let source=previewSeconds>0?previewInput:input;
   if(data.customCuts?.trim()){
    writeFileSync(cutsFile,data.customCuts,"utf-8");
-   await run(python,["scripts/bej-video-custom-cuts.py",source,"--output",manuallyCut,"--cuts",cutsFile],"Etapa 0/3 · Cortes personalizados por fala");
+   await run(python,["scripts/bej-video-custom-cuts.py",source,"--output",manuallyCut,"--cuts",cutsFile,"--approved",approvedFile],"Etapa 0/3 · Cortes personalizados aprovados");
    source=manuallyCut;
   }
   await run(python,["scripts/bej-video-silences.py",source,"--output",preview],"Etapa 1/3 · Corte de silêncios");
@@ -79,6 +103,6 @@ const server=createServer(async(req,res)=>{
   log("🎉 Vídeo pronto: "+finalFile+" ("+(statSync(finalFile).size/1048576).toFixed(1)+" MB, "+elapsed(Date.now()-productionStarted)+")");
   res.end(JSON.stringify({ok:true,file:previewSeconds>0?"videos/pilula-teste.mp4":"videos/pilula-editado.mp4",note:"MP4 vertical com cortes personalizados solicitados, cortes de silêncio e legendas sincronizadas. Confira o resultado antes de publicar."}));
  }catch(e){log("❌ Erro na produção: "+(e instanceof Error?e.message:String(e)));res.writeHead(500);res.end(JSON.stringify({error:e instanceof Error?e.message:String(e)}));}
- finally{busy=false;rmSync(temporary,{force:true});rmSync(preview,{force:true});rmSync(subtitles,{force:true});rmSync(scriptFile,{force:true});rmSync(previewInput,{force:true});rmSync(cutsFile,{force:true});rmSync(manuallyCut,{force:true});}
+ finally{busy=false;rmSync(temporary,{force:true});rmSync(preview,{force:true});rmSync(subtitles,{force:true});rmSync(scriptFile,{force:true});rmSync(previewInput,{force:true});rmSync(cutsFile,{force:true});rmSync(manuallyCut,{force:true});rmSync(approvedFile,{force:true});}
 });
 server.listen(port,"127.0.0.1",()=>console.log("BEJ Video Studio local: http://127.0.0.1:"+port+(previewSeconds>0?" — MODO TESTE "+previewSeconds+"s":"")+" — mantenha este terminal aberto."));
