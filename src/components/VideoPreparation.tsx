@@ -93,6 +93,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const [localImages, setLocalImages] = useState<string[]>([]);
   const [imageLibraryError, setImageLibraryError] = useState("");
   const [imagesLoading, setImagesLoading] = useState(false);
+  const [intentionIdCopied, setIntentionIdCopied] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [generating, setGenerating] = useState(false);
@@ -139,6 +140,16 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     } catch {
       setError("Confira os tempos, duração e largura das imagens (início >= 0, duração 0,1 a 600 s e largura 10% a 100%).");
       return false;
+    }
+  }
+
+  async function copyIntentionId() {
+    try {
+      await navigator.clipboard.writeText(intentionId);
+      setIntentionIdCopied(true);
+      window.setTimeout(() => setIntentionIdCopied(false), 2000);
+    } catch {
+      setError("Não foi possível copiar o ID. Verifique a permissão da área de transferência.");
     }
   }
 
@@ -305,6 +316,17 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       <article className="detail-panel" role="dialog" aria-modal="true" aria-label="Preparar vídeo" onMouseDown={event => event.stopPropagation()} style={{ maxWidth: "760px" }}>
         <button type="button" className="close-button" onClick={onClose} aria-label="Fechar">×</button>
         <h2>🎬 Preparar vídeo</h2>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
+          <span style={{ fontWeight: 600 }}>ID da intenção:</span>
+          <code style={{ overflowWrap: "anywhere", minWidth: 0, flex: "1 1 160px" }}>{intentionId}</code>
+          <button type="button" className="secondary-button" aria-label={intentionIdCopied ? "ID copiado" : "Copiar ID da intenção"} title={intentionIdCopied ? "Copiado!" : "Copiar ID da intenção"} onClick={() => void copyIntentionId()} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "40px", height: "40px", padding: "8px", flexShrink: 0 }}>
+            {intentionIdCopied ? (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+            ) : (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></svg>
+            )}
+          </button>
+        </div>
         <p>Cole a Pílula de Inglês e gere o vídeo com a gravação fixa do MacBook.</p>
         <label htmlFor="bej-video-existing">Produções desta intenção</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
