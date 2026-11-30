@@ -56,7 +56,7 @@ export function BrainLearningPage() {
   }, []);
 
   function tapSecret(part: BodyPart) {
-    if (!window.matchMedia("(max-width: 820px) and (pointer: coarse)").matches) return;
+    // A sequência secreta funciona tanto com mouse quanto com toque.
     const now = Date.now();
     if (!wrgArmed.current || now - lastTap.current > 4000) { sequence.current = []; wrgArmed.current = false; return; }
     lastTap.current = now;
