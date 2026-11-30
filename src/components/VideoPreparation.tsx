@@ -117,6 +117,16 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     setMessage("");
   }
 
+  async function pasteScript() {
+    try {
+      const value = await navigator.clipboard.readText();
+      if (!value.trim()) { setError("A área de transferência está vazia."); return; }
+      setScript(value);
+      setMessage("Roteiro colado. Salve a produção para conservar as alterações.");
+      setError("");
+    } catch { setError("Não foi possível acessar a área de transferência. Use Ctrl+V ou Cmd+V."); }
+  }
+
   async function copyPrompt() {
     if (!script.trim()) { setError("Cole o roteiro antes de gerar o prompt."); return; }
     try {
@@ -179,7 +189,10 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         </select>
         <label htmlFor="bej-video-title">Nome da produção</label>
         <input id="bej-video-title" value={title} onChange={event => setTitle(event.target.value)} style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
-        <label htmlFor="bej-video-script">Roteiro exato do teleprompter</label>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
+          <label htmlFor="bej-video-script">Roteiro exato do teleprompter</label>
+          <button type="button" className="secondary-button" onClick={() => void pasteScript()}>📋 Colar</button>
+        </div>
         <textarea id="bej-video-script" value={script} onChange={event => { setScript(event.target.value); setMessage(""); }} rows={13} placeholder="Cole aqui o texto copiado da Pílula YouTube. Você poderá substituí-lo depois da gravação." style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
         <section style={{ marginBottom: "1rem" }}>
           <h3>✨ Destaques didáticos</h3>
