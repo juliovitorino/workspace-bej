@@ -413,7 +413,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
             })}
           </div>)}
         </section>}
-        <p>Entrada: <code>videos/{intentionId}/pilula-original.mp4</code>. Saída: <code>videos/{intentionId}/pilula-editado.mp4</code>.</p>
+        <p>Entrada: <code>videos/{intentionId}/{intentionId}.mp4</code>. Saída: <code>videos/{intentionId}/pilula-editado.mp4</code>.</p>
         <button type="button" className="primary-button" disabled={generating || !script.trim() || (Boolean(customCuts.trim()) && (!proposals.length || (selections.length !== proposals.length || selections.some(item => !item.approved))))} onClick={() => void generateVideo()}>
           {generating ? "⏳ Gerando vídeo..." : "🎬 Gerar vídeo"}
         </button>
