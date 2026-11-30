@@ -269,7 +269,8 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
 
   function exportJson() {
     if (!validateImages()) return;
-    if (!script.trim()) { setError("Cole o roteiro antes de exportar."); return; }
+    if (!title.trim() || !script.trim()) { setError("Informe o título e o roteiro antes de exportar."); return; }
+    if (usagePattern.trim() && parseMinutesSeconds(usagePatternStartText) === null) { setError("Corrija o início do padrão de uso antes de exportar."); return; }
     const entry = productions.find(value => value.id === selectedId);
     const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays)
       ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
@@ -280,6 +281,8 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     link.download = "bej-video-" + intentionId.replace(/[^a-zA-Z0-9_-]/g, "-") + ".json";
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setError("");
+    setMessage("Configuração JSON exportada. Guarde o arquivo na pasta da intenção.");
   }
 
   async function importProject(file: File | undefined) {
@@ -307,7 +310,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       setUsagePatternDuration(incoming.usagePatternDuration ?? 5);
       setImageOverlays(incoming.imageOverlays ?? []);
       setProposals([]); setSelections([]);
-      setMessage("Projeto importado. Somente metadados; o MP4 permanece no MacBook.");
+      setMessage("Configuração importada. Confira as imagens locais e, se houver cortes personalizados, analise e aprove novamente antes de gerar o vídeo.");
       setError("");
     } catch (err) { setError(err instanceof Error ? err.message : "Falha ao importar projeto."); }
   }
@@ -328,7 +331,18 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
             )}
           </button>
         </div>
-        <p>Cole a Pílula de Inglês e gere o vídeo com a gravação fixa do MacBook.</p>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
+          <strong>Configuração do vídeo</strong>
+          <button type="button" className="secondary-button" title="Exportar configuração JSON" aria-label="Exportar configuração JSON" disabled={generating} onClick={exportJson} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "40px", height: "40px", padding: "8px" }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4" /><path d="M5 17v3h14v-3" /></svg>
+          </button>
+          <button type="button" className="secondary-button" title="Importar configuração JSON" aria-label="Importar configuração JSON" disabled={generating} onClick={() => document.getElementById("bej-video-import-file")?.click()} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "40px", height: "40px", padding: "8px" }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4" /><path d="M5 17v3h14v-3" /></svg>
+          </button>
+          <input id="bej-video-import-file" type="file" accept=".json,application/json" aria-label="Selecionar arquivo de configuração JSON" style={{ display: "none" }} onChange={event => { void importProject(event.target.files?.[0]); event.target.value = ""; }} />
+          <span style={{ fontSize: "0.85rem" }}>Exportar / importar JSON</span>
+        </div>
+        <p>Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção.</p>
         <label htmlFor="bej-video-existing">Produções desta intenção</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
           if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setProposals([]); setSelections([]); setMessage(""); }
@@ -399,7 +413,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
             })}
           </div>)}
         </section>}
-        <p>Entrada fixa: <code>videos/pilula-original.mp4</code>. Saída: <code>videos/pilula-editado.mp4</code>.</p>
+        <p>Entrada: <code>videos/{intentionId}/pilula-original.mp4</code>. Saída: <code>videos/{intentionId}/pilula-editado.mp4</code>.</p>
         <button type="button" className="primary-button" disabled={generating || !script.trim() || (Boolean(customCuts.trim()) && (!proposals.length || (selections.length !== proposals.length || selections.some(item => !item.approved))))} onClick={() => void generateVideo()}>
           {generating ? "⏳ Gerando vídeo..." : "🎬 Gerar vídeo"}
         </button>
