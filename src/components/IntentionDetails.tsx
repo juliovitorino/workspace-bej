@@ -1687,7 +1687,6 @@ Mandatório:
             <div className="examples">
               {item.examples.map((example, index) => (
                 <div className="example" key={example.id}>
-                  <DailyPhraseButton item={item} exampleId={example.id} />
                   <p>
                     {renderHighlightedText(
                       example.pt,
@@ -1947,7 +1946,8 @@ Mandatório:
                           <span aria-hidden="true">{favorites.some(favorite => favorite.type === "example" && favorite.id === example.id && favorite.language === language) ? "★" : "☆"}</span>
                         </button>
                       )}
-                    </div>
+ 
+                      <DailyPhraseButton item={item} exampleId={example.id} />                   </div>
                   </div>
                 </div>
               ))}
