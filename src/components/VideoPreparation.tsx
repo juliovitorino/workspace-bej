@@ -171,6 +171,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       const value = await navigator.clipboard.readText();
       if (!value.trim()) { setError("A área de transferência está vazia."); return; }
       setScript(value);
+      setProposals([]); setSelections([]);
       setMessage("Roteiro colado. Salve a produção para conservar as alterações.");
       setError("");
     } catch { setError("Não foi possível acessar a área de transferência. Use Ctrl+V ou Cmd+V."); }
@@ -218,6 +219,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       setTitle(incoming.title);
       setScript(incoming.script);
       setCustomCuts(incoming.customCuts ?? "");
+      setProposals([]); setSelections([]);
       setMessage("Projeto importado. Somente metadados; o MP4 permanece no MacBook.");
       setError("");
     } catch (err) { setError(err instanceof Error ? err.message : "Falha ao importar projeto."); }
@@ -231,7 +233,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         <p>Cole a Pílula de Inglês e gere o vídeo com a gravação fixa do MacBook.</p>
         <label htmlFor="bej-video-existing">Produções desta intenção</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
-          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setCustomCuts(""); setMessage(""); }
+          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setCustomCuts(""); setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
         }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
           <option value="">Nova produção</option>
@@ -265,7 +267,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
           </div>)}
         </section>}
         <p>Entrada fixa: <code>videos/pilula-original.mp4</code>. Saída: <code>videos/pilula-editado.mp4</code>.</p>
-        <button type="button" className="primary-button" disabled={generating || !script.trim() || (Boolean(customCuts.trim()) && (!proposals.length || approvedIds.length !== proposals.length))} onClick={() => void generateVideo()}>
+        <button type="button" className="primary-button" disabled={generating || !script.trim() || (Boolean(customCuts.trim()) && (!proposals.length || (selections.length !== proposals.length || selections.some(item => !item.approved))))} onClick={() => void generateVideo()}>
           {generating ? "⏳ Gerando vídeo..." : "🎬 Gerar vídeo"}
         </button>
         <p>Para usar no MacBook: execute <code>npm run studio</code> na raiz do repositório e abra o BEJ localmente com <code>npm run dev</code>. Esta versão remove silêncios, transcreve a fala e incorpora legendas sincronizadas ao MP4 vertical. Revise as legendas: o reconhecimento pode errar. Os cortes por fala são aplicados antes dos silêncios e das legendas; revise o resultado antes de publicar.</p>
