@@ -66,7 +66,7 @@ const server=createServer(async(req,res)=>{
  if(origin&&allowed.has(origin)){res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Access-Control-Allow-Methods","GET, POST, OPTIONS");res.setHeader("Access-Control-Allow-Headers","Content-Type");res.setHeader("Vary","Origin");}
  res.setHeader("Content-Type","application/json; charset=utf-8");
  if(req.method==="OPTIONS"){res.writeHead(origin&&allowed.has(origin)?204:403);res.end();return;}
- if(req.method==="GET"&&origin&&allowed.has(origin)){
+ if(req.method==="GET"&&(!origin||allowed.has(origin))){
   if(req.url==="/images"){res.end(JSON.stringify({ok:true,images:listImages()}));return;}
   if(req.url?.startsWith("/images/")){
    let name;try{name=decodeURIComponent(req.url.slice("/images/".length));}catch{res.writeHead(400);res.end(JSON.stringify({error:"Nome inválido."}));return;}
