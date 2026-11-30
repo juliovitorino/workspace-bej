@@ -213,7 +213,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     try {
       const response = await fetch("http://127.0.0.1:4789/review-cuts", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ script, customCuts })
+        body: JSON.stringify({ intentionId, script, customCuts })
       });
       const result: { ok?: boolean; error?: string; proposals?: CutProposal[] } = await response.json();
       if (!response.ok || !result.ok || !result.proposals) throw new Error(result.error || "Falha na análise.");
