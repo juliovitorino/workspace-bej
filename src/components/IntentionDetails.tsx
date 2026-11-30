@@ -258,6 +258,7 @@ export function IntentionDetails({
   const previousYoutubeTermsIntro = useRef<number | null>(null);
   const previousYoutubeEnding = useRef<number | null>(null);
   const youtubePillScript = useRef<string | null>(null);
+  const [showYoutubePrintOption, setShowYoutubePrintOption] = useState(false);
   const [youtubePillCopyStatus, setYoutubePillCopyStatus] = useState<"copied" | "error" | null>(null);
   const pillCopyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const youtubePillCopyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -313,6 +314,7 @@ export function IntentionDetails({
     setPillCopyStatus(null);
     setYoutubePillCopyStatus(null);
     youtubePillScript.current = null;
+    setShowYoutubePrintOption(false);
     setHqZoom(1);
   }, [item?.id, language]);
 
@@ -669,20 +671,11 @@ export function IntentionDetails({
     return youtubePillText;
   }
 
-  function getYoutubePillScript(): string {
-    if (!youtubePillScript.current) youtubePillScript.current = generateYoutubePillScript();
-    return youtubePillScript.current ?? "";
-  }
-
-  function handleRegenerateYoutubePill() {
-    if (!isAuthorMode() || !item) return;
-    youtubePillScript.current = generateYoutubePillScript();
-    setYoutubePillCopyStatus(null);
-  }
-
   async function handleCopyYoutubePill() {
     if (!isAuthorMode() || !item) return;
-    const youtubePillText = getYoutubePillScript();
+    setShowYoutubePrintOption(false);
+    const youtubePillText = generateYoutubePillScript();
+    youtubePillScript.current = null;
     try {
       if (navigator.clipboard?.writeText) {
         try { await navigator.clipboard.writeText(youtubePillText); }
@@ -690,15 +683,19 @@ export function IntentionDetails({
       } else {
         copyIntentionIdFallback(youtubePillText);
       }
+      youtubePillScript.current = youtubePillText;
+      setShowYoutubePrintOption(true);
       showTemporaryPillCopyStatus("youtube", "copied");
     } catch {
+      setShowYoutubePrintOption(false);
       showTemporaryPillCopyStatus("youtube", "error");
     }
   }
 
   function handlePrintYoutubePill() {
     if (!isAuthorMode() || !item) return;
-    const script = getYoutubePillScript();
+    const script = youtubePillScript.current;
+    if (!showYoutubePrintOption || !script) return;
     const printWindow = window.open("", "_blank");
     if (!printWindow) {
       window.alert("Permita pop-ups para imprimir o roteiro da Pílula YouTube.");
@@ -1475,23 +1472,18 @@ Mandatório:
               <span>{youtubePillCopyStatus === "copied" ? "✓ Copiada" : "Pílula YouTube"}</span>
             </button>
           )}
-          {isAuthorMode() && (
-            <button type="button" className="secondary-button"
-              onClick={handlePrintYoutubePill}
-              title="Imprimir roteiro da Pílula YouTube para ensaio"
-              aria-label="Imprimir roteiro da Pílula YouTube para ensaio">
-              <span aria-hidden="true">🖨️</span>
-              <span>Imprimir Pílula YouTube</span>
-            </button>
-          )}
-          {isAuthorMode() && (
-            <button type="button" className="secondary-button"
-              onClick={handleRegenerateYoutubePill}
-              title="Sortear novas variações do roteiro da Pílula YouTube"
-              aria-label="Gerar novamente o roteiro da Pílula YouTube">
-              <span aria-hidden="true">↻</span>
-              <span>Gerar novamente</span>
-            </button>
+          {isAuthorMode() && showYoutubePrintOption && (
+            <div role="group" aria-label="Impressão do roteiro da Pílula YouTube">
+              <span>Roteiro copiado! Deseja imprimir este mesmo roteiro para ensaiar?</span>
+              <button type="button" className="secondary-button"
+                onClick={handlePrintYoutubePill}>
+                🖨️ Imprimir roteiro
+              </button>
+              <button type="button" className="secondary-button"
+                onClick={() => setShowYoutubePrintOption(false)}>
+                Não imprimir
+              </button>
+            </div>
           )}
           {isAuthorMode() && youtubePillCopyStatus === "error" && (
             <span role="alert">Não foi possível copiar a Pílula do YouTube.</span>
