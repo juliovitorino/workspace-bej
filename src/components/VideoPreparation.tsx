@@ -65,6 +65,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const [script, setScript] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [generating, setGenerating] = useState(false);
 
   const relevant = productions.filter(entry => entry.intentionId === intentionId)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -115,6 +116,25 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     setScript(entry.script);
     setError("");
     setMessage("");
+  }
+
+  async function generateVideo() {
+    if (!script.trim()) { setError("Cole o roteiro da Pílula."); return; }
+    setGenerating(true); setError(""); setMessage("Gerando vídeo no MacBook...");
+    try {
+      const response = await fetch("http://127.0.0.1:4789/generate", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ script })
+      });
+      const result: { ok?: boolean; error?: string; file?: string; note?: string } = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
+      setMessage("Vídeo gerado: " + result.file + ". " + (result.note || ""));
+    } catch (cause) {
+      setError(cause instanceof TypeError
+        ? "Serviço local indisponível. Execute npm run studio na raiz do BEJ e abra o BEJ em localhost:5173."
+        : cause instanceof Error ? cause.message : "Não foi possível gerar o vídeo.");
+      setMessage("");
+    } finally { setGenerating(false); }
   }
 
   async function pasteScript() {
@@ -178,7 +198,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       <article className="detail-panel" role="dialog" aria-modal="true" aria-label="Preparar vídeo" onMouseDown={event => event.stopPropagation()} style={{ maxWidth: "760px" }}>
         <button type="button" className="close-button" onClick={onClose} aria-label="Fechar">×</button>
         <h2>🎬 Preparar vídeo</h2>
-        <p>Modo autor: cole a Pílula YouTube, atualize o roteiro após gravar e exporte o prompt de edição.</p>
+        <p>Cole a Pílula de Inglês e gere o vídeo com a gravação fixa do MacBook.</p>
         <label htmlFor="bej-video-existing">Produções desta intenção</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
           if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setMessage(""); }
@@ -194,31 +214,11 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
           <button type="button" className="secondary-button" onClick={() => void pasteScript()}>📋 Colar</button>
         </div>
         <textarea id="bej-video-script" value={script} onChange={event => { setScript(event.target.value); setMessage(""); }} rows={13} placeholder="Cole aqui o texto copiado da Pílula YouTube. Você poderá substituí-lo depois da gravação." style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
-        <section style={{ marginBottom: "1rem" }}>
-          <h3>✨ Destaques didáticos</h3>
-          <p>Expressões entre asteriscos no roteiro (os tempos serão sincronizados na etapa de legendas):</p>
-          <p>{extractHighlights(script).map(item => item.text).join(" · ") || "Nenhuma expressão marcada com *asteriscos*."}</p>
-        </section>
-        <section style={{ marginBottom: "1rem" }} aria-label="Prévia de silêncios com FFmpeg">
-          <h3>✂️ Prévia automática de silêncios</h3>
-          <p>Primeira versão validada: reduz apenas pausas longas, preservando as falas. O processamento é executado no seu computador com Python 3, FFmpeg e FFprobe, não no navegador.</p>
-          <p>Coloque o vídeo na pasta de trabalho do repositório e execute:</p>
-          <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>python3 scripts/bej-video-silences.py video-original.mp4 --output previa-bej.mp4</pre>
-          <p>O comando gera a prévia e um relatório <code>previa-bej.cuts.json</code> com os cortes propostos. Valores padrão: −35 dB, silêncio mínimo 0,55s, corte removível mínimo 2s, margem 0,30s em cada extremidade.</p>
-          <button type="button" className="secondary-button" onClick={() => void navigator.clipboard.writeText("python3 scripts/bej-video-silences.py video-original.mp4 --output previa-bej.mp4").then(() => { setMessage("Comando copiado. Substitua video-original.mp4 pelo nome do arquivo."); setError(""); }).catch(() => setError("Não foi possível copiar o comando."))}>📋 Copiar comando FFmpeg</button>
-          <p>O arquivo original não é sobrescrito. Revise a prévia antes de publicar: silêncios não comprovam erros de fala.</p>
-        </section>
-        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-          <button type="button" className="primary-button" onClick={save}>💾 {selectedId ? "Atualizar produção" : "Salvar produção"}</button>
-          <button type="button" className="secondary-button" onClick={() => void copyPrompt()}>📋 Copiar prompt Remotion</button>
-          <button type="button" className="secondary-button" onClick={exportJson}>⬇️ Exportar projeto JSON</button>
-          <label className="secondary-button" style={{ cursor: "pointer" }}>
-            ⬆️ Importar projeto JSON
-            <input type="file" accept=".json,application/json" style={{ display: "none" }}
-              onChange={event => { void importProject(event.target.files?.[0]); event.target.value = ""; }} />
-          </label>
-        </div>
-        <p style={{ marginTop: "1rem" }}>Os projetos ficam no navegador. Use Exportar/Importar JSON para transferi-los entre dispositivos; a integração automática com Google Drive ainda não está habilitada. Vídeos MP4 nunca são incluídos no projeto.</p>
+        <p>Entrada fixa: <code>videos/pilula-original.mp4</code>. Saída: <code>videos/pilula-editado.mp4</code>.</p>
+        <button type="button" className="primary-button" disabled={generating || !script.trim()} onClick={() => void generateVideo()}>
+          {generating ? "⏳ Gerando vídeo..." : "🎬 Gerar vídeo"}
+        </button>
+        <p>Para usar no MacBook: execute <code>npm run studio</code> na raiz do repositório e abra o BEJ localmente com <code>npm run dev</code>. Esta versão remove silêncios e gera MP4 vertical. Transcrição, edição de erros de fala e legendas sincronizadas ainda não são automáticas.</p>
         {message && <p role="status">{message}</p>}
         {error && <p role="alert" style={{ color: "var(--bad)" }}>{error}</p>}
       </article>
