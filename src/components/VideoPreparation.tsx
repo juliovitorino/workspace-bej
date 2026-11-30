@@ -7,6 +7,9 @@ interface Production {
   title: string;
   script: string;
   customCuts?: string;
+  usagePattern?: string;
+  usagePatternStart?: number;
+  usagePatternDuration?: number;
   createdAt: string;
   updatedAt: string;
   revision?: number;
@@ -68,6 +71,9 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const [title, setTitle] = useState(initialTitle);
   const [script, setScript] = useState("");
   const [customCuts, setCustomCuts] = useState("");
+  const [usagePattern, setUsagePattern] = useState("");
+  const [usagePatternStart, setUsagePatternStart] = useState(0);
+  const [usagePatternDuration, setUsagePatternDuration] = useState(5);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [generating, setGenerating] = useState(false);
@@ -98,6 +104,9 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       title: title.trim(),
       script,
       customCuts,
+      usagePattern,
+      usagePatternStart,
+      usagePatternDuration,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
       revision: (existing?.revision ?? 0) + 1,
@@ -123,6 +132,9 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     setTitle(entry.title);
     setScript(entry.script);
     setCustomCuts(entry.customCuts ?? "");
+    setUsagePattern(entry.usagePattern ?? "");
+    setUsagePatternStart(entry.usagePatternStart ?? 0);
+    setUsagePatternDuration(entry.usagePatternDuration ?? 5);
     setProposals([]); setSelections([]);
     setError("");
     setMessage("");
@@ -149,11 +161,12 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   async function generateVideo() {
     if (!script.trim()) { setError("Cole o roteiro da Pílula."); return; }
     if (customCuts.trim() && (!proposals.length || (selections.length !== proposals.length || selections.some(item => !item.approved)))) { setError("Analise e aprove todos os cortes antes de gerar."); return; }
+    if (usagePattern.trim() && (!Number.isFinite(usagePatternStart) || usagePatternStart < 0 || !Number.isFinite(usagePatternDuration) || usagePatternDuration <= 0)) { setError("Informe início e duração válidos para o padrão de uso."); return; }
     setGenerating(true); setError(""); setMessage("Gerando vídeo no MacBook...");
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ script, customCuts, selections })
+        body: JSON.stringify({ script, customCuts, selections, usagePattern, usagePatternStart, usagePatternDuration })
       });
       const result: { ok?: boolean; error?: string; file?: string; note?: string } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
@@ -189,8 +202,8 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   function exportJson() {
     if (!script.trim()) { setError("Cole o roteiro antes de exportar."); return; }
     const entry = productions.find(value => value.id === selectedId);
-    const data = entry && entry.title === title.trim() && entry.script === script
-      ? entry : { id: crypto.randomUUID(), intentionId, title, script, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+    const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration
+      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
     const portable = toVideoProject({ ...data, schemaVersion: 1 });
     const url = URL.createObjectURL(new Blob([JSON.stringify(portable, null, 2)], { type: "application/json" }));
     const link = document.createElement("a");
@@ -219,6 +232,9 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       setTitle(incoming.title);
       setScript(incoming.script);
       setCustomCuts(incoming.customCuts ?? "");
+      setUsagePattern(incoming.usagePattern ?? "");
+      setUsagePatternStart(incoming.usagePatternStart ?? 0);
+      setUsagePatternDuration(incoming.usagePatternDuration ?? 5);
       setProposals([]); setSelections([]);
       setMessage("Projeto importado. Somente metadados; o MP4 permanece no MacBook.");
       setError("");
@@ -233,7 +249,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         <p>Cole a Pílula de Inglês e gere o vídeo com a gravação fixa do MacBook.</p>
         <label htmlFor="bej-video-existing">Produções desta intenção</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
-          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setCustomCuts(""); setProposals([]); setSelections([]); setMessage(""); }
+          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternDuration(5); setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
         }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
           <option value="">Nova produção</option>
@@ -246,6 +262,13 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
           <button type="button" className="secondary-button" onClick={() => void pasteScript()}>📋 Colar</button>
         </div>
         <textarea id="bej-video-script" value={script} onChange={event => { setScript(event.target.value); setProposals([]); setSelections([]); setMessage(""); }} rows={13} placeholder="Cole aqui o texto copiado da Pílula YouTube. Você poderá substituí-lo depois da gravação." style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
+        <label htmlFor="bej-video-pattern">🧩 Padrão de uso (opcional)</label>
+        <textarea id="bej-video-pattern" rows={2} maxLength={300} value={usagePattern} onChange={event => setUsagePattern(event.target.value)} placeholder="back in the day / back then + clause" style={{ display: "block", width: "100%", marginBottom: "0.5rem" }}/>
+        <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginBottom: "1rem" }}>
+          <label>Início (segundos do vídeo editado) <input type="number" min={0} step={0.1} value={usagePatternStart} onChange={event => setUsagePatternStart(Number(event.target.value))} style={{ display: "block", width: "9rem" }}/></label>
+          <label>Duração (segundos) <input type="number" min={0.1} step={0.1} value={usagePatternDuration} onChange={event => setUsagePatternDuration(Number(event.target.value))} style={{ display: "block", width: "9rem" }}/></label>
+        </div>
+        <p>O padrão aparece no topo do MP4 durante o intervalo informado, após os cortes de fala e silêncio. Não altera as legendas inferiores.</p>
         <label htmlFor="bej-video-custom-cuts">✂️ Cortes personalizados por fala (opcional)</label>
         <p>Separe as falas com ponto e vírgula (;). O Whisper procura cada fala no vídeo e mostra correspondências exatas ou aproximadas para sua aprovação. Escolha um dos até três candidatos e aprove explicitamente o trecho que deseja remover.</p>
         <textarea id="bej-video-custom-cuts" value={customCuts} onChange={event => { setCustomCuts(event.target.value); setProposals([]); setSelections([]); setMessage(""); }} rows={5} placeholder="Back then, I was going to school by bike; Deixa eu falar isso de novo;" style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
