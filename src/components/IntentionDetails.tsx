@@ -257,6 +257,7 @@ export function IntentionDetails({
   const previousYoutubePillOpening = useRef<number | null>(null);
   const previousYoutubeTermsIntro = useRef<number | null>(null);
   const previousYoutubeEnding = useRef<number | null>(null);
+  const youtubePillScript = useRef<string | null>(null);
   const [youtubePillCopyStatus, setYoutubePillCopyStatus] = useState<"copied" | "error" | null>(null);
   const pillCopyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const youtubePillCopyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -311,6 +312,7 @@ export function IntentionDetails({
     youtubePillCopyTimer.current = null;
     setPillCopyStatus(null);
     setYoutubePillCopyStatus(null);
+    youtubePillScript.current = null;
     setHqZoom(1);
   }, [item?.id, language]);
 
@@ -573,8 +575,8 @@ export function IntentionDetails({
     }
   }
 
-  async function handleCopyYoutubePill() {
-    if (!isAuthorMode() || !item) return;
+  function generateYoutubePillScript(): string {
+    if (!isAuthorMode() || !item) return "";
     const openingIndex = nextPillVariation(ENGLISH_PILL_OPENINGS.length, previousYoutubePillOpening.current);
     const termsIndex = nextPillVariation(YOUTUBE_PILL_TERMS_INTROS.length, previousYoutubeTermsIntro.current);
     const endingIndex = nextPillVariation(YOUTUBE_PILL_ENDINGS.length, previousYoutubeEnding.current);
@@ -661,6 +663,26 @@ export function IntentionDetails({
       ? script
       : `${script.slice(0, maxCharacters - ending.length - 2)}\n\n${ending}`;
 
+    previousYoutubePillOpening.current = openingIndex;
+    previousYoutubeTermsIntro.current = termsIndex;
+    previousYoutubeEnding.current = endingIndex;
+    return youtubePillText;
+  }
+
+  function getYoutubePillScript(): string {
+    if (!youtubePillScript.current) youtubePillScript.current = generateYoutubePillScript();
+    return youtubePillScript.current ?? "";
+  }
+
+  function handleRegenerateYoutubePill() {
+    if (!isAuthorMode() || !item) return;
+    youtubePillScript.current = generateYoutubePillScript();
+    setYoutubePillCopyStatus(null);
+  }
+
+  async function handleCopyYoutubePill() {
+    if (!isAuthorMode() || !item) return;
+    const youtubePillText = getYoutubePillScript();
     try {
       if (navigator.clipboard?.writeText) {
         try { await navigator.clipboard.writeText(youtubePillText); }
@@ -668,13 +690,48 @@ export function IntentionDetails({
       } else {
         copyIntentionIdFallback(youtubePillText);
       }
-      previousYoutubePillOpening.current = openingIndex;
-      previousYoutubeTermsIntro.current = termsIndex;
-      previousYoutubeEnding.current = endingIndex;
       showTemporaryPillCopyStatus("youtube", "copied");
     } catch {
       showTemporaryPillCopyStatus("youtube", "error");
     }
+  }
+
+  function handlePrintYoutubePill() {
+    if (!isAuthorMode() || !item) return;
+    const script = getYoutubePillScript();
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      window.alert("Permita pop-ups para imprimir o roteiro da Pílula YouTube.");
+      return;
+    }
+    const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char
+    );
+    const formatted = script.split("\n\n").map(block => {
+      const lines = block.split("\n");
+      const isExample = lines.some(line => line.startsWith("🇧🇷") || line.startsWith("🇺🇸"));
+      const text = lines.map(line => escapeHtml(line).replace(/\*([^*]+)\*/g, "<strong>$1</strong>")).join("<br>");
+      return `<section class="${isExample ? "example" : ""}">${text}</section>`;
+    }).join("");
+    printWindow.document.open();
+    printWindow.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+      <title>Pílula YouTube — ${escapeHtml(item.intention)}</title>
+      <style>
+        @page { size: A4; margin: 18mm; }
+        body { font-family: Arial, sans-serif; color: #111; font-size: 15pt; line-height: 1.55; }
+        h1 { font-size: 19pt; margin: 0 0 6mm; }
+        .subtitle { font-size: 10pt; color: #555; margin-bottom: 10mm; }
+        section { margin: 0 0 8mm; break-inside: avoid; page-break-inside: avoid; }
+        section.example { padding: 3mm 0; border-bottom: 1px solid #ddd; }
+        strong { font-weight: 700; }
+        @media screen { body { max-width: 750px; margin: 35px auto; padding: 0 20px; } }
+      </style></head><body>
+      <h1>Pílula de Inglês — ${escapeHtml(item.intention)}</h1>
+      <div class="subtitle">Roteiro de ensaio e gravação · Brazilian English Journey</div>
+      ${formatted}</body></html>`);
+    printWindow.document.close();
+    printWindow.focus();
+    printWindow.addEventListener("load", () => printWindow.print(), { once: true });
   }
 
   async function handleCopySection(section: "pattern" | "description" | "examples") {
@@ -1416,6 +1473,24 @@ Mandatório:
                 <path d="m7.5 8.5 8 8" />
               </svg>
               <span>{youtubePillCopyStatus === "copied" ? "✓ Copiada" : "Pílula YouTube"}</span>
+            </button>
+          )}
+          {isAuthorMode() && (
+            <button type="button" className="secondary-button"
+              onClick={handlePrintYoutubePill}
+              title="Imprimir roteiro da Pílula YouTube para ensaio"
+              aria-label="Imprimir roteiro da Pílula YouTube para ensaio">
+              <span aria-hidden="true">🖨️</span>
+              <span>Imprimir Pílula YouTube</span>
+            </button>
+          )}
+          {isAuthorMode() && (
+            <button type="button" className="secondary-button"
+              onClick={handleRegenerateYoutubePill}
+              title="Sortear novas variações do roteiro da Pílula YouTube"
+              aria-label="Gerar novamente o roteiro da Pílula YouTube">
+              <span aria-hidden="true">↻</span>
+              <span>Gerar novamente</span>
             </button>
           )}
           {isAuthorMode() && youtubePillCopyStatus === "error" && (
