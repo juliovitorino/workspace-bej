@@ -1,3 +1,4 @@
+import { DailyPhraseButton } from "../features/daily-phrases/DailyPhraseButton";
 import { speakStudyAudio, cancelStudyAudio } from "../features/study/studyAudio";
 import type { FavoriteChunk } from "../utils/favoriteChunks";
 import { t, languageName as localizedLanguageName } from "../i18n";
@@ -258,6 +259,8 @@ export function IntentionDetails({
   const previousYoutubePillOpening = useRef<number | null>(null);
   const previousYoutubeTermsIntro = useRef<number | null>(null);
   const previousYoutubeEnding = useRef<number | null>(null);
+  const youtubePillScript = useRef<string | null>(null);
+  const [showYoutubePrintOption, setShowYoutubePrintOption] = useState(false);
   const [youtubePillCopyStatus, setYoutubePillCopyStatus] = useState<"copied" | "error" | null>(null);
   const [videoPreparationOpen, setVideoPreparationOpen] = useState(false);
   const pillCopyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -313,6 +316,8 @@ export function IntentionDetails({
     youtubePillCopyTimer.current = null;
     setPillCopyStatus(null);
     setYoutubePillCopyStatus(null);
+    youtubePillScript.current = null;
+    setShowYoutubePrintOption(false);
     setVideoPreparationOpen(false);
     setHqZoom(1);
   }, [item?.id, language]);
@@ -576,8 +581,8 @@ export function IntentionDetails({
     }
   }
 
-  async function handleCopyYoutubePill() {
-    if (!isAuthorMode() || !item) return;
+  function generateYoutubePillScript(): string {
+    if (!isAuthorMode() || !item) return "";
     const openingIndex = nextPillVariation(ENGLISH_PILL_OPENINGS.length, previousYoutubePillOpening.current);
     const termsIndex = nextPillVariation(YOUTUBE_PILL_TERMS_INTROS.length, previousYoutubeTermsIntro.current);
     const endingIndex = nextPillVariation(YOUTUBE_PILL_ENDINGS.length, previousYoutubeEnding.current);
@@ -664,6 +669,17 @@ export function IntentionDetails({
       ? script
       : `${script.slice(0, maxCharacters - ending.length - 2)}\n\n${ending}`;
 
+    previousYoutubePillOpening.current = openingIndex;
+    previousYoutubeTermsIntro.current = termsIndex;
+    previousYoutubeEnding.current = endingIndex;
+    return youtubePillText;
+  }
+
+  async function handleCopyYoutubePill() {
+    if (!isAuthorMode() || !item) return;
+    setShowYoutubePrintOption(false);
+    const youtubePillText = generateYoutubePillScript();
+    youtubePillScript.current = null;
     try {
       if (navigator.clipboard?.writeText) {
         try { await navigator.clipboard.writeText(youtubePillText); }
@@ -671,13 +687,57 @@ export function IntentionDetails({
       } else {
         copyIntentionIdFallback(youtubePillText);
       }
-      previousYoutubePillOpening.current = openingIndex;
-      previousYoutubeTermsIntro.current = termsIndex;
-      previousYoutubeEnding.current = endingIndex;
+      youtubePillScript.current = youtubePillText;
+      setShowYoutubePrintOption(true);
       showTemporaryPillCopyStatus("youtube", "copied");
     } catch {
+      setShowYoutubePrintOption(false);
       showTemporaryPillCopyStatus("youtube", "error");
     }
+  }
+
+  function handlePrintYoutubePill() {
+    if (!isAuthorMode() || !item) return;
+    const script = youtubePillScript.current;
+    if (!showYoutubePrintOption || !script) return;
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      window.alert("Permita pop-ups para imprimir o roteiro da Pílula YouTube.");
+      return;
+    }
+    const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char
+    );
+    const formatted = script.split("\n\n").map(block => {
+      const lines = block.split("\n");
+      const isExample = lines.some(line => line.startsWith("🇧🇷") || line.startsWith("🇺🇸"));
+      const text = lines.map(line => escapeHtml(line).replace(/\*([^*]+)\*/g, "<strong>$1</strong>")).join("<br>");
+      return `<section class="${isExample ? "example" : ""}">${text}</section>`;
+    }).join("");
+    printWindow.document.open();
+    printWindow.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+      <title>Pílula YouTube — ${escapeHtml(item.intention)}</title>
+      <style>
+        @page { size: A4; margin: 18mm; }
+        body { font-family: Arial, sans-serif; color: #111; font-size: 15pt; line-height: 1.55; }
+        h1 { font-size: 19pt; margin: 0 0 6mm; }
+        .subtitle { font-size: 10pt; color: #555; margin-bottom: 10mm; }
+        section { margin: 0 0 8mm; break-inside: avoid; page-break-inside: avoid; }
+        section.example { padding: 3mm 0; border-bottom: 1px solid #ddd; }
+        strong { font-weight: 700; }
+        @media screen { body { max-width: 750px; margin: 35px auto; padding: 0 20px; } }
+      </style></head><body>
+      <h1>Pílula de Inglês — ${escapeHtml(item.intention)}</h1>
+      <div class="subtitle">Roteiro de ensaio e gravação · Brazilian English Journey</div>
+      ${formatted}</body></html>`);
+    // afterprint fires when the browser's print dialog closes, including Cancel.
+    // Keep the listener on the print window so the preview tab is not left open.
+    printWindow.addEventListener("afterprint", () => printWindow.close(), { once: true });
+    printWindow.addEventListener("load", () => {
+      printWindow.focus();
+      printWindow.print();
+    }, { once: true });
+    printWindow.document.close();
   }
 
   async function handleCopySection(section: "pattern" | "description" | "examples") {
@@ -1421,6 +1481,19 @@ Mandatório:
               <span>{youtubePillCopyStatus === "copied" ? "✓ Copiada" : "Pílula YouTube"}</span>
             </button>
           )}
+          {isAuthorMode() && showYoutubePrintOption && (
+            <div role="group" aria-label="Impressão do roteiro da Pílula YouTube">
+              <span>Roteiro copiado! Deseja imprimir este mesmo roteiro para ensaiar?</span>
+              <button type="button" className="secondary-button"
+                onClick={handlePrintYoutubePill}>
+                🖨️ Imprimir roteiro
+              </button>
+              <button type="button" className="secondary-button"
+                onClick={() => setShowYoutubePrintOption(false)}>
+                Não imprimir
+              </button>
+            </div>
+          )}
           {isAuthorMode() && (
             <button type="button" className="secondary-button"
               onClick={() => setVideoPreparationOpen(true)}
@@ -1892,6 +1965,7 @@ Mandatório:
                           <span aria-hidden="true">{favorites.some(favorite => favorite.type === "example" && favorite.id === example.id && favorite.language === language) ? "★" : "☆"}</span>
                         </button>
                       )}
+                      <DailyPhraseButton item={item} exampleId={example.id} />
                     </div>
                   </div>
                 </div>
