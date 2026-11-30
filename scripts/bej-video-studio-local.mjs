@@ -33,6 +33,45 @@ function addUsagePatternOverlay(file,pattern,start,duration){
  if(!raw.includes("[Events]")||!raw.includes("[V4+ Styles]"))throw Error("Formato de legendas ASS inválido.");
  writeFileSync(file,raw.replace("\n[Events]","\n"+style+"\n\n[Events]")+event,"utf-8");
 }
+function validateImageOverlays(data){
+ const items=data.imageOverlays===undefined?[]:data.imageOverlays;
+ if(!Array.isArray(items)||items.length>20)throw Error("Máximo de 20 imagens por vídeo.");
+ if(items.length&&!intentionFolder.test(data.intentionId||""))throw Error("ID da intenção inválido para renderizar imagens.");
+ return items.map((item,index)=>{
+  if(!item||typeof item.filename!=="string"||!imageFilename.test(item.filename)||
+     !Number.isFinite(item.startSeconds)||item.startSeconds<0||
+     !Number.isFinite(item.durationSeconds)||item.durationSeconds<=0||item.durationSeconds>600||
+     !["top","center","bottom"].includes(item.position)||
+     !Number.isFinite(item.widthPercent)||item.widthPercent<10||item.widthPercent>100)
+   throw Error("Configuração inválida para imagem "+(index+1)+".");
+  const file=join(videos,data.intentionId,item.filename);
+  if(!existsSync(file)||!statSync(file).isFile())throw Error("Imagem não encontrada: "+data.intentionId+"/"+item.filename);
+  if(statSync(file).size>20*1024*1024)throw Error("Imagem excede 20 MB: "+item.filename);
+  return {...item,file};
+ });
+}
+async function videoDuration(file){
+ return Number((await new Promise((ok,fail)=>{
+  const p=spawn("ffprobe",["-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",file]);
+  let out="";p.stdout.on("data",d=>out+=d);p.on("error",fail);
+  p.on("close",code=>code===0?ok(out):fail(Error("ffprobe falhou")));
+ })).trim());
+}
+function imageRenderArgs(source,overlays){
+ const args=["-hide_banner","-loglevel","error","-y","-i",source];
+ const filters=["[0:v]scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,ass=videos/.pilula-legendas.ass[v0]"];
+ for(let i=0;i<overlays.length;i++){
+  const item=overlays[i];
+  args.push("-loop","1","-framerate","1","-i",item.file);
+  const width=Math.round(1080*item.widthPercent/100/2)*2;
+  filters.push("["+(i+1)+":v]format=rgba,scale="+width+":-2,setsar=1,setpts=PTS-STARTPTS[img"+i+"]");
+  const y=item.position==="top"?"80":item.position==="bottom"?"H-h-100":"(H-h)/2";
+  const end=item.startSeconds+item.durationSeconds;
+  filters.push("[v"+i+"][img"+i+"]overlay=x=(W-w)/2:y="+y+":enable='between(t,"+item.startSeconds+","+end+")':eof_action=repeat:shortest=0:format=auto[v"+(i+1)+"]");
+ }
+ args.push("-filter_complex",filters.join(";"),"-map","[v"+overlays.length+"]","-map","0:a?","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart");
+ return args;
+}
 const startedAt=()=>new Date().toLocaleTimeString("pt-BR");
 const elapsed=ms=>Math.max(0,Math.floor(ms/1000))+"s";
 function log(message){console.log("["+startedAt()+"] "+message);}
@@ -98,6 +137,8 @@ const server=createServer(async(req,res)=>{
  if(data.customCuts!==undefined&&(typeof data.customCuts!=="string"||data.customCuts.length>10000)){res.writeHead(400);res.end(JSON.stringify({error:"Lista de cortes inválida."}));return;}
  if(data.usagePattern!==undefined&&(typeof data.usagePattern!=="string"||data.usagePattern.length>300)){res.writeHead(400);res.end(JSON.stringify({error:"Padrão de uso inválido."}));return;}
  if(data.usagePattern?.trim()&&(!Number.isFinite(data.usagePatternStart)||data.usagePatternStart<0||!Number.isFinite(data.usagePatternDuration)||data.usagePatternDuration<=0||data.usagePatternDuration>120)){res.writeHead(400);res.end(JSON.stringify({error:"Início ou duração inválidos para o padrão de uso."}));return;}
+ let imageOverlays;
+ try{imageOverlays=validateImageOverlays(data);}catch(e){res.writeHead(400);res.end(JSON.stringify({error:e.message}));return;}
  if(!existsSync(input)){res.writeHead(400);res.end(JSON.stringify({error:"Coloque pilula-original.mp4 na pasta videos/."}));return;}
  busy=true;
  try{
@@ -154,18 +195,24 @@ const server=createServer(async(req,res)=>{
   await run(python,["scripts/bej-video-silences.py",source,"--output",preview],"Etapa 1/3 · Corte de silêncios");
   writeFileSync(scriptFile,data.script,"utf-8");
   await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile],"Etapa 2/3 · Transcrição e legendas Whisper");
+  const duration=await videoDuration(preview);
+  if(!Number.isFinite(duration)||duration<=0)throw Error("Não foi possível identificar a duração do vídeo editado.");
   if(data.usagePattern?.trim()){
-   const duration=Number((await new Promise((ok,fail)=>{const p=spawn("ffprobe",["-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",preview]);let out="";p.stdout.on("data",d=>out+=d);p.on("error",fail);p.on("close",code=>code===0?ok(out):fail(Error("ffprobe falhou")));})).trim());
-   if(!Number.isFinite(duration)||data.usagePatternStart>=duration||data.usagePatternStart+data.usagePatternDuration>duration+0.1)throw Error("O intervalo do padrão de uso ultrapassa a duração do vídeo editado ("+duration.toFixed(1)+"s).");
+   if(data.usagePatternStart>=duration||data.usagePatternStart+data.usagePatternDuration>duration+0.1)throw Error("O intervalo do padrão de uso ultrapassa a duração do vídeo editado ("+duration.toFixed(1)+"s).");
    addUsagePatternOverlay(subtitles,data.usagePattern.trim(),data.usagePatternStart,Math.min(data.usagePatternDuration,duration-data.usagePatternStart));
    log("🧩 Padrão de uso: "+data.usagePatternStart+"s por "+data.usagePatternDuration+"s");
   }
-  await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-i",preview,"-vf","scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,ass=videos/.pilula-legendas.ass","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary],"Etapa 3/3 · Renderização vertical com legendas");
+  for(const item of imageOverlays){
+   if(item.startSeconds>=duration||item.startSeconds+item.durationSeconds>duration+0.1)
+    throw Error("A imagem "+item.filename+" ultrapassa a duração do vídeo editado ("+duration.toFixed(1)+"s).");
+  }
+  const renderArgs=imageRenderArgs(preview,imageOverlays);
+  await run("ffmpeg",[...renderArgs,temporary],"Etapa 3/3 · Renderização vertical com legendas e "+imageOverlays.length+" imagens");
   if(statSync(temporary).size===0)throw Error("Arquivo renderizado está vazio.");
   renameSync(temporary,previewSeconds>0?join(videos,"pilula-teste.mp4"):output);
   const finalFile=previewSeconds>0?join(videos,"pilula-teste.mp4"):output;
   log("🎉 Vídeo pronto: "+finalFile+" ("+(statSync(finalFile).size/1048576).toFixed(1)+" MB, "+elapsed(Date.now()-productionStarted)+")");
-  res.end(JSON.stringify({ok:true,file:previewSeconds>0?"videos/pilula-teste.mp4":"videos/pilula-editado.mp4",note:"MP4 vertical com cortes personalizados solicitados, cortes de silêncio e legendas sincronizadas. Confira o resultado antes de publicar."}));
+  res.end(JSON.stringify({ok:true,file:previewSeconds>0?"videos/pilula-teste.mp4":"videos/pilula-editado.mp4",note:"MP4 vertical com cortes, legendas sincronizadas e "+imageOverlays.length+" imagem(ns) sobreposta(s). Confira o resultado antes de publicar."}));
  }catch(e){log("❌ Erro na produção: "+(e instanceof Error?e.message:String(e)));res.writeHead(500);res.end(JSON.stringify({error:e instanceof Error?e.message:String(e)}));}
  finally{busy=false;rmSync(temporary,{force:true});rmSync(preview,{force:true});rmSync(subtitles,{force:true});rmSync(scriptFile,{force:true});rmSync(previewInput,{force:true});rmSync(cutsFile,{force:true});rmSync(manuallyCut,{force:true});rmSync(approvedFile,{force:true});}
 });
