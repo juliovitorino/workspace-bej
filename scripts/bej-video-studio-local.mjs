@@ -19,7 +19,7 @@ const output=join(videos,"pilula-editado.mp4");
 const port=4789;
 const previewSeconds=Number(process.env.BEJ_STUDIO_PREVIEW_SECONDS)||0;
 const previewInput=join(videos,".pilula-amostra.mp4");
-const python=existsSync(join(root,".venv","bin","python"))?join(root,".venv","bin","python"):"python3";
+const python=process.env.BEJ_STUDIO_PYTHON || [join(root,".venv",process.platform==="win32"?"Scripts":"bin",process.platform==="win32"?"python.exe":"python"),join(root,".venv","bin","python"),join(root,".venv","Scripts","python.exe")].find(existsSync) || (process.platform==="win32"?"python":"python3");
 let busy=false;
 function assTime(seconds){
  const cs=Math.round(seconds*100),h=Math.floor(cs/360000),m=Math.floor(cs%360000/6000),sec=Math.floor(cs%6000/100),cent=cs%100;
