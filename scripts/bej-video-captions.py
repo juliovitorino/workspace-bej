@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Transcreve fala e cria legendas curtas com timestamps por palavra."""
+import argparse
+import re
+import unicodedata
+from pathlib import Path
+
+MAX_WORDS = 5
+MAX_CHARS = 29
+MAX_DURATION = 2.6
+MIN_DURATION = 0.28
+
+def timestamp(seconds):
+    millis = max(0, round(seconds * 1000))
+    hours, rem = divmod(millis, 3600000)
+    minutes, rem = divmod(rem, 60000)
+    secs, ms = divmod(rem, 1000)
+    return f"{hours:02}:{minutes:02}:{secs:02},{ms:03}"
+
+def cues_from_words(segments):
+    cues = []
+    for segment in segments:
+        words = list(segment.words or [])
+        if not words:
+            # Fallback if the transcription model does not return word timestamps.
+            tokens = segment.text.strip().split()
+            if not tokens:
+                continue
+            duration = max(0.1, segment.end - segment.start)
+            words = [type("Word", (), {"word": " " + token, "start": segment.start + duration * i / len(tokens), "end": segment.start + duration * (i + 1) / len(tokens)}) for i, token in enumerate(tokens)]
+        group = []
+        for word in words:
+            if word.start is None or word.end is None:
+                continue
+            candidate = " ".join([w.word.strip() for w in group] + [word.word.strip()])
+            if group and (len(group) >= MAX_WORDS or len(candidate) > MAX_CHARS or word.end - group[0].start > MAX_DURATION or word.start - group[-1].end > 0.45):
+                cues.append(group)
+                group = []
+            group.append(word)
+            if word.word.strip().endswith((".", "!", "?", "…")):
+                cues.append(group)
+                group = []
+        if group:
+            cues.append(group)
+    result = []
+    for group in cues:
+        text = " ".join(w.word.strip() for w in group).strip()
+        start = max(0, group[0].start)
+        end = max(start + MIN_DURATION, group[-1].end)
+        if text:
+            result.append((start, end, text))
+    return result
+
+
+def norm(value):
+    return "".join(c for c in unicodedata.normalize("NFKD", value.casefold()) if c.isalnum() and not unicodedata.combining(c))
+
+def ass_time(value):
+    cs = max(0, round(value * 100))
+    h, rem = divmod(cs, 360000)
+    m, rem = divmod(rem, 6000)
+    sec, cent = divmod(rem, 100)
+    return f"{h}:{m:02}:{sec:02}.{cent:02}"
+
+def write_ass(path, cues, script):
+    phrases = re.findall(r"(?<!\*)\*([^*\n]+)\*(?!\*)", script)
+    spoken = [(i, j, norm(w)) for i, (_, _, words) in enumerate(cues) for j, w in enumerate(words)]
+    spoken = [item for item in spoken if item[2]]
+    selected = set()
+    cursor = 0
+    matched = 0
+    for phrase in phrases:
+        target = [norm(w) for w in phrase.split() if norm(w)]
+        if not target:
+            continue
+        for pos in range(cursor, len(spoken) - len(target) + 1):
+            if [x[2] for x in spoken[pos:pos + len(target)]] == target:
+                selected.update((i, j) for i, j, _ in spoken[pos:pos + len(target)])
+                cursor = pos + len(target)
+                matched += 1
+                break
+    header = """[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Arial,52,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,4,0,2,75,75,245,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    lines = [header]
+    for i, (start, end, words) in enumerate(cues):
+        parts = []
+        for j, word in enumerate(words):
+            clean = word.replace("{", "(").replace("}", ")")
+            if (i, j) in selected:
+                parts.append(r"{\c&H00D7FF&}" + clean + r"{\c&HFFFFFF&}")
+            else:
+                parts.append(clean)
+        lines.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Default,,0,0,0,,{' '.join(parts)}\n")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(lines), encoding="utf-8")
+    print(f"Destaques do roteiro reconhecidos: {matched}/{len(phrases)}", flush=True)
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("video", type=Path)
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--model", default="small")
+    parser.add_argument("--script", type=Path)
+    args = parser.parse_args()
+    try:
+        from faster_whisper import WhisperModel
+    except ImportError:
+        parser.error("Instale o transcritor uma vez: python3 -m pip install faster-whisper")
+    model = WhisperModel(args.model, device="cpu", compute_type="int8")
+    segments, _ = model.transcribe(str(args.video), beam_size=5, vad_filter=True, language=None, word_timestamps=True)
+    cues = cues_from_words(segments)
+    if not cues:
+        raise RuntimeError("Nenhuma fala detectada. Verifique o áudio do vídeo.")
+    script = args.script.read_text(encoding="utf-8") if args.script else ""
+    write_ass(args.output, [(a, b, t.split()) for a, b, t in cues], script)
+    print(f"Legendas geradas: {len(cues)} trechos, {args.output}", flush=True)
+
+if __name__ == "__main__":
+    main()

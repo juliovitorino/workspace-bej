@@ -13,6 +13,7 @@ import { ShareStudyButton, studyShareText } from "./ShareStudyButton";
 import { createStudyDeepLink } from "../utils/studyDeepLink";
 import { useExampleAudio } from "../features/study/useExampleAudio";
 import { DonationFooter } from "../features/donation/DonationFooter";
+import { VideoPreparation } from "./VideoPreparation";
 import type { DonationConfig } from "../features/donation/donationConfig";
 
 
@@ -261,6 +262,7 @@ export function IntentionDetails({
   const youtubePillScript = useRef<string | null>(null);
   const [showYoutubePrintOption, setShowYoutubePrintOption] = useState(false);
   const [youtubePillCopyStatus, setYoutubePillCopyStatus] = useState<"copied" | "error" | null>(null);
+  const [videoPreparationOpen, setVideoPreparationOpen] = useState(false);
   const pillCopyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const youtubePillCopyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -316,6 +318,7 @@ export function IntentionDetails({
     setYoutubePillCopyStatus(null);
     youtubePillScript.current = null;
     setShowYoutubePrintOption(false);
+    setVideoPreparationOpen(false);
     setHqZoom(1);
   }, [item?.id, language]);
 
@@ -1490,6 +1493,22 @@ Mandatório:
                 Não imprimir
               </button>
             </div>
+          )}
+          {isAuthorMode() && (
+            <button type="button" className="secondary-button"
+              onClick={() => setVideoPreparationOpen(true)}
+              title="Preparar vídeo a partir do roteiro da Pílula YouTube"
+              aria-label="Preparar vídeo">
+              <span aria-hidden="true">🎬</span>
+              <span>Preparar vídeo</span>
+            </button>
+          )}
+          {isAuthorMode() && videoPreparationOpen && (
+            <VideoPreparation
+              intentionId={item.id}
+              initialTitle={item.intention}
+              onClose={() => setVideoPreparationOpen(false)}
+            />
           )}
           {isAuthorMode() && youtubePillCopyStatus === "error" && (
             <span role="alert">Não foi possível copiar a Pílula do YouTube.</span>

@@ -41,26 +41,31 @@ const links: { part: BodyPart; x: number; y: number }[] = [
 ];
 
 export function BrainLearningPage() {
-  const [selected, setSelected] = useState("wrg");
+  const [selected, setSelected] = useState("hashmap");
   const sequence = useRef<BodyPart[]>([]);
+  const wrgArmed = useRef(false);
+  const hashmapButtonRef = useRef<HTMLButtonElement>(null);
   const lastTap = useRef(0);
   const messageTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [eggMessage, setEggMessage] = useState("");
+
+  useEffect(() => { hashmapButtonRef.current?.focus({ preventScroll: true }); }, []);
 
   useEffect(() => () => {
     if (messageTimer.current) clearTimeout(messageTimer.current);
   }, []);
 
   function tapSecret(part: BodyPart) {
-    if (selected !== "wrg" || !window.matchMedia("(max-width: 820px) and (pointer: coarse)").matches) return;
+    // A sequência secreta funciona tanto com mouse quanto com toque.
     const now = Date.now();
-    if (now - lastTap.current > 4000) sequence.current = [];
+    if (!wrgArmed.current || now - lastTap.current > 4000) { sequence.current = []; wrgArmed.current = false; return; }
     lastTap.current = now;
     const expected: BodyPart[] = ["Cérebro", "Olhos", "Boca"];
     const index = sequence.current.length;
     sequence.current = part === expected[index] ? [...sequence.current, part] : part === expected[0] ? [part] : [];
     if (sequence.current.length !== expected.length) return;
     sequence.current = [];
+    wrgArmed.current = false;
     try {
       const enabled = toggleAuthorMode();
       setEggMessage(enabled ? "EASTER EGG ATIVADO" : "EASTER EGG DESATIVADO");
@@ -147,9 +152,9 @@ export function BrainLearningPage() {
 
       <div className="bej-brain-activities" role="group" aria-label="Escolha uma atividade de aprendizagem">
         {activities.map(item => (
-          <button key={item.id} type="button" className={selected === item.id ? "bej-brain-activity selected" : "bej-brain-activity"}
+          <button key={item.id} ref={item.id === "hashmap" ? hashmapButtonRef : undefined} type="button" className={selected === item.id ? "bej-brain-activity selected" : "bej-brain-activity"}
             style={{ "--activity-color": item.color } as CSSProperties}
-            aria-pressed={selected === item.id} onClick={() => { sequence.current = []; setSelected(item.id); }}>
+            aria-pressed={selected === item.id} onClick={() => { sequence.current = []; wrgArmed.current = item.id === "wrg"; lastTap.current = Date.now(); setSelected(item.id); }}>
             <span aria-hidden="true">{item.icon}</span><span>{item.label}</span>
           </button>
         ))}

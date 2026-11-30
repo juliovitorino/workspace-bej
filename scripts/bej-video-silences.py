@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""BEJ Video Studio: conservative silence trimming using local FFmpeg/FFprobe.
+
+Usage:
+  python3 scripts/bej-video-silences.py input.mp4 --output preview.mp4
+Requires ffmpeg and ffprobe on PATH. Does not overwrite the input.
+"""
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+
+def run(args):
+    return subprocess.run(args, text=True, capture_output=True, check=True)
+
+
+def probe_duration(path):
+    result = run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                  "-of", "default=noprint_wrappers=1:nokey=1", str(path)])
+    return float(result.stdout.strip())
+
+
+def find_silences(path, threshold, minimum, duration):
+    result = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-nostdin", "-i", str(path), "-af",
+         f"silencedetect=noise={threshold}dB:d={minimum}", "-f", "null", "-"],
+        text=True, capture_output=True
+    )
+    if result.returncode:
+        raise RuntimeError(result.stderr[-2500:])
+    starts = []
+    intervals = []
+    for line in result.stderr.splitlines():
+        match = re.search(r"silence_start:\s*([0-9.]+)", line)
+        if match:
+            starts.append(float(match.group(1)))
+        match = re.search(r"silence_end:\s*([0-9.]+)", line)
+        if match and starts:
+            intervals.append((starts.pop(0), float(match.group(1))))
+    for start in starts:
+        intervals.append((start, duration))
+    return [(max(0, a), min(duration, b)) for a, b in intervals if b > a]
+
+
+def build_cuts(silences, duration, minimum_cut, margin):
+    cuts = []
+    for start, end in silences:
+        a = max(0, start + margin)
+        b = min(duration, end - margin)
+        if b - a >= minimum_cut:
+            cuts.append((a, b))
+    return cuts
+
+
+def keep_segments(cuts, duration):
+    keeps = []
+    cursor = 0.0
+    for a, b in cuts:
+        if a > cursor + 0.001:
+            keeps.append((cursor, a))
+        cursor = b
+    if duration > cursor + 0.001:
+        keeps.append((cursor, duration))
+    return keeps
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("input", type=Path)
+    parser.add_argument("--output", type=Path, default=Path("bej-preview.mp4"))
+    parser.add_argument("--noise-db", type=float, default=-35.0)
+    parser.add_argument("--min-silence", type=float, default=0.55)
+    parser.add_argument("--min-cut", type=float, default=2.0,
+                        help="Only remove silences with at least this much removable time")
+    parser.add_argument("--margin", type=float, default=0.30,
+                        help="Seconds preserved on each side of detected silence")
+    parser.add_argument("--report", type=Path, default=None)
+    args = parser.parse_args()
+    if args.input.resolve() == args.output.resolve():
+        parser.error("O arquivo de saída deve ser diferente do original.")
+    if not args.input.is_file():
+        parser.error("Arquivo de vídeo não encontrado.")
+    if args.min_cut <= 0 or args.margin < 0 or args.min_silence <= 0:
+        parser.error("Os parâmetros de duração devem ser positivos.")
+    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+        parser.error("FFmpeg e FFprobe precisam estar instalados no PATH.")
+    try:
+        duration = probe_duration(args.input)
+        silences = find_silences(args.input, args.noise_db, args.min_silence, duration)
+        cuts = build_cuts(silences, duration, args.min_cut, args.margin)
+        keeps = keep_segments(cuts, duration)
+        report = {
+            "input": str(args.input), "output": str(args.output),
+            "duration_seconds": duration, "noise_db": args.noise_db,
+            "min_silence_seconds": args.min_silence, "min_cut_seconds": args.min_cut,
+            "margin_seconds": args.margin,
+            "detected_silences": [{"start": a, "end": b} for a, b in silences],
+            "proposed_cuts": [{"start": a, "end": b} for a, b in cuts],
+            "kept_segments": [{"start": a, "end": b} for a, b in keeps],
+            "estimated_removed_seconds": sum(b - a for a, b in cuts),
+            "warning": "Cortes baseados apenas em silêncio. Revise a prévia antes de publicar."
+        }
+        report_path = args.report or args.output.with_suffix(".cuts.json")
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        if not cuts:
+            print(f"Nenhum silêncio elegível. Relatório: {report_path}")
+            return 0
+        if not keeps:
+            raise RuntimeError("Não restaram trechos de vídeo após os cortes.")
+        # Re-encode at exact timestamps; preserve original dimensions and frame rate.
+        filters = []
+        for i, (start, end) in enumerate(keeps):
+            filters.append(f"[0:v]trim=start={start:.6f}:end={end:.6f},setpts=PTS-STARTPTS[v{i}]")
+            filters.append(f"[0:a]atrim=start={start:.6f}:end={end:.6f},asetpts=PTS-STARTPTS[a{i}]")
+        inputs = "".join(f"[v{i}][a{i}]" for i in range(len(keeps)))
+        filters.append(f"{inputs}concat=n={len(keeps)}:v=1:a=1[v][a]")
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        run(["ffmpeg", "-hide_banner", "-y", "-nostdin", "-i", str(args.input),
+             "-filter_complex", ";".join(filters), "-map", "[v]", "-map", "[a]",
+             "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+             "-movflags", "+faststart", str(args.output)])
+        rendered = probe_duration(args.output)
+        print(f"Prévia: {args.output} ({rendered:.2f}s)")
+        print(f"Relatório: {report_path} | Cortes: {len(cuts)}")
+        return 0
+    except (subprocess.CalledProcessError, RuntimeError, ValueError) as error:
+        print(f"Falha: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

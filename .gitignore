@@ -114,3 +114,13 @@ secrets.json
 # Generated local files
 # =========================
 *.local.json
+# BEJ Video Studio — raw footage, previews, renders and local cut reports
+/videos/
+
+# BEJ local Remotion staging and render outputs
+/video-studio/public/source.mp4
+/video-studio/node_modules/
+/video-studio/out/
+
+# Python transcription environment
+.venv/
