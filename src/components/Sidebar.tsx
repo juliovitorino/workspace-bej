@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 const SIDEBAR_COLLAPSED_KEY = "bej-sidebar-collapsed";
 import type { ThemePreference } from "../theme";
-export type AppView = "settings" | "study-dashboard" | "extra-activities" | "personal-flashcards" | "memory-flashcards" | "hashmap" | "exercises" | "speaking-game" | "would-you-rather" | "chunk-flashcards" | "favorite-chunks" | "interpretation" | "shadowing" | "small-talk" | "brain-learning" | "donation";
+export type AppView = "settings" | "study-dashboard" | "extra-activities" | "personal-flashcards" | "memory-flashcards" | "daily-phrases" | "hashmap" | "exercises" | "speaking-game" | "would-you-rather" | "chunk-flashcards" | "favorite-chunks" | "interpretation" | "shadowing" | "small-talk" | "brain-learning" | "donation";
 interface SidebarProps {
   theme: ThemePreference;
   onThemeChange: (theme: ThemePreference) => void;
@@ -61,6 +61,7 @@ const menuItems: Array<{
       icon: "🗂️"
     },
     ...(favoriteChunkCount > 0 ? [{ id: "favorite-chunks" as AppView, label: t("favorites.title"), icon: "⭐" }] : []),
+    { id: "daily-phrases", label: "Frases do Dia a Dia", icon: "💬" },
     {
       id: "memory-flashcards",
       label: t("memory.title"),
