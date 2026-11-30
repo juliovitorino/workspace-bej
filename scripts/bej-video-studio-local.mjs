@@ -1,6 +1,6 @@
 import {createServer} from "node:http";
 import {spawn} from "node:child_process";
-import {existsSync,mkdirSync,renameSync,rmSync,statSync,writeFileSync,readFileSync} from "node:fs";
+import {existsSync,mkdirSync,renameSync,rmSync,statSync,writeFileSync,readFileSync,readdirSync} from "node:fs";
 import {resolve,join} from "node:path";
 import {fileURLToPath} from "node:url";
 const root=resolve(fileURLToPath(new URL("..",import.meta.url)));
@@ -56,11 +56,28 @@ function run(command,args,label){
  });
 }
 const allowed=new Set(["http://localhost:5173","http://127.0.0.1:5173","http://localhost:4173","http://127.0.0.1:4173"]);
+const imageFilename=/^[a-zA-Z0-9][a-zA-Z0-9._ -]{0,199}\\.(?:png|jpe?g)$/i;
+function listImages(){
+ if(!existsSync(videos))return [];
+ return readdirSync(videos,{withFileTypes:true}).filter(entry=>entry.isFile()&&imageFilename.test(entry.name)).map(entry=>({name:entry.name})).sort((a,b)=>a.name.localeCompare(b.name));
+}
 const server=createServer(async(req,res)=>{
  const origin=req.headers.origin;
- if(origin&&allowed.has(origin)){res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Access-Control-Allow-Methods","POST, OPTIONS");res.setHeader("Access-Control-Allow-Headers","Content-Type");res.setHeader("Vary","Origin");}
+ if(origin&&allowed.has(origin)){res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Access-Control-Allow-Methods","GET, POST, OPTIONS");res.setHeader("Access-Control-Allow-Headers","Content-Type");res.setHeader("Vary","Origin");}
  res.setHeader("Content-Type","application/json; charset=utf-8");
  if(req.method==="OPTIONS"){res.writeHead(origin&&allowed.has(origin)?204:403);res.end();return;}
+ if(req.method==="GET"&&origin&&allowed.has(origin)){
+  if(req.url==="/images"){res.end(JSON.stringify({ok:true,images:listImages()}));return;}
+  if(req.url?.startsWith("/images/")){
+   let name;try{name=decodeURIComponent(req.url.slice("/images/".length));}catch{res.writeHead(400);res.end(JSON.stringify({error:"Nome inválido."}));return;}
+   if(!imageFilename.test(name)||name==="."||name===".."){res.writeHead(400);res.end(JSON.stringify({error:"Imagem inválida."}));return;}
+   const file=join(videos,name);
+   if(!existsSync(file)||!statSync(file).isFile()){res.writeHead(404);res.end(JSON.stringify({error:"Imagem não encontrada."}));return;}
+   const bytes=readFileSync(file);if(bytes.length>20*1024*1024){res.writeHead(413);res.end(JSON.stringify({error:"Imagem muito grande."}));return;}
+   res.setHeader("Content-Type",/\\.png$/i.test(name)?"image/png":"image/jpeg");
+   res.setHeader("Cache-Control","no-store");res.end(bytes);return;
+  }
+ }
  if(req.method!=="POST"||!["/generate","/review-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
  if(busy){res.writeHead(409);res.end(JSON.stringify({error:"Já existe uma renderização em andamento."}));return;}
  let body="";for await(const chunk of req){body+=chunk;if(body.length>100000){res.writeHead(413);res.end();return;}}
