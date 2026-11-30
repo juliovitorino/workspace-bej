@@ -115,7 +115,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     setImagesLoading(true);
     setImageLibraryError("");
     try {
-      const response = await fetch("http://127.0.0.1:4789/images");
+      const response = await fetch("http://127.0.0.1:4789/images?intentionId=" + encodeURIComponent(intentionId));
       const data: { ok?: boolean; images?: { name: string }[]; error?: string } = await response.json();
       if (!response.ok || !data.ok || !Array.isArray(data.images)) throw new Error(data.error || "Falha ao listar imagens.");
       setLocalImages(data.images.map(image => image.name));
@@ -351,13 +351,14 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         </div>
         <p>O padrão aparece no topo do MP4 durante o intervalo informado, após os cortes de fala e silêncio. Não altera as legendas inferiores.</p>
         <section aria-label="Biblioteca local de imagens" style={{ margin: "1rem 0", padding: "1rem", border: "1px solid #888", borderRadius: "8px" }}>
-          <h3>🖼️ Imagens da pasta videos/</h3>
+          <h3>🖼️ Imagens da pasta videos/{intentionId}/</h3>
           <p>Prepare no Windows ou no MacBook. Apenas nomes e configurações entram no projeto JSON; as imagens não são enviadas ao GitHub. Nesta etapa, a renderização ainda não incorpora as imagens.</p>
+          <p style={{ overflowWrap: "anywhere" }}><code>videos/{intentionId}/</code></p>
           <button type="button" className="secondary-button" disabled={imagesLoading} onClick={() => void refreshImages()}>{imagesLoading ? "⏳ Lendo..." : "🔄 Listar imagens locais"}</button>
           {imageLibraryError && <p role="alert">{imageLibraryError}</p>}
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "1rem" }}>
             {localImages.map(name => <div key={name} style={{ width: "140px", border: "1px solid #888", borderRadius: "8px", padding: "0.5rem" }}>
-              <img src={"http://127.0.0.1:4789/images/" + encodeURIComponent(name)} alt={name} loading="lazy" style={{ width: "100%", height: "100px", objectFit: "contain" }} />
+              <img src={"http://127.0.0.1:4789/images/" + encodeURIComponent(intentionId) + "/" + encodeURIComponent(name)} alt={name} loading="lazy" style={{ width: "100%", height: "100px", objectFit: "contain" }} />
               <p style={{ overflowWrap: "anywhere", fontSize: "0.8rem" }}>{name}</p>
               <button type="button" className="secondary-button" onClick={() => addOverlay(name)}>+ Usar</button>
             </div>)}
