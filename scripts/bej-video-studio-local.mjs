@@ -1,6 +1,6 @@
 import {createServer} from "node:http";
 import {spawn} from "node:child_process";
-import {existsSync,mkdirSync,renameSync,rmSync,statSync} from "node:fs";
+import {existsSync,mkdirSync,renameSync,rmSync,statSync,writeFileSync} from "node:fs";
 import {resolve,join} from "node:path";
 import {fileURLToPath} from "node:url";
 const root=resolve(fileURLToPath(new URL("..",import.meta.url)));
@@ -8,7 +8,8 @@ const videos=join(root,"videos");
 const input=join(videos,"pilula-original.mp4");
 const preview=join(videos,".pilula-previa.mp4");
 const temporary=join(videos,".pilula-editado.tmp.mp4");
-const subtitles=join(videos,".pilula-legendas.srt");
+const subtitles=join(videos,".pilula-legendas.ass");
+const scriptFile=join(videos,".pilula-roteiro.txt");
 const output=join(videos,"pilula-editado.mp4");
 const port=4789;
 const previewSeconds=Number(process.env.BEJ_STUDIO_PREVIEW_SECONDS)||0;
@@ -60,14 +61,15 @@ const server=createServer(async(req,res)=>{
    await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-ss","0","-i",input,"-t",String(previewSeconds),"-c","copy","-avoid_negative_ts","make_zero",previewInput],"Amostra curta para teste");
   }
   await run(python,["scripts/bej-video-silences.py",previewSeconds>0?previewInput:input,"--output",preview],"Etapa 1/3 · Corte de silêncios");
-  await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles],"Etapa 2/3 · Transcrição e legendas Whisper");
-  await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-i",preview,"-vf","scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,subtitles=videos/.pilula-legendas.srt:force_style=FontName=Arial\\,FontSize=10\\,PrimaryColour=&H00FFFFFF\\,OutlineColour=&H00000000\\,BorderStyle=1\\,Outline=2\\,Shadow=0\\,Alignment=2\\,MarginV=70","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary],"Etapa 3/3 · Renderização vertical com legendas");
+  writeFileSync(scriptFile,data.script,"utf-8");
+  await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile],"Etapa 2/3 · Transcrição e legendas Whisper");
+  await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-i",preview,"-vf","scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,ass=videos/.pilula-legendas.ass","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary],"Etapa 3/3 · Renderização vertical com legendas");
   if(statSync(temporary).size===0)throw Error("Arquivo renderizado está vazio.");
   renameSync(temporary,previewSeconds>0?join(videos,"pilula-teste.mp4"):output);
   const finalFile=previewSeconds>0?join(videos,"pilula-teste.mp4"):output;
   log("🎉 Vídeo pronto: "+finalFile+" ("+(statSync(finalFile).size/1048576).toFixed(1)+" MB, "+elapsed(Date.now()-productionStarted)+")");
   res.end(JSON.stringify({ok:true,file:previewSeconds>0?"videos/pilula-teste.mp4":"videos/pilula-editado.mp4",note:"MP4 vertical com cortes conservadores de silêncio e legendas automáticas sincronizadas. Revise a transcrição: o reconhecimento pode errar português e inglês; cortes de erros de fala ainda não são automáticos."}));
  }catch(e){log("❌ Erro na produção: "+(e instanceof Error?e.message:String(e)));res.writeHead(500);res.end(JSON.stringify({error:e instanceof Error?e.message:String(e)}));}
- finally{busy=false;rmSync(temporary,{force:true});rmSync(preview,{force:true});rmSync(subtitles,{force:true});rmSync(previewInput,{force:true});}
+ finally{busy=false;rmSync(temporary,{force:true});rmSync(preview,{force:true});rmSync(subtitles,{force:true});rmSync(scriptFile,{force:true});rmSync(previewInput,{force:true});}
 });
 server.listen(port,"127.0.0.1",()=>console.log("BEJ Video Studio local: http://127.0.0.1:"+port+(previewSeconds>0?" — MODO TESTE "+previewSeconds+"s":"")+" — mantenha este terminal aberto."));
