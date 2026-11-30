@@ -41,7 +41,7 @@ const links: { part: BodyPart; x: number; y: number }[] = [
 ];
 
 export function BrainLearningPage() {
-  const [selected, setSelected] = useState("wrg");
+  const [selected, setSelected] = useState("hashmap");
   const sequence = useRef<BodyPart[]>([]);
   const lastTap = useRef(0);
   const messageTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -52,7 +52,7 @@ export function BrainLearningPage() {
   }, []);
 
   function tapSecret(part: BodyPart) {
-    if (selected !== "wrg" || !window.matchMedia("(max-width: 820px) and (pointer: coarse)").matches) return;
+    if (!window.matchMedia("(max-width: 820px) and (pointer: coarse)").matches) return;
     const now = Date.now();
     if (now - lastTap.current > 4000) sequence.current = [];
     lastTap.current = now;
