@@ -13,7 +13,9 @@ interface Production {
   cuts?: VideoProject["cuts"];
   localVideoFilename?: string;
 }
-interface CutProposal { id: number; phrase: string; recognized: string; start: number; end: number; similarity: number; }
+interface CutCandidate { id: number; recognized: string; start: number; end: number; similarity: number; }
+interface CutProposal { id: number; phrase: string; candidates: CutCandidate[]; }
+interface CutSelection { id: number; candidateId: number; approved: boolean; }
 const STORAGE_KEY = "bej-video-productions-v1";
 
 function readProductions(): Production[] {
@@ -70,7 +72,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const [error, setError] = useState("");
   const [generating, setGenerating] = useState(false);
   const [proposals, setProposals] = useState<CutProposal[]>([]);
-  const [approvedIds, setApprovedIds] = useState<number[]>([]);
+  const [selections, setSelections] = useState<CutSelection[]>([]);
 
   const relevant = productions.filter(entry => entry.intentionId === intentionId)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -121,18 +123,18 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     setTitle(entry.title);
     setScript(entry.script);
     setCustomCuts(entry.customCuts ?? "");
-    setProposals([]); setApprovedIds([]);
+    setProposals([]); setSelections([]);
     setError("");
     setMessage("");
   }
 
   async function reviewCuts() {
     if (!script.trim() || !customCuts.trim()) { setError("Informe o roteiro e os cortes."); return; }
-    setGenerating(true); setError(""); setProposals([]); setApprovedIds([]); setMessage("Analisando falas com Whisper...");
+    setGenerating(true); setError(""); setProposals([]); setSelections([]); setMessage("Analisando falas com Whisper...");
     try {
       const response = await fetch("http://127.0.0.1:4789/review-cuts", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ script, customCuts, approvedIds })
+        body: JSON.stringify({ script, customCuts })
       });
       const result: { ok?: boolean; error?: string; proposals?: CutProposal[] } = await response.json();
       if (!response.ok || !result.ok || !result.proposals) throw new Error(result.error || "Falha na análise.");
@@ -146,12 +148,12 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
 
   async function generateVideo() {
     if (!script.trim()) { setError("Cole o roteiro da Pílula."); return; }
-    if (customCuts.trim() && (!proposals.length || approvedIds.length !== proposals.length)) { setError("Analise e aprove todos os cortes antes de gerar."); return; }
+    if (customCuts.trim() && (!proposals.length || (selections.length !== proposals.length || selections.some(item => !item.approved)))) { setError("Analise e aprove todos os cortes antes de gerar."); return; }
     setGenerating(true); setError(""); setMessage("Gerando vídeo no MacBook...");
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ script, customCuts })
+        body: JSON.stringify({ script, customCuts, selections })
       });
       const result: { ok?: boolean; error?: string; file?: string; note?: string } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
@@ -241,18 +243,25 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
           <label htmlFor="bej-video-script">Roteiro exato do teleprompter</label>
           <button type="button" className="secondary-button" onClick={() => void pasteScript()}>📋 Colar</button>
         </div>
-        <textarea id="bej-video-script" value={script} onChange={event => { setScript(event.target.value); setProposals([]); setApprovedIds([]); setMessage(""); }} rows={13} placeholder="Cole aqui o texto copiado da Pílula YouTube. Você poderá substituí-lo depois da gravação." style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
+        <textarea id="bej-video-script" value={script} onChange={event => { setScript(event.target.value); setProposals([]); setSelections([]); setMessage(""); }} rows={13} placeholder="Cole aqui o texto copiado da Pílula YouTube. Você poderá substituí-lo depois da gravação." style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
         <label htmlFor="bej-video-custom-cuts">✂️ Cortes personalizados por fala (opcional)</label>
-        <p>Separe as falas com ponto e vírgula (;). O Whisper procura cada fala no vídeo e mostra correspondências exatas ou aproximadas para sua aprovação. Cortes ambíguos não são propostos automaticamente.</p>
-        <textarea id="bej-video-custom-cuts" value={customCuts} onChange={event => { setCustomCuts(event.target.value); setProposals([]); setApprovedIds([]); setMessage(""); }} rows={5} placeholder="Back then, I was going to school by bike; Deixa eu falar isso de novo;" style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
+        <p>Separe as falas com ponto e vírgula (;). O Whisper procura cada fala no vídeo e mostra correspondências exatas ou aproximadas para sua aprovação. Escolha um dos até três candidatos e aprove explicitamente o trecho que deseja remover.</p>
+        <textarea id="bej-video-custom-cuts" value={customCuts} onChange={event => { setCustomCuts(event.target.value); setProposals([]); setSelections([]); setMessage(""); }} rows={5} placeholder="Back then, I was going to school by bike; Deixa eu falar isso de novo;" style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
         {customCuts.trim() && <button type="button" className="secondary-button" disabled={generating || !script.trim()} onClick={() => void reviewCuts()}>{generating ? "⏳ Analisando..." : "🔎 Analisar cortes"}</button>}
         {proposals.length > 0 && <section aria-label="Revisão dos cortes" style={{ margin: "1rem 0" }}>
           <h3>✂️ Revisão dos cortes propostos</h3>
           {proposals.map(proposal => <div key={proposal.id} style={{ padding: "0.75rem", border: "1px solid #888", borderRadius: "8px", marginBottom: "0.75rem" }}>
-            <p><strong>Corte {proposal.id}</strong> — {proposal.start.toFixed(2)}s a {proposal.end.toFixed(2)}s · {Math.round(proposal.similarity * 100)}% de similaridade</p>
-            <p>Solicitado: {proposal.phrase}</p>
-            <p>Whisper reconheceu: <strong>{proposal.recognized}</strong></p>
-            <label><input type="checkbox" checked={approvedIds.includes(proposal.id)} onChange={event => setApprovedIds(current => event.target.checked ? [...current, proposal.id] : current.filter(id => id !== proposal.id))} /> Aprovo remover este trecho</label>
+            <p><strong>Corte {proposal.id}</strong> — solicitado: {proposal.phrase}</p>
+            {proposal.candidates.length === 0 && <p>Nenhum candidato encontrado. Ajuste a frase e analise novamente.</p>}
+            {proposal.candidates.map(candidate => {
+              const selected = selections.find(item => item.id === proposal.id && item.candidateId === candidate.id);
+              return <label key={candidate.id} style={{ display: "block", margin: "0.5rem 0", padding: "0.5rem", border: "1px solid #aaa", borderRadius: "6px" }}>
+                <input type="radio" name={"bej-cut-" + proposal.id} checked={Boolean(selected)} onChange={() => setSelections(current => [...current.filter(item => item.id !== proposal.id), { id: proposal.id, candidateId: candidate.id, approved: false }])} />
+                <strong> Opção {candidate.id}</strong> · {candidate.start.toFixed(2)}s a {candidate.end.toFixed(2)}s · {Math.round(candidate.similarity * 100)}% de similaridade
+                <div>Whisper: {candidate.recognized}</div>
+                {selected && <span style={{ display: "block", marginTop: "0.5rem" }}><input type="checkbox" checked={selected.approved} onChange={event => setSelections(current => current.map(item => item.id === proposal.id ? { ...item, approved: event.target.checked } : item))} /> Aprovo remover este trecho</span>}
+              </label>;
+            })}
           </div>)}
         </section>}
         <p>Entrada fixa: <code>videos/pilula-original.mp4</code>. Saída: <code>videos/pilula-editado.mp4</code>.</p>
