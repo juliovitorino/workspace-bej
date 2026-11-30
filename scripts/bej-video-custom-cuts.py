@@ -45,27 +45,30 @@ def main():
         proposals = []
         for number, phrase in enumerate(phrases, 1):
             target = [norm(t) for t in phrase.split() if norm(t)]
-            exact = [i for i in range(len(tokens)-len(target)+1) if tokens[i:i+len(target)] == target] if target else []
-            if len(exact) == 1:
-                index, score = exact[0], 1.0
-            elif not exact and target and len(tokens) >= len(target):
-                candidates = sorted(((difflib.SequenceMatcher(None,target,tokens[i:i+len(target)]).ratio(),i) for i in range(len(tokens)-len(target)+1)), reverse=True)
-                score, index = candidates[0]
-                if score < 0.65 or (len(candidates)>1 and candidates[1][0] >= score - 0.03):
-                    raise ValueError(f"Corte {number}: correspondência ambígua ou fraca. Consulte {report_path} e ajuste a frase.")
-            else:
-                raise ValueError(f"Corte {number}: {len(exact)} correspondências exatas; refine a frase.")
-            start = max(0,words[index].start-0.08)
-            end = words[index+len(target)-1].end+0.08
-            proposals.append({"id":number,"phrase":phrase,"recognized":" ".join(w.word.strip() for w in words[index:index+len(target)]),"start":round(start,3),"end":round(end,3),"similarity":round(score,3)})
+            candidates = []
+            if target:
+                for width in sorted(set([max(1,len(target)-1),len(target),len(target)+1])):
+                    for index in range(max(0,len(tokens)-width+1)):
+                        score = difflib.SequenceMatcher(None,target,tokens[index:index+width]).ratio()
+                        candidates.append((score,index,width))
+            candidates.sort(key=lambda x: (-x[0],x[1],x[2]))
+            choices = []
+            for score,index,width in candidates:
+                if any(not (index+width <= chosen["wordStart"] or index >= chosen["wordEnd"]) for chosen in choices):
+                    continue
+                choices.append({"id":len(choices)+1,"recognized":" ".join(w.word.strip() for w in words[index:index+width]),"start":round(max(0,words[index].start-0.08),3),"end":round(words[index+width-1].end+0.08,3),"similarity":round(score,3),"wordStart":index,"wordEnd":index+width})
+                if len(choices)==3:
+                    break
+            for choice in choices:
+                choice.pop("wordStart")
+                choice.pop("wordEnd")
+            proposals.append({"id":number,"phrase":phrase,"candidates":choices})
         if args.plan:
             args.plan.write_text(json.dumps(proposals,ensure_ascii=False,indent=2),encoding="utf-8")
         print("Propostas de corte: "+json.dumps(proposals,ensure_ascii=False),flush=True)
         if args.review:
             return
-        if any(p["similarity"] < 1 for p in proposals):
-            raise ValueError("Existem cortes aproximados. Use a revisão antes de aplicar.")
-        cuts = [(p["start"],p["end"],p["phrase"]) for p in proposals]
+        raise ValueError("Use a revisão e aprovação dos candidatos antes de aplicar os cortes.")
     cuts.sort()
     if any(a < 0 or b <= a for a,b,_ in cuts):
         raise ValueError("Intervalos inválidos no plano de cortes.")
