@@ -19,9 +19,10 @@ export function DailyPhraseButton({ item, exampleId }: { item: MentalIntention; 
     style={{ width: "2.5rem", minWidth: "2.5rem", height: "2.5rem", minHeight: "2.5rem", flex: "0 0 2.5rem", margin: 0, padding: 0, border: "none", background: "transparent", color: selected ? "var(--accent)" : "currentColor", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
     onClick={event => { event.stopPropagation(); setDailyPhrase(item.id, exampleId, !selected); }}>
     <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5 3.5h9l5 5v3" /><path d="M14 3.5v5h5" /><path d="M5 3.5v17h7" /><path d="M8 11h5M8 14h3" />
-      <path d="M14.5 13.5a7 7 0 0 1 6.2 10l-2.9-1.2a7 7 0 1 1-3.3-8.8Z" transform="translate(-1 -2) scale(.9)" fill={selected ? "currentColor" : "none"} fillOpacity={selected ? 0.14 : 0} />
-      <circle cx="13.8" cy="16.8" r=".7" fill="currentColor" stroke="none" /><circle cx="16.8" cy="16.8" r=".7" fill="currentColor" stroke="none" /><circle cx="19.8" cy="16.8" r=".7" fill="currentColor" stroke="none" />
+      <path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1.1L3 20l1.2-4.5a8.5 8.5 0 1 1 16.3-4.5Z" fill={selected ? "currentColor" : "none"} fillOpacity={selected ? 0.14 : 0} />
+      <circle cx="8" cy="11.5" r="1" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="11.5" r="1" fill="currentColor" stroke="none" />
+      <circle cx="16" cy="11.5" r="1" fill="currentColor" stroke="none" />
     </svg>
   </button>;
 }
