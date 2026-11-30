@@ -1,0 +1,46 @@
+import {createServer} from "node:http";
+import {spawn} from "node:child_process";
+import {existsSync,mkdirSync,renameSync,rmSync,statSync} from "node:fs";
+import {resolve,join} from "node:path";
+import {fileURLToPath} from "node:url";
+const root=resolve(fileURLToPath(new URL("..",import.meta.url)));
+const videos=join(root,"videos");
+const input=join(videos,"pilula-original.mp4");
+const preview=join(videos,".pilula-previa.mp4");
+const temporary=join(videos,".pilula-editado.tmp.mp4");
+const output=join(videos,"pilula-editado.mp4");
+const port=4789;
+let busy=false;
+function run(command,args){
+ return new Promise((ok,fail)=>{
+  const p=spawn(command,args,{cwd:root,stdio:["ignore","pipe","pipe"]});
+  let err="";
+  p.stderr.on("data",d=>{err=(err+d.toString()).slice(-4000);});
+  p.on("error",fail);
+  p.on("close",code=>code===0?ok():fail(new Error(command+" falhou: "+err)));
+ });
+}
+const allowed=new Set(["http://localhost:5173","http://127.0.0.1:5173","http://localhost:4173","http://127.0.0.1:4173"]);
+const server=createServer(async(req,res)=>{
+ const origin=req.headers.origin;
+ if(origin&&allowed.has(origin)){res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Vary","Origin");}
+ res.setHeader("Content-Type","application/json; charset=utf-8");
+ if(req.method==="OPTIONS"){res.writeHead(origin&&allowed.has(origin)?204:403);res.end();return;}
+ if(req.method!=="POST"||req.url!=="/generate"||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
+ if(busy){res.writeHead(409);res.end(JSON.stringify({error:"Já existe uma renderização em andamento."}));return;}
+ let body="";for await(const chunk of req){body+=chunk;if(body.length>100000){res.writeHead(413);res.end();return;}}
+ let data;try{data=JSON.parse(body);}catch{res.writeHead(400);res.end(JSON.stringify({error:"Roteiro inválido."}));return;}
+ if(typeof data.script!=="string"||!data.script.trim()||data.script.length>50000){res.writeHead(400);res.end(JSON.stringify({error:"Cole o roteiro antes de gerar."}));return;}
+ if(!existsSync(input)){res.writeHead(400);res.end(JSON.stringify({error:"Coloque pilula-original.mp4 na pasta videos/."}));return;}
+ busy=true;
+ try{
+  mkdirSync(videos,{recursive:true});
+  await run("python3",["scripts/bej-video-silences.py",input,"--output",preview]);
+  await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-i",preview,"-vf","scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary]);
+  if(statSync(temporary).size===0)throw Error("Arquivo renderizado está vazio.");
+  renameSync(temporary,output);
+  res.end(JSON.stringify({ok:true,file:"videos/pilula-editado.mp4",note:"Prévia com cortes de silêncio e formato vertical. A transcrição, edição semântica e legendas automáticas ainda não estão disponíveis."}));
+ }catch(e){res.writeHead(500);res.end(JSON.stringify({error:e instanceof Error?e.message:String(e)}));}
+ finally{busy=false;rmSync(temporary,{force:true});rmSync(preview,{force:true});}
+});
+server.listen(port,"127.0.0.1",()=>console.log("BEJ Video Studio local: http://127.0.0.1:"+port+" — mantenha este terminal aberto."));
