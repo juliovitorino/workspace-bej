@@ -1,3 +1,4 @@
+import { extractHighlights, toVideoProject, type VideoProject } from "../services/videoProject";
 import { useEffect, useState } from "react";
 
 interface Production {
@@ -7,6 +8,9 @@ interface Production {
   script: string;
   createdAt: string;
   updatedAt: string;
+  revision?: number;
+  cuts?: VideoProject["cuts"];
+  localVideoFilename?: string;
 }
 const STORAGE_KEY = "bej-video-productions-v1";
 
@@ -86,7 +90,10 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       title: title.trim(),
       script,
       createdAt: existing?.createdAt ?? now,
-      updatedAt: now
+      updatedAt: now,
+      revision: (existing?.revision ?? 0) + 1,
+      cuts: existing?.cuts ?? [],
+      localVideoFilename: existing?.localVideoFilename
     };
     const next = [entry, ...productions.filter(value => value.id !== entry.id)];
     try {
@@ -124,12 +131,36 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     const entry = productions.find(value => value.id === selectedId);
     const data = entry && entry.title === title.trim() && entry.script === script
       ? entry : { id: crypto.randomUUID(), intentionId, title, script, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    const portable = toVideoProject({ ...data, schemaVersion: 1 });
+    const url = URL.createObjectURL(new Blob([JSON.stringify(portable, null, 2)], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = "bej-video-" + intentionId.replace(/[^a-zA-Z0-9_-]/g, "-") + ".json";
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function importProject(file: File | undefined) {
+    if (!file) return;
+    try {
+      if (file.size > 1024 * 1024) throw new Error("Projeto JSON excede 1 MB.");
+      const incoming = toVideoProject(JSON.parse(await file.text()));
+      if (incoming.intentionId !== intentionId) throw new Error("Projeto pertence a outra intenção.");
+      const existing = productions.find(item => item.id === incoming.id);
+      if (existing && (existing.revision ?? 1) > incoming.revision) {
+        throw new Error("A versão local é mais recente. Exportação recomendada antes de substituir.");
+      }
+      if (existing && existing.updatedAt !== incoming.updatedAt &&
+          !window.confirm("Já existe uma versão desta produção neste dispositivo. Substituir? Exporte a versão local antes, se necessário.")) return;
+      const next = [incoming, ...productions.filter(item => item.id !== incoming.id)];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      setProductions(next);
+      setSelectedId(incoming.id);
+      setTitle(incoming.title);
+      setScript(incoming.script);
+      setMessage("Projeto importado. Somente metadados; o MP4 permanece no MacBook.");
+      setError("");
+    } catch (err) { setError(err instanceof Error ? err.message : "Falha ao importar projeto."); }
   }
 
   return (
@@ -150,6 +181,11 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         <input id="bej-video-title" value={title} onChange={event => setTitle(event.target.value)} style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
         <label htmlFor="bej-video-script">Roteiro exato do teleprompter</label>
         <textarea id="bej-video-script" value={script} onChange={event => { setScript(event.target.value); setMessage(""); }} rows={13} placeholder="Cole aqui o texto copiado da Pílula YouTube. Você poderá substituí-lo depois da gravação." style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
+        <section style={{ marginBottom: "1rem" }}>
+          <h3>✨ Destaques didáticos</h3>
+          <p>Expressões entre asteriscos no roteiro (os tempos serão sincronizados na etapa de legendas):</p>
+          <p>{extractHighlights(script).map(item => item.text).join(" · ") || "Nenhuma expressão marcada com *asteriscos*."}</p>
+        </section>
         <section style={{ marginBottom: "1rem" }} aria-label="Prévia de silêncios com FFmpeg">
           <h3>✂️ Prévia automática de silêncios</h3>
           <p>Primeira versão validada: reduz apenas pausas longas, preservando as falas. O processamento é executado no seu computador com Python 3, FFmpeg e FFprobe, não no navegador.</p>
@@ -162,9 +198,14 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
           <button type="button" className="primary-button" onClick={save}>💾 {selectedId ? "Atualizar produção" : "Salvar produção"}</button>
           <button type="button" className="secondary-button" onClick={() => void copyPrompt()}>📋 Copiar prompt Remotion</button>
-          <button type="button" className="secondary-button" onClick={exportJson}>⬇️ Exportar JSON</button>
+          <button type="button" className="secondary-button" onClick={exportJson}>⬇️ Exportar projeto JSON</button>
+          <label className="secondary-button" style={{ cursor: "pointer" }}>
+            ⬆️ Importar projeto JSON
+            <input type="file" accept=".json,application/json" style={{ display: "none" }}
+              onChange={event => { void importProject(event.target.files?.[0]); event.target.value = ""; }} />
+          </label>
         </div>
-        <p style={{ marginTop: "1rem" }}>Os roteiros ficam no armazenamento local deste navegador; ainda não participam do backup/sincronização Google Drive. Exporte o JSON para preservá-los.</p>
+        <p style={{ marginTop: "1rem" }}>Os projetos ficam no navegador. Use Exportar/Importar JSON para transferi-los entre dispositivos; a integração automática com Google Drive ainda não está habilitada. Vídeos MP4 nunca são incluídos no projeto.</p>
         {message && <p role="status">{message}</p>}
         {error && <p role="alert" style={{ color: "var(--bad)" }}>{error}</p>}
       </article>
