@@ -78,10 +78,25 @@ const server=createServer(async(req,res)=>{
    if(!pendingReview||pendingReview.script!==data.script||pendingReview.customCuts!==data.customCuts||pendingReview.videoSize!==videoStat.size||pendingReview.videoMtime!==videoStat.mtimeMs){
     res.writeHead(409);res.end(JSON.stringify({error:"Analise os cortes novamente antes de gerar. O roteiro, os cortes ou o vídeo mudaram."}));return;
    }
-   if(!Array.isArray(data.approvedIds)||data.approvedIds.length!==pendingReview.proposals.length||new Set(data.approvedIds).size!==pendingReview.proposals.length||pendingReview.proposals.some(p=>!data.approvedIds.includes(p.id))){
-    res.writeHead(400);res.end(JSON.stringify({error:"Confirme todos os cortes propostos antes de gerar."}));return;
+   if(!Array.isArray(data.selections)||data.selections.length!==pendingReview.proposals.length){
+    res.writeHead(400);res.end(JSON.stringify({error:"Selecione e aprove um candidato para cada corte."}));return;
    }
-   writeFileSync(approvedFile,JSON.stringify(pendingReview.proposals.map(p=>({...p,approved:true}))),"utf-8");
+   const selected=[];
+   for(const proposal of pendingReview.proposals){
+    const matches=data.selections.filter(item=>item&&item.id===proposal.id&&item.approved===true);
+    if(matches.length!==1){res.writeHead(400);res.end(JSON.stringify({error:"Aprovação ausente ou duplicada para o corte "+proposal.id}));return;}
+    const candidate=proposal.candidates.find(item=>item.id===matches[0].candidateId);
+    if(!candidate){res.writeHead(400);res.end(JSON.stringify({error:"Candidato inválido para o corte "+proposal.id}));return;}
+    selected.push({phrase:proposal.phrase,start:candidate.start,end:candidate.end,approved:true});
+   }
+   const ordered=[...selected].sort((a,b)=>a.start-b.start);
+   if(ordered.some((item,i)=>i>0&&item.start<ordered[i-1].end)){
+    res.writeHead(400);res.end(JSON.stringify({error:"Os candidatos selecionados possuem intervalos sobrepostos. Escolha outros trechos."}));return;
+   }
+   if(previewSeconds>0&&selected.some(item=>item.end>previewSeconds)){
+    res.writeHead(400);res.end(JSON.stringify({error:"Um corte está fora da prévia. Execute o serviço sem BEJ_STUDIO_PREVIEW_SECONDS."}));return;
+   }
+   writeFileSync(approvedFile,JSON.stringify(selected),"utf-8");
   }
   if(previewSeconds>0){
    log("🧪 Modo teste: apenas os primeiros "+previewSeconds+" segundos");
