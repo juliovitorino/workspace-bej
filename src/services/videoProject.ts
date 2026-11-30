@@ -15,6 +15,7 @@ export interface VideoProject {
   intentionId: string;
   title: string;
   script: string;
+  customCuts?: string;
   createdAt: string;
   updatedAt: string;
   revision: number;
@@ -49,6 +50,7 @@ export function toVideoProject(value: unknown): VideoProject {
   return {
     schemaVersion: 1, id: p.id as string, intentionId: p.intentionId as string,
     title: p.title as string, script: p.script as string,
+    customCuts: typeof p.customCuts === "string" ? p.customCuts.slice(0, 10000) : "",
     createdAt: p.createdAt as string, updatedAt: p.updatedAt as string,
     revision: typeof p.revision === "number" && Number.isInteger(p.revision) && p.revision >= 1 ? p.revision : 1,
     localVideoFilename: typeof p.localVideoFilename === "string" ? p.localVideoFilename.split(/[\\/]/).pop() : undefined,
