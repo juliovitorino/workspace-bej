@@ -1,3 +1,4 @@
+import { DailyPhraseButton } from "../features/daily-phrases/DailyPhraseButton";
 import { useExampleAudio } from "../features/study/useExampleAudio";
 import { studyTracker } from "../features/study/studyTrackingService";
 import { roundKey, readRound, reconcileRound, finishRound, presentItem } from "../utils/learningRound";
@@ -499,9 +500,14 @@ export function ChunkFlashcards({
               <>
                 <div className="chunk-flashcards-card-header">
                   <p className="chunk-flashcards-language">{localizedLanguageName(language)} · {language}</p>
-                  {onToggleFavorite && <FavoriteChunkButton
-                    active={favorites.some(favorite => favorite.id === favoriteId && favorite.type === favoriteType && favorite.language === language)}
-                    onToggle={() => onToggleFavorite(favoriteId!, favoriteType)} />}
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                    {onToggleFavorite && <FavoriteChunkButton
+                      active={favorites.some(favorite => favorite.id === favoriteId && favorite.type === favoriteType && favorite.language === language)}
+                      onToggle={() => onToggleFavorite(favoriteId!, favoriteType)} />}
+                    {origin && origin.allowLanguageChunkPractice === true && (
+                      <DailyPhraseButton item={origin} exampleId={origin.id} circular />
+                    )}
+                  </div>
                 </div>
                 <div className="chunk-flashcards-english-row">
                   <h3>{currentChunk.targetIntention ?? currentChunk.english}</h3>
@@ -597,6 +603,7 @@ export function ChunkFlashcards({
                 <div className="chunk-flashcards-divider" />
                 <p className="chunk-flashcards-language">{localizedLanguageName(sourceLanguage).toUpperCase()} · {sourceLanguage}</p>
                 <p className="chunk-flashcards-portuguese">{currentChunk.intention}</p>
+
               </>
             ) : (
               <div className="chunk-flashcards-start">

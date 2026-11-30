@@ -1,3 +1,4 @@
+import { mergeDailyPhrases, readDailyPhrases, validateDailyPhrases, writeDailyPhrases, type DailyPhraseData } from "../daily-phrases/dailyPhraseStorage";
 import { FAVORITE_CHUNKS_KEY, parseFavoriteChunks, readFavoriteChunks, type FavoriteChunk } from "../../utils/favoriteChunks";
 import { backupOf, mergeStudyData, parseStudyBackup, readStudyCheckpoints, readStudyStore, reconcileOrphanedCheckpoints, updateStudyStore, STUDY_CHANGED, StudyError, type StudyBackup, type StudyData, type StudySession } from "./studyStorage";
 import type { StudentLanguage } from "../../config/languages";
@@ -14,9 +15,9 @@ const API = "https://www.googleapis.com/drive/v3/files";
 const UPLOAD = "https://www.googleapis.com/upload/drive/v3/files";
 export const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
 const SCOPE = "https://www.googleapis.com/auth/drive.file";
-export type SyncFile = { schemaVersion: 1; kind: "bej-study-sync"; deviceId: string; exportedAt: string; study: StudyBackup; favorites: FavoriteChunk[]; wyrAnswers?: WyrCustomAnswers; wyrProgress?: WyrProgressSync; smallTalk?: SmallTalkSyncData; likes?: ChunkLikes };
+export type SyncFile = { schemaVersion: 1; kind: "bej-study-sync"; deviceId: string; exportedAt: string; study: StudyBackup; favorites: FavoriteChunk[]; wyrAnswers?: WyrCustomAnswers; wyrProgress?: WyrProgressSync; smallTalk?: SmallTalkSyncData; likes?: ChunkLikes; dailyPhrases?: DailyPhraseData };
 export type DriveFile = { id: string; name: string };
-export type SyncBaseline = { study: string; checkpoints: string; favorites: string; wyrAnswers: string; wyrProgress: string; smallTalk: string; likes: string };
+export type SyncBaseline = { study: string; checkpoints: string; favorites: string; wyrAnswers: string; wyrProgress: string; smallTalk: string; likes: string; dailyPhrases: string };
 export type PendingDrivePublication = { folder: string; deviceId: string; startedAt: string };
 
 /** A failed Drive upload never undoes a completed local merge. Persist the pending state across reloads. */
@@ -137,7 +138,7 @@ export async function readSyncFile(token: string, file: DriveFile): Promise<Sync
   // Reject malformed favorites instead of silently dropping entries.
   const favorites = parseFavoriteChunks(JSON.stringify(v.favorites));
   if (favorites.length !== v.favorites.length) throw new Error(`Invalid favorites in ${file.name}`);
-  return { schemaVersion: 1, kind: "bej-study-sync", deviceId: v.deviceId, exportedAt: String(v.exportedAt), study, favorites, wyrAnswers: validateWyrAnswers(v.wyrAnswers), wyrProgress: v.wyrProgress === undefined ? undefined : validateWyrProgress(v.wyrProgress), smallTalk: v.smallTalk === undefined ? undefined : validateSmallTalkSync(v.smallTalk), likes: v.likes === undefined ? undefined : validateChunkLikes(v.likes) };
+  return { schemaVersion: 1, kind: "bej-study-sync", deviceId: v.deviceId, exportedAt: String(v.exportedAt), study, favorites, wyrAnswers: validateWyrAnswers(v.wyrAnswers), wyrProgress: v.wyrProgress === undefined ? undefined : validateWyrProgress(v.wyrProgress), smallTalk: v.smallTalk === undefined ? undefined : validateSmallTalkSync(v.smallTalk), likes: v.likes === undefined ? undefined : validateChunkLikes(v.likes), dailyPhrases: v.dailyPhrases === undefined ? undefined : validateDailyPhrases(v.dailyPhrases) };
 }
 /** Prevent a live checkpoint from being silently omitted from a Drive snapshot. */
 export function assertNoUncommittedCheckpoints(): void {
@@ -152,11 +153,11 @@ export async function createSnapshot(): Promise<SyncFile> {
   await reconcileOrphanedCheckpoints();
   assertNoUncommittedCheckpoints();
   return { schemaVersion: 1, kind: "bej-study-sync", deviceId: deviceId(),
-    exportedAt: new Date().toISOString(), study: backupOf(readStudyStore()), favorites: readFavoriteChunks(), wyrAnswers: readWyrAnswers(), wyrProgress: readWyrProgress(), smallTalk: readSmallTalkSync(), likes: readChunkLikes() };
+    exportedAt: new Date().toISOString(), study: backupOf(readStudyStore()), favorites: readFavoriteChunks(), wyrAnswers: readWyrAnswers(), wyrProgress: readWyrProgress(), smallTalk: readSmallTalkSync(), likes: readChunkLikes(), dailyPhrases: readDailyPhrases() };
 }
 /** Protect all locally editable sync domains during the preview/confirmation interval. */
 export function syncBaseline(): SyncBaseline {
-  return { study: JSON.stringify(readStudyStore()), checkpoints: JSON.stringify(readStudyCheckpoints()), favorites: JSON.stringify(readFavoriteChunks()), wyrAnswers: JSON.stringify(readWyrAnswers()), wyrProgress: JSON.stringify(readWyrProgress()), smallTalk: JSON.stringify(readSmallTalkSync()), likes: JSON.stringify(readChunkLikes()) };
+  return { study: JSON.stringify(readStudyStore()), checkpoints: JSON.stringify(readStudyCheckpoints()), favorites: JSON.stringify(readFavoriteChunks()), wyrAnswers: JSON.stringify(readWyrAnswers()), wyrProgress: JSON.stringify(readWyrProgress()), smallTalk: JSON.stringify(readSmallTalkSync()), likes: JSON.stringify(readChunkLikes()), dailyPhrases: JSON.stringify(readDailyPhrases()) };
 }
 export async function uploadSnapshot(token: string, folder: string, files: DriveFile[], snapshot: SyncFile): Promise<void> {
   const name = `bej-study-${snapshot.deviceId}.json`;
@@ -190,7 +191,7 @@ export async function publishCurrentSnapshot(token: string, folder: string): Pro
   if (JSON.stringify(syncBaseline()) !== JSON.stringify(baseline))
     throw new Error("Local study data changed during Drive upload. Publish again.");
 }
-export function combineSyncFiles(local: SyncFile, incoming: SyncFile[]): { study: StudyData; favorites: FavoriteChunk[]; newSessions: number; newAdjustments: number; conflicts: string[]; wyrAnswers: WyrCustomAnswers; wyrProgress: WyrProgressSync; smallTalk: SmallTalkSyncData; likes: ChunkLikes } {
+export function combineSyncFiles(local: SyncFile, incoming: SyncFile[]): { study: StudyData; favorites: FavoriteChunk[]; newSessions: number; newAdjustments: number; conflicts: string[]; wyrAnswers: WyrCustomAnswers; wyrProgress: WyrProgressSync; smallTalk: SmallTalkSyncData; likes: ChunkLikes; dailyPhrases: DailyPhraseData } {
   let study = local.study.studyData;
   let newSessions = 0, newAdjustments = 0;
   const conflicts: string[] = [];
@@ -198,6 +199,7 @@ export function combineSyncFiles(local: SyncFile, incoming: SyncFile[]): { study
   let wyrProgress = validateWyrProgress(local.wyrProgress);
   let smallTalk = validateSmallTalkSync(local.smallTalk ?? readSmallTalkSync());
   let likes = validateChunkLikes(local.likes ?? {});
+  let dailyPhrases = validateDailyPhrases(local.dailyPhrases ?? {});
   const favoriteMap = new Map<string, FavoriteChunk>();
   for (const favorite of local.favorites) favoriteMap.set(`${favorite.language}:${favorite.type ?? "chunk"}:${favorite.id}`, favorite);
   for (const remote of incoming) {
@@ -205,13 +207,14 @@ export function combineSyncFiles(local: SyncFile, incoming: SyncFile[]): { study
     if (remote.wyrProgress) wyrProgress = mergeWyrProgress(wyrProgress, remote.wyrProgress);
     if (remote.smallTalk) smallTalk = mergeSmallTalkSync(smallTalk, remote.smallTalk);
     if (remote.likes) likes = mergeChunkLikes(likes, remote.likes);
+    if (remote.dailyPhrases) dailyPhrases = mergeDailyPhrases(dailyPhrases, remote.dailyPhrases);
     const merged = mergeStudyData(study, remote.study.studyData);
     study = { ...merged.studyData, goals: local.study.studyData.goals, monthlyGoals: local.study.studyData.monthlyGoals };
     newSessions += merged.newSessions; newAdjustments += merged.newAdjustments;
     conflicts.push(...merged.conflicts.map(c => `${remote.deviceId}: ${c}`));
     for (const favorite of remote.favorites) favoriteMap.set(`${favorite.language}:${favorite.type ?? "chunk"}:${favorite.id}`, favorite);
   }
-  return { study, favorites: [...favoriteMap.values()], wyrAnswers, wyrProgress, smallTalk, likes, newSessions, newAdjustments, conflicts };
+  return { study, favorites: [...favoriteMap.values()], wyrAnswers, wyrProgress, smallTalk, likes, dailyPhrases, newSessions, newAdjustments, conflicts };
 }
 export async function applySync(merged: ReturnType<typeof combineSyncFiles>, baseline: SyncBaseline): Promise<void> {
   if (merged.conflicts.length) throw new Error("Conflicting records: synchronization cancelled.");
@@ -219,7 +222,8 @@ export async function applySync(merged: ReturnType<typeof combineSyncFiles>, bas
     JSON.stringify(readWyrAnswers()) === baseline.wyrAnswers &&
     JSON.stringify(readWyrProgress()) === baseline.wyrProgress &&
     JSON.stringify(readSmallTalkSync()) === baseline.smallTalk &&
-    JSON.stringify(readChunkLikes()) === baseline.likes;
+    JSON.stringify(readChunkLikes()) === baseline.likes &&
+    JSON.stringify(readDailyPhrases()) === baseline.dailyPhrases;
   const store = readStudyStore();
   if (JSON.stringify(store) !== baseline.study || JSON.stringify(readStudyCheckpoints()) !== baseline.checkpoints || store.extraActivity || store.activeSession) throw new Error("Study data or checkpoints changed. Retry Sync.");
   if (!unchangedAuxiliaryData()) throw new Error("Auxiliary study data changed. Retry Sync.");
@@ -237,6 +241,7 @@ export async function applySync(merged: ReturnType<typeof combineSyncFiles>, bas
   if (!writeWyrProgress(merged.wyrProgress)) throw new Error("Could not save synchronized WRG choices and favorites.");
   localStorage.setItem(FAVORITE_CHUNKS_KEY, JSON.stringify(merged.favorites));
   writeChunkLikes(merged.likes);
+  writeDailyPhrases(merged.dailyPhrases);
   window.dispatchEvent(new Event(STUDY_CHANGED));
   window.dispatchEvent(new StorageEvent("storage", { key: FAVORITE_CHUNKS_KEY }));
 }

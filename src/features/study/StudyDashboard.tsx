@@ -31,7 +31,7 @@ import { moduleDurationParts, modulePercentageBarWidth, nextModuleValueMode, typ
 
 const languages = Object.keys(LANGUAGES) as StudentLanguage[];
 const HISTORY_PAGE_SIZE = 20;
-const moduleKeys: Record<string, string> = { hashmap: "Hashmap", "memory-flashcards": "memory.title", "chunk-flashcards": "common.chunkFlashcards", "chunk-favorites": "favorites.title", shadowing: "common.shadowing", "basic-training": "study.basicTraining", "advanced-training": "study.advancedTraining", "review-training": "study.reviewTraining", "speaking-game": "common.speakingGame", "would-you-rather": "wyr.moduleTitle", interpretation: "common.interpretation", "extra-activities": "extras.title", "small-talk": "Small Talk", previous: "study.previousHours" };
+const moduleKeys: Record<string, string> = { hashmap: "Hashmap", "memory-flashcards": "memory.title", "daily-phrases": "Frases do Dia a Dia", "chunk-flashcards": "common.chunkFlashcards", "chunk-favorites": "favorites.title", shadowing: "common.shadowing", "basic-training": "study.basicTraining", "advanced-training": "study.advancedTraining", "review-training": "study.reviewTraining", "speaking-game": "common.speakingGame", "would-you-rather": "wyr.moduleTitle", interpretation: "common.interpretation", "extra-activities": "extras.title", "small-talk": "Small Talk", previous: "study.previousHours" };
 export function StudyDashboard({ language, initialSection, onOpenMobileMenu, onOpenNotificationSettings }: { language: StudentLanguage; initialSection?: "settings" | "history"; onOpenMobileMenu?: () => void; onOpenNotificationSettings?: () => void }) {
   const { t, i18n } = useTranslation();
   const [expanded, setExpanded] = useState(false);

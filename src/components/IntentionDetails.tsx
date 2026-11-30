@@ -1,3 +1,4 @@
+import { DailyPhraseButton } from "../features/daily-phrases/DailyPhraseButton";
 import { speakStudyAudio, cancelStudyAudio } from "../features/study/studyAudio";
 import type { FavoriteChunk } from "../utils/favoriteChunks";
 import { t, languageName as localizedLanguageName } from "../i18n";
@@ -1945,6 +1946,7 @@ Mandatório:
                           <span aria-hidden="true">{favorites.some(favorite => favorite.type === "example" && favorite.id === example.id && favorite.language === language) ? "★" : "☆"}</span>
                         </button>
                       )}
+                      <DailyPhraseButton item={item} exampleId={example.id} />
                     </div>
                   </div>
                 </div>

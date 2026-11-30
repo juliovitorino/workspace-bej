@@ -1,0 +1,69 @@
+import type { MentalIntention } from "../../types/hashmap";
+
+export const DAILY_PHRASES_KEY = "bej:daily-phrases:v1";
+export const DAILY_PHRASES_CHANGED = "bej:daily-phrases-changed";
+export type DailyPhraseEntry = { intentionId: string; exampleId: string; updatedAt: string; deleted?: boolean };
+export type DailyPhraseData = Record<string, DailyPhraseEntry>;
+
+export function dailyPhraseKey(intentionId: string, exampleId: string): string {
+  return intentionId + ":" + exampleId;
+}
+
+export function validateDailyPhrases(input: unknown): DailyPhraseData {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return {};
+  const entries: DailyPhraseData = {};
+  for (const [key, value] of Object.entries(input)) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+    const entry = value as Partial<DailyPhraseEntry>;
+    if (typeof entry.intentionId !== "string" || !entry.intentionId ||
+        typeof entry.exampleId !== "string" || !entry.exampleId ||
+        key !== dailyPhraseKey(entry.intentionId, entry.exampleId) ||
+        typeof entry.updatedAt !== "string" || !Number.isFinite(Date.parse(entry.updatedAt))) continue;
+    entries[key] = { intentionId: entry.intentionId, exampleId: entry.exampleId, updatedAt: entry.updatedAt,
+      ...(entry.deleted === true ? { deleted: true } : {}) };
+  }
+  return entries;
+}
+
+export function readDailyPhrases(): DailyPhraseData {
+  try { return validateDailyPhrases(JSON.parse(localStorage.getItem(DAILY_PHRASES_KEY) ?? "{}")); }
+  catch { return {}; }
+}
+
+export function writeDailyPhrases(data: DailyPhraseData): void {
+  localStorage.setItem(DAILY_PHRASES_KEY, JSON.stringify(validateDailyPhrases(data)));
+  window.dispatchEvent(new Event(DAILY_PHRASES_CHANGED));
+}
+
+export function mergeDailyPhrases(left: DailyPhraseData, right: DailyPhraseData): DailyPhraseData {
+  const merged = { ...validateDailyPhrases(left) };
+  for (const [key, incoming] of Object.entries(validateDailyPhrases(right))) {
+    const current = merged[key];
+    if (!current || incoming.updatedAt > current.updatedAt ||
+        (incoming.updatedAt === current.updatedAt && incoming.deleted && !current.deleted)) merged[key] = incoming;
+  }
+  return merged;
+}
+
+export function isCompleteDailyPhrase(text: string): boolean {
+  const value = text.trim();
+  return value.length > 1 && !/(?:\+|\.\.\.|…)\s*(?:noun|verb|clause|phrase|adjective|adverb)?\s*$/i.test(value);
+}
+
+export function dailyPhraseEligible(item: MentalIntention, exampleId: string): boolean {
+  if (exampleId === item.id) return item.allowLanguageChunkPractice === true &&
+    isCompleteDailyPhrase(item.intention) && isCompleteDailyPhrase(item.targetIntention ?? item.english);
+  const example = item.examples?.find(value => value.id === exampleId);
+  return !!example && isCompleteDailyPhrase(example.pt) && isCompleteDailyPhrase(example.exampleItem || example.en);
+}
+
+export function setDailyPhrase(intentionId: string, exampleId: string, selected: boolean): void {
+  const data = readDailyPhrases();
+  const key = dailyPhraseKey(intentionId, exampleId);
+  data[key] = { intentionId, exampleId, updatedAt: new Date().toISOString(), ...(selected ? {} : { deleted: true }) };
+  writeDailyPhrases(data);
+}
+
+export function hasDailyPhrase(data: DailyPhraseData, intentionId: string, exampleId: string): boolean {
+  return data[dailyPhraseKey(intentionId, exampleId)]?.deleted !== true && !!data[dailyPhraseKey(intentionId, exampleId)];
+}

@@ -35,6 +35,7 @@ import { IntentionDetails } from "./components/IntentionDetails";
 import { SpeakingGame } from "./components/SpeakingGame";
 import { WouldYouRather } from "./features/would-you-rather/WouldYouRather";
 import { MemoryFlashcards } from "./components/MemoryFlashcards";
+import { DailyPhrases } from "./features/daily-phrases/DailyPhrases";
 import { PersonalFlashcards } from "./features/personal-flashcards/PersonalFlashcards";
 import { PERSONAL_CARDS_CHANGED, countPersonalFlashcards } from "./features/personal-flashcards/personalFlashcardStorage";
 import { ChunkFlashcards } from "./components/ChunkFlashcards";
@@ -770,6 +771,10 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
                   onBasicTraining={item => startTraining(item, "basic")}
                   onAdvancedTraining={item => startTraining(item, "advanced")} />
               </div>
+            )}
+
+            {!loading && data && currentView === "daily-phrases" && !trainingMode && (
+              <DailyPhrases intentions={data.mentalMap} language={language} sourceLanguage={sourceLanguage} onStudyState={reportStudy} />
             )}
 
             {currentView === "personal-flashcards" && !trainingMode && (
