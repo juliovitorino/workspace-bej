@@ -21,6 +21,18 @@ const previewSeconds=Number(process.env.BEJ_STUDIO_PREVIEW_SECONDS)||0;
 const previewInput=join(videos,".pilula-amostra.mp4");
 const python=existsSync(join(root,".venv","bin","python"))?join(root,".venv","bin","python"):"python3";
 let busy=false;
+function assTime(seconds){
+ const cs=Math.round(seconds*100),h=Math.floor(cs/360000),m=Math.floor(cs%360000/6000),sec=Math.floor(cs%6000/100),cent=cs%100;
+ return h+":"+String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0")+"."+String(cent).padStart(2,"0");
+}
+function addUsagePatternOverlay(file,pattern,start,duration){
+ const raw=readFileSync(file,"utf-8");
+ const safe=pattern.replace(/[{}\\]/g,"").replace(/\r/g,"").split("\n").slice(0,3).map(line=>line.trim()).join("\\N");
+ const style="Style: UsagePattern,Arial,48,&H00FFFFFF,&H00FFFFFF,&H001B1B1B,&H900B1730,-1,0,0,0,100,100,0,0,3,3,0,8,80,80,160,1";
+ const event="Dialogue: 1,"+assTime(start)+","+assTime(start+duration)+",UsagePattern,,0,0,0,,"+safe+"\n";
+ if(!raw.includes("[Events]")||!raw.includes("[V4+ Styles]"))throw Error("Formato de legendas ASS inválido.");
+ writeFileSync(file,raw.replace("\n[Events]","\n"+style+"\n\n[Events]")+event,"utf-8");
+}
 const startedAt=()=>new Date().toLocaleTimeString("pt-BR");
 const elapsed=ms=>Math.max(0,Math.floor(ms/1000))+"s";
 function log(message){console.log("["+startedAt()+"] "+message);}
@@ -55,6 +67,8 @@ const server=createServer(async(req,res)=>{
  let data;try{data=JSON.parse(body);}catch{res.writeHead(400);res.end(JSON.stringify({error:"Roteiro inválido."}));return;}
  if(typeof data.script!=="string"||!data.script.trim()||data.script.length>50000){res.writeHead(400);res.end(JSON.stringify({error:"Cole o roteiro antes de gerar."}));return;}
  if(data.customCuts!==undefined&&(typeof data.customCuts!=="string"||data.customCuts.length>10000)){res.writeHead(400);res.end(JSON.stringify({error:"Lista de cortes inválida."}));return;}
+ if(data.usagePattern!==undefined&&(typeof data.usagePattern!=="string"||data.usagePattern.length>300)){res.writeHead(400);res.end(JSON.stringify({error:"Padrão de uso inválido."}));return;}
+ if(data.usagePattern?.trim()&&(!Number.isFinite(data.usagePatternStart)||data.usagePatternStart<0||!Number.isFinite(data.usagePatternDuration)||data.usagePatternDuration<=0||data.usagePatternDuration>120)){res.writeHead(400);res.end(JSON.stringify({error:"Início ou duração inválidos para o padrão de uso."}));return;}
  if(!existsSync(input)){res.writeHead(400);res.end(JSON.stringify({error:"Coloque pilula-original.mp4 na pasta videos/."}));return;}
  busy=true;
  try{
@@ -100,7 +114,13 @@ const server=createServer(async(req,res)=>{
   }
   if(previewSeconds>0){
    log("🧪 Modo teste: apenas os primeiros "+previewSeconds+" segundos");
-   await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-ss","0","-i",input,"-t",String(previewSeconds),"-c","copy","-avoid_negative_ts","make_zero",previewInput],"Amostra curta para teste");
+   if(data.usagePattern?.trim()){
+   const duration=Number((await new Promise((ok,fail)=>{const p=spawn("ffprobe",["-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",preview]);let out="";p.stdout.on("data",d=>out+=d);p.on("error",fail);p.on("close",code=>code===0?ok(out):fail(Error("ffprobe falhou")));})).trim());
+   if(!Number.isFinite(duration)||data.usagePatternStart>=duration||data.usagePatternStart+data.usagePatternDuration>duration+0.1)throw Error("O intervalo do padrão de uso ultrapassa a duração do vídeo editado ("+duration.toFixed(1)+"s).");
+   addUsagePatternOverlay(subtitles,data.usagePattern.trim(),data.usagePatternStart,Math.min(data.usagePatternDuration,duration-data.usagePatternStart));
+   log("🧩 Padrão de uso: "+data.usagePatternStart+"s por "+data.usagePatternDuration+"s");
+  }
+  await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-ss","0","-i",input,"-t",String(previewSeconds),"-c","copy","-avoid_negative_ts","make_zero",previewInput],"Amostra curta para teste");
   }
   let source=previewSeconds>0?previewInput:input;
   if(data.customCuts?.trim()){
