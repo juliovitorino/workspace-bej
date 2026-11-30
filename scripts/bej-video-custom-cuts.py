@@ -16,7 +16,7 @@ def main():
     p.add_argument("--output", required=True, type=Path)
     p.add_argument("--cuts", required=True, type=Path)
     args = p.parse_args()
-    phrases = [x.strip().strip("*").strip() for x in args.cuts.read_text(encoding="utf-8").splitlines() if x.strip()]
+    phrases = [x.strip().strip("*").strip() for x in args.cuts.read_text(encoding="utf-8").split(";") if x.strip()]
     if not phrases:
         raise ValueError("Nenhum corte por fala informado.")
     from faster_whisper import WhisperModel
@@ -30,7 +30,7 @@ def main():
         target = [norm(t) for t in phrase.split() if norm(t)]
         matches = [i for i in range(len(tokens)-len(target)+1) if tokens[i:i+len(target)] == target] if target else []
         if len(matches) != 1:
-            problems.append(f"Linha {number}: {len(matches)} ocorrências para '{phrase}' (exigida exatamente 1)")
+            problems.append(f"Corte {number}: {len(matches)} ocorrências para '{phrase}' (exigida exatamente 1)")
             continue
         i = matches[0]
         a = max(0, words[i].start - 0.08)
