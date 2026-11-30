@@ -8,6 +8,7 @@ const videos=join(root,"videos");
 const input=join(videos,"pilula-original.mp4");
 const preview=join(videos,".pilula-previa.mp4");
 const temporary=join(videos,".pilula-editado.tmp.mp4");
+const subtitles=join(videos,".pilula-legendas.srt");
 const output=join(videos,"pilula-editado.mp4");
 const port=4789;
 let busy=false;
@@ -36,11 +37,12 @@ const server=createServer(async(req,res)=>{
  try{
   mkdirSync(videos,{recursive:true});
   await run("python3",["scripts/bej-video-silences.py",input,"--output",preview]);
-  await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-i",preview,"-vf","scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary]);
+  await run("python3",["scripts/bej-video-captions.py",preview,"--output",subtitles]);
+  await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-i",preview,"-vf","scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,subtitles=videos/.pilula-legendas.srt:force_style=FontName=Arial\\,FontSize=16\\,PrimaryColour=&H00FFFFFF\\,OutlineColour=&H00000000\\,BorderStyle=1\\,Outline=2\\,Shadow=1\\,Alignment=2\\,MarginV=125","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary]);
   if(statSync(temporary).size===0)throw Error("Arquivo renderizado está vazio.");
   renameSync(temporary,output);
-  res.end(JSON.stringify({ok:true,file:"videos/pilula-editado.mp4",note:"Prévia com cortes de silêncio e formato vertical. A transcrição, edição semântica e legendas automáticas ainda não estão disponíveis."}));
+  res.end(JSON.stringify({ok:true,file:"videos/pilula-editado.mp4",note:"MP4 vertical com cortes conservadores de silêncio e legendas automáticas sincronizadas. Revise a transcrição: o reconhecimento pode errar português e inglês; cortes de erros de fala ainda não são automáticos."}));
  }catch(e){res.writeHead(500);res.end(JSON.stringify({error:e instanceof Error?e.message:String(e)}));}
- finally{busy=false;rmSync(temporary,{force:true});rmSync(preview,{force:true});}
+ finally{busy=false;rmSync(temporary,{force:true});rmSync(preview,{force:true});rmSync(subtitles,{force:true});}
 });
 server.listen(port,"127.0.0.1",()=>console.log("BEJ Video Studio local: http://127.0.0.1:"+port+" — mantenha este terminal aberto."));
