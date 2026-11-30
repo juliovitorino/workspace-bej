@@ -56,7 +56,7 @@ function run(command,args,label){
  });
 }
 const allowed=new Set(["http://localhost:5173","http://127.0.0.1:5173","http://localhost:4173","http://127.0.0.1:4173"]);
-const imageFilename=/^[a-zA-Z0-9][a-zA-Z0-9._ -]{0,199}\\.(?:png|jpe?g)$/i;
+const imageFilename=/^[a-zA-Z0-9][a-zA-Z0-9._ -]{0,199}\.(?:png|jpe?g)$/i;
 function listImages(){
  if(!existsSync(videos))return [];
  return readdirSync(videos,{withFileTypes:true}).filter(entry=>entry.isFile()&&imageFilename.test(entry.name)).map(entry=>({name:entry.name})).sort((a,b)=>a.name.localeCompare(b.name));
@@ -74,7 +74,7 @@ const server=createServer(async(req,res)=>{
    const file=join(videos,name);
    if(!existsSync(file)||!statSync(file).isFile()){res.writeHead(404);res.end(JSON.stringify({error:"Imagem não encontrada."}));return;}
    const bytes=readFileSync(file);if(bytes.length>20*1024*1024){res.writeHead(413);res.end(JSON.stringify({error:"Imagem muito grande."}));return;}
-   res.setHeader("Content-Type",/\\.png$/i.test(name)?"image/png":"image/jpeg");
+   res.setHeader("Content-Type",/\.png$/i.test(name)?"image/png":"image/jpeg");
    res.setHeader("Cache-Control","no-store");res.end(bytes);return;
   }
  }
