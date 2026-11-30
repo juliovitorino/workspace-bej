@@ -1946,8 +1946,8 @@ Mandatório:
                           <span aria-hidden="true">{favorites.some(favorite => favorite.type === "example" && favorite.id === example.id && favorite.language === language) ? "★" : "☆"}</span>
                         </button>
                       )}
- 
-                      <DailyPhraseButton item={item} exampleId={example.id} />                   </div>
+                      <DailyPhraseButton item={item} exampleId={example.id} />
+                    </div>
                   </div>
                 </div>
               ))}
