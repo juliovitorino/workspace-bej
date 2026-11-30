@@ -121,3 +121,6 @@ secrets.json
 /video-studio/public/source.mp4
 /video-studio/node_modules/
 /video-studio/out/
+
+# Python transcription environment
+.venv/
