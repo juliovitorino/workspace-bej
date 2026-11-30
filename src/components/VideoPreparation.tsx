@@ -1,4 +1,4 @@
-import { extractHighlights, toVideoProject, type VideoProject } from "../services/videoProject";
+import { extractHighlights, toVideoProject, type VideoProject, type VideoImageOverlay } from "../services/videoProject";
 import { useEffect, useState } from "react";
 
 interface Production {
@@ -15,6 +15,7 @@ interface Production {
   revision?: number;
   cuts?: VideoProject["cuts"];
   localVideoFilename?: string;
+  imageOverlays?: VideoImageOverlay[];
 }
 interface CutCandidate { id: number; recognized: string; start: number; end: number; similarity: number; }
 interface CutProposal { id: number; phrase: string; candidates: CutCandidate[]; }
@@ -88,6 +89,10 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const [usagePatternStart, setUsagePatternStart] = useState(0);
   const [usagePatternStartText, setUsagePatternStartText] = useState("00:00");
   const [usagePatternDuration, setUsagePatternDuration] = useState(5);
+  const [imageOverlays, setImageOverlays] = useState<VideoImageOverlay[]>([]);
+  const [localImages, setLocalImages] = useState<string[]>([]);
+  const [imageLibraryError, setImageLibraryError] = useState("");
+  const [imagesLoading, setImagesLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [generating, setGenerating] = useState(false);
@@ -105,6 +110,26 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     return () => window.removeEventListener("keydown", listener, true);
   }, [onClose]);
 
+  async function refreshImages() {
+    setImagesLoading(true);
+    setImageLibraryError("");
+    try {
+      const response = await fetch("http://127.0.0.1:4789/images");
+      const data: { ok?: boolean; images?: { name: string }[]; error?: string } = await response.json();
+      if (!response.ok || !data.ok || !Array.isArray(data.images)) throw new Error(data.error || "Falha ao listar imagens.");
+      setLocalImages(data.images.map(image => image.name));
+    } catch {
+      setLocalImages([]);
+      setImageLibraryError("Biblioteca local indisponível. No PC, execute npm run studio e npm run dev.");
+    } finally { setImagesLoading(false); }
+  }
+
+  function updateOverlay(index: number, patch: Partial<VideoImageOverlay>) {
+    setImageOverlays(current => current.map((item, i) => i === index ? { ...item, ...patch } : item));
+  }
+  function addOverlay(name: string) {
+    setImageOverlays(current => [...current, { filename: name, startSeconds: 0, durationSeconds: 5, position: "center", widthPercent: 70 }]);
+  }
   function save() {
     if (usagePattern.trim() && parseMinutesSeconds(usagePatternStartText) === null) { setError("Informe o início no formato mm:ss, por exemplo 01:25."); return; }
     if (!title.trim() || !script.trim()) {
@@ -122,6 +147,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       usagePattern,
       usagePatternStart,
       usagePatternDuration,
+      imageOverlays,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
       revision: (existing?.revision ?? 0) + 1,
@@ -151,6 +177,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     setUsagePatternStart(entry.usagePatternStart ?? 0);
     setUsagePatternStartText(formatMinutesSeconds(entry.usagePatternStart ?? 0));
     setUsagePatternDuration(entry.usagePatternDuration ?? 5);
+    setImageOverlays(entry.imageOverlays ?? []);
     setProposals([]); setSelections([]);
     setError("");
     setMessage("");
@@ -218,8 +245,8 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   function exportJson() {
     if (!script.trim()) { setError("Cole o roteiro antes de exportar."); return; }
     const entry = productions.find(value => value.id === selectedId);
-    const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration
-      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+    const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays)
+      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
     const portable = toVideoProject({ ...data, schemaVersion: 1 });
     const url = URL.createObjectURL(new Blob([JSON.stringify(portable, null, 2)], { type: "application/json" }));
     const link = document.createElement("a");
@@ -252,6 +279,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       setUsagePatternStart(incoming.usagePatternStart ?? 0);
       setUsagePatternStartText(formatMinutesSeconds(incoming.usagePatternStart ?? 0));
       setUsagePatternDuration(incoming.usagePatternDuration ?? 5);
+      setImageOverlays(incoming.imageOverlays ?? []);
       setProposals([]); setSelections([]);
       setMessage("Projeto importado. Somente metadados; o MP4 permanece no MacBook.");
       setError("");
@@ -266,7 +294,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         <p>Cole a Pílula de Inglês e gere o vídeo com a gravação fixa do MacBook.</p>
         <label htmlFor="bej-video-existing">Produções desta intenção</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
-          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setProposals([]); setSelections([]); setMessage(""); }
+          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
         }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
           <option value="">Nova produção</option>
@@ -286,6 +314,31 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
           <label>Duração (segundos) <input type="number" min={0.1} step={0.1} value={usagePatternDuration} onChange={event => setUsagePatternDuration(Number(event.target.value))} style={{ display: "block", width: "9rem" }}/></label>
         </div>
         <p>O padrão aparece no topo do MP4 durante o intervalo informado, após os cortes de fala e silêncio. Não altera as legendas inferiores.</p>
+        <section aria-label="Biblioteca local de imagens" style={{ margin: "1rem 0", padding: "1rem", border: "1px solid #888", borderRadius: "8px" }}>
+          <h3>🖼️ Imagens da pasta videos/</h3>
+          <p>Prepare no Windows ou no MacBook. Apenas nomes e configurações entram no projeto JSON; as imagens não são enviadas ao GitHub. Nesta etapa, a renderização ainda não incorpora as imagens.</p>
+          <button type="button" className="secondary-button" disabled={imagesLoading} onClick={() => void refreshImages()}>{imagesLoading ? "⏳ Lendo..." : "🔄 Listar imagens locais"}</button>
+          {imageLibraryError && <p role="alert">{imageLibraryError}</p>}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "1rem" }}>
+            {localImages.map(name => <div key={name} style={{ width: "140px", border: "1px solid #888", borderRadius: "8px", padding: "0.5rem" }}>
+              <img src={"http://127.0.0.1:4789/images/" + encodeURIComponent(name)} alt={name} loading="lazy" style={{ width: "100%", height: "100px", objectFit: "contain" }} />
+              <p style={{ overflowWrap: "anywhere", fontSize: "0.8rem" }}>{name}</p>
+              <button type="button" className="secondary-button" onClick={() => addOverlay(name)}>+ Usar</button>
+            </div>)}
+          </div>
+          {imageOverlays.map((overlay, index) => <div key={index} style={{ borderTop: "1px solid #888", paddingTop: "0.75rem", marginTop: "0.75rem" }}>
+            <strong>{index + 1}. {overlay.filename}</strong>
+            {!localImages.includes(overlay.filename) && <span> — verifique se a imagem existe neste computador</span>}
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "0.5rem" }}>
+              <label>Início (s)<input type="number" min={0} step={0.1} value={overlay.startSeconds} onChange={event => updateOverlay(index, { startSeconds: Number(event.target.value) })} style={{ display: "block", width: "6rem" }}/></label>
+              <label>Duração (s)<input type="number" min={0.1} max={600} step={0.1} value={overlay.durationSeconds} onChange={event => updateOverlay(index, { durationSeconds: Number(event.target.value) })} style={{ display: "block", width: "6rem" }}/></label>
+              <label>Posição<select value={overlay.position} onChange={event => updateOverlay(index, { position: event.target.value as VideoImageOverlay["position"] })} style={{ display: "block" }}><option value="top">Topo</option><option value="center">Centro</option><option value="bottom">Rodapé</option></select></label>
+              <label>Largura (%)<input type="number" min={10} max={100} step={5} value={overlay.widthPercent} onChange={event => updateOverlay(index, { widthPercent: Number(event.target.value) })} style={{ display: "block", width: "6rem" }}/></label>
+            </div>
+            <button type="button" className="secondary-button" onClick={() => setImageOverlays(current => current.filter((_, i) => i !== index))}>Remover imagem</button>
+          </div>)}
+          {imageOverlays.length > 0 && <p>Salve a produção ou exporte o projeto JSON para conservar os posicionamentos e tempos.</p>}
+        </section>
         <label htmlFor="bej-video-custom-cuts">✂️ Cortes personalizados por fala (opcional)</label>
         <p>Separe as falas com ponto e vírgula (;). O Whisper procura cada fala no vídeo e mostra correspondências exatas ou aproximadas para sua aprovação. Escolha um dos até três candidatos e aprove explicitamente o trecho que deseja remover.</p>
         <textarea id="bej-video-custom-cuts" value={customCuts} onChange={event => { setCustomCuts(event.target.value); setProposals([]); setSelections([]); setMessage(""); }} rows={5} placeholder="Back then, I was going to school by bike; Deixa eu falar isso de novo;" style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
