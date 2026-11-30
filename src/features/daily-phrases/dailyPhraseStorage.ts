@@ -51,6 +51,8 @@ export function isCompleteDailyPhrase(text: string): boolean {
 }
 
 export function dailyPhraseEligible(item: MentalIntention, exampleId: string): boolean {
+  if (exampleId === item.id) return item.allowLanguageChunkPractice === true &&
+    isCompleteDailyPhrase(item.intention) && isCompleteDailyPhrase(item.targetIntention ?? item.english);
   const example = item.examples?.find(value => value.id === exampleId);
   return !!example && isCompleteDailyPhrase(example.pt) && isCompleteDailyPhrase(example.exampleItem || example.en);
 }
