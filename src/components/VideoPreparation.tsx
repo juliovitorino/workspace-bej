@@ -19,6 +19,19 @@ interface Production {
 interface CutCandidate { id: number; recognized: string; start: number; end: number; similarity: number; }
 interface CutProposal { id: number; phrase: string; candidates: CutCandidate[]; }
 interface CutSelection { id: number; candidateId: number; approved: boolean; }
+function formatMinutesSeconds(seconds: number): string {
+  const total = Math.max(0, Math.round(seconds * 10));
+  const minutes = Math.floor(total / 600);
+  const wholeSeconds = Math.floor((total % 600) / 10);
+  const tenths = total % 10;
+  return String(minutes).padStart(2, "0") + ":" + String(wholeSeconds).padStart(2, "0") + (tenths ? "." + tenths : "");
+}
+function parseMinutesSeconds(value: string): number | null {
+  const match = /^(\d+):([0-5]\d)(?:\.(\d{1,2}))?$/.exec(value.trim());
+  if (!match) return null;
+  const result = Number(match[1]) * 60 + Number(match[2]) + Number("0." + (match[3] ?? "0"));
+  return Number.isFinite(result) ? result : null;
+}
 const STORAGE_KEY = "bej-video-productions-v1";
 
 function readProductions(): Production[] {
@@ -73,6 +86,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const [customCuts, setCustomCuts] = useState("");
   const [usagePattern, setUsagePattern] = useState("");
   const [usagePatternStart, setUsagePatternStart] = useState(0);
+  const [usagePatternStartText, setUsagePatternStartText] = useState("00:00");
   const [usagePatternDuration, setUsagePatternDuration] = useState(5);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -92,6 +106,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   }, [onClose]);
 
   function save() {
+    if (usagePattern.trim() && parseMinutesSeconds(usagePatternStartText) === null) { setError("Informe o início no formato mm:ss, por exemplo 01:25."); return; }
     if (!title.trim() || !script.trim()) {
       setError("Informe o título e cole o roteiro final.");
       return;
@@ -134,6 +149,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     setCustomCuts(entry.customCuts ?? "");
     setUsagePattern(entry.usagePattern ?? "");
     setUsagePatternStart(entry.usagePatternStart ?? 0);
+    setUsagePatternStartText(formatMinutesSeconds(entry.usagePatternStart ?? 0));
     setUsagePatternDuration(entry.usagePatternDuration ?? 5);
     setProposals([]); setSelections([]);
     setError("");
@@ -161,7 +177,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   async function generateVideo() {
     if (!script.trim()) { setError("Cole o roteiro da Pílula."); return; }
     if (customCuts.trim() && (!proposals.length || (selections.length !== proposals.length || selections.some(item => !item.approved)))) { setError("Analise e aprove todos os cortes antes de gerar."); return; }
-    if (usagePattern.trim() && (!Number.isFinite(usagePatternStart) || usagePatternStart < 0 || !Number.isFinite(usagePatternDuration) || usagePatternDuration <= 0)) { setError("Informe início e duração válidos para o padrão de uso."); return; }
+    if (usagePattern.trim() && (parseMinutesSeconds(usagePatternStartText) === null || !Number.isFinite(usagePatternStart) || usagePatternStart < 0 || !Number.isFinite(usagePatternDuration) || usagePatternDuration <= 0)) { setError("Informe início e duração válidos para o padrão de uso."); return; }
     setGenerating(true); setError(""); setMessage("Gerando vídeo no MacBook...");
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
@@ -234,6 +250,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       setCustomCuts(incoming.customCuts ?? "");
       setUsagePattern(incoming.usagePattern ?? "");
       setUsagePatternStart(incoming.usagePatternStart ?? 0);
+      setUsagePatternStartText(formatMinutesSeconds(incoming.usagePatternStart ?? 0));
       setUsagePatternDuration(incoming.usagePatternDuration ?? 5);
       setProposals([]); setSelections([]);
       setMessage("Projeto importado. Somente metadados; o MP4 permanece no MacBook.");
@@ -249,7 +266,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         <p>Cole a Pílula de Inglês e gere o vídeo com a gravação fixa do MacBook.</p>
         <label htmlFor="bej-video-existing">Produções desta intenção</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
-          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternDuration(5); setProposals([]); setSelections([]); setMessage(""); }
+          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
         }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
           <option value="">Nova produção</option>
@@ -265,7 +282,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         <label htmlFor="bej-video-pattern">🧩 Padrão de uso (opcional)</label>
         <textarea id="bej-video-pattern" rows={2} maxLength={300} value={usagePattern} onChange={event => setUsagePattern(event.target.value)} placeholder="back in the day / back then + clause" style={{ display: "block", width: "100%", marginBottom: "0.5rem" }}/>
         <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginBottom: "1rem" }}>
-          <label>Início (segundos do vídeo editado) <input type="number" min={0} step={0.1} value={usagePatternStart} onChange={event => setUsagePatternStart(Number(event.target.value))} style={{ display: "block", width: "9rem" }}/></label>
+          <label>Início (minuto:segundo do vídeo editado) <input type="text" inputMode="numeric" placeholder="01:25" value={usagePatternStartText} onChange={event => { const value = event.target.value; setUsagePatternStartText(value); const parsed = parseMinutesSeconds(value); if (parsed !== null) setUsagePatternStart(parsed); }} style={{ display: "block", width: "9rem" }}/></label>
           <label>Duração (segundos) <input type="number" min={0.1} step={0.1} value={usagePatternDuration} onChange={event => setUsagePatternDuration(Number(event.target.value))} style={{ display: "block", width: "9rem" }}/></label>
         </div>
         <p>O padrão aparece no topo do MP4 durante o intervalo informado, após os cortes de fala e silêncio. Não altera as legendas inferiores.</p>
