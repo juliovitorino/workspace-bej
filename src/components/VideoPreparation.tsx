@@ -130,7 +130,20 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   function addOverlay(name: string) {
     setImageOverlays(current => [...current, { filename: name, startSeconds: 0, durationSeconds: 5, position: "center", widthPercent: 70 }]);
   }
+  useEffect(() => { void refreshImages(); }, []);
+
+  function validateImages(): boolean {
+    try {
+      toVideoProject({ id: "validation", intentionId, title, script, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), imageOverlays });
+      return true;
+    } catch {
+      setError("Confira os tempos, duração e largura das imagens (início >= 0, duração 0,1 a 600 s e largura 10% a 100%).");
+      return false;
+    }
+  }
+
   function save() {
+    if (!validateImages()) return;
     if (usagePattern.trim() && parseMinutesSeconds(usagePatternStartText) === null) { setError("Informe o início no formato mm:ss, por exemplo 01:25."); return; }
     if (!title.trim() || !script.trim()) {
       setError("Informe o título e cole o roteiro final.");
@@ -243,6 +256,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   }
 
   function exportJson() {
+    if (!validateImages()) return;
     if (!script.trim()) { setError("Cole o roteiro antes de exportar."); return; }
     const entry = productions.find(value => value.id === selectedId);
     const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays)
