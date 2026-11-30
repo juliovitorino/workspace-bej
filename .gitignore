@@ -114,3 +114,5 @@ secrets.json
 # Generated local files
 # =========================
 *.local.json
+# BEJ Video Studio — raw footage, previews, renders and local cut reports
+/videos/
