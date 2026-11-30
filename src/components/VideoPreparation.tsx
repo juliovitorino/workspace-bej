@@ -13,6 +13,7 @@ interface Production {
   cuts?: VideoProject["cuts"];
   localVideoFilename?: string;
 }
+interface CutProposal { id: number; phrase: string; recognized: string; start: number; end: number; similarity: number; }
 const STORAGE_KEY = "bej-video-productions-v1";
 
 function readProductions(): Production[] {
@@ -68,6 +69,8 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [generating, setGenerating] = useState(false);
+  const [proposals, setProposals] = useState<CutProposal[]>([]);
+  const [approvedIds, setApprovedIds] = useState<number[]>([]);
 
   const relevant = productions.filter(entry => entry.intentionId === intentionId)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -118,12 +121,32 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     setTitle(entry.title);
     setScript(entry.script);
     setCustomCuts(entry.customCuts ?? "");
+    setProposals([]); setApprovedIds([]);
     setError("");
     setMessage("");
   }
 
+  async function reviewCuts() {
+    if (!script.trim() || !customCuts.trim()) { setError("Informe o roteiro e os cortes."); return; }
+    setGenerating(true); setError(""); setProposals([]); setApprovedIds([]); setMessage("Analisando falas com Whisper...");
+    try {
+      const response = await fetch("http://127.0.0.1:4789/review-cuts", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ script, customCuts, approvedIds })
+      });
+      const result: { ok?: boolean; error?: string; proposals?: CutProposal[] } = await response.json();
+      if (!response.ok || !result.ok || !result.proposals) throw new Error(result.error || "Falha na análise.");
+      setProposals(result.proposals);
+      setMessage("Confira cada trecho e marque sua aprovação.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Não foi possível analisar os cortes.");
+      setMessage("");
+    } finally { setGenerating(false); }
+  }
+
   async function generateVideo() {
     if (!script.trim()) { setError("Cole o roteiro da Pílula."); return; }
+    if (customCuts.trim() && (!proposals.length || approvedIds.length !== proposals.length)) { setError("Analise e aprove todos os cortes antes de gerar."); return; }
     setGenerating(true); setError(""); setMessage("Gerando vídeo no MacBook...");
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
@@ -218,12 +241,22 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
           <label htmlFor="bej-video-script">Roteiro exato do teleprompter</label>
           <button type="button" className="secondary-button" onClick={() => void pasteScript()}>📋 Colar</button>
         </div>
-        <textarea id="bej-video-script" value={script} onChange={event => { setScript(event.target.value); setMessage(""); }} rows={13} placeholder="Cole aqui o texto copiado da Pílula YouTube. Você poderá substituí-lo depois da gravação." style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
+        <textarea id="bej-video-script" value={script} onChange={event => { setScript(event.target.value); setProposals([]); setApprovedIds([]); setMessage(""); }} rows={13} placeholder="Cole aqui o texto copiado da Pílula YouTube. Você poderá substituí-lo depois da gravação." style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
         <label htmlFor="bej-video-custom-cuts">✂️ Cortes personalizados por fala (opcional)</label>
-        <p>Separe as falas com ponto e vírgula (;). O Whisper procura cada fala no vídeo e remove somente correspondências únicas e exatas. Se não encontrar ou houver duplicatas, a geração será interrompida sem cortes arriscados.</p>
-        <textarea id="bej-video-custom-cuts" value={customCuts} onChange={event => { setCustomCuts(event.target.value); setMessage(""); }} rows={5} placeholder="Back then, I was going to school by bike; Deixa eu falar isso de novo;" style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
+        <p>Separe as falas com ponto e vírgula (;). O Whisper procura cada fala no vídeo e mostra correspondências exatas ou aproximadas para sua aprovação. Cortes ambíguos não são propostos automaticamente.</p>
+        <textarea id="bej-video-custom-cuts" value={customCuts} onChange={event => { setCustomCuts(event.target.value); setProposals([]); setApprovedIds([]); setMessage(""); }} rows={5} placeholder="Back then, I was going to school by bike; Deixa eu falar isso de novo;" style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
+        {customCuts.trim() && <button type="button" className="secondary-button" disabled={generating || !script.trim()} onClick={() => void reviewCuts()}>{generating ? "⏳ Analisando..." : "🔎 Analisar cortes"}</button>}
+        {proposals.length > 0 && <section aria-label="Revisão dos cortes" style={{ margin: "1rem 0" }}>
+          <h3>✂️ Revisão dos cortes propostos</h3>
+          {proposals.map(proposal => <div key={proposal.id} style={{ padding: "0.75rem", border: "1px solid #888", borderRadius: "8px", marginBottom: "0.75rem" }}>
+            <p><strong>Corte {proposal.id}</strong> — {proposal.start.toFixed(2)}s a {proposal.end.toFixed(2)}s · {Math.round(proposal.similarity * 100)}% de similaridade</p>
+            <p>Solicitado: {proposal.phrase}</p>
+            <p>Whisper reconheceu: <strong>{proposal.recognized}</strong></p>
+            <label><input type="checkbox" checked={approvedIds.includes(proposal.id)} onChange={event => setApprovedIds(current => event.target.checked ? [...current, proposal.id] : current.filter(id => id !== proposal.id))} /> Aprovo remover este trecho</label>
+          </div>)}
+        </section>}
         <p>Entrada fixa: <code>videos/pilula-original.mp4</code>. Saída: <code>videos/pilula-editado.mp4</code>.</p>
-        <button type="button" className="primary-button" disabled={generating || !script.trim()} onClick={() => void generateVideo()}>
+        <button type="button" className="primary-button" disabled={generating || !script.trim() || (Boolean(customCuts.trim()) && (!proposals.length || approvedIds.length !== proposals.length))} onClick={() => void generateVideo()}>
           {generating ? "⏳ Gerando vídeo..." : "🎬 Gerar vídeo"}
         </button>
         <p>Para usar no MacBook: execute <code>npm run studio</code> na raiz do repositório e abra o BEJ localmente com <code>npm run dev</code>. Esta versão remove silêncios, transcreve a fala e incorpora legendas sincronizadas ao MP4 vertical. Revise as legendas: o reconhecimento pode errar. Os cortes por fala são aplicados antes dos silêncios e das legendas; revise o resultado antes de publicar.</p>
