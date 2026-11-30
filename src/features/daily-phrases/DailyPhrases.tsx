@@ -24,16 +24,21 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
     return () => { window.removeEventListener(DAILY_PHRASES_CHANGED, refresh); window.removeEventListener("storage", refresh); };
   }, []);
   useEffect(() => { onStudyState?.(true, "manual"); return () => onStudyState?.(false); }, [onStudyState]);
-  const cards = useMemo(() => intentions.flatMap(item =>
-    (item.examples ?? []).filter(example => hasDailyPhrase(entries, item.id, example.id) &&
-      dailyPhraseEligible(item, example.id)).map(example => ({ item, example }))
-  ), [intentions, entries]);
+  const cards = useMemo(() => intentions.flatMap(item => {
+    const chunks = hasDailyPhrase(entries, item.id, item.id) && dailyPhraseEligible(item, item.id)
+      ? [{ item, id: item.id, source: item.intention, target: item.targetIntention ?? item.english }]
+      : [];
+    const examples = (item.examples ?? []).filter(example =>
+      hasDailyPhrase(entries, item.id, example.id) && dailyPhraseEligible(item, example.id)
+    ).map(example => ({ item, id: example.id, source: example.pt, target: example.exampleItem || example.en }));
+    return [...chunks, ...examples];
+  }), [intentions, entries]);
   const card = cards[position % Math.max(cards.length, 1)];
   function next() { setPosition(p => p + 1); setRevealed(false); }
   function speak() {
     if (!card || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(card.example.exampleItem || card.example.en);
+    const utterance = new SpeechSynthesisUtterance(card.target);
     utterance.lang = language;
     window.speechSynthesis.speak(utterance);
   }
@@ -47,7 +52,7 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
     <div className="memory-card" data-side={revealed ? "back" : "front"} aria-live="polite">
       {!card ? <p>Selecione frases completas no Hashmap ou no Flashcard de Memória para começar.</p> : <>
         <p className="memory-card-label">{revealed ? LANGUAGES[language].flag : LANGUAGES[sourceLanguage].flag}</p>
-        <h3 lang={revealed ? language : sourceLanguage}>{revealed ? card.example.exampleItem || card.example.en : card.example.pt}</h3>
+        <h3 lang={revealed ? language : sourceLanguage}>{revealed ? card.target : card.source}</h3>
         <p>{revealed ? "Frase pronta para usar em conversas." : "Tente dizer a frase no idioma estudado antes de revelar."}</p>
       </>}
     </div>
@@ -57,7 +62,7 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
       <button className="secondary-button" type="button" disabled={!card || !revealed} onClick={speak}>🔊 Ouvir</button>
       <button className="secondary-button" type="button" disabled={!card} onClick={() => {
         if (!card) return;
-        setDailyPhrase(card.item.id, card.example.id, false);
+        setDailyPhrase(card.item.id, card.id, false);
         setPosition(0);
         setRevealed(false);
       }}>Remover da coleção</button>
