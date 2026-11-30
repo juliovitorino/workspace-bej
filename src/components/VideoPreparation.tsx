@@ -401,7 +401,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
           <h3>✂️ Revisão dos cortes propostos</h3>
           {proposals.map(proposal => <div key={proposal.id} style={{ padding: "0.75rem", border: "1px solid #888", borderRadius: "8px", marginBottom: "0.75rem" }}>
             <p><strong>Corte {proposal.id}</strong> — solicitado: {proposal.phrase}</p>
-            {proposal.candidates.length === 0 && <p>Nenhum candidato encontrado. Ajuste a frase e analise novamente.</p>}
+            {proposal.candidates.length === 0 && <p>Nenhum trecho confiável encontrado (similaridade mínima de 65%). Confira a transcrição ou ajuste a frase e analise novamente.</p>}
             {proposal.candidates.map(candidate => {
               const selected = selections.find(item => item.id === proposal.id && item.candidateId === candidate.id);
               return <label key={candidate.id} style={{ display: "block", margin: "0.5rem 0", padding: "0.5rem", border: "1px solid #aaa", borderRadius: "6px" }}>
