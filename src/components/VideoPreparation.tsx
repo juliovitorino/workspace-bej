@@ -220,8 +220,8 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         </div>
         <textarea id="bej-video-script" value={script} onChange={event => { setScript(event.target.value); setMessage(""); }} rows={13} placeholder="Cole aqui o texto copiado da Pílula YouTube. Você poderá substituí-lo depois da gravação." style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
         <label htmlFor="bej-video-custom-cuts">✂️ Cortes personalizados por fala (opcional)</label>
-        <p>Uma frase por linha. O Whisper procura cada fala no vídeo e remove somente correspondências únicas e exatas. Se não encontrar ou houver duplicatas, a geração será interrompida sem cortes arriscados.</p>
-        <textarea id="bej-video-custom-cuts" value={customCuts} onChange={event => { setCustomCuts(event.target.value); setMessage(""); }} rows={5} placeholder={"Back then, I was going to school by bike\\nDeixa eu falar isso de novo"} style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
+        <p>Separe as falas com ponto e vírgula (;). O Whisper procura cada fala no vídeo e remove somente correspondências únicas e exatas. Se não encontrar ou houver duplicatas, a geração será interrompida sem cortes arriscados.</p>
+        <textarea id="bej-video-custom-cuts" value={customCuts} onChange={event => { setCustomCuts(event.target.value); setMessage(""); }} rows={5} placeholder="Back then, I was going to school by bike; Deixa eu falar isso de novo;" style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
         <p>Entrada fixa: <code>videos/pilula-original.mp4</code>. Saída: <code>videos/pilula-editado.mp4</code>.</p>
         <button type="button" className="primary-button" disabled={generating || !script.trim()} onClick={() => void generateVideo()}>
           {generating ? "⏳ Gerando vídeo..." : "🎬 Gerar vídeo"}
