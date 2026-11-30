@@ -278,7 +278,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     const url = URL.createObjectURL(new Blob([JSON.stringify(portable, null, 2)], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = "bej-video-" + intentionId.replace(/[^a-zA-Z0-9_-]/g, "-") + ".json";
+    link.download = intentionId + ".json";
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setError("");
