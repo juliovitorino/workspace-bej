@@ -114,12 +114,6 @@ const server=createServer(async(req,res)=>{
   }
   if(previewSeconds>0){
    log("🧪 Modo teste: apenas os primeiros "+previewSeconds+" segundos");
-   if(data.usagePattern?.trim()){
-   const duration=Number((await new Promise((ok,fail)=>{const p=spawn("ffprobe",["-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",preview]);let out="";p.stdout.on("data",d=>out+=d);p.on("error",fail);p.on("close",code=>code===0?ok(out):fail(Error("ffprobe falhou")));})).trim());
-   if(!Number.isFinite(duration)||data.usagePatternStart>=duration||data.usagePatternStart+data.usagePatternDuration>duration+0.1)throw Error("O intervalo do padrão de uso ultrapassa a duração do vídeo editado ("+duration.toFixed(1)+"s).");
-   addUsagePatternOverlay(subtitles,data.usagePattern.trim(),data.usagePatternStart,Math.min(data.usagePatternDuration,duration-data.usagePatternStart));
-   log("🧩 Padrão de uso: "+data.usagePatternStart+"s por "+data.usagePatternDuration+"s");
-  }
   await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-ss","0","-i",input,"-t",String(previewSeconds),"-c","copy","-avoid_negative_ts","make_zero",previewInput],"Amostra curta para teste");
   }
   let source=previewSeconds>0?previewInput:input;
@@ -131,6 +125,12 @@ const server=createServer(async(req,res)=>{
   await run(python,["scripts/bej-video-silences.py",source,"--output",preview],"Etapa 1/3 · Corte de silêncios");
   writeFileSync(scriptFile,data.script,"utf-8");
   await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile],"Etapa 2/3 · Transcrição e legendas Whisper");
+  if(data.usagePattern?.trim()){
+   const duration=Number((await new Promise((ok,fail)=>{const p=spawn("ffprobe",["-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",preview]);let out="";p.stdout.on("data",d=>out+=d);p.on("error",fail);p.on("close",code=>code===0?ok(out):fail(Error("ffprobe falhou")));})).trim());
+   if(!Number.isFinite(duration)||data.usagePatternStart>=duration||data.usagePatternStart+data.usagePatternDuration>duration+0.1)throw Error("O intervalo do padrão de uso ultrapassa a duração do vídeo editado ("+duration.toFixed(1)+"s).");
+   addUsagePatternOverlay(subtitles,data.usagePattern.trim(),data.usagePatternStart,Math.min(data.usagePatternDuration,duration-data.usagePatternStart));
+   log("🧩 Padrão de uso: "+data.usagePatternStart+"s por "+data.usagePatternDuration+"s");
+  }
   await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-i",preview,"-vf","scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,ass=videos/.pilula-legendas.ass","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary],"Etapa 3/3 · Renderização vertical com legendas");
   if(statSync(temporary).size===0)throw Error("Arquivo renderizado está vazio.");
   renameSync(temporary,previewSeconds>0?join(videos,"pilula-teste.mp4"):output);
