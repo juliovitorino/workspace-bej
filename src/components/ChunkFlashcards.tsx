@@ -1,3 +1,4 @@
+import { DailyPhraseButton } from "../features/daily-phrases/DailyPhraseButton";
 import { useExampleAudio } from "../features/study/useExampleAudio";
 import { studyTracker } from "../features/study/studyTrackingService";
 import { roundKey, readRound, reconcileRound, finishRound, presentItem } from "../utils/learningRound";
@@ -597,6 +598,7 @@ export function ChunkFlashcards({
                 <div className="chunk-flashcards-divider" />
                 <p className="chunk-flashcards-language">{localizedLanguageName(sourceLanguage).toUpperCase()} · {sourceLanguage}</p>
                 <p className="chunk-flashcards-portuguese">{currentChunk.intention}</p>
+                {origin && (origin.examples ?? []).map(example => <DailyPhraseButton key={example.id} item={origin} exampleId={example.id} />) }
               </>
             ) : (
               <div className="chunk-flashcards-start">
