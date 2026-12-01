@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { SourceLanguage, StudentLanguage } from "../../config/languages";
 import { LANGUAGES } from "../../config/languages";
 import { celebrateCompletedSession } from "../../utils/achievements";
+import type { HashmapExampleV4 } from "../../types/hashmap";
+import { cancelStudyAudio } from "../study/studyAudio";
+import { playNeuralExampleAudio } from "../study/neuralExampleAudio";
 import "./dailyPhrasesPresentation.css";
 
 const iconPaths = {
@@ -29,6 +32,7 @@ export type PresentationCard = {
   target: string;
   source: string;
   level?: string;
+  audioExample: HashmapExampleV4;
 };
 
 type WakeLockSentinelLike = { release: () => Promise<void> };
@@ -66,17 +70,16 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
   celebrationRef.current = celebrating;
 
   const stopAudio = useCallback(() => {
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    cancelStudyAudio();
   }, []);
 
 
   const speak = useCallback(() => {
-    if (!audioEnabled || !("speechSynthesis" in window)) return;
-    stopAudio();
-    const utterance = new SpeechSynthesisUtterance(cards[indexRef.current]?.target ?? "");
-    utterance.lang = language;
-    window.speechSynthesis.speak(utterance);
-  }, [audioEnabled, cards, language, stopAudio]);
+    if (!audioEnabled) return;
+    const current = cards[indexRef.current];
+    if (!current) return;
+    void playNeuralExampleAudio({ example: current.audioExample, language });
+  }, [audioEnabled, cards, language]);
 
   const resetSlide = useCallback((nextIndex: number) => {
     stopAudio();
