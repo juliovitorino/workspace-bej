@@ -33,6 +33,8 @@ export interface VideoProject {
   localVideoFilename?: string;
   imageOverlays?: VideoImageOverlay[];
   timelineCuts?: {startSeconds:number;endSeconds:number}[];
+  silenceSettings?: {minSilence:number;minCut:number;margin:number};
+  correctedSubtitles?: {start:number;end:number;text:string}[];
   highlights: VideoHighlight[];
   cuts: VideoCut[];
   output: { aspectRatio: "9:16"; format: "mp4" };
@@ -96,6 +98,28 @@ export function toVideoProject(value: unknown): VideoProject {
       return { filename: image.filename, startSeconds: image.startSeconds!, durationSeconds: image.durationSeconds!,
         position: image.position!, widthPercent: image.widthPercent! };
     }) : [],
+    silenceSettings: (() => {
+      if(p.silenceSettings===undefined)return {minSilence:0.55,minCut:2.0,margin:0.30};
+      const settings=p.silenceSettings as Record<string,unknown>;
+      if(!settings||typeof settings!=="object"||
+        typeof settings.minSilence!=="number"||!Number.isFinite(settings.minSilence)||settings.minSilence<0.2||settings.minSilence>1.5||
+        typeof settings.minCut!=="number"||!Number.isFinite(settings.minCut)||settings.minCut<0.1||settings.minCut>3||
+        typeof settings.margin!=="number"||!Number.isFinite(settings.margin)||settings.margin<0.05||settings.margin>0.6)
+        throw new Error("Parâmetros de silêncio inválidos");
+      return {minSilence:settings.minSilence,minCut:settings.minCut,margin:settings.margin};
+    })(),
+    correctedSubtitles: (() => {
+      if(p.correctedSubtitles===undefined)return undefined;
+      if(!Array.isArray(p.correctedSubtitles)||p.correctedSubtitles.length>10000)throw new Error("Legendas corrigidas inválidas");
+      return p.correctedSubtitles.map((value:unknown)=>{
+        const cue=value as {start?:number;end?:number;text?:string}|null;
+        if(!cue||typeof cue.start!=="number"||!Number.isFinite(cue.start)||cue.start<0||
+          typeof cue.end!=="number"||!Number.isFinite(cue.end)||cue.end<=cue.start||
+          typeof cue.text!=="string"||!cue.text.trim()||cue.text.length>500||/[\r\n]/.test(cue.text))
+          throw new Error("Legenda corrigida inválida");
+        return {start:cue.start,end:cue.end,text:cue.text.trim()};
+      });
+    })(),
     timelineCuts: normalizeTimelineCuts(p.timelineCuts),
     highlights: extractHighlights(p.script as string),
     cuts,
