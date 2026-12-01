@@ -16,6 +16,7 @@ interface Production {
   cuts?: VideoProject["cuts"];
   localVideoFilename?: string;
   imageOverlays?: VideoImageOverlay[];
+  timelineCuts?: {startSeconds:number;endSeconds:number}[];
 }
 interface CutCandidate { id: number; recognized: string; start: number; end: number; similarity: number; }
 interface CutProposal { id: number; phrase: string; candidates: CutCandidate[]; }
@@ -90,6 +91,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const [usagePatternStartText, setUsagePatternStartText] = useState("00:00");
   const [usagePatternDuration, setUsagePatternDuration] = useState(5);
   const [imageOverlays, setImageOverlays] = useState<VideoImageOverlay[]>([]);
+  const [timelineCuts,setTimelineCuts] = useState<{startSeconds:number;endSeconds:number}[]>([]);
   const [localImages, setLocalImages] = useState<string[]>([]);
   const [imageLibraryError, setImageLibraryError] = useState("");
   const [imagesLoading, setImagesLoading] = useState(false);
@@ -172,6 +174,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       usagePatternStart,
       usagePatternDuration,
       imageOverlays,
+      timelineCuts,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
       revision: (existing?.revision ?? 0) + 1,
@@ -202,6 +205,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     setUsagePatternStartText(formatMinutesSeconds(entry.usagePatternStart ?? 0));
     setUsagePatternDuration(entry.usagePatternDuration ?? 5);
     setImageOverlays(entry.imageOverlays ?? []);
+    setTimelineCuts(entry.timelineCuts ?? []);
     setProposals([]); setSelections([]);
     setError("");
     setMessage("");
@@ -230,11 +234,14 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     if (customCuts.trim() && (!proposals.length || (selections.length !== proposals.length || selections.some(item => !item.approved)))) { setError("Analise e aprove todos os cortes antes de gerar."); return; }
     if (usagePattern.trim() && (parseMinutesSeconds(usagePatternStartText) === null || !Number.isFinite(usagePatternStart) || usagePatternStart < 0 || !Number.isFinite(usagePatternDuration) || usagePatternDuration <= 0)) { setError("Informe início e duração válidos para o padrão de uso."); return; }
     if (!validateImages()) return;
+    if(timelineCuts.some(c=>!Number.isFinite(c.startSeconds)||!Number.isFinite(c.endSeconds)||c.startSeconds<0||c.endSeconds<=c.startSeconds)){setError("Confira início e fim dos cortes na linha do tempo.");return;}
+    const ordered=[...timelineCuts].sort((a,b)=>a.startSeconds-b.startSeconds);
+    if(ordered.some((c,i)=>i>0&&c.startSeconds<ordered[i-1].endSeconds)){setError("Os cortes não podem se sobrepor.");return;}
     setGenerating(true); setError(""); setMessage("Gerando vídeo no computador local...");
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intentionId, script, customCuts, selections, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays })
+        body: JSON.stringify({ intentionId, script, customCuts, selections, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts })
       });
       const result: { ok?: boolean; error?: string; file?: string; note?: string } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
@@ -288,8 +295,8 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     if (!title.trim() || !script.trim()) { setError("Informe o título e o roteiro antes de exportar."); return; }
     if (usagePattern.trim() && parseMinutesSeconds(usagePatternStartText) === null) { setError("Corrija o início do padrão de uso antes de exportar."); return; }
     const entry = productions.find(value => value.id === selectedId);
-    const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays)
-      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+    const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays) && JSON.stringify(entry.timelineCuts ?? []) === JSON.stringify(timelineCuts)
+      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
     const portable = toVideoProject({ ...data, schemaVersion: 1 });
     const url = URL.createObjectURL(new Blob([JSON.stringify(portable, null, 2)], { type: "application/json" }));
     const link = document.createElement("a");
@@ -325,6 +332,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       setUsagePatternStartText(formatMinutesSeconds(incoming.usagePatternStart ?? 0));
       setUsagePatternDuration(incoming.usagePatternDuration ?? 5);
       setImageOverlays(incoming.imageOverlays ?? []);
+      setTimelineCuts(incoming.timelineCuts ?? []);
       setProposals([]); setSelections([]);
       setMessage("Configuração importada. Confira as imagens locais e, se houver cortes personalizados, analise e aprove novamente antes de gerar o vídeo.");
       setError("");
@@ -361,7 +369,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         <p>Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção.</p>
         <label htmlFor="bej-video-existing">Produções desta intenção</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
-          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setProposals([]); setSelections([]); setMessage(""); }
+          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setTimelineCuts([]); setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
         }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
           <option value="">Nova produção</option>
@@ -379,6 +387,16 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
           </div>
         </div>
         <textarea id="bej-video-script" value={script} onChange={event => { setScript(event.target.value); setProposals([]); setSelections([]); setMessage(""); }} rows={13} placeholder="Cole aqui o texto copiado da Pílula YouTube. Você poderá substituí-lo depois da gravação." style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
+        <section aria-label="Cortes na linha do tempo editada" style={{ margin: "1rem 0", padding: "1rem", border: "1px solid #888", borderRadius: "8px" }}>
+          <h3>✂️ Cortes no vídeo editado</h3>
+          <p>Remova intervalos após os cortes personalizados e de silêncios. Informe início e fim em mm:ss ou hh:mm:ss. O Whisper será executado sobre o vídeo já cortado.</p>
+          {timelineCuts.map((cut,index)=><div key={index} style={{ display: "flex", alignItems: "end", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.5rem" }}>
+            <label>Início <input type="text" inputMode="numeric" value={formatMinutesSeconds(cut.startSeconds)} onChange={e=>{const n=parseMinutesSeconds(e.target.value);if(n!==null)setTimelineCuts(old=>old.map((c,i)=>i===index?{...c,startSeconds:n}:c));}} style={{ width: "7rem" }}/></label>
+            <label>Fim <input type="text" inputMode="numeric" value={formatMinutesSeconds(cut.endSeconds)} onChange={e=>{const n=parseMinutesSeconds(e.target.value);if(n!==null)setTimelineCuts(old=>old.map((c,i)=>i===index?{...c,endSeconds:n}:c));}} style={{ width: "7rem" }}/></label>
+            <button type="button" className="secondary-button" aria-label={"Remover corte "+(index+1)} onClick={()=>setTimelineCuts(old=>old.filter((_,i)=>i!==index))}>✕</button>
+          </div>)}
+          <button type="button" className="secondary-button" onClick={()=>setTimelineCuts(old=>[...old,{startSeconds:180,endSeconds:190}])}>+ Adicionar corte</button>
+        </section>
         <label htmlFor="bej-video-pattern">🧩 Padrão de uso (opcional)</label>
         <textarea id="bej-video-pattern" rows={2} maxLength={300} value={usagePattern} onChange={event => setUsagePattern(event.target.value)} placeholder="back in the day / back then + clause" style={{ display: "block", width: "100%", marginBottom: "0.5rem" }}/>
         <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginBottom: "1rem" }}>
