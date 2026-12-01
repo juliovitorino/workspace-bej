@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { MentalIntention } from "../../types/hashmap";
 import type { SourceLanguage, StudentLanguage } from "../../config/languages";
 import { LANGUAGES } from "../../config/languages";
 import { useStudyReading } from "../study/useStudyReading";
+import { celebrateCompletedSession } from "../../utils/achievements";
 import { DAILY_PHRASES_CHANGED, dailyPhraseEligible, hasDailyPhrase, readDailyPhrases, setDailyPhrase } from "./dailyPhraseStorage";
 
 function formatStudyTime(seconds: number): string {
@@ -28,6 +29,8 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
   const [revealed, setRevealed] = useState(false);
   const [started, setStarted] = useState(false);
   const [selectedLevel, setSelectedLevel] = useState<string>("all");
+  const revealedCards = useRef(new Set<string>());
+  const roundComplete = useRef(false);
   const seconds = useStudyReading("daily-phrases", language);
   useEffect(() => {
     const refresh = () => setEntries(readDailyPhrases());
@@ -51,7 +54,25 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
   const levels = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
   const filteredCards = useMemo(() => selectedLevel === "all" ? cards : cards.filter(({ item }) => (item.level ?? item.englishLevel) === selectedLevel), [cards, selectedLevel]);
   const card = filteredCards[position % Math.max(filteredCards.length, 1)];
-  function next() { if (!card) return; setStarted(true); setPosition(p => p + 1); setRevealed(false); }
+  function next() {
+    if (!card) return;
+    setStarted(true);
+    if (roundComplete.current) { revealedCards.current.clear(); roundComplete.current = false; }
+    setPosition(p => p + 1);
+    setRevealed(false);
+  }
+  function toggleReveal() {
+    if (!card) return;
+    setStarted(true);
+    if (!revealed && !roundComplete.current) {
+      revealedCards.current.add(`${card.item.id}:${card.id}`);
+      if (filteredCards.length > 0 && filteredCards.every(entry => revealedCards.current.has(`${entry.item.id}:${entry.id}`))) {
+        roundComplete.current = true;
+        celebrateCompletedSession("daily-phrases:round", "Rodada concluída!", `Você revelou todas as ${filteredCards.length} frases desta rodada. Parabéns!`);
+      }
+    }
+    setRevealed(value => !value);
+  }
   function speak() {
     if (!card) return;
     setStarted(true);
@@ -65,13 +86,13 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
     <header className="memory-heading"><h2 id="daily-phrases-title">💬 Frases do Dia a Dia</h2></header>
     <div className="memory-actions" style={{ marginBottom: "1rem" }}>
       <label htmlFor="daily-phrases-level-filter">Nível</label>
-      <select id="daily-phrases-level-filter" value={selectedLevel} onChange={event => { setSelectedLevel(event.target.value); setPosition(0); setRevealed(false); }}>
+      <select id="daily-phrases-level-filter" value={selectedLevel} onChange={event => { setSelectedLevel(event.target.value); setPosition(0); setRevealed(false); revealedCards.current.clear(); roundComplete.current = false; }}>
         <option value="all">Todos os níveis</option>
         {levels.map(level => <option key={level} value={level}>{level}</option>)}
       </select>
     </div>
     <div className="memory-stats">
-      <div><strong>{cards.length}</strong><span>Frases selecionadas</span></div>
+      <div><strong>{filteredCards.length}</strong><span>Frases selecionadas</span></div>
       <div><strong>{filteredCards.length ? position % filteredCards.length + 1 : 0} / {filteredCards.length}</strong><span>Card atual</span></div>
       <div><strong>{formatStudyTime(seconds ?? 0)}</strong><span>Tempo de estudo</span></div>
     </div>
@@ -83,12 +104,14 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
       </>}
     </div>
     <div className="memory-actions">
-      <button className="primary-button" type="button" disabled={!card} onClick={() => { setStarted(true); setRevealed(v => !v); }}>{revealed ? "Ver idioma estudado" : "Revelar tradução"}</button>
+      <button className="primary-button" type="button" disabled={!card} onClick={toggleReveal}>{revealed ? "Ver idioma estudado" : "Revelar tradução"}</button>
       <button className="secondary-button" type="button" disabled={!card} onClick={next}>Próxima frase</button>
       <button className="secondary-button" type="button" disabled={!card} onClick={speak}>🔊 Ouvir</button>
       <button className="secondary-button" type="button" disabled={!card} onClick={() => {
         if (!card) return;
         setStarted(true);
+        revealedCards.current.clear();
+        roundComplete.current = false;
         setDailyPhrase(card.item.id, card.id, false);
         setPosition(0);
         setRevealed(false);
