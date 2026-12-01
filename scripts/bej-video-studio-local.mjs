@@ -131,7 +131,7 @@ function printTimingReport(stages,totalMs){
  console.log("-".repeat(61));
  for(const stage of stages)console.log(stage.label.padEnd(53)+elapsed(stage.ms));
  console.log("-".repeat(61));
- console.log("TEMPO TOTAL REAL".padEnd(53)+elapsed(totalMs));
+ console.log("TEMPO TOTAL DO FLUXO".padEnd(53)+elapsed(totalMs));
  console.log("===============================================\n");
 }
 function log(message){console.log("["+startedAt()+"] "+message);}
@@ -223,9 +223,11 @@ const server=createServer(async(req,res)=>{
    if(!data.customCuts?.trim()){res.writeHead(400);res.end(JSON.stringify({error:"Informe as falas separadas por ponto e vírgula."}));return;}
    writeFileSync(cutsFile,data.customCuts,"utf-8");
    const videoStat=statSync(input);
+   const analysisStarted=Date.now();
    await run(python,["scripts/bej-video-custom-cuts.py",input,"--output",manuallyCut,"--cuts",cutsFile,"--review","--plan",cutPlan],"Análise de cortes · Whisper");
+   const analysisMs=Date.now()-analysisStarted;
    const proposals=JSON.parse(readFileSync(cutPlan,"utf-8"));
-   pendingReview={intentionId:data.intentionId,script:data.script,customCuts:data.customCuts,videoSize:videoStat.size,videoMtime:videoStat.mtimeMs,proposals};
+   pendingReview={intentionId:data.intentionId,script:data.script,customCuts:data.customCuts,videoSize:videoStat.size,videoMtime:videoStat.mtimeMs,proposals,analysisMs};
    res.end(JSON.stringify({ok:true,proposals}));
    return;
   }
@@ -252,6 +254,7 @@ const server=createServer(async(req,res)=>{
    if(previewSeconds>0&&selected.some(item=>item.end>previewSeconds)){
     res.writeHead(400);res.end(JSON.stringify({error:"Um corte está fora da prévia. Execute o serviço sem BEJ_STUDIO_PREVIEW_SECONDS."}));return;
    }
+   stages.push({label:"Análise de cortes · Whisper (prévia)",ms:pendingReview.analysisMs});
    writeFileSync(approvedFile,JSON.stringify(selected),"utf-8");
   }
   if(previewSeconds>0){
@@ -301,8 +304,10 @@ const server=createServer(async(req,res)=>{
   const finalFile=previewSeconds>0?join(folder,"pilula-teste.mp4"):output;
   const totalMs=Date.now()-productionStarted;
   log("🎉 Vídeo pronto: "+finalFile+" ("+(statSync(finalFile).size/1048576).toFixed(1)+" MB, "+elapsed(totalMs)+")");
-  printTimingReport(stages,totalMs);
-  res.end(JSON.stringify({ok:true,file:"videos/"+data.intentionId+"/"+(previewSeconds>0?"pilula-teste.mp4":"pilula-editado.mp4"),note:"MP4 vertical com cortes, legendas sincronizadas e "+imageOverlays.length+" imagem(ns) sobreposta(s). Confira o resultado antes de publicar.",timings:{stages:stages.map(stage=>({label:stage.label,duration:elapsed(stage.ms)})),total:elapsed(totalMs)}}));
+  const analysisMs=stages.find(stage=>stage.label==="Análise de cortes · Whisper (prévia)")?.ms??0;
+  const fullFlowMs=totalMs+analysisMs;
+  printTimingReport(stages,fullFlowMs);
+  res.end(JSON.stringify({ok:true,file:"videos/"+data.intentionId+"/"+(previewSeconds>0?"pilula-teste.mp4":"pilula-editado.mp4"),note:"MP4 vertical com cortes, legendas sincronizadas e "+imageOverlays.length+" imagem(ns) sobreposta(s). Confira o resultado antes de publicar.",timings:{stages:stages.map(stage=>({label:stage.label,duration:elapsed(stage.ms)})),total:elapsed(fullFlowMs),renderTotal:elapsed(totalMs),analysisTotal:analysisMs?elapsed(analysisMs):null}}));
  }catch(e){log("❌ Erro na produção: "+(e instanceof Error?e.message:String(e)));res.writeHead(500);res.end(JSON.stringify({error:e instanceof Error?e.message:String(e)}));}
  finally{busy=false;rmSync(temporary,{force:true});rmSync(preview,{force:true});rmSync(subtitles,{force:true});rmSync(scriptFile,{force:true});rmSync(previewInput,{force:true});rmSync(cutsFile,{force:true});rmSync(manuallyCut,{force:true});rmSync(approvedFile,{force:true});rmSync(timelineCut,{force:true});}
 });
