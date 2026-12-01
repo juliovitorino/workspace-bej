@@ -344,9 +344,10 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({intentionId,cues:subtitleCues})
       });
-      const result:{ok?:boolean;file?:string;error?:string;corrections?:string}=await response.json();
+      const result:{ok?:boolean;file?:string;error?:string;corrections?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
       setSubtitleCues([]);setSubtitlePreview("");
+      setTimings(result.timings ?? null);
       setMessage("Vídeo gerado: "+result.file+". Correções salvas em "+result.corrections+".");
     }catch(cause){setError(cause instanceof Error?cause.message:"Falha ao renderizar legendas revisadas.");}
     finally{setGenerating(false);}
