@@ -333,12 +333,56 @@ const server=createServer(async(req,res)=>{
    res.setHeader("Cache-Control","no-store");res.end(bytes);return;
   }
  }
- if(req.method!=="POST"||!["/generate","/review-cuts","/render-subtitles","/save-subtitles"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
+ if(req.method!=="POST"||!["/generate","/review-cuts","/render-subtitles","/save-subtitles","/render-imported-subtitles"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
  if(busy){res.writeHead(409);res.end(JSON.stringify({error:"Já existe uma renderização em andamento."}));return;}
  let body="";for await(const chunk of req){body+=chunk;if(body.length>100000){res.writeHead(413);res.end();return;}}
  let data;try{data=JSON.parse(body);}catch{res.writeHead(400);res.end(JSON.stringify({error:"Roteiro inválido."}));return;}
  if(!intentionFolder.test(data.intentionId||"")){res.writeHead(400);res.end(JSON.stringify({error:"ID da intenção obrigatório ou inválido."}));return;}
  const {folder,input,preview,temporary,subtitles,scriptFile,cutsFile,manuallyCut,cutPlan,approvedFile,output,previewInput,timelineCut,cuesFile,draftFile,reviewState,correctionsFile}=productionPaths(data.intentionId);
+ if(req.url==="/render-imported-subtitles"){
+  if(!existsSync(reviewState)||!existsSync(preview)||!existsSync(cuesFile)){
+   res.writeHead(409);res.end(JSON.stringify({error:"A prévia editada da revisão não está disponível neste Mac. O JSON preserva as legendas, mas não contém o vídeo intermediário. Nenhuma transcrição foi executada."}));return;
+  }
+  busy=true;
+  const started=Date.now();
+  const stages=[];
+  try{
+   const state=JSON.parse(readFileSync(reviewState,"utf-8"));
+   const original=JSON.parse(readFileSync(cuesFile,"utf-8"));
+   const stat=statSync(input);
+   if(stat.size!==state.inputSize||stat.mtimeMs!==state.inputMtime)throw Error("O vídeo original mudou desde a revisão. As legendas importadas foram preservadas.");
+   if(state.script!==data.script)throw Error("O roteiro difere do utilizado na revisão. As legendas importadas foram preservadas.");
+   if(!Array.isArray(data.cues)||!data.cues.length||data.cues.length!==original.length)throw Error("As legendas importadas não correspondem à revisão existente.");
+   const corrected=original.map((cue,i)=>{
+    const value=data.cues[i];
+    if(!value||!Number.isFinite(value.start)||!Number.isFinite(value.end)||Math.abs(value.start-cue.start)>=0.15||Math.abs(value.end-cue.end)>=0.15||typeof value.text!=="string"||!value.text.trim()||value.text.length>500||/[\r\n]/.test(value.text))throw Error("Legenda importada incompatível na linha "+(i+1)+". Revisão preservada.");
+    return {...cue,text:value.text.trim()};
+   });
+   const duration=await videoDuration(preview);
+   if(corrected.some(cue=>cue.end>duration+0.15))throw Error("Os timestamps das legendas ultrapassam a duração da prévia.");
+   writeFileSync(correctionsFile,JSON.stringify(corrected,null,2)+"\n","utf-8");
+   writeFileSync(draftFile,JSON.stringify(corrected,null,2)+"\n","utf-8");
+   writeFileSync(scriptFile,state.script,"utf-8");
+   let start=Date.now();
+   await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile,"--cues-input",correctionsFile],"Legendas importadas (sem Whisper)");
+   stages.push({label:"Legendas importadas (sem Whisper)",ms:Date.now()-start});
+   if(state.usagePattern?.trim())addUsagePatternOverlay(subtitles,state.usagePattern.trim(),state.usagePatternStart,Math.min(state.usagePatternDuration,duration-state.usagePatternStart));
+   const overlays=validateImageOverlays({intentionId:data.intentionId,imageOverlays:state.imageOverlays});
+   const args=imageRenderArgs(preview,overlays,data.intentionId);
+   args.splice(4,0,"-progress","pipe:2");
+   start=Date.now();
+   await run("ffmpeg",[...args,temporary],"Renderização direta com legendas importadas",describeEstimate("Renderização com legendas revisadas",duration));
+   stages.push({label:"Renderização direta com legendas importadas",ms:Date.now()-start,videoSeconds:duration});
+   await assertVideoStream(temporary,"MP4 com legendas importadas");
+   const finalFile=previewSeconds>0?join(folder,"pilula-teste.mp4"):output;
+   renameSync(temporary,finalFile);
+   recordStage("Renderização com legendas revisadas",stages[1].ms,duration);
+   saveLastExecution(data.intentionId,[...(state.preparationStages||[]),...stages],"completed");
+   res.end(JSON.stringify({ok:true,file:"videos/"+data.intentionId+"/"+(previewSeconds>0?"pilula-teste.mp4":"pilula-editado.mp4"),note:"Legendas revisadas importadas reutilizadas, sem Whisper.",timings:{stages:[...(state.preparationStages||[]),...stages].map(stage=>({label:stage.label,duration:elapsed(stage.ms)})),total:elapsed((state.preparationMs||0)+Date.now()-started),renderTotal:elapsed(Date.now()-started),analysisTotal:state.preparationMs?elapsed(state.preparationMs):null}}));
+  }catch(e){log("❌ Renderização importada: "+e.message);res.writeHead(500);res.end(JSON.stringify({error:e.message}));}
+  finally{busy=false;rmSync(temporary,{force:true});rmSync(subtitles,{force:true});rmSync(scriptFile,{force:true});}
+  return;
+ }
  if(req.url==="/render-subtitles"||req.url==="/save-subtitles"){
   if(!existsSync(reviewState)||!existsSync(preview)||!existsSync(cuesFile)){
    res.writeHead(409);res.end(JSON.stringify({error:"Prévia de legendas não encontrada. Transcreva e revise novamente."}));return;
