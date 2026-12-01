@@ -4,6 +4,7 @@ import type { SourceLanguage, StudentLanguage } from "../../config/languages";
 import { LANGUAGES } from "../../config/languages";
 import { useStudyReading } from "../study/useStudyReading";
 import { celebrateCompletedSession } from "../../utils/achievements";
+import { DailyPhrasesPresentation, type PresentationCard } from "./DailyPhrasesPresentation";
 import { DAILY_PHRASES_CHANGED, dailyPhraseEligible, hasDailyPhrase, readDailyPhrases, setDailyPhrase } from "./dailyPhraseStorage";
 
 function formatStudyTime(seconds: number): string {
@@ -28,6 +29,7 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
   const [position, setPosition] = useState(0);
   const [started, setStarted] = useState(false);
   const [selectedLevel, setSelectedLevel] = useState<string>("all");
+  const [presenting, setPresenting] = useState(false);
   const seconds = useStudyReading("daily-phrases", language);
   useEffect(() => {
     const refresh = () => setEntries(readDailyPhrases());
@@ -51,6 +53,13 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
   const levels = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
   const filteredCards = useMemo(() => selectedLevel === "all" ? cards : cards.filter(({ item }) => (item.level ?? item.englishLevel) === selectedLevel), [cards, selectedLevel]);
   const card = filteredCards[position % Math.max(filteredCards.length, 1)];
+  const presentationCards: PresentationCard[] = useMemo(() => filteredCards.map(entry => ({
+    id: entry.id,
+    intentionId: entry.item.id,
+    source: entry.source,
+    target: entry.target,
+    level: entry.item.level ?? entry.item.englishLevel
+  })), [filteredCards]);
   function next() {
     if (!card) return;
     setStarted(true);
@@ -71,6 +80,13 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
     window.speechSynthesis.speak(utterance);
   }
   return <section className="memory-flashcards" aria-labelledby="daily-phrases-title">
+    {presenting && presentationCards.length > 0 && <DailyPhrasesPresentation
+      cards={presentationCards}
+      initialIndex={position % presentationCards.length}
+      language={language}
+      sourceLanguage={sourceLanguage}
+      onClose={nextPosition => { setPosition(nextPosition); setPresenting(false); }}
+    />}
     <header className="memory-heading"><h2 id="daily-phrases-title">💬 Frases do Dia a Dia</h2></header>
     <div className="memory-actions" style={{ marginBottom: "1rem" }}>
       <label htmlFor="daily-phrases-level-filter">Nível</label>
@@ -78,6 +94,9 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
         <option value="all">Todos os níveis</option>
         {levels.map(level => <option key={level} value={level}>{level}</option>)}
       </select>
+    </div>
+    <div className="memory-actions" style={{ marginBottom: "1rem" }}>
+      <button className="primary-button" type="button" disabled={!card} onClick={() => { setStarted(true); if (document.documentElement.requestFullscreen) void document.documentElement.requestFullscreen().catch(() => { /* iOS uses the full-viewport overlay */ }); setPresenting(true); }}>▣ Iniciar apresentação</button>
     </div>
     <div className="memory-stats">
       <div><strong>{filteredCards.length}</strong><span>Frases selecionadas</span></div>
