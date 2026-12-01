@@ -21,6 +21,7 @@ interface Production {
 interface CutCandidate { id: number; recognized: string; start: number; end: number; similarity: number; }
 interface CutProposal { id: number; phrase: string; candidates: CutCandidate[]; }
 interface CutSelection { id: number; candidateId: number; approved: boolean; }
+interface SubtitleCue {start:number;end:number;text:string;}
 function formatMinutesSeconds(seconds: number): string {
   const total = Math.max(0, Math.round(seconds * 10));
   const minutes = Math.floor(total / 600);
@@ -129,6 +130,8 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const [timings,setTimings] = useState<{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}|null>(null);
   const [proposals, setProposals] = useState<CutProposal[]>([]);
   const [selections, setSelections] = useState<CutSelection[]>([]);
+  const [subtitleCues,setSubtitleCues] = useState<SubtitleCue[]>([]);
+  const [subtitlePreview,setSubtitlePreview] = useState("");
 
   const relevant = productions.filter(entry => entry.intentionId === intentionId)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -162,6 +165,16 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     setImageOverlays(current => [...current, { filename: name, startSeconds: 0, durationSeconds: 5, position: "center", widthPercent: 70 }]);
   }
   useEffect(() => { void refreshImages(); }, []);
+  useEffect(() => {
+    let active=true;
+    fetch("http://127.0.0.1:4789/subtitle-review?intentionId="+encodeURIComponent(intentionId))
+      .then(async response=>response.ok?response.json():null)
+      .then(result=>{if(active&&result?.ok&&Array.isArray(result.cues)){
+        setSubtitleCues(result.cues);
+        setSubtitlePreview("http://127.0.0.1:4789"+result.previewUrl);
+      }}).catch(()=>{});
+    return ()=>{active=false;};
+  },[intentionId]);
 
   function validateImages(): boolean {
     try {
@@ -260,7 +273,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     } finally { setGenerating(false); }
   }
 
-  async function generateVideo() {
+  async function generateVideo(reviewSubtitles = false) {
     if (!script.trim()) { setError("Cole o roteiro da Pílula."); return; }
     if (customCuts.trim() && (!proposals.length || (selections.length !== proposals.length || selections.some(item => !item.approved)))) { setError("Analise e aprove todos os cortes antes de gerar."); return; }
     if (usagePattern.trim() && (parseMinutesSeconds(usagePatternStartText) === null || !Number.isFinite(usagePatternStart) || usagePatternStart < 0 || !Number.isFinite(usagePatternDuration) || usagePatternDuration <= 0)) { setError("Informe início e duração válidos para o padrão de uso."); return; }
@@ -268,22 +281,45 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     if(timelineCuts.some(c=>!Number.isFinite(c.startSeconds)||!Number.isFinite(c.endSeconds)||c.startSeconds<0||c.endSeconds<=c.startSeconds)){setError("Confira início e fim dos cortes na linha do tempo.");return;}
     const ordered=[...timelineCuts].sort((a,b)=>a.startSeconds-b.startSeconds);
     if(ordered.some((c,i)=>i>0&&c.startSeconds<ordered[i-1].endSeconds)){setError("Os cortes não podem se sobrepor.");return;}
-    setGenerating(true); setTimings(null); setError(""); setMessage("Gerando vídeo no computador local...");
+    setGenerating(true); setTimings(null); setError(""); setMessage(reviewSubtitles ? "Preparando cortes e transcrição para revisão..." : "Gerando vídeo no computador local...");
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intentionId, script, customCuts, selections, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts })
+        body: JSON.stringify({ intentionId, script, customCuts, selections, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts, reviewSubtitles })
       });
-      const result: { ok?: boolean; error?: string; file?: string; note?: string; timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
+      const result: { ok?: boolean; review?: boolean; cues?: SubtitleCue[]; previewUrl?: string; error?: string; file?: string; note?: string; timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
-      setTimings(result.timings ?? null);
-      setMessage("Vídeo gerado: " + result.file + ". " + (result.note || ""));
+      if(result.review&&result.cues&&result.previewUrl){
+        setSubtitleCues(result.cues);
+        setSubtitlePreview("http://127.0.0.1:4789"+result.previewUrl);
+        setMessage("Transcrição pronta. Corrija as legendas e clique em Renderizar com correções.");
+      }else{
+        setSubtitleCues([]);setSubtitlePreview("");
+        setTimings(result.timings ?? null);
+        setMessage("Vídeo gerado: " + result.file + ". " + (result.note || ""));
+      }
     } catch (cause) {
       setError(cause instanceof TypeError
         ? "Serviço local indisponível. Execute npm run studio na raiz do BEJ e abra o BEJ em localhost:5173."
         : cause instanceof Error ? cause.message : "Não foi possível gerar o vídeo.");
       setMessage("");
     } finally { setGenerating(false); }
+  }
+
+  async function renderReviewedSubtitles(){
+    if(!subtitleCues.length)return;
+    setGenerating(true);setError("");setMessage("Renderizando com as legendas revisadas (sem repetir Whisper e cortes)...");
+    try{
+      const response=await fetch("http://127.0.0.1:4789/render-subtitles",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({intentionId,cues:subtitleCues})
+      });
+      const result:{ok?:boolean;file?:string;error?:string;corrections?:string}=await response.json();
+      if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
+      setSubtitleCues([]);setSubtitlePreview("");
+      setMessage("Vídeo gerado: "+result.file+". Correções salvas em "+result.corrections+".");
+    }catch(cause){setError(cause instanceof Error?cause.message:"Falha ao renderizar legendas revisadas.");}
+    finally{setGenerating(false);}
   }
 
   function printExactScript() {
@@ -488,9 +524,33 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
           </div>)}
         </section>}
         <p>Entrada: <code>videos/{intentionId}/{intentionId}.mp4</code>. Saída: <code>videos/{intentionId}/pilula-editado.mp4</code>.</p>
-        <button type="button" className="primary-button" disabled={generating || !script.trim() || (Boolean(customCuts.trim()) && (!proposals.length || (selections.length !== proposals.length || selections.some(item => !item.approved))))} onClick={() => void generateVideo()}>
+        <button type="button" className="primary-button" disabled={generating || !script.trim() || (Boolean(customCuts.trim()) && (!proposals.length || (selections.length !== proposals.length || selections.some(item => !item.approved))))} onClick={() => void generateVideo(false)}>
           {generating ? "⏳ Gerando vídeo..." : "🎬 Gerar vídeo"}
         </button>
+        <button type="button" disabled={generating || !script.trim() || (Boolean(customCuts.trim()) && (!proposals.length || selections.length !== proposals.length || selections.some(item=>!item.approved)))} onClick={()=>void generateVideo(true)} style={{marginLeft:"0.5rem"}}>
+          {generating?"⏳ Processando...":"✏️ Transcrever e revisar legendas"}
+        </button>
+        {subtitleCues.length>0&&<section aria-label="Revisão manual das legendas em inglês" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
+          <h3>✏️ Revisar legendas em inglês</h3>
+          <p>Edite apenas o texto. Os tempos originais são preservados. Use o reprodutor para escutar os trechos.</p>
+          {subtitlePreview&&<video controls preload="metadata" src={subtitlePreview} style={{width:"100%",maxHeight:"260px"}} />}
+          <div style={{maxHeight:"420px",overflowY:"auto"}}>
+            {subtitleCues.map((cue,index)=><div key={index} style={{display:"flex",gap:"0.5rem",alignItems:"center",padding:"0.4rem 0",borderBottom:"1px solid #777"}}>
+              <button type="button" title="Ouvir trecho" onClick={()=>{
+                const player=document.querySelector<HTMLVideoElement>('video[src^="http://127.0.0.1:4789/subtitle-preview/"]');
+                if(player){player.currentTime=cue.start;void player.play();}
+              }}>▶</button>
+              <label style={{flex:1}}>
+                <span style={{fontSize:"0.8rem"}}>{formatMinutesSeconds(cue.start)}–{formatMinutesSeconds(cue.end)}</span>
+                <input type="text" maxLength={500} value={cue.text} disabled={generating} onChange={event=>setSubtitleCues(current=>current.map((item,i)=>i===index?{...item,text:event.target.value}:item))} style={{display:"block",width:"100%"}} />
+              </label>
+            </div>)}
+          </div>
+          <button type="button" className="primary-button" disabled={generating||subtitleCues.some(cue=>!cue.text.trim())} onClick={()=>void renderReviewedSubtitles()}>
+            {generating?"⏳ Renderizando...":"🎬 Renderizar com correções"}
+          </button>
+          <p>As correções serão salvas na pasta local do vídeo. A renderização não repete o Whisper nem o corte de silêncios.</p>
+        </section>}
         <p>Para usar no MacBook: execute <code>npm run studio</code> na raiz do repositório e abra o BEJ localmente com <code>npm run dev</code>. Esta versão remove silêncios, transcreve a fala e incorpora legendas e imagens temporizadas ao MP4 vertical. Revise as legendas: o reconhecimento pode errar. Os cortes por fala são aplicados antes dos silêncios e das legendas; revise o resultado antes de publicar.</p>
         {message && <p role="status">{message}</p>}
         {timings && <section aria-label="Relatório de tempos do processamento" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
