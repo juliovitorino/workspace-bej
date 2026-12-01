@@ -9,6 +9,13 @@ export interface VideoCut {
   endSeconds: number;
   source: "automatic" | "manual";
 }
+export interface VideoImageOverlay {
+  filename: string;
+  startSeconds: number;
+  durationSeconds: number;
+  position: "top" | "center" | "bottom";
+  widthPercent: number;
+}
 export interface VideoProject {
   schemaVersion: 1;
   id: string;
@@ -24,6 +31,7 @@ export interface VideoProject {
   revision: number;
   /** Filename hint only: video is always stored on the MacBook. */
   localVideoFilename?: string;
+  imageOverlays?: VideoImageOverlay[];
   highlights: VideoHighlight[];
   cuts: VideoCut[];
   output: { aspectRatio: "9:16"; format: "mp4" };
@@ -60,6 +68,18 @@ export function toVideoProject(value: unknown): VideoProject {
     createdAt: p.createdAt as string, updatedAt: p.updatedAt as string,
     revision: typeof p.revision === "number" && Number.isInteger(p.revision) && p.revision >= 1 ? p.revision : 1,
     localVideoFilename: typeof p.localVideoFilename === "string" ? p.localVideoFilename.split(/[\\/]/).pop() : undefined,
+    imageOverlays: Array.isArray(p.imageOverlays) ? p.imageOverlays.map((value: unknown) => {
+      if (!value || typeof value !== "object") throw new Error("Imagem inválida");
+      const image = value as Partial<VideoImageOverlay>;
+      if (typeof image.filename !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._ -]{0,199}\.(png|jpe?g)$/i.test(image.filename) ||
+          !Number.isFinite(image.startSeconds) || image.startSeconds! < 0 ||
+          !Number.isFinite(image.durationSeconds) || image.durationSeconds! <= 0 || image.durationSeconds! > 600 ||
+          !["top", "center", "bottom"].includes(image.position ?? "") ||
+          !Number.isFinite(image.widthPercent) || image.widthPercent! < 10 || image.widthPercent! > 100)
+        throw new Error("Configuração de imagem inválida");
+      return { filename: image.filename, startSeconds: image.startSeconds!, durationSeconds: image.durationSeconds!,
+        position: image.position!, widthPercent: image.widthPercent! };
+    }) : [],
     highlights: extractHighlights(p.script as string),
     cuts,
     output: { aspectRatio: "9:16", format: "mp4" }

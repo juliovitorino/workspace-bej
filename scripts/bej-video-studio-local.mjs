@@ -1,25 +1,23 @@
 import {createServer} from "node:http";
 import {spawn} from "node:child_process";
-import {existsSync,mkdirSync,renameSync,rmSync,statSync,writeFileSync,readFileSync} from "node:fs";
+import {existsSync,mkdirSync,renameSync,rmSync,statSync,writeFileSync,readFileSync,readdirSync} from "node:fs";
 import {resolve,join} from "node:path";
 import {fileURLToPath} from "node:url";
 const root=resolve(fileURLToPath(new URL("..",import.meta.url)));
 const videos=join(root,"videos");
-const input=join(videos,"pilula-original.mp4");
-const preview=join(videos,".pilula-previa.mp4");
-const temporary=join(videos,".pilula-editado.tmp.mp4");
-const subtitles=join(videos,".pilula-legendas.ass");
-const scriptFile=join(videos,".pilula-roteiro.txt");
-const cutsFile=join(videos,".pilula-cortes.txt");
-const manuallyCut=join(videos,".pilula-cortes-aplicados.mp4");
-const cutPlan=join(videos,".pilula-plano-cortes.json");
-const approvedFile=join(videos,".pilula-cortes-aprovados.json");
 let pendingReview=null;
-const output=join(videos,"pilula-editado.mp4");
 const port=4789;
 const previewSeconds=Number(process.env.BEJ_STUDIO_PREVIEW_SECONDS)||0;
-const previewInput=join(videos,".pilula-amostra.mp4");
-const python=existsSync(join(root,".venv","bin","python"))?join(root,".venv","bin","python"):"python3";
+function productionPaths(intentionId){
+ const folder=join(videos,intentionId);
+ return {folder,input:join(folder,intentionId+".mp4"),preview:join(folder,".pilula-previa.mp4"),
+ temporary:join(folder,".pilula-editado.tmp.mp4"),subtitles:join(folder,".pilula-legendas.ass"),
+ scriptFile:join(folder,".pilula-roteiro.txt"),cutsFile:join(folder,".pilula-cortes.txt"),
+ manuallyCut:join(folder,".pilula-cortes-aplicados.mp4"),cutPlan:join(folder,".pilula-plano-cortes.json"),
+ approvedFile:join(folder,".pilula-cortes-aprovados.json"),output:join(folder,"pilula-editado.mp4"),
+ previewInput:join(folder,".pilula-amostra.mp4")};
+}
+const python=process.env.BEJ_STUDIO_PYTHON || [join(root,".venv-whisper",process.platform==="win32"?"Scripts":"bin",process.platform==="win32"?"python.exe":"python"),join(root,".venv",process.platform==="win32"?"Scripts":"bin",process.platform==="win32"?"python.exe":"python"),join(root,".venv","bin","python"),join(root,".venv","Scripts","python.exe")].find(existsSync) || (process.platform==="win32"?"python":"python3");
 let busy=false;
 function assTime(seconds){
  const cs=Math.round(seconds*100),h=Math.floor(cs/360000),m=Math.floor(cs%360000/6000),sec=Math.floor(cs%6000/100),cent=cs%100;
@@ -33,6 +31,54 @@ function addUsagePatternOverlay(file,pattern,start,duration){
  if(!raw.includes("[Events]")||!raw.includes("[V4+ Styles]"))throw Error("Formato de legendas ASS inválido.");
  writeFileSync(file,raw.replace("\n[Events]","\n"+style+"\n\n[Events]")+event,"utf-8");
 }
+function validateImageOverlays(data){
+ const items=data.imageOverlays===undefined?[]:data.imageOverlays;
+ if(!Array.isArray(items)||items.length>20)throw Error("Máximo de 20 imagens por vídeo.");
+ if(items.length&&!intentionFolder.test(data.intentionId||""))throw Error("ID da intenção inválido para renderizar imagens.");
+ return items.map((item,index)=>{
+  if(!item||typeof item.filename!=="string"||!imageFilename.test(item.filename)||
+     !Number.isFinite(item.startSeconds)||item.startSeconds<0||
+     !Number.isFinite(item.durationSeconds)||item.durationSeconds<=0||item.durationSeconds>600||
+     !["top","center","bottom"].includes(item.position)||
+     !Number.isFinite(item.widthPercent)||item.widthPercent<10||item.widthPercent>100)
+   throw Error("Configuração inválida para imagem "+(index+1)+".");
+  const file=join(videos,data.intentionId,item.filename);
+  if(!existsSync(file)||!statSync(file).isFile())throw Error("Imagem não encontrada: "+data.intentionId+"/"+item.filename);
+  if(statSync(file).size>20*1024*1024)throw Error("Imagem excede 20 MB: "+item.filename);
+  return {...item,file};
+ });
+}
+async function videoDuration(file){
+ return Number((await new Promise((ok,fail)=>{
+  const p=spawn("ffprobe",["-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",file]);
+  let out="";p.stdout.on("data",d=>out+=d);p.on("error",fail);
+  p.on("close",code=>code===0?ok(out):fail(Error("ffprobe falhou")));
+ })).trim());
+}
+function imageRenderArgs(source,overlays,intentionId){
+ const args=["-hide_banner","-loglevel","error","-y","-nostdin","-i",source];
+ const base="scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,ass=videos/"+intentionId+"/.pilula-legendas.ass";
+ // Keep the fast master pipeline when there is no B-roll.
+ if(overlays.length===0){
+  args.push("-vf",base);
+ }else{
+  const filters=["[0:v]"+base+",format=yuv420p[v0]"];
+  for(let i=0;i<overlays.length;i++){
+   const item=overlays[i];
+   // Decode each still image once. Reuse the last frame instead of looping a
+   // one-fps image stream through the full-length filter graph.
+   args.push("-i",item.file);
+   const width=Math.round(1080*item.widthPercent/100/2)*2;
+   filters.push("["+(i+1)+":v]scale="+width+":-2:flags=fast_bilinear,format=yuva420p,setsar=1[img"+i+"]");
+   const y=item.position==="top"?"80":item.position==="bottom"?"H-h-100":"(H-h)/2";
+   const end=item.startSeconds+item.durationSeconds;
+   filters.push("[v"+i+"][img"+i+"]overlay=x=(W-w)/2:y="+y+":enable='between(t,"+item.startSeconds+","+end+")':eof_action=repeat:shortest=0:format=yuv420[v"+(i+1)+"]");
+  }
+  args.push("-filter_complex",filters.join(";"),"-map","[v"+overlays.length+"]");
+ }
+ args.push("-map","0:a?","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart");
+ return args;
+}
 const startedAt=()=>new Date().toLocaleTimeString("pt-BR");
 const elapsed=ms=>Math.max(0,Math.floor(ms/1000))+"s";
 function log(message){console.log("["+startedAt()+"] "+message);}
@@ -42,8 +88,16 @@ function run(command,args,label){
   log("▶ "+label+" — iniciando");
   const p=spawn(command,args,{cwd:root,stdio:["ignore","pipe","pipe"]});
   let err="";
-  p.stderr.on("data",d=>{err=(err+d.toString()).slice(-4000);});
-  const heartbeat=setInterval(()=>log("⏳ "+label+" — em andamento há "+elapsed(Date.now()-started)+" (PID "+p.pid+")"),15000);
+  let lastProgress="";
+  p.stderr.on("data",d=>{
+   const chunk=d.toString();
+   err=(err+chunk).slice(-4000);
+   // FFmpeg progress is emitted as key/value lines when -progress is enabled.
+   const time=[...chunk.matchAll(/out_time=(\d\d:\d\d:\d\d\.\d+)/g)].at(-1);
+   const speed=[...chunk.matchAll(/speed=([^\s]+)/g)].at(-1);
+   if(time)lastProgress=" | vídeo "+time[1]+(speed?" | velocidade "+speed[1]:"");
+  });
+  const heartbeat=setInterval(()=>log("⏳ "+label+" — em andamento há "+elapsed(Date.now()-started)+lastProgress+" (PID "+p.pid+")"),15000);
   let settled=false;
   const finish=(error)=>{
     if(settled)return;
@@ -56,23 +110,56 @@ function run(command,args,label){
  });
 }
 const allowed=new Set(["http://localhost:5173","http://127.0.0.1:5173","http://localhost:4173","http://127.0.0.1:4173"]);
+const imageFilename=/^[a-zA-Z0-9][a-zA-Z0-9._ -]{0,199}\.(?:png|jpe?g)$/i;
+const intentionFolder=/^[a-z0-9][a-z0-9-]{0,199}$/i;
+function listImages(intentionId){
+ const folder=join(videos,intentionId);
+ if(!existsSync(folder)||!statSync(folder).isDirectory())return [];
+ return readdirSync(folder,{withFileTypes:true}).filter(entry=>entry.isFile()&&imageFilename.test(entry.name)).map(entry=>({name:entry.name})).sort((a,b)=>a.name.localeCompare(b.name));
+}
 const server=createServer(async(req,res)=>{
  const origin=req.headers.origin;
- if(origin&&allowed.has(origin)){res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Access-Control-Allow-Methods","POST, OPTIONS");res.setHeader("Access-Control-Allow-Headers","Content-Type");res.setHeader("Vary","Origin");}
+ if(origin&&allowed.has(origin)){res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Access-Control-Allow-Methods","GET, POST, OPTIONS");res.setHeader("Access-Control-Allow-Headers","Content-Type");res.setHeader("Vary","Origin");}
  res.setHeader("Content-Type","application/json; charset=utf-8");
  if(req.method==="OPTIONS"){res.writeHead(origin&&allowed.has(origin)?204:403);res.end();return;}
+ if(req.method==="GET"&&(!origin||allowed.has(origin))){
+  const url=new URL(req.url||"/","http://127.0.0.1:"+port);
+  if(url.pathname==="/images"){
+   const intentionId=url.searchParams.get("intentionId")||"";
+   if(!intentionFolder.test(intentionId)){res.writeHead(400);res.end(JSON.stringify({error:"ID da intenção inválido."}));return;}
+   res.end(JSON.stringify({ok:true,images:listImages(intentionId)}));return;
+  }
+  if(url.pathname.startsWith("/images/")){
+   const segments=url.pathname.slice("/images/".length).split("/");
+   let intentionId,name;
+   try{intentionId=decodeURIComponent(segments[0]);name=decodeURIComponent(segments[1]);}catch{res.writeHead(400);res.end(JSON.stringify({error:"Caminho inválido."}));return;}
+   if(segments.length!==2||!intentionFolder.test(intentionId)||!name||!imageFilename.test(name)){
+    res.writeHead(400);res.end(JSON.stringify({error:"Imagem ou intenção inválida."}));return;
+   }
+   const file=join(videos,intentionId,name);
+   if(!existsSync(file)||!statSync(file).isFile()){res.writeHead(404);res.end(JSON.stringify({error:"Imagem não encontrada."}));return;}
+   const bytes=readFileSync(file);
+   if(bytes.length>20*1024*1024){res.writeHead(413);res.end(JSON.stringify({error:"Imagem muito grande."}));return;}
+   res.setHeader("Content-Type",/\.png$/i.test(name)?"image/png":"image/jpeg");
+   res.setHeader("Cache-Control","no-store");res.end(bytes);return;
+  }
+ }
  if(req.method!=="POST"||!["/generate","/review-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
  if(busy){res.writeHead(409);res.end(JSON.stringify({error:"Já existe uma renderização em andamento."}));return;}
  let body="";for await(const chunk of req){body+=chunk;if(body.length>100000){res.writeHead(413);res.end();return;}}
  let data;try{data=JSON.parse(body);}catch{res.writeHead(400);res.end(JSON.stringify({error:"Roteiro inválido."}));return;}
+ if(!intentionFolder.test(data.intentionId||"")){res.writeHead(400);res.end(JSON.stringify({error:"ID da intenção obrigatório ou inválido."}));return;}
+ const {folder,input,preview,temporary,subtitles,scriptFile,cutsFile,manuallyCut,cutPlan,approvedFile,output,previewInput}=productionPaths(data.intentionId);
  if(typeof data.script!=="string"||!data.script.trim()||data.script.length>50000){res.writeHead(400);res.end(JSON.stringify({error:"Cole o roteiro antes de gerar."}));return;}
  if(data.customCuts!==undefined&&(typeof data.customCuts!=="string"||data.customCuts.length>10000)){res.writeHead(400);res.end(JSON.stringify({error:"Lista de cortes inválida."}));return;}
  if(data.usagePattern!==undefined&&(typeof data.usagePattern!=="string"||data.usagePattern.length>300)){res.writeHead(400);res.end(JSON.stringify({error:"Padrão de uso inválido."}));return;}
  if(data.usagePattern?.trim()&&(!Number.isFinite(data.usagePatternStart)||data.usagePatternStart<0||!Number.isFinite(data.usagePatternDuration)||data.usagePatternDuration<=0||data.usagePatternDuration>120)){res.writeHead(400);res.end(JSON.stringify({error:"Início ou duração inválidos para o padrão de uso."}));return;}
- if(!existsSync(input)){res.writeHead(400);res.end(JSON.stringify({error:"Coloque pilula-original.mp4 na pasta videos/."}));return;}
+ let imageOverlays;
+ try{imageOverlays=validateImageOverlays(data);}catch(e){res.writeHead(400);res.end(JSON.stringify({error:e.message}));return;}
+ if(!existsSync(input)){res.writeHead(400);res.end(JSON.stringify({error:"Coloque "+data.intentionId+".mp4 na pasta videos/"+data.intentionId+"/."}));return;}
  busy=true;
  try{
-  mkdirSync(videos,{recursive:true});
+  mkdirSync(folder,{recursive:true});
   const productionStarted=Date.now();
   log("🎬 Nova produção solicitada — "+input);
   log("📋 Roteiro recebido ("+data.script.length+" caracteres)");
@@ -83,13 +170,13 @@ const server=createServer(async(req,res)=>{
    const videoStat=statSync(input);
    await run(python,["scripts/bej-video-custom-cuts.py",input,"--output",manuallyCut,"--cuts",cutsFile,"--review","--plan",cutPlan],"Análise de cortes · Whisper");
    const proposals=JSON.parse(readFileSync(cutPlan,"utf-8"));
-   pendingReview={script:data.script,customCuts:data.customCuts,videoSize:videoStat.size,videoMtime:videoStat.mtimeMs,proposals};
+   pendingReview={intentionId:data.intentionId,script:data.script,customCuts:data.customCuts,videoSize:videoStat.size,videoMtime:videoStat.mtimeMs,proposals};
    res.end(JSON.stringify({ok:true,proposals}));
    return;
   }
   if(data.customCuts?.trim()){
    const videoStat=statSync(input);
-   if(!pendingReview||pendingReview.script!==data.script||pendingReview.customCuts!==data.customCuts||pendingReview.videoSize!==videoStat.size||pendingReview.videoMtime!==videoStat.mtimeMs){
+   if(!pendingReview||pendingReview.intentionId!==data.intentionId||pendingReview.script!==data.script||pendingReview.customCuts!==data.customCuts||pendingReview.videoSize!==videoStat.size||pendingReview.videoMtime!==videoStat.mtimeMs){
     res.writeHead(409);res.end(JSON.stringify({error:"Analise os cortes novamente antes de gerar. O roteiro, os cortes ou o vídeo mudaram."}));return;
    }
    if(!Array.isArray(data.selections)||data.selections.length!==pendingReview.proposals.length){
@@ -125,18 +212,25 @@ const server=createServer(async(req,res)=>{
   await run(python,["scripts/bej-video-silences.py",source,"--output",preview],"Etapa 1/3 · Corte de silêncios");
   writeFileSync(scriptFile,data.script,"utf-8");
   await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile],"Etapa 2/3 · Transcrição e legendas Whisper");
+  const duration=await videoDuration(preview);
+  if(!Number.isFinite(duration)||duration<=0)throw Error("Não foi possível identificar a duração do vídeo editado.");
   if(data.usagePattern?.trim()){
-   const duration=Number((await new Promise((ok,fail)=>{const p=spawn("ffprobe",["-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",preview]);let out="";p.stdout.on("data",d=>out+=d);p.on("error",fail);p.on("close",code=>code===0?ok(out):fail(Error("ffprobe falhou")));})).trim());
-   if(!Number.isFinite(duration)||data.usagePatternStart>=duration||data.usagePatternStart+data.usagePatternDuration>duration+0.1)throw Error("O intervalo do padrão de uso ultrapassa a duração do vídeo editado ("+duration.toFixed(1)+"s).");
+   if(data.usagePatternStart>=duration||data.usagePatternStart+data.usagePatternDuration>duration+0.1)throw Error("O intervalo do padrão de uso ultrapassa a duração do vídeo editado ("+duration.toFixed(1)+"s).");
    addUsagePatternOverlay(subtitles,data.usagePattern.trim(),data.usagePatternStart,Math.min(data.usagePatternDuration,duration-data.usagePatternStart));
    log("🧩 Padrão de uso: "+data.usagePatternStart+"s por "+data.usagePatternDuration+"s");
   }
-  await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-i",preview,"-vf","scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,ass=videos/.pilula-legendas.ass","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary],"Etapa 3/3 · Renderização vertical com legendas");
+  for(const item of imageOverlays){
+   if(item.startSeconds>=duration||item.startSeconds+item.durationSeconds>duration+0.1)
+    throw Error("A imagem "+item.filename+" ultrapassa a duração do vídeo editado ("+duration.toFixed(1)+"s).");
+  }
+  const renderArgs=imageRenderArgs(preview,imageOverlays,data.intentionId);
+  renderArgs.splice(4,0,"-progress","pipe:2");
+  await run("ffmpeg",[...renderArgs,temporary],"Etapa 3/3 · Renderização vertical com legendas e "+imageOverlays.length+" imagens");
   if(statSync(temporary).size===0)throw Error("Arquivo renderizado está vazio.");
-  renameSync(temporary,previewSeconds>0?join(videos,"pilula-teste.mp4"):output);
-  const finalFile=previewSeconds>0?join(videos,"pilula-teste.mp4"):output;
+  renameSync(temporary,previewSeconds>0?join(folder,"pilula-teste.mp4"):output);
+  const finalFile=previewSeconds>0?join(folder,"pilula-teste.mp4"):output;
   log("🎉 Vídeo pronto: "+finalFile+" ("+(statSync(finalFile).size/1048576).toFixed(1)+" MB, "+elapsed(Date.now()-productionStarted)+")");
-  res.end(JSON.stringify({ok:true,file:previewSeconds>0?"videos/pilula-teste.mp4":"videos/pilula-editado.mp4",note:"MP4 vertical com cortes personalizados solicitados, cortes de silêncio e legendas sincronizadas. Confira o resultado antes de publicar."}));
+  res.end(JSON.stringify({ok:true,file:"videos/"+data.intentionId+"/"+(previewSeconds>0?"pilula-teste.mp4":"pilula-editado.mp4"),note:"MP4 vertical com cortes, legendas sincronizadas e "+imageOverlays.length+" imagem(ns) sobreposta(s). Confira o resultado antes de publicar."}));
  }catch(e){log("❌ Erro na produção: "+(e instanceof Error?e.message:String(e)));res.writeHead(500);res.end(JSON.stringify({error:e instanceof Error?e.message:String(e)}));}
  finally{busy=false;rmSync(temporary,{force:true});rmSync(preview,{force:true});rmSync(subtitles,{force:true});rmSync(scriptFile,{force:true});rmSync(previewInput,{force:true});rmSync(cutsFile,{force:true});rmSync(manuallyCut,{force:true});rmSync(approvedFile,{force:true});}
 });

@@ -3,6 +3,7 @@
 import argparse
 import difflib
 import json
+import os
 import re
 import subprocess
 import unicodedata
@@ -34,35 +35,65 @@ def main():
             cuts.append((float(item["start"]), float(item["end"]), str(item["phrase"])))
     else:
         from faster_whisper import WhisperModel
-        model = WhisperModel("small", device="cpu", compute_type="int8")
-        segments, _ = model.transcribe(str(args.input), beam_size=5, vad_filter=True, word_timestamps=True)
-        words = [w for seg in segments for w in (seg.words or []) if w.start is not None and w.end is not None and norm(w.word)]
+        model_name = os.environ.get("BEJ_WHISPER_MODEL", "medium")
+        model = WhisperModel(model_name, device="cpu", compute_type="int8")
+        # Portuguese narration with English phrases: transcribe each language independently.
+        # This prevents the predominant language from swallowing short English quotations.
+        transcripts = {}
+        for language in ("pt", "en"):
+            segments, _ = model.transcribe(
+                str(args.input), language=language, beam_size=5,
+                vad_filter=True, word_timestamps=True,
+                condition_on_previous_text=False,
+            )
+            words = [w for seg in segments for w in (seg.words or [])
+                     if w.start is not None and w.end is not None and norm(w.word)]
+            transcripts[language] = words
+
     if not args.approved:
-        tokens = [norm(w.word) for w in words]
-        transcript = " ".join(w.word.strip() for w in words)
         report_path = args.cuts.with_suffix(".transcricao.txt")
-        report_path.write_text(transcript, encoding="utf-8")
+        report_path.write_text(
+            "\n\n".join(
+                f"[{language}] " + " ".join(w.word.strip() for w in words)
+                for language, words in transcripts.items()
+            ), encoding="utf-8",
+        )
         proposals = []
+        minimum_similarity = 0.65
         for number, phrase in enumerate(phrases, 1):
             target = [norm(t) for t in phrase.split() if norm(t)]
             candidates = []
             if target:
-                for width in sorted(set([max(1,len(target)-1),len(target),len(target)+1])):
-                    for index in range(max(0,len(tokens)-width+1)):
-                        score = difflib.SequenceMatcher(None,target,tokens[index:index+width]).ratio()
-                        candidates.append((score,index,width))
-            candidates.sort(key=lambda x: (-x[0],x[1],x[2]))
+                for language, words in transcripts.items():
+                    tokens = [norm(w.word) for w in words]
+                    # Broader window tolerates punctuation and imperfect word splitting.
+                    for width in range(max(1, len(target)-2), len(target)+3):
+                        for index in range(max(0, len(tokens)-width+1)):
+                            window = tokens[index:index+width]
+                            token_score = difflib.SequenceMatcher(None, target, window).ratio()
+                            char_score = difflib.SequenceMatcher(
+                                None, " ".join(target), " ".join(window)
+                            ).ratio()
+                            score = max(token_score, char_score)
+                            if score >= minimum_similarity:
+                                candidates.append((score, language, index, width))
+            candidates.sort(key=lambda x: (-x[0], x[2]))
             choices = []
-            for score,index,width in candidates:
-                if any(not (index+width <= chosen["wordStart"] or index >= chosen["wordEnd"]) for chosen in choices):
+            for score, language, index, width in candidates:
+                words = transcripts[language]
+                start = max(0, words[index].start - 0.08)
+                end = words[index+width-1].end + 0.08
+                if any(start < chosen["end"] and end > chosen["start"] for chosen in choices):
                     continue
-                choices.append({"id":len(choices)+1,"recognized":" ".join(w.word.strip() for w in words[index:index+width]),"start":round(max(0,words[index].start-0.08),3),"end":round(words[index+width-1].end+0.08,3),"similarity":round(score,3),"wordStart":index,"wordEnd":index+width})
-                if len(choices)==3:
+                choices.append({
+                    "id": len(choices)+1,
+                    "recognized": " ".join(w.word.strip() for w in words[index:index+width]),
+                    "start": round(start, 3), "end": round(end, 3),
+                    "similarity": round(score, 3),
+                })
+                if len(choices) == 3:
                     break
-            for choice in choices:
-                choice.pop("wordStart")
-                choice.pop("wordEnd")
-            proposals.append({"id":number,"phrase":phrase,"candidates":choices})
+            proposals.append({"id": number, "phrase": phrase, "candidates": choices})
         if args.plan:
             args.plan.write_text(json.dumps(proposals,ensure_ascii=False,indent=2),encoding="utf-8")
         print("Propostas de corte: "+json.dumps(proposals,ensure_ascii=False),flush=True)
