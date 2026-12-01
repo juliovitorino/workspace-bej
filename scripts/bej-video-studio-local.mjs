@@ -99,12 +99,25 @@ async function videoDuration(file){
   p.on("close",code=>code===0?ok(out):fail(Error("ffprobe falhou")));
  })).trim());
 }
+async function assertVideoStream(file,label){
+ const streams=await new Promise((ok,fail)=>{
+  const p=spawn("ffprobe",["-v","error","-select_streams","v:0","-show_entries","stream=codec_type","-of","csv=p=0",file]);
+  let out="";let err="";
+  p.stdout.on("data",d=>out+=d);
+  p.stderr.on("data",d=>err+=d);
+  p.on("error",fail);
+  p.on("close",code=>code===0?ok(out):fail(Error("FFprobe falhou ao validar "+label+": "+err.trim())));
+ });
+ if(!streams.split(/\r?\n/).some(line=>line.trim()==="video")){
+  throw Error(label+" não contém faixa de vídeo. Processamento interrompido para evitar gerar MP4 somente com áudio.");
+ }
+}
 function imageRenderArgs(source,overlays,intentionId){
  const args=["-hide_banner","-loglevel","error","-y","-nostdin","-i",source];
  const base="scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,ass=videos/"+intentionId+"/.pilula-legendas.ass";
  // Keep the fast master pipeline when there is no B-roll.
  if(overlays.length===0){
-  args.push("-vf",base);
+  args.push("-vf",base,"-map","0:v:0");
  }else{
   const filters=["[0:v]"+base+",format=yuv420p[v0]"];
   for(let i=0;i<overlays.length;i++){
@@ -340,6 +353,7 @@ const server=createServer(async(req,res)=>{
     data.usagePatternDuration=remaining;
    }
   }
+  await assertVideoStream(preview,"Prévia após os cortes");
   writeFileSync(scriptFile,data.script,"utf-8");
   const duration=await videoDuration(preview);
   await timed("2/3 · Whisper e legendas",estimate=>run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile],"Etapa 2/3 · Transcrição e legendas Whisper",estimate),duration);
@@ -357,6 +371,7 @@ const server=createServer(async(req,res)=>{
   renderArgs.splice(4,0,"-progress","pipe:2");
   await timed("3/3 · Renderização com "+imageOverlays.length+" imagem(ns)",estimate=>run("ffmpeg",[...renderArgs,temporary],"Etapa 3/3 · Renderização vertical com legendas e "+imageOverlays.length+" imagens",estimate),duration);
   if(statSync(temporary).size===0)throw Error("Arquivo renderizado está vazio.");
+  await assertVideoStream(temporary,"MP4 final renderizado");
   renameSync(temporary,previewSeconds>0?join(folder,"pilula-teste.mp4"):output);
   const finalFile=previewSeconds>0?join(folder,"pilula-teste.mp4"):output;
   const totalMs=Date.now()-productionStarted;
