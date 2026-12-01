@@ -610,6 +610,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
             </div>)}
           </div>
           <button type="button" disabled={generating||subtitleCues.some(cue=>!cue.text.trim())} onClick={()=>void saveSubtitleDraft()}>💾 Salvar correções</button>
+          <button type="button" className="secondary-button" disabled={generating} onClick={exportJson}>⬇️ Exportar JSON com correções</button>
           <button type="button" className="primary-button" disabled={generating||subtitleCues.some(cue=>!cue.text.trim())} onClick={()=>void renderReviewedSubtitles()}>
             {generating?"⏳ Renderizando...":"🎬 Renderizar com correções"}
           </button>
