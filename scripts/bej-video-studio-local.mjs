@@ -343,7 +343,7 @@ const server=createServer(async(req,res)=>{
    const finalFile=previewSeconds>0?join(folder,"pilula-teste.mp4"):output;
    renameSync(temporary,finalFile);
    rmSync(reviewState,{force:true});
-   res.end(JSON.stringify({ok:true,file:"videos/"+data.intentionId+"/"+(previewSeconds>0?"pilula-teste.mp4":"pilula-editado.mp4"),renderSeconds:Math.round((Date.now()-started)/1000),corrections:"videos/"+data.intentionId+"/pilula-legendas-corrigidas.json",timings:{stages:reviewStages.map(stage=>({label:stage.label,duration:elapsed(stage.ms)})),total:elapsed(Date.now()-reviewStarted),renderTotal:elapsed(Date.now()-reviewStarted),analysisTotal:null}}));
+   res.end(JSON.stringify({ok:true,file:"videos/"+data.intentionId+"/"+(previewSeconds>0?"pilula-teste.mp4":"pilula-editado.mp4"),renderSeconds:Math.round((Date.now()-started)/1000),corrections:"videos/"+data.intentionId+"/pilula-legendas-corrigidas.json",timings:{stages:[...(Array.isArray(state.preparationStages)?state.preparationStages:[]),...reviewStages].map(stage=>({label:stage.label,duration:elapsed(stage.ms)})),total:elapsed((Number.isFinite(state.preparationMs)?state.preparationMs:0)+Date.now()-reviewStarted),renderTotal:elapsed(Date.now()-reviewStarted),analysisTotal:Number.isFinite(state.preparationMs)?elapsed(state.preparationMs):null}}));
   }catch(e){log("❌ Renderização de legendas revisadas: "+e.message);res.writeHead(500);res.end(JSON.stringify({error:e.message}));}
   finally{busy=false;rmSync(temporary,{force:true});rmSync(subtitles,{force:true});rmSync(scriptFile,{force:true});}
   return;
@@ -460,7 +460,7 @@ const server=createServer(async(req,res)=>{
   }
   if(data.reviewSubtitles===true){
    const stat=statSync(input);
-   writeFileSync(reviewState,JSON.stringify({script:data.script,imageOverlays:imageOverlays.map(({file,...item})=>item),usagePattern:data.usagePattern||"",usagePatternStart:data.usagePatternStart||0,usagePatternDuration:data.usagePatternDuration||0,inputSize:stat.size,inputMtime:stat.mtimeMs},null,2),"utf-8");
+   writeFileSync(reviewState,JSON.stringify({script:data.script,imageOverlays:imageOverlays.map(({file,...item})=>item),usagePattern:data.usagePattern||"",usagePatternStart:data.usagePatternStart||0,usagePatternDuration:data.usagePatternDuration||0,inputSize:stat.size,inputMtime:stat.mtimeMs,preparationStages:stages,preparationMs:Date.now()-productionStarted},null,2),"utf-8");
    preserveReview=true;
    res.end(JSON.stringify({ok:true,review:true,cues:JSON.parse(readFileSync(cuesFile,"utf-8")),previewUrl:"/subtitle-preview/"+data.intentionId,note:"Revise as legendas e confirme a renderização."}));
    return;
