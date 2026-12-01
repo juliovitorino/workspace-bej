@@ -340,34 +340,80 @@ const server=createServer(async(req,res)=>{
  if(!intentionFolder.test(data.intentionId||"")){res.writeHead(400);res.end(JSON.stringify({error:"ID da intenção obrigatório ou inválido."}));return;}
  const {folder,input,preview,temporary,subtitles,scriptFile,cutsFile,manuallyCut,cutPlan,approvedFile,output,previewInput,timelineCut,cuesFile,draftFile,reviewState,correctionsFile}=productionPaths(data.intentionId);
  if(req.url==="/render-imported-subtitles"){
-  if(!existsSync(reviewState)||!existsSync(preview)||!existsSync(cuesFile)){
-   res.writeHead(409);res.end(JSON.stringify({error:"A prévia editada da revisão não está disponível neste Mac. O JSON preserva as legendas, mas não contém o vídeo intermediário. Nenhuma transcrição foi executada."}));return;
-  }
+  if(!existsSync(input)){res.writeHead(400);res.end(JSON.stringify({error:"Vídeo original não encontrado na pasta da intenção."}));return;}
   busy=true;
   const started=Date.now();
   const stages=[];
   try{
-   const state=JSON.parse(readFileSync(reviewState,"utf-8"));
-   const original=JSON.parse(readFileSync(cuesFile,"utf-8"));
-   const stat=statSync(input);
-   if(stat.size!==state.inputSize||stat.mtimeMs!==state.inputMtime)throw Error("O vídeo original mudou desde a revisão. As legendas importadas foram preservadas.");
-   if(state.script!==data.script)throw Error("O roteiro difere do utilizado na revisão. As legendas importadas foram preservadas.");
-   if(!Array.isArray(data.cues)||!data.cues.length||data.cues.length!==original.length)throw Error("As legendas importadas não correspondem à revisão existente.");
-   const corrected=original.map((cue,i)=>{
-    const value=data.cues[i];
-    if(!value||!Number.isFinite(value.start)||!Number.isFinite(value.end)||Math.abs(value.start-cue.start)>=0.15||Math.abs(value.end-cue.end)>=0.15||typeof value.text!=="string"||!value.text.trim()||value.text.length>500||/[\r\n]/.test(value.text))throw Error("Legenda importada incompatível na linha "+(i+1)+". Revisão preservada.");
-    return {...cue,text:value.text.trim()};
+   const originalVideo=statSync(input);
+   const hasPreviousReview=existsSync(reviewState)&&existsSync(preview)&&existsSync(cuesFile);
+   const state=hasPreviousReview?JSON.parse(readFileSync(reviewState,"utf-8")):null;
+   if(state&&(originalVideo.size!==state.inputSize||originalVideo.mtimeMs!==state.inputMtime||state.script!==data.script))throw Error("Vídeo ou roteiro alterado desde a revisão. As legendas importadas foram preservadas.");
+   if(!Array.isArray(data.cues)||!data.cues.length||data.cues.length>10000)throw Error("O JSON não contém legendas corrigidas válidas.");
+   const original=state?JSON.parse(readFileSync(cuesFile,"utf-8")):null;
+   if(original&&data.cues.length!==original.length)throw Error("A quantidade de legendas importadas difere da revisão anterior.");
+   const corrected=data.cues.map((value,i)=>{
+    const cue=original?.[i];
+    if(!value||!Number.isFinite(value.start)||!Number.isFinite(value.end)||value.start<0||value.end<=value.start||typeof value.text!=="string"||!value.text.trim()||value.text.length>500||/[\\r\\n]/.test(value.text))throw Error("Legenda importada inválida na linha "+(i+1)+".");
+    if(cue&&(Math.abs(value.start-cue.start)>=0.15||Math.abs(value.end-cue.end)>=0.15))throw Error("Timestamp incompatível na legenda "+(i+1)+".");
+    return {start:value.start,end:value.end,text:value.text.trim()};
    });
+   if(corrected.some((cue,i)=>i>0&&cue.start<corrected[i-1].start))throw Error("Legendas importadas fora de ordem.");
+   let overlays;
+   let usagePattern,usagePatternStart,usagePatternDuration;
+   if(state){
+    overlays=validateImageOverlays({intentionId:data.intentionId,imageOverlays:state.imageOverlays});
+    usagePattern=state.usagePattern;usagePatternStart=state.usagePatternStart;usagePatternDuration=state.usagePatternDuration;
+   }else{
+    const silence=data.silenceSettings??{minSilence:0.55,minCut:2,margin:0.30};
+    const ranges={minSilence:[0.2,1.5],minCut:[0.1,3],margin:[0.05,0.6]};
+    if(!silence||Object.entries(ranges).some(([key,[min,max]])=>!Number.isFinite(silence[key])||silence[key]<min||silence[key]>max))throw Error("Parâmetros de silêncio inválidos no JSON.");
+    const cuts=validateTimelineCuts(data.timelineCuts);
+    overlays=validateImageOverlays(data);
+    usagePattern=data.usagePattern||"";usagePatternStart=data.usagePatternStart||0;usagePatternDuration=data.usagePatternDuration||0;
+    let source=input;
+    if(data.customCuts?.trim()){
+     if(!existsSync(approvedFile))throw Error("Este projeto usa cortes personalizados aprovados, mas o plano de cortes não está disponível. Para reconstruir sem Whisper, é necessário preservar esse plano junto do JSON.");
+     const approved=JSON.parse(readFileSync(approvedFile,"utf-8"));
+     if(!Array.isArray(approved)||!approved.length||approved.some(item=>!item.approved||!Number.isFinite(item.start)||!Number.isFinite(item.end)||item.end<=item.start))throw Error("Plano de cortes personalizados inválido.");
+     writeFileSync(cutsFile,data.customCuts,"utf-8");
+     const t=Date.now();
+     await run(python,["scripts/bej-video-custom-cuts.py",input,"--output",manuallyCut,"--cuts",cutsFile,"--approved",approvedFile],"Reconstrução de cortes aprovados (sem Whisper)");
+     stages.push({label:"Reconstrução de cortes aprovados",ms:Date.now()-t});
+     source=manuallyCut;
+    }
+    const sourceSeconds=await videoDuration(source);
+    const t=Date.now();
+    await run(python,["scripts/bej-video-silences.py",source,"--output",preview,"--min-silence",String(silence.minSilence),"--min-cut",String(silence.minCut),"--margin",String(silence.margin)],"Reconstrução de cortes de silêncio",describeEstimate("Etapa 1/3 · Corte de silêncios",sourceSeconds));
+    stages.push({label:"Reconstrução de cortes de silêncio",ms:Date.now()-t,videoSeconds:sourceSeconds});
+    if(cuts.length){
+     const before=await videoDuration(preview);
+     if(cuts.some(cut=>cut.endSeconds>before+0.01))throw Error("Cortes do JSON ultrapassam a duração reconstruída.");
+     const cutStarted=Date.now();
+     await applyTimelineCuts(preview,timelineCut,cuts,before);
+     rmSync(preview,{force:true});renameSync(timelineCut,preview);
+     stages.push({label:"Reconstrução de cortes na linha do tempo",ms:Date.now()-cutStarted});
+     overlays=remapImages(overlays,cuts);
+     if(usagePattern.trim()){
+      const end=usagePatternStart+usagePatternDuration;
+      const remaining=usagePatternDuration-cuts.reduce((n,c)=>n+Math.max(0,Math.min(end,c.endSeconds)-Math.max(usagePatternStart,c.startSeconds)),0);
+      if(remaining<=0.01)throw Error("O padrão de uso foi removido pelos cortes.");
+      usagePatternStart=mapTime(usagePatternStart,cuts);usagePatternDuration=remaining;
+     }
+    }
+    await assertVideoStream(preview,"Prévia reconstruída");
+   }
    const duration=await videoDuration(preview);
-   if(corrected.some(cue=>cue.end>duration+0.15))throw Error("Os timestamps das legendas ultrapassam a duração da prévia.");
+   if(!Number.isFinite(duration)||duration<=0||corrected.some(cue=>cue.end>duration+0.15))throw Error("As legendas corrigidas não cabem na duração do vídeo reconstruído. O JSON foi preservado.");
+   if(usagePattern?.trim()&&(usagePatternStart<0||usagePatternDuration<=0||usagePatternStart+usagePatternDuration>duration+0.1))throw Error("Padrão de uso fora da duração reconstruída.");
+   if(overlays.some(item=>item.startSeconds<0||item.startSeconds+item.durationSeconds>duration+0.1))throw Error("Uma imagem ultrapassa a duração do vídeo reconstruído.");
    writeFileSync(correctionsFile,JSON.stringify(corrected,null,2)+"\n","utf-8");
    writeFileSync(draftFile,JSON.stringify(corrected,null,2)+"\n","utf-8");
-   writeFileSync(scriptFile,state.script,"utf-8");
+   writeFileSync(scriptFile,data.script,"utf-8");
    let start=Date.now();
    await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile,"--cues-input",correctionsFile],"Legendas importadas (sem Whisper)");
    stages.push({label:"Legendas importadas (sem Whisper)",ms:Date.now()-start});
-   if(state.usagePattern?.trim())addUsagePatternOverlay(subtitles,state.usagePattern.trim(),state.usagePatternStart,Math.min(state.usagePatternDuration,duration-state.usagePatternStart));
-   const overlays=validateImageOverlays({intentionId:data.intentionId,imageOverlays:state.imageOverlays});
+   if(usagePattern?.trim())addUsagePatternOverlay(subtitles,usagePattern.trim(),usagePatternStart,usagePatternDuration);
    const args=imageRenderArgs(preview,overlays,data.intentionId);
    args.splice(4,0,"-progress","pipe:2");
    start=Date.now();
@@ -377,10 +423,10 @@ const server=createServer(async(req,res)=>{
    const finalFile=previewSeconds>0?join(folder,"pilula-teste.mp4"):output;
    renameSync(temporary,finalFile);
    recordStage("Renderização com legendas revisadas",stages[1].ms,duration);
-   saveLastExecution(data.intentionId,[...(state.preparationStages||[]),...stages],"completed");
-   res.end(JSON.stringify({ok:true,file:"videos/"+data.intentionId+"/"+(previewSeconds>0?"pilula-teste.mp4":"pilula-editado.mp4"),note:"Legendas revisadas importadas reutilizadas, sem Whisper.",timings:{stages:[...(state.preparationStages||[]),...stages].map(stage=>({label:stage.label,duration:elapsed(stage.ms)})),total:elapsed((state.preparationMs||0)+Date.now()-started),renderTotal:elapsed(Date.now()-started),analysisTotal:state.preparationMs?elapsed(state.preparationMs):null}}));
+   saveLastExecution(data.intentionId,[...(state?.preparationStages||[]),...stages],"completed");
+   res.end(JSON.stringify({ok:true,file:"videos/"+data.intentionId+"/"+(previewSeconds>0?"pilula-teste.mp4":"pilula-editado.mp4"),note:"Legendas revisadas importadas reutilizadas, sem Whisper.",timings:{stages:[...(state.preparationStages||[]),...stages].map(stage=>({label:stage.label,duration:elapsed(stage.ms)})),total:elapsed((state?.preparationMs||0)+Date.now()-started),renderTotal:elapsed(Date.now()-started),analysisTotal:state?.preparationMs?elapsed(state.preparationMs):null}}));
   }catch(e){log("❌ Renderização importada: "+e.message);res.writeHead(500);res.end(JSON.stringify({error:e.message}));}
-  finally{busy=false;rmSync(temporary,{force:true});rmSync(subtitles,{force:true});rmSync(scriptFile,{force:true});}
+  finally{busy=false;rmSync(temporary,{force:true});rmSync(subtitles,{force:true});rmSync(scriptFile,{force:true});rmSync(manuallyCut,{force:true});rmSync(cutsFile,{force:true});rmSync(timelineCut,{force:true});}
   return;
  }
  if(req.url==="/render-subtitles"||req.url==="/save-subtitles"){
