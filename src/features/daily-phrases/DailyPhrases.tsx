@@ -1,9 +1,23 @@
 import { useEffect, useMemo, useState } from "react";
-import type { MentalIntention } from "../../types/hashmap";
+import type { MentalIntention, HashmapExampleV4 } from "../../types/hashmap";
+import { cancelStudyAudio } from "../study/studyAudio";
+import { playNeuralExampleAudio } from "../study/neuralExampleAudio";
 import type { SourceLanguage, StudentLanguage } from "../../config/languages";
 import { LANGUAGES } from "../../config/languages";
 import { useStudyReading } from "../study/useStudyReading";
+import { celebrateCompletedSession } from "../../utils/achievements";
+import { DailyPhrasesPresentation, type PresentationCard } from "./DailyPhrasesPresentation";
 import { DAILY_PHRASES_CHANGED, dailyPhraseEligible, hasDailyPhrase, readDailyPhrases, setDailyPhrase } from "./dailyPhraseStorage";
+
+function formatStudyTime(seconds: number): string {
+  const total = Math.max(0, Math.floor(seconds));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const remainingSeconds = String(total % 60).padStart(2, "0");
+  if (hours > 0) return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${remainingSeconds}`;
+  if (minutes > 0) return `${String(minutes).padStart(2, "0")}:${remainingSeconds}`;
+  return remainingSeconds;
+}
 
 type Props = {
   intentions: MentalIntention[];
@@ -15,7 +29,10 @@ type Props = {
 export function DailyPhrases({ intentions, language, sourceLanguage, onStudyState }: Props) {
   const [entries, setEntries] = useState(readDailyPhrases);
   const [position, setPosition] = useState(0);
-  const [revealed, setRevealed] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [selectedLevel, setSelectedLevel] = useState<string>("all");
+  const [presenting, setPresenting] = useState(false);
+  useEffect(() => () => cancelStudyAudio(), []);
   const seconds = useStudyReading("daily-phrases", language);
   useEffect(() => {
     const refresh = () => setEntries(readDailyPhrases());
@@ -23,48 +40,105 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
     window.addEventListener("storage", refresh);
     return () => { window.removeEventListener(DAILY_PHRASES_CHANGED, refresh); window.removeEventListener("storage", refresh); };
   }, []);
-  useEffect(() => { onStudyState?.(true, "manual"); return () => onStudyState?.(false); }, [onStudyState]);
+  useEffect(() => {
+    onStudyState?.(started, "manual");
+    return () => onStudyState?.(false);
+  }, [onStudyState, started]);
   const cards = useMemo(() => intentions.flatMap(item => {
     const chunks = hasDailyPhrase(entries, item.id, item.id) && dailyPhraseEligible(item, item.id)
-      ? [{ item, id: item.id, source: item.intention, target: item.targetIntention ?? item.english }]
+      ? [{ item, id: item.id, source: item.intention, target: item.targetIntention ?? item.english, audioExample: { id: item.id, exampleItem: item.targetIntention ?? item.english, intent: "" } as HashmapExampleV4 }]
       : [];
     const examples = (item.examples ?? []).filter(example =>
       hasDailyPhrase(entries, item.id, example.id) && dailyPhraseEligible(item, example.id)
-    ).map(example => ({ item, id: example.id, source: example.pt, target: example.exampleItem || example.en }));
+    ).map(example => ({ item, id: example.id, source: example.pt, target: example.exampleItem || example.en, audioExample: { ...example, exampleItem: example.exampleItem || example.en } as HashmapExampleV4 }));
     return [...chunks, ...examples];
   }), [intentions, entries]);
-  const card = cards[position % Math.max(cards.length, 1)];
-  function next() { setPosition(p => p + 1); setRevealed(false); }
+  const levels = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
+  const filteredCards = useMemo(() => selectedLevel === "all" ? cards : cards.filter(({ item }) => (item.level ?? item.englishLevel) === selectedLevel), [cards, selectedLevel]);
+  const card = filteredCards[position % Math.max(filteredCards.length, 1)];
+  const presentationCards: PresentationCard[] = useMemo(() => filteredCards.map(entry => ({
+    id: entry.id,
+    intentionId: entry.item.id,
+    source: entry.source,
+    target: entry.target,
+    level: entry.item.level ?? entry.item.englishLevel,
+    audioExample: entry.audioExample
+  })), [filteredCards]);
+  function next() {
+    if (!card) return;
+    cancelStudyAudio();
+    setStarted(true);
+    if ((position % filteredCards.length) === filteredCards.length - 1) {
+      celebrateCompletedSession("daily-phrases:round", "Rodada concluída!", `Você percorreu todas as ${filteredCards.length} frases desta rodada. Parabéns!`);
+      setPosition(0);
+    } else {
+      setPosition(p => p + 1);
+    }
+  }
+  // Exit browser fullscreen before restoring the normal level selector.
+  // Presentation itself remains unchanged.
+  function closePresentation(nextPosition: number) {
+    cancelStudyAudio();
+    if (document.fullscreenElement && document.exitFullscreen) {
+      void document.exitFullscreen().catch(() => { /* Browser may already be exiting fullscreen. */ });
+    }
+    setPosition(nextPosition);
+    setPresenting(false);
+  }
+  function changeLevel(level: string) {
+    cancelStudyAudio();
+    setPosition(0);
+    setSelectedLevel(level);
+  }
   function speak() {
-    if (!card || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(card.target);
-    utterance.lang = language;
-    window.speechSynthesis.speak(utterance);
+    if (!card) return;
+    setStarted(true);
+    void playNeuralExampleAudio({ example: card.audioExample, language });
   }
   return <section className="memory-flashcards" aria-labelledby="daily-phrases-title">
+    {presenting && presentationCards.length > 0 && <DailyPhrasesPresentation
+      cards={presentationCards}
+      initialIndex={position % presentationCards.length}
+      language={language}
+      sourceLanguage={sourceLanguage}
+      onClose={closePresentation}
+    />}
     <header className="memory-heading"><h2 id="daily-phrases-title">💬 Frases do Dia a Dia</h2></header>
-    <div className="memory-stats">
-      <div><strong>{cards.length}</strong><span>Frases selecionadas</span></div>
-      <div><strong>{cards.length ? position % cards.length + 1 : 0} / {cards.length}</strong><span>Card atual</span></div>
-      <div><strong>{seconds ?? 0}s</strong><span>Tempo de estudo</span></div>
+    <div className="memory-actions" style={{ marginBottom: "1rem" }}>
+      <label htmlFor="daily-phrases-level-filter">Nível</label>
+      <select id="daily-phrases-level-filter" value={selectedLevel}
+        onInput={event => changeLevel(event.currentTarget.value)}
+        onChange={event => changeLevel(event.target.value)}>
+        <option value="all">Todos os níveis</option>
+        {levels.map(level => <option key={level} value={level}>{level}</option>)}
+      </select>
     </div>
-    <div className="memory-card" data-side={revealed ? "back" : "front"} aria-live="polite">
-      {!card ? <p>Selecione frases completas no Hashmap ou no Flashcard de Memória para começar.</p> : <>
-        <p className="memory-card-label">{revealed ? LANGUAGES[language].flag : LANGUAGES[sourceLanguage].flag}</p>
-        <h3 lang={revealed ? language : sourceLanguage}>{revealed ? card.target : card.source}</h3>
-        <p>{revealed ? "Frase pronta para usar em conversas." : "Tente dizer a frase no idioma estudado antes de revelar."}</p>
+    <div className="memory-actions" style={{ marginBottom: "1rem" }}>
+      <button className="primary-button" type="button" disabled={!card} onClick={() => { cancelStudyAudio(); setStarted(true); if (document.documentElement.requestFullscreen) void document.documentElement.requestFullscreen().catch(() => { /* iOS uses the full-viewport overlay */ }); setPresenting(true); }}>▣ Iniciar apresentação</button>
+    </div>
+    <div className="memory-stats">
+      <div><strong>{filteredCards.length}</strong><span>Frases selecionadas</span></div>
+      <div><strong>{filteredCards.length ? position % filteredCards.length + 1 : 0} / {filteredCards.length}</strong><span>Card atual</span></div>
+      <div><strong>{formatStudyTime(seconds ?? 0)}</strong><span>Tempo de estudo</span></div>
+    </div>
+    <div className="memory-card" aria-live="polite">
+      {!card ? <p>{cards.length ? "Nenhuma frase selecionada neste nível." : "Selecione frases completas no Hashmap ou no Flashcard de Memória para começar."}</p> : <>
+        <p className="memory-card-label">{LANGUAGES[language].flag} Idioma estudado{(card.item.level ?? card.item.englishLevel) && <span className="pill english-level-pill" style={{ marginLeft: "0.75rem" }}>{card.item.level ?? card.item.englishLevel}</span>}</p>
+        <h3 lang={language}>{card.target}</h3>
+        <hr style={{ width: "100%", opacity: 0.2, margin: "1rem 0" }} />
+        <p className="memory-card-label">{LANGUAGES[sourceLanguage].flag} Idioma de origem</p>
+        <p lang={sourceLanguage} style={{ fontSize: "1.05rem" }}>{card.source}</p>
       </>}
     </div>
     <div className="memory-actions">
-      <button className="primary-button" type="button" disabled={!card} onClick={() => setRevealed(v => !v)}>{revealed ? "Ver origem" : "Revelar resposta"}</button>
       <button className="secondary-button" type="button" disabled={!card} onClick={next}>Próxima frase</button>
-      <button className="secondary-button" type="button" disabled={!card || !revealed} onClick={speak}>🔊 Ouvir</button>
+      <button className="secondary-button" type="button" disabled={!card} onClick={speak}>🔊 Ouvir</button>
       <button className="secondary-button" type="button" disabled={!card} onClick={() => {
         if (!card) return;
+        setStarted(true);
+        cancelStudyAudio();
         setDailyPhrase(card.item.id, card.id, false);
         setPosition(0);
-        setRevealed(false);
       }}>Remover da coleção</button>
     </div>
   </section>;

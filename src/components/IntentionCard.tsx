@@ -8,6 +8,7 @@ import { LANGUAGES, type SourceLanguage, type StudentLanguage } from "../config/
 import { normalizeText } from "../utils/normalizeText";
 import { eligibleChunks } from "../utils/chunkEligibility";
 import { FavoriteChunkButton } from "./FavoriteChunkButton";
+import { DailyPhraseButton } from "../features/daily-phrases/DailyPhraseButton";
 
 export interface IntentionCardFilters {
   englishLevelSearch: string;
@@ -166,6 +167,7 @@ export function IntentionCard({ item, sourceLanguage, language, onSelect, favori
           {onToggleFavorite && eligibleChunks([item], "all").length > 0 && (
             <FavoriteChunkButton active={favorite} onToggle={() => onToggleFavorite(item.id)} />
           )}
+          <DailyPhraseButton item={item} exampleId={item.id} circular />
 
           {authorMode && (
             <button

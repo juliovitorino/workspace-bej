@@ -1,0 +1,235 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { SourceLanguage, StudentLanguage } from "../../config/languages";
+import { LANGUAGES } from "../../config/languages";
+import { celebrateCompletedSession } from "../../utils/achievements";
+import type { HashmapExampleV4 } from "../../types/hashmap";
+import { cancelStudyAudio } from "../study/studyAudio";
+import { playNeuralExampleAudio } from "../study/neuralExampleAudio";
+import "./dailyPhrasesPresentation.css";
+
+const iconPaths = {
+  presentation: <><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4M8 8l3 3 5-5"/></>,
+  previous: <><path d="M5 5v14M19 6l-10 6 10 6V6Z"/></>,
+  next: <><path d="M19 5v14M5 6l10 6-10 6V6Z"/></>,
+  pause: <><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></>,
+  play: <path d="m8 5 11 7-11 7V5Z"/>,
+  volume: <><path d="M11 5 6 9H3v6h3l5 4V5ZM15 9a5 5 0 0 1 0 6M18 6a9 9 0 0 1 0 12"/></>,
+  muted: <><path d="M11 5 6 9H3v6h3l5 4V5ZM16 9l5 6m0-6-5 6"/></>,
+  exit: <><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></>,
+  eye: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></>,
+  eyeOff: <><path d="M3 3 21 21M10.6 5.1A11 11 0 0 1 12 5c6.5 0 10 7 10 7a15 15 0 0 1-3.2 3.9M6.4 6.4C3.5 8.4 2 12 2 12s3.5 7 10 7a10 10 0 0 0 4.2-.9M10 10a3 3 0 0 0 4 4"/></>,
+  close: <path d="M18 6 6 18M6 6l12 12"/>
+} as const;
+
+type PresentationIconName = keyof typeof iconPaths;
+function PresentationIcon({ name }: { name: PresentationIconName }) {
+  return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{iconPaths[name]}</svg>;
+}
+
+export type PresentationCard = {
+  id: string;
+  intentionId: string;
+  target: string;
+  source: string;
+  level?: string;
+  audioExample: HashmapExampleV4;
+};
+
+type WakeLockSentinelLike = { release: () => Promise<void> };
+type WakeLockNavigator = Navigator & {
+  wakeLock?: { request: (type: "screen") => Promise<WakeLockSentinelLike> };
+};
+
+type Props = {
+  cards: PresentationCard[];
+  initialIndex: number;
+  language: StudentLanguage;
+  sourceLanguage: SourceLanguage;
+  onClose: (position: number) => void;
+};
+
+const SLIDE_SECONDS = 10;
+const CELEBRATION_MS = 4200;
+
+export function DailyPhrasesPresentation({ cards, initialIndex, language, sourceLanguage, onClose }: Props) {
+  const [index, setIndex] = useState(initialIndex % cards.length);
+  const [paused, setPaused] = useState(false);
+  const [controlsVisible, setControlsVisible] = useState(true);
+  const [remaining, setRemaining] = useState(SLIDE_SECONDS * 1000);
+  const [celebrating, setCelebrating] = useState(false);
+  const [audioEnabled, setAudioEnabled] = useState(true);
+  const deadlineRef = useRef<number | null>(null);
+  const remainingRef = useRef(SLIDE_SECONDS * 1000);
+  const pausedRef = useRef(false);
+  const celebrationRef = useRef(false);
+  const wakeLockRef = useRef<WakeLockSentinelLike | null>(null);
+  const celebrationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const indexRef = useRef(index);
+  indexRef.current = index;
+  pausedRef.current = paused;
+  celebrationRef.current = celebrating;
+
+  const stopAudio = useCallback(() => {
+    cancelStudyAudio();
+  }, []);
+
+
+  const speak = useCallback(() => {
+    if (!audioEnabled) return;
+    const current = cards[indexRef.current];
+    if (!current) return;
+    void playNeuralExampleAudio({ example: current.audioExample, language });
+  }, [audioEnabled, cards, language]);
+
+  const resetSlide = useCallback((nextIndex: number) => {
+    stopAudio();
+    remainingRef.current = SLIDE_SECONDS * 1000;
+    setRemaining(remainingRef.current);
+    deadlineRef.current = null;
+    setIndex(nextIndex);
+  }, [stopAudio]);
+
+  const advance = useCallback(() => {
+    if (celebrationRef.current || !cards.length) return;
+    if (indexRef.current === cards.length - 1) {
+      stopAudio();
+      celebrationRef.current = true;
+      setCelebrating(true);
+      celebrateCompletedSession("daily-phrases:presentation", "Rodada concluída!", `Você percorreu todas as ${cards.length} frases. Parabéns!`);
+      celebrationTimerRef.current = setTimeout(() => {
+        celebrationRef.current = false;
+        setCelebrating(false);
+        resetSlide(0);
+      }, CELEBRATION_MS);
+    } else {
+      resetSlide(indexRef.current + 1);
+    }
+  }, [cards.length, resetSlide, stopAudio]);
+
+  const previous = useCallback(() => {
+    if (celebrationRef.current || !cards.length) return;
+    resetSlide((indexRef.current - 1 + cards.length) % cards.length);
+  }, [cards.length, resetSlide]);
+
+  const togglePause = useCallback(() => {
+    setPaused(value => {
+      if (!value) {
+        if (deadlineRef.current !== null) remainingRef.current = Math.max(0, deadlineRef.current - Date.now());
+        deadlineRef.current = null;
+        stopAudio();
+      }
+      return !value;
+    });
+  }, [stopAudio]);
+
+  useEffect(() => {
+    return () => {
+      stopAudio();
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+      if (celebrationTimerRef.current) clearTimeout(celebrationTimerRef.current);
+    };
+  }, [stopAudio]);
+
+  useEffect(() => {
+    if (!paused && !celebrating && audioEnabled) speak();
+    return stopAudio;
+  }, [index, paused, celebrating, audioEnabled, speak, stopAudio]);
+
+  useEffect(() => {
+    if (paused || celebrating) { deadlineRef.current = null; return; }
+    deadlineRef.current = Date.now() + remainingRef.current;
+    const interval = setInterval(() => {
+      if (deadlineRef.current === null) return;
+      const left = Math.max(0, deadlineRef.current - Date.now());
+      setRemaining(left);
+      if (left === 0) {
+        clearInterval(interval);
+        deadlineRef.current = null;
+        advance();
+      }
+    }, 100);
+    return () => {
+      clearInterval(interval);
+      if (deadlineRef.current !== null) {
+        remainingRef.current = Math.max(0, deadlineRef.current - Date.now());
+        deadlineRef.current = null;
+      }
+    };
+  }, [index, paused, celebrating, advance]);
+
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden) {
+        setPaused(true);
+        stopAudio();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [stopAudio]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const requestWakeLock = async () => {
+      if (paused || document.hidden) return;
+      try {
+        const lock = await (navigator as WakeLockNavigator).wakeLock?.request("screen");
+        if (!lock) return;
+        if (cancelled) await lock.release();
+        else wakeLockRef.current = lock;
+      } catch { /* Not supported or denied; presentation remains usable */ }
+    };
+    void requestWakeLock();
+    return () => {
+      cancelled = true;
+      const lock = wakeLockRef.current;
+      wakeLockRef.current = null;
+      if (lock) void lock.release().catch(() => {});
+    };
+  }, [paused]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose(indexRef.current);
+      else if (event.key === "ArrowRight") { event.preventDefault(); advance(); }
+      else if (event.key === "ArrowLeft") { event.preventDefault(); previous(); }
+      else if (event.key === " ") { event.preventDefault(); togglePause(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [advance, previous, togglePause, onClose]);
+
+  const card = cards[index];
+  if (!card) return null;
+  return (
+    <div className="daily-presentation" role="dialog" aria-modal="true" aria-label="BEJ Modo Apresentação">
+      <div className="daily-presentation-top">
+        <span className="daily-presentation-brand"><PresentationIcon name="presentation" /> BEJ · Apresentação</span>
+        {card.level && <span className="daily-presentation-level">{card.level}</span>}
+      </div>
+      <div className="daily-presentation-slide">
+        <span className="daily-presentation-caption">{LANGUAGES[language].flag} IDIOMA ESTUDADO</span>
+        <h2 lang={language}>{card.target}</h2>
+        <div className="daily-presentation-divider" />
+        <span className="daily-presentation-caption daily-presentation-origin">{LANGUAGES[sourceLanguage].flag} IDIOMA DE ORIGEM</span>
+        <p lang={sourceLanguage}>{card.source}</p>
+      </div>
+      <div className={`daily-presentation-controls ${controlsVisible ? "is-visible" : ""}`}>
+        <span className="daily-presentation-count">{index + 1} / {cards.length}</span>
+        <div className="daily-presentation-buttons">
+          <button type="button" onClick={previous} aria-label="Slide anterior" title="Anterior"><PresentationIcon name="previous" /></button>
+          <button type="button" onClick={togglePause} aria-label={paused ? "Continuar" : "Pausar"} title={paused ? "Continuar" : "Pausar"}><PresentationIcon name={paused ? "play" : "pause"} /></button>
+          <button type="button" onClick={advance} aria-label="Próximo slide" title="Próximo"><PresentationIcon name="next" /></button>
+          <button type="button" onClick={() => { setAudioEnabled(v => !v); stopAudio(); }} aria-label={audioEnabled ? "Desativar áudio automático" : "Ativar áudio automático"} title="Áudio automático"><PresentationIcon name={audioEnabled ? "volume" : "muted"} /></button>
+          <button type="button" onClick={() => setControlsVisible(false)} aria-label="Ocultar controles" title="Ocultar controles"><PresentationIcon name="eyeOff" /></button>
+          <button type="button" onClick={() => onClose(indexRef.current)} aria-label="Sair da apresentação" title="Sair da apresentação"><PresentationIcon name="exit" /></button>
+        </div>
+        <span className="daily-presentation-time">{paused ? "Pausado" : celebrating ? "Parabéns!" : `${Math.ceil(remaining / 1000)}s`}</span>
+      </div>
+      <div className="daily-presentation-progress" aria-hidden="true">
+        <div style={{ width: `${(1 - remaining / (SLIDE_SECONDS * 1000)) * 100}%` }} />
+      </div>
+      {controlsVisible ? <button className="daily-presentation-exit is-visible" type="button" onClick={() => onClose(indexRef.current)} aria-label="Fechar apresentação" title="Fechar apresentação"><PresentationIcon name="close" /></button> : <button className="daily-presentation-show-controls" type="button" onClick={() => setControlsVisible(true)} aria-label="Mostrar controles" title="Mostrar controles"><PresentationIcon name="eye" /></button>}
+    </div>
+  );
+}
