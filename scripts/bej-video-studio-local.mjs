@@ -354,7 +354,7 @@ const server=createServer(async(req,res)=>{
    if(original&&data.cues.length!==original.length)throw Error("A quantidade de legendas importadas difere da revisão anterior.");
    const corrected=data.cues.map((value,i)=>{
     const cue=original?.[i];
-    if(!value||!Number.isFinite(value.start)||!Number.isFinite(value.end)||value.start<0||value.end<=value.start||typeof value.text!=="string"||!value.text.trim()||value.text.length>500||/[\\r\\n]/.test(value.text))throw Error("Legenda importada inválida na linha "+(i+1)+".");
+    if(!value||!Number.isFinite(value.start)||!Number.isFinite(value.end)||value.start<0||value.end<=value.start||typeof value.text!=="string"||!value.text.trim()||value.text.length>500||/[\r\n]/.test(value.text))throw Error("Legenda importada inválida na linha "+(i+1)+".");
     if(cue&&(Math.abs(value.start-cue.start)>=0.15||Math.abs(value.end-cue.end)>=0.15))throw Error("Timestamp incompatível na legenda "+(i+1)+".");
     return {start:value.start,end:value.end,text:value.text.trim()};
    });
