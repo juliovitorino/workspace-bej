@@ -1,0 +1,59 @@
+.daily-presentation {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100dvh;
+  padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  background: #111827;
+  color: #fff;
+  font-family: inherit;
+}
+.daily-presentation-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 30px; padding-right: 36px; }
+.daily-presentation-brand { color: #f8fafc; font-weight: 650; font-size: .95rem; letter-spacing: .01em; }
+.daily-presentation-level { border-radius: 999px; background: #334155; color: #e2e8f0; font-size: .78rem; font-weight: 700; padding: 5px 12px; }
+.daily-presentation-slide {
+  flex: 1;
+  min-height: 0;
+  border-radius: 18px;
+  background: #1e293b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: clamp(20px, 5vw, 64px);
+  overflow-y: auto;
+  gap: clamp(12px, 2.6vh, 26px);
+}
+.daily-presentation-caption { font-size: clamp(.75rem, 1.5vw, .9rem); color: #93c5fd; font-weight: 700; letter-spacing: .04em; }
+.daily-presentation-slide h2 { color: #fff; font-size: clamp(1.8rem, 5vw, 4.5rem); font-weight: 750; line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
+.daily-presentation-divider { height: 1px; width: min(100%, 660px); flex-shrink: 0; background: #475569; margin: 5px 0; }
+.daily-presentation-origin { color: #cbd5e1; }
+.daily-presentation-slide p { margin: 0; color: #cbd5e1; font-size: clamp(1.15rem, 3vw, 2.4rem); line-height: 1.35; overflow-wrap: anywhere; }
+.daily-presentation-controls { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.daily-presentation-controls.is-visible { opacity: 1; pointer-events: auto; }
+.daily-presentation-count, .daily-presentation-time { color: #e2e8f0; font-size: .88rem; min-width: 56px; font-variant-numeric: tabular-nums; }
+.daily-presentation-time { text-align: right; }
+.daily-presentation-buttons { display: flex; align-items: center; justify-content: center; gap: clamp(6px, 2vw, 22px); }
+.daily-presentation-buttons button, .daily-presentation-exit {
+  appearance: none; border: 0; background: transparent; color: #f8fafc; font-size: 1.35rem; border-radius: 9px; min-height: 44px; min-width: 40px; cursor: pointer;
+}
+.daily-presentation-buttons button:hover, .daily-presentation-buttons button:focus-visible, .daily-presentation-exit:hover { background: #334155; }
+.daily-presentation-progress { height: 4px; width: 100%; background: #334155; border-radius: 4px; overflow: hidden; flex-shrink: 0; }
+.daily-presentation-progress > div { height: 100%; background: #60a5fa; transition: width .1s linear; }
+.daily-presentation-exit { position: absolute; right: max(14px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); opacity: 0; pointer-events: none; font-size: 1.1rem; }
+.daily-presentation-exit.is-visible { opacity: 1; pointer-events: auto; }
+@media (max-width: 550px) {
+  .daily-presentation { gap: 12px; padding-left: 12px; padding-right: 12px; }
+  .daily-presentation-slide { padding: 22px 16px; }
+  .daily-presentation-controls { gap: 4px; }
+  .daily-presentation-count, .daily-presentation-time { min-width: 42px; font-size: .76rem; }
+  .daily-presentation-buttons { gap: 0; }
+  .daily-presentation-buttons button { min-width: 37px; font-size: 1.15rem; }
+}
+@media (prefers-reduced-motion: reduce) { .daily-presentation-controls, .daily-presentation-progress > div { transition: none; } }
