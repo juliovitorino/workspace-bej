@@ -7,6 +7,7 @@ Requires ffmpeg and ffprobe on PATH. Does not overwrite the input.
 """
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -68,6 +69,18 @@ def keep_segments(cuts, duration):
     return keeps
 
 
+def windows_compatible_path(path):
+    """Use Windows extended-length paths for long local file names."""
+    if os.name != "nt":
+        return path
+    absolute = os.path.abspath(str(path))
+    if len(absolute) < 248 or absolute.startswith("\\\\?\\"):
+        return Path(absolute)
+    if absolute.startswith("\\\\"):
+        return Path("\\\\?\\UNC\\" + absolute[2:])
+    return Path("\\\\?\\" + absolute)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
@@ -80,6 +93,10 @@ def main():
                         help="Seconds preserved on each side of detected silence")
     parser.add_argument("--report", type=Path, default=None)
     args = parser.parse_args()
+    args.input = windows_compatible_path(args.input)
+    args.output = windows_compatible_path(args.output)
+    if args.report is not None:
+        args.report = windows_compatible_path(args.report)
     if args.input.resolve() == args.output.resolve():
         parser.error("O arquivo de saída deve ser diferente do original.")
     if not args.input.is_file():

@@ -99,12 +99,25 @@ async function videoDuration(file){
   p.on("close",code=>code===0?ok(out):fail(Error("ffprobe falhou")));
  })).trim());
 }
+async function assertVideoStream(file,label){
+ const streams=await new Promise((ok,fail)=>{
+  const p=spawn("ffprobe",["-v","error","-select_streams","v:0","-show_entries","stream=codec_type","-of","csv=p=0",file]);
+  let out="";let err="";
+  p.stdout.on("data",d=>out+=d);
+  p.stderr.on("data",d=>err+=d);
+  p.on("error",fail);
+  p.on("close",code=>code===0?ok(out):fail(Error("FFprobe falhou ao validar "+label+": "+err.trim())));
+ });
+ if(!streams.split(/\r?\n/).some(line=>line.trim()==="video")){
+  throw Error(label+" não contém faixa de vídeo. Processamento interrompido para evitar gerar MP4 somente com áudio.");
+ }
+}
 function imageRenderArgs(source,overlays,intentionId){
  const args=["-hide_banner","-loglevel","error","-y","-nostdin","-i",source];
  const base="scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,ass=videos/"+intentionId+"/.pilula-legendas.ass";
  // Keep the fast master pipeline when there is no B-roll.
  if(overlays.length===0){
-  args.push("-vf",base);
+  args.push("-vf",base,"-map","0:v:0");
  }else{
   const filters=["[0:v]"+base+",format=yuv420p[v0]"];
   for(let i=0;i<overlays.length;i++){
@@ -135,7 +148,51 @@ function printTimingReport(stages,totalMs){
  console.log("===============================================\n");
 }
 function log(message){console.log("["+startedAt()+"] "+message);}
-function run(command,args,label){
+
+// Timing history stays local to this computer and is never committed to Git.
+const timingHistoryFile=join(videos,".bej-studio-timings.json");
+function loadTimingHistory(){
+ try{
+  const data=JSON.parse(readFileSync(timingHistoryFile,"utf-8"));
+  return data&&typeof data==="object"&&!Array.isArray(data)?data:{};
+ }catch{return {};}
+}
+const timingHistory=loadTimingHistory();
+function stageKey(label){
+ if(label.includes("1/3"))return "silences";
+ if(label.includes("2/3"))return "whisper";
+ if(label.includes("3/3"))return "render";
+ if(label.includes("0/3"))return "customCuts";
+ if(label.includes("Análise de cortes"))return "cutReview";
+ if(label.includes("linha do tempo"))return "timelineCuts";
+ return null;
+}
+function stageEstimate(label,videoSeconds){
+ const key=stageKey(label),samples=key?timingHistory[key]:null;
+ if(!key||!Array.isArray(samples)||!samples.length)return null;
+ const valid=samples.filter(x=>Number.isFinite(x.durationSeconds)&&x.durationSeconds>0&&Number.isFinite(x.ms)&&x.ms>0).slice(-20);
+ if(!valid.length)return null;
+ const rates=valid.map(x=>x.ms/x.durationSeconds).sort((a,b)=>a-b);
+ const median=rates[Math.floor(rates.length/2)];
+ const ms=Math.max(1000,Math.round(median*Math.max(1,videoSeconds)));
+ return {ms,samples:valid.length};
+}
+function recordStage(label,ms,videoSeconds){
+ const key=stageKey(label);
+ if(!key||!Number.isFinite(videoSeconds)||videoSeconds<=0||!Number.isFinite(ms)||ms<=0)return;
+ const samples=Array.isArray(timingHistory[key])?timingHistory[key]:[];
+ timingHistory[key]=[...samples,{durationSeconds:videoSeconds,ms}].slice(-20);
+ try{mkdirSync(videos,{recursive:true});writeFileSync(timingHistoryFile,JSON.stringify(timingHistory,null,2)+"\\n","utf-8");}
+ catch(error){log("⚠ Não foi possível salvar histórico de tempos: "+error.message);}
+}
+function describeEstimate(label,videoSeconds){
+ const estimate=stageEstimate(label,videoSeconds);
+ if(estimate)log("🔮 "+label+" — previsão ~"+elapsed(estimate.ms)+" (base: "+estimate.samples+" execução(ões) anteriores)");
+ else log("🔮 "+label+" — sem histórico suficiente; medindo esta execução para estimativas futuras");
+ return estimate;
+}
+
+function run(command,args,label,estimate=null){
  return new Promise((ok,fail)=>{
   const started=Date.now();
   log("▶ "+label+" — iniciando");
@@ -150,7 +207,11 @@ function run(command,args,label){
    const speed=[...chunk.matchAll(/speed=([^\s]+)/g)].at(-1);
    if(time)lastProgress=" | vídeo "+time[1]+(speed?" | velocidade "+speed[1]:"");
   });
-  const heartbeat=setInterval(()=>log("⏳ "+label+" — em andamento há "+elapsed(Date.now()-started)+lastProgress+" (PID "+p.pid+")"),15000);
+  const heartbeat=setInterval(()=>{
+   const spent=Date.now()-started;
+   const remaining=estimate?" | restante estimado "+(spent>=estimate.ms?"acima da previsão":elapsed(estimate.ms-spent)):" | previsão indisponível";
+   log("⏳ "+label+" — em andamento há "+elapsed(spent)+remaining+lastProgress+" (PID "+p.pid+")");
+  },15000);
   let settled=false;
   const finish=(error)=>{
     if(settled)return;
@@ -215,7 +276,14 @@ const server=createServer(async(req,res)=>{
   mkdirSync(folder,{recursive:true});
   const productionStarted=Date.now();
   const stages=[];
-  const timed=async(label,task)=>{const start=Date.now();await task();stages.push({label,ms:Date.now()-start});};
+  const timed=async(label,task,videoSeconds=null)=>{
+   const estimate=Number.isFinite(videoSeconds)&&videoSeconds>0?describeEstimate(label,videoSeconds):null;
+   const start=Date.now();
+   await task(estimate);
+   const ms=Date.now()-start;
+   stages.push({label,ms});
+   if(Number.isFinite(videoSeconds)&&videoSeconds>0)recordStage(label,ms,videoSeconds);
+  };
   log("🎬 Nova produção solicitada — "+input);
   log("📋 Roteiro recebido ("+data.script.length+" caracteres)");
   if(req.url==="/review-cuts"){
@@ -267,7 +335,9 @@ const server=createServer(async(req,res)=>{
    await timed("0/3 · Cortes personalizados",()=>run(python,["scripts/bej-video-custom-cuts.py",source,"--output",manuallyCut,"--cuts",cutsFile,"--approved",approvedFile],"Etapa 0/3 · Cortes personalizados aprovados"));
    source=manuallyCut;
   }
-  await timed("1/3 · Corte de silêncios",()=>run(python,["scripts/bej-video-silences.py",source,"--output",preview],"Etapa 1/3 · Corte de silêncios"));
+  const sourceSeconds=await videoDuration(source);
+  if(!Number.isFinite(sourceSeconds)||sourceSeconds<=0)throw Error("Não foi possível medir a duração do vídeo original.");
+  await timed("1/3 · Corte de silêncios",estimate=>run(python,["scripts/bej-video-silences.py",source,"--output",preview],"Etapa 1/3 · Corte de silêncios",estimate),sourceSeconds);
   if(timelineCuts.length){
    const durationBeforeCuts=await videoDuration(preview);
    if(timelineCuts.some(cut=>cut.endSeconds>durationBeforeCuts+0.01))throw Error("Corte ultrapassa a duração do vídeo editado ("+durationBeforeCuts.toFixed(1)+"s).");
@@ -283,9 +353,10 @@ const server=createServer(async(req,res)=>{
     data.usagePatternDuration=remaining;
    }
   }
+  await assertVideoStream(preview,"Prévia após os cortes");
   writeFileSync(scriptFile,data.script,"utf-8");
-  await timed("2/3 · Whisper e legendas",()=>run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile],"Etapa 2/3 · Transcrição e legendas Whisper"));
   const duration=await videoDuration(preview);
+  await timed("2/3 · Whisper e legendas",estimate=>run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile],"Etapa 2/3 · Transcrição e legendas Whisper",estimate),duration);
   if(!Number.isFinite(duration)||duration<=0)throw Error("Não foi possível identificar a duração do vídeo editado.");
   if(data.usagePattern?.trim()){
    if(data.usagePatternStart>=duration||data.usagePatternStart+data.usagePatternDuration>duration+0.1)throw Error("O intervalo do padrão de uso ultrapassa a duração do vídeo editado ("+duration.toFixed(1)+"s).");
@@ -298,8 +369,9 @@ const server=createServer(async(req,res)=>{
   }
   const renderArgs=imageRenderArgs(preview,imageOverlays,data.intentionId);
   renderArgs.splice(4,0,"-progress","pipe:2");
-  await timed("3/3 · Renderização com "+imageOverlays.length+" imagem(ns)",()=>run("ffmpeg",[...renderArgs,temporary],"Etapa 3/3 · Renderização vertical com legendas e "+imageOverlays.length+" imagens"));
+  await timed("3/3 · Renderização com "+imageOverlays.length+" imagem(ns)",estimate=>run("ffmpeg",[...renderArgs,temporary],"Etapa 3/3 · Renderização vertical com legendas e "+imageOverlays.length+" imagens",estimate),duration);
   if(statSync(temporary).size===0)throw Error("Arquivo renderizado está vazio.");
+  await assertVideoStream(temporary,"MP4 final renderizado");
   renameSync(temporary,previewSeconds>0?join(folder,"pilula-teste.mp4"):output);
   const finalFile=previewSeconds>0?join(folder,"pilula-teste.mp4"):output;
   const totalMs=Date.now()-productionStarted;
