@@ -75,6 +75,21 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
       setPosition(p => p + 1);
     }
   }
+  // Exit browser fullscreen before restoring the normal level selector.
+  // Presentation itself remains unchanged.
+  function closePresentation(nextPosition: number) {
+    cancelStudyAudio();
+    if (document.fullscreenElement && document.exitFullscreen) {
+      void document.exitFullscreen().catch(() => { /* Browser may already be exiting fullscreen. */ });
+    }
+    setPosition(nextPosition);
+    setPresenting(false);
+  }
+  function changeLevel(level: string) {
+    cancelStudyAudio();
+    setPosition(0);
+    setSelectedLevel(level);
+  }
   function speak() {
     if (!card) return;
     setStarted(true);
@@ -86,12 +101,12 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
       initialIndex={position % presentationCards.length}
       language={language}
       sourceLanguage={sourceLanguage}
-      onClose={nextPosition => { setPosition(nextPosition); setPresenting(false); }}
+      onClose={closePresentation}
     />}
     <header className="memory-heading"><h2 id="daily-phrases-title">💬 Frases do Dia a Dia</h2></header>
     <div className="memory-actions" style={{ marginBottom: "1rem" }}>
       <label htmlFor="daily-phrases-level-filter">Nível</label>
-      <select id="daily-phrases-level-filter" value={selectedLevel} onChange={event => { setSelectedLevel(event.target.value); setPosition(0); }}>
+      <select id="daily-phrases-level-filter" value={selectedLevel} onChange={event => changeLevel(event.currentTarget.value)}>
         <option value="all">Todos os níveis</option>
         {levels.map(level => <option key={level} value={level}>{level}</option>)}
       </select>
