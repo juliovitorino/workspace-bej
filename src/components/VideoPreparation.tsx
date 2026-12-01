@@ -296,6 +296,23 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   }
 
   async function generateVideo(reviewSubtitles = false) {
+    const importedCues = !reviewSubtitles ? productions.find(item=>item.id===selectedId)?.correctedSubtitles : undefined;
+    if(importedCues?.length){
+      if(importedCues.some(cue=>!cue.text.trim())){setError("Há legendas importadas vazias. Revise o JSON antes de gerar.");return;}
+      setGenerating(true);setTimings(null);setError("");setMessage("Renderizando diretamente com as legendas revisadas do JSON, sem Whisper...");
+      try{
+        const response=await fetch("http://127.0.0.1:4789/render-imported-subtitles",{
+          method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({intentionId,script,cues:importedCues})
+        });
+        const result:{ok?:boolean;file?:string;note?:string;error?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
+        if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização com legendas importadas.");
+        setTimings(result.timings??null);
+        setMessage("Vídeo gerado: "+result.file+". "+(result.note||""));
+      }catch(cause){setError(cause instanceof Error?cause.message:"Falha na renderização com legendas importadas.");setMessage("");}
+      finally{setGenerating(false);}
+      return;
+    }
     if (!script.trim()) { setError("Cole o roteiro da Pílula."); return; }
     if (customCuts.trim() && (!proposals.length || (selections.length !== proposals.length || selections.some(item => !item.approved)))) { setError("Analise e aprove todos os cortes antes de gerar."); return; }
     if (usagePattern.trim() && (parseMinutesSeconds(usagePatternStartText) === null || !Number.isFinite(usagePatternStart) || usagePatternStart < 0 || !Number.isFinite(usagePatternDuration) || usagePatternDuration <= 0)) { setError("Informe início e duração válidos para o padrão de uso."); return; }
