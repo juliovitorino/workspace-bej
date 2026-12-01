@@ -406,9 +406,14 @@ const server=createServer(async(req,res)=>{
    await timed("0/3 · Cortes personalizados",()=>run(python,["scripts/bej-video-custom-cuts.py",source,"--output",manuallyCut,"--cuts",cutsFile,"--approved",approvedFile],"Etapa 0/3 · Cortes personalizados aprovados"));
    source=manuallyCut;
   }
+  const silence=data.silenceSettings??{minSilence:0.55,minCut:2.0,margin:0.30};
+  const ranges={minSilence:[0.2,1.5],minCut:[0.1,3],margin:[0.05,0.6]};
+  if(!silence||typeof silence!=="object"||Object.entries(ranges).some(([key,[min,max]])=>typeof silence[key]!=="number"||!Number.isFinite(silence[key])||silence[key]<min||silence[key]>max)){
+   throw Error("Configuração de cortes de silêncio inválida.");
+  }
   const sourceSeconds=await videoDuration(source);
   if(!Number.isFinite(sourceSeconds)||sourceSeconds<=0)throw Error("Não foi possível medir a duração do vídeo original.");
-  await timed("1/3 · Corte de silêncios",estimate=>run(python,["scripts/bej-video-silences.py",source,"--output",preview],"Etapa 1/3 · Corte de silêncios",estimate),sourceSeconds);
+  await timed("1/3 · Corte de silêncios",estimate=>run(python,["scripts/bej-video-silences.py",source,"--output",preview,"--min-silence",String(silence.minSilence),"--min-cut",String(silence.minCut),"--margin",String(silence.margin)],"Etapa 1/3 · Corte de silêncios",estimate),sourceSeconds);
   if(timelineCuts.length){
    const durationBeforeCuts=await videoDuration(preview);
    if(timelineCuts.some(cut=>cut.endSeconds>durationBeforeCuts+0.01))throw Error("Corte ultrapassa a duração do vídeo editado ("+durationBeforeCuts.toFixed(1)+"s).");
