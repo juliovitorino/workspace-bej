@@ -440,10 +440,9 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       if (incoming.intentionId !== intentionId) throw new Error("Projeto pertence a outra intenção.");
       const existing = productions.find(item => item.id === incoming.id);
       if (existing && (existing.revision ?? 1) > incoming.revision) {
-        throw new Error("A versão local é mais recente. Exportação recomendada antes de substituir.");
-      }
-      if (existing && existing.updatedAt !== incoming.updatedAt &&
-          !window.confirm("Já existe uma versão desta produção neste dispositivo. Substituir? Exporte a versão local antes, se necessário.")) return;
+        if (!window.confirm("A versão local tem uma revisão mais recente que o JSON importado. Se continuar, a versão local será substituída e as alterações que não estiverem no JSON poderão ser perdidas. Recomendamos cancelar e exportar um backup primeiro. Deseja substituir mesmo assim?")) return;
+      } else if (existing && existing.updatedAt !== incoming.updatedAt &&
+          !window.confirm("Já existe uma versão desta produção neste dispositivo. Substituir pelo JSON importado? Exporte um backup da versão local antes, se necessário.")) return;
       const next = [incoming, ...productions.filter(item => item.id !== incoming.id)];
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       setProductions(next);
