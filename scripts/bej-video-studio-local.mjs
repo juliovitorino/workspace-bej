@@ -345,6 +345,7 @@ const server=createServer(async(req,res)=>{
   if(!Array.isArray(data.cues)||!data.cues.length||data.cues.some(c=>!Number.isFinite(c.start)||!Number.isFinite(c.end)||c.start<0||c.end<=c.start)){res.writeHead(400);res.end(JSON.stringify({error:"Legendas inválidas."}));return;}
   busy=true;
   const importedPreview=productionPaths(data.intentionId).importedPreview;
+  const importedPreviewMeta=importedPreview+".meta.json";
   try{
    const state=existsSync(reviewState)&&existsSync(preview)&&existsSync(cuesFile)?JSON.parse(readFileSync(reviewState,"utf-8")):null;
    const original=state?JSON.parse(readFileSync(cuesFile,"utf-8")):null;
@@ -354,6 +355,16 @@ const server=createServer(async(req,res)=>{
    const silence=data.silenceSettings??{minSilence:0.55,minCut:2,margin:0.30};
    const ranges={minSilence:[0.2,1.5],minCut:[0.1,3],margin:[0.05,0.6]};
    if(Object.entries(ranges).some(([k,[min,max]])=>!Number.isFinite(silence[k])||silence[k]<min||silence[k]>max))throw Error("Parâmetros de silêncio inválidos.");
+   const signature=JSON.stringify({inputSize:stat.size,inputMtime:stat.mtimeMs,silence,customCuts:data.customCuts||"",approved:existsSync(approvedFile)?{size:statSync(approvedFile).size,mtime:statSync(approvedFile).mtimeMs}:null});
+   if(existsSync(importedPreview)&&existsSync(importedPreviewMeta)){
+    try{
+     const saved=JSON.parse(readFileSync(importedPreviewMeta,"utf-8"));
+     if(saved.signature===signature&&data.cues.every(c=>c.end<=saved.duration+0.15)){
+      await assertVideoStream(importedPreview,"Prévia importada em cache");
+      res.end(JSON.stringify({ok:true,previewUrl:"/imported-preview/"+data.intentionId,cached:true}));return;
+     }
+    }catch{}
+   }
    let source=input;
    if(data.customCuts?.trim()){
     if(!existsSync(approvedFile))throw Error("Plano de cortes personalizados aprovados indisponível.");
@@ -364,12 +375,14 @@ const server=createServer(async(req,res)=>{
     source=manuallyCut;
    }
    // Preserve subtitle timestamps: do not apply newly queued scissors cuts to the review player.
-   await run(python,["scripts/bej-video-silences.py",source,"--output",importedPreview,"--min-silence",String(silence.minSilence),"--min-cut",String(silence.minCut),"--margin",String(silence.margin)],"Prévia importada sem Whisper");
+   rmSync(importedPreviewMeta,{force:true});
+   await run(python,["scripts/bej-video-silences.py",source,"--output",importedPreview,"--min-silence",String(silence.minSilence),"--min-cut",String(silence.minCut),"--margin",String(silence.margin),"--fast-preview"],"Prévia rápida importada sem Whisper");
    await assertVideoStream(importedPreview,"Prévia importada");
    const duration=await videoDuration(importedPreview);
    if(data.cues.some(c=>c.end>duration+0.15))throw Error("Legendas ultrapassam a duração da prévia reconstruída. Verifique os cortes da revisão original.");
-   res.end(JSON.stringify({ok:true,previewUrl:"/imported-preview/"+data.intentionId}));
-  }catch(e){rmSync(importedPreview,{force:true});res.writeHead(500);res.end(JSON.stringify({error:e.message}));}
+   writeFileSync(importedPreviewMeta,JSON.stringify({signature,duration}),"utf-8");
+   res.end(JSON.stringify({ok:true,previewUrl:"/imported-preview/"+data.intentionId,cached:false}));
+  }catch(e){rmSync(importedPreview,{force:true});rmSync(importedPreviewMeta,{force:true});res.writeHead(500);res.end(JSON.stringify({error:e.message}));}
   finally{busy=false;rmSync(manuallyCut,{force:true});rmSync(cutsFile,{force:true});}
   return;
  }
