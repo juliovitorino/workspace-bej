@@ -34,6 +34,17 @@ function parseMinutesSeconds(value: string): number | null {
   const result = Number(match[1]) * 60 + Number(match[2]) + Number("0." + (match[3] ?? "0"));
   return Number.isFinite(result) ? result : null;
 }
+function parseTimelineTime(value: string): number | null {
+  const parts=value.trim().split(":");
+  if(parts.length!==2&&parts.length!==3)return null;
+  if(!parts.every((p,i)=>/^\\d{1,3}(?:\\.\\d{1,2})?$/.test(p) && (i===0||Number(p)<60)))return null;
+  const n=parts.map(Number);
+  return parts.length===3?n[0]*3600+n[1]*60+n[2]:n[0]*60+n[1];
+}
+function formatTimelineTime(seconds:number):string {
+  const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;
+  return [h,m,Number.isInteger(s)?String(s).padStart(2,"0"):s.toFixed(2).padStart(5,"0")].map((x,i)=>i===0?String(x).padStart(2,"0"):typeof x==="number"?String(x).padStart(2,"0"):x).join(":");
+}
 const STORAGE_KEY = "bej-video-productions-v1";
 
 function readProductions(): Production[] {
@@ -391,8 +402,8 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
           <h3>✂️ Cortes no vídeo editado</h3>
           <p>Remova intervalos após os cortes personalizados e de silêncios. Informe início e fim em mm:ss ou hh:mm:ss. O Whisper será executado sobre o vídeo já cortado.</p>
           {timelineCuts.map((cut,index)=><div key={index} style={{ display: "flex", alignItems: "end", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.5rem" }}>
-            <label>Início <input type="text" inputMode="numeric" value={formatMinutesSeconds(cut.startSeconds)} onChange={e=>{const n=parseMinutesSeconds(e.target.value);if(n!==null)setTimelineCuts(old=>old.map((c,i)=>i===index?{...c,startSeconds:n}:c));}} style={{ width: "7rem" }}/></label>
-            <label>Fim <input type="text" inputMode="numeric" value={formatMinutesSeconds(cut.endSeconds)} onChange={e=>{const n=parseMinutesSeconds(e.target.value);if(n!==null)setTimelineCuts(old=>old.map((c,i)=>i===index?{...c,endSeconds:n}:c));}} style={{ width: "7rem" }}/></label>
+            <label>Início <input type="text" inputMode="numeric" defaultValue={formatTimelineTime(cut.startSeconds)} onBlur={e=>{const n=parseTimelineTime(e.target.value);if(n!==null)setTimelineCuts(old=>old.map((c,i)=>i===index?{...c,startSeconds:n}:c));else setError("Início inválido: use hh:mm:ss.");}} style={{ width: "7rem" }}/></label>
+            <label>Fim <input type="text" inputMode="numeric" defaultValue={formatTimelineTime(cut.endSeconds)} onBlur={e=>{const n=parseTimelineTime(e.target.value);if(n!==null)setTimelineCuts(old=>old.map((c,i)=>i===index?{...c,endSeconds:n}:c));else setError("Fim inválido: use hh:mm:ss.");}} style={{ width: "7rem" }}/></label>
             <button type="button" className="secondary-button" aria-label={"Remover corte "+(index+1)} onClick={()=>setTimelineCuts(old=>old.filter((_,i)=>i!==index))}>✕</button>
           </div>)}
           <button type="button" className="secondary-button" onClick={()=>setTimelineCuts(old=>[...old,{startSeconds:180,endSeconds:190}])}>+ Adicionar corte</button>
