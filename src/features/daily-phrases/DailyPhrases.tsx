@@ -106,7 +106,9 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
     <header className="memory-heading"><h2 id="daily-phrases-title">💬 Frases do Dia a Dia</h2></header>
     <div className="memory-actions" style={{ marginBottom: "1rem" }}>
       <label htmlFor="daily-phrases-level-filter">Nível</label>
-      <select id="daily-phrases-level-filter" value={selectedLevel} onChange={event => changeLevel(event.currentTarget.value)}>
+      <select id="daily-phrases-level-filter" value={selectedLevel}
+        onInput={event => changeLevel(event.currentTarget.value)}
+        onChange={event => changeLevel(event.target.value)}>
         <option value="all">Todos os níveis</option>
         {levels.map(level => <option key={level} value={level}>{level}</option>)}
       </select>
