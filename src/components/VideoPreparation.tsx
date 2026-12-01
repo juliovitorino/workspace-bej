@@ -21,6 +21,7 @@ interface Production {
   imageOverlays?: VideoImageOverlay[];
   timelineCuts?: {startSeconds:number;endSeconds:number}[];
   silenceSettings?: SilenceSettings;
+  correctedSubtitles?: SubtitleCue[];
 }
 interface CutCandidate { id: number; recognized: string; start: number; end: number; similarity: number; }
 interface CutProposal { id: number; phrase: string; candidates: CutCandidate[]; }
@@ -231,6 +232,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       imageOverlays,
       timelineCuts: validCuts,
       silenceSettings,
+      correctedSubtitles: existing?.correctedSubtitles,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
       revision: (existing?.revision ?? 0) + 1,
@@ -305,9 +307,11 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       const result: { ok?: boolean; review?: boolean; cues?: SubtitleCue[]; previewUrl?: string; error?: string; file?: string; note?: string; timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
       if(result.review&&result.cues&&result.previewUrl){
-        setSubtitleCues(result.cues);
+        const saved=productions.find(item=>item.id===selectedId)?.correctedSubtitles;
+        const compatible=!!saved&&saved.length===result.cues.length&&saved.every((cue,i)=>Math.abs(cue.start-result.cues![i].start)<0.15&&Math.abs(cue.end-result.cues![i].end)<0.15);
+        setSubtitleCues(compatible?saved!:result.cues);
         setSubtitlePreview("http://127.0.0.1:4789"+result.previewUrl);
-        setMessage("Transcrição pronta. Corrija as legendas e clique em Renderizar com correções.");
+        setMessage(compatible?"Transcrição pronta. Correções importadas recuperadas; confira e renderize.":"Transcrição pronta. Corrija as legendas e clique em Renderizar com correções."+(saved?" As legendas salvas não coincidem com os timestamps atuais e não foram aplicadas automaticamente.":""));
       }else{
         setSubtitleCues([]);setSubtitlePreview("");
         setTimings(result.timings ?? null);
@@ -321,6 +325,15 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     } finally { setGenerating(false); }
   }
 
+  function persistCorrectedSubtitles(cues: SubtitleCue[]) {
+    const entry=productions.find(item=>item.id===selectedId);
+    if(!entry)return;
+    const updated={...entry,correctedSubtitles:cues.map(cue=>({...cue})),updatedAt:new Date().toISOString(),revision:(entry.revision??1)+1};
+    const next=[updated,...productions.filter(item=>item.id!==entry.id)];
+    try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next));setProductions(next);}
+    catch{setError("Legendas salvas no Studio, mas não foi possível atualizar o armazenamento do navegador. Exporte o JSON.");}
+  }
+
   async function saveSubtitleDraft(){
     if(!subtitleCues.length||subtitleCues.some(cue=>!cue.text.trim()))return;
     setGenerating(true);setError("");
@@ -331,7 +344,8 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       });
       const result:{ok?:boolean;error?:string}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha ao salvar legendas.");
-      setMessage("Correções salvas localmente. Você pode voltar e renderizar depois.");
+      persistCorrectedSubtitles(subtitleCues);
+      setMessage("Correções salvas localmente e vinculadas à produção. Exporte o JSON para fazer backup.");
     }catch(cause){setError(cause instanceof Error?cause.message:"Não foi possível salvar as legendas.");}
     finally{setGenerating(false);}
   }
@@ -346,6 +360,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       });
       const result:{ok?:boolean;file?:string;error?:string;corrections?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
+      persistCorrectedSubtitles(subtitleCues);
       setSubtitleCues([]);setSubtitlePreview("");
       setTimings(result.timings ?? null);
       setMessage("Vídeo gerado: "+result.file+". Correções salvas em "+result.corrections+".");
@@ -389,7 +404,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     } catch { setError("Não foi possível copiar o prompt."); }
   }
 
-  function exportJson() {
+  async function exportJson() {
     let validCuts: typeof timelineCuts;
     try{validCuts=normalizeTimelineCuts(timelineCuts);}catch(e){setError(e instanceof Error?e.message:"Cortes inválidos.");return;}
     if (!validateImages()) return;
@@ -398,7 +413,15 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     const entry = productions.find(value => value.id === selectedId);
     const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays) && JSON.stringify(entry.timelineCuts ?? []) === JSON.stringify(validCuts) && JSON.stringify(entry.silenceSettings ?? LEGACY_SILENCE_DEFAULTS) === JSON.stringify(silenceSettings)
       ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts: validCuts, silenceSettings, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
-    const portable = toVideoProject({ ...data, timelineCuts: validCuts, schemaVersion: 1 });
+    let correctedSubtitles = subtitleCues.length ? subtitleCues : entry?.correctedSubtitles;
+    try {
+      const response = await fetch("http://127.0.0.1:4789/subtitle-corrections?intentionId="+encodeURIComponent(intentionId));
+      if(response.ok){
+        const result:{cues?:SubtitleCue[]}=await response.json();
+        if(Array.isArray(result.cues)&&result.cues.length)correctedSubtitles=result.cues;
+      }
+    }catch{/* The local Studio may be offline; preserve corrections already in the production. */}
+    const portable = toVideoProject({ ...data, timelineCuts: validCuts, correctedSubtitles, schemaVersion: 1 });
     const url = URL.createObjectURL(new Blob([JSON.stringify(portable, null, 2)], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
@@ -435,6 +458,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       setUsagePatternDuration(incoming.usagePatternDuration ?? 5);
       setImageOverlays(incoming.imageOverlays ?? []);
       setTimelineCuts(incoming.timelineCuts ?? []);
+      setSubtitleCues([]);setSubtitlePreview("");
     setSilenceSettings(incoming.silenceSettings ?? {...LEGACY_SILENCE_DEFAULTS});
       setProposals([]); setSelections([]);
       setMessage("Configuração importada. Cortes duplicados foram consolidados automaticamente, quando existentes. Confira as imagens locais e, se houver cortes personalizados, analise e aprove novamente antes de gerar o vídeo.");
