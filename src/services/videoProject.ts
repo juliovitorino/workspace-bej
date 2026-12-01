@@ -32,6 +32,7 @@ export interface VideoProject {
   /** Filename hint only: video is always stored on the MacBook. */
   localVideoFilename?: string;
   imageOverlays?: VideoImageOverlay[];
+  timelineCuts?: {startSeconds:number;endSeconds:number}[];
   highlights: VideoHighlight[];
   cuts: VideoCut[];
   output: { aspectRatio: "9:16"; format: "mp4" };
@@ -79,6 +80,11 @@ export function toVideoProject(value: unknown): VideoProject {
         throw new Error("Configuração de imagem inválida");
       return { filename: image.filename, startSeconds: image.startSeconds!, durationSeconds: image.durationSeconds!,
         position: image.position!, widthPercent: image.widthPercent! };
+    }) : [],
+    timelineCuts: Array.isArray(p.timelineCuts) ? p.timelineCuts.map((value: unknown) => {
+      const cut = value as {startSeconds?:number;endSeconds?:number};
+      if(!cut||!Number.isFinite(cut.startSeconds)||!Number.isFinite(cut.endSeconds)||cut.startSeconds!<0||cut.endSeconds!<=cut.startSeconds!)throw new Error("Corte de linha do tempo inválido");
+      return {startSeconds:cut.startSeconds!,endSeconds:cut.endSeconds!};
     }) : [],
     highlights: extractHighlights(p.script as string),
     cuts,
