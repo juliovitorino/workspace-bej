@@ -316,7 +316,7 @@ const server=createServer(async(req,res)=>{
    writeFileSync(correctionsFile,JSON.stringify(corrected,null,2)+"\n","utf-8");
    writeFileSync(scriptFile,state.script,"utf-8");
    await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile,"--cues-input",correctionsFile],"Legendas revisadas (sem Whisper)");
-   if(state.usagePattern?.trim())addUsagePatternOverlay(subtitles,state.usagePattern.trim(),state.usagePatternStart,state.usagePatternDuration);
+   if(state.usagePattern?.trim()){const length=await videoDuration(preview);addUsagePatternOverlay(subtitles,state.usagePattern.trim(),state.usagePatternStart,Math.min(state.usagePatternDuration,length-state.usagePatternStart));}
    const overlays=validateImageOverlays({intentionId:data.intentionId,imageOverlays:state.imageOverlays});
    const args=imageRenderArgs(preview,overlays,data.intentionId);
    args.splice(4,0,"-progress","pipe:2");
