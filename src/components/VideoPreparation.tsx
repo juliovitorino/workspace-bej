@@ -255,6 +255,9 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     printWindow.document.open();
     printWindow.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Roteiro exato — ${escapeHtml(title)}</title><style>@page{size:A4;margin:20mm}body{font-family:Arial,sans-serif;color:#111}h1{font-size:16pt;margin:0 0 16pt}pre{font-family:inherit;font-size:12pt;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}</style></head><body><h1>${escapeHtml(title)}</h1><pre>${escapeHtml(script)}</pre></body></html>`);
     printWindow.document.close();
+    // afterprint fires both when printing completes and when the dialog is cancelled.
+    // Close only the temporary print tab; never close the BEJ application tab.
+    printWindow.addEventListener("afterprint", () => printWindow.close(), { once: true });
     printWindow.focus();
     printWindow.print();
     setError("");
