@@ -149,6 +149,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const [selections, setSelections] = useState<CutSelection[]>([]);
   const [subtitleCues,setSubtitleCues] = useState<SubtitleCue[]>([]);
   const [subtitlePreview,setSubtitlePreview] = useState("");
+  const [editingImportedSubtitles,setEditingImportedSubtitles] = useState(false);
   const [playingCueEnd,setPlayingCueEnd] = useState<number|null>(null);
   const [copiedCueIndex,setCopiedCueIndex] = useState<number|null>(null);
   const [addedCueIndex,setAddedCueIndex] = useState<number|null>(null);
@@ -189,6 +190,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const [showImportedSubtitleReview,setShowImportedSubtitleReview] = useState(false);
   const subtitleEditorRef=useRef<HTMLElement|null>(null);
   async function editImportedSubtitles(cues: SubtitleCue[]) {
+    setEditingImportedSubtitles(true);
     setSubtitleCues(cues.map(cue=>({...cue})));
     setShowImportedSubtitleReview(false);
     setError("");
@@ -317,7 +319,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     const entry = productions.find(value => value.id === id);
     if (!entry) return;
     setSelectedId(entry.id);
-    setSubtitleCues([]);setSubtitlePreview("");
+    setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);
     setImportedSubtitleReview(entry.correctedSubtitles?.length ? entry.correctedSubtitles.map(cue=>({...cue})) : null);
     setShowImportedSubtitleReview(false);
     setTitle(entry.title);
@@ -390,6 +392,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       if(result.review&&result.cues&&result.previewUrl){
         const saved=productions.find(item=>item.id===selectedId)?.correctedSubtitles;
         const compatible=!!saved&&saved.length===result.cues.length&&saved.every((cue,i)=>Math.abs(cue.start-result.cues![i].start)<0.15&&Math.abs(cue.end-result.cues![i].end)<0.15);
+        setEditingImportedSubtitles(false);
         setSubtitleCues(compatible?saved!:result.cues);
         setSubtitlePreview("http://127.0.0.1:4789"+result.previewUrl);
         setMessage(compatible?"Transcrição pronta. Correções importadas recuperadas; confira e renderize.":"Transcrição pronta. Corrija as legendas e clique em Renderizar com correções."+(saved?" As legendas salvas não coincidem com os timestamps atuais e não foram aplicadas automaticamente.":""));
@@ -419,6 +422,12 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     if(!subtitleCues.length||subtitleCues.some(cue=>!cue.text.trim()))return;
     setGenerating(true);setError("");
     try{
+      if(editingImportedSubtitles){
+        persistCorrectedSubtitles(subtitleCues);
+        setImportedSubtitleReview(subtitleCues.map(cue=>({...cue})));
+        setMessage("Legendas importadas salvas no navegador. Exporte o JSON atualizado para backup.");
+        return;
+      }
       const response=await fetch("http://127.0.0.1:4789/save-subtitles",{
         method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({intentionId,cues:subtitleCues})
@@ -433,18 +442,19 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
 
   async function renderReviewedSubtitles(){
     if(!subtitleCues.length)return;
-    setGenerating(true);setError("");setMessage("Renderizando com as legendas revisadas (sem repetir Whisper e cortes)...");
+    setGenerating(true);setError("");setMessage("Renderizando com as legendas revisadas (sem repetir Whisper)...");
     try{
-      const response=await fetch("http://127.0.0.1:4789/render-subtitles",{
+      const response=await fetch("http://127.0.0.1:4789"+(editingImportedSubtitles?"/render-imported-subtitles":"/render-subtitles"),{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({intentionId,cues:subtitleCues})
+        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts,silenceSettings}:{intentionId,cues:subtitleCues})
       });
       const result:{ok?:boolean;file?:string;error?:string;corrections?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
       persistCorrectedSubtitles(subtitleCues);
-      setSubtitleCues([]);setSubtitlePreview("");
+      setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);
+      setImportedSubtitleReview(subtitleCues.map(cue=>({...cue})));
       setTimings(result.timings ?? null);
-      setMessage("Vídeo gerado: "+result.file+". Correções salvas em "+result.corrections+".");
+      setMessage("Vídeo gerado: "+result.file+(result.corrections?". Correções salvas em "+result.corrections+".":". Legendas importadas reutilizadas sem Whisper."));
     }catch(cause){setError(cause instanceof Error?cause.message:"Falha ao renderizar legendas revisadas.");}
     finally{setGenerating(false);}
   }
@@ -535,7 +545,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       setUsagePatternDuration(incoming.usagePatternDuration ?? 5);
       setImageOverlays(incoming.imageOverlays ?? []);
       setTimelineCuts(incoming.timelineCuts ?? []);
-      setSubtitleCues([]);setSubtitlePreview("");
+      setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);
       setImportedSubtitleReview(incoming.correctedSubtitles?.length ? incoming.correctedSubtitles.map(cue=>({...cue})) : null);
       setShowImportedSubtitleReview(false);
     setSilenceSettings(incoming.silenceSettings ?? {...LEGACY_SILENCE_DEFAULTS});
