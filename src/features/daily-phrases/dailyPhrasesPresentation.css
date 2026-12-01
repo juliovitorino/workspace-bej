@@ -57,3 +57,30 @@
   .daily-presentation-buttons button { min-width: 37px; font-size: 1.15rem; }
 }
 @media (prefers-reduced-motion: reduce) { .daily-presentation-controls, .daily-presentation-progress > div { transition: none; } }
+
+/* Presentation toolbar remains visible until explicitly hidden via the eye icon. */
+.daily-presentation-brand { display: inline-flex; align-items: center; gap: 9px; }
+.daily-presentation-brand svg { width: 19px; height: 19px; color: #93c5fd; flex-shrink: 0; }
+.daily-presentation-buttons button { display: inline-flex; justify-content: center; align-items: center; }
+.daily-presentation-buttons button svg, .daily-presentation-exit svg { width: 22px; height: 22px; }
+.daily-presentation-show-controls {
+  position: absolute;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid #475569;
+  border-radius: 12px;
+  background: #1e293b;
+  color: #f8fafc;
+  cursor: pointer;
+}
+.daily-presentation-show-controls:hover, .daily-presentation-show-controls:focus-visible { background: #334155; }
+.daily-presentation-show-controls svg { width: 22px; height: 22px; }
+@media (max-width: 550px) {
+  .daily-presentation-buttons button { min-width: 32px; }
+  .daily-presentation-buttons button svg { width: 19px; height: 19px; }
+}
