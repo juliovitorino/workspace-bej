@@ -1,6 +1,9 @@
 import { extractHighlights, normalizeTimelineCuts, toVideoProject, type VideoProject, type VideoImageOverlay } from "../services/videoProject";
 import { useEffect, useState } from "react";
 
+interface SilenceSettings { minSilence: number; minCut: number; margin: number; }
+const NEW_SILENCE_DEFAULTS: SilenceSettings = { minSilence: 0.40, minCut: 0.25, margin: 0.15 };
+const LEGACY_SILENCE_DEFAULTS: SilenceSettings = { minSilence: 0.55, minCut: 2.00, margin: 0.30 };
 interface Production {
   id: string;
   intentionId: string;
@@ -17,6 +20,7 @@ interface Production {
   localVideoFilename?: string;
   imageOverlays?: VideoImageOverlay[];
   timelineCuts?: {startSeconds:number;endSeconds:number}[];
+  silenceSettings?: SilenceSettings;
 }
 interface CutCandidate { id: number; recognized: string; start: number; end: number; similarity: number; }
 interface CutProposal { id: number; phrase: string; candidates: CutCandidate[]; }
@@ -61,6 +65,11 @@ function OverlayStartTime({seconds,onCommit,onInvalid}:{seconds:number;onCommit:
     const parsed=parseTimelineTime(next);
     if(parsed!==null)onCommit(parsed);
   }} onBlur={commit} onKeyDown={event=>{if(event.key==="Enter")event.currentTarget.blur();}} style={{display:"block",width:"8rem"}}/>;
+}
+function validSilenceSettings(settings: SilenceSettings): boolean {
+  return Number.isFinite(settings.minSilence) && settings.minSilence >= 0.2 && settings.minSilence <= 1.5 &&
+    Number.isFinite(settings.minCut) && settings.minCut >= 0.1 && settings.minCut <= 3 &&
+    Number.isFinite(settings.margin) && settings.margin >= 0.05 && settings.margin <= 0.6;
 }
 const STORAGE_KEY = "bej-video-productions-v1";
 
@@ -120,6 +129,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const [usagePatternDuration, setUsagePatternDuration] = useState(5);
   const [imageOverlays, setImageOverlays] = useState<VideoImageOverlay[]>([]);
   const [timelineCuts,setTimelineCuts] = useState<{startSeconds:number;endSeconds:number}[]>([]);
+  const [silenceSettings,setSilenceSettings] = useState<SilenceSettings>({...NEW_SILENCE_DEFAULTS});
   const [localImages, setLocalImages] = useState<string[]>([]);
   const [imageLibraryError, setImageLibraryError] = useState("");
   const [imagesLoading, setImagesLoading] = useState(false);
@@ -201,6 +211,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     let validCuts: typeof timelineCuts;
     try{validCuts=normalizeTimelineCuts(timelineCuts);}catch(e){setError(e instanceof Error?e.message:"Cortes inválidos.");return;}
     if (!validateImages()) return;
+    if (!validSilenceSettings(silenceSettings)) {setError("Confira os parâmetros de silêncio.");return;}
     if (usagePattern.trim() && parseMinutesSeconds(usagePatternStartText) === null) { setError("Informe o início no formato mm:ss, por exemplo 01:25."); return; }
     if (!title.trim() || !script.trim()) {
       setError("Informe o título e cole o roteiro final.");
@@ -219,6 +230,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       usagePatternDuration,
       imageOverlays,
       timelineCuts: validCuts,
+      silenceSettings,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
       revision: (existing?.revision ?? 0) + 1,
@@ -251,6 +263,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     setUsagePatternDuration(entry.usagePatternDuration ?? 5);
     setImageOverlays(entry.imageOverlays ?? []);
     setTimelineCuts(entry.timelineCuts ?? []);
+    setSilenceSettings(entry.silenceSettings ?? {...LEGACY_SILENCE_DEFAULTS});
     setProposals([]); setSelections([]);
     setError("");
     setMessage("");
@@ -279,6 +292,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     if (customCuts.trim() && (!proposals.length || (selections.length !== proposals.length || selections.some(item => !item.approved)))) { setError("Analise e aprove todos os cortes antes de gerar."); return; }
     if (usagePattern.trim() && (parseMinutesSeconds(usagePatternStartText) === null || !Number.isFinite(usagePatternStart) || usagePatternStart < 0 || !Number.isFinite(usagePatternDuration) || usagePatternDuration <= 0)) { setError("Informe início e duração válidos para o padrão de uso."); return; }
     if (!validateImages()) return;
+    if(!validSilenceSettings(silenceSettings)){setError("Parâmetros de silêncio inválidos.");return;}
     if(timelineCuts.some(c=>!Number.isFinite(c.startSeconds)||!Number.isFinite(c.endSeconds)||c.startSeconds<0||c.endSeconds<=c.startSeconds)){setError("Confira início e fim dos cortes na linha do tempo.");return;}
     const ordered=[...timelineCuts].sort((a,b)=>a.startSeconds-b.startSeconds);
     if(ordered.some((c,i)=>i>0&&c.startSeconds<ordered[i-1].endSeconds)){setError("Os cortes não podem se sobrepor.");return;}
@@ -286,7 +300,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intentionId, script, customCuts, selections, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts, reviewSubtitles })
+        body: JSON.stringify({ intentionId, script, customCuts, selections, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts, silenceSettings, reviewSubtitles })
       });
       const result: { ok?: boolean; review?: boolean; cues?: SubtitleCue[]; previewUrl?: string; error?: string; file?: string; note?: string; timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
@@ -381,8 +395,8 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     if (!title.trim() || !script.trim()) { setError("Informe o título e o roteiro antes de exportar."); return; }
     if (usagePattern.trim() && parseMinutesSeconds(usagePatternStartText) === null) { setError("Corrija o início do padrão de uso antes de exportar."); return; }
     const entry = productions.find(value => value.id === selectedId);
-    const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays) && JSON.stringify(entry.timelineCuts ?? []) === JSON.stringify(validCuts)
-      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts: validCuts, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+    const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays) && JSON.stringify(entry.timelineCuts ?? []) === JSON.stringify(validCuts) && JSON.stringify(entry.silenceSettings ?? LEGACY_SILENCE_DEFAULTS) === JSON.stringify(silenceSettings)
+      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts: validCuts, silenceSettings, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
     const portable = toVideoProject({ ...data, timelineCuts: validCuts, schemaVersion: 1 });
     const url = URL.createObjectURL(new Blob([JSON.stringify(portable, null, 2)], { type: "application/json" }));
     const link = document.createElement("a");
@@ -420,6 +434,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       setUsagePatternDuration(incoming.usagePatternDuration ?? 5);
       setImageOverlays(incoming.imageOverlays ?? []);
       setTimelineCuts(incoming.timelineCuts ?? []);
+    setSilenceSettings(incoming.silenceSettings ?? {...LEGACY_SILENCE_DEFAULTS});
       setProposals([]); setSelections([]);
       setMessage("Configuração importada. Cortes duplicados foram consolidados automaticamente, quando existentes. Confira as imagens locais e, se houver cortes personalizados, analise e aprove novamente antes de gerar o vídeo.");
       setError("");
@@ -518,6 +533,15 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
             </button>
           </div>)}
           {imageOverlays.length > 0 && <p>Salve a produção ou exporte o projeto JSON para conservar os posicionamentos e tempos.</p>}
+        </section>
+        <section aria-label="Configuração de cortes de silêncio" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
+          <h3>✂️ Configuração de cortes de silêncio</h3>
+          <p>Valores menores deixam o vídeo mais dinâmico. Ajuste antes de iniciar os cortes; projetos antigos mantêm seus parâmetros anteriores.</p>
+          {([["minSilence","Silêncio mínimo detectado",0.2,1.5],["minCut","Tempo mínimo removível",0.1,3],["margin","Margem preservada por lado",0.05,0.6]] as const).map(([key,label,min,max])=><label key={key} style={{display:"block",marginBottom:"0.8rem"}}>
+            {label}: <strong>{silenceSettings[key].toFixed(2)} s</strong>
+            <input type="range" min={min} max={max} step={0.05} value={silenceSettings[key]} onChange={event=>setSilenceSettings(current=>({...current,[key]:Number(event.target.value)}))} style={{display:"block",width:"100%"}} />
+          </label>)}
+          <button type="button" onClick={()=>setSilenceSettings({...NEW_SILENCE_DEFAULTS})}>Restaurar padrão recomendado</button>
         </section>
         <label htmlFor="bej-video-custom-cuts">✂️ Cortes personalizados por fala (opcional)</label>
         <p>Separe as falas com ponto e vírgula (;). O Whisper procura cada fala no vídeo e mostra correspondências exatas ou aproximadas para sua aprovação. Escolha um dos até três candidatos e aprove explicitamente o trecho que deseja remover.</p>
