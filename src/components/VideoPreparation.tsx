@@ -182,8 +182,10 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     fetch("http://127.0.0.1:4789/subtitle-review?intentionId="+encodeURIComponent(intentionId))
       .then(async response=>response.ok?response.json():null)
       .then(result=>{if(active&&result?.ok&&Array.isArray(result.cues)){
-        setSubtitleCues(result.cues);
+        setSubtitleCues(current=>current.length?current:result.cues);
         setSubtitlePreview("http://127.0.0.1:4789"+result.previewUrl);
+        if(result.incompatible)setMessage("Há correções locais salvas, mas seus timestamps não coincidem com esta prévia. Elas foram preservadas no disco e não substituíram as legendas atuais.");
+        else if(result.recovered)setMessage("Correções locais recuperadas automaticamente. Confira as legendas antes de renderizar.");
       }}).catch(()=>{});
     return ()=>{active=false;};
   },[intentionId]);
