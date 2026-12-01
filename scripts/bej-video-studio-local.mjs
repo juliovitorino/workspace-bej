@@ -158,10 +158,33 @@ function loadTimingHistory(){
  }catch{return {};}
 }
 const timingHistory=loadTimingHistory();
+const lastExecutionFile=join(videos,".last-execution.json");
+function saveLastExecution(intentionId,stages,status="running"){
+ try{
+  mkdirSync(videos,{recursive:true});
+  const snapshot={schemaVersion:1,updatedAt:new Date().toISOString(),intentionId,status,stages:stages.map(({label,ms,videoSeconds})=>({label,ms,...(Number.isFinite(videoSeconds)?{videoSeconds}:{})})),totalMs:stages.reduce((sum,stage)=>sum+stage.ms,0)};
+  const temporaryFile=lastExecutionFile+".tmp";
+  writeFileSync(temporaryFile,JSON.stringify(snapshot,null,2)+"\n","utf-8");
+  renameSync(temporaryFile,lastExecutionFile);
+ }catch(error){log("⚠ Não foi possível salvar última execução: "+error.message);}
+}
+function lastExecutionEstimate(label,videoSeconds){
+ try{
+  const data=JSON.parse(readFileSync(lastExecutionFile,"utf-8"));
+  const key=stageKey(label);
+  const stages=Array.isArray(data.stages)?data.stages:[];
+  const last=[...stages].reverse().find(stage=>stageKey(stage.label)===key&&key&&Number.isFinite(stage.ms)&&stage.ms>0);
+  if(!last)return null;
+  const ms=Number.isFinite(last.videoSeconds)&&last.videoSeconds>0&&Number.isFinite(videoSeconds)&&videoSeconds>0
+    ?Math.round(last.ms*videoSeconds/last.videoSeconds):last.ms;
+  return {ms:Math.max(1000,ms),samples:1,source:"última execução"};
+ }catch{return null;}
+}
+
 function stageKey(label){
  if(label.includes("1/3"))return "silences";
  if(label.includes("2/3"))return "whisper";
- if(label.includes("3/3"))return "render";
+ if(label.includes("3/3")||label.includes("Renderização com legendas revisadas"))return "render";
  if(label.includes("0/3"))return "customCuts";
  if(label.includes("Análise de cortes"))return "cutReview";
  if(label.includes("linha do tempo"))return "timelineCuts";
@@ -186,8 +209,8 @@ function recordStage(label,ms,videoSeconds){
  catch(error){log("⚠ Não foi possível salvar histórico de tempos: "+error.message);}
 }
 function describeEstimate(label,videoSeconds){
- const estimate=stageEstimate(label,videoSeconds);
- if(estimate)log("🔮 "+label+" — previsão ~"+elapsed(estimate.ms)+" (base: "+estimate.samples+" execução(ões) anteriores)");
+ const estimate=stageEstimate(label,videoSeconds)||lastExecutionEstimate(label,videoSeconds);
+ if(estimate)log("🔮 "+label+" — previsão ~"+elapsed(estimate.ms)+" (base: "+(estimate.source||estimate.samples+" execução(ões) anteriores")+")");
  else log("🔮 "+label+" — sem histórico suficiente; medindo esta execução para estimativas futuras");
  return estimate;
 }
@@ -331,14 +354,20 @@ const server=createServer(async(req,res)=>{
    const captionsStarted=Date.now();
    await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile,"--cues-input",correctionsFile],"Legendas revisadas (sem Whisper)");
    reviewStages.push({label:"Legendas revisadas (sem Whisper)",ms:Date.now()-captionsStarted});
+   saveLastExecution(data.intentionId,[...(state.preparationStages||[]),...reviewStages]);
    if(state.usagePattern?.trim()){const length=await videoDuration(preview);addUsagePatternOverlay(subtitles,state.usagePattern.trim(),state.usagePatternStart,Math.min(state.usagePatternDuration,length-state.usagePatternStart));}
    const overlays=validateImageOverlays({intentionId:data.intentionId,imageOverlays:state.imageOverlays});
    const args=imageRenderArgs(preview,overlays,data.intentionId);
    args.splice(4,0,"-progress","pipe:2");
    const started=Date.now();
    const renderStarted=Date.now();
-   await run("ffmpeg",[...args,temporary],"Renderização com legendas revisadas");
-   reviewStages.push({label:"Renderização com legendas revisadas",ms:Date.now()-renderStarted});
+   const reviewDuration=await videoDuration(preview);
+   const reviewEstimate=describeEstimate("Renderização com legendas revisadas",reviewDuration);
+   await run("ffmpeg",[...args,temporary],"Renderização com legendas revisadas",reviewEstimate);
+   const reviewRenderMs=Date.now()-renderStarted;
+   reviewStages.push({label:"Renderização com legendas revisadas",ms:reviewRenderMs,videoSeconds:reviewDuration});
+   recordStage("Renderização com legendas revisadas",reviewRenderMs,reviewDuration);
+   saveLastExecution(data.intentionId,[...(state.preparationStages||[]),...reviewStages],"completed");
    await assertVideoStream(temporary,"MP4 revisado");
    const finalFile=previewSeconds>0?join(folder,"pilula-teste.mp4"):output;
    renameSync(temporary,finalFile);
@@ -367,7 +396,8 @@ const server=createServer(async(req,res)=>{
    const start=Date.now();
    await task(estimate);
    const ms=Date.now()-start;
-   stages.push({label,ms});
+   stages.push({label,ms,videoSeconds});
+   saveLastExecution(data.intentionId,stages);
    if(Number.isFinite(videoSeconds)&&videoSeconds>0)recordStage(label,ms,videoSeconds);
   };
   log("🎬 Nova produção solicitada — "+input);
@@ -461,6 +491,7 @@ const server=createServer(async(req,res)=>{
   if(data.reviewSubtitles===true){
    const stat=statSync(input);
    writeFileSync(reviewState,JSON.stringify({script:data.script,imageOverlays:imageOverlays.map(({file,...item})=>item),usagePattern:data.usagePattern||"",usagePatternStart:data.usagePatternStart||0,usagePatternDuration:data.usagePatternDuration||0,inputSize:stat.size,inputMtime:stat.mtimeMs,preparationStages:stages,preparationMs:Date.now()-productionStarted},null,2),"utf-8");
+   saveLastExecution(data.intentionId,stages,"awaiting-subtitle-review");
    preserveReview=true;
    res.end(JSON.stringify({ok:true,review:true,cues:JSON.parse(readFileSync(cuesFile,"utf-8")),previewUrl:"/subtitle-preview/"+data.intentionId,note:"Revise as legendas e confirme a renderização."}));
    return;
@@ -473,6 +504,7 @@ const server=createServer(async(req,res)=>{
   renameSync(temporary,previewSeconds>0?join(folder,"pilula-teste.mp4"):output);
   const finalFile=previewSeconds>0?join(folder,"pilula-teste.mp4"):output;
   const totalMs=Date.now()-productionStarted;
+  saveLastExecution(data.intentionId,stages,"completed");
   log("🎉 Vídeo pronto: "+finalFile+" ("+(statSync(finalFile).size/1048576).toFixed(1)+" MB, "+elapsed(totalMs)+")");
   const analysisMs=stages.find(stage=>stage.label==="Análise de cortes · Whisper (prévia)")?.ms??0;
   const fullFlowMs=totalMs+analysisMs;
