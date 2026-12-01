@@ -307,6 +307,21 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     } finally { setGenerating(false); }
   }
 
+  async function saveSubtitleDraft(){
+    if(!subtitleCues.length||subtitleCues.some(cue=>!cue.text.trim()))return;
+    setGenerating(true);setError("");
+    try{
+      const response=await fetch("http://127.0.0.1:4789/save-subtitles",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({intentionId,cues:subtitleCues})
+      });
+      const result:{ok?:boolean;error?:string}=await response.json();
+      if(!response.ok||!result.ok)throw new Error(result.error||"Falha ao salvar legendas.");
+      setMessage("Correções salvas localmente. Você pode voltar e renderizar depois.");
+    }catch(cause){setError(cause instanceof Error?cause.message:"Não foi possível salvar as legendas.");}
+    finally{setGenerating(false);}
+  }
+
   async function renderReviewedSubtitles(){
     if(!subtitleCues.length)return;
     setGenerating(true);setError("");setMessage("Renderizando com as legendas revisadas (sem repetir Whisper e cortes)...");
@@ -547,6 +562,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
               </label>
             </div>)}
           </div>
+          <button type="button" disabled={generating||subtitleCues.some(cue=>!cue.text.trim())} onClick={()=>void saveSubtitleDraft()}>💾 Salvar correções</button>
           <button type="button" className="primary-button" disabled={generating||subtitleCues.some(cue=>!cue.text.trim())} onClick={()=>void renderReviewedSubtitles()}>
             {generating?"⏳ Renderizando...":"🎬 Renderizar com correções"}
           </button>
