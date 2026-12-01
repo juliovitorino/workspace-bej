@@ -260,7 +260,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     const entry = productions.find(value => value.id === id);
     if (!entry) return;
     setSelectedId(entry.id);
-    setImportedSubtitleReview(null);
+    setImportedSubtitleReview(entry.correctedSubtitles?.length ? entry.correctedSubtitles.map(cue=>({...cue})) : null);
     setShowImportedSubtitleReview(false);
     setTitle(entry.title);
     setScript(entry.script);
@@ -320,8 +320,6 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         setMessage(compatible?"Transcrição pronta. Correções importadas recuperadas; confira e renderize.":"Transcrição pronta. Corrija as legendas e clique em Renderizar com correções."+(saved?" As legendas salvas não coincidem com os timestamps atuais e não foram aplicadas automaticamente.":""));
       }else{
         setSubtitleCues([]);setSubtitlePreview("");
-      setImportedSubtitleReview(incoming.correctedSubtitles?.length ? incoming.correctedSubtitles.map(cue=>({...cue})) : null);
-      setShowImportedSubtitleReview(false);
         setTimings(result.timings ?? null);
         setMessage("Vídeo gerado: " + result.file + ". " + (result.note || ""));
       }
@@ -463,6 +461,8 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       setImageOverlays(incoming.imageOverlays ?? []);
       setTimelineCuts(incoming.timelineCuts ?? []);
       setSubtitleCues([]);setSubtitlePreview("");
+      setImportedSubtitleReview(incoming.correctedSubtitles?.length ? incoming.correctedSubtitles.map(cue=>({...cue})) : null);
+      setShowImportedSubtitleReview(false);
     setSilenceSettings(incoming.silenceSettings ?? {...LEGACY_SILENCE_DEFAULTS});
       setProposals([]); setSelections([]);
       setMessage("Configuração importada. Cortes duplicados foram consolidados automaticamente, quando existentes. Confira as imagens locais e, se houver cortes personalizados, analise e aprove novamente antes de gerar o vídeo.");
