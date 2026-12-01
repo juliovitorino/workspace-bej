@@ -150,6 +150,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const [subtitleCues,setSubtitleCues] = useState<SubtitleCue[]>([]);
   const [subtitlePreview,setSubtitlePreview] = useState("");
   const [editingImportedSubtitles,setEditingImportedSubtitles] = useState(false);
+  const [preparingImportedPreview,setPreparingImportedPreview] = useState(false);
   const [playingCueEnd,setPlayingCueEnd] = useState<number|null>(null);
   const [copiedCueIndex,setCopiedCueIndex] = useState<number|null>(null);
   const [addedCueIndex,setAddedCueIndex] = useState<number|null>(null);
@@ -204,6 +205,22 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       } else setSubtitlePreview("");
     } catch {setSubtitlePreview("");}
     requestAnimationFrame(()=>subtitleEditorRef.current?.scrollIntoView({behavior:"smooth",block:"start"}));
+  }
+
+  async function prepareImportedPreview(){
+    if(!subtitleCues.length)return;
+    setPreparingImportedPreview(true);setError("");setMessage("Preparando prévia do vídeo para conferir as legendas importadas, sem Whisper...");
+    try{
+      const response=await fetch("http://127.0.0.1:4789/prepare-imported-preview",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({intentionId,script,cues:subtitleCues,customCuts,silenceSettings})
+      });
+      const result:{ok?:boolean;previewUrl?:string;error?:string}=await response.json();
+      if(!response.ok||!result.ok||!result.previewUrl)throw new Error(result.error||"Não foi possível preparar a prévia.");
+      setSubtitlePreview("http://127.0.0.1:4789"+result.previewUrl+"?v="+Date.now());
+      setMessage("Prévia disponível. Confira os trechos pelo player ou pelos botões ▶ das legendas.");
+    }catch(cause){setError(cause instanceof Error?cause.message:"Falha ao preparar a prévia.");setMessage("");}
+    finally{setPreparingImportedPreview(false);}
   }
 
   const relevant = productions.filter(entry => entry.intentionId === intentionId)
@@ -688,11 +705,12 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         {subtitleCues.length>0&&<section ref={subtitleEditorRef} aria-label="Revisão manual das legendas em inglês" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>✏️ Revisar legendas em inglês</h3>
           <p>Edite apenas o texto. Os tempos originais são preservados. Use o reprodutor para escutar os trechos.</p>
-          {subtitlePreview&&<video controls preload="metadata" src={subtitlePreview} onTimeUpdate={event=>{if(playingCueEnd!==null&&event.currentTarget.currentTime>=playingCueEnd){event.currentTarget.pause();setPlayingCueEnd(null);}}} style={{width:"100%",maxHeight:"260px"}} />}
+          {editingImportedSubtitles&&!subtitlePreview&&<button type="button" className="secondary-button" disabled={preparingImportedPreview||generating} onClick={()=>void prepareImportedPreview()}>{preparingImportedPreview?"⏳ Preparando prévia...":"▶ Gerar prévia para revisão (sem Whisper)"}</button>}
+           {subtitlePreview&&<video controls preload="metadata" src={subtitlePreview} onTimeUpdate={event=>{if(playingCueEnd!==null&&event.currentTarget.currentTime>=playingCueEnd){event.currentTarget.pause();setPlayingCueEnd(null);}}} style={{width:"100%",maxHeight:"260px"}} />}
           <div style={{maxHeight:"420px",overflowY:"auto"}}>
             {subtitleCues.map((cue,index)=><div key={index} style={{display:"flex",gap:"0.5rem",alignItems:"center",padding:"0.4rem 0",borderBottom:"1px solid #777",borderRadius:"5px",background:cueHasCut(cue)?"rgba(239,68,68,0.16)":undefined}}>
               <button type="button" title="Ouvir trecho" onClick={()=>{
-                const player=document.querySelector<HTMLVideoElement>('video[src^="http://127.0.0.1:4789/subtitle-preview/"]');
+                const player=document.querySelector<HTMLVideoElement>('video[src^="http://127.0.0.1:4789/subtitle-preview/"],video[src^="http://127.0.0.1:4789/imported-preview/"]');
                 if(player){setPlayingCueEnd(cue.end);player.currentTime=cue.start;void player.play();}
               }}>▶</button>
               <label style={{flex:1}}>
