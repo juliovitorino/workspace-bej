@@ -124,7 +124,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 parts.append(clean)
         break_at = subtitle_line_break(words)
         rendered = " ".join(parts) if break_at is None else " ".join(parts[:break_at]) + r"\N" + " ".join(parts[break_at:])
-        lines.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Default,,0,0,0,,{rendered}\\n")
+        lines.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Default,,0,0,0,,{rendered}\n")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(lines), encoding="utf-8")
     print(f"Destaques do roteiro reconhecidos: {matched}/{len(seen)} expressões únicas", flush=True)
