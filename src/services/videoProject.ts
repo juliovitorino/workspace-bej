@@ -45,6 +45,21 @@ export function extractHighlights(script: string): VideoHighlight[] {
   }
   return [...found].map(text => ({ text, startSeconds: null, endSeconds: null }));
 }
+export function normalizeTimelineCuts(value: unknown): {startSeconds:number;endSeconds:number}[] {
+  if(value===undefined)return [];
+  if(!Array.isArray(value)||value.length>30)throw new Error("Lista de cortes inválida (máximo 30).");
+  const unique=new Map<string,{startSeconds:number;endSeconds:number}>();
+  for(const item of value){
+    const cut=item as {startSeconds?:number;endSeconds?:number}|null;
+    if(!cut||!Number.isFinite(cut.startSeconds)||!Number.isFinite(cut.endSeconds)||cut.startSeconds!<0||cut.endSeconds!<=cut.startSeconds!)
+      throw new Error("Corte de linha do tempo inválido");
+    unique.set(cut.startSeconds+":"+cut.endSeconds,{startSeconds:cut.startSeconds!,endSeconds:cut.endSeconds!});
+  }
+  const cuts=[...unique.values()].sort((a,b)=>a.startSeconds-b.startSeconds);
+  if(cuts.some((cut,i)=>i>0&&cut.startSeconds<cuts[i-1].endSeconds))
+    throw new Error("Existem cortes sobrepostos. Ajuste os intervalos antes de salvar.");
+  return cuts;
+}
 export function toVideoProject(value: unknown): VideoProject {
   if (!value || typeof value !== "object") throw new Error("Projeto inválido");
   const p = value as Record<string, unknown>;
@@ -81,11 +96,7 @@ export function toVideoProject(value: unknown): VideoProject {
       return { filename: image.filename, startSeconds: image.startSeconds!, durationSeconds: image.durationSeconds!,
         position: image.position!, widthPercent: image.widthPercent! };
     }) : [],
-    timelineCuts: Array.isArray(p.timelineCuts) ? p.timelineCuts.map((value: unknown) => {
-      const cut = value as {startSeconds?:number;endSeconds?:number};
-      if(!cut||!Number.isFinite(cut.startSeconds)||!Number.isFinite(cut.endSeconds)||cut.startSeconds!<0||cut.endSeconds!<=cut.startSeconds!)throw new Error("Corte de linha do tempo inválido");
-      return {startSeconds:cut.startSeconds!,endSeconds:cut.endSeconds!};
-    }) : [],
+    timelineCuts: normalizeTimelineCuts(p.timelineCuts),
     highlights: extractHighlights(p.script as string),
     cuts,
     output: { aspectRatio: "9:16", format: "mp4" }
