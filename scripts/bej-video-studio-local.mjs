@@ -277,7 +277,17 @@ const server=createServer(async(req,res)=>{
    if(!existsSync(paths.reviewState)||!existsSync(paths.preview)||!existsSync(paths.cuesFile)){
     res.writeHead(404);res.end(JSON.stringify({error:"Nenhuma revisão pendente para esta intenção."}));return;
    }
-   res.end(JSON.stringify({ok:true,cues:JSON.parse(readFileSync(existsSync(paths.draftFile)?paths.draftFile:paths.cuesFile,"utf-8")),previewUrl:"/subtitle-preview/"+id}));
+   const original=JSON.parse(readFileSync(paths.cuesFile,"utf-8"));
+   const savedFile=existsSync(paths.draftFile)?paths.draftFile:existsSync(paths.correctionsFile)?paths.correctionsFile:null;
+   let cues=original,recovered=false,incompatible=false;
+   if(savedFile){
+    try{
+     const saved=JSON.parse(readFileSync(savedFile,"utf-8"));
+     const compatible=Array.isArray(saved)&&saved.length===original.length&&saved.every((cue,i)=>Number.isFinite(cue.start)&&Number.isFinite(cue.end)&&typeof cue.text==="string"&&Math.abs(cue.start-original[i].start)<0.15&&Math.abs(cue.end-original[i].end)<0.15);
+     if(compatible){cues=saved;recovered=true;}else incompatible=true;
+    }catch{incompatible=true;}
+   }
+   res.end(JSON.stringify({ok:true,cues,recovered,incompatible,previewUrl:"/subtitle-preview/"+id}));
    return;
   }
   if(url.pathname.startsWith("/subtitle-preview/")){
