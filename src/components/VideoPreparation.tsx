@@ -404,7 +404,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     } catch { setError("Não foi possível copiar o prompt."); }
   }
 
-  async function exportJson() {
+  function exportJson() {
     let validCuts: typeof timelineCuts;
     try{validCuts=normalizeTimelineCuts(timelineCuts);}catch(e){setError(e instanceof Error?e.message:"Cortes inválidos.");return;}
     if (!validateImages()) return;
@@ -415,12 +415,6 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts: validCuts, silenceSettings, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
     let correctedSubtitles = subtitleCues.length ? subtitleCues : entry?.correctedSubtitles;
     try {
-      const response = await fetch("http://127.0.0.1:4789/subtitle-corrections?intentionId="+encodeURIComponent(intentionId));
-      if(response.ok){
-        const result:{cues?:SubtitleCue[]}=await response.json();
-        if(Array.isArray(result.cues)&&result.cues.length)correctedSubtitles=result.cues;
-      }
-    }catch{/* The local Studio may be offline; preserve corrections already in the production. */}
     const portable = toVideoProject({ ...data, timelineCuts: validCuts, correctedSubtitles, schemaVersion: 1 });
     const url = URL.createObjectURL(new Blob([JSON.stringify(portable, null, 2)], { type: "application/json" }));
     const link = document.createElement("a");
@@ -431,6 +425,9 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     setError("");
     setTimelineCuts(validCuts);
     setMessage("Configuração JSON exportada. Guarde o arquivo na pasta da intenção.");
+    } catch (cause) {
+      setError(cause instanceof Error ? "Falha ao exportar JSON: " + cause.message : "Falha ao exportar JSON.");
+    }
   }
 
   async function importProject(file: File | undefined) {
