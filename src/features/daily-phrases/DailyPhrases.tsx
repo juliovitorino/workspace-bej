@@ -27,6 +27,7 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
   const [position, setPosition] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [started, setStarted] = useState(false);
+  const [selectedLevel, setSelectedLevel] = useState<string>("all");
   const seconds = useStudyReading("daily-phrases", language);
   useEffect(() => {
     const refresh = () => setEntries(readDailyPhrases());
@@ -47,7 +48,9 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
     ).map(example => ({ item, id: example.id, source: example.pt, target: example.exampleItem || example.en }));
     return [...chunks, ...examples];
   }), [intentions, entries]);
-  const card = cards[position % Math.max(cards.length, 1)];
+  const levels = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
+  const filteredCards = useMemo(() => selectedLevel === "all" ? cards : cards.filter(({ item }) => (item.level ?? item.englishLevel) === selectedLevel), [cards, selectedLevel]);
+  const card = filteredCards[position % Math.max(filteredCards.length, 1)];
   function next() { if (!card) return; setStarted(true); setPosition(p => p + 1); setRevealed(false); }
   function speak() {
     if (!card) return;
@@ -60,13 +63,20 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
   }
   return <section className="memory-flashcards" aria-labelledby="daily-phrases-title">
     <header className="memory-heading"><h2 id="daily-phrases-title">💬 Frases do Dia a Dia</h2></header>
+    <div className="memory-actions" style={{ marginBottom: "1rem" }}>
+      <label htmlFor="daily-phrases-level-filter">Nível</label>
+      <select id="daily-phrases-level-filter" value={selectedLevel} onChange={event => { setSelectedLevel(event.target.value); setPosition(0); setRevealed(false); }}>
+        <option value="all">Todos os níveis</option>
+        {levels.map(level => <option key={level} value={level}>{level}</option>)}
+      </select>
+    </div>
     <div className="memory-stats">
       <div><strong>{cards.length}</strong><span>Frases selecionadas</span></div>
-      <div><strong>{cards.length ? position % cards.length + 1 : 0} / {cards.length}</strong><span>Card atual</span></div>
+      <div><strong>{filteredCards.length ? position % filteredCards.length + 1 : 0} / {filteredCards.length}</strong><span>Card atual</span></div>
       <div><strong>{formatStudyTime(seconds ?? 0)}</strong><span>Tempo de estudo</span></div>
     </div>
     <div className="memory-card" data-side={revealed ? "back" : "front"} aria-live="polite">
-      {!card ? <p>Selecione frases completas no Hashmap ou no Flashcard de Memória para começar.</p> : <>
+      {!card ? <p>{cards.length ? "Nenhuma frase selecionada neste nível." : "Selecione frases completas no Hashmap ou no Flashcard de Memória para começar."}</p> : <>
         <p className="memory-card-label">{revealed ? LANGUAGES[sourceLanguage].flag : LANGUAGES[language].flag}{(card.item.level ?? card.item.englishLevel) && <span className="pill english-level-pill" style={{ marginLeft: "0.75rem" }}>{card.item.level ?? card.item.englishLevel}</span>}</p>
         <h3 lang={revealed ? sourceLanguage : language}>{revealed ? card.source : card.target}</h3>
         <p>{revealed ? "Frase no seu idioma de origem." : "Tente lembrar o significado antes de revelar."}</p>
@@ -75,7 +85,7 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
     <div className="memory-actions">
       <button className="primary-button" type="button" disabled={!card} onClick={() => { setStarted(true); setRevealed(v => !v); }}>{revealed ? "Ver idioma estudado" : "Revelar tradução"}</button>
       <button className="secondary-button" type="button" disabled={!card} onClick={next}>Próxima frase</button>
-      <button className="secondary-button" type="button" disabled={!card || !revealed} onClick={speak}>🔊 Ouvir</button>
+      <button className="secondary-button" type="button" disabled={!card} onClick={speak}>🔊 Ouvir</button>
       <button className="secondary-button" type="button" disabled={!card} onClick={() => {
         if (!card) return;
         setStarted(true);
