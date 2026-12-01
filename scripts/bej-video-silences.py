@@ -92,6 +92,7 @@ def main():
     parser.add_argument("--margin", type=float, default=0.30,
                         help="Seconds preserved on each side of detected silence")
     parser.add_argument("--report", type=Path, default=None)
+    parser.add_argument("--fast-preview", action="store_true", help="Lightweight review preview only")
     args = parser.parse_args()
     args.input = windows_compatible_path(args.input)
     args.output = windows_compatible_path(args.output)
@@ -125,6 +126,12 @@ def main():
         report_path.parent.mkdir(parents=True, exist_ok=True)
         report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
         if not cuts:
+            if args.fast_preview:
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                run(["ffmpeg", "-hide_banner", "-y", "-nostdin", "-i", str(args.input),
+                     "-vf", "scale=640:-2", "-c:v", "libx264", "-preset", "ultrafast",
+                     "-crf", "29", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k",
+                     "-movflags", "+faststart", str(args.output)])
             print(f"Nenhum silêncio elegível. Relatório: {report_path}")
             return 0
         if not keeps:
@@ -136,11 +143,16 @@ def main():
             filters.append(f"[0:a]atrim=start={start:.6f}:end={end:.6f},asetpts=PTS-STARTPTS[a{i}]")
         inputs = "".join(f"[v{i}][a{i}]" for i in range(len(keeps)))
         filters.append(f"{inputs}concat=n={len(keeps)}:v=1:a=1[v][a]")
+        video_map = "[v]"
+        if args.fast_preview:
+            filters.append("[v]scale=640:-2[previewv]")
+            video_map = "[previewv]"
         args.output.parent.mkdir(parents=True, exist_ok=True)
         run(["ffmpeg", "-hide_banner", "-y", "-nostdin", "-i", str(args.input),
-             "-filter_complex", ";".join(filters), "-map", "[v]", "-map", "[a]",
-             "-c:v", "libx264", "-preset", "medium", "-crf", "20",
-             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+             "-filter_complex", ";".join(filters), "-map", video_map, "-map", "[a]",
+             "-c:v", "libx264", "-preset", "ultrafast" if args.fast_preview else "medium",
+             "-crf", "29" if args.fast_preview else "20",
+             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k" if args.fast_preview else "192k",
              "-movflags", "+faststart", str(args.output)])
         rendered = probe_duration(args.output)
         print(f"Prévia: {args.output} ({rendered:.2f}s)")
