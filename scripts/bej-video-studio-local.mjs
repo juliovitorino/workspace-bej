@@ -124,7 +124,16 @@ function imageRenderArgs(source,overlays,intentionId){
  return args;
 }
 const startedAt=()=>new Date().toLocaleTimeString("pt-BR");
-const elapsed=ms=>Math.max(0,Math.floor(ms/1000))+"s";
+const elapsed=ms=>{const n=Math.max(0,Math.floor(ms/1000));return [Math.floor(n/3600),Math.floor(n%3600/60),n%60].map(x=>String(x).padStart(2,"0")).join(":");};
+function printTimingReport(stages,totalMs){
+ console.log("\n========== BEJ VIDEO STUDIO — TEMPOS ==========");
+ console.log("Etapa".padEnd(53)+"Tempo");
+ console.log("-".repeat(61));
+ for(const stage of stages)console.log(stage.label.padEnd(53)+elapsed(stage.ms));
+ console.log("-".repeat(61));
+ console.log("TEMPO TOTAL REAL".padEnd(53)+elapsed(totalMs));
+ console.log("===============================================\n");
+}
 function log(message){console.log("["+startedAt()+"] "+message);}
 function run(command,args,label){
  return new Promise((ok,fail)=>{
@@ -193,7 +202,7 @@ const server=createServer(async(req,res)=>{
  let body="";for await(const chunk of req){body+=chunk;if(body.length>100000){res.writeHead(413);res.end();return;}}
  let data;try{data=JSON.parse(body);}catch{res.writeHead(400);res.end(JSON.stringify({error:"Roteiro inválido."}));return;}
  if(!intentionFolder.test(data.intentionId||"")){res.writeHead(400);res.end(JSON.stringify({error:"ID da intenção obrigatório ou inválido."}));return;}
- const {folder,input,preview,temporary,subtitles,scriptFile,cutsFile,manuallyCut,cutPlan,approvedFile,output,previewInput}=productionPaths(data.intentionId);
+ const {folder,input,preview,temporary,subtitles,scriptFile,cutsFile,manuallyCut,cutPlan,approvedFile,output,previewInput,timelineCut}=productionPaths(data.intentionId);
  if(typeof data.script!=="string"||!data.script.trim()||data.script.length>50000){res.writeHead(400);res.end(JSON.stringify({error:"Cole o roteiro antes de gerar."}));return;}
  if(data.customCuts!==undefined&&(typeof data.customCuts!=="string"||data.customCuts.length>10000)){res.writeHead(400);res.end(JSON.stringify({error:"Lista de cortes inválida."}));return;}
  if(data.usagePattern!==undefined&&(typeof data.usagePattern!=="string"||data.usagePattern.length>300)){res.writeHead(400);res.end(JSON.stringify({error:"Padrão de uso inválido."}));return;}
@@ -205,6 +214,8 @@ const server=createServer(async(req,res)=>{
  try{
   mkdirSync(folder,{recursive:true});
   const productionStarted=Date.now();
+  const stages=[];
+  const timed=async(label,task)=>{const start=Date.now();await task();stages.push({label,ms:Date.now()-start});};
   log("🎬 Nova produção solicitada — "+input);
   log("📋 Roteiro recebido ("+data.script.length+" caracteres)");
   if(req.url==="/review-cuts"){
@@ -245,19 +256,19 @@ const server=createServer(async(req,res)=>{
   }
   if(previewSeconds>0){
    log("🧪 Modo teste: apenas os primeiros "+previewSeconds+" segundos");
-  await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-ss","0","-i",input,"-t",String(previewSeconds),"-c","copy","-avoid_negative_ts","make_zero",previewInput],"Amostra curta para teste");
+  await timed("Prévia · Amostra curta",()=>run("ffmpeg",["-hide_banner","-loglevel","error","-y","-ss","0","-i",input,"-t",String(previewSeconds),"-c","copy","-avoid_negative_ts","make_zero",previewInput],"Amostra curta para teste"));
   }
   let source=previewSeconds>0?previewInput:input;
   if(data.customCuts?.trim()){
    writeFileSync(cutsFile,data.customCuts,"utf-8");
-   await run(python,["scripts/bej-video-custom-cuts.py",source,"--output",manuallyCut,"--cuts",cutsFile,"--approved",approvedFile],"Etapa 0/3 · Cortes personalizados aprovados");
+   await timed("0/3 · Cortes personalizados",()=>run(python,["scripts/bej-video-custom-cuts.py",source,"--output",manuallyCut,"--cuts",cutsFile,"--approved",approvedFile],"Etapa 0/3 · Cortes personalizados aprovados"));
    source=manuallyCut;
   }
-  await run(python,["scripts/bej-video-silences.py",source,"--output",preview],"Etapa 1/3 · Corte de silêncios");
+  await timed("1/3 · Corte de silêncios",()=>run(python,["scripts/bej-video-silences.py",source,"--output",preview],"Etapa 1/3 · Corte de silêncios"));
   if(timelineCuts.length){
    const durationBeforeCuts=await videoDuration(preview);
    if(timelineCuts.some(cut=>cut.endSeconds>durationBeforeCuts+0.01))throw Error("Corte ultrapassa a duração do vídeo editado ("+durationBeforeCuts.toFixed(1)+"s).");
-   await applyTimelineCuts(preview,timelineCut,timelineCuts,durationBeforeCuts);
+   await timed("Extra · Cortes na linha do tempo",()=>applyTimelineCuts(preview,timelineCut,timelineCuts,durationBeforeCuts));
    rmSync(preview,{force:true});
    renameSync(timelineCut,preview);
    imageOverlays=remapImages(imageOverlays,timelineCuts);
@@ -270,7 +281,7 @@ const server=createServer(async(req,res)=>{
    }
   }
   writeFileSync(scriptFile,data.script,"utf-8");
-  await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile],"Etapa 2/3 · Transcrição e legendas Whisper");
+  await timed("2/3 · Whisper e legendas",()=>run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile],"Etapa 2/3 · Transcrição e legendas Whisper"));
   const duration=await videoDuration(preview);
   if(!Number.isFinite(duration)||duration<=0)throw Error("Não foi possível identificar a duração do vídeo editado.");
   if(data.usagePattern?.trim()){
@@ -284,12 +295,14 @@ const server=createServer(async(req,res)=>{
   }
   const renderArgs=imageRenderArgs(preview,imageOverlays,data.intentionId);
   renderArgs.splice(4,0,"-progress","pipe:2");
-  await run("ffmpeg",[...renderArgs,temporary],"Etapa 3/3 · Renderização vertical com legendas e "+imageOverlays.length+" imagens");
+  await timed("3/3 · Renderização com "+imageOverlays.length+" imagem(ns)",()=>run("ffmpeg",[...renderArgs,temporary],"Etapa 3/3 · Renderização vertical com legendas e "+imageOverlays.length+" imagens"));
   if(statSync(temporary).size===0)throw Error("Arquivo renderizado está vazio.");
   renameSync(temporary,previewSeconds>0?join(folder,"pilula-teste.mp4"):output);
   const finalFile=previewSeconds>0?join(folder,"pilula-teste.mp4"):output;
-  log("🎉 Vídeo pronto: "+finalFile+" ("+(statSync(finalFile).size/1048576).toFixed(1)+" MB, "+elapsed(Date.now()-productionStarted)+")");
-  res.end(JSON.stringify({ok:true,file:"videos/"+data.intentionId+"/"+(previewSeconds>0?"pilula-teste.mp4":"pilula-editado.mp4"),note:"MP4 vertical com cortes, legendas sincronizadas e "+imageOverlays.length+" imagem(ns) sobreposta(s). Confira o resultado antes de publicar."}));
+  const totalMs=Date.now()-productionStarted;
+  log("🎉 Vídeo pronto: "+finalFile+" ("+(statSync(finalFile).size/1048576).toFixed(1)+" MB, "+elapsed(totalMs)+")");
+  printTimingReport(stages,totalMs);
+  res.end(JSON.stringify({ok:true,file:"videos/"+data.intentionId+"/"+(previewSeconds>0?"pilula-teste.mp4":"pilula-editado.mp4"),note:"MP4 vertical com cortes, legendas sincronizadas e "+imageOverlays.length+" imagem(ns) sobreposta(s). Confira o resultado antes de publicar.",timings:{stages:stages.map(stage=>({label:stage.label,duration:elapsed(stage.ms)})),total:elapsed(totalMs)}}));
  }catch(e){log("❌ Erro na produção: "+(e instanceof Error?e.message:String(e)));res.writeHead(500);res.end(JSON.stringify({error:e instanceof Error?e.message:String(e)}));}
  finally{busy=false;rmSync(temporary,{force:true});rmSync(preview,{force:true});rmSync(subtitles,{force:true});rmSync(scriptFile,{force:true});rmSync(previewInput,{force:true});rmSync(cutsFile,{force:true});rmSync(manuallyCut,{force:true});rmSync(approvedFile,{force:true});rmSync(timelineCut,{force:true});}
 });
