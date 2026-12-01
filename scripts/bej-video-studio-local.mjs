@@ -302,6 +302,8 @@ const server=createServer(async(req,res)=>{
    res.writeHead(409);res.end(JSON.stringify({error:"Prévia de legendas não encontrada. Transcreva e revise novamente."}));return;
   }
   busy=true;
+  const reviewStarted=Date.now();
+  const reviewStages=[];
   try{
    const state=JSON.parse(readFileSync(reviewState,"utf-8"));
    const original=JSON.parse(readFileSync(cuesFile,"utf-8"));
@@ -317,18 +319,22 @@ const server=createServer(async(req,res)=>{
    if(req.url==="/save-subtitles"){res.end(JSON.stringify({ok:true,saved:true}));return;}
    writeFileSync(correctionsFile,JSON.stringify(corrected,null,2)+"\n","utf-8");
    writeFileSync(scriptFile,state.script,"utf-8");
+   const captionsStarted=Date.now();
    await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile,"--cues-input",correctionsFile],"Legendas revisadas (sem Whisper)");
+   reviewStages.push({label:"Legendas revisadas (sem Whisper)",ms:Date.now()-captionsStarted});
    if(state.usagePattern?.trim()){const length=await videoDuration(preview);addUsagePatternOverlay(subtitles,state.usagePattern.trim(),state.usagePatternStart,Math.min(state.usagePatternDuration,length-state.usagePatternStart));}
    const overlays=validateImageOverlays({intentionId:data.intentionId,imageOverlays:state.imageOverlays});
    const args=imageRenderArgs(preview,overlays,data.intentionId);
    args.splice(4,0,"-progress","pipe:2");
    const started=Date.now();
+   const renderStarted=Date.now();
    await run("ffmpeg",[...args,temporary],"Renderização com legendas revisadas");
+   reviewStages.push({label:"Renderização com legendas revisadas",ms:Date.now()-renderStarted});
    await assertVideoStream(temporary,"MP4 revisado");
    const finalFile=previewSeconds>0?join(folder,"pilula-teste.mp4"):output;
    renameSync(temporary,finalFile);
    rmSync(reviewState,{force:true});
-   res.end(JSON.stringify({ok:true,file:"videos/"+data.intentionId+"/"+(previewSeconds>0?"pilula-teste.mp4":"pilula-editado.mp4"),renderSeconds:Math.round((Date.now()-started)/1000),corrections:"videos/"+data.intentionId+"/pilula-legendas-corrigidas.json"}));
+   res.end(JSON.stringify({ok:true,file:"videos/"+data.intentionId+"/"+(previewSeconds>0?"pilula-teste.mp4":"pilula-editado.mp4"),renderSeconds:Math.round((Date.now()-started)/1000),corrections:"videos/"+data.intentionId+"/pilula-legendas-corrigidas.json",timings:{stages:reviewStages.map(stage=>({label:stage.label,duration:elapsed(stage.ms)})),total:elapsed(Date.now()-reviewStarted),renderTotal:elapsed(Date.now()-reviewStarted),analysisTotal:null}}));
   }catch(e){log("❌ Renderização de legendas revisadas: "+e.message);res.writeHead(500);res.end(JSON.stringify({error:e.message}));}
   finally{busy=false;rmSync(temporary,{force:true});rmSync(subtitles,{force:true});rmSync(scriptFile,{force:true});}
   return;
