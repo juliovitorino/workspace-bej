@@ -238,6 +238,15 @@ const server=createServer(async(req,res)=>{
  if(req.method==="OPTIONS"){res.writeHead(origin&&allowed.has(origin)?204:403);res.end();return;}
  if(req.method==="GET"&&(!origin||allowed.has(origin))){
   const url=new URL(req.url||"/","http://127.0.0.1:"+port);
+  if(url.pathname==="/subtitle-corrections"){
+   const id=url.searchParams.get("intentionId")||"";
+   if(!intentionFolder.test(id)){res.writeHead(400);res.end(JSON.stringify({error:"Intenção inválida."}));return;}
+   const paths=productionPaths(id);
+   const file=existsSync(paths.draftFile)?paths.draftFile:paths.correctionsFile;
+   if(!existsSync(file)){res.writeHead(404);res.end(JSON.stringify({error:"Nenhuma legenda corrigida encontrada."}));return;}
+   res.end(JSON.stringify({ok:true,cues:JSON.parse(readFileSync(file,"utf-8"))}));
+   return;
+  }
   if(url.pathname==="/subtitle-review"){
    const id=url.searchParams.get("intentionId")||"";
    if(!intentionFolder.test(id)){res.writeHead(400);res.end(JSON.stringify({error:"Intenção inválida."}));return;}
