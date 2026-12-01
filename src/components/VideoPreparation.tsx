@@ -45,6 +45,17 @@ function formatTimelineTime(seconds:number):string {
   const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;
   return [h,m,Number.isInteger(s)?String(s).padStart(2,"0"):s.toFixed(2).padStart(5,"0")].map((x,i)=>i===0?String(x).padStart(2,"0"):typeof x==="number"?String(x).padStart(2,"0"):x).join(":");
 }
+function OverlayStartTime({seconds,onCommit,onInvalid}:{seconds:number;onCommit:(seconds:number)=>void;onInvalid:()=>void}) {
+  const [draft,setDraft]=useState(()=>formatTimelineTime(seconds));
+  useEffect(()=>setDraft(formatTimelineTime(seconds)),[seconds]);
+  function commit(){
+    const parsed=parseTimelineTime(draft);
+    if(parsed===null||parsed<0){setDraft(formatTimelineTime(seconds));onInvalid();return;}
+    setDraft(formatTimelineTime(parsed));
+    onCommit(parsed);
+  }
+  return <input type="text" inputMode="numeric" aria-label="Início do B-roll em horas minutos e segundos" placeholder="00:00:15" value={draft} onChange={event=>setDraft(event.target.value)} onBlur={commit} onKeyDown={event=>{if(event.key==="Enter")event.currentTarget.blur();}} style={{display:"block",width:"8rem"}}/>;
+}
 const STORAGE_KEY = "bej-video-productions-v1";
 
 function readProductions(): Production[] {
@@ -432,7 +443,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
             <strong>{index + 1}. {overlay.filename}</strong>
             {!localImages.includes(overlay.filename) && <span> — verifique se a imagem existe neste computador</span>}
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "0.5rem" }}>
-              <label>Início (s)<input type="number" min={0} step={0.1} value={overlay.startSeconds} onChange={event => updateOverlay(index, { startSeconds: Number(event.target.value) })} style={{ display: "block", width: "6rem" }}/></label>
+              <label>Início (hh:mm:ss)<OverlayStartTime seconds={overlay.startSeconds} onCommit={seconds => { updateOverlay(index, { startSeconds: seconds }); setError(""); }} onInvalid={() => setError("Início do B-roll inválido. Use hh:mm:ss, por exemplo 00:03:15.")}/></label>
               <label>Duração (s)<input type="number" min={0.1} max={600} step={0.1} value={overlay.durationSeconds} onChange={event => updateOverlay(index, { durationSeconds: Number(event.target.value) })} style={{ display: "block", width: "6rem" }}/></label>
               <label>Posição<select value={overlay.position} onChange={event => updateOverlay(index, { position: event.target.value as VideoImageOverlay["position"] })} style={{ display: "block" }}><option value="top">Topo</option><option value="center">Centro</option><option value="bottom">Rodapé</option></select></label>
               <label>Largura (%)<input type="number" min={10} max={100} step={5} value={overlay.widthPercent} onChange={event => updateOverlay(index, { widthPercent: Number(event.target.value) })} style={{ display: "block", width: "6rem" }}/></label>
