@@ -247,6 +247,19 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     } finally { setGenerating(false); }
   }
 
+  function printExactScript() {
+    if (!script.trim()) { setError("Cole o roteiro antes de imprimir."); return; }
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) { setError("O navegador bloqueou a janela de impressão. Permita pop-ups para este site."); return; }
+    const escapeHtml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    printWindow.document.open();
+    printWindow.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Roteiro exato — ${escapeHtml(title)}</title><style>@page{size:A4;margin:20mm}body{font-family:Arial,sans-serif;color:#111}h1{font-size:16pt;margin:0 0 16pt}pre{font-family:inherit;font-size:12pt;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}</style></head><body><h1>${escapeHtml(title)}</h1><pre>${escapeHtml(script)}</pre></body></html>`);
+    printWindow.document.close();
+    printWindow.focus();
+    printWindow.print();
+    setError("");
+  }
+
   async function pasteScript() {
     try {
       const value = await navigator.clipboard.readText();
@@ -355,7 +368,12 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         <input id="bej-video-title" value={title} onChange={event => setTitle(event.target.value)} style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
           <label htmlFor="bej-video-script">Roteiro exato do teleprompter</label>
-          <button type="button" className="secondary-button" onClick={() => void pasteScript()}>📋 Colar</button>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            <button type="button" className="secondary-button" title="Imprimir roteiro exato" aria-label="Imprimir roteiro exato" onClick={printExactScript} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "40px", height: "40px", padding: "8px" }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9V3h12v6" /><rect x="6" y="14" width="12" height="7" rx="1" /><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M18 12h.01" /></svg>
+            </button>
+            <button type="button" className="secondary-button" onClick={() => void pasteScript()}>📋 Colar</button>
+          </div>
         </div>
         <textarea id="bej-video-script" value={script} onChange={event => { setScript(event.target.value); setProposals([]); setSelections([]); setMessage(""); }} rows={13} placeholder="Cole aqui o texto copiado da Pílula YouTube. Você poderá substituí-lo depois da gravação." style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
         <label htmlFor="bej-video-pattern">🧩 Padrão de uso (opcional)</label>
