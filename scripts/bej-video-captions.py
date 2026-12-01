@@ -67,19 +67,28 @@ def write_ass(path, cues, script):
     phrases = re.findall(r"(?<!\*)\*([^*\n]+)\*(?!\*)", script)
     spoken = [(i, j, norm(w)) for i, (_, _, words) in enumerate(cues) for j, w in enumerate(words)]
     spoken = [item for item in spoken if item[2]]
+    # Match each distinct highlighted phrase independently, regardless of the
+    # order of Portuguese/English examples in the script or subtitle timeline.
+    # Highlight every spoken occurrence, including repetitions.
     selected = set()
-    cursor = 0
     matched = 0
+    unmatched = []
+    seen = set()
+    normalized_spoken = [word for _, _, word in spoken]
     for phrase in phrases:
-        target = [norm(w) for w in phrase.split() if norm(w)]
-        if not target:
+        target = tuple(norm(w) for w in phrase.split() if norm(w))
+        if not target or target in seen:
             continue
-        for pos in range(cursor, len(spoken) - len(target) + 1):
-            if [x[2] for x in spoken[pos:pos + len(target)]] == target:
+        seen.add(target)
+        occurrences = 0
+        for pos in range(len(spoken) - len(target) + 1):
+            if tuple(normalized_spoken[pos:pos + len(target)]) == target:
                 selected.update((i, j) for i, j, _ in spoken[pos:pos + len(target)])
-                cursor = pos + len(target)
-                matched += 1
-                break
+                occurrences += 1
+        if occurrences:
+            matched += 1
+        else:
+            unmatched.append(phrase)
     header = """[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
@@ -106,7 +115,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         lines.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Default,,0,0,0,,{' '.join(parts)}\n")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(lines), encoding="utf-8")
-    print(f"Destaques do roteiro reconhecidos: {matched}/{len(phrases)}", flush=True)
+    print(f"Destaques do roteiro reconhecidos: {matched}/{len(seen)} expressões únicas", flush=True)
+    if unmatched:
+        print("Destaques não encontrados nas legendas: " + "; ".join(unmatched), flush=True)
 
 def main():
     parser = argparse.ArgumentParser()
