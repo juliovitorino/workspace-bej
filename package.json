@@ -1,7 +1,7 @@
 {
   "name": "mental-hashmap-app",
   "private": true,
-  "version": "5.1.135.20261201.1415",
+  "version": "5.1.136.20261201.1530",
   "type": "module",
   "scripts": {
     "dev": "vite",
