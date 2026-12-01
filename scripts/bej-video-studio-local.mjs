@@ -232,7 +232,7 @@ function run(command,args,label,estimate=null){
   });
   const heartbeat=setInterval(()=>{
    const spent=Date.now()-started;
-   const remaining=estimate?" | restante estimado "+(spent>=estimate.ms?"acima da previsão":elapsed(estimate.ms-spent)):" | previsão indisponível";
+   const remaining=estimate?" | restante estimado "+(spent>=estimate.ms?"acima da previsão":elapsed(estimate.ms-spent)):" | calculando estimativa (sem histórico desta etapa)";
    log("⏳ "+label+" — em andamento há "+elapsed(spent)+remaining+lastProgress+" (PID "+p.pid+")");
   },15000);
   let settled=false;
