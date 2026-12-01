@@ -126,7 +126,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [generating, setGenerating] = useState(false);
-  const [timings,setTimings] = useState<{stages:{label:string;duration:string}[];total:string}|null>(null);
+  const [timings,setTimings] = useState<{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}|null>(null);
   const [proposals, setProposals] = useState<CutProposal[]>([]);
   const [selections, setSelections] = useState<CutSelection[]>([]);
 
@@ -274,7 +274,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ intentionId, script, customCuts, selections, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts })
       });
-      const result: { ok?: boolean; error?: string; file?: string; note?: string; timings?: {stages:{label:string;duration:string}[];total:string} } = await response.json();
+      const result: { ok?: boolean; error?: string; file?: string; note?: string; timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
       setTimings(result.timings ?? null);
       setMessage("Vídeo gerado: " + result.file + ". " + (result.note || ""));
@@ -499,10 +499,11 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
             <thead><tr><th scope="col" style={{textAlign:"left",padding:"0.5rem"}}>Etapa</th><th scope="col" style={{textAlign:"right",padding:"0.5rem"}}>Tempo (HH:MM:SS)</th></tr></thead>
             <tbody>
               {timings.stages.map((stage,i)=><tr key={i}><td style={{padding:"0.5rem",borderTop:"1px solid #666"}}>{stage.label}</td><td style={{padding:"0.5rem",borderTop:"1px solid #666",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>{stage.duration}</td></tr>)}
-              <tr><th scope="row" style={{textAlign:"left",padding:"0.5rem",borderTop:"2px solid #888"}}>Tempo total real</th><td style={{padding:"0.5rem",borderTop:"2px solid #888",textAlign:"right",fontWeight:700,fontVariantNumeric:"tabular-nums"}}>{timings.total}</td></tr>
+              {timings.renderTotal && timings.analysisTotal && <tr><th scope="row" style={{textAlign:"left",padding:"0.5rem",borderTop:"1px solid #666"}}>Tempo da edição/renderização</th><td style={{padding:"0.5rem",borderTop:"1px solid #666",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>{timings.renderTotal}</td></tr>}
+              <tr><th scope="row" style={{textAlign:"left",padding:"0.5rem",borderTop:"2px solid #888"}}>Tempo total do fluxo</th><td style={{padding:"0.5rem",borderTop:"2px solid #888",textAlign:"right",fontWeight:700,fontVariantNumeric:"tabular-nums"}}>{timings.total}</td></tr>
             </tbody>
           </table>
-          <p>O tempo total inclui as operações intermediárias. Etapas não executadas não aparecem na tabela.</p>
+          <p>O total do fluxo soma a análise de cortes aprovada (quando realizada) e a edição/renderização, incluindo operações intermediárias. Etapas não executadas não aparecem na tabela.</p>
         </section>}
         {error && <p role="alert" style={{ color: "var(--bad)" }}>{error}</p>}
       </article>
