@@ -1,5 +1,5 @@
 import { extractHighlights, normalizeTimelineCuts, toVideoProject, type VideoProject, type VideoImageOverlay } from "../services/videoProject";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface SilenceSettings { minSilence: number; minCut: number; margin: number; }
 const NEW_SILENCE_DEFAULTS: SilenceSettings = { minSilence: 0.40, minCut: 0.25, margin: 0.15 };
@@ -41,10 +41,16 @@ function parseMinutesSeconds(value: string): number | null {
   return Number.isFinite(result) ? result : null;
 }
 function parseTimelineTime(value: string): number | null {
-  const match=/^(\d{1,3}):([0-5]\d):([0-5]\d(?:\.\d{1,2})?)$/.exec(value.trim());
-  if(!match)return null;
-  const result=Number(match[1])*3600+Number(match[2])*60+Number(match[3]);
-  return Number.isFinite(result)?result:null;
+  const input = value.trim();
+  const hours = /^(\d{1,3}):([0-5]\d):([0-5]\d(?:\.\d{1,2})?)$/.exec(input);
+  if (hours) return Number(hours[1]) * 3600 + Number(hours[2]) * 60 + Number(hours[3]);
+  return parseMinutesSeconds(input);
+}
+function parseTimelineRange(value: string): {startSeconds:number;endSeconds:number}|null {
+  const match = /^\s*(\d{1,3}:[0-5]\d(?::[0-5]\d)?(?:\.\d{1,2})?)\s*[-–—]\s*(\d{1,3}:[0-5]\d(?::[0-5]\d)?(?:\.\d{1,2})?)\s*$/.exec(value);
+  if (!match) return null;
+  const startSeconds = parseTimelineTime(match[1]), endSeconds = parseTimelineTime(match[2]);
+  return startSeconds !== null && endSeconds !== null && endSeconds > startSeconds ? {startSeconds,endSeconds} : null;
 }
 function formatTimelineTime(seconds:number):string {
   const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;
@@ -144,6 +150,25 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const [subtitleCues,setSubtitleCues] = useState<SubtitleCue[]>([]);
   const [subtitlePreview,setSubtitlePreview] = useState("");
   const [playingCueEnd,setPlayingCueEnd] = useState<number|null>(null);
+  const [copiedCueIndex,setCopiedCueIndex] = useState<number|null>(null);
+  const copyTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+  useEffect(()=>()=>{if(copyTimer.current!==null)clearTimeout(copyTimer.current);},[]);
+  async function copyCueRange(cue: SubtitleCue,index:number) {
+    const interval=formatMinutesSeconds(cue.start)+"-"+formatMinutesSeconds(cue.end);
+    try {
+      await navigator.clipboard.writeText(interval);
+      if(copyTimer.current!==null)clearTimeout(copyTimer.current);
+      setCopiedCueIndex(index);
+      copyTimer.current=setTimeout(()=>{setCopiedCueIndex(null);copyTimer.current=null;},2500);
+    } catch {setError("Não foi possível copiar o intervalo. Verifique a permissão da área de transferência.");}
+  }
+  function pasteCutRange(event: React.ClipboardEvent<HTMLInputElement>,index:number) {
+    const interval=parseTimelineRange(event.clipboardData.getData("text"));
+    if(!interval)return;
+    event.preventDefault();
+    setTimelineCuts(current=>current.map((cut,i)=>i===index?interval:cut));
+    setError("");
+  }
   const [importedSubtitleReview,setImportedSubtitleReview] = useState<SubtitleCue[]|null>(null);
   const [showImportedSubtitleReview,setShowImportedSubtitleReview] = useState(false);
 
@@ -538,10 +563,10 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         <textarea id="bej-video-script" value={script} onChange={event => { setScript(event.target.value); setProposals([]); setSelections([]); setMessage(""); }} rows={13} placeholder="Cole aqui o texto copiado da Pílula YouTube. Você poderá substituí-lo depois da gravação." style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
         <section aria-label="Cortes na linha do tempo editada" style={{ margin: "1rem 0", padding: "1rem", border: "1px solid #888", borderRadius: "8px" }}>
           <h3>✂️ Cortes no vídeo editado</h3>
-          <p>Remova intervalos após os cortes personalizados e de silêncios. Informe início e fim em mm:ss ou hh:mm:ss. O Whisper será executado sobre o vídeo já cortado.</p>
-          {timelineCuts.map((cut,index)=><div key={index} style={{ display: "flex", alignItems: "end", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.5rem" }}>
-            <label>Início <input type="text" inputMode="numeric" defaultValue={formatTimelineTime(cut.startSeconds)} onBlur={e=>{const n=parseTimelineTime(e.target.value);if(n!==null)setTimelineCuts(old=>old.map((c,i)=>i===index?{...c,startSeconds:n}:c));else setError("Início inválido: use hh:mm:ss.");}} style={{ width: "7rem" }}/></label>
-            <label>Fim <input type="text" inputMode="numeric" defaultValue={formatTimelineTime(cut.endSeconds)} onBlur={e=>{const n=parseTimelineTime(e.target.value);if(n!==null)setTimelineCuts(old=>old.map((c,i)=>i===index?{...c,endSeconds:n}:c));else setError("Fim inválido: use hh:mm:ss.");}} style={{ width: "7rem" }}/></label>
+          <p>Remova intervalos após os cortes personalizados e de silêncios. Informe início e fim em mm:ss, mm:ss.d ou hh:mm:ss, ou cole um intervalo como 05:55.2-05:57.4 em qualquer campo para preencher os dois tempos. O Whisper será executado sobre o vídeo já cortado.</p>
+          {timelineCuts.map((cut,index)=><div key={`${index}-${cut.startSeconds}-${cut.endSeconds}`} style={{ display: "flex", alignItems: "end", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.5rem" }}>
+            <label>Início <input type="text" inputMode="numeric" defaultValue={formatTimelineTime(cut.startSeconds)} onPaste={e=>pasteCutRange(e,index)} onBlur={e=>{const n=parseTimelineTime(e.target.value);if(n!==null)setTimelineCuts(old=>old.map((c,i)=>i===index?{...c,startSeconds:n}:c));else setError("Início inválido: use mm:ss.d ou hh:mm:ss.");}} style={{ width: "7rem" }}/></label>
+            <label>Fim <input type="text" inputMode="numeric" defaultValue={formatTimelineTime(cut.endSeconds)} onPaste={e=>pasteCutRange(e,index)} onBlur={e=>{const n=parseTimelineTime(e.target.value);if(n!==null)setTimelineCuts(old=>old.map((c,i)=>i===index?{...c,endSeconds:n}:c));else setError("Fim inválido: use mm:ss.d ou hh:mm:ss.");}} style={{ width: "7rem" }}/></label>
             <button type="button" className="secondary-button" aria-label={"Remover corte "+(index+1)} onClick={()=>setTimelineCuts(old=>old.filter((_,i)=>i!==index))}>✕</button>
           </div>)}
           <button type="button" className="secondary-button" onClick={()=>setTimelineCuts(old=>[...old,{startSeconds:old.length?Math.max(...old.map(c=>c.endSeconds)):180,endSeconds:(old.length?Math.max(...old.map(c=>c.endSeconds)):180)+10}])}>+ Adicionar corte</button>
@@ -628,7 +653,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
                 if(player){setPlayingCueEnd(cue.end);player.currentTime=cue.start;void player.play();}
               }}>▶</button>
               <label style={{flex:1}}>
-                <span style={{fontSize:"0.8rem"}}>{formatMinutesSeconds(cue.start)}–{formatMinutesSeconds(cue.end)}</span>
+                <span style={{display:"flex",alignItems:"center",gap:"0.35rem",fontSize:"0.8rem"}}><span>{formatMinutesSeconds(cue.start)}–{formatMinutesSeconds(cue.end)}</span><button type="button" title="Copiar intervalo para corte" aria-label={"Copiar intervalo "+formatMinutesSeconds(cue.start)+"-"+formatMinutesSeconds(cue.end)} onClick={()=>void copyCueRange(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem",border:"none",background:"transparent",color:"inherit",cursor:"pointer"}}>{copiedCueIndex===index?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>}</button></span>
                 <input type="text" maxLength={500} value={cue.text} disabled={generating} onChange={event=>setSubtitleCues(current=>current.map((item,i)=>i===index?{...item,text:event.target.value}:item))} style={{display:"block",width:"100%"}} />
               </label>
             </div>)}
