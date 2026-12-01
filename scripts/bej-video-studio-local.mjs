@@ -422,9 +422,9 @@ const server=createServer(async(req,res)=>{
    await assertVideoStream(temporary,"MP4 com legendas importadas");
    const finalFile=previewSeconds>0?join(folder,"pilula-teste.mp4"):output;
    renameSync(temporary,finalFile);
-   recordStage("Renderização com legendas revisadas",stages[1].ms,duration);
+   recordStage("Renderização com legendas revisadas",stages[stages.length-1].ms,duration);
    saveLastExecution(data.intentionId,[...(state?.preparationStages||[]),...stages],"completed");
-   res.end(JSON.stringify({ok:true,file:"videos/"+data.intentionId+"/"+(previewSeconds>0?"pilula-teste.mp4":"pilula-editado.mp4"),note:"Legendas revisadas importadas reutilizadas, sem Whisper.",timings:{stages:[...(state.preparationStages||[]),...stages].map(stage=>({label:stage.label,duration:elapsed(stage.ms)})),total:elapsed((state?.preparationMs||0)+Date.now()-started),renderTotal:elapsed(Date.now()-started),analysisTotal:state?.preparationMs?elapsed(state.preparationMs):null}}));
+   res.end(JSON.stringify({ok:true,file:"videos/"+data.intentionId+"/"+(previewSeconds>0?"pilula-teste.mp4":"pilula-editado.mp4"),note:"Legendas revisadas importadas reutilizadas, sem Whisper.",timings:{stages:[...(state?.preparationStages||[]),...stages].map(stage=>({label:stage.label,duration:elapsed(stage.ms)})),total:elapsed((state?.preparationMs||0)+Date.now()-started),renderTotal:elapsed(Date.now()-started),analysisTotal:state?.preparationMs?elapsed(state.preparationMs):null}}));
   }catch(e){log("❌ Renderização importada: "+e.message);res.writeHead(500);res.end(JSON.stringify({error:e.message}));}
   finally{busy=false;rmSync(temporary,{force:true});rmSync(subtitles,{force:true});rmSync(scriptFile,{force:true});rmSync(manuallyCut,{force:true});rmSync(cutsFile,{force:true});rmSync(timelineCut,{force:true});}
   return;
