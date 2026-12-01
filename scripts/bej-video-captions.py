@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Transcreve fala e cria legendas curtas com timestamps por palavra."""
 import argparse
+import json
 import re
 import unicodedata
 from pathlib import Path
@@ -113,7 +114,24 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--model", default="small")
     parser.add_argument("--script", type=Path)
+    parser.add_argument("--cues-output", type=Path, help="Salva trechos editáveis com timestamps.")
+    parser.add_argument("--cues-input", type=Path, help="Regera ASS de trechos revisados sem executar Whisper.")
     args = parser.parse_args()
+    script = args.script.read_text(encoding="utf-8") if args.script else ""
+    if args.cues_input:
+        cues = json.loads(args.cues_input.read_text(encoding="utf-8"))
+        if not isinstance(cues, list) or not cues or len(cues) > 10000:
+            raise ValueError("Lista de legendas inválida.")
+        normalized = []
+        for cue in cues:
+            if not isinstance(cue, dict) or not isinstance(cue.get("text"), str) or not cue["text"].strip() or len(cue["text"]) > 500:
+                raise ValueError("Texto de legenda inválido.")
+            a, b = cue.get("start"), cue.get("end")
+            if not isinstance(a, (float, int)) or not isinstance(b, (float, int)) or a < 0 or b <= a:
+                raise ValueError("Timestamp de legenda inválido.")
+            normalized.append((a, b, cue["text"].split()))
+        write_ass(args.output, normalized, script)
+        return
     try:
         from faster_whisper import WhisperModel
     except ImportError:
@@ -123,7 +141,9 @@ def main():
     cues = cues_from_words(segments)
     if not cues:
         raise RuntimeError("Nenhuma fala detectada. Verifique o áudio do vídeo.")
-    script = args.script.read_text(encoding="utf-8") if args.script else ""
+    if args.cues_output:
+        args.cues_output.parent.mkdir(parents=True, exist_ok=True)
+        args.cues_output.write_text(json.dumps([{"start": a, "end": b, "text": t} for a, b, t in cues], ensure_ascii=False, indent=2), encoding="utf-8")
     write_ass(args.output, [(a, b, t.split()) for a, b, t in cues], script)
     print(f"Legendas geradas: {len(cues)} trechos, {args.output}", flush=True)
 
