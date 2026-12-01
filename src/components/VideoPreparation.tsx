@@ -35,26 +35,31 @@ function parseMinutesSeconds(value: string): number | null {
   return Number.isFinite(result) ? result : null;
 }
 function parseTimelineTime(value: string): number | null {
-  const parts=value.trim().split(":");
-  if(parts.length!==2&&parts.length!==3)return null;
-  if(!parts.every((p,i)=>/^\\d{1,3}(?:\\.\\d{1,2})?$/.test(p) && (i===0||Number(p)<60)))return null;
-  const n=parts.map(Number);
-  return parts.length===3?n[0]*3600+n[1]*60+n[2]:n[0]*60+n[1];
+  const match=/^(\d{1,3}):([0-5]\d):([0-5]\d(?:\.\d{1,2})?)$/.exec(value.trim());
+  if(!match)return null;
+  const result=Number(match[1])*3600+Number(match[2])*60+Number(match[3]);
+  return Number.isFinite(result)?result:null;
 }
 function formatTimelineTime(seconds:number):string {
   const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;
-  return [h,m,Number.isInteger(s)?String(s).padStart(2,"0"):s.toFixed(2).padStart(5,"0")].map((x,i)=>i===0?String(x).padStart(2,"0"):typeof x==="number"?String(x).padStart(2,"0"):x).join(":");
+  const sec=Number.isInteger(s)?String(s).padStart(2,"0"):s.toFixed(2).padStart(5,"0");
+  return [String(h).padStart(2,"0"),String(m).padStart(2,"0"),sec].join(":");
 }
 function OverlayStartTime({seconds,onCommit,onInvalid}:{seconds:number;onCommit:(seconds:number)=>void;onInvalid:()=>void}) {
   const [draft,setDraft]=useState(()=>formatTimelineTime(seconds));
   useEffect(()=>setDraft(formatTimelineTime(seconds)),[seconds]);
   function commit(){
     const parsed=parseTimelineTime(draft);
-    if(parsed===null||parsed<0){setDraft(formatTimelineTime(seconds));onInvalid();return;}
+    if(parsed===null){onInvalid();return;}
     setDraft(formatTimelineTime(parsed));
     onCommit(parsed);
   }
-  return <input type="text" inputMode="numeric" aria-label="Início do B-roll em horas minutos e segundos" placeholder="00:00:15" value={draft} onChange={event=>setDraft(event.target.value)} onBlur={commit} onKeyDown={event=>{if(event.key==="Enter")event.currentTarget.blur();}} style={{display:"block",width:"8rem"}}/>;
+  return <input type="text" inputMode="numeric" aria-label="Início do B-roll em horas minutos e segundos" placeholder="00:00:15" value={draft} onChange={event=>{
+    const next=event.target.value;
+    setDraft(next);
+    const parsed=parseTimelineTime(next);
+    if(parsed!==null)onCommit(parsed);
+  }} onBlur={commit} onKeyDown={event=>{if(event.key==="Enter")event.currentTarget.blur();}} style={{display:"block",width:"8rem"}}/>;
 }
 const STORAGE_KEY = "bej-video-productions-v1";
 
