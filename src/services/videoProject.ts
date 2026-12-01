@@ -115,7 +115,7 @@ export function toVideoProject(value: unknown): VideoProject {
         const cue=value as {start?:number;end?:number;text?:string}|null;
         if(!cue||typeof cue.start!=="number"||!Number.isFinite(cue.start)||cue.start<0||
           typeof cue.end!=="number"||!Number.isFinite(cue.end)||cue.end<=cue.start||
-          typeof cue.text!=="string"||!cue.text.trim()||cue.text.length>500||/[\\r\\n]/.test(cue.text))
+          typeof cue.text!=="string"||!cue.text.trim()||cue.text.length>500||/[\r\n]/.test(cue.text))
           throw new Error("Legenda corrigida inválida");
         return {start:cue.start,end:cue.end,text:cue.text.trim()};
       });
