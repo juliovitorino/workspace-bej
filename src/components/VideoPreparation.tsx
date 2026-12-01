@@ -1,4 +1,4 @@
-import { extractHighlights, toVideoProject, type VideoProject, type VideoImageOverlay } from "../services/videoProject";
+import { extractHighlights, normalizeTimelineCuts, toVideoProject, type VideoProject, type VideoImageOverlay } from "../services/videoProject";
 import { useEffect, useState } from "react";
 
 interface Production {
@@ -16,6 +16,7 @@ interface Production {
   cuts?: VideoProject["cuts"];
   localVideoFilename?: string;
   imageOverlays?: VideoImageOverlay[];
+  timelineCuts?: {startSeconds:number;endSeconds:number}[];
 }
 interface CutCandidate { id: number; recognized: string; start: number; end: number; similarity: number; }
 interface CutProposal { id: number; phrase: string; candidates: CutCandidate[]; }
@@ -32,6 +33,33 @@ function parseMinutesSeconds(value: string): number | null {
   if (!match) return null;
   const result = Number(match[1]) * 60 + Number(match[2]) + Number("0." + (match[3] ?? "0"));
   return Number.isFinite(result) ? result : null;
+}
+function parseTimelineTime(value: string): number | null {
+  const match=/^(\d{1,3}):([0-5]\d):([0-5]\d(?:\.\d{1,2})?)$/.exec(value.trim());
+  if(!match)return null;
+  const result=Number(match[1])*3600+Number(match[2])*60+Number(match[3]);
+  return Number.isFinite(result)?result:null;
+}
+function formatTimelineTime(seconds:number):string {
+  const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;
+  const sec=Number.isInteger(s)?String(s).padStart(2,"0"):s.toFixed(2).padStart(5,"0");
+  return [String(h).padStart(2,"0"),String(m).padStart(2,"0"),sec].join(":");
+}
+function OverlayStartTime({seconds,onCommit,onInvalid}:{seconds:number;onCommit:(seconds:number)=>void;onInvalid:()=>void}) {
+  const [draft,setDraft]=useState(()=>formatTimelineTime(seconds));
+  useEffect(()=>setDraft(formatTimelineTime(seconds)),[seconds]);
+  function commit(){
+    const parsed=parseTimelineTime(draft);
+    if(parsed===null){onInvalid();return;}
+    setDraft(formatTimelineTime(parsed));
+    onCommit(parsed);
+  }
+  return <input type="text" inputMode="numeric" aria-label="Início do B-roll em horas minutos e segundos" placeholder="00:00:15" value={draft} onChange={event=>{
+    const next=event.target.value;
+    setDraft(next);
+    const parsed=parseTimelineTime(next);
+    if(parsed!==null)onCommit(parsed);
+  }} onBlur={commit} onKeyDown={event=>{if(event.key==="Enter")event.currentTarget.blur();}} style={{display:"block",width:"8rem"}}/>;
 }
 const STORAGE_KEY = "bej-video-productions-v1";
 
@@ -90,6 +118,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const [usagePatternStartText, setUsagePatternStartText] = useState("00:00");
   const [usagePatternDuration, setUsagePatternDuration] = useState(5);
   const [imageOverlays, setImageOverlays] = useState<VideoImageOverlay[]>([]);
+  const [timelineCuts,setTimelineCuts] = useState<{startSeconds:number;endSeconds:number}[]>([]);
   const [localImages, setLocalImages] = useState<string[]>([]);
   const [imageLibraryError, setImageLibraryError] = useState("");
   const [imagesLoading, setImagesLoading] = useState(false);
@@ -97,6 +126,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [generating, setGenerating] = useState(false);
+  const [timings,setTimings] = useState<{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}|null>(null);
   const [proposals, setProposals] = useState<CutProposal[]>([]);
   const [selections, setSelections] = useState<CutSelection[]>([]);
 
@@ -154,6 +184,8 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   }
 
   function save() {
+    let validCuts: typeof timelineCuts;
+    try{validCuts=normalizeTimelineCuts(timelineCuts);}catch(e){setError(e instanceof Error?e.message:"Cortes inválidos.");return;}
     if (!validateImages()) return;
     if (usagePattern.trim() && parseMinutesSeconds(usagePatternStartText) === null) { setError("Informe o início no formato mm:ss, por exemplo 01:25."); return; }
     if (!title.trim() || !script.trim()) {
@@ -172,6 +204,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       usagePatternStart,
       usagePatternDuration,
       imageOverlays,
+      timelineCuts: validCuts,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
       revision: (existing?.revision ?? 0) + 1,
@@ -183,6 +216,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       setProductions(next);
       setSelectedId(entry.id);
+      setTimelineCuts(validCuts);
       setError("");
       setMessage("Produção salva neste dispositivo.");
     } catch {
@@ -202,6 +236,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     setUsagePatternStartText(formatMinutesSeconds(entry.usagePatternStart ?? 0));
     setUsagePatternDuration(entry.usagePatternDuration ?? 5);
     setImageOverlays(entry.imageOverlays ?? []);
+    setTimelineCuts(entry.timelineCuts ?? []);
     setProposals([]); setSelections([]);
     setError("");
     setMessage("");
@@ -230,14 +265,18 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     if (customCuts.trim() && (!proposals.length || (selections.length !== proposals.length || selections.some(item => !item.approved)))) { setError("Analise e aprove todos os cortes antes de gerar."); return; }
     if (usagePattern.trim() && (parseMinutesSeconds(usagePatternStartText) === null || !Number.isFinite(usagePatternStart) || usagePatternStart < 0 || !Number.isFinite(usagePatternDuration) || usagePatternDuration <= 0)) { setError("Informe início e duração válidos para o padrão de uso."); return; }
     if (!validateImages()) return;
-    setGenerating(true); setError(""); setMessage("Gerando vídeo no computador local...");
+    if(timelineCuts.some(c=>!Number.isFinite(c.startSeconds)||!Number.isFinite(c.endSeconds)||c.startSeconds<0||c.endSeconds<=c.startSeconds)){setError("Confira início e fim dos cortes na linha do tempo.");return;}
+    const ordered=[...timelineCuts].sort((a,b)=>a.startSeconds-b.startSeconds);
+    if(ordered.some((c,i)=>i>0&&c.startSeconds<ordered[i-1].endSeconds)){setError("Os cortes não podem se sobrepor.");return;}
+    setGenerating(true); setTimings(null); setError(""); setMessage("Gerando vídeo no computador local...");
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intentionId, script, customCuts, selections, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays })
+        body: JSON.stringify({ intentionId, script, customCuts, selections, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts })
       });
-      const result: { ok?: boolean; error?: string; file?: string; note?: string } = await response.json();
+      const result: { ok?: boolean; error?: string; file?: string; note?: string; timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
+      setTimings(result.timings ?? null);
       setMessage("Vídeo gerado: " + result.file + ". " + (result.note || ""));
     } catch (cause) {
       setError(cause instanceof TypeError
@@ -245,6 +284,22 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         : cause instanceof Error ? cause.message : "Não foi possível gerar o vídeo.");
       setMessage("");
     } finally { setGenerating(false); }
+  }
+
+  function printExactScript() {
+    if (!script.trim()) { setError("Cole o roteiro antes de imprimir."); return; }
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) { setError("O navegador bloqueou a janela de impressão. Permita pop-ups para este site."); return; }
+    const escapeHtml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    printWindow.document.open();
+    printWindow.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Roteiro exato — ${escapeHtml(title)}</title><style>@page{size:A4;margin:20mm}body{font-family:Arial,sans-serif;color:#111}h1{font-size:16pt;margin:0 0 16pt}pre{font-family:inherit;font-size:12pt;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}</style></head><body><h1>${escapeHtml(title)}</h1><pre>${escapeHtml(script)}</pre></body></html>`);
+    printWindow.document.close();
+    // afterprint fires both when printing completes and when the dialog is cancelled.
+    // Close only the temporary print tab; never close the BEJ application tab.
+    printWindow.addEventListener("afterprint", () => printWindow.close(), { once: true });
+    printWindow.focus();
+    printWindow.print();
+    setError("");
   }
 
   async function pasteScript() {
@@ -268,13 +323,15 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   }
 
   function exportJson() {
+    let validCuts: typeof timelineCuts;
+    try{validCuts=normalizeTimelineCuts(timelineCuts);}catch(e){setError(e instanceof Error?e.message:"Cortes inválidos.");return;}
     if (!validateImages()) return;
     if (!title.trim() || !script.trim()) { setError("Informe o título e o roteiro antes de exportar."); return; }
     if (usagePattern.trim() && parseMinutesSeconds(usagePatternStartText) === null) { setError("Corrija o início do padrão de uso antes de exportar."); return; }
     const entry = productions.find(value => value.id === selectedId);
-    const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays)
-      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
-    const portable = toVideoProject({ ...data, schemaVersion: 1 });
+    const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays) && JSON.stringify(entry.timelineCuts ?? []) === JSON.stringify(validCuts)
+      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts: validCuts, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+    const portable = toVideoProject({ ...data, timelineCuts: validCuts, schemaVersion: 1 });
     const url = URL.createObjectURL(new Blob([JSON.stringify(portable, null, 2)], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
@@ -282,6 +339,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setError("");
+    setTimelineCuts(validCuts);
     setMessage("Configuração JSON exportada. Guarde o arquivo na pasta da intenção.");
   }
 
@@ -309,8 +367,9 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       setUsagePatternStartText(formatMinutesSeconds(incoming.usagePatternStart ?? 0));
       setUsagePatternDuration(incoming.usagePatternDuration ?? 5);
       setImageOverlays(incoming.imageOverlays ?? []);
+      setTimelineCuts(incoming.timelineCuts ?? []);
       setProposals([]); setSelections([]);
-      setMessage("Configuração importada. Confira as imagens locais e, se houver cortes personalizados, analise e aprove novamente antes de gerar o vídeo.");
+      setMessage("Configuração importada. Cortes duplicados foram consolidados automaticamente, quando existentes. Confira as imagens locais e, se houver cortes personalizados, analise e aprove novamente antes de gerar o vídeo.");
       setError("");
     } catch (err) { setError(err instanceof Error ? err.message : "Falha ao importar projeto."); }
   }
@@ -345,7 +404,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         <p>Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção.</p>
         <label htmlFor="bej-video-existing">Produções desta intenção</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
-          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setProposals([]); setSelections([]); setMessage(""); }
+          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setTimelineCuts([]); setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
         }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
           <option value="">Nova produção</option>
@@ -355,9 +414,24 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         <input id="bej-video-title" value={title} onChange={event => setTitle(event.target.value)} style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
           <label htmlFor="bej-video-script">Roteiro exato do teleprompter</label>
-          <button type="button" className="secondary-button" onClick={() => void pasteScript()}>📋 Colar</button>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            <button type="button" className="secondary-button" title="Imprimir roteiro exato" aria-label="Imprimir roteiro exato" onClick={printExactScript} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "40px", height: "40px", padding: "8px" }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9V3h12v6" /><rect x="6" y="14" width="12" height="7" rx="1" /><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M18 12h.01" /></svg>
+            </button>
+            <button type="button" className="secondary-button" onClick={() => void pasteScript()}>📋 Colar</button>
+          </div>
         </div>
         <textarea id="bej-video-script" value={script} onChange={event => { setScript(event.target.value); setProposals([]); setSelections([]); setMessage(""); }} rows={13} placeholder="Cole aqui o texto copiado da Pílula YouTube. Você poderá substituí-lo depois da gravação." style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
+        <section aria-label="Cortes na linha do tempo editada" style={{ margin: "1rem 0", padding: "1rem", border: "1px solid #888", borderRadius: "8px" }}>
+          <h3>✂️ Cortes no vídeo editado</h3>
+          <p>Remova intervalos após os cortes personalizados e de silêncios. Informe início e fim em mm:ss ou hh:mm:ss. O Whisper será executado sobre o vídeo já cortado.</p>
+          {timelineCuts.map((cut,index)=><div key={index} style={{ display: "flex", alignItems: "end", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.5rem" }}>
+            <label>Início <input type="text" inputMode="numeric" defaultValue={formatTimelineTime(cut.startSeconds)} onBlur={e=>{const n=parseTimelineTime(e.target.value);if(n!==null)setTimelineCuts(old=>old.map((c,i)=>i===index?{...c,startSeconds:n}:c));else setError("Início inválido: use hh:mm:ss.");}} style={{ width: "7rem" }}/></label>
+            <label>Fim <input type="text" inputMode="numeric" defaultValue={formatTimelineTime(cut.endSeconds)} onBlur={e=>{const n=parseTimelineTime(e.target.value);if(n!==null)setTimelineCuts(old=>old.map((c,i)=>i===index?{...c,endSeconds:n}:c));else setError("Fim inválido: use hh:mm:ss.");}} style={{ width: "7rem" }}/></label>
+            <button type="button" className="secondary-button" aria-label={"Remover corte "+(index+1)} onClick={()=>setTimelineCuts(old=>old.filter((_,i)=>i!==index))}>✕</button>
+          </div>)}
+          <button type="button" className="secondary-button" onClick={()=>setTimelineCuts(old=>[...old,{startSeconds:old.length?Math.max(...old.map(c=>c.endSeconds)):180,endSeconds:(old.length?Math.max(...old.map(c=>c.endSeconds)):180)+10}])}>+ Adicionar corte</button>
+        </section>
         <label htmlFor="bej-video-pattern">🧩 Padrão de uso (opcional)</label>
         <textarea id="bej-video-pattern" rows={2} maxLength={300} value={usagePattern} onChange={event => setUsagePattern(event.target.value)} placeholder="back in the day / back then + clause" style={{ display: "block", width: "100%", marginBottom: "0.5rem" }}/>
         <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginBottom: "1rem" }}>
@@ -382,7 +456,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
             <strong>{index + 1}. {overlay.filename}</strong>
             {!localImages.includes(overlay.filename) && <span> — verifique se a imagem existe neste computador</span>}
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "0.5rem" }}>
-              <label>Início (s)<input type="number" min={0} step={0.1} value={overlay.startSeconds} onChange={event => updateOverlay(index, { startSeconds: Number(event.target.value) })} style={{ display: "block", width: "6rem" }}/></label>
+              <label>Início (hh:mm:ss)<OverlayStartTime seconds={overlay.startSeconds} onCommit={seconds => { updateOverlay(index, { startSeconds: seconds }); setError(""); }} onInvalid={() => setError("Início do B-roll inválido. Use hh:mm:ss, por exemplo 00:03:15.")}/></label>
               <label>Duração (s)<input type="number" min={0.1} max={600} step={0.1} value={overlay.durationSeconds} onChange={event => updateOverlay(index, { durationSeconds: Number(event.target.value) })} style={{ display: "block", width: "6rem" }}/></label>
               <label>Posição<select value={overlay.position} onChange={event => updateOverlay(index, { position: event.target.value as VideoImageOverlay["position"] })} style={{ display: "block" }}><option value="top">Topo</option><option value="center">Centro</option><option value="bottom">Rodapé</option></select></label>
               <label>Largura (%)<input type="number" min={10} max={100} step={5} value={overlay.widthPercent} onChange={event => updateOverlay(index, { widthPercent: Number(event.target.value) })} style={{ display: "block", width: "6rem" }}/></label>
@@ -419,6 +493,18 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         </button>
         <p>Para usar no MacBook: execute <code>npm run studio</code> na raiz do repositório e abra o BEJ localmente com <code>npm run dev</code>. Esta versão remove silêncios, transcreve a fala e incorpora legendas e imagens temporizadas ao MP4 vertical. Revise as legendas: o reconhecimento pode errar. Os cortes por fala são aplicados antes dos silêncios e das legendas; revise o resultado antes de publicar.</p>
         {message && <p role="status">{message}</p>}
+        {timings && <section aria-label="Relatório de tempos do processamento" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
+          <h3>⏱️ Tempos do processamento</h3>
+          <table style={{width:"100%",borderCollapse:"collapse"}}>
+            <thead><tr><th scope="col" style={{textAlign:"left",padding:"0.5rem"}}>Etapa</th><th scope="col" style={{textAlign:"right",padding:"0.5rem"}}>Tempo (HH:MM:SS)</th></tr></thead>
+            <tbody>
+              {timings.stages.map((stage,i)=><tr key={i}><td style={{padding:"0.5rem",borderTop:"1px solid #666"}}>{stage.label}</td><td style={{padding:"0.5rem",borderTop:"1px solid #666",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>{stage.duration}</td></tr>)}
+              {timings.renderTotal && timings.analysisTotal && <tr><th scope="row" style={{textAlign:"left",padding:"0.5rem",borderTop:"1px solid #666"}}>Tempo da edição/renderização</th><td style={{padding:"0.5rem",borderTop:"1px solid #666",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>{timings.renderTotal}</td></tr>}
+              <tr><th scope="row" style={{textAlign:"left",padding:"0.5rem",borderTop:"2px solid #888"}}>Tempo total do fluxo</th><td style={{padding:"0.5rem",borderTop:"2px solid #888",textAlign:"right",fontWeight:700,fontVariantNumeric:"tabular-nums"}}>{timings.total}</td></tr>
+            </tbody>
+          </table>
+          <p>O total do fluxo soma a análise de cortes aprovada (quando realizada) e a edição/renderização, incluindo operações intermediárias. Etapas não executadas não aparecem na tabela.</p>
+        </section>}
         {error && <p role="alert" style={{ color: "var(--bad)" }}>{error}</p>}
       </article>
     </div>
