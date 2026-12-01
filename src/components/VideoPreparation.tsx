@@ -132,6 +132,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const [selections, setSelections] = useState<CutSelection[]>([]);
   const [subtitleCues,setSubtitleCues] = useState<SubtitleCue[]>([]);
   const [subtitlePreview,setSubtitlePreview] = useState("");
+  const [playingCueEnd,setPlayingCueEnd] = useState<number|null>(null);
 
   const relevant = productions.filter(entry => entry.intentionId === intentionId)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -533,12 +534,12 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         {subtitleCues.length>0&&<section aria-label="Revisão manual das legendas em inglês" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>✏️ Revisar legendas em inglês</h3>
           <p>Edite apenas o texto. Os tempos originais são preservados. Use o reprodutor para escutar os trechos.</p>
-          {subtitlePreview&&<video controls preload="metadata" src={subtitlePreview} style={{width:"100%",maxHeight:"260px"}} />}
+          {subtitlePreview&&<video controls preload="metadata" src={subtitlePreview} onTimeUpdate={event=>{if(playingCueEnd!==null&&event.currentTarget.currentTime>=playingCueEnd){event.currentTarget.pause();setPlayingCueEnd(null);}}} style={{width:"100%",maxHeight:"260px"}} />}
           <div style={{maxHeight:"420px",overflowY:"auto"}}>
             {subtitleCues.map((cue,index)=><div key={index} style={{display:"flex",gap:"0.5rem",alignItems:"center",padding:"0.4rem 0",borderBottom:"1px solid #777"}}>
               <button type="button" title="Ouvir trecho" onClick={()=>{
                 const player=document.querySelector<HTMLVideoElement>('video[src^="http://127.0.0.1:4789/subtitle-preview/"]');
-                if(player){player.currentTime=cue.start;void player.play();}
+                if(player){setPlayingCueEnd(cue.end);player.currentTime=cue.start;void player.play();}
               }}>▶</button>
               <label style={{flex:1}}>
                 <span style={{fontSize:"0.8rem"}}>{formatMinutesSeconds(cue.start)}–{formatMinutesSeconds(cue.end)}</span>
