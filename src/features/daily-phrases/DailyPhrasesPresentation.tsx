@@ -35,7 +35,6 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
   const [remaining, setRemaining] = useState(SLIDE_SECONDS * 1000);
   const [celebrating, setCelebrating] = useState(false);
   const [audioEnabled, setAudioEnabled] = useState(true);
-  const hostRef = useRef<HTMLDivElement>(null);
   const deadlineRef = useRef<number | null>(null);
   const remainingRef = useRef(SLIDE_SECONDS * 1000);
   const pausedRef = useRef(false);
@@ -110,13 +109,9 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
 
   useEffect(() => {
     showControls();
-    const element = hostRef.current;
-    if (element?.requestFullscreen) {
-      void element.requestFullscreen().catch(() => { /* iOS fallback uses fixed viewport overlay */ });
-    }
     return () => {
       stopAudio();
-      if (document.fullscreenElement === element) void document.exitFullscreen().catch(() => {});
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
       if (controlsTimerRef.current) clearTimeout(controlsTimerRef.current);
       if (celebrationTimerRef.current) clearTimeout(celebrationTimerRef.current);
     };
@@ -194,7 +189,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
   const card = cards[index];
   if (!card) return null;
   return (
-    <div className="daily-presentation" ref={hostRef} role="dialog" aria-modal="true" aria-label="BEJ Modo Apresentação" onPointerMove={showControls}>
+    <div className="daily-presentation" role="dialog" aria-modal="true" aria-label="BEJ Modo Apresentação" onPointerMove={showControls}>
       <div className="daily-presentation-top">
         <span className="daily-presentation-brand">▣ BEJ · Apresentação</span>
         {card.level && <span className="daily-presentation-level">{card.level}</span>}
