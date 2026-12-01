@@ -171,6 +171,22 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   }
   const [importedSubtitleReview,setImportedSubtitleReview] = useState<SubtitleCue[]|null>(null);
   const [showImportedSubtitleReview,setShowImportedSubtitleReview] = useState(false);
+  const subtitleEditorRef=useRef<HTMLElement|null>(null);
+  async function editImportedSubtitles(cues: SubtitleCue[]) {
+    setSubtitleCues(cues.map(cue=>({...cue})));
+    setShowImportedSubtitleReview(false);
+    setError("");
+    setMessage("Legendas importadas abertas para edição. Revise, salve e exporte o JSON atualizado.");
+    try {
+      const response=await fetch("http://127.0.0.1:4789/subtitle-review?intentionId="+encodeURIComponent(intentionId));
+      const result=await response.json();
+      if(response.ok&&result?.ok&&Array.isArray(result.cues)&&result.cues.length===cues.length&&
+        result.cues.every((cue:SubtitleCue,i:number)=>Math.abs(cue.start-cues[i].start)<0.15&&Math.abs(cue.end-cues[i].end)<0.15)){
+        setSubtitlePreview("http://127.0.0.1:4789"+result.previewUrl);
+      } else setSubtitlePreview("");
+    } catch {setSubtitlePreview("");}
+    requestAnimationFrame(()=>subtitleEditorRef.current?.scrollIntoView({behavior:"smooth",block:"start"}));
+  }
 
   const relevant = productions.filter(entry => entry.intentionId === intentionId)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -285,6 +301,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     const entry = productions.find(value => value.id === id);
     if (!entry) return;
     setSelectedId(entry.id);
+    setSubtitleCues([]);setSubtitlePreview("");
     setImportedSubtitleReview(entry.correctedSubtitles?.length ? entry.correctedSubtitles.map(cue=>({...cue})) : null);
     setShowImportedSubtitleReview(false);
     setTitle(entry.title);
@@ -538,7 +555,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
           </button>
           <input id="bej-video-import-file" type="file" accept=".json,application/json" aria-label="Selecionar arquivo de configuração JSON" style={{ display: "none" }} onChange={event => { void importProject(event.target.files?.[0]); event.target.value = ""; }} />
           <span style={{ fontSize: "0.85rem" }}>Exportar / importar JSON</span>
-          {importedSubtitleReview && <button type="button" className="secondary-button" onClick={()=>setShowImportedSubtitleReview(true)}>👁 Ver legendas corrigidas ({importedSubtitleReview.length})</button>}
+          {importedSubtitleReview && <><button type="button" className="secondary-button" onClick={()=>setShowImportedSubtitleReview(true)}>👁 Ver legendas corrigidas ({importedSubtitleReview.length})</button><button type="button" className="secondary-button" onClick={()=>void editImportedSubtitles(importedSubtitleReview)}>✏️ Editar legendas importadas</button></>}
         </div>
         <p>Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção.</p>
         <label htmlFor="bej-video-existing">Produções desta intenção</label>
@@ -642,7 +659,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         <button type="button" disabled={generating || !script.trim() || (Boolean(customCuts.trim()) && (!proposals.length || selections.length !== proposals.length || selections.some(item=>!item.approved)))} onClick={()=>void generateVideo(true)} style={{marginLeft:"0.5rem"}}>
           {generating?"⏳ Processando...":"✏️ Transcrever e revisar legendas"}
         </button>
-        {subtitleCues.length>0&&<section aria-label="Revisão manual das legendas em inglês" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
+        {subtitleCues.length>0&&<section ref={subtitleEditorRef} aria-label="Revisão manual das legendas em inglês" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>✏️ Revisar legendas em inglês</h3>
           <p>Edite apenas o texto. Os tempos originais são preservados. Use o reprodutor para escutar os trechos.</p>
           {subtitlePreview&&<video controls preload="metadata" src={subtitlePreview} onTimeUpdate={event=>{if(playingCueEnd!==null&&event.currentTarget.currentTime>=playingCueEnd){event.currentTarget.pause();setPlayingCueEnd(null);}}} style={{width:"100%",maxHeight:"260px"}} />}
