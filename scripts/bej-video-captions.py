@@ -63,6 +63,16 @@ def ass_time(value):
     sec, cent = divmod(rem, 100)
     return f"{h}:{m:02}:{sec:02}.{cent:02}"
 
+def subtitle_line_break(words, max_chars=34):
+    """Escolhe uma quebra visual sem alterar palavras ou timestamps."""
+    if len(words) < 2 or len(" ".join(words)) <= max_chars:
+        return None
+    return min(range(1, len(words)), key=lambda i: (
+        max(len(" ".join(words[:i])), len(" ".join(words[i:]))),
+        abs(len(" ".join(words[:i])) - len(" ".join(words[i:])))
+    ))
+
+
 def write_ass(path, cues, script):
     phrases = re.findall(r"(?<!\*)\*([^*\n]+)\*(?!\*)", script)
     spoken = [(i, j, norm(w)) for i, (_, _, words) in enumerate(cues) for j, w in enumerate(words)]
@@ -112,7 +122,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 parts.append(r"{\c&H00D7FF&}" + clean + r"{\c&HFFFFFF&}")
             else:
                 parts.append(clean)
-        lines.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Default,,0,0,0,,{' '.join(parts)}\n")
+        break_at = subtitle_line_break(words)
+        rendered = " ".join(parts) if break_at is None else " ".join(parts[:break_at]) + r"\N" + " ".join(parts[break_at:])
+        lines.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Default,,0,0,0,,{rendered}\n")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(lines), encoding="utf-8")
     print(f"Destaques do roteiro reconhecidos: {matched}/{len(seen)} expressões únicas", flush=True)
