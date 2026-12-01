@@ -96,7 +96,7 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
       </select>
     </div>
     <div className="memory-actions" style={{ marginBottom: "1rem" }}>
-      <button className="primary-button" type="button" disabled={!card} onClick={() => { setStarted(true); setPresenting(true); }}>▣ Iniciar apresentação</button>
+      <button className="primary-button" type="button" disabled={!card} onClick={() => { setStarted(true); if (document.documentElement.requestFullscreen) void document.documentElement.requestFullscreen().catch(() => { /* iOS uses the full-viewport overlay */ }); setPresenting(true); }}>▣ Iniciar apresentação</button>
     </div>
     <div className="memory-stats">
       <div><strong>{filteredCards.length}</strong><span>Frases selecionadas</span></div>
