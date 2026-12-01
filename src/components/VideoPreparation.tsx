@@ -151,8 +151,24 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const [subtitlePreview,setSubtitlePreview] = useState("");
   const [playingCueEnd,setPlayingCueEnd] = useState<number|null>(null);
   const [copiedCueIndex,setCopiedCueIndex] = useState<number|null>(null);
+  const [addedCueIndex,setAddedCueIndex] = useState<number|null>(null);
+  const scissorsTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+  function cueHasCut(cue:SubtitleCue) {
+    return timelineCuts.some(c=>Math.abs(c.startSeconds-cue.start)<0.005&&Math.abs(c.endSeconds-cue.end)<0.005);
+  }
+  function addSubtitleCut(cue:SubtitleCue,index:number) {
+    if(cueHasCut(cue)){setMessage("Este intervalo já está na fila de cortes.");return;}
+    if(timelineCuts.length>=30){setError("Máximo de 30 cortes.");return;}
+    if(timelineCuts.some(c=>cue.start<c.endSeconds&&cue.end>c.startSeconds)){setError("O intervalo se sobrepõe a outro corte.");return;}
+    if(!Number.isFinite(cue.start)||!Number.isFinite(cue.end)||cue.start<0||cue.end<=cue.start){setError("Intervalo inválido.");return;}
+    setTimelineCuts(current=>[...current,{startSeconds:cue.start,endSeconds:cue.end}]);
+    setError("");setMessage("Corte adicionado à fila: "+formatMinutesSeconds(cue.start)+"-"+formatMinutesSeconds(cue.end));
+    if(scissorsTimer.current!==null)clearTimeout(scissorsTimer.current);
+    setAddedCueIndex(index);
+    scissorsTimer.current=setTimeout(()=>{setAddedCueIndex(null);scissorsTimer.current=null;},2500);
+  }
   const copyTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
-  useEffect(()=>()=>{if(copyTimer.current!==null)clearTimeout(copyTimer.current);},[]);
+  useEffect(()=>()=>{if(copyTimer.current!==null)clearTimeout(copyTimer.current);if(scissorsTimer.current!==null)clearTimeout(scissorsTimer.current);},[]);
   async function copyCueRange(cue: SubtitleCue,index:number) {
     const interval=formatMinutesSeconds(cue.start)+"-"+formatMinutesSeconds(cue.end);
     try {
@@ -664,13 +680,13 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
           <p>Edite apenas o texto. Os tempos originais são preservados. Use o reprodutor para escutar os trechos.</p>
           {subtitlePreview&&<video controls preload="metadata" src={subtitlePreview} onTimeUpdate={event=>{if(playingCueEnd!==null&&event.currentTarget.currentTime>=playingCueEnd){event.currentTarget.pause();setPlayingCueEnd(null);}}} style={{width:"100%",maxHeight:"260px"}} />}
           <div style={{maxHeight:"420px",overflowY:"auto"}}>
-            {subtitleCues.map((cue,index)=><div key={index} style={{display:"flex",gap:"0.5rem",alignItems:"center",padding:"0.4rem 0",borderBottom:"1px solid #777"}}>
+            {subtitleCues.map((cue,index)=><div key={index} style={{display:"flex",gap:"0.5rem",alignItems:"center",padding:"0.4rem 0",borderBottom:"1px solid #777",borderRadius:"5px",background:addedCueIndex===index?"rgba(34,197,94,0.16)":cueHasCut(cue)?"rgba(100,116,139,0.12)":undefined}}>
               <button type="button" title="Ouvir trecho" onClick={()=>{
                 const player=document.querySelector<HTMLVideoElement>('video[src^="http://127.0.0.1:4789/subtitle-preview/"]');
                 if(player){setPlayingCueEnd(cue.end);player.currentTime=cue.start;void player.play();}
               }}>▶</button>
               <label style={{flex:1}}>
-                <span style={{display:"flex",alignItems:"center",gap:"0.35rem",fontSize:"0.8rem"}}><span>{formatMinutesSeconds(cue.start)}–{formatMinutesSeconds(cue.end)}</span><button type="button" title="Copiar intervalo para corte" aria-label={"Copiar intervalo "+formatMinutesSeconds(cue.start)+"-"+formatMinutesSeconds(cue.end)} onClick={()=>void copyCueRange(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem",border:"none",background:"transparent",color:"inherit",cursor:"pointer"}}>{copiedCueIndex===index?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>}</button></span>
+                <span style={{display:"flex",alignItems:"center",gap:"0.35rem",fontSize:"0.8rem"}}><span>{formatMinutesSeconds(cue.start)}–{formatMinutesSeconds(cue.end)}</span><button type="button" title="Copiar intervalo para corte" aria-label={"Copiar intervalo "+formatMinutesSeconds(cue.start)+"-"+formatMinutesSeconds(cue.end)} onClick={()=>void copyCueRange(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem",border:"none",background:"transparent",color:"inherit",cursor:"pointer"}}>{copiedCueIndex===index?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>}</button><button type="button" title={cueHasCut(cue)?"Corte já adicionado":"Adicionar à fila de cortes"} aria-label={"Adicionar corte "+formatMinutesSeconds(cue.start)+"-"+formatMinutesSeconds(cue.end)} disabled={generating||cueHasCut(cue)} onClick={()=>addSubtitleCut(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem",border:"none",background:"transparent",color:"inherit",cursor:cueHasCut(cue)?"default":"pointer",opacity:cueHasCut(cue)&&addedCueIndex!==index?0.65:1}}>{cueHasCut(cue)?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M14 10l6-6M8.1 15.9 10 14"/></svg>}</button></span>
                 <input type="text" maxLength={500} value={cue.text} disabled={generating} onChange={event=>setSubtitleCues(current=>current.map((item,i)=>i===index?{...item,text:event.target.value}:item))} style={{display:"block",width:"100%"}} />
               </label>
             </div>)}
