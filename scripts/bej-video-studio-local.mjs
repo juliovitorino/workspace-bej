@@ -1,6 +1,6 @@
 import {createServer} from "node:http";
 import {spawn} from "node:child_process";
-import {existsSync,mkdirSync,renameSync,rmSync,statSync,writeFileSync,readFileSync,readdirSync,createReadStream} from "node:fs";
+import {existsSync,mkdirSync,renameSync,rmSync,statSync,writeFileSync,readFileSync,readdirSync,createReadStream,statfsSync} from "node:fs";
 import {resolve,join} from "node:path";
 import {fileURLToPath} from "node:url";
 const root=resolve(fileURLToPath(new URL("..",import.meta.url)));
@@ -265,6 +265,57 @@ function listImages(intentionId){
  if(!existsSync(folder)||!statSync(folder).isDirectory())return [];
  return readdirSync(folder,{withFileTypes:true}).filter(entry=>entry.isFile()&&imageFilename.test(entry.name)).map(entry=>({name:entry.name})).sort((a,b)=>a.name.localeCompare(b.name));
 }
+const DISK_MULTIPLIER=5;
+async function commandAvailable(command,args=["-version"]){
+ return new Promise(ok=>{
+  const p=spawn(command,args,{stdio:"ignore"});
+  p.on("error",()=>ok(false));p.on("close",code=>ok(code===0));
+ });
+}
+async function environmentCheck(id){
+ const checks=[];
+ const add=(key,status,message)=>checks.push({key,status,message});
+ const paths=productionPaths(id);
+ const folderOk=existsSync(paths.folder)&&statSync(paths.folder).isDirectory();
+ add("folder",folderOk?"ok":"error",folderOk?"Pasta encontrada: videos/"+id:"Pasta ausente: videos/"+id+"/");
+ const fileOk=folderOk&&existsSync(paths.input)&&statSync(paths.input).isFile()&&statSync(paths.input).size>0;
+ add("video",fileOk?"ok":"error",fileOk?"MP4 original encontrado":"Arquivo ausente ou vazio: videos/"+id+"/"+id+".mp4");
+ const [ffmpegOk,ffprobeOk,pythonOk]=await Promise.all([commandAvailable("ffmpeg"),commandAvailable("ffprobe"),commandAvailable(python,["--version"])]);
+ add("ffmpeg",ffmpegOk?"ok":"error",ffmpegOk?"FFmpeg disponível":"FFmpeg não encontrado no PATH");
+ add("ffprobe",ffprobeOk?"ok":"error",ffprobeOk?"FFprobe disponível":"FFprobe não encontrado no PATH");
+ add("python",pythonOk?"ok":"error",pythonOk?"Python disponível":"Python não encontrado: "+python);
+ if(fileOk&&ffprobeOk){
+  const probe=async args=>new Promise(ok=>{
+   const p=spawn("ffprobe",["-v","error",...args,paths.input]);let out="";
+   p.stdout.on("data",v=>out+=v);p.on("error",()=>ok(false));p.on("close",code=>ok(code===0&&out.trim().length>0));
+  });
+  const [videoOk,audioOk]=await Promise.all([
+   probe(["-select_streams","v:0","-show_entries","stream=codec_type","-of","csv=p=0"]),
+   probe(["-select_streams","a:0","-show_entries","stream=codec_type","-of","csv=p=0"])
+  ]);
+  add("videoStream",videoOk?"ok":"error",videoOk?"Faixa de vídeo válida":"MP4 sem faixa de vídeo válida");
+  add("audioStream",audioOk?"ok":"error",audioOk?"Faixa de áudio encontrada":"MP4 sem faixa de áudio");
+ }
+ if(folderOk){
+  const test=join(paths.folder,".bej-environment-check-"+process.pid+"-"+Date.now());
+  try{writeFileSync(test,"ok",{flag:"wx"});add("write","ok","Permissão de escrita confirmada");}
+  catch{add("write","error","Sem permissão de escrita na pasta da intenção");}
+  finally{rmSync(test,{force:true});}
+ }
+ let disk=null;
+ if(fileOk){
+  try{
+   const fs=statfsSync(paths.folder,{bigint:true});
+   const available=Number(fs.bavail*fs.bsize),required=statSync(paths.input).size*DISK_MULTIPLIER;
+   disk={available,required,multiplier:DISK_MULTIPLIER};
+   const fmt=n=>(n/1073741824).toFixed(2)+" GB";
+   const status=available<required*0.5?"error":available<required?"warning":"ok";
+   add("disk",status,"Disco: "+fmt(available)+" livres; reserva recomendada "+fmt(required)+" (5x MP4)."+(status==="error"?" Espaço insuficiente para processar.":status==="warning"?" Atenção: abaixo da reserva recomendada.":""));
+  }catch{add("disk","warning","Não foi possível consultar o espaço livre. Confira manualmente antes de renderizar.");}
+ }
+ add("busy",busy?"warning":"ok",busy?"Já existe processamento em andamento":"Nenhum processamento em andamento");
+ return {ok:!checks.some(c=>c.status==="error"),checks,disk};
+}
 const server=createServer(async(req,res)=>{
  const origin=req.headers.origin;
  if(origin&&allowed.has(origin)){res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Access-Control-Allow-Methods","GET, POST, OPTIONS");res.setHeader("Access-Control-Allow-Headers","Content-Type");res.setHeader("Vary","Origin");}
@@ -272,6 +323,13 @@ const server=createServer(async(req,res)=>{
  if(req.method==="OPTIONS"){res.writeHead(origin&&allowed.has(origin)?204:403);res.end();return;}
  if(req.method==="GET"&&(!origin||allowed.has(origin))){
   const url=new URL(req.url||"/","http://127.0.0.1:"+port);
+  if(url.pathname==="/environment-check"){
+   const id=url.searchParams.get("intentionId")||"";
+   if(!intentionFolder.test(id)){res.writeHead(400);res.end(JSON.stringify({error:"ID da intenção inválido."}));return;}
+   try{res.end(JSON.stringify(await environmentCheck(id)));}
+   catch(e){res.writeHead(500);res.end(JSON.stringify({error:"Falha no diagnóstico: "+e.message}));}
+   return;
+  }
   if(url.pathname==="/subtitle-corrections"){
    const id=url.searchParams.get("intentionId")||"";
    if(!intentionFolder.test(id)){res.writeHead(400);res.end(JSON.stringify({error:"Intenção inválida."}));return;}
@@ -351,6 +409,13 @@ const server=createServer(async(req,res)=>{
  let data;try{data=JSON.parse(body);}catch{res.writeHead(400);res.end(JSON.stringify({error:"Roteiro inválido."}));return;}
  if(!intentionFolder.test(data.intentionId||"")){res.writeHead(400);res.end(JSON.stringify({error:"ID da intenção obrigatório ou inválido."}));return;}
  const {folder,input,preview,temporary,subtitles,scriptFile,cutsFile,manuallyCut,cutPlan,approvedFile,output,previewInput,timelineCut,cuesFile,draftFile,reviewState,correctionsFile}=productionPaths(data.intentionId);
+ if(["/generate","/review-cuts","/render-subtitles","/render-imported-subtitles","/prepare-imported-preview"].includes(req.url)){
+  try{
+   const diagnostic=await environmentCheck(data.intentionId);
+   if(!diagnostic.ok){res.writeHead(400);res.end(JSON.stringify({error:"Ambiente não preparado: "+diagnostic.checks.filter(c=>c.status==="error").map(c=>c.message).join("; "),diagnostic}));return;}
+  }catch(e){res.writeHead(500);res.end(JSON.stringify({error:"Falha na validação do ambiente: "+e.message}));return;}
+ }
+
  if(req.url==="/prepare-imported-preview"){
   if(!existsSync(input)){res.writeHead(400);res.end(JSON.stringify({error:"Vídeo original não encontrado."}));return;}
   if(!Array.isArray(data.cues)||!data.cues.length||data.cues.some(c=>!Number.isFinite(c.start)||!Number.isFinite(c.end)||c.start<0||c.end<=c.start)){res.writeHead(400);res.end(JSON.stringify({error:"Legendas inválidas."}));return;}
