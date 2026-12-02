@@ -164,6 +164,16 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
   function cueHasCut(cue:SubtitleCue) {
     return timelineCuts.some(c=>Math.abs(c.startSeconds-cue.start)<0.005&&Math.abs(c.endSeconds-cue.end)<0.005);
   }
+  async function pasteSubtitleText(index:number){
+    try{
+      const text=(await navigator.clipboard.readText()).trim();
+      if(!text){setError("A área de transferência está vazia.");return;}
+      if(/[\r\n]/.test(text)){setError("Cole apenas uma linha de legenda por vez.");return;}
+      if(text.length>500){setError("A legenda deve ter no máximo 500 caracteres.");return;}
+      setSubtitleCues(current=>current.map((cue,i)=>i===index?{...cue,text}:cue));
+      setError("");setMessage("Texto colado na legenda "+(index+1)+".");
+    }catch{setError("Não foi possível acessar a área de transferência. Verifique a permissão do navegador.");}
+  }
   function addSubtitleCut(cue:SubtitleCue,index:number) {
     if(cueHasCut(cue)){setMessage("Este intervalo já está na fila de cortes.");return;}
     if(timelineCuts.length>=30){setError("Máximo de 30 cortes.");return;}
@@ -739,7 +749,12 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
               }}>▶</button>
               <label style={{flex:1}}>
                 <span style={{display:"flex",alignItems:"center",gap:"0.35rem",fontSize:"0.8rem"}}><span>{formatMinutesSeconds(cue.start)}–{formatMinutesSeconds(cue.end)}</span><button type="button" title="Copiar intervalo para corte" aria-label={"Copiar intervalo "+formatMinutesSeconds(cue.start)+"-"+formatMinutesSeconds(cue.end)} onClick={()=>void copyCueRange(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem",border:"none",background:"transparent",color:"inherit",cursor:"pointer"}}>{copiedCueIndex===index?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>}</button><button type="button" title={cueHasCut(cue)?"Corte já adicionado":"Adicionar à fila de cortes"} aria-label={"Adicionar corte "+formatMinutesSeconds(cue.start)+"-"+formatMinutesSeconds(cue.end)} disabled={generating||cueHasCut(cue)} onClick={()=>addSubtitleCut(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem",border:"none",background:"transparent",color:"inherit",cursor:cueHasCut(cue)?"default":"pointer",opacity:cueHasCut(cue)&&addedCueIndex!==index?0.65:1}}>{cueHasCut(cue)?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M14 10l6-6M8.1 15.9 10 14"/></svg>}</button></span>
+                <div style={{display:"flex",alignItems:"center",gap:"0.35rem"}}>
+                  <button type="button" className="secondary-button" disabled={generating} title="Colar texto nesta legenda" aria-label={"Colar texto na legenda "+(index+1)} onClick={()=>void pasteSubtitleText(index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"34px",height:"34px",padding:"6px",flexShrink:0}}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6"/></svg>
+                  </button>
                 <input type="text" maxLength={500} value={cue.text} disabled={generating} onChange={event=>setSubtitleCues(current=>current.map((item,i)=>i===index?{...item,text:event.target.value}:item))} style={{display:"block",width:"100%"}} />
+                </div>
               </label>
             </div>)}
           </div>
