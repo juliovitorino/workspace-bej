@@ -27,6 +27,7 @@ interface CutCandidate { id: number; recognized: string; start: number; end: num
 interface CutProposal { id: number; phrase: string; candidates: CutCandidate[]; }
 interface CutSelection { id: number; candidateId: number; approved: boolean; }
 interface SubtitleCue {start:number;end:number;text:string;}
+interface EnvironmentDiagnostic {ok:boolean;checks:{key:string;status:"ok"|"warning"|"error";message:string}[];}
 function formatMinutesSeconds(seconds: number): string {
   const total = Math.max(0, Math.round(seconds * 10));
   const minutes = Math.floor(total / 600);
@@ -141,6 +142,10 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const [imageLibraryError, setImageLibraryError] = useState("");
   const [imagesLoading, setImagesLoading] = useState(false);
   const [intentionIdCopied, setIntentionIdCopied] = useState(false);
+  const [environment,setEnvironment]=useState<EnvironmentDiagnostic|null>(null);
+  const [environmentLoading,setEnvironmentLoading]=useState(false);
+  const [environmentError,setEnvironmentError]=useState("");
+  const [environmentOpen,setEnvironmentOpen]=useState(true);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [generating, setGenerating] = useState(false);
@@ -222,6 +227,18 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     }catch(cause){setError(cause instanceof Error?cause.message:"Falha ao preparar a prévia.");setMessage("");}
     finally{setPreparingImportedPreview(false);}
   }
+
+  async function checkEnvironment(){
+    setEnvironmentLoading(true);setEnvironmentError("");
+    try{
+      const response=await fetch("http://127.0.0.1:4789/environment-check?intentionId="+encodeURIComponent(intentionId));
+      const result:EnvironmentDiagnostic&{error?:string}=await response.json();
+      if(!response.ok||!Array.isArray(result.checks))throw new Error(result.error||"Diagnóstico indisponível.");
+      setEnvironment(result);
+    }catch(e){setEnvironment(null);setEnvironmentError(e instanceof Error?e.message:"Inicie npm run studio para validar o ambiente.");}
+    finally{setEnvironmentLoading(false);}
+  }
+  useEffect(()=>{void checkEnvironment();},[intentionId]);
 
   const relevant = productions.filter(entry => entry.intentionId === intentionId)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -577,6 +594,18 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       <article className="detail-panel" role="dialog" aria-modal="true" aria-label="Preparar vídeo" onMouseDown={event => event.stopPropagation()} style={{ maxWidth: "760px" }}>
         <button type="button" className="close-button" onClick={onClose} aria-label="Fechar">×</button>
         <h2>🎬 Preparar vídeo</h2>
+        <section aria-label="Diagnóstico do ambiente" style={{border:"1px solid #888",borderRadius:"8px",padding:"0.75rem",marginBottom:"1rem"}}>
+          <div style={{display:"flex",alignItems:"center",gap:"0.5rem",flexWrap:"wrap"}}>
+            <button type="button" className="secondary-button" aria-expanded={environmentOpen} onClick={()=>setEnvironmentOpen(v=>!v)}>🛡️ Diagnóstico do ambiente {environment?.ok?"✅":environment?"⚠️":""} {environmentOpen?"▴":"▾"}</button>
+            <button type="button" className="secondary-button" disabled={environmentLoading} onClick={()=>void checkEnvironment()}>{environmentLoading?"⏳ Verificando...":"🔄 Revalidar ambiente"}</button>
+          </div>
+          {environmentOpen&&<>
+            {environmentError&&<p role="alert">{environmentError}</p>}
+            {environment?.checks.map(item=><p key={item.key} style={{margin:"0.4rem 0",overflowWrap:"anywhere"}}>{item.status==="ok"?"✅":item.status==="warning"?"⚠️":"❌"} {item.message}</p>)}
+            {environment&&!environment.ok&&<p role="alert"><strong>Corrija os itens ❌ antes de processar o vídeo.</strong></p>}
+            {environment?.ok&&<p>Ambiente pronto. Alertas ⚠️ permitem continuar, mas merecem atenção.</p>}
+          </>}
+        </section>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
           <span style={{ fontWeight: 600 }}>ID da intenção:</span>
           <code style={{ overflowWrap: "anywhere", minWidth: 0, flex: "1 1 160px" }}>{intentionId}</code>
