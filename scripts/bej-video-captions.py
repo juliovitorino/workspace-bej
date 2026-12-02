@@ -125,11 +125,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 parts.append(clean)
         break_at = subtitle_line_break(words)
         rendered = " ".join(parts) if break_at is None else " ".join(parts[:break_at]) + r"\N" + " ".join(parts[break_at:])
-        primary_margin = 295 if simultaneous else 245
+        # Keep both simultaneous captions above YouTube Shorts bottom controls.
+        primary_margin = 475 if simultaneous else 245
         lines.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Default,,0,0,{primary_margin},,{rendered}\n")
         if simultaneous:
             secondary = simultaneous.replace("{", "(").replace("}", ")").replace("\\", "/")
-            lines.append(f"Dialogue: 1,{ass_time(start)},{ass_time(end)},Simultaneous,,0,0,185,,{secondary}\n")
+            lines.append(f"Dialogue: 1,{ass_time(start)},{ass_time(end)},Simultaneous,,0,0,365,,{secondary}\n")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(lines), encoding="utf-8")
     print(f"Destaques do roteiro reconhecidos: {matched}/{len(seen)} expressões únicas", flush=True)
