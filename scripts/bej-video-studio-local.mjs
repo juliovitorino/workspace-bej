@@ -323,6 +323,13 @@ const server=createServer(async(req,res)=>{
  if(req.method==="OPTIONS"){res.writeHead(origin&&allowed.has(origin)?204:403);res.end();return;}
  if(req.method==="GET"&&(!origin||allowed.has(origin))){
   const url=new URL(req.url||"/","http://127.0.0.1:"+port);
+  if(url.pathname==="/environment-check"){
+   const id=url.searchParams.get("intentionId")||"";
+   if(!intentionFolder.test(id)){res.writeHead(400);res.end(JSON.stringify({error:"ID da intenção inválido."}));return;}
+   try{res.end(JSON.stringify(await environmentCheck(id)));}
+   catch(e){res.writeHead(500);res.end(JSON.stringify({error:"Falha no diagnóstico: "+e.message}));}
+   return;
+  }
   if(url.pathname==="/subtitle-corrections"){
    const id=url.searchParams.get("intentionId")||"";
    if(!intentionFolder.test(id)){res.writeHead(400);res.end(JSON.stringify({error:"Intenção inválida."}));return;}
@@ -402,6 +409,13 @@ const server=createServer(async(req,res)=>{
  let data;try{data=JSON.parse(body);}catch{res.writeHead(400);res.end(JSON.stringify({error:"Roteiro inválido."}));return;}
  if(!intentionFolder.test(data.intentionId||"")){res.writeHead(400);res.end(JSON.stringify({error:"ID da intenção obrigatório ou inválido."}));return;}
  const {folder,input,preview,temporary,subtitles,scriptFile,cutsFile,manuallyCut,cutPlan,approvedFile,output,previewInput,timelineCut,cuesFile,draftFile,reviewState,correctionsFile}=productionPaths(data.intentionId);
+ if(["/generate","/review-cuts","/render-subtitles","/render-imported-subtitles","/prepare-imported-preview"].includes(req.url)){
+  try{
+   const diagnostic=await environmentCheck(data.intentionId);
+   if(!diagnostic.ok){res.writeHead(400);res.end(JSON.stringify({error:"Ambiente não preparado: "+diagnostic.checks.filter(c=>c.status==="error").map(c=>c.message).join("; "),diagnostic}));return;}
+  }catch(e){res.writeHead(500);res.end(JSON.stringify({error:"Falha na validação do ambiente: "+e.message}));return;}
+ }
+
  if(req.url==="/prepare-imported-preview"){
   if(!existsSync(input)){res.writeHead(400);res.end(JSON.stringify({error:"Vídeo original não encontrado."}));return;}
   if(!Array.isArray(data.cues)||!data.cues.length||data.cues.some(c=>!Number.isFinite(c.start)||!Number.isFinite(c.end)||c.start<0||c.end<=c.start)){res.writeHead(400);res.end(JSON.stringify({error:"Legendas inválidas."}));return;}
