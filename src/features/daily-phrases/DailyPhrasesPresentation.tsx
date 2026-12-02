@@ -6,6 +6,7 @@ import type { HashmapExampleV4 } from "../../types/hashmap";
 import { cancelStudyAudio } from "../study/studyAudio";
 import { playNeuralExampleAudio } from "../study/neuralExampleAudio";
 import "./dailyPhrasesPresentation.css";
+import { ShuffleIcon } from "./ShuffleIcon";
 
 const iconPaths = {
   presentation: <><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4M8 8l3 3 5-5"/></>,
@@ -46,12 +47,14 @@ type Props = {
   language: StudentLanguage;
   sourceLanguage: SourceLanguage;
   onClose: (position: number) => void;
+  shuffle: boolean;
+  onToggleShuffle: () => void;
 };
 
 const SLIDE_SECONDS = 10;
 const CELEBRATION_MS = 4200;
 
-export function DailyPhrasesPresentation({ cards, initialIndex, language, sourceLanguage, onClose }: Props) {
+export function DailyPhrasesPresentation({ cards, initialIndex, language, sourceLanguage, onClose, shuffle, onToggleShuffle }: Props) {
   const [index, setIndex] = useState(initialIndex % cards.length);
   const [paused, setPaused] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
@@ -110,6 +113,12 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
     if (celebrationRef.current || !cards.length) return;
     resetSlide((indexRef.current - 1 + cards.length) % cards.length);
   }, [cards.length, resetSlide]);
+
+  const toggleShuffle = useCallback(() => {
+    if (celebrationRef.current) return;
+    resetSlide(0);
+    onToggleShuffle();
+  }, [onToggleShuffle, resetSlide]);
 
   const togglePause = useCallback(() => {
     setPaused(value => {
@@ -221,6 +230,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
           <button type="button" onClick={togglePause} aria-label={paused ? "Continuar" : "Pausar"} title={paused ? "Continuar" : "Pausar"}><PresentationIcon name={paused ? "play" : "pause"} /></button>
           <button type="button" onClick={advance} aria-label="Próximo slide" title="Próximo"><PresentationIcon name="next" /></button>
           <button type="button" onClick={() => { setAudioEnabled(v => !v); stopAudio(); }} aria-label={audioEnabled ? "Desativar áudio automático" : "Ativar áudio automático"} title="Áudio automático"><PresentationIcon name={audioEnabled ? "volume" : "muted"} /></button>
+          <button type="button" className={shuffle ? "is-shuffle-active" : ""} onClick={toggleShuffle} aria-label={shuffle ? "Desativar modo aleatório" : "Ativar modo aleatório"} aria-pressed={shuffle} title={shuffle ? "Modo aleatório ligado" : "Modo aleatório desligado"}><ShuffleIcon /></button>
           <button type="button" onClick={() => setControlsVisible(false)} aria-label="Ocultar controles" title="Ocultar controles"><PresentationIcon name="eyeOff" /></button>
           <button type="button" onClick={() => onClose(indexRef.current)} aria-label="Sair da apresentação" title="Sair da apresentação"><PresentationIcon name="exit" /></button>
         </div>
