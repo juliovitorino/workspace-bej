@@ -121,9 +121,10 @@ export function buildVideoEditingPrompt(production: Pick<Production, "title" | "
   ].join("\n");
 }
 
-export function VideoPreparation({ intentionId, initialTitle, onClose }: {
+export function VideoPreparation({ intentionId, initialTitle, intentionPattern, onClose }: {
   intentionId: string;
   initialTitle: string;
+  intentionPattern?: string;
   onClose: () => void;
 }) {
   const [productions, setProductions] = useState<Production[]>(readProductions);
@@ -650,7 +651,10 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
           </div>
         </div>
         <textarea id="bej-video-script" value={script} onChange={event => { setScript(event.target.value); setProposals([]); setSelections([]); setMessage(""); }} rows={13} placeholder="Cole aqui o texto copiado da Pílula YouTube. Você poderá substituí-lo depois da gravação." style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
-        <label htmlFor="bej-video-pattern">🧩 Padrão de uso (opcional)</label>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem", flexWrap: "wrap" }}>
+          <label htmlFor="bej-video-pattern">🧩 Padrão de uso (opcional)</label>
+          <button type="button" className="secondary-button" disabled={!intentionPattern?.trim() || generating} title={intentionPattern?.trim() ? "Importar padrão desta intenção" : "Esta intenção não possui padrão cadastrado"} onClick={() => setUsagePattern(intentionPattern?.trim() ?? "")}>📥 Importar padrão</button>
+        </div>
         <textarea id="bej-video-pattern" rows={2} maxLength={300} value={usagePattern} onChange={event => setUsagePattern(event.target.value)} placeholder="back in the day / back then + clause" style={{ display: "block", width: "100%", marginBottom: "0.5rem" }}/>
         <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginBottom: "1rem" }}>
           <label>Início (minuto:segundo do vídeo editado) <input type="text" inputMode="numeric" placeholder="01:25" value={usagePatternStartText} onChange={event => { const value = event.target.value; setUsagePatternStartText(value); const parsed = parseMinutesSeconds(value); if (parsed !== null) setUsagePatternStart(parsed); }} style={{ display: "block", width: "9rem" }}/></label>
