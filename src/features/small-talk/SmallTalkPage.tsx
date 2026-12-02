@@ -142,7 +142,6 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
   const [newAnswer, setNewAnswer] = useState('');
   const [newLevel, setNewLevel] = useState<'a1' | 'a2' | 'b1' | 'b2' | 'c1' | ''>('');
   const [showDeleted, setShowDeleted] = useState(false);
-  const [orderMode, setOrderMode] = useState(false);
   const [occurrences, setOccurrences] = useState<Record<string, number>>(() => readLocalJson<Record<string, number>>(OCCURRENCES_KEY, {}));
   const [occurrenceFilter, setOccurrenceFilter] = useState<OccurrenceFilter>('all');
   const [occurrenceSort, setOccurrenceSort] = useState<OccurrenceSort>('manual');
@@ -192,12 +191,6 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     const next = updateCardOrder(topicOrders, topicId, ids);
     try { saveCardOrders(next); setTopicOrders(next); setOrderError(''); }
     catch { setOrderError('Não foi possível salvar a ordem dos cards neste dispositivo.'); }
-  }
-
-  function resetCardOrder() {
-    const next = updateCardOrder(topicOrders, topicId, []);
-    try { saveCardOrders(next); setTopicOrders(next); setOrderError(''); }
-    catch { setOrderError('Não foi possível restaurar a ordem original.'); }
   }
 
   function occurrenceCount(id: string): number {
@@ -1126,15 +1119,8 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     {!allTopicsSelected && <>
     <header className="results-header">
       <h3>{loading ? 'Carregando...' : `${topic?.title ?? ''} — ${filtered.length} perguntas`}</h3>
-      <div className="small-talk-actions">
-        <button type="button" className="secondary-button" aria-pressed={orderMode} disabled={loading || !topic} onClick={() => setOrderMode(v => !v)}>
-          <SmallTalkIcon name={orderMode ? 'check' : 'sort'}/> {orderMode ? 'Concluir ordenação' : 'Ordenar cards'}
-        </button>
-        {orderMode && <button type="button" className="secondary-button" disabled={!topicOrders[topicId]?.ids.length} onClick={resetCardOrder}>Restaurar ordem original</button>}
-      </div>
       {orderError && <p role="alert">{orderError}</p>}
       {occurrenceError && <p role="alert">{occurrenceError}</p>}
-      {orderMode && <p className="settings-dialog-help">Use as setas para mudar a ordem dos cards. A ordem é salva neste dispositivo. Filtros e ordenação por ocorrências também afetam a sequência e a numeração da impressão.</p>}
     </header>
     {duplicateMessage && <p role="status" className="settings-dialog-help">{duplicateMessage}</p>}
     <p className="small-talk-answer-summary" role="status">{filtered.filter(item => Boolean(answerFor(item).trim())).length} respondidas · {filtered.filter(item => !answerFor(item).trim()).length} pendentes</p>
@@ -1170,11 +1156,11 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
            <span className="small-talk-card-chevron" aria-hidden="true">{expanded ? '▴' : '▾'}</span>
         </button>
         {expanded && <div id={'small-talk-card-content-' + item.id} className="small-talk-card-content">
-        {orderMode && <div className="small-talk-order-controls">
+        <div className="small-talk-order-controls">
           <span>Posição {orderedTopicItems.findIndex(card => card.id === item.id) + 1}</span>
           <button type="button" className="small-talk-icon-button" title="Mover card para cima" aria-label="Mover card para cima" disabled={orderedTopicItems[0]?.id === item.id} onClick={() => moveCard(item.id, -1)}><SmallTalkIcon name="arrow-up"/></button>
           <button type="button" className="small-talk-icon-button" title="Mover card para baixo" aria-label="Mover card para baixo" disabled={orderedTopicItems[orderedTopicItems.length - 1]?.id === item.id} onClick={() => moveCard(item.id, 1)}><SmallTalkIcon name="arrow-down"/></button>
-        </div>}
+        </div>
         {authorMode && <div className="small-talk-occurrences" aria-label="Ocorrências desta pergunta no HelloTalk">
           <span>HelloTalk: <strong>{occurrenceCount(item.id)}</strong> ocorrência(s)</span>
           <button type="button" className="small-talk-icon-button" aria-label="Remover uma ocorrência HelloTalk" title="Corrigir ocorrência (-1)" disabled={occurrenceCount(item.id) === 0} onClick={() => changeOccurrence(item.id, -1)}><SmallTalkIcon name="minus"/></button>
