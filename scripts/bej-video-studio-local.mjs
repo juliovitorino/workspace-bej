@@ -524,9 +524,8 @@ const server=createServer(async(req,res)=>{
     }
     const sourceSeconds=await videoDuration(source);
     const t=Date.now();
-    await run(python,["scripts/bej-video-silences.py",source,"--output",preview,"--min-silence",String(silence.minSilence),"--min-cut",String(silence.minCut),"--margin",String(silence.margin)],"Reconstrução de cortes de silêncio",describeEstimate("Etapa 1/3 · Corte de silêncios",sourceSeconds));
-    stages.push({label:"Reconstrução de cortes de silêncio",ms:Date.now()-t,videoSeconds:sourceSeconds});
-    if(cuts.length){
+    copyFileSync(source,preview); // Preserve pre-silence timeline.
+     if(cuts.length){
      const before=await videoDuration(preview);
      if(cuts.some(cut=>cut.endSeconds>before+0.01))throw Error("Cortes do JSON ultrapassam a duração reconstruída.");
      const cutStarted=Date.now();
@@ -545,7 +544,15 @@ const server=createServer(async(req,res)=>{
     }
     await assertVideoStream(preview,"Prévia reconstruída");
    }
-   const duration=await videoDuration(preview);
+   const finalBase=join(folder,".pilula-final-base.mp4");
+    const silence=state?.silenceSettings??data.silenceSettings;
+    if(!silence)throw Error("Parâmetros de silêncio ausentes. Gere nova transcrição.");
+    const silenceCuts=await finalSilence(preview,finalBase,silence,data.intentionId);
+    renderedCues=remapSubtitleCues(renderedCues,silenceCuts);
+    if(!renderedCues.length)throw Error("Os silêncios removeriam todas as legendas.");
+    overlays=remapImages(overlays,silenceCuts);
+    if(usagePattern?.trim()){const mapped=remapUsage(usagePatternStart,usagePatternDuration,silenceCuts);usagePatternStart=mapped.start;usagePatternDuration=mapped.duration;}
+    const duration=await videoDuration(finalBase);
    if(!Number.isFinite(duration)||duration<=0||renderedCues.some(cue=>cue.end>duration+0.15))throw Error("As legendas corrigidas não cabem na duração do vídeo reconstruído. O JSON foi preservado.");
    if(usagePattern?.trim()&&(usagePatternStart<0||usagePatternDuration<=0||usagePatternStart+usagePatternDuration>duration+0.1))throw Error("Padrão de uso fora da duração reconstruída.");
    if(overlays.some(item=>item.startSeconds<0||item.startSeconds+item.durationSeconds>duration+0.1))throw Error("Uma imagem ultrapassa a duração do vídeo reconstruído.");
@@ -556,7 +563,7 @@ const server=createServer(async(req,res)=>{
    await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile,"--cues-input",correctionsFile],"Legendas importadas (sem Whisper)");
    stages.push({label:"Legendas importadas (sem Whisper)",ms:Date.now()-start});
    if(usagePattern?.trim())addUsagePatternOverlay(subtitles,usagePattern.trim(),usagePatternStart,usagePatternDuration);
-   const args=imageRenderArgs(preview,overlays,data.intentionId);
+   const args=imageRenderArgs(finalBase,overlays,data.intentionId);
    args.splice(4,0,"-progress","pipe:2");
    start=Date.now();
    await run("ffmpeg",[...args,temporary],"Renderização direta com legendas importadas",describeEstimate("Renderização com legendas revisadas",duration));
