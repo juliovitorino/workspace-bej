@@ -591,19 +591,25 @@ const server=createServer(async(req,res)=>{
    });
    writeFileSync(draftFile,JSON.stringify(corrected,null,2)+"\n","utf-8");
    if(req.url==="/save-subtitles"){res.end(JSON.stringify({ok:true,saved:true}));return;}
-   writeFileSync(correctionsFile,JSON.stringify(corrected,null,2)+"\n","utf-8");
-   writeFileSync(scriptFile,state.script,"utf-8");
-   const captionsStarted=Date.now();
-   await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile,"--cues-input",correctionsFile],"Legendas revisadas (sem Whisper)");
-   reviewStages.push({label:"Legendas revisadas (sem Whisper)",ms:Date.now()-captionsStarted});
-   saveLastExecution(data.intentionId,[...(state.preparationStages||[]),...reviewStages]);
-   if(state.usagePattern?.trim()){const length=await videoDuration(preview);addUsagePatternOverlay(subtitles,state.usagePattern.trim(),state.usagePatternStart,Math.min(state.usagePatternDuration,length-state.usagePatternStart));}
-   const overlays=validateImageOverlays({intentionId:data.intentionId,imageOverlays:state.imageOverlays});
-   const args=imageRenderArgs(preview,overlays,data.intentionId);
-   args.splice(4,0,"-progress","pipe:2");
-   const started=Date.now();
+   const silence=state.silenceSettings;
+    if(!silence)throw Error("Revisão antiga sem parâmetros da nova ordem de silêncios. Transcreva novamente.");
+    const finalBase=join(folder,".pilula-final-base.mp4");
+    const cuts=await finalSilence(preview,finalBase,silence,data.intentionId);
+    const adjusted=remapSubtitleCues(corrected,cuts);
+    if(!adjusted.length)throw Error("Os silêncios removeriam todas as legendas.");
+    writeFileSync(correctionsFile,JSON.stringify(adjusted,null,2)+"\n","utf-8");
+    writeFileSync(scriptFile,state.script,"utf-8");
+    const captionsStarted=Date.now();
+    await run(python,["scripts/bej-video-captions.py",finalBase,"--output",subtitles,"--script",scriptFile,"--cues-input",correctionsFile],"Legendas revisadas após silêncios");
+    reviewStages.push({label:"Legendas revisadas após silêncios",ms:Date.now()-captionsStarted});
+    saveLastExecution(data.intentionId,[...(state.preparationStages||[]),...reviewStages]);
+    if(state.usagePattern?.trim()){const mapped=remapUsage(state.usagePatternStart,state.usagePatternDuration,cuts);addUsagePatternOverlay(subtitles,state.usagePattern.trim(),mapped.start,mapped.duration);}
+    const overlays=remapImages(validateImageOverlays({intentionId:data.intentionId,imageOverlays:state.imageOverlays}),cuts);
+    const args=imageRenderArgs(finalBase,overlays,data.intentionId);
+    args.splice(4,0,"-progress","pipe:2");
+    const started=Date.now();
    const renderStarted=Date.now();
-   const reviewDuration=await videoDuration(preview);
+   const reviewDuration=await videoDuration(finalBase);
    const reviewEstimate=describeEstimate("Renderização com legendas revisadas",reviewDuration);
    await run("ffmpeg",[...args,temporary],"Renderização com legendas revisadas",reviewEstimate);
    const reviewRenderMs=Date.now()-renderStarted;
@@ -723,7 +729,7 @@ const server=createServer(async(req,res)=>{
   if(!Number.isFinite(duration)||duration<=0)throw Error("Não foi possível identificar a duração do vídeo editado.");
   if(data.usagePattern?.trim()){
    if(data.usagePatternStart>=duration||data.usagePatternStart+data.usagePatternDuration>duration+0.1)throw Error("O intervalo do padrão de uso ultrapassa a duração do vídeo editado ("+duration.toFixed(1)+"s).");
-   addUsagePatternOverlay(subtitles,data.usagePattern.trim(),data.usagePatternStart,Math.min(data.usagePatternDuration,duration-data.usagePatternStart));
+   /* Padrão aplicado após corte final de silêncios */ 
    log("🧩 Padrão de uso: "+data.usagePatternStart+"s por "+data.usagePatternDuration+"s");
   }
   for(const item of imageOverlays){
