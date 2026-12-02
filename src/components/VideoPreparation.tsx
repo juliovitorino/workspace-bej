@@ -142,9 +142,6 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
   const [finalManualCuts,setFinalManualCuts] = useState<{startSeconds:number;endSeconds:number}[]>([]);
   const [finalCutStart,setFinalCutStart] = useState("00:00:00.000");
   const [finalCutEnd,setFinalCutEnd] = useState("00:00:00.000");
-  const [finalCutRendering,setFinalCutRendering] = useState(false);
-  const [finalCutResult,setFinalCutResult] = useState("");
-  const [finalCutElapsed,setFinalCutElapsed] = useState("");
   function parseFinalTime(value:string):number|null{
     const match=/^(\d{2,}):([0-5]\d):([0-5]\d)\.(\d{3})$/.exec(value.trim());
     if(!match)return null;
@@ -159,27 +156,9 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
     if(startSeconds===null||endSeconds===null||endSeconds<=startSeconds){setError("Informe início e fim válidos em hh:mm:ss.fff (fim maior que início).");return;}
     try{
       const merged=normalizeFinalManualCuts([...finalManualCuts,{startSeconds,endSeconds}]);
-      setFinalManualCuts(merged);setFinalCutResult("");setError("");
-      setMessage("Corte final adicionado. Exporte o JSON para preservar a lista.");
+      setFinalManualCuts(merged);setError("");
+      setMessage("Corte final adicionado. Será aplicado automaticamente após a renderização. Exporte o JSON para preservar a lista.");
     }catch(e){setError(e instanceof Error?e.message:"Corte final inválido.");}
-  }
-  async function renderFinalManualCuts(){
-    let cuts;
-    try{cuts=normalizeFinalManualCuts(finalManualCuts);if(!cuts.length)throw Error("Adicione pelo menos um corte final.");}
-    catch(e){setError(e instanceof Error?e.message:"Cortes finais inválidos.");return;}
-    setFinalCutRendering(true);setFinalCutResult("");setError("");setMessage("Aplicando cortes após pilula-editado.mp4...");
-    try{
-      const response=await fetch("http://127.0.0.1:4789/render-final-cuts",{
-        method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({intentionId,finalManualCuts:cuts})
-      });
-      const result:{ok?:boolean;file?:string;error?:string;timings?:{total:string}}=await response.json();
-      if(!response.ok||!result.ok)throw Error(result.error||"Falha ao aplicar cortes finais.");
-      setFinalCutResult(result.file||"pilula-liberada-youtube.mp4");
-      setFinalCutElapsed(result.timings?.total||"");
-      setMessage("Vídeo liberado para YouTube: "+result.file);
-    }catch(e){setError(e instanceof Error?e.message:"Falha nos cortes finais.");}
-    finally{setFinalCutRendering(false);}
   }
   const [silenceSettings,setSilenceSettings] = useState<SilenceSettings>({...NEW_SILENCE_DEFAULTS});
   const [localImages, setLocalImages] = useState<string[]>([]);
@@ -476,7 +455,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
     setUsagePatternDuration(entry.usagePatternDuration ?? 5);
     setImageOverlays(entry.imageOverlays ?? []);
     setTimelineCuts(entry.timelineCuts ?? []);
-    setFinalManualCuts(entry.finalManualCuts ?? []);setFinalCutResult("");
+    setFinalManualCuts(entry.finalManualCuts ?? []);
     setSilenceSettings(entry.silenceSettings ?? {...LEGACY_SILENCE_DEFAULTS});
     setProposals([]); setSelections([]);
     setError("");
@@ -509,7 +488,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
       try{
         const response=await fetch("http://127.0.0.1:4789/render-imported-subtitles",{
           method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts:[],silenceSettings})
+          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts:[],finalManualCuts,silenceSettings})
         });
         const result:{ok?:boolean;file?:string;note?:string;error?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização com legendas importadas.");
@@ -531,7 +510,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intentionId, script, customCuts:"", selections:[], usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts:[], silenceSettings, reviewSubtitles })
+        body: JSON.stringify({ intentionId, script, customCuts:"", selections:[], usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts:[], finalManualCuts, silenceSettings, reviewSubtitles })
       });
       const result: { ok?: boolean; review?: boolean; cues?: SubtitleCue[]; previewUrl?: string; error?: string; file?: string; note?: string; timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
@@ -593,7 +572,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
     try{
       const response=await fetch("http://127.0.0.1:4789"+(editingImportedSubtitles?"/render-imported-subtitles":"/render-subtitles"),{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts,silenceSettings}:{intentionId,cues:subtitleCues,timelineCuts})
+        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts,finalManualCuts,silenceSettings}:{intentionId,cues:subtitleCues,timelineCuts,finalManualCuts})
       });
       const result:{ok?:boolean;file?:string;error?:string;corrections?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
@@ -692,7 +671,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
       setUsagePatternDuration(incoming.usagePatternDuration ?? 5);
       setImageOverlays(incoming.imageOverlays ?? []);
       setTimelineCuts(incoming.timelineCuts ?? []);
-      setFinalManualCuts(incoming.finalManualCuts ?? []);setFinalCutResult("");
+      setFinalManualCuts(incoming.finalManualCuts ?? []);
       resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);
       setImportedSubtitleReview(incoming.correctedSubtitles?.length ? incoming.correctedSubtitles.map(cue=>({...cue})) : null);
     setSilenceSettings(incoming.silenceSettings ?? {...LEGACY_SILENCE_DEFAULTS});
@@ -744,7 +723,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
         <p>Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção.</p>
         <label htmlFor="bej-video-existing">Produções desta intenção</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
-          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setTimelineCuts([]); setFinalManualCuts([]);setFinalCutResult("");setProposals([]); setSelections([]); setMessage(""); }
+          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setTimelineCuts([]); setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
         }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
           <option value="">Nova produção</option>
@@ -866,27 +845,23 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
           <p>Etapa independente: os intervalos são removidos somente de <code>pilula-editado.mp4</code>, depois de concluída a renderização principal. O arquivo original é preservado.</p>
           <div style={{display:"flex",gap:"0.75rem",flexWrap:"wrap",alignItems:"end"}}>
             <label style={{flex:"1 1 160px"}}>Tempo inicial (hh:mm:ss.fff)
-              <input type="text" inputMode="numeric" placeholder="00:00:03.000" value={finalCutStart} onChange={event=>setFinalCutStart(event.target.value)} disabled={generating||finalCutRendering} style={{display:"block",width:"100%"}}/>
+              <input type="text" inputMode="numeric" placeholder="00:00:03.000" value={finalCutStart} onChange={event=>setFinalCutStart(event.target.value)} disabled={generating} style={{display:"block",width:"100%"}}/>
             </label>
             <label style={{flex:"1 1 160px"}}>Tempo final (hh:mm:ss.fff)
-              <input type="text" inputMode="numeric" placeholder="00:00:05.500" value={finalCutEnd} onChange={event=>setFinalCutEnd(event.target.value)} disabled={generating||finalCutRendering} style={{display:"block",width:"100%"}}/>
+              <input type="text" inputMode="numeric" placeholder="00:00:05.500" value={finalCutEnd} onChange={event=>setFinalCutEnd(event.target.value)} disabled={generating} style={{display:"block",width:"100%"}}/>
             </label>
-            <button type="button" className="secondary-button" disabled={generating||finalCutRendering||finalManualCuts.length>=100} onClick={addFinalManualCut}>＋ Adicionar corte</button>
+            <button type="button" className="secondary-button" disabled={generating||finalManualCuts.length>=100} onClick={addFinalManualCut}>＋ Adicionar corte</button>
           </div>
           <p>Lista de cortes finais ({finalManualCuts.length}) — intervalos sobrepostos ou consecutivos são consolidados.</p>
           {finalManualCuts.length>0&&<ol style={{paddingLeft:"1.5rem"}}>
             {finalManualCuts.map((cut,index)=><li key={index} style={{marginBottom:"0.35rem"}}>
               <span style={{fontVariantNumeric:"tabular-nums"}}>{formatFinalTime(cut.startSeconds)} → {formatFinalTime(cut.endSeconds)}</span>
-              <button type="button" className="secondary-button" title="Remover corte final" aria-label={"Remover corte final "+(index+1)} disabled={generating||finalCutRendering} onClick={()=>{setFinalManualCuts(current=>current.filter((_,i)=>i!==index));setFinalCutResult("");}} style={{marginLeft:"0.75rem",padding:"0.25rem 0.5rem"}}>
+              <button type="button" className="secondary-button" title="Remover corte final" aria-label={"Remover corte final "+(index+1)} disabled={generating} onClick={()=>{setFinalManualCuts(current=>current.filter((_,i)=>i!==index));}} style={{marginLeft:"0.75rem",padding:"0.25rem 0.5rem"}}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v7m4-7v7"/></svg>
               </button>
             </li>)}
           </ol>}
-          <button type="button" className="primary-button" disabled={generating||finalCutRendering||!finalManualCuts.length} onClick={()=>void renderFinalManualCuts()}>
-            {finalCutRendering?"⏳ Aplicando cortes finais...":"🎬 Gerar pilula-liberada-youtube.mp4"}
-          </button>
-          {finalCutResult&&<p role="status">✅ Arquivo gerado: <strong>{finalCutResult}</strong>{finalCutElapsed?" · Tempo: "+finalCutElapsed:""}</p>}
-          <p>Os intervalos ficam no JSON exportado como <code>finalManualCuts</code>. Para repetir o processo, ajuste a lista e gere novamente a partir de <code>pilula-editado.mp4</code>.</p>
+          <p>Os intervalos ficam no JSON exportado como <code>finalManualCuts</code>. Após cada renderização completa, o Studio gera automaticamente <code>pilula-liberada-youtube.mp4</code>: aplica a lista quando houver cortes ou copia <code>pilula-editado.mp4</code> quando estiver vazia. O vídeo editado é preservado.</p>
         </section>
         <p>Para usar no MacBook: execute <code>npm run studio</code> na raiz do repositório e abra o BEJ localmente com <code>npm run dev</code>. Esta versão remove silêncios, transcreve a fala e incorpora legendas e imagens temporizadas ao MP4 vertical. Revise as legendas: o reconhecimento pode errar. Os cortes por fala são aplicados antes dos silêncios e das legendas; revise o resultado antes de publicar.</p>
         {message && <p role="status">{message}</p>}
