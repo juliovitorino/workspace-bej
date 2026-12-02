@@ -397,7 +397,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       try{
         const response=await fetch("http://127.0.0.1:4789/render-imported-subtitles",{
           method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts,silenceSettings})
+          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts:[],silenceSettings})
         });
         const result:{ok?:boolean;file?:string;note?:string;error?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização com legendas importadas.");
@@ -408,7 +408,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       return;
     }
     if (!script.trim()) { setError("Cole o roteiro da Pílula."); return; }
-    if (customCuts.trim() && (!proposals.length || (selections.length !== proposals.length || selections.some(item => !item.approved)))) { setError("Analise e aprove todos os cortes antes de gerar."); return; }
+    
     if (usagePattern.trim() && (parseMinutesSeconds(usagePatternStartText) === null || !Number.isFinite(usagePatternStart) || usagePatternStart < 0 || !Number.isFinite(usagePatternDuration) || usagePatternDuration <= 0)) { setError("Informe início e duração válidos para o padrão de uso."); return; }
     if (!validateImages()) return;
     if(!validSilenceSettings(silenceSettings)){setError("Parâmetros de silêncio inválidos.");return;}
@@ -419,7 +419,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intentionId, script, customCuts, selections, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts, silenceSettings, reviewSubtitles })
+        body: JSON.stringify({ intentionId, script, customCuts:"", selections:[], usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts:[], silenceSettings, reviewSubtitles })
       });
       const result: { ok?: boolean; review?: boolean; cues?: SubtitleCue[]; previewUrl?: string; error?: string; file?: string; note?: string; timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
@@ -480,7 +480,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     try{
       const response=await fetch("http://127.0.0.1:4789"+(editingImportedSubtitles?"/render-imported-subtitles":"/render-subtitles"),{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts,silenceSettings}:{intentionId,cues:subtitleCues})
+        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts:[],silenceSettings}:{intentionId,cues:subtitleCues})
       });
       const result:{ok?:boolean;file?:string;error?:string;corrections?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
@@ -695,10 +695,10 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
           <button type="button" onClick={()=>setSilenceSettings({...NEW_SILENCE_DEFAULTS})}>Restaurar padrão recomendado</button>
         </section>
         <p>Entrada: <code>videos/{intentionId}/{intentionId}.mp4</code>. Saída: <code>videos/{intentionId}/pilula-editado.mp4</code>.</p>
-        <button type="button" className="primary-button" disabled={generating || !script.trim() || (Boolean(customCuts.trim()) && (!proposals.length || (selections.length !== proposals.length || selections.some(item => !item.approved))))} onClick={() => void generateVideo(false)}>
+        <button type="button" className="primary-button" disabled={generating || !script.trim()} onClick={() => void generateVideo(false)}>
           {generating ? "⏳ Gerando vídeo..." : "🎬 Gerar vídeo"}
         </button>
-        {script.trim() && (!usagePattern.trim() || (parseMinutesSeconds(usagePatternStartText) !== null && usagePatternDuration > 0)) && imageOverlays.every(item => item.startSeconds >= 0 && item.durationSeconds > 0 && item.widthPercent >= 10 && item.widthPercent <= 100) && <button type="button" disabled={generating || !script.trim() || (Boolean(customCuts.trim()) && (!proposals.length || selections.length !== proposals.length || selections.some(item=>!item.approved)))} onClick={()=>void generateVideo(true)} style={{marginLeft:"0.5rem"}}>
+        {script.trim() && (!usagePattern.trim() || (parseMinutesSeconds(usagePatternStartText) !== null && usagePatternDuration > 0)) && imageOverlays.every(item => item.startSeconds >= 0 && item.durationSeconds > 0 && item.widthPercent >= 10 && item.widthPercent <= 100) && <button type="button" disabled={generating || !script.trim()} onClick={()=>void generateVideo(true)} style={{marginLeft:"0.5rem"}}>
           {generating?"⏳ Processando...":"✏️ Transcrever e revisar legendas"}
         </button>}
         {subtitleCues.length>0&&<section ref={subtitleEditorRef} aria-label="Revisão manual das legendas em inglês" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
