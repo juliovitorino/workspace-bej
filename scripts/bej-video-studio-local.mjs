@@ -1,6 +1,6 @@
 import {createServer} from "node:http";
 import {spawn} from "node:child_process";
-import {existsSync,mkdirSync,renameSync,rmSync,statSync,writeFileSync,readFileSync,readdirSync,createReadStream,statfsSync} from "node:fs";
+import {existsSync,mkdirSync,renameSync,rmSync,statSync,writeFileSync,readFileSync,readdirSync,createReadStream,statfsSync,copyFileSync} from "node:fs";
 import {resolve,join} from "node:path";
 import {fileURLToPath} from "node:url";
 const root=resolve(fileURLToPath(new URL("..",import.meta.url)));
@@ -102,6 +102,22 @@ async function applyTimelineCuts(source,destination,cuts,duration){
  });
  filters.push(keep.map((_,i)=>"[v"+i+"][a"+i+"]").join("")+"concat=n="+keep.length+":v=1:a=1[v][a]");
  await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin","-i",source,"-filter_complex",filters.join(";"),"-map","[v]","-map","[a]","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k",destination],"Cortes manuais na linha do tempo editada");
+}
+async function finalSilence(source,destination,settings,id){
+ const folder=productionPaths(id).folder,report=join(folder,".pilula-final-silence.cuts.json"),temp=join(folder,".pilula-final-silence.tmp.mp4");
+ rmSync(temp,{force:true});rmSync(report,{force:true});
+ try{
+  await run(python,["scripts/bej-video-silences.py",source,"--output",temp,"--report",report,"--min-silence",String(settings.minSilence),"--min-cut",String(settings.minCut),"--margin",String(settings.margin)],"Corte final de silêncios");
+  const cuts=JSON.parse(readFileSync(report,"utf-8")).proposed_cuts.map(c=>({startSeconds:c.start,endSeconds:c.end}));
+  if(existsSync(temp))renameSync(temp,destination);else copyFileSync(source,destination);
+  await assertVideoStream(destination,"Cortes finais de silêncio");
+  return cuts;
+ }finally{rmSync(temp,{force:true});}
+}
+function remapUsage(start,duration,cuts){
+ const end=start+duration,remaining=duration-cuts.reduce((n,c)=>n+Math.max(0,Math.min(end,c.endSeconds)-Math.max(start,c.startSeconds)),0);
+ if(remaining<=0.01)throw Error("O padrão de uso seria removido pelos silêncios.");
+ return {start:mapTime(start,cuts),duration:remaining};
 }
 async function videoDuration(file){
  return Number((await new Promise((ok,fail)=>{
@@ -684,8 +700,8 @@ const server=createServer(async(req,res)=>{
   }
   const sourceSeconds=await videoDuration(source);
   if(!Number.isFinite(sourceSeconds)||sourceSeconds<=0)throw Error("Não foi possível medir a duração do vídeo original.");
-  await timed("1/3 · Corte de silêncios",estimate=>run(python,["scripts/bej-video-silences.py",source,"--output",preview,"--min-silence",String(silence.minSilence),"--min-cut",String(silence.minCut),"--margin",String(silence.margin)],"Etapa 1/3 · Corte de silêncios",estimate),sourceSeconds);
-  if(timelineCuts.length){
+  copyFileSync(source,preview); // Timeline stable until final stage.
+   if(timelineCuts.length){
    const durationBeforeCuts=await videoDuration(preview);
    if(timelineCuts.some(cut=>cut.endSeconds>durationBeforeCuts+0.01))throw Error("Corte ultrapassa a duração do vídeo editado ("+durationBeforeCuts.toFixed(1)+"s).");
    await timed("Extra · Cortes na linha do tempo",()=>applyTimelineCuts(preview,timelineCut,timelineCuts,durationBeforeCuts));
@@ -703,7 +719,7 @@ const server=createServer(async(req,res)=>{
   await assertVideoStream(preview,"Prévia após os cortes");
   writeFileSync(scriptFile,data.script,"utf-8");
   const duration=await videoDuration(preview);
-  await timed("2/3 · Whisper e legendas",estimate=>run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile,...(data.reviewSubtitles?["--cues-output",cuesFile]:[])],"Etapa 2/3 · Transcrição e legendas Whisper",estimate),duration);
+  await timed("2/3 · Whisper e legendas",estimate=>run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile,"--cues-output",cuesFile],"Etapa 2/3 · Transcrição e legendas Whisper",estimate),duration);
   if(!Number.isFinite(duration)||duration<=0)throw Error("Não foi possível identificar a duração do vídeo editado.");
   if(data.usagePattern?.trim()){
    if(data.usagePatternStart>=duration||data.usagePatternStart+data.usagePatternDuration>duration+0.1)throw Error("O intervalo do padrão de uso ultrapassa a duração do vídeo editado ("+duration.toFixed(1)+"s).");
@@ -716,16 +732,25 @@ const server=createServer(async(req,res)=>{
   }
   if(data.reviewSubtitles===true){
    const stat=statSync(input);
-   writeFileSync(reviewState,JSON.stringify({script:data.script,imageOverlays:imageOverlays.map(({file,...item})=>item),usagePattern:data.usagePattern||"",usagePatternStart:data.usagePatternStart||0,usagePatternDuration:data.usagePatternDuration||0,inputSize:stat.size,inputMtime:stat.mtimeMs,preparationStages:stages,preparationMs:Date.now()-productionStarted},null,2),"utf-8");
+   writeFileSync(reviewState,JSON.stringify({script:data.script,imageOverlays:imageOverlays.map(({file,...item})=>item),usagePattern:data.usagePattern||"",usagePatternStart:data.usagePatternStart||0,usagePatternDuration:data.usagePatternDuration||0,silenceSettings:silence,inputSize:stat.size,inputMtime:stat.mtimeMs,preparationStages:stages,preparationMs:Date.now()-productionStarted},null,2),"utf-8");
    saveLastExecution(data.intentionId,stages,"awaiting-subtitle-review");
    preserveReview=true;
    res.end(JSON.stringify({ok:true,review:true,cues:JSON.parse(readFileSync(cuesFile,"utf-8")),previewUrl:"/subtitle-preview/"+data.intentionId,note:"Revise as legendas e confirme a renderização."}));
    return;
   }
-  const renderArgs=imageRenderArgs(preview,imageOverlays,data.intentionId);
-  renderArgs.splice(4,0,"-progress","pipe:2");
-  await timed("3/3 · Renderização com "+imageOverlays.length+" imagem(ns)",estimate=>run("ffmpeg",[...renderArgs,temporary],"Etapa 3/3 · Renderização vertical com legendas e "+imageOverlays.length+" imagens",estimate),duration);
-  if(statSync(temporary).size===0)throw Error("Arquivo renderizado está vazio.");
+  const finalBase=join(folder,".pilula-final-base.mp4");
+   const silenceCuts=await timed("3/3 · Silêncios ao final da edição",()=>finalSilence(preview,finalBase,silence,data.intentionId));
+   const finalOverlays=remapImages(imageOverlays,silenceCuts);
+   const remappedCues=remapSubtitleCues(JSON.parse(readFileSync(cuesFile,"utf-8")),silenceCuts);
+   if(!remappedCues.length)throw Error("Todos os trechos com legendas foram removidos.");
+   writeFileSync(correctionsFile,JSON.stringify(remappedCues,null,2),"utf-8");
+   await run(python,["scripts/bej-video-captions.py",finalBase,"--output",subtitles,"--script",scriptFile,"--cues-input",correctionsFile],"Legendas reajustadas após silêncios");
+   if(data.usagePattern?.trim()){const mapped=remapUsage(data.usagePatternStart,data.usagePatternDuration,silenceCuts);addUsagePatternOverlay(subtitles,data.usagePattern.trim(),mapped.start,mapped.duration);}
+   const finalDuration=await videoDuration(finalBase);
+   const renderArgs=imageRenderArgs(finalBase,finalOverlays,data.intentionId);
+   renderArgs.splice(4,0,"-progress","pipe:2");
+   await timed("Renderização final com "+finalOverlays.length+" imagem(ns)",estimate=>run("ffmpeg",[...renderArgs,temporary],"Renderização final",estimate),finalDuration);
+   if(statSync(temporary).size===0)throw Error("Arquivo renderizado está vazio.");
   await assertVideoStream(temporary,"MP4 final renderizado");
   renameSync(temporary,previewSeconds>0?join(folder,"pilula-teste.mp4"):output);
   const finalFile=previewSeconds>0?join(folder,"pilula-teste.mp4"):output;
