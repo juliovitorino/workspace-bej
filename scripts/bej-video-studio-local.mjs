@@ -667,9 +667,8 @@ const server=createServer(async(req,res)=>{
    stages.push({label:"Renderização direta com legendas importadas",ms:Date.now()-start,videoSeconds:duration});
    await assertVideoStream(temporary,"MP4 com legendas importadas");
    const finalFile=previewSeconds>0?join(folder,"pilula-teste.mp4"):output;
-   const youtube=await publishYoutubeVideo(data.intentionId,data.finalManualCuts);
    renameSync(temporary,finalFile);
-    const youtube=await publishYoutubeVideo(data.intentionId,data.finalManualCuts);
+   const youtube=await publishYoutubeVideo(data.intentionId,data.finalManualCuts);
    recordStage("Renderização com legendas revisadas",stages[stages.length-1].ms,duration);
    saveLastExecution(data.intentionId,[...(state?.preparationStages||[]),...stages],"completed");
    res.end(JSON.stringify({ok:true,file:"videos/"+data.intentionId+"/"+(previewSeconds>0?"pilula-teste.mp4":"pilula-editado.mp4"),youtube,note:"Legendas revisadas importadas reutilizadas, sem Whisper.",timings:{stages:[...(state?.preparationStages||[]),...stages].map(stage=>({label:stage.label,duration:elapsed(stage.ms)})),total:elapsed((state?.preparationMs||0)+Date.now()-started),renderTotal:elapsed(Date.now()-started),analysisTotal:state?.preparationMs?elapsed(state.preparationMs):null}}));
