@@ -161,15 +161,13 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
     setSubtitleHistoryVersion(v=>v+1);
   }
   function editSubtitleCues(change:(current:SubtitleCue[])=>SubtitleCue[]){
-    setSubtitleCues(current=>{
-      const next=change(current);
-      if(JSON.stringify(next)===JSON.stringify(current))return current;
-      subtitleHistory.current.undo.push(current.map(cue=>({...cue})));
-      if(subtitleHistory.current.undo.length>100)subtitleHistory.current.undo.shift();
-      subtitleHistory.current.redo=[];
-      setSubtitleHistoryVersion(v=>v+1);
-      return next;
-    });
+    const next=change(subtitleCues);
+    if(JSON.stringify(next)===JSON.stringify(subtitleCues))return;
+    subtitleHistory.current.undo.push(subtitleCues.map(cue=>({...cue})));
+    if(subtitleHistory.current.undo.length>100)subtitleHistory.current.undo.shift();
+    subtitleHistory.current.redo=[];
+    setSubtitleCues(next);
+    setSubtitleHistoryVersion(v=>v+1);
   }
   function undoSubtitleEdit(){
     const previous=subtitleHistory.current.undo.pop();
