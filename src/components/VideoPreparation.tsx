@@ -650,16 +650,6 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
           </div>
         </div>
         <textarea id="bej-video-script" value={script} onChange={event => { setScript(event.target.value); setProposals([]); setSelections([]); setMessage(""); }} rows={13} placeholder="Cole aqui o texto copiado da Pílula YouTube. Você poderá substituí-lo depois da gravação." style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
-        <section aria-label="Cortes na linha do tempo editada" style={{ margin: "1rem 0", padding: "1rem", border: "1px solid #888", borderRadius: "8px" }}>
-          <h3>✂️ Cortes no vídeo editado</h3>
-          <p>Remova intervalos após os cortes personalizados e de silêncios. Informe início e fim em mm:ss, mm:ss.d ou hh:mm:ss, ou cole um intervalo como 05:55.2-05:57.4 em qualquer campo para preencher os dois tempos. O Whisper será executado sobre o vídeo já cortado.</p>
-          {timelineCuts.map((cut,index)=><div key={`${index}-${cut.startSeconds}-${cut.endSeconds}`} style={{ display: "flex", alignItems: "end", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.5rem" }}>
-            <label>Início <input type="text" inputMode="numeric" defaultValue={formatTimelineTime(cut.startSeconds)} onPaste={e=>pasteCutRange(e,index)} onBlur={e=>{const n=parseTimelineTime(e.target.value);if(n!==null)setTimelineCuts(old=>old.map((c,i)=>i===index?{...c,startSeconds:n}:c));else setError("Início inválido: use mm:ss.d ou hh:mm:ss.");}} style={{ width: "7rem" }}/></label>
-            <label>Fim <input type="text" inputMode="numeric" defaultValue={formatTimelineTime(cut.endSeconds)} onPaste={e=>pasteCutRange(e,index)} onBlur={e=>{const n=parseTimelineTime(e.target.value);if(n!==null)setTimelineCuts(old=>old.map((c,i)=>i===index?{...c,endSeconds:n}:c));else setError("Fim inválido: use mm:ss.d ou hh:mm:ss.");}} style={{ width: "7rem" }}/></label>
-            <button type="button" className="secondary-button" aria-label={"Remover corte "+(index+1)} onClick={()=>setTimelineCuts(old=>old.filter((_,i)=>i!==index))}>✕</button>
-          </div>)}
-          <button type="button" className="secondary-button" onClick={()=>setTimelineCuts(old=>[...old,{startSeconds:old.length?Math.max(...old.map(c=>c.endSeconds)):180,endSeconds:(old.length?Math.max(...old.map(c=>c.endSeconds)):180)+10}])}>+ Adicionar corte</button>
-        </section>
         <label htmlFor="bej-video-pattern">🧩 Padrão de uso (opcional)</label>
         <textarea id="bej-video-pattern" rows={2} maxLength={300} value={usagePattern} onChange={event => setUsagePattern(event.target.value)} placeholder="back in the day / back then + clause" style={{ display: "block", width: "100%", marginBottom: "0.5rem" }}/>
         <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginBottom: "1rem" }}>
@@ -704,26 +694,6 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
           </label>)}
           <button type="button" onClick={()=>setSilenceSettings({...NEW_SILENCE_DEFAULTS})}>Restaurar padrão recomendado</button>
         </section>
-        <label htmlFor="bej-video-custom-cuts">✂️ Cortes personalizados por fala (opcional)</label>
-        <p>Separe as falas com ponto e vírgula (;). O Whisper procura cada fala no vídeo e mostra correspondências exatas ou aproximadas para sua aprovação. Escolha um dos até três candidatos e aprove explicitamente o trecho que deseja remover.</p>
-        <textarea id="bej-video-custom-cuts" value={customCuts} onChange={event => { setCustomCuts(event.target.value); setProposals([]); setSelections([]); setMessage(""); }} rows={5} placeholder="Back then, I was going to school by bike; Deixa eu falar isso de novo;" style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
-        {customCuts.trim() && <button type="button" className="secondary-button" disabled={generating || !script.trim()} onClick={() => void reviewCuts()}>{generating ? "⏳ Analisando..." : "🔎 Analisar cortes"}</button>}
-        {proposals.length > 0 && <section aria-label="Revisão dos cortes" style={{ margin: "1rem 0" }}>
-          <h3>✂️ Revisão dos cortes propostos</h3>
-          {proposals.map(proposal => <div key={proposal.id} style={{ padding: "0.75rem", border: "1px solid #888", borderRadius: "8px", marginBottom: "0.75rem" }}>
-            <p><strong>Corte {proposal.id}</strong> — solicitado: {proposal.phrase}</p>
-            {proposal.candidates.length === 0 && <p>Nenhum trecho confiável encontrado (similaridade mínima de 65%). Confira a transcrição ou ajuste a frase e analise novamente.</p>}
-            {proposal.candidates.map(candidate => {
-              const selected = selections.find(item => item.id === proposal.id && item.candidateId === candidate.id);
-              return <label key={candidate.id} style={{ display: "block", margin: "0.5rem 0", padding: "0.5rem", border: "1px solid #aaa", borderRadius: "6px" }}>
-                <input type="radio" name={"bej-cut-" + proposal.id} checked={Boolean(selected)} onChange={() => setSelections(current => [...current.filter(item => item.id !== proposal.id), { id: proposal.id, candidateId: candidate.id, approved: false }])} />
-                <strong> Opção {candidate.id}</strong> · {candidate.start.toFixed(2)}s a {candidate.end.toFixed(2)}s · {Math.round(candidate.similarity * 100)}% de similaridade
-                <div>Whisper: {candidate.recognized}</div>
-                {selected && <span style={{ display: "block", marginTop: "0.5rem" }}><input type="checkbox" checked={selected.approved} onChange={event => setSelections(current => current.map(item => item.id === proposal.id ? { ...item, approved: event.target.checked } : item))} /> Aprovo remover este trecho</span>}
-              </label>;
-            })}
-          </div>)}
-        </section>}
         <p>Entrada: <code>videos/{intentionId}/{intentionId}.mp4</code>. Saída: <code>videos/{intentionId}/pilula-editado.mp4</code>.</p>
         <button type="button" className="primary-button" disabled={generating || !script.trim() || (Boolean(customCuts.trim()) && (!proposals.length || (selections.length !== proposals.length || selections.some(item => !item.approved))))} onClick={() => void generateVideo(false)}>
           {generating ? "⏳ Gerando vídeo..." : "🎬 Gerar vídeo"}
