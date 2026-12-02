@@ -719,14 +719,16 @@ const server=createServer(async(req,res)=>{
    log("🧪 Modo teste: apenas os primeiros "+previewSeconds+" segundos");
   await timed("Prévia · Amostra curta",()=>run("ffmpeg",["-hide_banner","-loglevel","error","-y","-ss","0","-i",input,"-t",String(previewSeconds),"-c","copy","-avoid_negative_ts","make_zero",previewInput],"Amostra curta para teste"));
   }
-  let source=previewSeconds>0?previewInput:input;\n   const silence=data.silenceSettings??{minSilence:0.55,minCut:2.0,margin:0.30};
+  let source=previewSeconds>0?previewInput:input;
+   const silence=data.silenceSettings??{minSilence:0.55,minCut:2.0,margin:0.30};
   const ranges={minSilence:[0.2,1.5],minCut:[0.1,3],margin:[0.05,0.6]};
   if(!silence||typeof silence!=="object"||Object.entries(ranges).some(([key,[min,max]])=>typeof silence[key]!=="number"||!Number.isFinite(silence[key])||silence[key]<min||silence[key]>max)){
    throw Error("Configuração de cortes de silêncio inválida.");
   }
   const sourceSeconds=await videoDuration(source);
   if(!Number.isFinite(sourceSeconds)||sourceSeconds<=0)throw Error("Não foi possível medir a duração do vídeo original.");
-  copyFileSync(source,preview); // Original timeline retained until after review.\n   await assertVideoStream(preview,"Prévia após os cortes");
+  copyFileSync(source,preview); // Original timeline retained until after review.
+   await assertVideoStream(preview,"Prévia após os cortes");
   writeFileSync(scriptFile,data.script,"utf-8");
   const duration=await videoDuration(preview);
   await timed("2/3 · Whisper e legendas",estimate=>run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile,"--cues-output",cuesFile],"Etapa 2/3 · Transcrição e legendas Whisper",estimate),duration);
