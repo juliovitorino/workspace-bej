@@ -216,7 +216,9 @@ export function WouldYouRather({ language, sourceLanguage, onStudyState, deepLin
   }, [allTopics, choices, walkingScope]);
   const walkingItems = useMemo(() => !loaded ? [] : walkingQuestions.map(q => {
     const choice = choices[q.id];
-    return { id: q.id, question: q.question, choice, option: q.options[choice], answer: customAnswers[wyrAnswerKey(loaded.locale, q.id, choice)]?.text ?? q.options[choice].answer };
+    const topic = allTopics.find(topic => topic.questions.some(question => question.id === q.id));
+    const questionNumber = topic ? [...topic.questions].sort((a, b) => a.order - b.order).findIndex(question => question.id === q.id) + 1 : 0;
+    return { id: q.id, questionNumber, question: q.question, choice, option: q.options[choice], answer: customAnswers[wyrAnswerKey(loaded.locale, q.id, choice)]?.text ?? q.options[choice].answer };
   }), [walkingQuestions, choices, customAnswers, loaded]);
   function startWalking(scope: WalkingScope) {
     const topics = scope.kind === "category" ? allTopics.filter(topic => topic.category === scope.id) : allTopics.filter(topic => topic.id === scope.id);
