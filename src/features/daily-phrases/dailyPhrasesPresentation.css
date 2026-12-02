@@ -84,3 +84,9 @@
   .daily-presentation-buttons button { min-width: 32px; }
   .daily-presentation-buttons button svg { width: 19px; height: 19px; }
 }
+
+.daily-shuffle-button { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; flex-shrink: 0; border: 1px solid #475569; border-radius: 12px; background: transparent; color: inherit; cursor: pointer; }
+.daily-shuffle-button svg { width: 24px; height: 24px; }
+.daily-shuffle-button.is-active, .daily-presentation-buttons button.is-shuffle-active { background: #166534; color: #fff; border-color: #22c55e; }
+.daily-shuffle-button:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+@media (max-width: 550px) { .daily-presentation-buttons button { min-width: 30px; } .daily-presentation-buttons button svg { width: 18px; height: 18px; } }
