@@ -697,7 +697,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         </section>
         <section aria-label="Configuração de cortes de silêncio" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>✂️ Cortes de silêncio — última etapa da edição</h3>
-          <p>Os silêncios são removidos depois dos cortes manuais, da transcrição e da configuração do B-roll. O BEJ recalcula os tempos das legendas, imagens e padrão de uso antes da renderização final.</p>
+          <p>O BEJ gera primeiro um MP4 intermediário com B-roll, padrão de uso e legendas revisadas; depois cria outro intermediário com os cortes personalizados e de tesoura. Só então remove os silêncios, preservando a sincronização entre áudio e elementos já incorporados ao vídeo.</p>
           {([["minSilence","Silêncio mínimo detectado",0.2,1.5],["minCut","Tempo mínimo removível",0.1,3],["margin","Margem preservada por lado",0.05,0.6]] as const).map(([key,label,min,max])=><label key={key} style={{display:"block",marginBottom:"0.8rem"}}>
             {label}: <strong>{silenceSettings[key].toFixed(2)} s</strong>
             <input type="range" min={min} max={max} step={0.05} value={silenceSettings[key]} onChange={event=>setSilenceSettings(current=>({...current,[key]:Number(event.target.value)}))} style={{display:"block",width:"100%"}} />
