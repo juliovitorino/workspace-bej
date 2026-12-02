@@ -14,7 +14,7 @@ function productionPaths(intentionId){
  temporary:join(folder,".pilula-editado.tmp.mp4"),subtitles:join(folder,".pilula-legendas.ass"),
  scriptFile:join(folder,".pilula-roteiro.txt"),cutsFile:join(folder,".pilula-cortes.txt"),
  manuallyCut:join(folder,".pilula-cortes-aplicados.mp4"),cutPlan:join(folder,".pilula-plano-cortes.json"),
- approvedFile:join(folder,".pilula-cortes-aprovados.json"),cuesFile:join(folder,".pilula-legendas-revisao.json"),draftFile:join(folder,".pilula-legendas-rascunho.json"),reviewState:join(folder,".pilula-legendas-estado.json"),correctionsFile:join(folder,"pilula-legendas-corrigidas.json"),output:join(folder,"pilula-editado.mp4"),
+ approvedFile:join(folder,".pilula-cortes-aprovados.json"),cuesFile:join(folder,".pilula-legendas-revisao.json"),draftFile:join(folder,".pilula-legendas-rascunho.json"),reviewState:join(folder,".pilula-legendas-estado.json"),youtubeOutput:join(folder,"pilula-liberada-youtube.mp4"),youtubeTemporary:join(folder,".pilula-liberada-youtube.tmp.mp4"),correctionsFile:join(folder,"pilula-legendas-corrigidas.json"),output:join(folder,"pilula-editado.mp4"),
  importedPreview:join(folder,".pilula-imported-review.mp4"),previewInput:join(folder,".pilula-amostra.mp4"),timelineCut:join(folder,".pilula-cortes-timeline.mp4")};
 }
 const python=process.env.BEJ_STUDIO_PYTHON || [join(root,".venv-whisper",process.platform==="win32"?"Scripts":"bin",process.platform==="win32"?"python.exe":"python"),join(root,".venv",process.platform==="win32"?"Scripts":"bin",process.platform==="win32"?"python.exe":"python"),join(root,".venv","bin","python"),join(root,".venv","Scripts","python.exe")].find(existsSync) || (process.platform==="win32"?"python":"python3");
@@ -58,6 +58,21 @@ function validateTimelineCuts(value){
  }).sort((a,b)=>a.startSeconds-b.startSeconds);
  if(cuts.some((cut,i)=>i>0&&cut.startSeconds<cuts[i-1].endSeconds))throw Error("Cortes sobrepostos não são permitidos.");
  return cuts;
+}
+function validateFinalManualCuts(value){
+ if(!Array.isArray(value)||value.length===0||value.length>100)throw Error("Informe entre 1 e 100 cortes manuais finais.");
+ const ordered=value.map((cut,i)=>{
+  if(!cut||!Number.isFinite(cut.startSeconds)||!Number.isFinite(cut.endSeconds)||cut.startSeconds<0||cut.endSeconds<=cut.startSeconds)
+   throw Error("Intervalo inválido no corte final "+(i+1)+".");
+  return {startSeconds:cut.startSeconds,endSeconds:cut.endSeconds};
+ }).sort((a,b)=>a.startSeconds-b.startSeconds);
+ const merged=[];
+ for(const cut of ordered){
+  const last=merged.at(-1);
+  if(last&&cut.startSeconds<=last.endSeconds)last.endSeconds=Math.max(last.endSeconds,cut.endSeconds);
+  else merged.push({...cut});
+ }
+ return merged;
 }
 function mapTime(t,cuts){
  let removed=0;
@@ -454,7 +469,7 @@ const server=createServer(async(req,res)=>{
    res.setHeader("Cache-Control","no-store");res.end(bytes);return;
   }
  }
- if(req.method!=="POST"||!["/generate","/review-cuts","/render-subtitles","/save-subtitles","/render-imported-subtitles","/prepare-imported-preview"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
+ if(req.method!=="POST"||!["/generate","/review-cuts","/render-subtitles","/save-subtitles","/render-imported-subtitles","/prepare-imported-preview","/render-final-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
  if(busy){res.writeHead(409);res.end(JSON.stringify({error:"Já existe uma renderização em andamento."}));return;}
  let body="";for await(const chunk of req){body+=chunk;if(body.length>100000){res.writeHead(413);res.end();return;}}
  let data;try{data=JSON.parse(body);}catch{res.writeHead(400);res.end(JSON.stringify({error:"Roteiro inválido."}));return;}
@@ -465,6 +480,32 @@ const server=createServer(async(req,res)=>{
    const diagnostic=await environmentCheck(data.intentionId);
    if(!diagnostic.ok){res.writeHead(400);res.end(JSON.stringify({error:"Ambiente não preparado: "+diagnostic.checks.filter(c=>c.status==="error").map(c=>c.message).join("; "),diagnostic}));return;}
   }catch(e){res.writeHead(500);res.end(JSON.stringify({error:"Falha na validação do ambiente: "+e.message}));return;}
+ }
+
+ if(req.url==="/render-final-cuts"){
+  const paths=productionPaths(data.intentionId);
+  if(previewSeconds>0){res.writeHead(400);res.end(JSON.stringify({error:"Desative o modo teste para gerar o vídeo liberado para YouTube."}));return;}
+  if(!existsSync(paths.output)||!statSync(paths.output).isFile()){res.writeHead(404);res.end(JSON.stringify({error:"Gere pilula-editado.mp4 antes de aplicar os cortes finais."}));return;}
+  let cuts;
+  try{cuts=validateFinalManualCuts(data.finalManualCuts);}catch(e){res.writeHead(400);res.end(JSON.stringify({error:e.message}));return;}
+  busy=true;const started=Date.now();
+  try{
+   await assertVideoStream(paths.output,"Vídeo editado");
+   const duration=await videoDuration(paths.output);
+   if(!Number.isFinite(duration)||duration<=0)throw Error("Duração inválida de pilula-editado.mp4.");
+   if(cuts.some(c=>c.endSeconds>duration+0.001))throw Error("Há cortes fora da duração do vídeo editado ("+duration.toFixed(3)+"s).");
+   rmSync(paths.youtubeTemporary,{force:true});
+   await applyTimelineCuts(paths.output,paths.youtubeTemporary,cuts,duration);
+   await assertVideoStream(paths.youtubeTemporary,"Vídeo liberado para YouTube");
+   if(statSync(paths.youtubeTemporary).size===0)throw Error("O vídeo final está vazio.");
+   rmSync(paths.youtubeOutput,{force:true});
+   renameSync(paths.youtubeTemporary,paths.youtubeOutput);
+   const ms=Date.now()-started;
+   log("🎉 Vídeo liberado para YouTube: "+paths.youtubeOutput+" em "+elapsed(ms));
+   res.end(JSON.stringify({ok:true,file:"videos/"+data.intentionId+"/pilula-liberada-youtube.mp4",duration:await videoDuration(paths.youtubeOutput),timings:{stages:[{label:"Cortes manuais finais",duration:elapsed(ms)}],total:elapsed(ms)}}));
+  }catch(e){log("❌ Cortes finais: "+e.message);res.writeHead(500);res.end(JSON.stringify({error:e.message}));}
+  finally{busy=false;rmSync(paths.youtubeTemporary,{force:true});}
+  return;
  }
 
  if(req.url==="/prepare-imported-preview"){
