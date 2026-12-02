@@ -1507,6 +1507,7 @@ Mandatório:
             <VideoPreparation
               intentionId={item.id}
               initialTitle={item.intention}
+              intentionPattern={item.pattern}
               onClose={() => setVideoPreparationOpen(false)}
             />
           )}
