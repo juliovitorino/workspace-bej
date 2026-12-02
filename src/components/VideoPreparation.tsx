@@ -669,7 +669,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
           </button>
           <input id="bej-video-import-file" type="file" accept=".json,application/json" aria-label="Selecionar arquivo de configuração JSON" style={{ display: "none" }} onChange={event => { void importProject(event.target.files?.[0]); event.target.value = ""; }} />
           <span style={{ fontSize: "0.85rem" }}>Exportar / importar JSON</span>
-          {importedSubtitleReview && <><button type="button" className="secondary-button" onClick={()=>setShowImportedSubtitleReview(true)}>👁 Ver legendas corrigidas ({importedSubtitleReview.length})</button><button type="button" className="secondary-button" onClick={()=>void editImportedSubtitles(importedSubtitleReview)}>✏️ Editar legendas importadas</button></>}
+          {importedSubtitleReview && <><button type="button" className="secondary-button" onClick={()=>setShowImportedSubtitleReview(true)}>👁 Ver legendas corrigidas ({importedSubtitleReview.length})</button></>}
         </div>
         <p>Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção.</p>
         <label htmlFor="bej-video-existing">Produções desta intenção</label>
@@ -746,7 +746,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
         {script.trim() && (!usagePattern.trim() || (parseMinutesSeconds(usagePatternStartText) !== null && usagePatternDuration > 0)) && imageOverlays.every(item => item.startSeconds >= 0 && item.durationSeconds > 0 && item.widthPercent >= 10 && item.widthPercent <= 100) && <button type="button" disabled={generating || !script.trim()} onClick={()=>void generateVideo(true)} style={{marginLeft:"0.5rem"}}>
           {generating?"⏳ Processando...":"✏️ Transcrever e revisar legendas"}
         </button>}
-        {(savedSubtitlesAvailable || Boolean(importedSubtitleReview?.length) || Boolean(productions.find(item=>item.id===selectedId)?.correctedSubtitles?.length)) && <button type="button" className="secondary-button" disabled={generating} onClick={()=>void reopenReviewedSubtitles()} style={{marginLeft:"0.5rem"}}>✏️ Editar legendas revisadas ✂️</button>}
+        {(savedSubtitlesAvailable || Boolean(importedSubtitleReview?.length) || Boolean(productions.find(item=>item.id===selectedId)?.correctedSubtitles?.length)) && <button type="button" className="secondary-button" disabled={generating} onClick={()=>void reopenReviewedSubtitles()} style={{marginLeft:"0.5rem"}}>✏️ Editar legendas ✂️</button>}
         {subtitleCues.length>0&&<section ref={subtitleEditorRef} aria-label="Revisão manual das legendas em inglês" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>✏️ Revisar legendas em inglês</h3>
           <p>Edite apenas o texto. Os tempos originais são preservados. Use o reprodutor para escutar os trechos.</p>
