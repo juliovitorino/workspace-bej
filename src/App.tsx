@@ -210,7 +210,7 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
     if (personalCount === 0 && currentView === "personal-flashcards") setCurrentView("memory-flashcards");
   }, [personalCount, currentView]);
   const [filterScrollRequest, setFilterScrollRequest] = useState(0);
-  const [filtersVisible, setFiltersVisible] = useState(false);
+  const [filtersVisible, setFiltersVisible] = useState(true);
   const resultsRef = useRef<HTMLElement>(null);
   const [mentalSearch, setMentalSearch] = useState("");
   const [exactSearch, setExactSearch] = useState(false);
