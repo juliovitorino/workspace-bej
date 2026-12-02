@@ -383,6 +383,13 @@ const server=createServer(async(req,res)=>{
    res.end(JSON.stringify({ok:true,cues:JSON.parse(readFileSync(file,"utf-8"))}));
    return;
   }
+  if(url.pathname==="/intermediate-videos"){
+   const id=url.searchParams.get("intentionId")||"";
+   if(!intentionFolder.test(id)){res.writeHead(400);res.end(JSON.stringify({error:"Intenção inválida."}));return;}
+   const folder=productionPaths(id).folder;
+   res.end(JSON.stringify({ok:true,videos:[1,2].map(n=>({stage:n,file:"videos/"+id+"/pilula-intermediario-0"+n+".mp4",exists:existsSync(join(folder,"pilula-intermediario-0"+n+".mp4"))}))}));
+   return;
+  }
   if(url.pathname==="/subtitle-review"){
    const id=url.searchParams.get("intentionId")||"";
    if(!intentionFolder.test(id)){res.writeHead(400);res.end(JSON.stringify({error:"Intenção inválida."}));return;}
@@ -638,7 +645,7 @@ const server=createServer(async(req,res)=>{
    await assertVideoStream(temporary,"MP4 revisado");
    const finalFile=previewSeconds>0?join(folder,"pilula-teste.mp4"):output;
    renameSync(temporary,finalFile);
-   rmSync(reviewState,{force:true});
+   rmSync(reviewState,{force:true});rmSync(approvedFile,{force:true});
    res.end(JSON.stringify({ok:true,file:"videos/"+data.intentionId+"/"+(previewSeconds>0?"pilula-teste.mp4":"pilula-editado.mp4"),renderSeconds:Math.round((Date.now()-started)/1000),corrections:"videos/"+data.intentionId+"/pilula-legendas-corrigidas.json",timings:{stages:[...(Array.isArray(state.preparationStages)?state.preparationStages:[]),...reviewStages].map(stage=>({label:stage.label,duration:elapsed(stage.ms)})),total:elapsed((Number.isFinite(state.preparationMs)?state.preparationMs:0)+Date.now()-reviewStarted),renderTotal:elapsed(Date.now()-reviewStarted),analysisTotal:Number.isFinite(state.preparationMs)?elapsed(state.preparationMs):null}}));
   }catch(e){log("❌ Renderização de legendas revisadas: "+e.message);res.writeHead(500);res.end(JSON.stringify({error:e.message}));}
   finally{busy=false;rmSync(temporary,{force:true});rmSync(subtitles,{force:true});rmSync(scriptFile,{force:true});}
@@ -754,6 +761,6 @@ const server=createServer(async(req,res)=>{
   printTimingReport(stages,fullFlowMs);
   res.end(JSON.stringify({ok:true,file:"videos/"+data.intentionId+"/"+(previewSeconds>0?"pilula-teste.mp4":"pilula-editado.mp4"),note:"MP4 vertical com cortes, legendas sincronizadas e "+imageOverlays.length+" imagem(ns) sobreposta(s). Confira o resultado antes de publicar.",timings:{stages:stages.map(stage=>({label:stage.label,duration:elapsed(stage.ms)})),total:elapsed(fullFlowMs),renderTotal:elapsed(totalMs),analysisTotal:analysisMs?elapsed(analysisMs):null}}));
  }catch(e){log("❌ Erro na produção: "+(e instanceof Error?e.message:String(e)));res.writeHead(500);res.end(JSON.stringify({error:e instanceof Error?e.message:String(e)}));}
- finally{busy=false;rmSync(temporary,{force:true});if(!preserveReview)rmSync(preview,{force:true});rmSync(subtitles,{force:true});rmSync(scriptFile,{force:true});rmSync(previewInput,{force:true});rmSync(cutsFile,{force:true});rmSync(manuallyCut,{force:true});rmSync(approvedFile,{force:true});rmSync(timelineCut,{force:true});}
+ finally{busy=false;rmSync(temporary,{force:true});if(!preserveReview)rmSync(preview,{force:true});rmSync(subtitles,{force:true});rmSync(scriptFile,{force:true});rmSync(previewInput,{force:true});rmSync(cutsFile,{force:true});rmSync(manuallyCut,{force:true});if(!preserveReview)rmSync(approvedFile,{force:true});rmSync(timelineCut,{force:true});}
 });
 server.listen(port,"127.0.0.1",()=>console.log("BEJ Video Studio local: http://127.0.0.1:"+port+(previewSeconds>0?" — MODO TESTE "+previewSeconds+"s":"")+" — mantenha este terminal aberto."));
