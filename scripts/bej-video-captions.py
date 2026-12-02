@@ -75,7 +75,7 @@ def subtitle_line_break(words, max_chars=34):
 
 def write_ass(path, cues, script):
     phrases = re.findall(r"(?<!\*)\*([^*\n]+)\*(?!\*)", script)
-    spoken = [(i, j, norm(w)) for i, (_, _, words) in enumerate(cues) for j, w in enumerate(words)]
+    spoken = [(i, j, norm(w)) for i, (_, _, words, _) in enumerate(cues) for j, w in enumerate(words)]
     spoken = [item for item in spoken if item[2]]
     # Match each distinct highlighted phrase independently, regardless of the
     # order of Portuguese/English examples in the script or subtitle timeline.
@@ -109,12 +109,13 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Default,Arial,52,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,4,0,2,75,75,245,1
+Style: Simultaneous,Arial,46,&H0000D7FF,&H0000D7FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,4,0,2,75,75,185,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     lines = [header]
-    for i, (start, end, words) in enumerate(cues):
+    for i, (start, end, words, simultaneous) in enumerate(cues):
         parts = []
         for j, word in enumerate(words):
             clean = word.replace("{", "(").replace("}", ")")
@@ -124,7 +125,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 parts.append(clean)
         break_at = subtitle_line_break(words)
         rendered = " ".join(parts) if break_at is None else " ".join(parts[:break_at]) + r"\N" + " ".join(parts[break_at:])
-        lines.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Default,,0,0,0,,{rendered}\n")
+        # Keep both simultaneous captions above YouTube Shorts bottom controls.
+        primary_margin = 475 if simultaneous else 245
+        lines.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Default,,0,0,{primary_margin},,{rendered}\n")
+        if simultaneous:
+            secondary = simultaneous.replace("{", "(").replace("}", ")").replace("\\", "/")
+            lines.append(f"Dialogue: 1,{ass_time(start)},{ass_time(end)},Simultaneous,,0,0,365,,{secondary}\n")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(lines), encoding="utf-8")
     print(f"Destaques do roteiro reconhecidos: {matched}/{len(seen)} expressões únicas", flush=True)
@@ -152,7 +158,10 @@ def main():
             a, b = cue.get("start"), cue.get("end")
             if not isinstance(a, (float, int)) or not isinstance(b, (float, int)) or a < 0 or b <= a:
                 raise ValueError("Timestamp de legenda inválido.")
-            normalized.append((a, b, cue["text"].split()))
+            simultaneous = cue.get("simultaneousText", "")
+            if not isinstance(simultaneous, str) or len(simultaneous) > 500 or "\n" in simultaneous or "\r" in simultaneous:
+                raise ValueError("Texto simultâneo inválido.")
+            normalized.append((a, b, cue["text"].split(), simultaneous.strip()))
         write_ass(args.output, normalized, script)
         return
     try:
@@ -167,7 +176,7 @@ def main():
     if args.cues_output:
         args.cues_output.parent.mkdir(parents=True, exist_ok=True)
         args.cues_output.write_text(json.dumps([{"start": a, "end": b, "text": t} for a, b, t in cues], ensure_ascii=False, indent=2), encoding="utf-8")
-    write_ass(args.output, [(a, b, t.split()) for a, b, t in cues], script)
+    write_ass(args.output, [(a, b, t.split(), "") for a, b, t in cues], script)
     print(f"Legendas geradas: {len(cues)} trechos, {args.output}", flush=True)
 
 if __name__ == "__main__":

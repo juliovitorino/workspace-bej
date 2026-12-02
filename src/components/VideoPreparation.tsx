@@ -1,4 +1,4 @@
-import { extractHighlights, normalizeTimelineCuts, toVideoProject, type VideoProject, type VideoImageOverlay } from "../services/videoProject";
+import { extractHighlights, normalizeTimelineCuts, normalizeFinalManualCuts, toVideoProject, type VideoProject, type VideoImageOverlay } from "../services/videoProject";
 import { useEffect, useRef, useState } from "react";
 
 interface SilenceSettings { minSilence: number; minCut: number; margin: number; }
@@ -20,13 +20,14 @@ interface Production {
   localVideoFilename?: string;
   imageOverlays?: VideoImageOverlay[];
   timelineCuts?: {startSeconds:number;endSeconds:number}[];
+  finalManualCuts?: {startSeconds:number;endSeconds:number}[];
   silenceSettings?: SilenceSettings;
   correctedSubtitles?: SubtitleCue[];
 }
 interface CutCandidate { id: number; recognized: string; start: number; end: number; similarity: number; }
 interface CutProposal { id: number; phrase: string; candidates: CutCandidate[]; }
 interface CutSelection { id: number; candidateId: number; approved: boolean; }
-interface SubtitleCue {start:number;end:number;text:string;}
+interface SubtitleCue {start:number;end:number;text:string;simultaneousText?:string;}
 interface EnvironmentDiagnostic {ok:boolean;checks:{key:string;status:"ok"|"warning"|"error";message:string}[];}
 function formatMinutesSeconds(seconds: number): string {
   const total = Math.max(0, Math.round(seconds * 10));
@@ -121,9 +122,10 @@ export function buildVideoEditingPrompt(production: Pick<Production, "title" | "
   ].join("\n");
 }
 
-export function VideoPreparation({ intentionId, initialTitle, onClose }: {
+export function VideoPreparation({ intentionId, initialTitle, intentionPattern, onClose }: {
   intentionId: string;
   initialTitle: string;
+  intentionPattern?: string;
   onClose: () => void;
 }) {
   const [productions, setProductions] = useState<Production[]>(readProductions);
@@ -137,6 +139,27 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const [usagePatternDuration, setUsagePatternDuration] = useState(5);
   const [imageOverlays, setImageOverlays] = useState<VideoImageOverlay[]>([]);
   const [timelineCuts,setTimelineCuts] = useState<{startSeconds:number;endSeconds:number}[]>([]);
+  const [finalManualCuts,setFinalManualCuts] = useState<{startSeconds:number;endSeconds:number}[]>([]);
+  const [finalCutStart,setFinalCutStart] = useState("00:00:00.000");
+  const [finalCutEnd,setFinalCutEnd] = useState("00:00:00.000");
+  function parseFinalTime(value:string):number|null{
+    const match=/^(\d{2,}):([0-5]\d):([0-5]\d)\.(\d{3})$/.exec(value.trim());
+    if(!match)return null;
+    return Number(match[1])*3600+Number(match[2])*60+Number(match[3])+Number(match[4])/1000;
+  }
+  function formatFinalTime(seconds:number):string{
+    const ms=Math.round(seconds*1000);
+    return String(Math.floor(ms/3600000)).padStart(2,"0")+":"+String(Math.floor(ms%3600000/60000)).padStart(2,"0")+":"+String(Math.floor(ms%60000/1000)).padStart(2,"0")+"."+String(ms%1000).padStart(3,"0");
+  }
+  function addFinalManualCut(){
+    const startSeconds=parseFinalTime(finalCutStart),endSeconds=parseFinalTime(finalCutEnd);
+    if(startSeconds===null||endSeconds===null||endSeconds<=startSeconds){setError("Informe início e fim válidos em hh:mm:ss.fff (fim maior que início).");return;}
+    try{
+      const merged=normalizeFinalManualCuts([...finalManualCuts,{startSeconds,endSeconds}]);
+      setFinalManualCuts(merged);setError("");
+      setMessage("Corte final adicionado. Será aplicado automaticamente após a renderização. Exporte o JSON para preservar a lista.");
+    }catch(e){setError(e instanceof Error?e.message:"Corte final inválido.");}
+  }
   const [silenceSettings,setSilenceSettings] = useState<SilenceSettings>({...NEW_SILENCE_DEFAULTS});
   const [localImages, setLocalImages] = useState<string[]>([]);
   const [imageLibraryError, setImageLibraryError] = useState("");
@@ -153,6 +176,35 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const [proposals, setProposals] = useState<CutProposal[]>([]);
   const [selections, setSelections] = useState<CutSelection[]>([]);
   const [subtitleCues,setSubtitleCues] = useState<SubtitleCue[]>([]);
+  const subtitleHistory=useRef<{undo:SubtitleCue[][];redo:SubtitleCue[][]}>({undo:[],redo:[]});
+  const [,setSubtitleHistoryVersion]=useState(0);
+  function resetSubtitleHistory(){
+    subtitleHistory.current={undo:[],redo:[]};
+    setSubtitleHistoryVersion(v=>v+1);
+  }
+  function editSubtitleCues(change:(current:SubtitleCue[])=>SubtitleCue[]){
+    const next=change(subtitleCues);
+    if(JSON.stringify(next)===JSON.stringify(subtitleCues))return;
+    subtitleHistory.current.undo.push(subtitleCues.map(cue=>({...cue})));
+    if(subtitleHistory.current.undo.length>100)subtitleHistory.current.undo.shift();
+    subtitleHistory.current.redo=[];
+    setSubtitleCues(next);
+    setSubtitleHistoryVersion(v=>v+1);
+  }
+  function undoSubtitleEdit(){
+    const previous=subtitleHistory.current.undo.pop();
+    if(!previous)return;
+    subtitleHistory.current.redo.push(subtitleCues.map(cue=>({...cue})));
+    setSubtitleCues(previous);
+    setSubtitleHistoryVersion(v=>v+1);
+  }
+  function redoSubtitleEdit(){
+    const next=subtitleHistory.current.redo.pop();
+    if(!next)return;
+    subtitleHistory.current.undo.push(subtitleCues.map(cue=>({...cue})));
+    setSubtitleCues(next);
+    setSubtitleHistoryVersion(v=>v+1);
+  }
   const [subtitlePreview,setSubtitlePreview] = useState("");
   const [editingImportedSubtitles,setEditingImportedSubtitles] = useState(false);
   const [preparingImportedPreview,setPreparingImportedPreview] = useState(false);
@@ -162,6 +214,16 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   const scissorsTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
   function cueHasCut(cue:SubtitleCue) {
     return timelineCuts.some(c=>Math.abs(c.startSeconds-cue.start)<0.005&&Math.abs(c.endSeconds-cue.end)<0.005);
+  }
+  async function pasteSubtitleText(index:number){
+    try{
+      const text=(await navigator.clipboard.readText()).trim();
+      if(!text){setError("A área de transferência está vazia.");return;}
+      if(/[\r\n]/.test(text)){setError("Cole apenas uma linha de legenda por vez.");return;}
+      if(text.length>500){setError("A legenda deve ter no máximo 500 caracteres.");return;}
+      editSubtitleCues(current=>current.map((cue,i)=>i===index?{...cue,text}:cue));
+      setError("");setMessage("Texto colado na legenda "+(index+1)+".");
+    }catch{setError("Não foi possível acessar a área de transferência. Verifique a permissão do navegador.");}
   }
   function addSubtitleCut(cue:SubtitleCue,index:number) {
     if(cueHasCut(cue)){setMessage("Este intervalo já está na fila de cortes.");return;}
@@ -176,6 +238,17 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
   }
   const copyTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
   useEffect(()=>()=>{if(copyTimer.current!==null)clearTimeout(copyTimer.current);if(scissorsTimer.current!==null)clearTimeout(scissorsTimer.current);},[]);
+  const [copiedTextCueIndex,setCopiedTextCueIndex] = useState<number|null>(null);
+  const copyTextTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+  async function copyCueText(cue: SubtitleCue,index:number) {
+    try {
+      await navigator.clipboard.writeText(cue.text);
+      if(copyTextTimer.current!==null)clearTimeout(copyTextTimer.current);
+      setCopiedTextCueIndex(index);
+      copyTextTimer.current=setTimeout(()=>{setCopiedTextCueIndex(null);copyTextTimer.current=null;},2500);
+    } catch {setError("Não foi possível copiar o texto da legenda. Verifique a permissão da área de transferência.");}
+  }
+  useEffect(()=>()=>{if(copyTextTimer.current!==null)clearTimeout(copyTextTimer.current);},[]);
   async function copyCueRange(cue: SubtitleCue,index:number) {
     const interval=formatMinutesSeconds(cue.start)+"-"+formatMinutesSeconds(cue.end);
     try {
@@ -193,12 +266,12 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     setError("");
   }
   const [importedSubtitleReview,setImportedSubtitleReview] = useState<SubtitleCue[]|null>(null);
-  const [showImportedSubtitleReview,setShowImportedSubtitleReview] = useState(false);
+  const [savedSubtitlesAvailable,setSavedSubtitlesAvailable] = useState(false);
   const subtitleEditorRef=useRef<HTMLElement|null>(null);
   async function editImportedSubtitles(cues: SubtitleCue[]) {
+    setSavedSubtitlesAvailable(true);
     setEditingImportedSubtitles(true);
-    setSubtitleCues(cues.map(cue=>({...cue})));
-    setShowImportedSubtitleReview(false);
+    resetSubtitleHistory();setSubtitleCues(cues.map(cue=>({...cue})));
     setError("");
     setMessage("Legendas importadas abertas para edição. Revise, salve e exporte o JSON atualizado.");
     try {
@@ -212,6 +285,23 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     requestAnimationFrame(()=>subtitleEditorRef.current?.scrollIntoView({behavior:"smooth",block:"start"}));
   }
 
+  async function reopenReviewedSubtitles(){
+    const stored=importedSubtitleReview ?? productions.find(item=>item.id===selectedId)?.correctedSubtitles;
+    if(stored?.length){await editImportedSubtitles(stored);return;}
+    try{
+      const response=await fetch("http://127.0.0.1:4789/subtitle-corrections?intentionId="+encodeURIComponent(intentionId));
+      const result=await response.json();
+      if(!response.ok||!Array.isArray(result.cues)||!result.cues.length)throw Error("Nenhuma legenda revisada encontrada.");
+      await editImportedSubtitles(result.cues);
+    }catch(cause){setError(cause instanceof Error?cause.message:"Não foi possível recuperar as legendas.");}
+  }
+  useEffect(()=>{
+    let active=true;
+    fetch("http://127.0.0.1:4789/subtitle-corrections?intentionId="+encodeURIComponent(intentionId))
+      .then(response=>response.ok?response.json():null)
+      .then(result=>{if(active)setSavedSubtitlesAvailable(Boolean(result?.cues?.length));}).catch(()=>{});
+    return ()=>{active=false;};
+  },[intentionId]);
   async function prepareImportedPreview(){
     if(!subtitleCues.length)return;
     setPreparingImportedPreview(true);setError("");setMessage("Preparando prévia do vídeo para conferir as legendas importadas, sem Whisper...");
@@ -307,7 +397,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
 
   function save() {
     let validCuts: typeof timelineCuts;
-    try{validCuts=normalizeTimelineCuts(timelineCuts);}catch(e){setError(e instanceof Error?e.message:"Cortes inválidos.");return;}
+    try{validCuts=normalizeTimelineCuts(timelineCuts);normalizeFinalManualCuts(finalManualCuts);}catch(e){setError(e instanceof Error?e.message:"Cortes inválidos.");return;}
     if (!validateImages()) return;
     if (!validSilenceSettings(silenceSettings)) {setError("Confira os parâmetros de silêncio.");return;}
     if (usagePattern.trim() && parseMinutesSeconds(usagePatternStartText) === null) { setError("Informe o início no formato mm:ss, por exemplo 01:25."); return; }
@@ -328,6 +418,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       usagePatternDuration,
       imageOverlays,
       timelineCuts: validCuts,
+      finalManualCuts:normalizeFinalManualCuts(finalManualCuts),
       silenceSettings,
       correctedSubtitles: existing?.correctedSubtitles,
       createdAt: existing?.createdAt ?? now,
@@ -353,9 +444,8 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     const entry = productions.find(value => value.id === id);
     if (!entry) return;
     setSelectedId(entry.id);
-    setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);
+    resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);
     setImportedSubtitleReview(entry.correctedSubtitles?.length ? entry.correctedSubtitles.map(cue=>({...cue})) : null);
-    setShowImportedSubtitleReview(false);
     setTitle(entry.title);
     setScript(entry.script);
     setCustomCuts(entry.customCuts ?? "");
@@ -365,6 +455,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     setUsagePatternDuration(entry.usagePatternDuration ?? 5);
     setImageOverlays(entry.imageOverlays ?? []);
     setTimelineCuts(entry.timelineCuts ?? []);
+    setFinalManualCuts(entry.finalManualCuts ?? []);
     setSilenceSettings(entry.silenceSettings ?? {...LEGACY_SILENCE_DEFAULTS});
     setProposals([]); setSelections([]);
     setError("");
@@ -397,7 +488,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       try{
         const response=await fetch("http://127.0.0.1:4789/render-imported-subtitles",{
           method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts,silenceSettings})
+          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts:[],finalManualCuts,silenceSettings})
         });
         const result:{ok?:boolean;file?:string;note?:string;error?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização com legendas importadas.");
@@ -408,7 +499,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       return;
     }
     if (!script.trim()) { setError("Cole o roteiro da Pílula."); return; }
-    if (customCuts.trim() && (!proposals.length || (selections.length !== proposals.length || selections.some(item => !item.approved)))) { setError("Analise e aprove todos os cortes antes de gerar."); return; }
+    
     if (usagePattern.trim() && (parseMinutesSeconds(usagePatternStartText) === null || !Number.isFinite(usagePatternStart) || usagePatternStart < 0 || !Number.isFinite(usagePatternDuration) || usagePatternDuration <= 0)) { setError("Informe início e duração válidos para o padrão de uso."); return; }
     if (!validateImages()) return;
     if(!validSilenceSettings(silenceSettings)){setError("Parâmetros de silêncio inválidos.");return;}
@@ -419,7 +510,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intentionId, script, customCuts, selections, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts, silenceSettings, reviewSubtitles })
+        body: JSON.stringify({ intentionId, script, customCuts:"", selections:[], usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts:[], finalManualCuts, silenceSettings, reviewSubtitles })
       });
       const result: { ok?: boolean; review?: boolean; cues?: SubtitleCue[]; previewUrl?: string; error?: string; file?: string; note?: string; timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
@@ -427,11 +518,11 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         const saved=productions.find(item=>item.id===selectedId)?.correctedSubtitles;
         const compatible=!!saved&&saved.length===result.cues.length&&saved.every((cue,i)=>Math.abs(cue.start-result.cues![i].start)<0.15&&Math.abs(cue.end-result.cues![i].end)<0.15);
         setEditingImportedSubtitles(false);
-        setSubtitleCues(compatible?saved!:result.cues);
+        resetSubtitleHistory();setSubtitleCues(compatible?saved!:result.cues);
         setSubtitlePreview("http://127.0.0.1:4789"+result.previewUrl);
         setMessage(compatible?"Transcrição pronta. Correções importadas recuperadas; confira e renderize.":"Transcrição pronta. Corrija as legendas e clique em Renderizar com correções."+(saved?" As legendas salvas não coincidem com os timestamps atuais e não foram aplicadas automaticamente.":""));
       }else{
-        setSubtitleCues([]);setSubtitlePreview("");
+        resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");
         setTimings(result.timings ?? null);
         setMessage("Vídeo gerado: " + result.file + ". " + (result.note || ""));
       }
@@ -464,11 +555,12 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       }
       const response=await fetch("http://127.0.0.1:4789/save-subtitles",{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({intentionId,cues:subtitleCues})
+        body:JSON.stringify({intentionId,cues:subtitleCues,timelineCuts})
       });
       const result:{ok?:boolean;error?:string}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha ao salvar legendas.");
       persistCorrectedSubtitles(subtitleCues);
+      setSavedSubtitlesAvailable(true);
       setMessage("Correções salvas localmente e vinculadas à produção. Exporte o JSON para fazer backup.");
     }catch(cause){setError(cause instanceof Error?cause.message:"Não foi possível salvar as legendas.");}
     finally{setGenerating(false);}
@@ -480,12 +572,12 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     try{
       const response=await fetch("http://127.0.0.1:4789"+(editingImportedSubtitles?"/render-imported-subtitles":"/render-subtitles"),{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts,silenceSettings}:{intentionId,cues:subtitleCues})
+        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts,finalManualCuts,silenceSettings}:{intentionId,cues:subtitleCues,timelineCuts,finalManualCuts})
       });
       const result:{ok?:boolean;file?:string;error?:string;corrections?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
       persistCorrectedSubtitles(subtitleCues);
-      setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);
+      resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);
       setImportedSubtitleReview(subtitleCues.map(cue=>({...cue})));
       setTimings(result.timings ?? null);
       setMessage("Vídeo gerado: "+result.file+(result.corrections?". Correções salvas em "+result.corrections+".":". Legendas importadas reutilizadas sem Whisper."));
@@ -536,11 +628,11 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
     if (!title.trim() || !script.trim()) { setError("Informe o título e o roteiro antes de exportar."); return; }
     if (usagePattern.trim() && parseMinutesSeconds(usagePatternStartText) === null) { setError("Corrija o início do padrão de uso antes de exportar."); return; }
     const entry = productions.find(value => value.id === selectedId);
-    const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays) && JSON.stringify(entry.timelineCuts ?? []) === JSON.stringify(validCuts) && JSON.stringify(entry.silenceSettings ?? LEGACY_SILENCE_DEFAULTS) === JSON.stringify(silenceSettings)
-      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts: validCuts, silenceSettings, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+    const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays) && JSON.stringify(entry.timelineCuts ?? []) === JSON.stringify(validCuts) && JSON.stringify(entry.finalManualCuts ?? []) === JSON.stringify(finalManualCuts) && JSON.stringify(entry.silenceSettings ?? LEGACY_SILENCE_DEFAULTS) === JSON.stringify(silenceSettings)
+      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts: validCuts, finalManualCuts, silenceSettings, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
     let correctedSubtitles = subtitleCues.length ? subtitleCues : entry?.correctedSubtitles;
     try {
-    const portable = toVideoProject({ ...data, timelineCuts: validCuts, correctedSubtitles, schemaVersion: 1 });
+    const portable = toVideoProject({ ...data, timelineCuts: validCuts, finalManualCuts, correctedSubtitles, schemaVersion: 1 });
     const url = URL.createObjectURL(new Blob([JSON.stringify(portable, null, 2)], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
@@ -579,9 +671,9 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
       setUsagePatternDuration(incoming.usagePatternDuration ?? 5);
       setImageOverlays(incoming.imageOverlays ?? []);
       setTimelineCuts(incoming.timelineCuts ?? []);
-      setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);
+      setFinalManualCuts(incoming.finalManualCuts ?? []);
+      resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);
       setImportedSubtitleReview(incoming.correctedSubtitles?.length ? incoming.correctedSubtitles.map(cue=>({...cue})) : null);
-      setShowImportedSubtitleReview(false);
     setSilenceSettings(incoming.silenceSettings ?? {...LEGACY_SILENCE_DEFAULTS});
       setProposals([]); setSelections([]);
       setMessage("Configuração importada. Cortes duplicados foram consolidados automaticamente, quando existentes. Confira as imagens locais e, se houver cortes personalizados, analise e aprove novamente antes de gerar o vídeo.");
@@ -627,12 +719,11 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
           </button>
           <input id="bej-video-import-file" type="file" accept=".json,application/json" aria-label="Selecionar arquivo de configuração JSON" style={{ display: "none" }} onChange={event => { void importProject(event.target.files?.[0]); event.target.value = ""; }} />
           <span style={{ fontSize: "0.85rem" }}>Exportar / importar JSON</span>
-          {importedSubtitleReview && <><button type="button" className="secondary-button" onClick={()=>setShowImportedSubtitleReview(true)}>👁 Ver legendas corrigidas ({importedSubtitleReview.length})</button><button type="button" className="secondary-button" onClick={()=>void editImportedSubtitles(importedSubtitleReview)}>✏️ Editar legendas importadas</button></>}
         </div>
         <p>Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção.</p>
         <label htmlFor="bej-video-existing">Produções desta intenção</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
-          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setTimelineCuts([]); setProposals([]); setSelections([]); setMessage(""); }
+          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setTimelineCuts([]); setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
         }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
           <option value="">Nova produção</option>
@@ -650,17 +741,10 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
           </div>
         </div>
         <textarea id="bej-video-script" value={script} onChange={event => { setScript(event.target.value); setProposals([]); setSelections([]); setMessage(""); }} rows={13} placeholder="Cole aqui o texto copiado da Pílula YouTube. Você poderá substituí-lo depois da gravação." style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
-        <section aria-label="Cortes na linha do tempo editada" style={{ margin: "1rem 0", padding: "1rem", border: "1px solid #888", borderRadius: "8px" }}>
-          <h3>✂️ Cortes no vídeo editado</h3>
-          <p>Remova intervalos após os cortes personalizados e de silêncios. Informe início e fim em mm:ss, mm:ss.d ou hh:mm:ss, ou cole um intervalo como 05:55.2-05:57.4 em qualquer campo para preencher os dois tempos. O Whisper será executado sobre o vídeo já cortado.</p>
-          {timelineCuts.map((cut,index)=><div key={`${index}-${cut.startSeconds}-${cut.endSeconds}`} style={{ display: "flex", alignItems: "end", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.5rem" }}>
-            <label>Início <input type="text" inputMode="numeric" defaultValue={formatTimelineTime(cut.startSeconds)} onPaste={e=>pasteCutRange(e,index)} onBlur={e=>{const n=parseTimelineTime(e.target.value);if(n!==null)setTimelineCuts(old=>old.map((c,i)=>i===index?{...c,startSeconds:n}:c));else setError("Início inválido: use mm:ss.d ou hh:mm:ss.");}} style={{ width: "7rem" }}/></label>
-            <label>Fim <input type="text" inputMode="numeric" defaultValue={formatTimelineTime(cut.endSeconds)} onPaste={e=>pasteCutRange(e,index)} onBlur={e=>{const n=parseTimelineTime(e.target.value);if(n!==null)setTimelineCuts(old=>old.map((c,i)=>i===index?{...c,endSeconds:n}:c));else setError("Fim inválido: use mm:ss.d ou hh:mm:ss.");}} style={{ width: "7rem" }}/></label>
-            <button type="button" className="secondary-button" aria-label={"Remover corte "+(index+1)} onClick={()=>setTimelineCuts(old=>old.filter((_,i)=>i!==index))}>✕</button>
-          </div>)}
-          <button type="button" className="secondary-button" onClick={()=>setTimelineCuts(old=>[...old,{startSeconds:old.length?Math.max(...old.map(c=>c.endSeconds)):180,endSeconds:(old.length?Math.max(...old.map(c=>c.endSeconds)):180)+10}])}>+ Adicionar corte</button>
-        </section>
-        <label htmlFor="bej-video-pattern">🧩 Padrão de uso (opcional)</label>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem", flexWrap: "wrap" }}>
+          <label htmlFor="bej-video-pattern">🧩 Padrão de uso (opcional)</label>
+          <button type="button" className="secondary-button" disabled={!intentionPattern?.trim() || generating} title={intentionPattern?.trim() ? "Importar padrão desta intenção" : "Esta intenção não possui padrão cadastrado"} onClick={() => setUsagePattern(intentionPattern?.trim() ?? "")}>📥 Importar padrão</button>
+        </div>
         <textarea id="bej-video-pattern" rows={2} maxLength={300} value={usagePattern} onChange={event => setUsagePattern(event.target.value)} placeholder="back in the day / back then + clause" style={{ display: "block", width: "100%", marginBottom: "0.5rem" }}/>
         <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginBottom: "1rem" }}>
           <label>Início (minuto:segundo do vídeo editado) <input type="text" inputMode="numeric" placeholder="01:25" value={usagePatternStartText} onChange={event => { const value = event.target.value; setUsagePatternStartText(value); const parsed = parseMinutesSeconds(value); if (parsed !== null) setUsagePatternStart(parsed); }} style={{ display: "block", width: "9rem" }}/></label>
@@ -696,43 +780,34 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
           {imageOverlays.length > 0 && <p>Salve a produção ou exporte o projeto JSON para conservar os posicionamentos e tempos.</p>}
         </section>
         <section aria-label="Configuração de cortes de silêncio" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
-          <h3>✂️ Configuração de cortes de silêncio</h3>
-          <p>Valores menores deixam o vídeo mais dinâmico. Ajuste antes de iniciar os cortes; projetos antigos mantêm seus parâmetros anteriores.</p>
+          <h3>✂️ Cortes de silêncio — última etapa da edição</h3>
+          <p>O BEJ gera primeiro um MP4 intermediário com B-roll, padrão de uso e legendas revisadas; depois cria outro intermediário com os cortes personalizados e de tesoura. Só então remove os silêncios, preservando a sincronização entre áudio e elementos já incorporados ao vídeo.</p>
           {([["minSilence","Silêncio mínimo detectado",0.2,1.5],["minCut","Tempo mínimo removível",0.1,3],["margin","Margem preservada por lado",0.05,0.6]] as const).map(([key,label,min,max])=><label key={key} style={{display:"block",marginBottom:"0.8rem"}}>
             {label}: <strong>{silenceSettings[key].toFixed(2)} s</strong>
             <input type="range" min={min} max={max} step={0.05} value={silenceSettings[key]} onChange={event=>setSilenceSettings(current=>({...current,[key]:Number(event.target.value)}))} style={{display:"block",width:"100%"}} />
           </label>)}
           <button type="button" onClick={()=>setSilenceSettings({...NEW_SILENCE_DEFAULTS})}>Restaurar padrão recomendado</button>
         </section>
-        <label htmlFor="bej-video-custom-cuts">✂️ Cortes personalizados por fala (opcional)</label>
-        <p>Separe as falas com ponto e vírgula (;). O Whisper procura cada fala no vídeo e mostra correspondências exatas ou aproximadas para sua aprovação. Escolha um dos até três candidatos e aprove explicitamente o trecho que deseja remover.</p>
-        <textarea id="bej-video-custom-cuts" value={customCuts} onChange={event => { setCustomCuts(event.target.value); setProposals([]); setSelections([]); setMessage(""); }} rows={5} placeholder="Back then, I was going to school by bike; Deixa eu falar isso de novo;" style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
-        {customCuts.trim() && <button type="button" className="secondary-button" disabled={generating || !script.trim()} onClick={() => void reviewCuts()}>{generating ? "⏳ Analisando..." : "🔎 Analisar cortes"}</button>}
-        {proposals.length > 0 && <section aria-label="Revisão dos cortes" style={{ margin: "1rem 0" }}>
-          <h3>✂️ Revisão dos cortes propostos</h3>
-          {proposals.map(proposal => <div key={proposal.id} style={{ padding: "0.75rem", border: "1px solid #888", borderRadius: "8px", marginBottom: "0.75rem" }}>
-            <p><strong>Corte {proposal.id}</strong> — solicitado: {proposal.phrase}</p>
-            {proposal.candidates.length === 0 && <p>Nenhum trecho confiável encontrado (similaridade mínima de 65%). Confira a transcrição ou ajuste a frase e analise novamente.</p>}
-            {proposal.candidates.map(candidate => {
-              const selected = selections.find(item => item.id === proposal.id && item.candidateId === candidate.id);
-              return <label key={candidate.id} style={{ display: "block", margin: "0.5rem 0", padding: "0.5rem", border: "1px solid #aaa", borderRadius: "6px" }}>
-                <input type="radio" name={"bej-cut-" + proposal.id} checked={Boolean(selected)} onChange={() => setSelections(current => [...current.filter(item => item.id !== proposal.id), { id: proposal.id, candidateId: candidate.id, approved: false }])} />
-                <strong> Opção {candidate.id}</strong> · {candidate.start.toFixed(2)}s a {candidate.end.toFixed(2)}s · {Math.round(candidate.similarity * 100)}% de similaridade
-                <div>Whisper: {candidate.recognized}</div>
-                {selected && <span style={{ display: "block", marginTop: "0.5rem" }}><input type="checkbox" checked={selected.approved} onChange={event => setSelections(current => current.map(item => item.id === proposal.id ? { ...item, approved: event.target.checked } : item))} /> Aprovo remover este trecho</span>}
-              </label>;
-            })}
-          </div>)}
-        </section>}
         <p>Entrada: <code>videos/{intentionId}/{intentionId}.mp4</code>. Saída: <code>videos/{intentionId}/pilula-editado.mp4</code>.</p>
-        <button type="button" className="primary-button" disabled={generating || !script.trim() || (Boolean(customCuts.trim()) && (!proposals.length || (selections.length !== proposals.length || selections.some(item => !item.approved))))} onClick={() => void generateVideo(false)}>
+        <button type="button" className="primary-button" disabled={generating || !script.trim()} onClick={() => void generateVideo(false)}>
           {generating ? "⏳ Gerando vídeo..." : "🎬 Gerar vídeo"}
         </button>
-        <button type="button" disabled={generating || !script.trim() || (Boolean(customCuts.trim()) && (!proposals.length || selections.length !== proposals.length || selections.some(item=>!item.approved)))} onClick={()=>void generateVideo(true)} style={{marginLeft:"0.5rem"}}>
+        {script.trim() && (!usagePattern.trim() || (parseMinutesSeconds(usagePatternStartText) !== null && usagePatternDuration > 0)) && imageOverlays.every(item => item.startSeconds >= 0 && item.durationSeconds > 0 && item.widthPercent >= 10 && item.widthPercent <= 100) && <button type="button" disabled={generating || !script.trim()} onClick={()=>void generateVideo(true)} style={{marginLeft:"0.5rem"}}>
           {generating?"⏳ Processando...":"✏️ Transcrever e revisar legendas"}
-        </button>
+        </button>}
+        {(savedSubtitlesAvailable || Boolean(importedSubtitleReview?.length) || Boolean(productions.find(item=>item.id===selectedId)?.correctedSubtitles?.length)) && <button type="button" className="secondary-button" disabled={generating} onClick={()=>void reopenReviewedSubtitles()} style={{marginLeft:"0.5rem"}}>✏️ Editar legendas ✂️</button>}
         {subtitleCues.length>0&&<section ref={subtitleEditorRef} aria-label="Revisão manual das legendas em inglês" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
-          <h3>✏️ Revisar legendas em inglês</h3>
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"0.75rem",flexWrap:"wrap"}}>
+            <h3 style={{margin:0}}>✏️ Revisar legendas em inglês</h3>
+            <div style={{display:"flex",gap:"0.4rem"}} aria-label="Histórico de edição das legendas">
+              <button type="button" className="secondary-button" title="Desfazer alteração" aria-label="Desfazer alteração da legenda" disabled={generating||subtitleHistory.current.undo.length===0} onClick={undoSubtitleEdit} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"38px",height:"38px",padding:"7px"}}>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 1 3 6"/></svg>
+              </button>
+              <button type="button" className="secondary-button" title="Refazer alteração" aria-label="Refazer alteração da legenda" disabled={generating||subtitleHistory.current.redo.length===0} onClick={redoSubtitleEdit} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"38px",height:"38px",padding:"7px"}}>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 7v6h-6"/><path d="M21 13a9 9 0 1 0-3 6"/></svg>
+              </button>
+            </div>
+          </div>
           <p>Edite apenas o texto. Os tempos originais são preservados. Use o reprodutor para escutar os trechos.</p>
           {editingImportedSubtitles&&!subtitlePreview&&<button type="button" className="secondary-button" disabled={preparingImportedPreview||generating} onClick={()=>void prepareImportedPreview()}>{preparingImportedPreview?"⏳ Preparando prévia...":"▶ Gerar prévia para revisão (sem Whisper)"}</button>}
            {subtitlePreview&&<video controls preload="metadata" src={subtitlePreview} onTimeUpdate={event=>{if(playingCueEnd!==null&&event.currentTarget.currentTime>=playingCueEnd){event.currentTarget.pause();setPlayingCueEnd(null);}}} style={{width:"100%",maxHeight:"260px"}} />}
@@ -743,8 +818,18 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
                 if(player){setPlayingCueEnd(cue.end);player.currentTime=cue.start;void player.play();}
               }}>▶</button>
               <label style={{flex:1}}>
-                <span style={{display:"flex",alignItems:"center",gap:"0.35rem",fontSize:"0.8rem"}}><span>{formatMinutesSeconds(cue.start)}–{formatMinutesSeconds(cue.end)}</span><button type="button" title="Copiar intervalo para corte" aria-label={"Copiar intervalo "+formatMinutesSeconds(cue.start)+"-"+formatMinutesSeconds(cue.end)} onClick={()=>void copyCueRange(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem",border:"none",background:"transparent",color:"inherit",cursor:"pointer"}}>{copiedCueIndex===index?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>}</button><button type="button" title={cueHasCut(cue)?"Corte já adicionado":"Adicionar à fila de cortes"} aria-label={"Adicionar corte "+formatMinutesSeconds(cue.start)+"-"+formatMinutesSeconds(cue.end)} disabled={generating||cueHasCut(cue)} onClick={()=>addSubtitleCut(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem",border:"none",background:"transparent",color:"inherit",cursor:cueHasCut(cue)?"default":"pointer",opacity:cueHasCut(cue)&&addedCueIndex!==index?0.65:1}}>{cueHasCut(cue)?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M14 10l6-6M8.1 15.9 10 14"/></svg>}</button></span>
-                <input type="text" maxLength={500} value={cue.text} disabled={generating} onChange={event=>setSubtitleCues(current=>current.map((item,i)=>i===index?{...item,text:event.target.value}:item))} style={{display:"block",width:"100%"}} />
+                <span style={{display:"flex",alignItems:"center",gap:"0.35rem",fontSize:"0.8rem"}}><span>{formatMinutesSeconds(cue.start)}–{formatMinutesSeconds(cue.end)}</span><button type="button" title="Copiar intervalo para corte" aria-label={"Copiar intervalo "+formatMinutesSeconds(cue.start)+"-"+formatMinutesSeconds(cue.end)} onClick={()=>void copyCueRange(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem",border:"none",background:"transparent",color:"inherit",cursor:"pointer"}}>{copiedCueIndex===index?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>}</button><button type="button" title="Copiar texto da legenda" aria-label={"Copiar texto da legenda "+(index+1)} onClick={()=>void copyCueText(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem",border:"none",background:"transparent",color:"inherit",cursor:"pointer"}}>{copiedTextCueIndex===index?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>}</button><button type="button" title={cueHasCut(cue)?"Corte já adicionado":"Adicionar à fila de cortes"} aria-label={"Adicionar corte "+formatMinutesSeconds(cue.start)+"-"+formatMinutesSeconds(cue.end)} disabled={generating||cueHasCut(cue)} onClick={()=>addSubtitleCut(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem",border:"none",background:"transparent",color:"inherit",cursor:cueHasCut(cue)?"default":"pointer",opacity:cueHasCut(cue)&&addedCueIndex!==index?0.65:1}}>{cueHasCut(cue)?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M14 10l6-6M8.1 15.9 10 14"/></svg>}</button>                  <button type="button" className="secondary-button" disabled={generating} title="Colar texto nesta legenda" aria-label={"Colar texto na legenda "+(index+1)} onClick={()=>void pasteSubtitleText(index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"34px",height:"34px",padding:"6px",flexShrink:0}}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6"/></svg>
+                  </button><button type="button" title={cue.simultaneousText!==undefined?"Ocultar texto simultâneo":"Adicionar texto simultâneo"} aria-label={cue.simultaneousText!==undefined?"Ocultar texto simultâneo da legenda "+(index+1):"Adicionar texto simultâneo à legenda "+(index+1)} aria-pressed={cue.simultaneousText!==undefined} disabled={generating} onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?(item.simultaneousText!==undefined?{...item,simultaneousText:undefined}:{...item,simultaneousText:""}):item))} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",borderRadius:"5px",background:cue.simultaneousText!==undefined?"rgba(234,179,8,0.18)":"transparent",color:"inherit",cursor:"pointer"}}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/><path d="M11.5 14.5h6M14.5 11.5v6"/></svg>
+                  </button></span>
+
+
+                <input type="text" maxLength={500} value={cue.text} disabled={generating} onChange={event=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,text:event.target.value}:item))} style={{display:"block",width:"100%"}} />
+                {cue.simultaneousText!==undefined&&<div style={{marginTop:"0.4rem"}}>
+                  <span style={{display:"block",fontSize:"0.8rem",fontWeight:600,color:"#B8860B"}}>Texto simultâneo (amarelo/dourado)</span>
+                  <input type="text" maxLength={500} value={cue.simultaneousText} disabled={generating} onChange={event=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,simultaneousText:event.target.value}:item))} placeholder="Português, inglês ou IPA" style={{display:"block",width:"100%"}} />
+                </div>}
               </label>
             </div>)}
           </div>
@@ -755,9 +840,32 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
           </button>
           <p>As correções serão salvas na pasta local do vídeo. A renderização não repete o Whisper nem o corte de silêncios.</p>
         </section>}
+        <section aria-label="Cortes manuais finais para YouTube" style={{marginTop:"1.25rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
+          <h3>✂️ Cortes manuais finais</h3>
+          <p>Etapa independente: os intervalos são removidos somente de <code>pilula-editado.mp4</code>, depois de concluída a renderização principal. O arquivo original é preservado.</p>
+          <div style={{display:"flex",gap:"0.75rem",flexWrap:"wrap",alignItems:"end"}}>
+            <label style={{flex:"1 1 160px"}}>Tempo inicial (hh:mm:ss.fff)
+              <input type="text" inputMode="numeric" placeholder="00:00:03.000" value={finalCutStart} onChange={event=>setFinalCutStart(event.target.value)} disabled={generating} style={{display:"block",width:"100%"}}/>
+            </label>
+            <label style={{flex:"1 1 160px"}}>Tempo final (hh:mm:ss.fff)
+              <input type="text" inputMode="numeric" placeholder="00:00:05.500" value={finalCutEnd} onChange={event=>setFinalCutEnd(event.target.value)} disabled={generating} style={{display:"block",width:"100%"}}/>
+            </label>
+            <button type="button" className="secondary-button" disabled={generating||finalManualCuts.length>=100} onClick={addFinalManualCut}>＋ Adicionar corte</button>
+          </div>
+          <p>Lista de cortes finais ({finalManualCuts.length}) — intervalos sobrepostos ou consecutivos são consolidados.</p>
+          {finalManualCuts.length>0&&<ol style={{paddingLeft:"1.5rem"}}>
+            {finalManualCuts.map((cut,index)=><li key={index} style={{marginBottom:"0.35rem"}}>
+              <span style={{fontVariantNumeric:"tabular-nums"}}>{formatFinalTime(cut.startSeconds)} → {formatFinalTime(cut.endSeconds)}</span>
+              <button type="button" className="secondary-button" title="Remover corte final" aria-label={"Remover corte final "+(index+1)} disabled={generating} onClick={()=>{setFinalManualCuts(current=>current.filter((_,i)=>i!==index));}} style={{marginLeft:"0.75rem",padding:"0.25rem 0.5rem"}}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v7m4-7v7"/></svg>
+              </button>
+            </li>)}
+          </ol>}
+          <p>Os intervalos ficam no JSON exportado como <code>finalManualCuts</code>. Após cada renderização completa, o Studio gera automaticamente <code>pilula-liberada-youtube.mp4</code>: aplica a lista quando houver cortes ou copia <code>pilula-editado.mp4</code> quando estiver vazia. O vídeo editado é preservado.</p>
+        </section>
         <p>Para usar no MacBook: execute <code>npm run studio</code> na raiz do repositório e abra o BEJ localmente com <code>npm run dev</code>. Esta versão remove silêncios, transcreve a fala e incorpora legendas e imagens temporizadas ao MP4 vertical. Revise as legendas: o reconhecimento pode errar. Os cortes por fala são aplicados antes dos silêncios e das legendas; revise o resultado antes de publicar.</p>
         {message && <p role="status">{message}</p>}
-        {timings && <section aria-label="Relatório de tempos do processamento" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
+        {!generating && timings && <section aria-label="Relatório de tempos do processamento" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>⏱️ Tempos do processamento</h3>
           <table style={{width:"100%",borderCollapse:"collapse"}}>
             <thead><tr><th scope="col" style={{textAlign:"left",padding:"0.5rem"}}>Etapa</th><th scope="col" style={{textAlign:"right",padding:"0.5rem"}}>Tempo (HH:MM:SS)</th></tr></thead>
@@ -771,21 +879,7 @@ export function VideoPreparation({ intentionId, initialTitle, onClose }: {
         </section>}
         {error && <p role="alert" style={{ color: "var(--bad)" }}>{error}</p>}
       </article>
-      {showImportedSubtitleReview && importedSubtitleReview && <div className="modal-backdrop" style={{zIndex:1200}} role="presentation">
-        <article className="detail-panel" role="dialog" aria-modal="true" aria-label="Legendas corrigidas do JSON importado" style={{maxWidth:"700px",width:"min(94vw,700px)",maxHeight:"85vh",overflowY:"auto"}}>
-          <h3>👁 Legendas corrigidas do JSON importado</h3>
-          <p>Consulta somente leitura — {importedSubtitleReview.length} legendas. Nenhum vídeo será processado.</p>
-          <div style={{maxHeight:"55vh",overflowY:"auto",border:"1px solid #888",borderRadius:"8px",padding:"0.75rem"}}>
-            {importedSubtitleReview.map((cue,index)=><div key={index} style={{padding:"0.6rem 0",borderBottom:index<importedSubtitleReview.length-1?"1px solid #777":"none"}}>
-              <span style={{fontSize:"0.8rem",opacity:0.8}}>{formatTimelineTime(cue.start)} – {formatTimelineTime(cue.end)}</span>
-              <p style={{margin:"0.25rem 0 0",whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{cue.text}</p>
-            </div>)}
-          </div>
-          <div style={{display:"flex",justifyContent:"flex-end",marginTop:"1rem"}}>
-            <button type="button" className="primary-button" onClick={()=>setShowImportedSubtitleReview(false)}>Fechar</button>
-          </div>
-        </article>
-      </div>}
+
     </div>
   );
 }

@@ -33,8 +33,9 @@ export interface VideoProject {
   localVideoFilename?: string;
   imageOverlays?: VideoImageOverlay[];
   timelineCuts?: {startSeconds:number;endSeconds:number}[];
+  finalManualCuts?: {startSeconds:number;endSeconds:number}[];
   silenceSettings?: {minSilence:number;minCut:number;margin:number};
-  correctedSubtitles?: {start:number;end:number;text:string}[];
+  correctedSubtitles?: {start:number;end:number;text:string;simultaneousText?:string}[];
   highlights: VideoHighlight[];
   cuts: VideoCut[];
   output: { aspectRatio: "9:16"; format: "mp4" };
@@ -61,6 +62,23 @@ export function normalizeTimelineCuts(value: unknown): {startSeconds:number;endS
   if(cuts.some((cut,i)=>i>0&&cut.startSeconds<cuts[i-1].endSeconds))
     throw new Error("Existem cortes sobrepostos. Ajuste os intervalos antes de salvar.");
   return cuts;
+}
+export function normalizeFinalManualCuts(value: unknown): {startSeconds:number;endSeconds:number}[] {
+  if(value===undefined)return [];
+  if(!Array.isArray(value)||value.length>100)throw new Error("Lista de cortes finais inválida (máximo 100).");
+  const cuts=value.map((item,index)=>{
+    const cut=item as {startSeconds?:number;endSeconds?:number}|null;
+    if(!cut||!Number.isFinite(cut.startSeconds)||!Number.isFinite(cut.endSeconds)||cut.startSeconds!<0||cut.endSeconds!<=cut.startSeconds!)
+      throw new Error("Corte final inválido na posição "+(index+1)+".");
+    return {startSeconds:cut.startSeconds!,endSeconds:cut.endSeconds!};
+  }).sort((a,b)=>a.startSeconds-b.startSeconds);
+  const merged:typeof cuts=[];
+  for(const cut of cuts){
+    const last=merged[merged.length-1];
+    if(last&&cut.startSeconds<=last.endSeconds)last.endSeconds=Math.max(last.endSeconds,cut.endSeconds);
+    else merged.push({...cut});
+  }
+  return merged;
 }
 export function toVideoProject(value: unknown): VideoProject {
   if (!value || typeof value !== "object") throw new Error("Projeto inválido");
@@ -112,15 +130,17 @@ export function toVideoProject(value: unknown): VideoProject {
       if(p.correctedSubtitles===undefined)return undefined;
       if(!Array.isArray(p.correctedSubtitles)||p.correctedSubtitles.length>10000)throw new Error("Legendas corrigidas inválidas");
       return p.correctedSubtitles.map((value:unknown)=>{
-        const cue=value as {start?:number;end?:number;text?:string}|null;
+        const cue=value as {start?:number;end?:number;text?:string;simultaneousText?:string}|null;
         if(!cue||typeof cue.start!=="number"||!Number.isFinite(cue.start)||cue.start<0||
           typeof cue.end!=="number"||!Number.isFinite(cue.end)||cue.end<=cue.start||
           typeof cue.text!=="string"||!cue.text.trim()||cue.text.length>500||/[\r\n]/.test(cue.text))
           throw new Error("Legenda corrigida inválida");
-        return {start:cue.start,end:cue.end,text:cue.text.trim()};
+        if(cue.simultaneousText!==undefined&&(typeof cue.simultaneousText!=="string"||cue.simultaneousText.length>500||/[\r\n]/.test(cue.simultaneousText)))throw new Error("Texto simultâneo inválido");
+        return {start:cue.start,end:cue.end,text:cue.text.trim(),...(cue.simultaneousText?.trim()?{simultaneousText:cue.simultaneousText.trim()}:{})};
       });
     })(),
     timelineCuts: normalizeTimelineCuts(p.timelineCuts),
+    finalManualCuts: normalizeFinalManualCuts(p.finalManualCuts),
     highlights: extractHighlights(p.script as string),
     cuts,
     output: { aspectRatio: "9:16", format: "mp4" }
