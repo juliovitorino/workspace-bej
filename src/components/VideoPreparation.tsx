@@ -215,14 +215,12 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
     setError("");
   }
   const [importedSubtitleReview,setImportedSubtitleReview] = useState<SubtitleCue[]|null>(null);
-  const [showImportedSubtitleReview,setShowImportedSubtitleReview] = useState(false);
   const [savedSubtitlesAvailable,setSavedSubtitlesAvailable] = useState(false);
   const subtitleEditorRef=useRef<HTMLElement|null>(null);
   async function editImportedSubtitles(cues: SubtitleCue[]) {
     setSavedSubtitlesAvailable(true);
     setEditingImportedSubtitles(true);
     setSubtitleCues(cues.map(cue=>({...cue})));
-    setShowImportedSubtitleReview(false);
     setError("");
     setMessage("Legendas importadas abertas para edição. Revise, salve e exporte o JSON atualizado.");
     try {
@@ -396,7 +394,6 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
     setSelectedId(entry.id);
     setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);
     setImportedSubtitleReview(entry.correctedSubtitles?.length ? entry.correctedSubtitles.map(cue=>({...cue})) : null);
-    setShowImportedSubtitleReview(false);
     setTitle(entry.title);
     setScript(entry.script);
     setCustomCuts(entry.customCuts ?? "");
@@ -623,7 +620,6 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
       setTimelineCuts(incoming.timelineCuts ?? []);
       setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);
       setImportedSubtitleReview(incoming.correctedSubtitles?.length ? incoming.correctedSubtitles.map(cue=>({...cue})) : null);
-      setShowImportedSubtitleReview(false);
     setSilenceSettings(incoming.silenceSettings ?? {...LEGACY_SILENCE_DEFAULTS});
       setProposals([]); setSelections([]);
       setMessage("Configuração importada. Cortes duplicados foram consolidados automaticamente, quando existentes. Confira as imagens locais e, se houver cortes personalizados, analise e aprove novamente antes de gerar o vídeo.");
@@ -669,7 +665,6 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
           </button>
           <input id="bej-video-import-file" type="file" accept=".json,application/json" aria-label="Selecionar arquivo de configuração JSON" style={{ display: "none" }} onChange={event => { void importProject(event.target.files?.[0]); event.target.value = ""; }} />
           <span style={{ fontSize: "0.85rem" }}>Exportar / importar JSON</span>
-          {importedSubtitleReview && <><button type="button" className="secondary-button" onClick={()=>setShowImportedSubtitleReview(true)}>👁 Ver legendas corrigidas ({importedSubtitleReview.length})</button></>}
         </div>
         <p>Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção.</p>
         <label htmlFor="bej-video-existing">Produções desta intenção</label>
@@ -797,21 +792,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
         </section>}
         {error && <p role="alert" style={{ color: "var(--bad)" }}>{error}</p>}
       </article>
-      {showImportedSubtitleReview && importedSubtitleReview && <div className="modal-backdrop" style={{zIndex:1200}} role="presentation">
-        <article className="detail-panel" role="dialog" aria-modal="true" aria-label="Legendas corrigidas do JSON importado" style={{maxWidth:"700px",width:"min(94vw,700px)",maxHeight:"85vh",overflowY:"auto"}}>
-          <h3>👁 Legendas corrigidas do JSON importado</h3>
-          <p>Consulta somente leitura — {importedSubtitleReview.length} legendas. Nenhum vídeo será processado.</p>
-          <div style={{maxHeight:"55vh",overflowY:"auto",border:"1px solid #888",borderRadius:"8px",padding:"0.75rem"}}>
-            {importedSubtitleReview.map((cue,index)=><div key={index} style={{padding:"0.6rem 0",borderBottom:index<importedSubtitleReview.length-1?"1px solid #777":"none"}}>
-              <span style={{fontSize:"0.8rem",opacity:0.8}}>{formatTimelineTime(cue.start)} – {formatTimelineTime(cue.end)}</span>
-              <p style={{margin:"0.25rem 0 0",whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{cue.text}</p>
-            </div>)}
-          </div>
-          <div style={{display:"flex",justifyContent:"flex-end",marginTop:"1rem"}}>
-            <button type="button" className="primary-button" onClick={()=>setShowImportedSubtitleReview(false)}>Fechar</button>
-          </div>
-        </article>
-      </div>}
+
     </div>
   );
 }
