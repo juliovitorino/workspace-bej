@@ -68,6 +68,17 @@ function mapTime(t,cuts){
  }
  return t-removed;
 }
+function remapSubtitleCues(cues,cuts){
+ if(!cuts.length)return cues;
+ return cues.flatMap(cue=>{
+  let intervals=[{start:cue.start,end:cue.end}];
+  for(const cut of cuts)intervals=intervals.flatMap(p=>p.end<=cut.startSeconds||p.start>=cut.endSeconds?[p]:[
+   ...(p.start<cut.startSeconds?[{start:p.start,end:cut.startSeconds}]:[]),
+   ...(p.end>cut.endSeconds?[{start:cut.endSeconds,end:p.end}]:[])
+  ]);
+  return intervals.filter(p=>p.end-p.start>=0.05).map(p=>({start:mapTime(p.start,cuts),end:mapTime(p.end,cuts),text:cue.text}));
+ });
+}
 function remapImages(images,cuts){
  return images.flatMap(image=>{
   let intervals=[{start:image.startSeconds,end:image.startSeconds+image.durationSeconds}];
@@ -406,6 +417,7 @@ const server=createServer(async(req,res)=>{
     return {start:value.start,end:value.end,text:value.text.trim()};
    });
    if(corrected.some((cue,i)=>i>0&&cue.start<corrected[i-1].start))throw Error("Legendas importadas fora de ordem.");
+   let renderedCues=corrected;
    let overlays;
    let usagePattern,usagePatternStart,usagePatternDuration;
    if(state){
@@ -440,6 +452,8 @@ const server=createServer(async(req,res)=>{
      await applyTimelineCuts(preview,timelineCut,cuts,before);
      rmSync(preview,{force:true});renameSync(timelineCut,preview);
      stages.push({label:"Reconstrução de cortes na linha do tempo",ms:Date.now()-cutStarted});
+     renderedCues=remapSubtitleCues(corrected,cuts);
+     if(!renderedCues.length)throw Error("Todos os trechos com legendas foram removidos pelos cortes. O JSON foi preservado.");
      overlays=remapImages(overlays,cuts);
      if(usagePattern.trim()){
       const end=usagePatternStart+usagePatternDuration;
@@ -451,10 +465,10 @@ const server=createServer(async(req,res)=>{
     await assertVideoStream(preview,"Prévia reconstruída");
    }
    const duration=await videoDuration(preview);
-   if(!Number.isFinite(duration)||duration<=0||corrected.some(cue=>cue.end>duration+0.15))throw Error("As legendas corrigidas não cabem na duração do vídeo reconstruído. O JSON foi preservado.");
+   if(!Number.isFinite(duration)||duration<=0||renderedCues.some(cue=>cue.end>duration+0.15))throw Error("As legendas corrigidas não cabem na duração do vídeo reconstruído. O JSON foi preservado.");
    if(usagePattern?.trim()&&(usagePatternStart<0||usagePatternDuration<=0||usagePatternStart+usagePatternDuration>duration+0.1))throw Error("Padrão de uso fora da duração reconstruída.");
    if(overlays.some(item=>item.startSeconds<0||item.startSeconds+item.durationSeconds>duration+0.1))throw Error("Uma imagem ultrapassa a duração do vídeo reconstruído.");
-   writeFileSync(correctionsFile,JSON.stringify(corrected,null,2)+"\n","utf-8");
+   writeFileSync(correctionsFile,JSON.stringify(renderedCues,null,2)+"\n","utf-8");
    writeFileSync(draftFile,JSON.stringify(corrected,null,2)+"\n","utf-8");
    writeFileSync(scriptFile,data.script,"utf-8");
    let start=Date.now();
