@@ -92,6 +92,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [editorId, setEditorId] = useState<string | null>(null);
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
+  const [orderingCardId, setOrderingCardId] = useState<string | null>(null);
   const [answerEditHistory, setAnswerEditHistory] = useState(() => beginAnswerEdit(''));
   const draft = answerEditHistory.present;
   const [answerCopyMessage, setAnswerCopyMessage] = useState('');
@@ -1138,6 +1139,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
             // Captura a seção antes de atualizar o estado; o card anterior pode encolher.
             const card = event.currentTarget.closest('.small-talk-question-card');
             setExpandedCardId(current => current === item.id ? null : item.id);
+            setOrderingCardId(null);
             if (!expanded) {
               // Aguarda o React expandir este card e recolher o anterior antes de rolar.
               window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
@@ -1156,11 +1158,6 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
            <span className="small-talk-card-chevron" aria-hidden="true">{expanded ? '▴' : '▾'}</span>
         </button>
         {expanded && <div id={'small-talk-card-content-' + item.id} className="small-talk-card-content">
-        <div className="small-talk-order-controls">
-          <span>Posição {orderedTopicItems.findIndex(card => card.id === item.id) + 1}</span>
-          <button type="button" className="small-talk-icon-button" title="Mover card para cima" aria-label="Mover card para cima" disabled={orderedTopicItems[0]?.id === item.id} onClick={() => moveCard(item.id, -1)}><SmallTalkIcon name="arrow-up"/></button>
-          <button type="button" className="small-talk-icon-button" title="Mover card para baixo" aria-label="Mover card para baixo" disabled={orderedTopicItems[orderedTopicItems.length - 1]?.id === item.id} onClick={() => moveCard(item.id, 1)}><SmallTalkIcon name="arrow-down"/></button>
-        </div>
         {authorMode && <div className="small-talk-occurrences" aria-label="Ocorrências desta pergunta no HelloTalk">
           <span>HelloTalk: <strong>{occurrenceCount(item.id)}</strong> ocorrência(s)</span>
           <button type="button" className="small-talk-icon-button" aria-label="Remover uma ocorrência HelloTalk" title="Corrigir ocorrência (-1)" disabled={occurrenceCount(item.id) === 0} onClick={() => changeOccurrence(item.id, -1)}><SmallTalkIcon name="minus"/></button>
@@ -1177,6 +1174,16 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
           <ShareStudyButton className="small-talk-icon-button" label="Compartilhar somente a pergunta"
             content={() => studyShareText([`❓ ${questionFor(item).trim()}`], createStudyDeepLink({ module: 'small-talk', id: item.id, topic: topicId, source: sourceLanguage, target: language }))} />
           {editorId !== item.id && <button type="button" className="small-talk-icon-button" aria-label={shown ? 'Ocultar resposta' : 'Ver resposta'} title={shown ? 'Ocultar resposta' : 'Ver resposta'} aria-pressed={shown} onClick={() => reveal(item.id)}><SmallTalkIcon name={shown ? 'eye-off' : 'eye'}/></button>}
+          <button type="button" className="small-talk-icon-button" aria-label={orderingCardId === item.id ? 'Ocultar setas de ordenação' : 'Mostrar setas de ordenação'} title={orderingCardId === item.id ? 'Ocultar setas de ordenação' : 'Ordenar pergunta'} aria-pressed={orderingCardId === item.id} onClick={() => setOrderingCardId(current => current === item.id ? null : item.id)}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M8 6h13M8 12h13M8 18h13"/>
+              <path d="M3 5h1v4M2.5 9h3M2.5 14c0-1 3-1 3 0 0 1-3 2-3 4h3"/>
+            </svg>
+          </button>
+          {orderingCardId === item.id && <>
+            <button type="button" className="small-talk-icon-button" title="Mover pergunta para cima" aria-label="Mover pergunta para cima" disabled={orderedTopicItems[0]?.id === item.id} onClick={() => moveCard(item.id, -1)}><SmallTalkIcon name="arrow-up"/></button>
+            <button type="button" className="small-talk-icon-button" title="Mover pergunta para baixo" aria-label="Mover pergunta para baixo" disabled={orderedTopicItems[orderedTopicItems.length - 1]?.id === item.id} onClick={() => moveCard(item.id, 1)}><SmallTalkIcon name="arrow-down"/></button>
+          </>}
           {questionCopyError?.id === item.id && <span role="alert" className="small-talk-question-copy-error">{questionCopyError.message}</span>}
           {questionOverrides[item.id] && <button type="button" className="small-talk-restore-button" onClick={() => restoreQuestion(item.id)}>Restaurar pergunta</button>}
         </div>
