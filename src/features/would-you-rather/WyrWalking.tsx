@@ -5,7 +5,7 @@ import { speakStudyAudio } from "../study/studyAudio";
 import { celebrateAchievement } from "../../utils/achievements";
 import { orderWalkingItems } from "./wyrWalkingOrder";
 
-type WalkingItem = { id: string; question: string; choice: WyrChoice; option: { text: string; answer: string }; answer: string };
+type WalkingItem = { id: string; questionNumber: number; question: string; choice: WyrChoice; option: { text: string; answer: string }; answer: string };
 type Phase = "ready" | "question" | "thinking" | "answer" | "between" | "paused" | "complete" | "error";
 interface Props {
   items: WalkingItem[];
@@ -167,7 +167,7 @@ export function WyrWalking({ items, locale, onExit, onStudyState }: Props) {
     <h2>🚶 Would You Rather — Modo Caminhada</h2>
     <p>Responda em voz alta durante a pausa. Sua voz não é gravada.</p>
     <p><strong>{completed}/{sessionItems.length}</strong> perguntas · Repetição <strong>{Math.min(repetition + 1, repeatCount)}/{repeatCount}</strong></p>
-    <h3>{current?.question ?? "Treino concluído!"}</h3>
+    <h3>{current ? `${String(current.questionNumber).padStart(2, "0")}. ${current.question}` : "Treino concluído!"}</h3>
     {current && <p>Alternativa selecionada: <strong>{current.choice}</strong> — {current.option.text}</p>}
     <p role="status">{phase === "question" ? "🔊 Pergunta" : phase === "thinking" ? "🎤 Sua vez de responder" : phase === "answer" ? "🔊 Resposta selecionada" : phase === "between" ? "Próxima repetição" : phase === "paused" ? "Pausado" : phase === "complete" ? "Sessão concluída!" : phase === "error" ? "Erro de áudio" : "Pronto para começar"}</p>
     {error && <p role="alert">{error}</p>}
