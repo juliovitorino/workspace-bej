@@ -560,7 +560,7 @@ const server=createServer(async(req,res)=>{
    writeFileSync(draftFile,JSON.stringify(corrected,null,2)+"\n","utf-8");
    writeFileSync(scriptFile,data.script,"utf-8");
    let start=Date.now();
-   await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile,"--cues-input",correctionsFile],"Legendas importadas (sem Whisper)");
+   await run(python,["scripts/bej-video-captions.py",finalBase,"--output",subtitles,"--script",scriptFile,"--cues-input",correctionsFile],"Legendas importadas (sem Whisper)");
    stages.push({label:"Legendas importadas (sem Whisper)",ms:Date.now()-start});
    if(usagePattern?.trim())addUsagePatternOverlay(subtitles,usagePattern.trim(),usagePatternStart,usagePatternDuration);
    const args=imageRenderArgs(finalBase,overlays,data.intentionId);
