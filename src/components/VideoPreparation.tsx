@@ -783,7 +783,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
         </section>}
         <p>Para usar no MacBook: execute <code>npm run studio</code> na raiz do repositório e abra o BEJ localmente com <code>npm run dev</code>. Esta versão remove silêncios, transcreve a fala e incorpora legendas e imagens temporizadas ao MP4 vertical. Revise as legendas: o reconhecimento pode errar. Os cortes por fala são aplicados antes dos silêncios e das legendas; revise o resultado antes de publicar.</p>
         {message && <p role="status">{message}</p>}
-        {timings && <section aria-label="Relatório de tempos do processamento" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
+        {!generating && timings && <section aria-label="Relatório de tempos do processamento" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>⏱️ Tempos do processamento</h3>
           <table style={{width:"100%",borderCollapse:"collapse"}}>
             <thead><tr><th scope="col" style={{textAlign:"left",padding:"0.5rem"}}>Etapa</th><th scope="col" style={{textAlign:"right",padding:"0.5rem"}}>Tempo (HH:MM:SS)</th></tr></thead>
