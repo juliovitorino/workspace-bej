@@ -195,8 +195,10 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
   }
   const [importedSubtitleReview,setImportedSubtitleReview] = useState<SubtitleCue[]|null>(null);
   const [showImportedSubtitleReview,setShowImportedSubtitleReview] = useState(false);
+  const [savedSubtitlesAvailable,setSavedSubtitlesAvailable] = useState(false);
   const subtitleEditorRef=useRef<HTMLElement|null>(null);
   async function editImportedSubtitles(cues: SubtitleCue[]) {
+    setSavedSubtitlesAvailable(true);
     setEditingImportedSubtitles(true);
     setSubtitleCues(cues.map(cue=>({...cue})));
     setShowImportedSubtitleReview(false);
@@ -213,6 +215,23 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
     requestAnimationFrame(()=>subtitleEditorRef.current?.scrollIntoView({behavior:"smooth",block:"start"}));
   }
 
+  async function reopenReviewedSubtitles(){
+    const stored=importedSubtitleReview ?? productions.find(item=>item.id===selectedId)?.correctedSubtitles;
+    if(stored?.length){await editImportedSubtitles(stored);return;}
+    try{
+      const response=await fetch("http://127.0.0.1:4789/subtitle-corrections?intentionId="+encodeURIComponent(intentionId));
+      const result=await response.json();
+      if(!response.ok||!Array.isArray(result.cues)||!result.cues.length)throw Error("Nenhuma legenda revisada encontrada.");
+      await editImportedSubtitles(result.cues);
+    }catch(cause){setError(cause instanceof Error?cause.message:"Não foi possível recuperar as legendas.");}
+  }
+  useEffect(()=>{
+    let active=true;
+    fetch("http://127.0.0.1:4789/subtitle-corrections?intentionId="+encodeURIComponent(intentionId))
+      .then(response=>response.ok?response.json():null)
+      .then(result=>{if(active)setSavedSubtitlesAvailable(Boolean(result?.cues?.length));}).catch(()=>{});
+    return ()=>{active=false;};
+  },[intentionId]);
   async function prepareImportedPreview(){
     if(!subtitleCues.length)return;
     setPreparingImportedPreview(true);setError("");setMessage("Preparando prévia do vídeo para conferir as legendas importadas, sem Whisper...");
@@ -465,11 +484,12 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
       }
       const response=await fetch("http://127.0.0.1:4789/save-subtitles",{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({intentionId,cues:subtitleCues})
+        body:JSON.stringify({intentionId,cues:subtitleCues,timelineCuts})
       });
       const result:{ok?:boolean;error?:string}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha ao salvar legendas.");
       persistCorrectedSubtitles(subtitleCues);
+      setSavedSubtitlesAvailable(true);
       setMessage("Correções salvas localmente e vinculadas à produção. Exporte o JSON para fazer backup.");
     }catch(cause){setError(cause instanceof Error?cause.message:"Não foi possível salvar as legendas.");}
     finally{setGenerating(false);}
@@ -481,7 +501,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
     try{
       const response=await fetch("http://127.0.0.1:4789"+(editingImportedSubtitles?"/render-imported-subtitles":"/render-subtitles"),{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts:[],silenceSettings}:{intentionId,cues:subtitleCues})
+        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts,silenceSettings}:{intentionId,cues:subtitleCues})
       });
       const result:{ok?:boolean;file?:string;error?:string;corrections?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
@@ -705,6 +725,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
         {script.trim() && (!usagePattern.trim() || (parseMinutesSeconds(usagePatternStartText) !== null && usagePatternDuration > 0)) && imageOverlays.every(item => item.startSeconds >= 0 && item.durationSeconds > 0 && item.widthPercent >= 10 && item.widthPercent <= 100) && <button type="button" disabled={generating || !script.trim()} onClick={()=>void generateVideo(true)} style={{marginLeft:"0.5rem"}}>
           {generating?"⏳ Processando...":"✏️ Transcrever e revisar legendas"}
         </button>}
+        {(savedSubtitlesAvailable || Boolean(importedSubtitleReview?.length) || Boolean(productions.find(item=>item.id===selectedId)?.correctedSubtitles?.length)) && <button type="button" className="secondary-button" disabled={generating} onClick={()=>void reopenReviewedSubtitles()} style={{marginLeft:"0.5rem"}}>✏️ Editar legendas revisadas ✂️</button>}
         {subtitleCues.length>0&&<section ref={subtitleEditorRef} aria-label="Revisão manual das legendas em inglês" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>✏️ Revisar legendas em inglês</h3>
           <p>Edite apenas o texto. Os tempos originais são preservados. Use o reprodutor para escutar os trechos.</p>
