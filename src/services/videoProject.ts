@@ -34,7 +34,7 @@ export interface VideoProject {
   imageOverlays?: VideoImageOverlay[];
   timelineCuts?: {startSeconds:number;endSeconds:number}[];
   silenceSettings?: {minSilence:number;minCut:number;margin:number};
-  correctedSubtitles?: {start:number;end:number;text:string}[];
+  correctedSubtitles?: {start:number;end:number;text:string;simultaneousText?:string}[];
   highlights: VideoHighlight[];
   cuts: VideoCut[];
   output: { aspectRatio: "9:16"; format: "mp4" };
@@ -112,12 +112,13 @@ export function toVideoProject(value: unknown): VideoProject {
       if(p.correctedSubtitles===undefined)return undefined;
       if(!Array.isArray(p.correctedSubtitles)||p.correctedSubtitles.length>10000)throw new Error("Legendas corrigidas inválidas");
       return p.correctedSubtitles.map((value:unknown)=>{
-        const cue=value as {start?:number;end?:number;text?:string}|null;
+        const cue=value as {start?:number;end?:number;text?:string;simultaneousText?:string}|null;
         if(!cue||typeof cue.start!=="number"||!Number.isFinite(cue.start)||cue.start<0||
           typeof cue.end!=="number"||!Number.isFinite(cue.end)||cue.end<=cue.start||
           typeof cue.text!=="string"||!cue.text.trim()||cue.text.length>500||/[\r\n]/.test(cue.text))
           throw new Error("Legenda corrigida inválida");
-        return {start:cue.start,end:cue.end,text:cue.text.trim()};
+        if(cue.simultaneousText!==undefined&&(typeof cue.simultaneousText!=="string"||cue.simultaneousText.length>500||/[\r\n]/.test(cue.simultaneousText)))throw new Error("Texto simultâneo inválido");
+        return {start:cue.start,end:cue.end,text:cue.text.trim(),...(cue.simultaneousText?.trim()?{simultaneousText:cue.simultaneousText.trim()}:{})};
       });
     })(),
     timelineCuts: normalizeTimelineCuts(p.timelineCuts),
