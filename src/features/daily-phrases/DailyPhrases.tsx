@@ -7,6 +7,7 @@ import { LANGUAGES } from "../../config/languages";
 import { useStudyReading } from "../study/useStudyReading";
 import { celebrateCompletedSession } from "../../utils/achievements";
 import { DailyPhrasesPresentation, type PresentationCard } from "./DailyPhrasesPresentation";
+import { ShuffleIcon } from "./ShuffleIcon";
 import { DAILY_PHRASES_CHANGED, dailyPhraseEligible, hasDailyPhrase, readDailyPhrases, setDailyPhrase } from "./dailyPhraseStorage";
 
 function formatStudyTime(seconds: number): string {
@@ -32,6 +33,7 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
   const [started, setStarted] = useState(false);
   const [selectedLevel, setSelectedLevel] = useState<string>("all");
   const [presenting, setPresenting] = useState(false);
+  const [shuffle, setShuffle] = useState(false);
   useEffect(() => () => cancelStudyAudio(), []);
   const seconds = useStudyReading("daily-phrases", language);
   useEffect(() => {
@@ -55,15 +57,29 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
   }), [intentions, entries]);
   const levels = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
   const filteredCards = useMemo(() => selectedLevel === "all" ? cards : cards.filter(({ item }) => (item.level ?? item.englishLevel) === selectedLevel), [cards, selectedLevel]);
-  const card = filteredCards[position % Math.max(filteredCards.length, 1)];
-  const presentationCards: PresentationCard[] = useMemo(() => filteredCards.map(entry => ({
+  const orderedCards = useMemo(() => {
+    if (!shuffle) return filteredCards;
+    const shuffled = [...filteredCards];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  }, [filteredCards, shuffle]);
+  const card = orderedCards[position % Math.max(orderedCards.length, 1)];
+  const presentationCards: PresentationCard[] = useMemo(() => orderedCards.map(entry => ({
     id: entry.id,
     intentionId: entry.item.id,
     source: entry.source,
     target: entry.target,
     level: entry.item.level ?? entry.item.englishLevel,
     audioExample: entry.audioExample
-  })), [filteredCards]);
+  })), [orderedCards]);
+  function toggleShuffle() {
+    cancelStudyAudio();
+    setPosition(0);
+    setShuffle(value => !value);
+  }
   function next() {
     if (!card) return;
     cancelStudyAudio();
@@ -102,8 +118,10 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
       language={language}
       sourceLanguage={sourceLanguage}
       onClose={closePresentation}
+      shuffle={shuffle}
+      onToggleShuffle={toggleShuffle}
     />}
-    <header className="memory-heading"><h2 id="daily-phrases-title">💬 Frases do Dia a Dia</h2></header>
+    <header className="memory-heading" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}><h2 id="daily-phrases-title">💬 Frases do Dia a Dia</h2><button type="button" className={`daily-shuffle-button ${shuffle ? "is-active" : ""}`} aria-label={shuffle ? "Desativar modo aleatório" : "Ativar modo aleatório"} aria-pressed={shuffle} title={shuffle ? "Modo aleatório ligado" : "Modo aleatório desligado"} onClick={toggleShuffle}><ShuffleIcon /></button></header>
     <div className="memory-actions" style={{ marginBottom: "1rem" }}>
       <label htmlFor="daily-phrases-level-filter">Nível</label>
       <select id="daily-phrases-level-filter" value={selectedLevel}
