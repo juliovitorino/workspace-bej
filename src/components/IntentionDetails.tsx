@@ -1765,8 +1765,10 @@ Mandatório:
                       style={{
                         display: "flex",
                         alignItems: "center",
-                        justifyContent: "flex-end",
-                        flexWrap: "wrap",
+                        justifyContent: "flex-start",
+                        flexWrap: "nowrap",
+                        overflowX: "auto",
+                        minWidth: 0,
                         gap: "0.45rem",
                         width: "100%"
                       }}
@@ -2005,19 +2007,23 @@ Mandatório:
                             minWidth: "2.5rem",
                             height: "2.5rem",
                             minHeight: "2.5rem",
+                            flex: "0 0 2.5rem",
+                            padding: 0,
+                            borderRadius: "999px",
                             display: "inline-flex",
                             alignItems: "center",
                             justifyContent: "center"
                           }}
                         >
                           {copiedExampleId === example.id ? (
-                            <span aria-hidden="true">✓</span>
+                            <span aria-hidden="true" style={{ fontSize: "1.1rem", fontWeight: 700 }}>✓</span>
                           ) : (
-                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+                            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"
                               fill="none" stroke="currentColor" strokeWidth="2"
                               strokeLinecap="round" strokeLinejoin="round">
-                              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                              <path d="M4 4h11l5 5v11H4z" />
+                              <path d="M15 4v5h5" />
+                              <path d="M9 11v7M14 11v7M7 13h9M7 16h9" strokeWidth="1.7" />
                             </svg>
                           )}
                         </button>
