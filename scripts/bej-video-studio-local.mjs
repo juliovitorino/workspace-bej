@@ -215,7 +215,7 @@ function imageRenderArgs(source,overlays,intentionId){
   const filters=["[0:v]"+base+",format=yuv420p[v0]"];
   let current="v0";
   for(let i=0;i<overlays.length;i++){
-   const item=overlays[i],video=/\\.(mp4|mov)$/i.test(item.filename);
+   const item=overlays[i],video=/\.(mp4|mov)$/i.test(item.filename);
    if(video)args.push("-stream_loop","-1");
    args.push("-i",item.file);
    const end=item.startSeconds+item.durationSeconds;
@@ -502,9 +502,9 @@ const server=createServer(async(req,res)=>{
    }
    const file=join(videos,intentionId,name);
    if(!existsSync(file)||!statSync(file).isFile()){res.writeHead(404);res.end(JSON.stringify({error:"Imagem não encontrada."}));return;}
-   const isVideo=/\\.(mp4|mov)$/i.test(name);
+   const isVideo=/\.(mp4|mov)$/i.test(name);
    if(statSync(file).size>(isVideo?500:20)*1024*1024){res.writeHead(413);res.end(JSON.stringify({error:"Mídia muito grande."}));return;}
-   res.setHeader("Content-Type",/\\.png$/i.test(name)?"image/png":isVideo?"video/mp4":"image/jpeg");
+   res.setHeader("Content-Type",/\.png$/i.test(name)?"image/png":isVideo?"video/mp4":"image/jpeg");
    res.setHeader("Cache-Control","no-store");
    if(isVideo)createReadStream(file).pipe(res);else res.end(readFileSync(file));
    return;
