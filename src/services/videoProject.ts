@@ -15,6 +15,9 @@ export interface VideoImageOverlay {
   durationSeconds: number;
   position: "top" | "center" | "bottom";
   widthPercent: number;
+  layout?: "overlay" | "split";
+  splitPercent?: number;
+  splitPosition?: "top" | "bottom";
 }
 export interface VideoProject {
   schemaVersion: 1;
@@ -107,14 +110,18 @@ export function toVideoProject(value: unknown): VideoProject {
     imageOverlays: Array.isArray(p.imageOverlays) ? p.imageOverlays.map((value: unknown) => {
       if (!value || typeof value !== "object") throw new Error("Imagem inválida");
       const image = value as Partial<VideoImageOverlay>;
-      if (typeof image.filename !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._ -]{0,199}\.(png|jpe?g)$/i.test(image.filename) ||
+      if (typeof image.filename !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._ -]{0,199}\.(png|jpe?g|mp4|mov)$/i.test(image.filename) ||
           !Number.isFinite(image.startSeconds) || image.startSeconds! < 0 ||
           !Number.isFinite(image.durationSeconds) || image.durationSeconds! <= 0 || image.durationSeconds! > 600 ||
           !["top", "center", "bottom"].includes(image.position ?? "") ||
-          !Number.isFinite(image.widthPercent) || image.widthPercent! < 10 || image.widthPercent! > 100)
+          !Number.isFinite(image.widthPercent) || image.widthPercent! < 10 || image.widthPercent! > 100 ||
+          (image.layout !== undefined && !["overlay", "split"].includes(image.layout)) ||
+          (image.layout === "split" && (!Number.isFinite(image.splitPercent) || image.splitPercent! < 20 || image.splitPercent! > 80 || !["top", "bottom"].includes(image.splitPosition ?? "")))
         throw new Error("Configuração de imagem inválida");
       return { filename: image.filename, startSeconds: image.startSeconds!, durationSeconds: image.durationSeconds!,
-        position: image.position!, widthPercent: image.widthPercent! };
+        position: image.position!, widthPercent: image.widthPercent!,
+        ...(image.layout ? {layout: image.layout} : {}),
+        ...(image.layout === "split" ? {splitPercent: image.splitPercent!, splitPosition: image.splitPosition!} : {}) };
     }) : [],
     silenceSettings: (() => {
       if(p.silenceSettings===undefined)return {minSilence:0.55,minCut:2.0,margin:0.30};
