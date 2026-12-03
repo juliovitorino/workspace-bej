@@ -33,18 +33,20 @@ function addUsagePatternOverlay(file,pattern,start,duration){
 }
 function validateImageOverlays(data){
  const items=data.imageOverlays===undefined?[]:data.imageOverlays;
- if(!Array.isArray(items)||items.length>20)throw Error("Máximo de 20 imagens por vídeo.");
+ if(!Array.isArray(items)||items.length>20)throw Error("Máximo de 20 mídias por vídeo.");
  if(items.length&&!intentionFolder.test(data.intentionId||""))throw Error("ID da intenção inválido para renderizar imagens.");
  return items.map((item,index)=>{
   if(!item||typeof item.filename!=="string"||!imageFilename.test(item.filename)||
      !Number.isFinite(item.startSeconds)||item.startSeconds<0||
      !Number.isFinite(item.durationSeconds)||item.durationSeconds<=0||item.durationSeconds>600||
      !["top","center","bottom"].includes(item.position)||
-     !Number.isFinite(item.widthPercent)||item.widthPercent<10||item.widthPercent>100)
+     !Number.isFinite(item.widthPercent)||item.widthPercent<10||item.widthPercent>100||
+     (item.layout!==undefined&&!["overlay","split"].includes(item.layout))||
+     (item.layout==="split"&&(!Number.isFinite(item.splitPercent)||item.splitPercent<20||item.splitPercent>80||!["top","bottom"].includes(item.splitPosition)))
    throw Error("Configuração inválida para imagem "+(index+1)+".");
   const file=join(videos,data.intentionId,item.filename);
   if(!existsSync(file)||!statSync(file).isFile())throw Error("Imagem não encontrada: "+data.intentionId+"/"+item.filename);
-  if(statSync(file).size>20*1024*1024)throw Error("Imagem excede 20 MB: "+item.filename);
+  if(statSync(file).size>(/\.(mp4|mov)$/i.test(item.filename)?500:20)*1024*1024)throw Error("Mídia excede o tamanho permitido: "+item.filename);
   return {...item,file};
  });
 }
@@ -204,24 +206,41 @@ async function assertVideoStream(file,label){
 }
 function imageRenderArgs(source,overlays,intentionId){
  const args=["-hide_banner","-loglevel","error","-y","-nostdin","-i",source];
- const base="scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,ass=videos/"+intentionId+"/.pilula-legendas.ass";
- // Keep the fast master pipeline when there is no B-roll.
+ const base="scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1";
+ const captions="ass=videos/"+intentionId+"/.pilula-legendas.ass";
  if(overlays.length===0){
-  args.push("-vf",base,"-map","0:v:0");
+  args.push("-vf",base+","+captions,"-map","0:v:0");
  }else{
+  // Composite first, then burn subtitles so split-screen panels cannot hide them.
   const filters=["[0:v]"+base+",format=yuv420p[v0]"];
+  let current="v0";
   for(let i=0;i<overlays.length;i++){
-   const item=overlays[i];
-   // Decode each still image once. Reuse the last frame instead of looping a
-   // one-fps image stream through the full-length filter graph.
+   const item=overlays[i],video=/\\.(mp4|mov)$/i.test(item.filename);
+   if(video)args.push("-stream_loop","-1");
    args.push("-i",item.file);
-   const width=Math.round(1080*item.widthPercent/100/2)*2;
-   filters.push("["+(i+1)+":v]scale="+width+":-2:flags=fast_bilinear,format=yuva420p,setsar=1[img"+i+"]");
-   const y=item.position==="top"?"80":item.position==="bottom"?"H-h-100":"(H-h)/2";
    const end=item.startSeconds+item.durationSeconds;
-   filters.push("[v"+i+"][img"+i+"]overlay=x=(W-w)/2:y="+y+":enable='between(t,"+item.startSeconds+","+end+")':eof_action=repeat:shortest=0:format=yuv420[v"+(i+1)+"]");
+   const enabled="between(t,"+item.startSeconds+","+end+")";
+   if(item.layout==="split"){
+    const mediaHeight=Math.round(1920*item.splitPercent/100/2)*2;
+    const presenterHeight=1920-mediaHeight;
+    const mediaY=item.splitPosition==="top"?0:presenterHeight;
+    const presenterY=item.splitPosition==="top"?mediaHeight:0;
+    // Reframe the speaker in their panel, instead of squeezing the full original frame.
+    filters.push("[0:v]scale=1080:"+presenterHeight+":force_original_aspect_ratio=increase,crop=1080:"+presenterHeight+",setsar=1,format=yuva420p[p"+i+"]");
+    filters.push("["+current+"][p"+i+"]overlay=x=0:y="+presenterY+":enable='"+enabled+"':eof_action=pass:shortest=0[sp"+i+"]");
+    filters.push("["+(i+1)+":v]scale=1080:"+mediaHeight+":force_original_aspect_ratio=increase,crop=1080:"+mediaHeight+",setsar=1,format=yuva420p[m"+i+"]");
+    filters.push("[sp"+i+"][m"+i+"]overlay=x=0:y="+mediaY+":enable='"+enabled+"':eof_action=repeat:shortest=0[sm"+i+"]");
+    current="sm"+i;
+   }else{
+    const width=Math.round(1080*item.widthPercent/100/2)*2;
+    filters.push("["+(i+1)+":v]scale="+width+":-2:flags=fast_bilinear,format=yuva420p,setsar=1[img"+i+"]");
+    const y=item.position==="top"?"80":item.position==="bottom"?"H-h-100":"(H-h)/2";
+    filters.push("["+current+"][img"+i+"]overlay=x=(W-w)/2:y="+y+":enable='"+enabled+"':eof_action=repeat:shortest=0[ov"+i+"]");
+    current="ov"+i;
+   }
   }
-  args.push("-filter_complex",filters.join(";"),"-map","[v"+overlays.length+"]");
+  filters.push("["+current+"]"+captions+",format=yuv420p[final]");
+  args.push("-filter_complex",filters.join(";"),"-map","[final]");
  }
  args.push("-map","0:a?","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart");
  return args;
@@ -337,7 +356,7 @@ function run(command,args,label,estimate=null){
  });
 }
 const allowed=new Set(["http://localhost:5173","http://127.0.0.1:5173","http://localhost:4173","http://127.0.0.1:4173"]);
-const imageFilename=/^[a-zA-Z0-9][a-zA-Z0-9._ -]{0,199}\.(?:png|jpe?g)$/i;
+const imageFilename=/^[a-zA-Z0-9][a-zA-Z0-9._ -]{0,199}\.(?:png|jpe?g|mp4|mov)$/i;
 const intentionFolder=/^[a-z0-9][a-z0-9-]{0,199}$/i;
 function listImages(intentionId){
  const folder=join(videos,intentionId);
@@ -484,8 +503,8 @@ const server=createServer(async(req,res)=>{
    const file=join(videos,intentionId,name);
    if(!existsSync(file)||!statSync(file).isFile()){res.writeHead(404);res.end(JSON.stringify({error:"Imagem não encontrada."}));return;}
    const bytes=readFileSync(file);
-   if(bytes.length>20*1024*1024){res.writeHead(413);res.end(JSON.stringify({error:"Imagem muito grande."}));return;}
-   res.setHeader("Content-Type",/\.png$/i.test(name)?"image/png":"image/jpeg");
+   if(bytes.length>(/\.(mp4|mov)$/i.test(name)?500:20)*1024*1024){res.writeHead(413);res.end(JSON.stringify({error:"Mídia muito grande."}));return;}
+   res.setHeader("Content-Type",/\.png$/i.test(name)?"image/png":/\.(mp4|mov)$/i.test(name)?"video/mp4":"image/jpeg");
    res.setHeader("Cache-Control","no-store");res.end(bytes);return;
   }
  }
