@@ -18,6 +18,7 @@ export interface VideoImageOverlay {
   layout?: "overlay" | "split";
   splitPercent?: number;
   splitPosition?: "top" | "bottom";
+  blurBackground?: boolean;
 }
 export interface VideoProject {
   schemaVersion: 1;
@@ -116,11 +117,13 @@ export function toVideoProject(value: unknown): VideoProject {
           !["top", "center", "bottom"].includes(image.position ?? "") ||
           !Number.isFinite(image.widthPercent) || image.widthPercent! < 10 || image.widthPercent! > 100 ||
           (image.layout !== undefined && !["overlay", "split"].includes(image.layout)) ||
+          (image.blurBackground !== undefined && typeof image.blurBackground !== "boolean") ||
           (image.layout === "split" && (!Number.isFinite(image.splitPercent) || image.splitPercent! < 20 || image.splitPercent! > 80 || !["top", "bottom"].includes(image.splitPosition ?? ""))))
         throw new Error("Configuração de imagem inválida");
       return { filename: image.filename, startSeconds: image.startSeconds!, durationSeconds: image.durationSeconds!,
         position: image.position!, widthPercent: image.widthPercent!,
         ...(image.layout ? {layout: image.layout} : {}),
+        ...(image.blurBackground !== undefined ? {blurBackground: image.blurBackground} : {}),
         ...(image.layout === "split" ? {splitPercent: image.splitPercent!, splitPosition: image.splitPosition!} : {}) };
     }) : [],
     silenceSettings: (() => {
