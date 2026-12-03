@@ -8,6 +8,7 @@ import { useStudyReading } from "../study/useStudyReading";
 import { celebrateCompletedSession } from "../../utils/achievements";
 import { DailyPhrasesPresentation, type PresentationCard } from "./DailyPhrasesPresentation";
 import { ShuffleIcon } from "./ShuffleIcon";
+import { OFFICIAL_DAILY_PHRASES_SETTING_CHANGED, loadOfficialDailyPhraseIds, readOfficialDailyPhrasesEnabled, resolveOfficialDailyPhraseIds } from "./officialDailyPhrases";
 import { DAILY_PHRASES_CHANGED, dailyPhraseEligible, hasDailyPhrase, readDailyPhrases, setDailyPhrase } from "./dailyPhraseStorage";
 
 function formatStudyTime(seconds: number): string {
@@ -29,12 +30,36 @@ type Props = {
 
 export function DailyPhrases({ intentions, language, sourceLanguage, onStudyState }: Props) {
   const [entries, setEntries] = useState(readDailyPhrases);
+  const [officialEnabled, setOfficialEnabled] = useState(readOfficialDailyPhrasesEnabled);
+  const [officialIds, setOfficialIds] = useState<string[]>([]);
   const [position, setPosition] = useState(0);
   const [started, setStarted] = useState(false);
   const [selectedLevel, setSelectedLevel] = useState<string>("all");
   const [presenting, setPresenting] = useState(false);
   const [shuffle, setShuffle] = useState(false);
   useEffect(() => () => cancelStudyAudio(), []);
+  useEffect(() => {
+    const refresh = () => setOfficialEnabled(readOfficialDailyPhrasesEnabled());
+    window.addEventListener(OFFICIAL_DAILY_PHRASES_SETTING_CHANGED, refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener(OFFICIAL_DAILY_PHRASES_SETTING_CHANGED, refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, []);
+  useEffect(() => {
+    if (!officialEnabled) { setOfficialIds([]); return; }
+    const controller = new AbortController();
+    setOfficialIds([]);
+    void loadOfficialDailyPhraseIds(language, controller.signal)
+      .then(ids => { if (!controller.signal.aborted) setOfficialIds(ids); })
+      .catch(() => { if (!controller.signal.aborted) setOfficialIds([]); });
+    return () => controller.abort();
+  }, [language, officialEnabled]);
+  const officialResolved = useMemo(
+    () => officialEnabled ? resolveOfficialDailyPhraseIds(intentions, officialIds) : new Set<string>(),
+    [intentions, officialIds, officialEnabled]
+  );
   const seconds = useStudyReading("daily-phrases", language);
   useEffect(() => {
     const refresh = () => setEntries(readDailyPhrases());
@@ -47,14 +72,14 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
     return () => onStudyState?.(false);
   }, [onStudyState, started]);
   const cards = useMemo(() => intentions.flatMap(item => {
-    const chunks = hasDailyPhrase(entries, item.id, item.id) && dailyPhraseEligible(item, item.id)
+    const chunks = (hasDailyPhrase(entries, item.id, item.id) || officialResolved.has(item.id)) && dailyPhraseEligible(item, item.id)
       ? [{ item, id: item.id, source: item.intention, target: item.targetIntention ?? item.english, audioExample: { id: item.id, exampleItem: item.targetIntention ?? item.english, intent: "" } as HashmapExampleV4 }]
       : [];
     const examples = (item.examples ?? []).filter(example =>
-      hasDailyPhrase(entries, item.id, example.id) && dailyPhraseEligible(item, example.id)
+      (hasDailyPhrase(entries, item.id, example.id) || officialResolved.has(example.id)) && dailyPhraseEligible(item, example.id)
     ).map(example => ({ item, id: example.id, source: example.pt, target: example.exampleItem || example.en, audioExample: { ...example, exampleItem: example.exampleItem || example.en } as HashmapExampleV4 }));
     return [...chunks, ...examples];
-  }), [intentions, entries]);
+  }), [intentions, entries, officialResolved]);
   const levels = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
   const filteredCards = useMemo(() => selectedLevel === "all" ? cards : cards.filter(({ item }) => (item.level ?? item.englishLevel) === selectedLevel), [cards, selectedLevel]);
   const orderedCards = useMemo(() => {
@@ -157,7 +182,7 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
         cancelStudyAudio();
         setDailyPhrase(card.item.id, card.id, false);
         setPosition(0);
-      }}>Remover da coleção</button>
+      }} disabled={!!card && officialResolved.has(card.id) && !hasDailyPhrase(entries, card.item.id, card.id)}>Remover da coleção</button>
     </div>
   </section>;
 }
