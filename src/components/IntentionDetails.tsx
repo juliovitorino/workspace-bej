@@ -246,6 +246,8 @@ export function IntentionDetails({
   const [copiedSection, setCopiedSection] = useState<"pattern" | "description" | "examples" | null>(null);
   const [copySectionError, setCopySectionError] = useState<string | null>(null);
   const [copiedIntentionId, setCopiedIntentionId] = useState<string | null>(null);
+  const [copiedExampleId, setCopiedExampleId] = useState<string | null>(null);
+  const [copyExampleIdError, setCopyExampleIdError] = useState<string | null>(null);
   const [copiedIntentionLanguage, setCopiedIntentionLanguage] = useState<"source" | "target" | null>(null);
   const [copyIntentionError, setCopyIntentionError] = useState<string | null>(null);
   const [copyIntentionIdError, setCopyIntentionIdError] = useState<string | null>(null);
@@ -522,6 +524,30 @@ export function IntentionDetails({
     } catch {
       setCopiedIntentionId(null);
       setCopyIntentionIdError(t("details.couldNotCopyThisIntentionSId"));
+    }
+  }
+
+  async function handleCopyExampleId(exampleId: string) {
+    if (!isAuthorMode() || !exampleId) return;
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(exampleId);
+        } catch {
+          copyIntentionIdFallback(exampleId);
+        }
+      } else {
+        copyIntentionIdFallback(exampleId);
+      }
+      setCopyExampleIdError(null);
+      setCopiedExampleId(exampleId);
+      window.setTimeout(() => {
+        setCopiedExampleId(current => current === exampleId ? null : current);
+      }, 2000);
+    } catch {
+      setCopiedExampleId(null);
+      setCopyExampleIdError("Não foi possível copiar o ID do exemplo.");
     }
   }
 
@@ -1739,8 +1765,10 @@ Mandatório:
                       style={{
                         display: "flex",
                         alignItems: "center",
-                        justifyContent: "flex-end",
-                        flexWrap: "wrap",
+                        justifyContent: "flex-start",
+                        flexWrap: "nowrap",
+                        overflowX: "auto",
+                        minWidth: 0,
                         gap: "0.45rem",
                         width: "100%"
                       }}
@@ -1967,12 +1995,46 @@ Mandatório:
                         </button>
                       )}
                       <DailyPhraseButton item={item} exampleId={example.id} />
+                      {isAuthorMode() && example.id && (
+                        <button
+                          type="button"
+                          className="secondary-button"
+                          onClick={() => void handleCopyExampleId(example.id)}
+                          title={copiedExampleId === example.id ? "ID do exemplo copiado" : "Copiar ID do exemplo"}
+                          aria-label={copiedExampleId === example.id ? "ID do exemplo copiado" : "Copiar ID do exemplo"}
+                          style={{
+                            width: "2.5rem",
+                            minWidth: "2.5rem",
+                            height: "2.5rem",
+                            minHeight: "2.5rem",
+                            flex: "0 0 2.5rem",
+                            padding: 0,
+                            borderRadius: "999px",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center"
+                          }}
+                        >
+                          {copiedExampleId === example.id ? (
+                            <span aria-hidden="true" style={{ fontSize: "1.1rem", fontWeight: 700 }}>✓</span>
+                          ) : (
+                            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"
+                              fill="none" stroke="currentColor" strokeWidth="2"
+                              strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M4 4h11l5 5v11H4z" />
+                              <path d="M15 4v5h5" />
+                              <path d="M9 11v7M14 11v7M7 13h9M7 16h9" strokeWidth="1.7" />
+                            </svg>
+                          )}
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
               ))}
             </div>
 
+            {copyExampleIdError && <p role="alert" style={{ color: "var(--bad)" }}>{copyExampleIdError}</p>}
             {speechError && (
               <div className="status-card error-card google-translation-error">
                 <h3>{t("common.couldNotPlayTheAudio")}</h3>
