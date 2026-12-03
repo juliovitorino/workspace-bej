@@ -71,8 +71,8 @@ function OverlayStartTime({seconds,onCommit,onInvalid}:{seconds:number;onCommit:
   return <input type="text" inputMode="numeric" aria-label="Início do B-roll em horas minutos e segundos" placeholder="00:00:15" value={draft} onChange={event=>{
     const next=event.target.value;
     setDraft(next);
-    const parsed=parseTimelineTime(next);
-    if(parsed!==null)onCommit(parsed);
+    // Commit only on blur/Enter. Updating the parent on each keystroke
+    // previously reset the draft while users were typing a valid timestamp.
   }} onBlur={commit} onKeyDown={event=>{if(event.key==="Enter")event.currentTarget.blur();}} style={{display:"block",width:"8rem"}}/>;
 }
 function validSilenceSettings(settings: SilenceSettings): boolean {
@@ -359,7 +359,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
     setImageOverlays(current => current.map((item, i) => i === index ? { ...item, ...patch } : item));
   }
   function addOverlay(name: string) {
-    setImageOverlays(current => [...current, { filename: name, startSeconds: 0, durationSeconds: 5, position: "center", widthPercent: 70 }]);
+    setImageOverlays(current => [...current, { filename: name, startSeconds: 0, durationSeconds: 5, position: "center", widthPercent: 70, layout: "split", splitPercent: 40, splitPosition: "top" }]);
   }
   useEffect(() => { void refreshImages(); }, []);
   useEffect(() => {
@@ -380,7 +380,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
       toVideoProject({ id: "validation", intentionId, title, script, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), imageOverlays });
       return true;
     } catch {
-      setError("Confira os tempos, duração e largura das imagens (início >= 0, duração 0,1 a 600 s e largura 10% a 100%).");
+      setError("Confira início, duração, largura e proporção do Split Screen (20% a 80%).");
       return false;
     }
   }
@@ -752,26 +752,33 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
         </div>
         <p>O padrão aparece no topo do MP4 durante o intervalo informado, após os cortes de fala e silêncio. Não altera as legendas inferiores.</p>
         <section aria-label="Biblioteca local de imagens" style={{ margin: "1rem 0", padding: "1rem", border: "1px solid #888", borderRadius: "8px" }}>
-          <h3>🖼️ Imagens da pasta videos/{intentionId}/</h3>
-          <p>Prepare no Windows ou no MacBook. Apenas nomes e configurações entram no projeto JSON; as imagens não são enviadas ao GitHub. As imagens selecionadas serão incorporadas ao MP4 na renderização, respeitando início, duração, posição e largura.</p>
+          <h3>🎬 B-roll: imagens e vídeos da pasta videos/{intentionId}/</h3>
+          <p>Prepare no Windows ou no MacBook. Apenas nomes e configurações entram no projeto JSON; os arquivos de mídia não são enviados ao GitHub. Use JPG, PNG, MP4 ou MOV. O Split Screen mantém sua narração e permite escolher a proporção e a posição da mídia.</p>
           <p style={{ overflowWrap: "anywhere" }}><code>videos/{intentionId}/</code></p>
-          <button type="button" className="secondary-button" disabled={imagesLoading} onClick={() => void refreshImages()}>{imagesLoading ? "⏳ Lendo..." : "🔄 Listar imagens locais"}</button>
+          <button type="button" className="secondary-button" disabled={imagesLoading} onClick={() => void refreshImages()}>{imagesLoading ? "⏳ Lendo..." : "🔄 Listar mídias locais"}</button>
           {imageLibraryError && <p role="alert">{imageLibraryError}</p>}
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "1rem" }}>
             {localImages.map(name => <div key={name} style={{ width: "140px", border: "1px solid #888", borderRadius: "8px", padding: "0.5rem" }}>
-              <img src={"http://127.0.0.1:4789/images/" + encodeURIComponent(intentionId) + "/" + encodeURIComponent(name)} alt={name} loading="lazy" style={{ width: "100%", height: "100px", objectFit: "contain" }} />
+              {/\.(mp4|mov)$/i.test(name) ? <div style={{height:"100px",display:"grid",placeItems:"center",fontSize:"2rem"}} aria-label="Arquivo de vídeo">🎬</div> : <img src={"http://127.0.0.1:4789/images/" + encodeURIComponent(intentionId) + "/" + encodeURIComponent(name)} alt={name} loading="lazy" style={{ width: "100%", height: "100px", objectFit: "contain" }} />}
               <p style={{ overflowWrap: "anywhere", fontSize: "0.8rem" }}>{name}</p>
               <button type="button" className="secondary-button" onClick={() => addOverlay(name)}>+ Usar</button>
             </div>)}
           </div>
           {imageOverlays.map((overlay, index) => <div key={index} style={{ borderTop: "1px solid #888", paddingTop: "0.75rem", marginTop: "0.75rem" }}>
             <strong>{index + 1}. {overlay.filename}</strong>
-            {!localImages.includes(overlay.filename) && <span> — verifique se a imagem existe neste computador</span>}
+            {!localImages.includes(overlay.filename) && <span> — verifique se a mídia existe neste computador</span>}
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "0.5rem" }}>
               <label>Início (hh:mm:ss)<OverlayStartTime seconds={overlay.startSeconds} onCommit={seconds => { updateOverlay(index, { startSeconds: seconds }); setError(""); }} onInvalid={() => setError("Início do B-roll inválido. Use hh:mm:ss, por exemplo 00:03:15.")}/></label>
               <label>Duração (s)<input type="number" min={0.1} max={600} step={0.1} value={overlay.durationSeconds} onChange={event => updateOverlay(index, { durationSeconds: Number(event.target.value) })} style={{ display: "block", width: "6rem" }}/></label>
+              <label>Modo<select value={overlay.layout ?? "overlay"} onChange={event => updateOverlay(index, { layout: event.target.value as "overlay" | "split", splitPercent: overlay.splitPercent ?? 40, splitPosition: overlay.splitPosition ?? "top" })} style={{display:"block"}}><option value="split">Split Screen</option><option value="overlay">B-roll tradicional</option></select></label>
+              {overlay.layout === "split" ? <>
+                <label>Mídia (%)<input type="range" min={20} max={80} step={5} value={overlay.splitPercent ?? 40} onChange={event => updateOverlay(index, { splitPercent: Number(event.target.value) })} style={{display:"block",width:"9rem"}}/><strong>{overlay.splitPercent ?? 40}% mídia / {100-(overlay.splitPercent ?? 40)}% apresentador</strong></label>
+                <label>Posição da mídia<select value={overlay.splitPosition ?? "top"} onChange={event => updateOverlay(index, { splitPosition: event.target.value as "top" | "bottom" })} style={{display:"block"}}><option value="top">Acima</option><option value="bottom">Abaixo</option></select></label>
+              </> : <>
               <label>Posição<select value={overlay.position} onChange={event => updateOverlay(index, { position: event.target.value as VideoImageOverlay["position"] })} style={{ display: "block" }}><option value="top">Topo</option><option value="center">Centro</option><option value="bottom">Rodapé</option></select></label>
               <label>Largura (%)<input type="number" min={10} max={100} step={5} value={overlay.widthPercent} onChange={event => updateOverlay(index, { widthPercent: Number(event.target.value) })} style={{ display: "block", width: "6rem" }}/></label>
+              {overlay.widthPercent < 100 && <label style={{display:"flex",alignItems:"center",gap:"0.4rem",alignSelf:"end"}}><input type="checkbox" checked={overlay.blurBackground !== false} onChange={event => updateOverlay(index, { blurBackground: event.target.checked })}/> Desfocar fundo</label>}
+              </>}
             </div>
             <button type="button" className="secondary-button" aria-label={"Remover imagem " + overlay.filename} title="Remover imagem" onClick={() => setImageOverlays(current => current.filter((_, i) => i !== index))} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "40px", height: "40px", padding: "8px", marginTop: "0.5rem" }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" /><path d="M10 10v7M14 10v7" /></svg>
