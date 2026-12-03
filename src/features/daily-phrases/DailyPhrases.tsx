@@ -176,13 +176,13 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
     <div className="memory-actions">
       <button className="secondary-button" type="button" disabled={!card} onClick={next}>Próxima frase</button>
       <button className="secondary-button" type="button" disabled={!card} onClick={speak}>🔊 Ouvir</button>
-      <button className="secondary-button" type="button" disabled={!card} onClick={() => {
+      <button className="secondary-button" type="button" disabled={!card || (officialResolved.has(card.id) && !hasDailyPhrase(entries, card.item.id, card.id))} onClick={() => {
         if (!card) return;
         setStarted(true);
         cancelStudyAudio();
         setDailyPhrase(card.item.id, card.id, false);
         setPosition(0);
-      }} disabled={!!card && officialResolved.has(card.id) && !hasDailyPhrase(entries, card.item.id, card.id)}>Remover da coleção</button>
+      }}>Remover da coleção</button>
     </div>
   </section>;
 }
