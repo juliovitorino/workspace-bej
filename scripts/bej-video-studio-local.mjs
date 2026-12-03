@@ -42,7 +42,7 @@ function validateImageOverlays(data){
      !["top","center","bottom"].includes(item.position)||
      !Number.isFinite(item.widthPercent)||item.widthPercent<10||item.widthPercent>100||
      (item.layout!==undefined&&!["overlay","split"].includes(item.layout))||
-     (item.layout==="split"&&(!Number.isFinite(item.splitPercent)||item.splitPercent<20||item.splitPercent>80||!["top","bottom"].includes(item.splitPosition)))
+     (item.layout==="split"&&(!Number.isFinite(item.splitPercent)||item.splitPercent<20||item.splitPercent>80||!["top","bottom"].includes(item.splitPosition))))
    throw Error("Configuração inválida para imagem "+(index+1)+".");
   const file=join(videos,data.intentionId,item.filename);
   if(!existsSync(file)||!statSync(file).isFile())throw Error("Imagem não encontrada: "+data.intentionId+"/"+item.filename);
