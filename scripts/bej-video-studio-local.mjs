@@ -502,10 +502,12 @@ const server=createServer(async(req,res)=>{
    }
    const file=join(videos,intentionId,name);
    if(!existsSync(file)||!statSync(file).isFile()){res.writeHead(404);res.end(JSON.stringify({error:"Imagem não encontrada."}));return;}
-   const bytes=readFileSync(file);
-   if(bytes.length>(/\.(mp4|mov)$/i.test(name)?500:20)*1024*1024){res.writeHead(413);res.end(JSON.stringify({error:"Mídia muito grande."}));return;}
-   res.setHeader("Content-Type",/\.png$/i.test(name)?"image/png":/\.(mp4|mov)$/i.test(name)?"video/mp4":"image/jpeg");
-   res.setHeader("Cache-Control","no-store");res.end(bytes);return;
+   const isVideo=/\\.(mp4|mov)$/i.test(name);
+   if(statSync(file).size>(isVideo?500:20)*1024*1024){res.writeHead(413);res.end(JSON.stringify({error:"Mídia muito grande."}));return;}
+   res.setHeader("Content-Type",/\\.png$/i.test(name)?"image/png":isVideo?"video/mp4":"image/jpeg");
+   res.setHeader("Cache-Control","no-store");
+   if(isVideo)createReadStream(file).pipe(res);else res.end(readFileSync(file));
+   return;
   }
  }
  if(req.method!=="POST"||!["/generate","/review-cuts","/render-subtitles","/save-subtitles","/render-imported-subtitles","/prepare-imported-preview","/render-final-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
