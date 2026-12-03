@@ -71,8 +71,8 @@ function OverlayStartTime({seconds,onCommit,onInvalid}:{seconds:number;onCommit:
   return <input type="text" inputMode="numeric" aria-label="Início do B-roll em horas minutos e segundos" placeholder="00:00:15" value={draft} onChange={event=>{
     const next=event.target.value;
     setDraft(next);
-    const parsed=parseTimelineTime(next);
-    if(parsed!==null)onCommit(parsed);
+    // Commit only on blur/Enter. Updating the parent on each keystroke
+    // previously reset the draft while users were typing a valid timestamp.
   }} onBlur={commit} onKeyDown={event=>{if(event.key==="Enter")event.currentTarget.blur();}} style={{display:"block",width:"8rem"}}/>;
 }
 function validSilenceSettings(settings: SilenceSettings): boolean {
