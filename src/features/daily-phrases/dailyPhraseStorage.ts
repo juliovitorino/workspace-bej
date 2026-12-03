@@ -2,7 +2,7 @@ import type { MentalIntention } from "../../types/hashmap";
 
 export const DAILY_PHRASES_KEY = "bej:daily-phrases:v1";
 export const DAILY_PHRASES_CHANGED = "bej:daily-phrases-changed";
-export type DailyPhraseEntry = { intentionId: string; exampleId: string; updatedAt: string; deleted?: boolean; favorite?: boolean };
+export type DailyPhraseEntry = { intentionId: string; exampleId: string; updatedAt: string; deleted?: boolean; favorite?: boolean; favoriteUpdatedAt?: string };
 export type DailyPhraseData = Record<string, DailyPhraseEntry>;
 
 export function dailyPhraseKey(intentionId: string, exampleId: string): string {
@@ -20,7 +20,7 @@ export function validateDailyPhrases(input: unknown): DailyPhraseData {
         key !== dailyPhraseKey(entry.intentionId, entry.exampleId) ||
         typeof entry.updatedAt !== "string" || !Number.isFinite(Date.parse(entry.updatedAt))) continue;
     entries[key] = { intentionId: entry.intentionId, exampleId: entry.exampleId, updatedAt: entry.updatedAt,
-      ...(entry.deleted === true ? { deleted: true } : {}), ...(entry.favorite === true ? { favorite: true } : {}) };
+      ...(entry.deleted === true ? { deleted: true } : {}), ...(entry.favorite === true ? { favorite: true } : {}), ...(typeof entry.favoriteUpdatedAt === "string" && Number.isFinite(Date.parse(entry.favoriteUpdatedAt)) ? { favoriteUpdatedAt: entry.favoriteUpdatedAt } : {}) };
   }
   return entries;
 }
@@ -39,8 +39,13 @@ export function mergeDailyPhrases(left: DailyPhraseData, right: DailyPhraseData)
   const merged = { ...validateDailyPhrases(left) };
   for (const [key, incoming] of Object.entries(validateDailyPhrases(right))) {
     const current = merged[key];
-    if (!current || incoming.updatedAt > current.updatedAt ||
-        (incoming.updatedAt === current.updatedAt && incoming.deleted && !current.deleted)) merged[key] = incoming;
+    if (!current) { merged[key] = incoming; continue; }
+    const selection = incoming.updatedAt > current.updatedAt ||
+      (incoming.updatedAt === current.updatedAt && incoming.deleted && !current.deleted) ? incoming : current;
+    const favorite = (incoming.favoriteUpdatedAt ?? "") > (current.favoriteUpdatedAt ?? "") ? incoming : current;
+    merged[key] = { ...selection,
+      ...(favorite.favorite ? { favorite: true } : { favorite: false }),
+      ...(favorite.favoriteUpdatedAt ? { favoriteUpdatedAt: favorite.favoriteUpdatedAt } : {}) };
   }
   return merged;
 }
@@ -60,7 +65,7 @@ export function dailyPhraseEligible(item: MentalIntention, exampleId: string): b
 export function setDailyPhrase(intentionId: string, exampleId: string, selected: boolean): void {
   const data = readDailyPhrases();
   const key = dailyPhraseKey(intentionId, exampleId);
-  data[key] = { intentionId, exampleId, updatedAt: new Date().toISOString(), ...(selected ? {} : { deleted: true }), ...(data[key]?.favorite ? { favorite: true } : {}) };
+  data[key] = { intentionId, exampleId, updatedAt: new Date().toISOString(), ...(selected ? {} : { deleted: true }), ...(data[key]?.favorite ? { favorite: true } : {}), ...(data[key]?.favoriteUpdatedAt ? { favoriteUpdatedAt: data[key].favoriteUpdatedAt } : {}) };
   writeDailyPhrases(data);
 }
 
@@ -77,7 +82,8 @@ export function setDailyPhraseFavorite(intentionId: string, exampleId: string, f
   const data = readDailyPhrases();
   const key = dailyPhraseKey(intentionId, exampleId);
   const current = data[key];
-  data[key] = { intentionId, exampleId, updatedAt: new Date().toISOString(),
-    ...(!current || current.deleted ? { deleted: true } : {}), ...(favorite ? { favorite: true } : {}) };
+  data[key] = { intentionId, exampleId, updatedAt: current?.updatedAt ?? "1970-01-01T00:00:00.000Z",
+    ...(!current || current.deleted ? { deleted: true } : {}), favorite,
+    favoriteUpdatedAt: new Date().toISOString() };
   writeDailyPhrases(data);
 }
