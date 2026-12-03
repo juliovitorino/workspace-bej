@@ -6,7 +6,7 @@ export const OFFICIAL_DAILY_PHRASES_SETTING_CHANGED = "bej:daily-phrases:officia
 type OfficialCatalog = { version: number; [language: string]: unknown };
 
 export function readOfficialDailyPhrasesEnabled(): boolean {
-  try { return localStorage.getItem(OFFICIAL_DAILY_PHRASES_SETTING) === "true"; }
+  try { return localStorage.getItem(OFFICIAL_DAILY_PHRASES_SETTING) !== "false"; }
   catch { return false; }
 }
 
@@ -23,7 +23,9 @@ export async function loadOfficialDailyPhraseIds(language: string, signal?: Abor
   const section = catalog[language];
   if (!section || typeof section !== "object" || Array.isArray(section)) return [];
   const values = (section as { intentions?: unknown }).intentions;
-  return Array.isArray(values) ? [...new Set(values.filter((id): id is string => typeof id === "string" && id.length > 0))] : [];
+  const fallback = (catalog["en-US"] as { intentions?: unknown } | undefined)?.intentions;
+  const selected = Array.isArray(values) && values.length > 0 ? values : fallback;
+  return Array.isArray(selected) ? [...new Set(selected.filter((id): id is string => typeof id === "string" && id.length > 0))] : [];
 }
 
 export function resolveOfficialDailyPhraseIds(intentions: MentalIntention[], ids: string[]): Set<string> {
