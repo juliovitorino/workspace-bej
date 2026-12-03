@@ -8,6 +8,7 @@ import { useStudyReading } from "../study/useStudyReading";
 import { celebrateCompletedSession } from "../../utils/achievements";
 import { DailyPhrasesPresentation, type PresentationCard } from "./DailyPhrasesPresentation";
 import { ShuffleIcon } from "./ShuffleIcon";
+import { DailyPhraseCardActions } from "./DailyPhraseCardActions";
 import { OFFICIAL_DAILY_PHRASES_SETTING_CHANGED, loadOfficialDailyPhraseIds, readOfficialDailyPhrasesEnabled, resolveOfficialDailyPhraseIds } from "./officialDailyPhrases";
 import { DAILY_PHRASES_CHANGED, dailyPhraseEligible, hasDailyPhrase, readDailyPhrases, setDailyPhrase } from "./dailyPhraseStorage";
 
@@ -26,9 +27,10 @@ type Props = {
   language: StudentLanguage;
   sourceLanguage: SourceLanguage;
   onStudyState?: (active: boolean, mode?: "manual" | "walking") => void;
+  onShowDetails: (item: MentalIntention) => void;
 };
 
-export function DailyPhrases({ intentions, language, sourceLanguage, onStudyState }: Props) {
+export function DailyPhrases({ intentions, language, sourceLanguage, onStudyState, onShowDetails }: Props) {
   const [entries, setEntries] = useState(readDailyPhrases);
   const [officialEnabled, setOfficialEnabled] = useState(readOfficialDailyPhrasesEnabled);
   const [officialIds, setOfficialIds] = useState<string[]>([]);
@@ -168,6 +170,7 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
       {!card ? <p>{cards.length ? "Nenhuma frase selecionada neste nível." : "Selecione frases completas no Hashmap ou no Flashcard de Memória para começar."}</p> : <>
         <p className="memory-card-label">{LANGUAGES[language].flag} Idioma estudado{(card.item.level ?? card.item.englishLevel) && <span className="pill english-level-pill" style={{ marginLeft: "0.75rem" }}>{card.item.level ?? card.item.englishLevel}</span>}</p>
         <h3 lang={language}>{card.target}</h3>
+        <DailyPhraseCardActions item={card.item} id={card.id} target={card.target} source={card.source} language={language} sourceLanguage={sourceLanguage} onShowDetails={onShowDetails} onSpeak={speak} />
         <hr style={{ width: "100%", opacity: 0.2, margin: "1rem 0" }} />
         <p className="memory-card-label">{LANGUAGES[sourceLanguage].flag} Idioma de origem</p>
         <p lang={sourceLanguage} style={{ fontSize: "1.05rem" }}>{card.source}</p>
@@ -175,7 +178,6 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
     </div>
     <div className="memory-actions">
       <button className="secondary-button" type="button" disabled={!card} onClick={next}>Próxima frase</button>
-      <button className="secondary-button" type="button" disabled={!card} onClick={speak}>🔊 Ouvir</button>
       <button className="secondary-button" type="button" disabled={!card || (officialResolved.has(card.id) && !hasDailyPhrase(entries, card.item.id, card.id))} onClick={() => {
         if (!card) return;
         setStarted(true);
