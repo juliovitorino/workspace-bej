@@ -2,7 +2,7 @@ import type { MentalIntention } from "../../types/hashmap";
 
 export const DAILY_PHRASES_KEY = "bej:daily-phrases:v1";
 export const DAILY_PHRASES_CHANGED = "bej:daily-phrases-changed";
-export type DailyPhraseEntry = { intentionId: string; exampleId: string; updatedAt: string; deleted?: boolean };
+export type DailyPhraseEntry = { intentionId: string; exampleId: string; updatedAt: string; deleted?: boolean; favorite?: boolean };
 export type DailyPhraseData = Record<string, DailyPhraseEntry>;
 
 export function dailyPhraseKey(intentionId: string, exampleId: string): string {
@@ -20,7 +20,7 @@ export function validateDailyPhrases(input: unknown): DailyPhraseData {
         key !== dailyPhraseKey(entry.intentionId, entry.exampleId) ||
         typeof entry.updatedAt !== "string" || !Number.isFinite(Date.parse(entry.updatedAt))) continue;
     entries[key] = { intentionId: entry.intentionId, exampleId: entry.exampleId, updatedAt: entry.updatedAt,
-      ...(entry.deleted === true ? { deleted: true } : {}) };
+      ...(entry.deleted === true ? { deleted: true } : {}), ...(entry.favorite === true ? { favorite: true } : {}) };
   }
   return entries;
 }
@@ -60,10 +60,24 @@ export function dailyPhraseEligible(item: MentalIntention, exampleId: string): b
 export function setDailyPhrase(intentionId: string, exampleId: string, selected: boolean): void {
   const data = readDailyPhrases();
   const key = dailyPhraseKey(intentionId, exampleId);
-  data[key] = { intentionId, exampleId, updatedAt: new Date().toISOString(), ...(selected ? {} : { deleted: true }) };
+  data[key] = { intentionId, exampleId, updatedAt: new Date().toISOString(), ...(selected ? {} : { deleted: true }), ...(data[key]?.favorite ? { favorite: true } : {}) };
   writeDailyPhrases(data);
 }
 
 export function hasDailyPhrase(data: DailyPhraseData, intentionId: string, exampleId: string): boolean {
   return data[dailyPhraseKey(intentionId, exampleId)]?.deleted !== true && !!data[dailyPhraseKey(intentionId, exampleId)];
+}
+
+/** Favorites are independent of personal selection and work for official catalog entries too. */
+export function hasDailyPhraseFavorite(data: DailyPhraseData, intentionId: string, exampleId: string): boolean {
+  return data[dailyPhraseKey(intentionId, exampleId)]?.favorite === true;
+}
+
+export function setDailyPhraseFavorite(intentionId: string, exampleId: string, favorite: boolean): void {
+  const data = readDailyPhrases();
+  const key = dailyPhraseKey(intentionId, exampleId);
+  const current = data[key];
+  data[key] = { intentionId, exampleId, updatedAt: new Date().toISOString(),
+    ...(!current || current.deleted ? { deleted: true } : {}), ...(favorite ? { favorite: true } : {}) };
+  writeDailyPhrases(data);
 }
