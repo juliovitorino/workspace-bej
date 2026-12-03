@@ -9,6 +9,7 @@ import { NeuralVoiceSelect } from "./NeuralVoiceSelect";
 import { SmallTalkPersonalImport } from "./SmallTalkPersonalImport";
 import { AIProviderSettings } from "./AIProviderSettings";
 import { StudyNotificationSettings } from "../features/study/StudyNotificationSettings";
+import { readOfficialDailyPhrasesEnabled, setOfficialDailyPhrasesEnabled } from "../features/daily-phrases/officialDailyPhrases";
 
 const categories = ["audio", "languages", "study", "notifications", "appearance", "ai", "data"] as const;
 interface Props extends LanguageSettingsProps {
@@ -23,6 +24,7 @@ export function AppSettingsPage({ notificationSettingsRequest = 0, theme, onThem
   const { t } = useTranslation();
   const [category, setCategory] = useState<typeof categories[number]>("audio");
   const [consolidationVisible, setConsolidationVisible] = useState(false);
+  const [officialDailyPhrases, setOfficialDailyPhrases] = useState(readOfficialDailyPhrasesEnabled);
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => { title.current?.focus({ preventScroll: true }); }, []);
   useEffect(() => { if (notificationSettingsRequest > 0) setCategory("notifications"); }, [notificationSettingsRequest]);
@@ -52,7 +54,24 @@ export function AppSettingsPage({ notificationSettingsRequest = 0, theme, onThem
         <p className="settings-dialog-help">{t("settingsPage.walkingLocal")}</p>
         <button type="button" className="secondary-button" onClick={onOpenStudy}>{t("settingsPage.openStudy")}</button>
       </>}
-      {!consolidationVisible && category === "notifications" && <StudyNotificationSettings />}
+      {!consolidationVisible && category === "notifications" && <>
+        <StudyNotificationSettings />
+        <section className="study-notification-settings" aria-labelledby="official-daily-phrases-settings-title">
+          <h4 id="official-daily-phrases-settings-title">Curadoria oficial BEJ</h4>
+          <label className="study-notification-setting-row">
+            <span><strong>Incluir frases do catálogo oficial BEJ automaticamente</strong>
+              <small>Mostra as frases oficiais junto das suas frases pessoais, sem alterar a sincronização.</small>
+            </span>
+            <input type="checkbox" role="switch" className="study-notification-switch"
+              checked={officialDailyPhrases}
+              onChange={event => {
+                const enabled = event.target.checked;
+                setOfficialDailyPhrasesEnabled(enabled);
+                setOfficialDailyPhrases(enabled);
+              }} />
+          </label>
+        </section>
+      </>}
       {!consolidationVisible && category === "appearance" && <label className="settings-theme-field">
         {t("theme.label")}
         <select value={theme} onChange={event => onThemeChange(event.target.value as ThemePreference)}>
