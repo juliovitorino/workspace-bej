@@ -246,6 +246,8 @@ export function IntentionDetails({
   const [copiedSection, setCopiedSection] = useState<"pattern" | "description" | "examples" | null>(null);
   const [copySectionError, setCopySectionError] = useState<string | null>(null);
   const [copiedIntentionId, setCopiedIntentionId] = useState<string | null>(null);
+  const [copiedExampleId, setCopiedExampleId] = useState<string | null>(null);
+  const [copyExampleIdError, setCopyExampleIdError] = useState<string | null>(null);
   const [copiedIntentionLanguage, setCopiedIntentionLanguage] = useState<"source" | "target" | null>(null);
   const [copyIntentionError, setCopyIntentionError] = useState<string | null>(null);
   const [copyIntentionIdError, setCopyIntentionIdError] = useState<string | null>(null);
@@ -522,6 +524,30 @@ export function IntentionDetails({
     } catch {
       setCopiedIntentionId(null);
       setCopyIntentionIdError(t("details.couldNotCopyThisIntentionSId"));
+    }
+  }
+
+  async function handleCopyExampleId(exampleId: string) {
+    if (!isAuthorMode() || !exampleId) return;
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(exampleId);
+        } catch {
+          copyIntentionIdFallback(exampleId);
+        }
+      } else {
+        copyIntentionIdFallback(exampleId);
+      }
+      setCopyExampleIdError(null);
+      setCopiedExampleId(exampleId);
+      window.setTimeout(() => {
+        setCopiedExampleId(current => current === exampleId ? null : current);
+      }, 2000);
+    } catch {
+      setCopiedExampleId(null);
+      setCopyExampleIdError("Não foi possível copiar o ID do exemplo.");
     }
   }
 
@@ -1967,12 +1993,42 @@ Mandatório:
                         </button>
                       )}
                       <DailyPhraseButton item={item} exampleId={example.id} />
+                      {isAuthorMode() && example.id && (
+                        <button
+                          type="button"
+                          className="secondary-button"
+                          onClick={() => void handleCopyExampleId(example.id)}
+                          title={copiedExampleId === example.id ? "ID do exemplo copiado" : "Copiar ID do exemplo"}
+                          aria-label={copiedExampleId === example.id ? "ID do exemplo copiado" : "Copiar ID do exemplo"}
+                          style={{
+                            width: "2.5rem",
+                            minWidth: "2.5rem",
+                            height: "2.5rem",
+                            minHeight: "2.5rem",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center"
+                          }}
+                        >
+                          {copiedExampleId === example.id ? (
+                            <span aria-hidden="true">✓</span>
+                          ) : (
+                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+                              fill="none" stroke="currentColor" strokeWidth="2"
+                              strokeLinecap="round" strokeLinejoin="round">
+                              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                            </svg>
+                          )}
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
               ))}
             </div>
 
+            {copyExampleIdError && <p role="alert" style={{ color: "var(--bad)" }}>{copyExampleIdError}</p>}
             {speechError && (
               <div className="status-card error-card google-translation-error">
                 <h3>{t("common.couldNotPlayTheAudio")}</h3>
