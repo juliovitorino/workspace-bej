@@ -7,12 +7,15 @@ import { ShareStudyButton, studyShareText } from "../../components/ShareStudyBut
 import { createStudyDeepLink } from "../../utils/studyDeepLink";
 import { CHUNK_LIKES_CHANGED, CHUNK_LIKES_KEY, chunkLikeTotal, incrementChunkLike, readChunkLikes } from "../../utils/chunkLikes";
 import { deviceId } from "../study/studyDriveSync";
+import { FavoriteChunkButton } from "../../components/FavoriteChunkButton";
 
 type Props = {
   item: MentalIntention; id: string; target: string; source: string;
   language: StudentLanguage; sourceLanguage: SourceLanguage;
   onShowDetails: (item: MentalIntention) => void;
   onSpeak: () => void;
+  favorite: boolean;
+  onToggleFavorite: () => void;
 };
 
 async function copyText(text: string) {
@@ -24,7 +27,7 @@ async function copyText(text: string) {
   finally { area.remove(); }
 }
 
-export function DailyPhraseCardActions({ item, id, target, source, language, sourceLanguage, onShowDetails, onSpeak }: Props) {
+export function DailyPhraseCardActions({ item, id, target, source, language, sourceLanguage, onShowDetails, onSpeak, favorite, onToggleFavorite }: Props) {
   const [copied, setCopied] = useState<"text" | "id" | null>(null);
   const [error, setError] = useState("");
   const [likes, setLikes] = useState(() => { try { return readChunkLikes(); } catch { return {}; } });
@@ -56,6 +59,7 @@ export function DailyPhraseCardActions({ item, id, target, source, language, sou
     {isAuthorMode() && <button type="button" className="chunk-flashcards-details" onClick={() => void copy(id,"id")} aria-label="Copiar ID (Modo Autor)" title="Copiar ID (Modo Autor)"><span aria-hidden="true" style={{fontSize:"1.25rem"}}>{copied === "id" ? "✓" : "🔢"}</span></button>}
     <button type="button" className="chunk-flashcards-details" onClick={() => window.open("https://translate.google.com/?sl="+encodeURIComponent(language.slice(0,2))+"&tl="+encodeURIComponent(sourceLanguage.slice(0,2))+"&text="+encodeURIComponent(target)+"&op=translate","_blank","noopener,noreferrer")} aria-label="Abrir frase no Google Tradutor" title="Abrir frase no Google Tradutor"><GoogleTranslateIcon size={26}/></button>
     <button type="button" className="chunk-flashcards-details chunk-flashcards-like" onClick={() => { try { setLikes(incrementChunkLike(language,item.id,deviceId())); setError(""); } catch { setError("Não foi possível salvar a curtida."); } }} aria-label={`Curtir este chunk (${likeCount} likes)`} title={`Curtir este chunk (${likeCount} likes)`}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 10v12H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h3Zm0 0 4-8a3 3 0 0 1 3 3v4h5a3 3 0 0 1 2.9 3.8l-2 7A3 3 0 0 1 17 22H7"/></svg><span className="chunk-flashcards-like-count" aria-hidden="true">{likeCount}</span></button>
+    <FavoriteChunkButton active={favorite} onToggle={onToggleFavorite} />
     {error && <span role="alert">{error}</span>}
   </div>;
 }
