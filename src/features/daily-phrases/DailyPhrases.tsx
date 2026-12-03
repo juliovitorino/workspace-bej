@@ -8,8 +8,9 @@ import { useStudyReading } from "../study/useStudyReading";
 import { celebrateCompletedSession } from "../../utils/achievements";
 import { DailyPhrasesPresentation, type PresentationCard } from "./DailyPhrasesPresentation";
 import { ShuffleIcon } from "./ShuffleIcon";
+import { DailyPhraseCardActions } from "./DailyPhraseCardActions";
 import { OFFICIAL_DAILY_PHRASES_SETTING_CHANGED, loadOfficialDailyPhraseIds, readOfficialDailyPhrasesEnabled, resolveOfficialDailyPhraseIds } from "./officialDailyPhrases";
-import { DAILY_PHRASES_CHANGED, dailyPhraseEligible, hasDailyPhrase, readDailyPhrases, setDailyPhrase } from "./dailyPhraseStorage";
+import { DAILY_PHRASES_CHANGED, dailyPhraseEligible, hasDailyPhrase, hasDailyPhraseFavorite, readDailyPhrases, setDailyPhrase, setDailyPhraseFavorite } from "./dailyPhraseStorage";
 
 function formatStudyTime(seconds: number): string {
   const total = Math.max(0, Math.floor(seconds));
@@ -26,9 +27,10 @@ type Props = {
   language: StudentLanguage;
   sourceLanguage: SourceLanguage;
   onStudyState?: (active: boolean, mode?: "manual" | "walking") => void;
+  onShowDetails: (item: MentalIntention) => void;
 };
 
-export function DailyPhrases({ intentions, language, sourceLanguage, onStudyState }: Props) {
+export function DailyPhrases({ intentions, language, sourceLanguage, onStudyState, onShowDetails }: Props) {
   const [entries, setEntries] = useState(readDailyPhrases);
   const [officialEnabled, setOfficialEnabled] = useState(readOfficialDailyPhrasesEnabled);
   const [officialIds, setOfficialIds] = useState<string[]>([]);
@@ -37,6 +39,7 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
   const [selectedLevel, setSelectedLevel] = useState<string>("all");
   const [presenting, setPresenting] = useState(false);
   const [shuffle, setShuffle] = useState(false);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
   useEffect(() => () => cancelStudyAudio(), []);
   useEffect(() => {
     const refresh = () => setOfficialEnabled(readOfficialDailyPhrasesEnabled());
@@ -81,7 +84,10 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
     return [...chunks, ...examples];
   }), [intentions, entries, officialResolved]);
   const levels = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
-  const filteredCards = useMemo(() => selectedLevel === "all" ? cards : cards.filter(({ item }) => (item.level ?? item.englishLevel) === selectedLevel), [cards, selectedLevel]);
+  const filteredCards = useMemo(() => cards.filter(({ item, id }) =>
+    (selectedLevel === "all" || (item.level ?? item.englishLevel) === selectedLevel) &&
+    (!favoritesOnly || hasDailyPhraseFavorite(entries, item.id, id))
+  ), [cards, selectedLevel, favoritesOnly, entries]);
   const orderedCards = useMemo(() => {
     if (!shuffle) return filteredCards;
     const shuffled = [...filteredCards];
@@ -146,7 +152,7 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
       shuffle={shuffle}
       onToggleShuffle={toggleShuffle}
     />}
-    <header className="memory-heading" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}><h2 id="daily-phrases-title">💬 Frases do Dia a Dia</h2><button type="button" className={`daily-shuffle-button ${shuffle ? "is-active" : ""}`} aria-label={shuffle ? "Desativar modo aleatório" : "Ativar modo aleatório"} aria-pressed={shuffle} title={shuffle ? "Modo aleatório ligado" : "Modo aleatório desligado"} onClick={toggleShuffle}><ShuffleIcon /></button></header>
+    <header className="memory-heading" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}><h2 id="daily-phrases-title">💬 Frases do Dia a Dia</h2><div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}><button type="button" className={`daily-shuffle-button ${favoritesOnly ? "is-active" : ""}`} aria-label={favoritesOnly ? "Mostrar todas as frases" : "Mostrar somente frases favoritas"} aria-pressed={favoritesOnly} title={favoritesOnly ? "Filtro de favoritos ligado" : "Filtrar frases favoritas"} onClick={() => { cancelStudyAudio(); setPosition(0); setFavoritesOnly(value => !value); }}><span aria-hidden="true" style={{ fontSize: "1.4rem" }}>{favoritesOnly ? "★" : "☆"}</span></button><button type="button" className={`daily-shuffle-button ${shuffle ? "is-active" : ""}`} aria-label={shuffle ? "Desativar modo aleatório" : "Ativar modo aleatório"} aria-pressed={shuffle} title={shuffle ? "Modo aleatório ligado" : "Modo aleatório desligado"} onClick={toggleShuffle}><ShuffleIcon /></button></div></header>
     <div className="memory-actions" style={{ marginBottom: "1rem" }}>
       <label htmlFor="daily-phrases-level-filter">Nível</label>
       <select id="daily-phrases-level-filter" value={selectedLevel}
@@ -165,9 +171,10 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
       <div><strong>{formatStudyTime(seconds ?? 0)}</strong><span>Tempo de estudo</span></div>
     </div>
     <div className="memory-card" aria-live="polite">
-      {!card ? <p>{cards.length ? "Nenhuma frase selecionada neste nível." : "Selecione frases completas no Hashmap ou no Flashcard de Memória para começar."}</p> : <>
+      {!card ? <p>{favoritesOnly ? "Nenhuma frase favorita neste nível." : cards.length ? "Nenhuma frase selecionada neste nível." : "Selecione frases completas no Hashmap ou no Flashcard de Memória para começar."}</p> : <>
         <p className="memory-card-label">{LANGUAGES[language].flag} Idioma estudado{(card.item.level ?? card.item.englishLevel) && <span className="pill english-level-pill" style={{ marginLeft: "0.75rem" }}>{card.item.level ?? card.item.englishLevel}</span>}</p>
         <h3 lang={language}>{card.target}</h3>
+        <DailyPhraseCardActions item={card.item} id={card.id} target={card.target} source={card.source} language={language} sourceLanguage={sourceLanguage} onShowDetails={onShowDetails} onSpeak={speak} favorite={hasDailyPhraseFavorite(entries, card.item.id, card.id)} onToggleFavorite={() => setDailyPhraseFavorite(card.item.id, card.id, !hasDailyPhraseFavorite(entries, card.item.id, card.id))} />
         <hr style={{ width: "100%", opacity: 0.2, margin: "1rem 0" }} />
         <p className="memory-card-label">{LANGUAGES[sourceLanguage].flag} Idioma de origem</p>
         <p lang={sourceLanguage} style={{ fontSize: "1.05rem" }}>{card.source}</p>
@@ -175,7 +182,6 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
     </div>
     <div className="memory-actions">
       <button className="secondary-button" type="button" disabled={!card} onClick={next}>Próxima frase</button>
-      <button className="secondary-button" type="button" disabled={!card} onClick={speak}>🔊 Ouvir</button>
       <button className="secondary-button" type="button" disabled={!card || (officialResolved.has(card.id) && !hasDailyPhrase(entries, card.item.id, card.id))} onClick={() => {
         if (!card) return;
         setStarted(true);

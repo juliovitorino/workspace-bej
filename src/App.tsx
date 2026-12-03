@@ -774,7 +774,7 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
             )}
 
             {!loading && data && currentView === "daily-phrases" && !trainingMode && (
-              <DailyPhrases intentions={data.mentalMap} language={language} sourceLanguage={sourceLanguage} onStudyState={reportStudy} />
+              <DailyPhrases intentions={data.mentalMap} language={language} sourceLanguage={sourceLanguage} onStudyState={reportStudy} onShowDetails={setSelected} />
             )}
 
             {currentView === "personal-flashcards" && !trainingMode && (
@@ -852,6 +852,7 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
             currentView === "chunk-flashcards" ||
             currentView === "favorite-chunks" ||
             currentView === "memory-flashcards" ||
+            currentView === "daily-phrases" ||
             currentView === "interpretation"
           ) &&
           !trainingMode
