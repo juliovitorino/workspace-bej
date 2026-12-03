@@ -852,6 +852,7 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
             currentView === "chunk-flashcards" ||
             currentView === "favorite-chunks" ||
             currentView === "memory-flashcards" ||
+            currentView === "daily-phrases" ||
             currentView === "interpretation"
           ) &&
           !trainingMode
