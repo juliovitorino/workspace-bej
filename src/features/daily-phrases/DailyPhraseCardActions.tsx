@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { MentalIntention, HashmapExampleV4 } from "../../types/hashmap";
+import type { MentalIntention } from "../../types/hashmap";
 import type { StudentLanguage, SourceLanguage } from "../../config/languages";
 import { isAuthorMode } from "../../utils/authorMode";
 import { GoogleTranslateIcon } from "../../components/GoogleTranslateIcon";
@@ -7,11 +7,10 @@ import { ShareStudyButton, studyShareText } from "../../components/ShareStudyBut
 import { createStudyDeepLink } from "../../utils/studyDeepLink";
 import { CHUNK_LIKES_CHANGED, CHUNK_LIKES_KEY, chunkLikeTotal, incrementChunkLike, readChunkLikes } from "../../utils/chunkLikes";
 import { deviceId } from "../study/studyDriveSync";
-import { useExampleAudio } from "../study/useExampleAudio";
 
 type Props = {
   item: MentalIntention; id: string; target: string; source: string;
-  audioExample: HashmapExampleV4; language: StudentLanguage; sourceLanguage: SourceLanguage;
+  language: StudentLanguage; sourceLanguage: SourceLanguage;
   onShowDetails: (item: MentalIntention) => void;
   onSpeak: () => void;
 };
@@ -29,7 +28,6 @@ export function DailyPhraseCardActions({ item, id, target, source, language, sou
   const [copied, setCopied] = useState<"text" | "id" | null>(null);
   const [error, setError] = useState("");
   const [likes, setLikes] = useState(() => { try { return readChunkLikes(); } catch { return {}; } });
-  const { playback } = useExampleAudio();
   useEffect(() => {
     const refresh = () => { try { setLikes(readChunkLikes()); } catch { /* Preserve previous value */ } };
     const storage = (event: StorageEvent) => { if (event.key === CHUNK_LIKES_KEY) refresh(); };
