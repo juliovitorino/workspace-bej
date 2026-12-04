@@ -80,6 +80,7 @@ function validateImageOverlays(data){
      !Number.isFinite(item.widthPercent)||item.widthPercent<10||item.widthPercent>100||
      (item.layout!==undefined&&!["overlay","split"].includes(item.layout))||
      (item.blurBackground!==undefined&&typeof item.blurBackground!=="boolean")||
+      (item.protectFromSilenceCuts!==undefined&&typeof item.protectFromSilenceCuts!=="boolean")||
      (item.layout==="split"&&(!Number.isFinite(item.splitPercent)||item.splitPercent<20||item.splitPercent>80||!["top","bottom","left","right"].includes(item.splitPosition))))
    throw Error("Configuração inválida para imagem "+(index+1)+".");
   const file=join(videos,data.intentionId,item.filename);
@@ -178,12 +179,18 @@ async function applyTimelineCuts(source,destination,cuts,duration){
  filters.push(keep.map((_,i)=>"[v"+i+"][a"+i+"]").join("")+"concat=n="+keep.length+":v=1:a=1[v][a]");
  await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin","-i",source,"-filter_complex",filters.join(";"),"-map","[v]","-map","[a]","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k",destination],"Cortes manuais na linha do tempo editada");
 }
-async function finalSilence(source,destination,settings,id,skipSilenceCuts=false){
+async function finalSilence(source,destination,settings,id,skipSilenceCuts=false,protectedOverlays=[]){
  if(id.startsWith("video-")&&skipSilenceCuts){copyFileSync(source,destination);log("⏭️ Corte automático de silêncios desativado nesta produção 16:9");return []; }
  const folder=productionPaths(id).work,report=join(folder,".pilula-final-silence.cuts.json"),temp=join(folder,".pilula-final-silence.tmp.mp4");
  rmSync(temp,{force:true});rmSync(report,{force:true});
  try{
-  await run(python,["scripts/bej-video-silences.py",source,"--output",temp,"--report",report,"--min-silence",String(settings.minSilence),"--min-cut",String(settings.minCut),"--margin",String(settings.margin)],"Corte final de silêncios");
+  const rangesFile=join(folder,".pilula-protected-broll.json");
+  const protectedRanges=id.startsWith("video-")?protectedOverlays.filter(item=>item.protectFromSilenceCuts!==false).map(item=>({start:item.startSeconds,end:item.startSeconds+item.durationSeconds})):[];
+  try{
+   const args=["scripts/bej-video-silences.py",source,"--output",temp,"--report",report,"--min-silence",String(settings.minSilence),"--min-cut",String(settings.minCut),"--margin",String(settings.margin)];
+   if(protectedRanges.length){writeFileSync(rangesFile,JSON.stringify(protectedRanges),"utf-8");args.push("--protected-ranges",rangesFile);log("🛡️ Protegendo "+protectedRanges.length+" intervalo(s) de B-roll");}
+   await run(python,args,"Corte final de silêncios");
+  }finally{rmSync(rangesFile,{force:true});}
   const cuts=JSON.parse(readFileSync(report,"utf-8")).proposed_cuts.map(c=>({startSeconds:c.start,endSeconds:c.end}));
   if(existsSync(temp))renameSync(temp,destination);else copyFileSync(source,destination);
   await assertVideoStream(destination,"Cortes finais de silêncio");
@@ -219,7 +226,7 @@ async function renderIntermediates(x){
  }
  rmSync(second,{force:true});copyFileSync(source,second);
  await assertVideoStream(second,"Intermediário 2");
- await finalSilence(second,silenced,silence,id,skipSilenceCuts);
+ await finalSilence(second,silenced,silence,id,skipSilenceCuts,id.startsWith("video-")?remapImages(overlays,timelineCuts):[]);
  await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin","-i",silenced,"-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary],"Renderização final");
  await assertVideoStream(temporary,"MP4 final");
 }
@@ -766,7 +773,7 @@ const server=createServer(async(req,res)=>{
      stageStart=Date.now();
      const silence=state?.silenceSettings??data.silenceSettings;
      if(!silence)throw Error("Parâmetros de silêncio ausentes.");
-     await finalSilence(composed,silenced,silence,data.intentionId,state?.skipSilenceCuts===true||data.skipSilenceCuts===true);
+     await finalSilence(composed,silenced,silence,data.intentionId,state?.skipSilenceCuts===true||data.skipSilenceCuts===true,overlays);
      stages.push({label:"16:9 · Cortes finais de silêncio",ms:Date.now()-stageStart});
      stageStart=Date.now();
      await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin","-i",silenced,"-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary],"16:9 · Codificação final");
