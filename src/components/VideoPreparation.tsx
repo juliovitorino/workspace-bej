@@ -226,8 +226,11 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       if(!text){setError("A área de transferência está vazia.");return;}
       if(/[\r\n]/.test(text)){setError("Cole apenas uma linha de legenda por vez.");return;}
       if(text.length>500){setError("A legenda deve ter no máximo 500 caracteres.");return;}
-      editSubtitleCues(current=>current.map((cue,i)=>i===index?{...cue,text}:cue));
-      setError("");setMessage("Texto colado na legenda "+(index+1)+".");
+      const existing=subtitleCues[index]?.text?.trim()??"";
+      const combined=existing ? existing+" "+text : text;
+      if(combined.length>500){setError("A legenda concatenada deve ter no máximo 500 caracteres.");return;}
+      editSubtitleCues(current=>current.map((cue,i)=>i===index?{...cue,text:combined}:cue));
+      setError("");setMessage("Texto acrescentado à legenda "+(index+1)+".");
     }catch{setError("Não foi possível acessar a área de transferência. Verifique a permissão do navegador.");}
   }
   function addSubtitleCut(cue:SubtitleCue,index:number) {
