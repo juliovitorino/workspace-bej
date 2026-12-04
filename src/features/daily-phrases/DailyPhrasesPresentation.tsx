@@ -235,7 +235,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
       </div>
       <div className="daily-presentation-slide">
         <span className="daily-presentation-caption">{LANGUAGES[language].flag} IDIOMA ESTUDADO</span>
-        <h2 lang={language}>{card.target}</h2>
+        <h2 lang={language} className={largeOriginFont ? "is-large-studied-font" : undefined}>{card.target}</h2>
         <div className="daily-presentation-divider" />
         <span className="daily-presentation-caption daily-presentation-origin">{LANGUAGES[sourceLanguage].flag} IDIOMA DE ORIGEM</span>
         <p lang={sourceLanguage} className={largeOriginFont ? "is-large-origin-font" : undefined}>{card.source}</p>
@@ -248,7 +248,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
           <button type="button" onClick={advance} aria-label="Próximo slide" title="Próximo"><PresentationIcon name="next" /></button>
           <button type="button" onClick={() => { setAudioEnabled(v => !v); stopAudio(); }} aria-label={audioEnabled ? "Desativar áudio automático" : "Ativar áudio automático"} title="Áudio automático"><PresentationIcon name={audioEnabled ? "volume" : "muted"} /></button>
           <button type="button" className={shuffle ? "is-shuffle-active" : ""} onClick={toggleShuffle} aria-label={shuffle ? "Desativar modo aleatório" : "Ativar modo aleatório"} aria-pressed={shuffle} title={shuffle ? "Modo aleatório ligado" : "Modo aleatório desligado"}><ShuffleIcon /></button>
-          <button type="button" className={largeOriginFont ? "is-font-active" : ""} onClick={() => setLargeOriginFont(value => !value)} aria-label={largeOriginFont ? "Restaurar tamanho da tradução" : "Ampliar tamanho da tradução"} aria-pressed={largeOriginFont} title={largeOriginFont ? "Restaurar fonte" : "Ampliar tradução"}><PresentationIcon name="fontSize" /></button>
+          <button type="button" className={largeOriginFont ? "is-font-active" : ""} onClick={() => setLargeOriginFont(value => !value)} aria-label={largeOriginFont ? "Restaurar tamanho das duas frases" : "Ampliar tamanho das duas frases"} aria-pressed={largeOriginFont} title={largeOriginFont ? "Restaurar fontes" : "Ampliar as duas frases"}><PresentationIcon name="fontSize" /></button>
           <button type="button" onClick={() => setControlsVisible(false)} aria-label="Ocultar controles" title="Ocultar controles"><PresentationIcon name="eyeOff" /></button>
           <button type="button" onClick={() => onClose(indexRef.current)} aria-label="Sair da apresentação" title="Sair da apresentação"><PresentationIcon name="exit" /></button>
         </div>
