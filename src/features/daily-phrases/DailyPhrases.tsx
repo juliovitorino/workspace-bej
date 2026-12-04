@@ -76,7 +76,7 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
   }, [onStudyState, started]);
   const cards = useMemo(() => intentions.flatMap(item => {
     const chunks = (hasDailyPhrase(entries, item.id, item.id) && dailyPhraseEligible(item, item.id)) || officialResolved.has(item.id)
-      ? [{ item, id: item.id, source: item.intention, target: item.targetIntention ?? item.english, audioExample: { id: item.id, exampleItem: item.targetIntention ?? item.english, intent: "" } as HashmapExampleV4 }]
+      ? [{ item, id: item.id, source: item.intention, target: item.targetIntention ?? item.english, audioExample: item.examples?.find(example => example.exampleItem.trim() === (item.targetIntention ?? item.english).trim()) ?? { id: item.id, exampleItem: item.targetIntention ?? item.english, intent: "" } as HashmapExampleV4 }]
       : [];
     const examples = (item.examples ?? []).filter(example =>
       (hasDailyPhrase(entries, item.id, example.id) && dailyPhraseEligible(item, example.id)) || officialResolved.has(example.id)
