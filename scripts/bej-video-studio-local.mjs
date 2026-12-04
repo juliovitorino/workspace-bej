@@ -8,9 +8,22 @@ const videos=join(root,"videos");
 let pendingReview=null;
 const port=4789;
 const previewSeconds=Number(process.env.BEJ_STUDIO_PREVIEW_SECONDS)||0;
+function originalVideoPath(id,folder){
+ const legacy=join(folder,id+".mp4");
+ if(existsSync(legacy))return legacy;
+ // Shorts retain their original filename contract.
+ if(!id.startsWith("video-")||!existsSync(folder))return legacy;
+ const files=readdirSync(folder,{withFileTypes:true}).filter(e=>e.isFile()&&/\.(?:mov|mp4)$/i.test(e.name));
+ const exact=files.find(e=>e.name.toLowerCase()===(id+".mov").toLowerCase());
+ if(exact)return join(folder,exact.name);
+ const prefixed=files.filter(e=>e.name.toLowerCase().startsWith(id.slice(0,43).toLowerCase()));
+ if(prefixed.length===1)return join(folder,prefixed[0].name);
+ if(files.length===1)return join(folder,files[0].name);
+ return legacy;
+}
 function productionPaths(intentionId){
  const folder=join(videos,intentionId),work=join(folder,"work"),published=join(folder,"output");
- return {folder,work,published,input:join(folder,intentionId+".mp4"),
+ return {folder,work,published,input:originalVideoPath(intentionId,folder),
  preview:join(work,".pilula-previa.mp4"),temporary:join(work,".pilula-editado.tmp.mp4"),
  subtitles:join(work,".pilula-legendas.ass"),scriptFile:join(work,".pilula-roteiro.txt"),
  cutsFile:join(work,".pilula-cortes.txt"),manuallyCut:join(work,".pilula-cortes-aplicados.mp4"),
@@ -409,7 +422,7 @@ const intentionFolder=/^[a-z0-9][a-z0-9-]{0,199}$/i;
 function listImages(intentionId){
  const folder=join(videos,intentionId);
  if(!existsSync(folder)||!statSync(folder).isDirectory())return [];
- return readdirSync(folder,{withFileTypes:true}).filter(entry=>entry.isFile()&&imageFilename.test(entry.name)&&entry.name.toLowerCase()!==(intentionId+".mp4").toLowerCase()&&!/^pilula-(?:intermediario|editado|teste|liberada-youtube)/i.test(entry.name)&&!/^\.pilula-/i.test(entry.name)).map(entry=>({name:entry.name})).sort((a,b)=>a.name.localeCompare(b.name));
+ return readdirSync(folder,{withFileTypes:true}).filter(entry=>entry.isFile()&&imageFilename.test(entry.name)&&join(folder,entry.name)!==originalVideoPath(intentionId,folder)&&!/^pilula-(?:intermediario|editado|teste|liberada-youtube)/i.test(entry.name)&&!/^\.pilula-/i.test(entry.name)).map(entry=>({name:entry.name})).sort((a,b)=>a.name.localeCompare(b.name));
 }
 const DISK_MULTIPLIER=5;
 async function commandAvailable(command,args=["-version"]){
@@ -425,7 +438,7 @@ async function environmentCheck(id){
  const folderOk=existsSync(paths.folder)&&statSync(paths.folder).isDirectory();
  add("folder",folderOk?"ok":"error",folderOk?"Pasta encontrada: videos/"+id:"Pasta ausente: videos/"+id+"/");
  const fileOk=folderOk&&existsSync(paths.input)&&statSync(paths.input).isFile()&&statSync(paths.input).size>0;
- add("video",fileOk?"ok":"error",fileOk?"MP4 original encontrado":"Arquivo ausente ou vazio: videos/"+id+"/"+id+".mp4");
+ add("video",fileOk?"ok":"error",fileOk?"Vídeo original encontrado: "+paths.input.split(/[\\/]/).pop():"Vídeo original ausente ou vazio na pasta videos/"+id+"/");
  const [ffmpegOk,ffprobeOk,pythonOk]=await Promise.all([commandAvailable("ffmpeg"),commandAvailable("ffprobe"),commandAvailable(python,["--version"])]);
  add("ffmpeg",ffmpegOk?"ok":"error",ffmpegOk?"FFmpeg disponível":"FFmpeg não encontrado no PATH");
  add("ffprobe",ffprobeOk?"ok":"error",ffprobeOk?"FFprobe disponível":"FFprobe não encontrado no PATH");
@@ -439,8 +452,8 @@ async function environmentCheck(id){
    probe(["-select_streams","v:0","-show_entries","stream=codec_type","-of","csv=p=0"]),
    probe(["-select_streams","a:0","-show_entries","stream=codec_type","-of","csv=p=0"])
   ]);
-  add("videoStream",videoOk?"ok":"error",videoOk?"Faixa de vídeo válida":"MP4 sem faixa de vídeo válida");
-  add("audioStream",audioOk?"ok":"error",audioOk?"Faixa de áudio encontrada":"MP4 sem faixa de áudio");
+  add("videoStream",videoOk?"ok":"error",videoOk?"Faixa de vídeo válida":"Vídeo sem faixa de vídeo válida");
+  add("audioStream",audioOk?"ok":"error",audioOk?"Faixa de áudio encontrada":"Vídeo sem faixa de áudio");
  }
  if(folderOk){
   const test=join(paths.folder,".bej-environment-check-"+process.pid+"-"+Date.now());
@@ -456,7 +469,7 @@ async function environmentCheck(id){
    disk={available,required,multiplier:DISK_MULTIPLIER};
    const fmt=n=>(n/1073741824).toFixed(2)+" GB";
    const status=available<required*0.5?"error":available<required?"warning":"ok";
-   add("disk",status,"Disco: "+fmt(available)+" livres; reserva recomendada "+fmt(required)+" (5x MP4)."+(status==="error"?" Espaço insuficiente para processar.":status==="warning"?" Atenção: abaixo da reserva recomendada.":""));
+   add("disk",status,"Disco: "+fmt(available)+" livres; reserva recomendada "+fmt(required)+" (5x vídeo original)."+(status==="error"?" Espaço insuficiente para processar.":status==="warning"?" Atenção: abaixo da reserva recomendada.":""));
   }catch{add("disk","warning","Não foi possível consultar o espaço livre. Confira manualmente antes de renderizar.");}
  }
  add("busy",busy?"warning":"ok",busy?"Já existe processamento em andamento":"Nenhum processamento em andamento");
@@ -794,7 +807,7 @@ const server=createServer(async(req,res)=>{
  if(data.usagePattern?.trim()&&(!Number.isFinite(data.usagePatternStart)||data.usagePatternStart<0||!Number.isFinite(data.usagePatternDuration)||data.usagePatternDuration<=0||data.usagePatternDuration>120)){res.writeHead(400);res.end(JSON.stringify({error:"Início ou duração inválidos para o padrão de uso."}));return;}
  let imageOverlays,timelineCuts;
  try{timelineCuts=validateTimelineCuts(data.timelineCuts);imageOverlays=validateImageOverlays(data);}catch(e){res.writeHead(400);res.end(JSON.stringify({error:e.message}));return;}
- if(!existsSync(input)){res.writeHead(400);res.end(JSON.stringify({error:"Coloque "+data.intentionId+".mp4 na pasta videos/"+data.intentionId+"/."}));return;}
+ if(!existsSync(input)){res.writeHead(400);res.end(JSON.stringify({error:"Coloque o vídeo original (.mp4 ou .MOV) na pasta videos/"+data.intentionId+"/."}));return;}
  busy=true;
  let preserveReview=false;
  try{
