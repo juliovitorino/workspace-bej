@@ -19,6 +19,7 @@ const iconPaths = {
   exit: <><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></>,
   eye: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></>,
   eyeOff: <><path d="M3 3 21 21M10.6 5.1A11 11 0 0 1 12 5c6.5 0 10 7 10 7a15 15 0 0 1-3.2 3.9M6.4 6.4C3.5 8.4 2 12 2 12s3.5 7 10 7a10 10 0 0 0 4.2-.9M10 10a3 3 0 0 0 4 4"/></>,
+  fontSize: <><path d="M3 19 9 5l6 14M5 15h8"/><path d="M15 12h6M18 9v6"/></>,
   close: <path d="M18 6 6 18M6 6l12 12"/>
 } as const;
 
@@ -30,6 +31,7 @@ function PresentationIcon({ name }: { name: PresentationIconName }) {
 export type PresentationCard = {
   id: string;
   intentionId: string;
+  isExample: boolean;
   target: string;
   source: string;
   level?: string;
@@ -52,6 +54,7 @@ type Props = {
 };
 
 const SLIDE_SECONDS = 10;
+const AUDIO_START_DELAY_MS = 350;
 const CELEBRATION_MS = 4200;
 
 export function DailyPhrasesPresentation({ cards, initialIndex, language, sourceLanguage, onClose, shuffle, onToggleShuffle }: Props) {
@@ -61,6 +64,8 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
   const [remaining, setRemaining] = useState(SLIDE_SECONDS * 1000);
   const [celebrating, setCelebrating] = useState(false);
   const [audioEnabled, setAudioEnabled] = useState(true);
+  const [largeOriginFont, setLargeOriginFont] = useState(false);
+  const audioStartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const deadlineRef = useRef<number | null>(null);
   const remainingRef = useRef(SLIDE_SECONDS * 1000);
   const pausedRef = useRef(false);
@@ -73,6 +78,10 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
   celebrationRef.current = celebrating;
 
   const stopAudio = useCallback(() => {
+    if (audioStartTimerRef.current !== null) {
+      clearTimeout(audioStartTimerRef.current);
+      audioStartTimerRef.current = null;
+    }
     cancelStudyAudio();
   }, []);
 
@@ -140,7 +149,12 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
   }, [stopAudio]);
 
   useEffect(() => {
-    if (!paused && !celebrating && audioEnabled) speak();
+    if (!paused && !celebrating && audioEnabled) {
+      audioStartTimerRef.current = setTimeout(() => {
+        audioStartTimerRef.current = null;
+        speak();
+      }, AUDIO_START_DELAY_MS);
+    }
     return stopAudio;
   }, [index, paused, celebrating, audioEnabled, speak, stopAudio]);
 
@@ -214,14 +228,17 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
     <div className="daily-presentation" role="dialog" aria-modal="true" aria-label="BEJ Modo Apresentação">
       <div className="daily-presentation-top">
         <span className="daily-presentation-brand"><PresentationIcon name="presentation" /> BEJ · Apresentação</span>
-        {card.level && <span className="daily-presentation-level">{card.level}</span>}
+        <div className="daily-presentation-badges">
+          {card.level && <span className="daily-presentation-level">{card.level}</span>}
+          {card.isExample && <span className="daily-presentation-level" title="Exemplo" aria-label="Exemplo">E</span>}
+        </div>
       </div>
       <div className="daily-presentation-slide">
         <span className="daily-presentation-caption">{LANGUAGES[language].flag} IDIOMA ESTUDADO</span>
-        <h2 lang={language}>{card.target}</h2>
+        <h2 lang={language} className={largeOriginFont ? "is-large-studied-font" : undefined}>{card.target}</h2>
         <div className="daily-presentation-divider" />
         <span className="daily-presentation-caption daily-presentation-origin">{LANGUAGES[sourceLanguage].flag} IDIOMA DE ORIGEM</span>
-        <p lang={sourceLanguage}>{card.source}</p>
+        <p lang={sourceLanguage} className={largeOriginFont ? "is-large-origin-font" : undefined}>{card.source}</p>
       </div>
       <div className={`daily-presentation-controls ${controlsVisible ? "is-visible" : ""}`}>
         <span className="daily-presentation-count">{index + 1} / {cards.length}</span>
@@ -231,6 +248,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
           <button type="button" onClick={advance} aria-label="Próximo slide" title="Próximo"><PresentationIcon name="next" /></button>
           <button type="button" onClick={() => { setAudioEnabled(v => !v); stopAudio(); }} aria-label={audioEnabled ? "Desativar áudio automático" : "Ativar áudio automático"} title="Áudio automático"><PresentationIcon name={audioEnabled ? "volume" : "muted"} /></button>
           <button type="button" className={shuffle ? "is-shuffle-active" : ""} onClick={toggleShuffle} aria-label={shuffle ? "Desativar modo aleatório" : "Ativar modo aleatório"} aria-pressed={shuffle} title={shuffle ? "Modo aleatório ligado" : "Modo aleatório desligado"}><ShuffleIcon /></button>
+          <button type="button" className={largeOriginFont ? "is-font-active" : ""} onClick={() => setLargeOriginFont(value => !value)} aria-label={largeOriginFont ? "Restaurar tamanho das duas frases" : "Ampliar tamanho das duas frases"} aria-pressed={largeOriginFont} title={largeOriginFont ? "Restaurar fontes" : "Ampliar as duas frases"}><PresentationIcon name="fontSize" /></button>
           <button type="button" onClick={() => setControlsVisible(false)} aria-label="Ocultar controles" title="Ocultar controles"><PresentationIcon name="eyeOff" /></button>
           <button type="button" onClick={() => onClose(indexRef.current)} aria-label="Sair da apresentação" title="Sair da apresentação"><PresentationIcon name="exit" /></button>
         </div>

@@ -101,6 +101,7 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
   const presentationCards: PresentationCard[] = useMemo(() => orderedCards.map(entry => ({
     id: entry.id,
     intentionId: entry.item.id,
+    isExample: entry.id !== entry.item.id,
     source: entry.source,
     target: entry.target,
     level: entry.item.level ?? entry.item.englishLevel,
