@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 const SIDEBAR_COLLAPSED_KEY = "bej-sidebar-collapsed";
 import type { ThemePreference } from "../theme";
-export type AppView = "settings" | "study-dashboard" | "extra-activities" | "personal-flashcards" | "memory-flashcards" | "daily-phrases" | "hashmap" | "exercises" | "speaking-game" | "would-you-rather" | "chunk-flashcards" | "favorite-chunks" | "interpretation" | "shadowing" | "small-talk" | "brain-learning" | "donation";
+export type AppView = "settings" | "study-dashboard" | "extra-activities" | "personal-flashcards" | "memory-flashcards" | "daily-phrases" | "hashmap" | "exercises" | "speaking-game" | "would-you-rather" | "chunk-flashcards" | "favorite-chunks" | "interpretation" | "shadowing" | "small-talk" | "brain-learning" | "donation" | "video-studio";
 interface SidebarProps {
   theme: ThemePreference;
   onThemeChange: (theme: ThemePreference) => void;
@@ -39,6 +39,7 @@ const menuItems: Array<{
     { id: "study-dashboard", label: t("study.title"), icon: "\u{1F4CA}" },
     { id: "extra-activities", label: t("extras.title"), icon: "\u{23F1}" },
     { id: "small-talk", label: "Small Talk", icon: "💬" },
+    { id: "video-studio", label: "BEJ Video Studio 16:9", icon: "🎬" },
     { id: "brain-learning", label: "BEJ e seu Cérebro", icon: "🧠" },
     {
       id: "hashmap",
