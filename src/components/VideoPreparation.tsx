@@ -122,9 +122,10 @@ export function buildVideoEditingPrompt(production: Pick<Production, "title" | "
   ].join("\n");
 }
 
-export function VideoPreparation({ intentionId, initialTitle, intentionPattern, onClose }: {
+export function VideoPreparation({ intentionId, initialTitle, horizontal = false, intentionPattern, onClose }: {
   intentionId: string;
   initialTitle: string;
+  horizontal?: boolean;
   intentionPattern?: string;
   onClose: () => void;
 }) {
@@ -359,7 +360,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
     setImageOverlays(current => current.map((item, i) => i === index ? { ...item, ...patch } : item));
   }
   function addOverlay(name: string) {
-    setImageOverlays(current => [...current, { filename: name, startSeconds: 0, durationSeconds: 5, position: "center", widthPercent: 70, layout: "split", splitPercent: 40, splitPosition: "top" }]);
+    setImageOverlays(current => [...current, { filename: name, startSeconds: 0, durationSeconds: 5, position: "center", widthPercent: 70, layout: "split", splitPercent: 40, splitPosition: horizontal ? "left" : "top" }]);
   }
   useEffect(() => { void refreshImages(); }, []);
   useEffect(() => {
@@ -699,7 +700,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
           </>}
         </section>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
-          <span style={{ fontWeight: 600 }}>ID da intenção:</span>
+          <span style={{ fontWeight: 600 }}>{horizontal ? "ID da produção:" : "ID da intenção:"}</span>
           <code style={{ overflowWrap: "anywhere", minWidth: 0, flex: "1 1 160px" }}>{intentionId}</code>
           <button type="button" className="secondary-button" aria-label={intentionIdCopied ? "ID copiado" : "Copiar ID da intenção"} title={intentionIdCopied ? "Copiado!" : "Copiar ID da intenção"} onClick={() => void copyIntentionId()} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "40px", height: "40px", padding: "8px", flexShrink: 0 }}>
             {intentionIdCopied ? (
@@ -720,8 +721,8 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
           <input id="bej-video-import-file" type="file" accept=".json,application/json" aria-label="Selecionar arquivo de configuração JSON" style={{ display: "none" }} onChange={event => { void importProject(event.target.files?.[0]); event.target.value = ""; }} />
           <span style={{ fontSize: "0.85rem" }}>Exportar / importar JSON</span>
         </div>
-        <p>Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção.</p>
-        <label htmlFor="bej-video-existing">Produções desta intenção</label>
+        <p>{horizontal ? "Cole o roteiro do vídeo horizontal e use a gravação na pasta desta produção." : "Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção."}</p>
+        <label htmlFor="bej-video-existing">{horizontal ? "Produções deste vídeo" : "Produções desta intenção"}</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
           if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setTimelineCuts([]); setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
@@ -770,10 +771,10 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "0.5rem" }}>
               <label>Início (hh:mm:ss)<OverlayStartTime seconds={overlay.startSeconds} onCommit={seconds => { updateOverlay(index, { startSeconds: seconds }); setError(""); }} onInvalid={() => setError("Início do B-roll inválido. Use hh:mm:ss, por exemplo 00:03:15.")}/></label>
               <label>Duração (s)<input type="number" min={0.1} max={600} step={0.1} value={overlay.durationSeconds} onChange={event => updateOverlay(index, { durationSeconds: Number(event.target.value) })} style={{ display: "block", width: "6rem" }}/></label>
-              <label>Modo<select value={overlay.layout ?? "overlay"} onChange={event => updateOverlay(index, { layout: event.target.value as "overlay" | "split", splitPercent: overlay.splitPercent ?? 40, splitPosition: overlay.splitPosition ?? "top" })} style={{display:"block"}}><option value="split">Split Screen</option><option value="overlay">B-roll tradicional</option></select></label>
+              <label>Modo<select value={overlay.layout ?? "overlay"} onChange={event => updateOverlay(index, { layout: event.target.value as "overlay" | "split", splitPercent: overlay.splitPercent ?? 40, splitPosition: horizontal ? (overlay.splitPosition === "left" || overlay.splitPosition === "right" ? overlay.splitPosition : "left") : (overlay.splitPosition === "top" || overlay.splitPosition === "bottom" ? overlay.splitPosition : "top") })} style={{display:"block"}}><option value="split">Split Screen</option><option value="overlay">B-roll tradicional</option></select></label>
               {overlay.layout === "split" ? <>
                 <label>Mídia (%)<input type="range" min={20} max={80} step={5} value={overlay.splitPercent ?? 40} onChange={event => updateOverlay(index, { splitPercent: Number(event.target.value) })} style={{display:"block",width:"9rem"}}/><strong>{overlay.splitPercent ?? 40}% mídia / {100-(overlay.splitPercent ?? 40)}% apresentador</strong></label>
-                <label>Posição da mídia<select value={overlay.splitPosition ?? "top"} onChange={event => updateOverlay(index, { splitPosition: event.target.value as "top" | "bottom" })} style={{display:"block"}}><option value="top">Acima</option><option value="bottom">Abaixo</option></select></label>
+                <label>Posição da mídia<select value={overlay.splitPosition ?? (horizontal ? "left" : "top")} onChange={event => updateOverlay(index, { splitPosition: event.target.value as "top" | "bottom" | "left" | "right" })} style={{display:"block"}}>{horizontal ? <><option value="left">Esquerda</option><option value="right">Direita</option></> : <><option value="top">Acima</option><option value="bottom">Abaixo</option></>}</select></label>
               </> : <>
               <label>Posição<select value={overlay.position} onChange={event => updateOverlay(index, { position: event.target.value as VideoImageOverlay["position"] })} style={{ display: "block" }}><option value="top">Topo</option><option value="center">Centro</option><option value="bottom">Rodapé</option></select></label>
               <label>Largura (%)<input type="number" min={10} max={100} step={5} value={overlay.widthPercent} onChange={event => updateOverlay(index, { widthPercent: Number(event.target.value) })} style={{ display: "block", width: "6rem" }}/></label>
