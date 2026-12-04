@@ -130,7 +130,7 @@ export function toVideoProject(value: unknown): VideoProject {
         ...(image.protectFromSilenceCuts !== undefined ? {protectFromSilenceCuts: image.protectFromSilenceCuts} : {}),
         ...(image.layout === "split" ? {splitPercent: image.splitPercent!, splitPosition: image.splitPosition!} : {}) };
     }) : [],
-    skipSilenceCuts: p.intentionId?.startsWith("video-") && p.skipSilenceCuts === true,
+    skipSilenceCuts: typeof p.intentionId === "string" && p.intentionId.startsWith("video-") && p.skipSilenceCuts === true,
     silenceSettings: (() => {
       if(p.silenceSettings===undefined)return {minSilence:0.55,minCut:2.0,margin:0.30};
       const settings=p.silenceSettings as Record<string,unknown>;
