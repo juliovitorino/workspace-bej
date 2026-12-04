@@ -80,6 +80,7 @@ function validateImageOverlays(data){
      !Number.isFinite(item.widthPercent)||item.widthPercent<10||item.widthPercent>100||
      (item.layout!==undefined&&!["overlay","split"].includes(item.layout))||
      (item.blurBackground!==undefined&&typeof item.blurBackground!=="boolean")||
+      (item.blurIntensity!==undefined&&(!Number.isInteger(item.blurIntensity)||item.blurIntensity<0||item.blurIntensity>100))||
       (item.protectFromSilenceCuts!==undefined&&typeof item.protectFromSilenceCuts!=="boolean")||
      (item.layout==="split"&&(!Number.isFinite(item.splitPercent)||item.splitPercent<20||item.splitPercent>80||!["top","bottom","left","right"].includes(item.splitPosition))))
    throw Error("Configuração inválida para imagem "+(index+1)+".");
@@ -185,7 +186,7 @@ async function finalSilence(source,destination,settings,id,skipSilenceCuts=false
  rmSync(temp,{force:true});rmSync(report,{force:true});
  try{
   const rangesFile=join(folder,".pilula-protected-broll.json");
-  const protectedRanges=id.startsWith("video-")?protectedOverlays.filter(item=>item.protectFromSilenceCuts!==false).map(item=>({start:item.startSeconds,end:item.startSeconds+item.durationSeconds})):[];
+  const protectedRanges=protectedOverlays.filter(item=>item.protectFromSilenceCuts!==false).map(item=>({start:item.startSeconds,end:item.startSeconds+item.durationSeconds}));
   try{
    const args=["scripts/bej-video-silences.py",source,"--output",temp,"--report",report,"--min-silence",String(settings.minSilence),"--min-cut",String(settings.minCut),"--margin",String(settings.margin)];
    if(protectedRanges.length){writeFileSync(rangesFile,JSON.stringify(protectedRanges),"utf-8");args.push("--protected-ranges",rangesFile);log("🛡️ Protegendo "+protectedRanges.length+" intervalo(s) de B-roll");}
@@ -209,7 +210,7 @@ async function renderIntermediates(x){
  writeFileSync(corrections,JSON.stringify(cues,null,2)+"\n","utf-8");
  await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile,"--cues-input",corrections],"Legendas revisadas");
  if(pattern?.trim())addUsagePatternOverlay(subtitles,pattern.trim(),patternStart,patternDuration);
- await run("ffmpeg",[...imageRenderArgs(preview,overlays,id),temporary],"Intermediário 1 · B-roll e legendas");
+ await run("ffmpeg",[...imageRenderArgs(preview,overlays,id),...(id.startsWith("video-")?["-t",String(await videoDuration(preview))]:[]),temporary],"Intermediário 1 · B-roll e legendas");
  await assertVideoStream(temporary,"Intermediário 1");
  rmSync(first,{force:true});renameSync(temporary,first);
  let source=first;
@@ -226,7 +227,7 @@ async function renderIntermediates(x){
  }
  rmSync(second,{force:true});copyFileSync(source,second);
  await assertVideoStream(second,"Intermediário 2");
- await finalSilence(second,silenced,silence,id,skipSilenceCuts,id.startsWith("video-")?remapImages(overlays,timelineCuts):[]);
+ await finalSilence(second,silenced,silence,id,skipSilenceCuts,remapImages(overlays,timelineCuts));
  await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin","-i",silenced,"-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary],"Renderização final");
  await assertVideoStream(temporary,"MP4 final");
 }
@@ -294,11 +295,14 @@ function imageRenderArgs(source,overlays,intentionId){
     current="sm"+i;
    }else{
     const width=Math.round(canvasW*item.widthPercent/100/2)*2;
-    if(item.widthPercent<100&&item.blurBackground!==false){
+    if(item.widthPercent<100&&item.blurBackground!==false&&(item.blurIntensity??65)>0){
      // Blur the presenter only while this B-roll is visible. Keep the
      // foreground media sharp and restore the original frame afterward.
      filters.push("["+current+"]split=2[clear"+i+"][blurSource"+i+"]");
-     filters.push("[blurSource"+i+"]boxblur=luma_radius=14:luma_power=2:chroma_radius=7:chroma_power=1[blur"+i+"]");
+     const intensity=item.blurIntensity??65;
+      const lumaRadius=Math.max(1,Math.round(intensity*14/65));
+      const chromaRadius=Math.max(1,Math.round(intensity*7/65));
+      filters.push("[blurSource"+i+"]boxblur=luma_radius="+lumaRadius+":luma_power=2:chroma_radius="+chromaRadius+":chroma_power=1[blur"+i+"]");
      filters.push("[clear"+i+"][blur"+i+"]overlay=x=0:y=0:enable='"+enabled+"':eof_action=pass[bg"+i+"]");
      current="bg"+i;
     }
@@ -707,7 +711,7 @@ const server=createServer(async(req,res)=>{
    let overlays;
    let usagePattern,usagePatternStart,usagePatternDuration;
    if(state){
-    overlays=validateImageOverlays({intentionId:data.intentionId,imageOverlays:state.imageOverlays});
+    overlays=validateImageOverlays({intentionId:data.intentionId,imageOverlays:data.imageOverlays??state.imageOverlays});
     usagePattern=state.usagePattern;usagePatternStart=state.usagePatternStart;usagePatternDuration=state.usagePatternDuration;
    }else{
     const silence=data.silenceSettings??{minSilence:0.55,minCut:2,margin:0.30};
@@ -767,7 +771,7 @@ const server=createServer(async(req,res)=>{
     rmSync(composed,{force:true});rmSync(silenced,{force:true});
     try{
      stageStart=Date.now();
-     await run("ffmpeg",[...imageRenderArgs(preview,overlays,data.intentionId),composed],"16:9 · B-roll e legendas");
+     await run("ffmpeg",[...imageRenderArgs(preview,overlays,data.intentionId),"-t",String(duration),composed],"16:9 · B-roll e legendas");
      await assertVideoStream(composed,"16:9 com B-roll e legendas");
      stages.push({label:"16:9 · B-roll e legendas",ms:Date.now()-stageStart,videoSeconds:duration});
      stageStart=Date.now();
@@ -790,7 +794,7 @@ const server=createServer(async(req,res)=>{
    const finalBase=join(productionPaths(data.intentionId).work,".pilula-final-base.mp4");
     const silence=state?.silenceSettings??data.silenceSettings;
     if(!silence)throw Error("Parâmetros de silêncio ausentes. Gere nova transcrição.");
-    const silenceCuts=await finalSilence(preview,finalBase,silence,data.intentionId,data.intentionId.startsWith("video-")&&(state?.skipSilenceCuts===true||data.skipSilenceCuts===true));
+    const silenceCuts=await finalSilence(preview,finalBase,silence,data.intentionId,false,overlays);
     renderedCues=remapSubtitleCues(renderedCues,silenceCuts);
     if(!renderedCues.length)throw Error("Os silêncios removeriam todas as legendas.");
     overlays=remapImages(overlays,silenceCuts);
@@ -846,7 +850,7 @@ const server=createServer(async(req,res)=>{
    if(!state.silenceSettings)throw Error("Revisão antiga: transcreva novamente.");
     writeFileSync(scriptFile,state.script,"utf-8");
     const started=Date.now(),renderStarted=Date.now();
-    await renderIntermediates({id:data.intentionId,preview,subtitles,scriptFile,cues:corrected,overlays:validateImageOverlays({intentionId:data.intentionId,imageOverlays:data.intentionId.startsWith("video-")&&data.imageOverlays!==undefined?data.imageOverlays:state.imageOverlays}),pattern:state.usagePattern,patternStart:state.usagePatternStart,patternDuration:state.usagePatternDuration,customCuts:state.customCuts,timelineCuts:validateTimelineCuts(data.timelineCuts??state.timelineCuts),silence:state.silenceSettings,skipSilenceCuts:data.intentionId.startsWith("video-")&&data.skipSilenceCuts===true,approvedFile,cutsFile,manuallyCut,timelineCut,temporary});
+    await renderIntermediates({id:data.intentionId,preview,subtitles,scriptFile,cues:corrected,overlays:validateImageOverlays({intentionId:data.intentionId,imageOverlays:data.imageOverlays!==undefined?data.imageOverlays:state.imageOverlays}),pattern:state.usagePattern,patternStart:state.usagePatternStart,patternDuration:state.usagePatternDuration,customCuts:state.customCuts,timelineCuts:validateTimelineCuts(data.timelineCuts??state.timelineCuts),silence:state.silenceSettings,skipSilenceCuts:data.intentionId.startsWith("video-")&&data.skipSilenceCuts===true,approvedFile,cutsFile,manuallyCut,timelineCut,temporary});
     const reviewDuration=await videoDuration(temporary);
     const reviewRenderMs=Date.now()-renderStarted;
    reviewStages.push({label:"Renderização com legendas revisadas",ms:reviewRenderMs,videoSeconds:reviewDuration});

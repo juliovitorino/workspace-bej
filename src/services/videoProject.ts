@@ -19,6 +19,7 @@ export interface VideoImageOverlay {
   splitPercent?: number;
   splitPosition?: "top" | "bottom" | "left" | "right";
   blurBackground?: boolean;
+  blurIntensity?: number;
   protectFromSilenceCuts?: boolean;
 }
 export interface VideoProject {
@@ -120,6 +121,7 @@ export function toVideoProject(value: unknown): VideoProject {
           !Number.isFinite(image.widthPercent) || image.widthPercent! < 10 || image.widthPercent! > 100 ||
           (image.layout !== undefined && !["overlay", "split"].includes(image.layout)) ||
           (image.blurBackground !== undefined && typeof image.blurBackground !== "boolean") ||
+           (image.blurIntensity !== undefined && (!Number.isInteger(image.blurIntensity) || image.blurIntensity < 0 || image.blurIntensity > 100)) ||
           (image.protectFromSilenceCuts !== undefined && typeof image.protectFromSilenceCuts !== "boolean") ||
         (image.layout === "split" && (!Number.isFinite(image.splitPercent) || image.splitPercent! < 20 || image.splitPercent! > 80 || !["top", "bottom", "left", "right"].includes(image.splitPosition ?? ""))))
         throw new Error("Configuração de imagem inválida");
@@ -127,6 +129,7 @@ export function toVideoProject(value: unknown): VideoProject {
         position: image.position!, widthPercent: image.widthPercent!,
         ...(image.layout ? {layout: image.layout} : {}),
         ...(image.blurBackground !== undefined ? {blurBackground: image.blurBackground} : {}),
+         ...(image.blurIntensity !== undefined ? {blurIntensity: image.blurIntensity} : {}),
         ...(image.protectFromSilenceCuts !== undefined ? {protectFromSilenceCuts: image.protectFromSilenceCuts} : {}),
         ...(image.layout === "split" ? {splitPercent: image.splitPercent!, splitPosition: image.splitPosition!} : {}) };
     }) : [],
