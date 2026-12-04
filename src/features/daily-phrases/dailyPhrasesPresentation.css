@@ -94,7 +94,10 @@
 /* Enlarge both languages together, keeping the studied language 2pt larger. */
 .daily-presentation-slide h2.is-large-studied-font { font-size: calc(clamp(1.8rem, 5vw, 4.5rem) + 2pt); }
 .daily-presentation-slide p.is-large-origin-font { font-size: clamp(1.8rem, 5vw, 4.5rem); line-height: 1.2; font-weight: 750; color: #fff; }
-.daily-presentation-buttons button.is-font-active { background: #334155; color: #93c5fd; }
+/* A+ follows the other toolbar icons when off; only the pressed state has a fill. */
+.daily-presentation-buttons button.daily-font-toggle:not(.is-font-active),
+.daily-presentation-buttons button.daily-font-toggle:not(.is-font-active):hover { background-color: transparent; color: #f8fafc; }
+.daily-presentation-buttons button.is-font-active { background-color: #334155; color: #93c5fd; }
 
 /* Match the level pill exactly and keep example marker alongside it. */
 .daily-presentation-badges { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; flex-shrink: 0; }
