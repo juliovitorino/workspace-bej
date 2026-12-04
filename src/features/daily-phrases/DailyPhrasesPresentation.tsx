@@ -54,6 +54,7 @@ type Props = {
 };
 
 const SLIDE_SECONDS = 10;
+const AUDIO_START_DELAY_MS = 350;
 const CELEBRATION_MS = 4200;
 
 export function DailyPhrasesPresentation({ cards, initialIndex, language, sourceLanguage, onClose, shuffle, onToggleShuffle }: Props) {
@@ -64,6 +65,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
   const [celebrating, setCelebrating] = useState(false);
   const [audioEnabled, setAudioEnabled] = useState(true);
   const [largeOriginFont, setLargeOriginFont] = useState(false);
+  const audioStartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const deadlineRef = useRef<number | null>(null);
   const remainingRef = useRef(SLIDE_SECONDS * 1000);
   const pausedRef = useRef(false);
@@ -76,6 +78,10 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
   celebrationRef.current = celebrating;
 
   const stopAudio = useCallback(() => {
+    if (audioStartTimerRef.current !== null) {
+      clearTimeout(audioStartTimerRef.current);
+      audioStartTimerRef.current = null;
+    }
     cancelStudyAudio();
   }, []);
 
@@ -143,7 +149,12 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
   }, [stopAudio]);
 
   useEffect(() => {
-    if (!paused && !celebrating && audioEnabled) speak();
+    if (!paused && !celebrating && audioEnabled) {
+      audioStartTimerRef.current = setTimeout(() => {
+        audioStartTimerRef.current = null;
+        speak();
+      }, AUDIO_START_DELAY_MS);
+    }
     return stopAudio;
   }, [index, paused, celebrating, audioEnabled, speak, stopAudio]);
 
