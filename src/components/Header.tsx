@@ -15,7 +15,7 @@ export function Header({ language, sourceLanguage, onOpenLanguages }: HeaderProp
     <header className="app-header">
       <div>
         <p className="eyebrow">Brazilian English Journey</p>
-        <h1>Mental Hashmap</h1>
+        <h1>Language Academy</h1>
         <p className="subtitle">{t("header.studyIntentionsFromOneLanguageToAnother")}</p>
       </div>
       <button type="button" className="language-pair-indicator"
