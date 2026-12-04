@@ -209,7 +209,7 @@ async function renderIntermediates(x){
  writeFileSync(corrections,JSON.stringify(cues,null,2)+"\n","utf-8");
  await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile,"--cues-input",corrections],"Legendas revisadas");
  if(pattern?.trim())addUsagePatternOverlay(subtitles,pattern.trim(),patternStart,patternDuration);
- await run("ffmpeg",[...imageRenderArgs(preview,overlays,id),temporary],"Intermediário 1 · B-roll e legendas");
+ await run("ffmpeg",[...imageRenderArgs(preview,overlays,id),...(id.startsWith("video-")?["-t",String(await videoDuration(preview))]:[]),temporary],"Intermediário 1 · B-roll e legendas");
  await assertVideoStream(temporary,"Intermediário 1");
  rmSync(first,{force:true});renameSync(temporary,first);
  let source=first;
@@ -767,7 +767,7 @@ const server=createServer(async(req,res)=>{
     rmSync(composed,{force:true});rmSync(silenced,{force:true});
     try{
      stageStart=Date.now();
-     await run("ffmpeg",[...imageRenderArgs(preview,overlays,data.intentionId),composed],"16:9 · B-roll e legendas");
+     await run("ffmpeg",[...imageRenderArgs(preview,overlays,data.intentionId),"-t",String(duration),composed],"16:9 · B-roll e legendas");
      await assertVideoStream(composed,"16:9 com B-roll e legendas");
      stages.push({label:"16:9 · B-roll e legendas",ms:Date.now()-stageStart,videoSeconds:duration});
      stageStart=Date.now();
