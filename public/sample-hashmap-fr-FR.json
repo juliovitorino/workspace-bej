@@ -6,7 +6,7 @@
     "language": "fr-FR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1326,
+    "totalIntentions": 1329,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -56966,6 +56966,318 @@
           "id": "80d5a251-acd0-43bf-9dab-1c22c6ada40c",
           "exampleItem": "Qu’est-ce qu’on t’a dit sur cette nouvelle possibilité d’emploi ?",
           "intent": "Qu’est-ce qu’on t’a dit sur"
+        }
+      ]
+    },
+    {
+      "id": "voce-quer-que-do-you-want-to-8f13c0a7-4b92-4d6e-8a51-1c70f9e4b623",
+      "intention": "Tu veux que je… ? / Tu veux qu’il… ? / Tu veux qu’on… ?",
+      "pattern": "tu veux que + sujet + verbe au subjonctif ?",
+      "description": "Sert à demander si quelqu’un souhaite qu’une autre personne accomplisse une action. Cette tournure est courante pour proposer de l’aide, organiser des tâches ou prendre une décision. En français, « Tu veux que… ? » se construit avec le subjonctif : « Tu veux que je t’aide ? », « Tu veux qu’il vienne ? », « Tu veux qu’on attende ? ». « Veux-tu que… ? » appartient à un registre plus soutenu. On peut aussi formuler une question négative ou nier l’action proposée. « Tu aimerais que je… ? » permet une offre plus douce.",
+      "category": "expressions",
+      "searchTerms": [
+        "tu veux que je",
+        "veux-tu que je",
+        "tu veux qu’il",
+        "tu veux qu’elle",
+        "tu veux qu’on",
+        "tu veux que nous",
+        "tu veux qu’ils",
+        "tu veux que je fasse",
+        "tu veux que j’aille",
+        "tu veux que je t’aide",
+        "tu veux que j’attende",
+        "tu veux que je l’appelle",
+        "tu ne veux pas que je",
+        "tu veux que je ne",
+        "souhaites-tu que je"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:tu\\s+(?:ne\\s+)?veux(?:\\s+pas)?|veux-tu|vous\\s+voulez|voulez-vous|souhaites-tu)\\s+qu(?:e\\s+|['’])\\S+"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "questions",
+        "souhaits",
+        "proposer-de-l’aide",
+        "préférences",
+        "prise-de-décision",
+        "conversation-quotidienne",
+        "anglais-américain",
+        "anglais-parlé"
+      ],
+      "related": [],
+      "structure": "STRUCTURE PRINCIPALE : TU VEUX QUE + SUJET + SUBJONCTIF ? Exemples : « Tu veux que je t’aide ? », « Tu veux qu’il vienne ? », « Tu veux qu’on attende ? ». ÉLISIONS : que devient qu’ devant une voyelle, comme dans « qu’il » et « qu’on ». SUJETS : je, tu, il, elle, nous, vous, ils, elles et on. Le verbe de la proposition introduite par que se met au subjonctif. QUESTION NÉGATIVE : « Tu ne veux pas que je reste ? ». ACTION NÉGATIVE : « Tu veux que je n’en parle à personne ? ». AUTRES SUJETS : « Elle veut que je l’aide ? ». REGISTRE POLI : « Voulez-vous que je vous aide ? » ou « Souhaites-tu que je t’aide ? ». En anglais américain, la construction correspondante est « Do you want + person + to + base verb? », avec un pronom complément : « Do you want me to help? ». Attention à la distinction entre « Tu veux aider ? », où tu accomplis l’action, et « Tu veux que je t’aide ? », où je l’accomplis.",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "1a7d3e90-5b46-4f81-9c20-6d2e8b74a153",
+          "exampleItem": "Tu veux que je t’aide ?",
+          "intent": "Tu veux que je t’aide"
+        },
+        {
+          "id": "2b8e4f01-6c57-4092-8d31-7e3f9c85b264",
+          "exampleItem": "Tu veux que j’attende ici ?",
+          "intent": "Tu veux que j’attende ici"
+        },
+        {
+          "id": "3c9f5012-7d68-41a3-9e42-8f40ad96c375",
+          "exampleItem": "Tu veux que je l’appelle ?",
+          "intent": "Tu veux que je l’appelle"
+        },
+        {
+          "id": "4da06123-8e79-42b4-8f53-9051bea7d486",
+          "exampleItem": "Tu veux que j’explique à nouveau ?",
+          "intent": "Tu veux que j’explique à nouveau"
+        },
+        {
+          "id": "5eb17234-9f80-43c5-9064-a162cfb8e597",
+          "exampleItem": "Tu veux qu’il participe à la réunion ?",
+          "intent": "Tu veux qu’il participe à la réunion"
+        },
+        {
+          "id": "6fc28345-a091-44d6-8175-b273d0c9f6a8",
+          "exampleItem": "Tu veux qu’elle vienne avec nous ?",
+          "intent": "Tu veux qu’elle vienne avec nous"
+        },
+        {
+          "id": "70d39456-b1a2-45e7-9286-c384e1da07b9",
+          "exampleItem": "Tu veux qu’on commence maintenant ?",
+          "intent": "Tu veux qu’on commence maintenant"
+        },
+        {
+          "id": "81e4a567-c2b3-46f8-8397-d495f2eb18ca",
+          "exampleItem": "Tu veux qu’ils terminent le travail aujourd’hui ?",
+          "intent": "Tu veux qu’ils terminent le travail aujourd’hui"
+        },
+        {
+          "id": "92f5b678-d3c4-4709-94a8-e5a603fc29db",
+          "exampleItem": "Tu ne veux pas que je reste encore un peu ?",
+          "intent": "Tu ne veux pas que je reste encore un peu"
+        },
+        {
+          "id": "a306c789-e4d5-481a-85b9-f6b7140d3aec",
+          "exampleItem": "Tu veux que je n’en parle à personne ?",
+          "intent": "Tu veux que je n’en parle à personne"
+        },
+        {
+          "id": "b417d890-f5e6-492b-96ca-07c8251e4bfd",
+          "exampleItem": "Tu veux que j’envoie le fichier par e-mail ?",
+          "intent": "Tu veux que j’envoie le fichier par e-mail"
+        },
+        {
+          "id": "c528e901-a6f7-4a3c-87db-18d9362f5c0e",
+          "exampleItem": "Tu veux qu’on en parle demain ?",
+          "intent": "Tu veux qu’on en parle demain"
+        }
+      ]
+    },
+    {
+      "id": "deixa-eu-let-me-9a24d1b8-5c03-4e7f-9b62-2d81a0f5c734",
+      "intention": "Laisse-moi… / Laissez-moi…",
+      "pattern": "laisse-moi + verbe à l’infinitif",
+      "description": "Exprime le souhait d’accomplir une action, souvent pour proposer de l’aide, prendre l’initiative, vérifier quelque chose, expliquer une situation ou demander à pouvoir agir. « Laisse-moi + infinitif » est courant dans la conversation familière. Avec une personne que l’on vouvoie ou plusieurs personnes, on dit « Laissez-moi… ». Cette tournure peut exprimer la coopération ou demander à ne pas être interrompu : « Laisse-moi finir ». En anglais américain, elle correspond à « Let me + base verb ». Il faut la distinguer de « Let me know », qui signifie généralement « Tiens-moi au courant ».",
+      "category": "expressions",
+      "searchTerms": [
+        "laisse-moi",
+        "laissez-moi",
+        "laisse-moi voir",
+        "laisse-moi réfléchir",
+        "laisse-moi expliquer",
+        "laisse-moi essayer",
+        "laisse-moi vérifier",
+        "laisse-moi demander",
+        "laisse-moi aider",
+        "laisse-moi finir",
+        "laisse-moi montrer",
+        "laisse-moi regarder",
+        "laisse-moi régler ça",
+        "laisse-moi parler"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])laiss(?:e|ez)-moi\\s+\\S+"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "initiative",
+        "permission",
+        "proposer-de-l’aide",
+        "explications",
+        "conversation-quotidienne",
+        "anglais-américain",
+        "anglais-parlé",
+        "expressions-courantes"
+      ],
+      "related": [],
+      "structure": "STRUCTURE PRINCIPALE : LAISSE-MOI + INFINITIF. Exemples : « Laisse-moi voir », « Laisse-moi réfléchir », « Laisse-moi expliquer », « Laisse-moi essayer » et « Laisse-moi t’aider ». Le pronom moi se rattache à l’impératif par un trait d’union. VOUVOIEMENT OU PLURIEL : « Laissez-moi vérifier ». DANS LA CONVERSATION : « Laisse-moi juste vérifier quelque chose » adoucit ou délimite l’action. DEMANDER À FINIR : « Laisse-moi finir de parler ». PROPOSER SON AIDE : « Laisse-moi m’en occuper ». En anglais américain, on emploie « Let me + base verb », sans to : « Let me help », et non « Let me to help ». À l’oral, let me se réduit souvent à lemme, une graphie familière. TOURNURES VOISINES : « Je peux expliquer ? » ou « Tu me laisses expliquer ? » demandent une permission, avec une structure différente. NÉGATION : « Ne me laisse pas… » demande d’empêcher une action et change l’intention communicative.",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "d639f012-b708-4b4d-98ec-29ea47306d1f",
+          "exampleItem": "Laisse-moi voir.",
+          "intent": "Laisse-moi voir"
+        },
+        {
+          "id": "e74a0123-c819-4c5e-89fd-3afb58417e20",
+          "exampleItem": "Laisse-moi réfléchir un peu.",
+          "intent": "Laisse-moi réfléchir un peu"
+        },
+        {
+          "id": "f85b1234-d92a-4d6f-9a0e-4b0c69528f31",
+          "exampleItem": "Laisse-moi t’expliquer quelque chose.",
+          "intent": "Laisse-moi t’expliquer quelque chose"
+        },
+        {
+          "id": "096c2345-ea3b-4e70-8b1f-5c1d7a639042",
+          "exampleItem": "Laisse-moi réessayer.",
+          "intent": "Laisse-moi réessayer"
+        },
+        {
+          "id": "1a7d3456-fb4c-4f81-9c20-6d2e8b74a153",
+          "exampleItem": "Laisse-moi t’aider avec ça.",
+          "intent": "Laisse-moi t’aider avec ça"
+        },
+        {
+          "id": "2b8e4567-0c5d-4092-8d31-7e3f9c85b264",
+          "exampleItem": "Laisse-moi juste vérifier quelque chose.",
+          "intent": "Laisse-moi juste vérifier quelque chose"
+        },
+        {
+          "id": "3c9f5678-1d6e-41a3-9e42-8f40ad96c375",
+          "exampleItem": "Laisse-moi finir de parler.",
+          "intent": "Laisse-moi finir de parler"
+        },
+        {
+          "id": "4da06789-2e7f-42b4-8f53-9051bea7d486",
+          "exampleItem": "Laisse-moi te poser une question.",
+          "intent": "Laisse-moi te poser une question"
+        },
+        {
+          "id": "5eb17890-3f80-43c5-9064-a162cfb8e597",
+          "exampleItem": "Laisse-moi te montrer comment ça fonctionne.",
+          "intent": "Laisse-moi te montrer comment ça fonctionne"
+        },
+        {
+          "id": "6fc28901-4091-44d6-8175-b273d0c9f6a8",
+          "exampleItem": "Laisse-moi m’en occuper.",
+          "intent": "Laisse-moi m’en occuper"
+        },
+        {
+          "id": "70d39012-51a2-45e7-9286-c384e1da07b9",
+          "exampleItem": "Laisse-moi expliquer ce qui s’est passé.",
+          "intent": "Laisse-moi expliquer ce qui s’est passé"
+        },
+        {
+          "id": "81e40123-62b3-46f8-8397-d495f2eb18ca",
+          "exampleItem": "Laisse-moi vérifier les détails avant de répondre.",
+          "intent": "Laisse-moi vérifier les détails avant de répondre"
+        }
+      ]
+    },
+    {
+      "id": "tudo-bem-se-is-it-okay-if-0b35e2c9-6d14-4f80-8c73-3e92b1a6d845",
+      "intention": "Ça te va si… ? / Ça te dérange si… ? / Ça ne te dérange pas si… ?",
+      "pattern": "ça te va si + sujet + verbe ? / ça te dérange si + sujet + verbe ?",
+      "description": "Sert à demander une permission, à vérifier qu’une action est acceptable ou à s’assurer qu’elle ne gênera pas l’autre personne. « Ça te va si… ? » et « Ça te dérange si… ? » sont courants dans les situations sociales, professionnelles et quotidiennes. L’action peut être négative : « Ça te va si je ne viens pas ? ». « Est-ce que ça te dérangerait si… ? » permet une demande plus polie ou hypothétique. Attention aux réponses : à « Ça te va si… ? », oui autorise généralement l’action ; à « Ça te dérange si… ? », non signifie généralement que cela ne dérange pas.",
+      "category": "expressions",
+      "searchTerms": [
+        "ça te va si",
+        "ça vous va si",
+        "est-ce que ça te va si",
+        "ça te dérange si",
+        "ça ne te dérange pas si",
+        "ça te dérangerait si",
+        "ça poserait un problème si",
+        "ça pose un problème si",
+        "ça t’ennuie si",
+        "ça te va si je",
+        "ça te va si on",
+        "ça te va si nous",
+        "ça te va s’il",
+        "ça te va si elle",
+        "ça te va si je ne",
+        "demander la permission",
+        "vérifier si ça dérange"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])ça\\s+(?:ne\\s+)?(?:te|vous)\\s+(?:va|dérange(?:\\s+pas)?|dérangerait)\\s+si\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])ça\\s+(?:ne\\s+)?(?:pose|poserait)(?:\\s+pas)?\\s+(?:un\\s+|de\\s+)?problème\\s+si\\s+\\S+"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "permission",
+        "demandes-polies",
+        "politesse",
+        "questions",
+        "situations-sociales",
+        "conversation-quotidienne",
+        "anglais-américain",
+        "anglais-parlé",
+        "respect"
+      ],
+      "related": [],
+      "structure": "STRUCTURE PRINCIPALE : ÇA TE VA SI + SUJET + VERBE ? Exemples : « Ça te va si je m’assieds ici ? », « Ça te va si on commence maintenant ? », « Ça te va si je t’appelle plus tard ? ». ACTION NÉGATIVE : « Ça te va si je ne viens pas ? ». La négation porte sur l’action envisagée. DEMANDE PLUS POLIE OU HYPOTHÉTIQUE : « Est-ce que ça te dérangerait si je partais plus tôt ? ». Après si, l’imparfait peut exprimer une hypothèse, tandis que le conditionnel dans la question marque la politesse. AUTRE FORMULATION : « Ça pose un problème si… ? ». VOUVOIEMENT : « Ça vous dérange si j’ouvre la fenêtre ? ». RÉPONSES : « Oui, ça me va » accepte l’action ; « Non, ça ne me dérange pas » l’accepte également malgré la réponse négative. En anglais américain, on emploie « Is it okay if + subject + verb? », ou « Would it be okay if + subject + past verb? » pour davantage de politesse. « Do you mind if…? » appelle la même attention à la logique des réponses que « Ça te dérange si… ? ».",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "92f51234-73c4-4709-94a8-e5a603fc29db",
+          "exampleItem": "Ça te va si je m’assieds ici ?",
+          "intent": "Ça te va si je m’assieds ici"
+        },
+        {
+          "id": "a3062345-84d5-481a-85b9-f6b7140d3aec",
+          "exampleItem": "Ça te va si je t’appelle plus tard ?",
+          "intent": "Ça te va si je t’appelle plus tard"
+        },
+        {
+          "id": "b4173456-95e6-492b-96ca-07c8251e4bfd",
+          "exampleItem": "Ça te va si j’ouvre la fenêtre ?",
+          "intent": "Ça te va si j’ouvre la fenêtre"
+        },
+        {
+          "id": "c5284567-a6f7-4a3c-87db-18d9362f5c0e",
+          "exampleItem": "Ça te va si on commence maintenant ?",
+          "intent": "Ça te va si on commence maintenant"
+        },
+        {
+          "id": "d6395678-b708-4b4d-98ec-29ea47306d1f",
+          "exampleItem": "Ça te va si je pose une question ?",
+          "intent": "Ça te va si je pose une question"
+        },
+        {
+          "id": "e74a6789-c819-4c5e-89fd-3afb58417e20",
+          "exampleItem": "Ça te va si je ne participe pas à la réunion ?",
+          "intent": "Ça te va si je ne participe pas à la réunion"
+        },
+        {
+          "id": "f85b7890-d92a-4d6f-9a0e-4b0c69528f31",
+          "exampleItem": "Ça te va si je ne réponds pas maintenant ?",
+          "intent": "Ça te va si je ne réponds pas maintenant"
+        },
+        {
+          "id": "096c8901-ea3b-4e70-8b1f-5c1d7a639042",
+          "exampleItem": "Ça pose un problème si j’arrive un peu en retard ?",
+          "intent": "Ça pose un problème si j’arrive un peu en retard"
+        },
+        {
+          "id": "1a7d9012-fb4c-4f81-9c20-6d2e8b74a153",
+          "exampleItem": "Ça ne te dérange pas si j’utilise ton ordinateur ?",
+          "intent": "Ça ne te dérange pas si j’utilise ton ordinateur"
+        },
+        {
+          "id": "2b8e0123-0c5d-4092-8d31-7e3f9c85b264",
+          "exampleItem": "Ça poserait un problème si je partais plus tôt ?",
+          "intent": "Ça poserait un problème si je partais plus tôt"
+        },
+        {
+          "id": "3c9f1234-1d6e-41a3-9e42-8f40ad96c375",
+          "exampleItem": "Ça te va si elle vient avec nous ?",
+          "intent": "Ça te va si elle vient avec nous"
+        },
+        {
+          "id": "4da02345-2e7f-42b4-8f53-9051bea7d486",
+          "exampleItem": "Ça te va si j’enregistre notre conversation pour pratiquer l’anglais ?",
+          "intent": "Ça te va si j’enregistre notre conversation pour pratiquer l’anglais"
         }
       ]
     }

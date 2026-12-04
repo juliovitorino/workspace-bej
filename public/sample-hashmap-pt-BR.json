@@ -6,7 +6,7 @@
     "language": "pt-BR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1325,
+    "totalIntentions": 1328,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -56235,6 +56235,331 @@
           "id": "b305d7ea-f4ce-4619-98ab-f07c9c3854da",
           "exampleItem": "Essa foi muito boa! Conta outra!",
           "intent": "Essa foi muito boa"
+        }
+      ]
+    },
+    {
+      "id": "voce-quer-que-do-you-want-to-8f13c0a7-4b92-4d6e-8a51-1c70f9e4b623",
+      "intention": "Você quer que eu...? / Você quer que ele...? / Você quer que a gente...?",
+      "pattern": "você quer que + pessoa + verbo no subjuntivo?",
+      "description": "Usado para perguntar se alguém deseja que outra pessoa realize uma ação. É muito comum em ofertas de ajuda, organização de tarefas, decisões e conversas cotidianas. No inglês americano, a estrutura mais produtiva é 'Do you want + person + to + verb?'. O sujeito da ação pode ser 'me', 'him', 'her', 'us' ou 'them'. Também permite perguntas negativas como 'Don't you want me to...?' e ações negadas como 'Do you want me not to...?'. A expressão 'Would you like me to...?' é uma alternativa mais educada para oferecer ajuda, mas constitui uma estrutura diferente.",
+      "category": "expressions",
+      "searchTerms": [
+        "você quer que eu",
+        "quer que eu",
+        "você quer que ele",
+        "você quer que ela",
+        "você quer que a gente",
+        "você quer que nós",
+        "você quer que eles",
+        "você quer que eu faça",
+        "você quer que eu vá",
+        "você quer que eu ajude",
+        "você quer que eu espere",
+        "você quer que eu ligue",
+        "você não quer que eu",
+        "quer que eu não",
+        "deseja que eu"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:você\\s+)?quer\\s+que\\s+(?:eu|ele|ela|nós|a\\s+gente|eles|elas|você|vocês)\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])(?:você\\s+)?(?:não|nao)\\s+quer\\s+que\\s+(?:eu|ele|ela|nós|a\\s+gente|eles|elas)\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])(?:você\\s+)?quer\\s+que\\s+(?:eu|ele|ela|nós|a\\s+gente|eles|elas)\\s+(?:não|nao)\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])(?:você\\s+)?deseja\\s+que\\s+(?:eu|ele|ela|nós|a\\s+gente|eles|elas)\\s+\\S+"
+      ],
+      "tags": [
+        "gerador-de-frases",
+        "perguntas",
+        "desejos",
+        "oferecer-ajuda",
+        "preferências",
+        "tomada-de-decisão",
+        "conversação-cotidiana",
+        "inglês-americano",
+        "inglês-falado"
+      ],
+      "related": [],
+      "structure": "ESTRUTURA PRINCIPAL: DO + YOU + WANT + PERSON + TO + BASE VERB? Exemplos: 'Do you want me to help you?' (Você quer que eu te ajude?), 'Do you want him to come?' (Você quer que ele venha?), 'Do you want us to wait?' (Você quer que a gente espere?). PRONOMES: me, you, him, her, us, them. O pronome deve aparecer na forma objeto, portanto 'Do you want me to...' e não 'Do you want I to...'. PERGUNTA NEGATIVA: DON'T YOU WANT + PERSON + TO + VERB? Exemplo: 'Don't you want me to stay?' (Você não quer que eu fique?). NEGANDO A AÇÃO: DO YOU WANT + PERSON + NOT TO + VERB? Exemplo: 'Do you want me not to tell anyone?' (Você quer que eu não conte para ninguém?). Na fala americana, também se encontra 'Do you want me to not tell anyone?'. VARIAÇÃO COM OUTROS SUJEITOS: 'Does she want me to help?' (Ela quer que eu ajude?). FORMA MAIS EDUCADA: 'Would you like me to help?' (Você gostaria que eu ajudasse?). Essa última forma é uma intenção relacionada, especialmente útil em ofertas de ajuda. Cuidado: 'Do you want to help?' significa 'Você quer ajudar?', enquanto 'Do you want me to help?' significa 'Você quer que eu ajude?'.",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "1a7d3e90-5b46-4f81-9c20-6d2e8b74a153",
+          "exampleItem": "Você quer que eu te ajude?",
+          "intent": "Você quer que eu te ajude"
+        },
+        {
+          "id": "2b8e4f01-6c57-4092-8d31-7e3f9c85b264",
+          "exampleItem": "Você quer que eu espere aqui?",
+          "intent": "Você quer que eu espere aqui"
+        },
+        {
+          "id": "3c9f5012-7d68-41a3-9e42-8f40ad96c375",
+          "exampleItem": "Você quer que eu ligue para ele?",
+          "intent": "Você quer que eu ligue para ele"
+        },
+        {
+          "id": "4da06123-8e79-42b4-8f53-9051bea7d486",
+          "exampleItem": "Você quer que eu explique novamente?",
+          "intent": "Você quer que eu explique novamente"
+        },
+        {
+          "id": "5eb17234-9f80-43c5-9064-a162cfb8e597",
+          "exampleItem": "Você quer que ele participe da reunião?",
+          "intent": "Você quer que ele participe da reunião"
+        },
+        {
+          "id": "6fc28345-a091-44d6-8175-b273d0c9f6a8",
+          "exampleItem": "Você quer que ela venha conosco?",
+          "intent": "Você quer que ela venha conosco"
+        },
+        {
+          "id": "70d39456-b1a2-45e7-9286-c384e1da07b9",
+          "exampleItem": "Você quer que a gente comece agora?",
+          "intent": "Você quer que a gente comece agora"
+        },
+        {
+          "id": "81e4a567-c2b3-46f8-8397-d495f2eb18ca",
+          "exampleItem": "Você quer que eles terminem o trabalho hoje?",
+          "intent": "Você quer que eles terminem o trabalho hoje"
+        },
+        {
+          "id": "92f5b678-d3c4-4709-94a8-e5a603fc29db",
+          "exampleItem": "Você não quer que eu fique mais um pouco?",
+          "intent": "Você não quer que eu fique mais um pouco"
+        },
+        {
+          "id": "a306c789-e4d5-481a-85b9-f6b7140d3aec",
+          "exampleItem": "Você quer que eu não conte isso para ninguém?",
+          "intent": "Você quer que eu não conte isso para ninguém"
+        },
+        {
+          "id": "b417d890-f5e6-492b-96ca-07c8251e4bfd",
+          "exampleItem": "Você quer que eu envie o arquivo por e-mail?",
+          "intent": "Você quer que eu envie o arquivo por e-mail"
+        },
+        {
+          "id": "c528e901-a6f7-4a3c-87db-18d9362f5c0e",
+          "exampleItem": "Você quer que a gente converse sobre isso amanhã?",
+          "intent": "Você quer que a gente converse sobre isso amanhã"
+        }
+      ]
+    },
+    {
+      "id": "deixa-eu-let-me-9a24d1b8-5c03-4e7f-9b62-2d81a0f5c734",
+      "intention": "Deixa eu... / Me deixa... / Deixe-me...",
+      "pattern": "deixa eu + verbo no infinitivo / me deixa + verbo no infinitivo",
+      "description": "Expressa o desejo de realizar uma ação, frequentemente para oferecer ajuda, tomar a iniciativa, verificar alguma coisa, explicar uma situação ou pedir espaço para agir. No inglês americano, 'Let me + base verb' é extremamente frequente em conversas cotidianas. Pode transmitir iniciativa, cortesia, colaboração ou um pedido informal de permissão. A construção também pode ser usada para pedir que alguém permita que o falante faça algo, como em 'Let me finish' (Deixa eu terminar). Não deve ser confundida com 'Let me know', que normalmente significa 'Me avise' e constitui outra intenção comunicativa.",
+      "category": "expressions",
+      "searchTerms": [
+        "deixa eu",
+        "deixe eu",
+        "me deixa",
+        "deixe-me",
+        "deixa eu ver",
+        "deixa eu pensar",
+        "deixa eu explicar",
+        "deixa eu tentar",
+        "deixa eu verificar",
+        "deixa eu perguntar",
+        "deixa eu ajudar",
+        "deixa eu terminar",
+        "deixa eu mostrar",
+        "deixa eu conferir",
+        "deixa eu resolver",
+        "me deixa falar"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])deixa\\s+eu\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])deixe\\s+eu\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])me\\s+deixa\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])deixe-me\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])deixa\\s+eu\\s+só\\s+\\S+"
+      ],
+      "tags": [
+        "gerador-de-frases",
+        "iniciativa",
+        "permissão",
+        "oferecer-ajuda",
+        "explicações",
+        "conversação-cotidiana",
+        "inglês-americano",
+        "inglês-falado",
+        "expressões-frequentes"
+      ],
+      "related": [],
+      "structure": "ESTRUTURA PRINCIPAL: LET + ME + BASE VERB. Exemplos: 'Let me see' (Deixa eu ver), 'Let me think' (Deixa eu pensar), 'Let me explain' (Deixa eu explicar), 'Let me try' (Deixa eu tentar) e 'Let me help you' (Deixa eu te ajudar). O verbo depois de 'me' permanece na forma base, sem 'to'. Portanto, 'Let me help' é correto e 'Let me to help' é incorreto. NA CONVERSAÇÃO: 'Let me just check something' (Deixa eu só verificar uma coisa) é uma construção muito natural. 'Just' suaviza ou delimita a ação. PEDIDO DE ESPAÇO: 'Let me finish' (Deixa eu terminar) pode ser um pedido direto para não ser interrompido. OFERTA: 'Let me take care of that' (Deixa eu cuidar disso). PRONÚNCIA: na fala americana, 'let me' frequentemente se reduz a algo próximo de 'lemme', especialmente em conversas informais. 'Lemme' é uma grafia coloquial, não necessária na escrita padrão. FORMA INTERROGATIVA RELACIONADA: 'Can I explain?' (Posso explicar?) ou 'Will you let me explain?' (Você vai me deixar explicar?) expressam pedidos de permissão, mas não são a mesma construção gramatical. FORMA NEGATIVA: 'Don't let me...' significa 'Não me deixe...' e muda a intenção, por isso não deve ser tratada como simples variação negativa de 'Deixa eu...'. A intenção principal deste registro é permitir que o falante realize uma ação.",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "d639f012-b708-4b4d-98ec-29ea47306d1f",
+          "exampleItem": "Deixa eu ver.",
+          "intent": "Deixa eu ver"
+        },
+        {
+          "id": "e74a0123-c819-4c5e-89fd-3afb58417e20",
+          "exampleItem": "Deixa eu pensar um pouco.",
+          "intent": "Deixa eu pensar um pouco"
+        },
+        {
+          "id": "f85b1234-d92a-4d6f-9a0e-4b0c69528f31",
+          "exampleItem": "Deixa eu te explicar uma coisa.",
+          "intent": "Deixa eu te explicar uma coisa"
+        },
+        {
+          "id": "096c2345-ea3b-4e70-8b1f-5c1d7a639042",
+          "exampleItem": "Deixa eu tentar novamente.",
+          "intent": "Deixa eu tentar novamente"
+        },
+        {
+          "id": "1a7d3456-fb4c-4f81-9c20-6d2e8b74a153",
+          "exampleItem": "Deixa eu te ajudar com isso.",
+          "intent": "Deixa eu te ajudar com isso"
+        },
+        {
+          "id": "2b8e4567-0c5d-4092-8d31-7e3f9c85b264",
+          "exampleItem": "Deixa eu só verificar uma coisa.",
+          "intent": "Deixa eu só verificar uma coisa"
+        },
+        {
+          "id": "3c9f5678-1d6e-41a3-9e42-8f40ad96c375",
+          "exampleItem": "Deixa eu terminar de falar.",
+          "intent": "Deixa eu terminar de falar"
+        },
+        {
+          "id": "4da06789-2e7f-42b4-8f53-9051bea7d486",
+          "exampleItem": "Deixa eu te fazer uma pergunta.",
+          "intent": "Deixa eu te fazer uma pergunta"
+        },
+        {
+          "id": "5eb17890-3f80-43c5-9064-a162cfb8e597",
+          "exampleItem": "Deixa eu mostrar como funciona.",
+          "intent": "Deixa eu mostrar como funciona"
+        },
+        {
+          "id": "6fc28901-4091-44d6-8175-b273d0c9f6a8",
+          "exampleItem": "Deixa eu cuidar disso.",
+          "intent": "Deixa eu cuidar disso"
+        },
+        {
+          "id": "70d39012-51a2-45e7-9286-c384e1da07b9",
+          "exampleItem": "Me deixa explicar o que aconteceu.",
+          "intent": "Me deixa explicar o que aconteceu"
+        },
+        {
+          "id": "81e40123-62b3-46f8-8397-d495f2eb18ca",
+          "exampleItem": "Deixa eu conferir os detalhes antes de responder.",
+          "intent": "Deixa eu conferir os detalhes antes de responder"
+        }
+      ]
+    },
+    {
+      "id": "tudo-bem-se-is-it-okay-if-0b35e2c9-6d14-4f80-8c73-3e92b1a6d845",
+      "intention": "Tudo bem se...? / Tem problema se...? / Não tem problema se...?",
+      "pattern": "tudo bem se + pessoa + ação? / tem problema se + pessoa + ação?",
+      "description": "Usado para pedir permissão, verificar se determinada ação é aceitável ou confirmar se algo causará incômodo. No inglês americano, 'Is it okay if + subject + verb?' é uma construção muito natural e frequente em situações sociais, profissionais e cotidianas. Permite perguntar se alguém se importa com determinada ação, inclusive quando a ação é negativa, como em 'Is it okay if I don't go?' (Tudo bem se eu não for?). Também pode aparecer como 'Would it be okay if...?' para tornar o pedido mais educado ou hipotético. A expressão 'Do you mind if...?' é uma alternativa relacionada, mas exige atenção porque a lógica das respostas pode ser diferente.",
+      "category": "expressions",
+      "searchTerms": [
+        "tudo bem se",
+        "tá tudo bem se",
+        "está tudo bem se",
+        "tem problema se",
+        "não tem problema se",
+        "seria tudo bem se",
+        "seria um problema se",
+        "você se importa se",
+        "você se incomoda se",
+        "tudo bem se eu",
+        "tudo bem se a gente",
+        "tudo bem se nós",
+        "tudo bem se ele",
+        "tudo bem se ela",
+        "tudo bem se eu não",
+        "tem algum problema se",
+        "posso fazer isso",
+        "pedir permissão",
+        "verificar se incomoda"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:tudo\\s+bem|tá\\s+tudo\\s+bem|está\\s+tudo\\s+bem)\\s+se\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])(?:não\\s+)?tem\\s+(?:algum\\s+)?problema\\s+se\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])(?:seria|haveria)\\s+(?:algum\\s+)?problema\\s+se\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])você\\s+se\\s+(?:importa|incomoda)\\s+se\\s+\\S+"
+      ],
+      "tags": [
+        "gerador-de-frases",
+        "permissão",
+        "pedidos-educados",
+        "cortesia",
+        "perguntas",
+        "situações-sociais",
+        "conversação-cotidiana",
+        "inglês-americano",
+        "inglês-falado",
+        "respeito"
+      ],
+      "related": [],
+      "structure": "ESTRUTURA PRINCIPAL: IS + IT + OKAY + IF + SUBJECT + VERB? Exemplos: 'Is it okay if I sit here?' (Tudo bem se eu sentar aqui?), 'Is it okay if we start now?' (Tudo bem se a gente começar agora?) e 'Is it okay if I call you later?' (Tudo bem se eu te ligar mais tarde?). FORMA NEGATIVA NA AÇÃO: 'Is it okay if I don't + verb?' Exemplo: 'Is it okay if I don't go?' (Tudo bem se eu não for?). A negação pertence à ação proposta, não ao pedido de permissão. FORMA MAIS EDUCADA OU HIPOTÉTICA: WOULD IT BE OKAY IF + SUBJECT + PAST VERB? Exemplo: 'Would it be okay if I left early?' (Tudo bem se eu saísse mais cedo?). O passado nessa construção frequentemente indica distanciamento e cortesia, não necessariamente uma ação passada. ALTERNATIVA NATURAL: 'Is it alright if...?' tem significado semelhante. OUTRA ESTRUTURA RELACIONADA: 'Do you mind if I open the window?' (Você se importa se eu abrir a janela?). CUIDADO COM AS RESPOSTAS: para 'Is it okay if I...?', 'Yes, that's fine' normalmente autoriza a ação. Para 'Do you mind if I...?', 'No, not at all' normalmente significa que a pessoa não se importa e autoriza a ação. A estrutura 'Is it okay if...' é especialmente útil para evitar essa confusão. No inglês americano, 'okay' e 'OK' são grafias aceitas.",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "92f51234-73c4-4709-94a8-e5a603fc29db",
+          "exampleItem": "Tudo bem se eu sentar aqui?",
+          "intent": "Tudo bem se eu sentar aqui"
+        },
+        {
+          "id": "a3062345-84d5-481a-85b9-f6b7140d3aec",
+          "exampleItem": "Tudo bem se eu te ligar mais tarde?",
+          "intent": "Tudo bem se eu te ligar mais tarde"
+        },
+        {
+          "id": "b4173456-95e6-492b-96ca-07c8251e4bfd",
+          "exampleItem": "Tudo bem se eu abrir a janela?",
+          "intent": "Tudo bem se eu abrir a janela"
+        },
+        {
+          "id": "c5284567-a6f7-4a3c-87db-18d9362f5c0e",
+          "exampleItem": "Tudo bem se a gente começar agora?",
+          "intent": "Tudo bem se a gente começar agora"
+        },
+        {
+          "id": "d6395678-b708-4b4d-98ec-29ea47306d1f",
+          "exampleItem": "Tudo bem se eu fizer uma pergunta?",
+          "intent": "Tudo bem se eu fizer uma pergunta"
+        },
+        {
+          "id": "e74a6789-c819-4c5e-89fd-3afb58417e20",
+          "exampleItem": "Tudo bem se eu não participar da reunião?",
+          "intent": "Tudo bem se eu não participar da reunião"
+        },
+        {
+          "id": "f85b7890-d92a-4d6f-9a0e-4b0c69528f31",
+          "exampleItem": "Tudo bem se eu não responder agora?",
+          "intent": "Tudo bem se eu não responder agora"
+        },
+        {
+          "id": "096c8901-ea3b-4e70-8b1f-5c1d7a639042",
+          "exampleItem": "Tem problema se eu chegar um pouco atrasado?",
+          "intent": "Tem problema se eu chegar um pouco atrasado"
+        },
+        {
+          "id": "1a7d9012-fb4c-4f81-9c20-6d2e8b74a153",
+          "exampleItem": "Não tem problema se eu usar seu computador?",
+          "intent": "Não tem problema se eu usar seu computador"
+        },
+        {
+          "id": "2b8e0123-0c5d-4092-8d31-7e3f9c85b264",
+          "exampleItem": "Seria um problema se eu saísse mais cedo?",
+          "intent": "Seria um problema se eu saísse mais cedo"
+        },
+        {
+          "id": "3c9f1234-1d6e-41a3-9e42-8f40ad96c375",
+          "exampleItem": "Tudo bem se ela vier com a gente?",
+          "intent": "Tudo bem se ela vier com a gente"
+        },
+        {
+          "id": "4da02345-2e7f-42b4-8f53-9051bea7d486",
+          "exampleItem": "Tudo bem se eu gravar nossa conversa para praticar inglês?",
+          "intent": "Tudo bem se eu gravar nossa conversa para praticar inglês"
         }
       ]
     }

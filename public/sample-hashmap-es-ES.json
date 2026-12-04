@@ -6,7 +6,7 @@
     "language": "es-ES",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1326,
+    "totalIntentions": 1329,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -56418,6 +56418,317 @@
           "id": "80d5a251-acd0-43bf-9dab-1c22c6ada40c",
           "exampleItem": "¿Qué te dijeron sobre la nueva oportunidad de trabajo?",
           "intent": "Qué te dijeron sobre"
+        }
+      ]
+    },
+    {
+      "id": "voce-quer-que-do-you-want-to-8f13c0a7-4b92-4d6e-8a51-1c70f9e4b623",
+      "intention": "¿Quieres que yo…? / ¿Quieres que él…? / ¿Quieres que nosotros…?",
+      "pattern": "¿quieres que + persona + verbo en subjuntivo?",
+      "description": "Se utiliza para preguntar si alguien desea que otra persona realice una acción. Es frecuente al ofrecer ayuda, organizar tareas, tomar decisiones y conversar en el día a día. En inglés americano se emplea «Do you want + person + to + verb?», con «me», «him», «her», «us» o «them» como sujeto de la acción. Admite preguntas negativas («Don’t you want me to…?») y acciones negadas («Do you want me not to…?»). «Would you like me to…?» es una alternativa más cortés para ofrecer ayuda, aunque constituye otra estructura.",
+      "searchTerms": [
+        "quieres que yo",
+        "quieres que",
+        "quieres que él",
+        "quieres que ella",
+        "quieres que nosotros",
+        "quieres que ellos",
+        "quieres que haga",
+        "quieres que vaya",
+        "quieres que te ayude",
+        "quieres que espere",
+        "quieres que llame",
+        "no quieres que",
+        "quieres que no",
+        "deseas que"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:no\\s+)?(?:quieres|deseas)\\s+que\\s+\\S+"
+      ],
+      "tags": [
+        "generador-de-frases",
+        "preguntas",
+        "deseos",
+        "ofrecer-ayuda",
+        "preferencias",
+        "toma-de-decisiones",
+        "conversación-cotidiana",
+        "inglés-americano",
+        "inglés-hablado"
+      ],
+      "structure": "ESTRUCTURA EN ESPAÑOL: ¿QUIERES QUE + SUJETO + SUBJUNTIVO? Puede omitirse el sujeto: «¿Quieres que te ayude?». EN INGLÉS: DO + YOU + WANT + PERSON + TO + VERBO BASE? Ejemplos: «Do you want me to help you?» (¿Quieres que te ayude?), «Do you want him to come?» (¿Quieres que él venga?) y «Do you want us to wait?» (¿Quieres que esperemos?). PRONOMBRES: me, you, him, her, us, them. Se utiliza la forma de objeto: «Do you want me to…?», nunca «Do you want I to…?». PREGUNTA NEGATIVA: DON’T YOU WANT + PERSON + TO + VERBO? «Don’t you want me to stay?» (¿No quieres que me quede?). ACCIÓN NEGADA: DO YOU WANT + PERSON + NOT TO + VERBO? «Do you want me not to tell anyone?» (¿Quieres que no se lo cuente a nadie?). En el habla americana también aparece «Do you want me to not tell anyone?». OTROS SUJETOS: «Does she want me to help?» (¿Ella quiere que ayude?). ALTERNATIVA MÁS CORTÉS: «Would you like me to help?» (¿Te gustaría que te ayudara?). Es una intención relacionada. ATENCIÓN: «Do you want to help?» significa «¿Quieres ayudar?», mientras que «Do you want me to help?» significa «¿Quieres que ayude?».",
+      "category": "expressions",
+      "related": [],
+      "level": "A2",
+      "examples": [
+        {
+          "id": "1a7d3e90-5b46-4f81-9c20-6d2e8b74a153",
+          "exampleItem": "¿Quieres que te ayude?",
+          "intent": "Quieres que te ayude"
+        },
+        {
+          "id": "2b8e4f01-6c57-4092-8d31-7e3f9c85b264",
+          "exampleItem": "¿Quieres que espere aquí?",
+          "intent": "Quieres que espere aquí"
+        },
+        {
+          "id": "3c9f5012-7d68-41a3-9e42-8f40ad96c375",
+          "exampleItem": "¿Quieres que le llame?",
+          "intent": "Quieres que le llame"
+        },
+        {
+          "id": "4da06123-8e79-42b4-8f53-9051bea7d486",
+          "exampleItem": "¿Quieres que lo explique otra vez?",
+          "intent": "Quieres que lo explique otra vez"
+        },
+        {
+          "id": "5eb17234-9f80-43c5-9064-a162cfb8e597",
+          "exampleItem": "¿Quieres que él participe en la reunión?",
+          "intent": "Quieres que él participe en la reunión"
+        },
+        {
+          "id": "6fc28345-a091-44d6-8175-b273d0c9f6a8",
+          "exampleItem": "¿Quieres que ella venga con nosotros?",
+          "intent": "Quieres que ella venga con nosotros"
+        },
+        {
+          "id": "70d39456-b1a2-45e7-9286-c384e1da07b9",
+          "exampleItem": "¿Quieres que empecemos ahora?",
+          "intent": "Quieres que empecemos ahora"
+        },
+        {
+          "id": "81e4a567-c2b3-46f8-8397-d495f2eb18ca",
+          "exampleItem": "¿Quieres que ellos terminen el trabajo hoy?",
+          "intent": "Quieres que ellos terminen el trabajo hoy"
+        },
+        {
+          "id": "92f5b678-d3c4-4709-94a8-e5a603fc29db",
+          "exampleItem": "¿No quieres que me quede un poco más?",
+          "intent": "No quieres que me quede un poco más"
+        },
+        {
+          "id": "a306c789-e4d5-481a-85b9-f6b7140d3aec",
+          "exampleItem": "¿Quieres que no se lo cuente a nadie?",
+          "intent": "Quieres que no se lo cuente a nadie"
+        },
+        {
+          "id": "b417d890-f5e6-492b-96ca-07c8251e4bfd",
+          "exampleItem": "¿Quieres que envíe el archivo por correo electrónico?",
+          "intent": "Quieres que envíe el archivo por correo electrónico"
+        },
+        {
+          "id": "c528e901-a6f7-4a3c-87db-18d9362f5c0e",
+          "exampleItem": "¿Quieres que hablemos de eso mañana?",
+          "intent": "Quieres que hablemos de eso mañana"
+        }
+      ]
+    },
+    {
+      "id": "deixa-eu-let-me-9a24d1b8-5c03-4e7f-9b62-2d81a0f5c734",
+      "intention": "Déjame… / Déjeme…",
+      "pattern": "déjame + infinitivo / déjeme + infinitivo",
+      "description": "Expresa el deseo de realizar una acción, a menudo para ofrecer ayuda, tomar la iniciativa, comprobar algo, explicar una situación o pedir que nos dejen actuar. En inglés americano, «Let me + verbo base» es muy frecuente en las conversaciones cotidianas. Puede transmitir iniciativa, cortesía, colaboración o una petición informal de permiso. También permite pedir que se deje terminar al hablante, como en «Let me finish» (Déjame terminar). No debe confundirse con «Let me know», que suele significar «Avísame» y constituye otra intención comunicativa.",
+      "searchTerms": [
+        "déjame",
+        "déjeme",
+        "déjame ver",
+        "déjame pensar",
+        "déjame explicar",
+        "déjame intentarlo",
+        "déjame comprobar",
+        "déjame preguntar",
+        "déjame ayudar",
+        "déjame terminar",
+        "déjame mostrar",
+        "déjame revisar",
+        "déjame resolver",
+        "déjame hablar"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:déjame|déjeme)\\s+\\S+"
+      ],
+      "tags": [
+        "generador-de-frases",
+        "iniciativa",
+        "permiso",
+        "ofrecer-ayuda",
+        "explicaciones",
+        "conversación-cotidiana",
+        "inglés-americano",
+        "inglés-hablado",
+        "expresiones-frecuentes"
+      ],
+      "structure": "ESTRUCTURA EN ESPAÑOL: DÉJAME + INFINITIVO. Con tratamiento de usted: «Déjeme». EN INGLÉS: LET + ME + VERBO BASE. Ejemplos: «Let me see» (Déjame ver), «Let me think» (Déjame pensar), «Let me explain» (Déjame explicar), «Let me try» (Déjame intentarlo) y «Let me help you» (Déjame ayudarte). Después de «me» se utiliza el verbo base sin «to»: «Let me help» es correcto; «Let me to help» es incorrecto. EN CONVERSACIÓN: «Let me just check something» (Déjame comprobar una cosa). «Just» suaviza o delimita la acción. PETICIÓN DE ESPACIO: «Let me finish» (Déjame terminar) puede pedir directamente que no nos interrumpan. OFRECIMIENTO: «Let me take care of that» (Déjame encargarme de eso). PRONUNCIACIÓN: en el habla americana, «let me» suele reducirse a algo parecido a «lemme», sobre todo en contextos informales. «Lemme» es una grafía coloquial que no se necesita en la escritura estándar. PREGUNTAS RELACIONADAS: «Can I explain?» (¿Puedo explicarlo?) y «Will you let me explain?» (¿Me vas a dejar explicarlo?) piden permiso, pero emplean otra construcción. FORMA NEGATIVA: «Don’t let me…» significa «No me dejes…» y cambia la intención; no es una simple variante negativa de «Déjame…». Este registro se centra en permitir que el hablante realice una acción.",
+      "category": "expressions",
+      "related": [],
+      "level": "A2",
+      "examples": [
+        {
+          "id": "d639f012-b708-4b4d-98ec-29ea47306d1f",
+          "exampleItem": "Déjame ver.",
+          "intent": "Déjame ver"
+        },
+        {
+          "id": "e74a0123-c819-4c5e-89fd-3afb58417e20",
+          "exampleItem": "Déjame pensar un poco.",
+          "intent": "Déjame pensar un poco"
+        },
+        {
+          "id": "f85b1234-d92a-4d6f-9a0e-4b0c69528f31",
+          "exampleItem": "Déjame explicarte una cosa.",
+          "intent": "Déjame explicarte una cosa"
+        },
+        {
+          "id": "096c2345-ea3b-4e70-8b1f-5c1d7a639042",
+          "exampleItem": "Déjame intentarlo otra vez.",
+          "intent": "Déjame intentarlo otra vez"
+        },
+        {
+          "id": "1a7d3456-fb4c-4f81-9c20-6d2e8b74a153",
+          "exampleItem": "Déjame ayudarte con eso.",
+          "intent": "Déjame ayudarte con eso"
+        },
+        {
+          "id": "2b8e4567-0c5d-4092-8d31-7e3f9c85b264",
+          "exampleItem": "Déjame comprobar una cosa.",
+          "intent": "Déjame comprobar una cosa"
+        },
+        {
+          "id": "3c9f5678-1d6e-41a3-9e42-8f40ad96c375",
+          "exampleItem": "Déjame terminar de hablar.",
+          "intent": "Déjame terminar de hablar"
+        },
+        {
+          "id": "4da06789-2e7f-42b4-8f53-9051bea7d486",
+          "exampleItem": "Déjame hacerte una pregunta.",
+          "intent": "Déjame hacerte una pregunta"
+        },
+        {
+          "id": "5eb17890-3f80-43c5-9064-a162cfb8e597",
+          "exampleItem": "Déjame enseñarte cómo funciona.",
+          "intent": "Déjame enseñarte cómo funciona"
+        },
+        {
+          "id": "6fc28901-4091-44d6-8175-b273d0c9f6a8",
+          "exampleItem": "Déjame encargarme de eso.",
+          "intent": "Déjame encargarme de eso"
+        },
+        {
+          "id": "70d39012-51a2-45e7-9286-c384e1da07b9",
+          "exampleItem": "Déjame explicar lo que pasó.",
+          "intent": "Déjame explicar lo que pasó"
+        },
+        {
+          "id": "81e40123-62b3-46f8-8397-d495f2eb18ca",
+          "exampleItem": "Déjame revisar los detalles antes de responder.",
+          "intent": "Déjame revisar los detalles antes de responder"
+        }
+      ]
+    },
+    {
+      "id": "tudo-bem-se-is-it-okay-if-0b35e2c9-6d14-4f80-8c73-3e92b1a6d845",
+      "intention": "¿Está bien si…? / ¿Hay algún problema si…? / ¿No hay problema si…?",
+      "pattern": "¿está bien si + persona + acción? / ¿hay algún problema si + persona + acción?",
+      "description": "Se utiliza para pedir permiso, comprobar si una acción es aceptable o confirmar si puede causar molestias. En inglés americano, «Is it okay if + sujeto + verbo?» es una construcción natural y frecuente en situaciones sociales, profesionales y cotidianas. También admite acciones negativas, como «Is it okay if I don’t go?» (¿Está bien si no voy?). «Would it be okay if…?» hace que la petición sea más cortés o hipotética. «Do you mind if…?» es una alternativa relacionada, pero requiere atención porque las respuestas siguen una lógica distinta.",
+      "searchTerms": [
+        "está bien si",
+        "te parece bien si",
+        "hay problema si",
+        "no hay problema si",
+        "habría algún problema si",
+        "te importa si",
+        "te molesta si",
+        "está bien si yo",
+        "está bien si nosotros",
+        "está bien si él",
+        "está bien si ella",
+        "está bien si no",
+        "hay algún problema si",
+        "puedo hacer esto",
+        "pedir permiso",
+        "comprobar si molesta"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:está\\s+bien|te\\s+parece\\s+bien)\\s+si\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])(?:no\\s+)?(?:hay|habría)\\s+(?:algún\\s+)?problema\\s+si\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])te\\s+(?:importa|molesta)\\s+si\\s+\\S+"
+      ],
+      "tags": [
+        "generador-de-frases",
+        "permiso",
+        "peticiones-educadas",
+        "cortesía",
+        "preguntas",
+        "situaciones-sociales",
+        "conversación-cotidiana",
+        "inglés-americano",
+        "inglés-hablado",
+        "respeto"
+      ],
+      "structure": "ESTRUCTURA EN ESPAÑOL: ¿ESTÁ BIEN SI + SUJETO + VERBO? También son naturales «¿Te parece bien si…?» y «¿Hay algún problema si…?». EN INGLÉS: IS + IT + OKAY + IF + SUJETO + VERBO? Ejemplos: «Is it okay if I sit here?» (¿Está bien si me siento aquí?), «Is it okay if we start now?» (¿Está bien si empezamos ahora?) y «Is it okay if I call you later?» (¿Está bien si te llamo más tarde?). ACCIÓN NEGATIVA: «Is it okay if I don’t + verbo?», como «Is it okay if I don’t go?» (¿Está bien si no voy?). La negación afecta a la acción propuesta, no a la petición de permiso. PETICIÓN MÁS CORTÉS O HIPOTÉTICA: WOULD IT BE OKAY IF + SUJETO + VERBO EN PASADO? «Would it be okay if I left early?» (¿Habría algún problema si me fuera antes?). El pasado suele expresar distancia y cortesía, no necesariamente una acción pasada. ALTERNATIVA NATURAL: «Is it alright if…?» tiene un significado parecido. OTRA ESTRUCTURA: «Do you mind if I open the window?» (¿Te importa si abro la ventana?). ATENCIÓN A LAS RESPUESTAS: ante «Is it okay if I…?», «Yes, that’s fine» suele dar permiso. Ante «Do you mind if I…?», «No, not at all» suele indicar que no molesta y también da permiso. «Is it okay if…?» resulta útil para evitar esa confusión. En inglés americano se aceptan las grafías «okay» y «OK».",
+      "category": "expressions",
+      "related": [],
+      "level": "A2",
+      "examples": [
+        {
+          "id": "92f51234-73c4-4709-94a8-e5a603fc29db",
+          "exampleItem": "¿Está bien si me siento aquí?",
+          "intent": "Está bien si me siento aquí"
+        },
+        {
+          "id": "a3062345-84d5-481a-85b9-f6b7140d3aec",
+          "exampleItem": "¿Está bien si te llamo más tarde?",
+          "intent": "Está bien si te llamo más tarde"
+        },
+        {
+          "id": "b4173456-95e6-492b-96ca-07c8251e4bfd",
+          "exampleItem": "¿Está bien si abro la ventana?",
+          "intent": "Está bien si abro la ventana"
+        },
+        {
+          "id": "c5284567-a6f7-4a3c-87db-18d9362f5c0e",
+          "exampleItem": "¿Está bien si empezamos ahora?",
+          "intent": "Está bien si empezamos ahora"
+        },
+        {
+          "id": "d6395678-b708-4b4d-98ec-29ea47306d1f",
+          "exampleItem": "¿Está bien si hago una pregunta?",
+          "intent": "Está bien si hago una pregunta"
+        },
+        {
+          "id": "e74a6789-c819-4c5e-89fd-3afb58417e20",
+          "exampleItem": "¿Está bien si no participo en la reunión?",
+          "intent": "Está bien si no participo en la reunión"
+        },
+        {
+          "id": "f85b7890-d92a-4d6f-9a0e-4b0c69528f31",
+          "exampleItem": "¿Está bien si no respondo ahora?",
+          "intent": "Está bien si no respondo ahora"
+        },
+        {
+          "id": "096c8901-ea3b-4e70-8b1f-5c1d7a639042",
+          "exampleItem": "¿Hay algún problema si llego un poco tarde?",
+          "intent": "Hay algún problema si llego un poco tarde"
+        },
+        {
+          "id": "1a7d9012-fb4c-4f81-9c20-6d2e8b74a153",
+          "exampleItem": "¿No hay problema si uso tu ordenador?",
+          "intent": "No hay problema si uso tu ordenador"
+        },
+        {
+          "id": "2b8e0123-0c5d-4092-8d31-7e3f9c85b264",
+          "exampleItem": "¿Habría algún problema si me fuera antes?",
+          "intent": "Habría algún problema si me fuera antes"
+        },
+        {
+          "id": "3c9f1234-1d6e-41a3-9e42-8f40ad96c375",
+          "exampleItem": "¿Está bien si ella viene con nosotros?",
+          "intent": "Está bien si ella viene con nosotros"
+        },
+        {
+          "id": "4da02345-2e7f-42b4-8f53-9051bea7d486",
+          "exampleItem": "¿Está bien si grabo nuestra conversación para practicar inglés?",
+          "intent": "Está bien si grabo nuestra conversación para practicar inglés"
         }
       ]
     }

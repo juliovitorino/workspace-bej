@@ -6,7 +6,7 @@
     "language": "en-US",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1326,
+    "totalIntentions": 1329,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -80344,6 +80344,319 @@
           "id": "80d5a251-acd0-43bf-9dab-1c22c6ada40c",
           "exampleItem": "What did they tell you about the new job opportunity?",
           "intent": "What did they tell you about"
+        }
+      ]
+    },
+    {
+      "id": "voce-quer-que-do-you-want-to-8f13c0a7-4b92-4d6e-8a51-1c70f9e4b623",
+      "intention": "Do you want me to...? / Do you want him to...? / Do you want us to...?",
+      "pattern": "do you want + person + to + base verb?",
+      "description": "Asks whether someone wants another person to perform an action. Common in offers of help, task planning, decisions, and everyday conversation. The usual American English construction is 'Do you want + person + to + verb?'. The person performing the action can be 'me', 'him', 'her', 'us', or 'them'. Negative questions such as 'Don’t you want me to...?' and negative actions such as 'Do you want me not to...?' are also possible. 'Would you like me to...?' is a more polite alternative when offering help, but uses a different structure.",
+      "searchTerms": [
+        "do you want me to",
+        "want me to",
+        "do you want him to",
+        "do you want her to",
+        "do you want us to",
+        "do you want them to",
+        "do you want me to do",
+        "do you want me to go",
+        "do you want me to help",
+        "do you want me to wait",
+        "do you want me to call",
+        "don't you want me to",
+        "do you want me not to",
+        "would you like me to"
+      ],
+      "validationPatterns": [
+        "\\bdo\\s+you\\s+want\\s+(?:me|you|him|her|us|them)\\s+(?:not\\s+)?to\\s+(?:not\\s+)?[a-z]+\\b",
+        "\\bdon['’]t\\s+you\\s+want\\s+(?:me|you|him|her|us|them)\\s+to\\s+[a-z]+\\b"
+      ],
+      "tags": [
+        "sentence-generator",
+        "questions",
+        "wishes",
+        "offering-help",
+        "preferences",
+        "decision-making",
+        "everyday-conversation",
+        "american-english",
+        "spoken-english"
+      ],
+      "structure": "MAIN STRUCTURE: DO + YOU + WANT + PERSON + TO + BASE VERB? Examples: 'Do you want me to help you?', 'Do you want him to come?', and 'Do you want us to wait?'. PRONOUNS: me, you, him, her, us, them. Use the object form: 'Do you want me to...', rather than 'Do you want I to...'. NEGATIVE QUESTION: DON'T YOU WANT + PERSON + TO + VERB? Example: 'Don't you want me to stay?'. NEGATIVE ACTION: DO YOU WANT + PERSON + NOT TO + VERB? Example: 'Do you want me not to tell anyone?'. American speakers also say 'Do you want me to not tell anyone?'. OTHER SUBJECTS: 'Does she want me to help?'. MORE POLITE OFFER: 'Would you like me to help?' is a related intention with a different structure. Distinguish 'Do you want to help?', which asks about your own willingness to help, from 'Do you want me to help?', which asks whether you want the speaker's help.",
+      "category": "expressions",
+      "related": [],
+      "level": "A2",
+      "examples": [
+        {
+          "id": "1a7d3e90-5b46-4f81-9c20-6d2e8b74a153",
+          "exampleItem": "Do you want me to help you?",
+          "intent": "Do you want me to help you"
+        },
+        {
+          "id": "2b8e4f01-6c57-4092-8d31-7e3f9c85b264",
+          "exampleItem": "Do you want me to wait here?",
+          "intent": "Do you want me to wait here"
+        },
+        {
+          "id": "3c9f5012-7d68-41a3-9e42-8f40ad96c375",
+          "exampleItem": "Do you want me to call him?",
+          "intent": "Do you want me to call him"
+        },
+        {
+          "id": "4da06123-8e79-42b4-8f53-9051bea7d486",
+          "exampleItem": "Do you want me to explain it again?",
+          "intent": "Do you want me to explain it again"
+        },
+        {
+          "id": "5eb17234-9f80-43c5-9064-a162cfb8e597",
+          "exampleItem": "Do you want him to join the meeting?",
+          "intent": "Do you want him to join the meeting"
+        },
+        {
+          "id": "6fc28345-a091-44d6-8175-b273d0c9f6a8",
+          "exampleItem": "Do you want her to come with us?",
+          "intent": "Do you want her to come with us"
+        },
+        {
+          "id": "70d39456-b1a2-45e7-9286-c384e1da07b9",
+          "exampleItem": "Do you want us to start now?",
+          "intent": "Do you want us to start now"
+        },
+        {
+          "id": "81e4a567-c2b3-46f8-8397-d495f2eb18ca",
+          "exampleItem": "Do you want them to finish the work today?",
+          "intent": "Do you want them to finish the work today"
+        },
+        {
+          "id": "92f5b678-d3c4-4709-94a8-e5a603fc29db",
+          "exampleItem": "Don't you want me to stay a little longer?",
+          "intent": "Don't you want me to stay a little longer"
+        },
+        {
+          "id": "a306c789-e4d5-481a-85b9-f6b7140d3aec",
+          "exampleItem": "Do you want me not to tell anyone about this?",
+          "intent": "Do you want me not to tell anyone about this"
+        },
+        {
+          "id": "b417d890-f5e6-492b-96ca-07c8251e4bfd",
+          "exampleItem": "Do you want me to email the file?",
+          "intent": "Do you want me to email the file"
+        },
+        {
+          "id": "c528e901-a6f7-4a3c-87db-18d9362f5c0e",
+          "exampleItem": "Do you want us to talk about this tomorrow?",
+          "intent": "Do you want us to talk about this tomorrow"
+        }
+      ]
+    },
+    {
+      "id": "deixa-eu-let-me-9a24d1b8-5c03-4e7f-9b62-2d81a0f5c734",
+      "intention": "Let me...",
+      "pattern": "let me + base verb",
+      "description": "Expresses a desire to perform an action, often to offer help, take the initiative, check something, explain a situation, or ask for room to act. 'Let me + base verb' is extremely common in everyday American English. It can convey initiative, politeness, cooperation, or an informal request for permission. It can also ask someone to allow the speaker to do something, as in 'Let me finish'. Do not confuse it with 'Let me know', which usually asks someone to provide information and is a separate communicative intention.",
+      "searchTerms": [
+        "let me",
+        "lemme",
+        "let me see",
+        "let me think",
+        "let me explain",
+        "let me try",
+        "let me check",
+        "let me ask",
+        "let me help",
+        "let me finish",
+        "let me show",
+        "let me double-check",
+        "let me handle it",
+        "let me speak"
+      ],
+      "validationPatterns": [
+        "\\blet\\s+me\\s+(?:just\\s+)?(?!to\\b|know\\b)[a-z]+\\b",
+        "\\blemme\\s+(?!know\\b)[a-z]+\\b"
+      ],
+      "tags": [
+        "sentence-generator",
+        "initiative",
+        "permission",
+        "offering-help",
+        "explanations",
+        "everyday-conversation",
+        "american-english",
+        "spoken-english",
+        "common-expressions"
+      ],
+      "structure": "MAIN STRUCTURE: LET + ME + BASE VERB. Examples: 'Let me see', 'Let me think', 'Let me explain', 'Let me try', and 'Let me help you'. The verb after 'me' stays in its base form without 'to': 'Let me help' is correct; 'Let me to help' is incorrect. IN CONVERSATION: 'Let me just check something' is very natural. 'Just' softens or limits the proposed action. ASKING FOR ROOM TO ACT: 'Let me finish' can directly ask someone to stop interrupting. OFFER: 'Let me take care of that'. PRONUNCIATION: American speakers often reduce 'let me' to something like 'lemme' in informal conversation. 'Lemme' is a colloquial spelling, not required in standard writing. RELATED QUESTIONS: 'Can I explain?' and 'Will you let me explain?' ask permission but use different grammar. NEGATIVE FORM: 'Don't let me...' asks someone to prevent or avoid allowing an action, so it changes the intention. This entry primarily concerns allowing the speaker to act.",
+      "category": "expressions",
+      "related": [],
+      "level": "A2",
+      "examples": [
+        {
+          "id": "d639f012-b708-4b4d-98ec-29ea47306d1f",
+          "exampleItem": "Let me see.",
+          "intent": "Let me see"
+        },
+        {
+          "id": "e74a0123-c819-4c5e-89fd-3afb58417e20",
+          "exampleItem": "Let me think for a moment.",
+          "intent": "Let me think for a moment"
+        },
+        {
+          "id": "f85b1234-d92a-4d6f-9a0e-4b0c69528f31",
+          "exampleItem": "Let me explain something to you.",
+          "intent": "Let me explain something to you"
+        },
+        {
+          "id": "096c2345-ea3b-4e70-8b1f-5c1d7a639042",
+          "exampleItem": "Let me try again.",
+          "intent": "Let me try again"
+        },
+        {
+          "id": "1a7d3456-fb4c-4f81-9c20-6d2e8b74a153",
+          "exampleItem": "Let me help you with that.",
+          "intent": "Let me help you with that"
+        },
+        {
+          "id": "2b8e4567-0c5d-4092-8d31-7e3f9c85b264",
+          "exampleItem": "Let me just check something.",
+          "intent": "Let me just check something"
+        },
+        {
+          "id": "3c9f5678-1d6e-41a3-9e42-8f40ad96c375",
+          "exampleItem": "Let me finish speaking.",
+          "intent": "Let me finish speaking"
+        },
+        {
+          "id": "4da06789-2e7f-42b4-8f53-9051bea7d486",
+          "exampleItem": "Let me ask you a question.",
+          "intent": "Let me ask you a question"
+        },
+        {
+          "id": "5eb17890-3f80-43c5-9064-a162cfb8e597",
+          "exampleItem": "Let me show you how it works.",
+          "intent": "Let me show you how it works"
+        },
+        {
+          "id": "6fc28901-4091-44d6-8175-b273d0c9f6a8",
+          "exampleItem": "Let me take care of that.",
+          "intent": "Let me take care of that"
+        },
+        {
+          "id": "70d39012-51a2-45e7-9286-c384e1da07b9",
+          "exampleItem": "Let me explain what happened.",
+          "intent": "Let me explain what happened"
+        },
+        {
+          "id": "81e40123-62b3-46f8-8397-d495f2eb18ca",
+          "exampleItem": "Let me check the details before I answer.",
+          "intent": "Let me check the details before I answer"
+        }
+      ]
+    },
+    {
+      "id": "tudo-bem-se-is-it-okay-if-0b35e2c9-6d14-4f80-8c73-3e92b1a6d845",
+      "intention": "Is it okay if...? / Would it be a problem if...?",
+      "pattern": "is it okay if + subject + verb? / would it be okay if + subject + past verb?",
+      "description": "Asks permission, checks whether an action is acceptable, or confirms whether it will cause inconvenience. 'Is it okay if + subject + verb?' is a natural, common construction in American English in social, professional, and everyday situations. The proposed action can be negative, as in 'Is it okay if I don’t go?'. 'Would it be okay if...?' makes the request more polite or hypothetical. 'Do you mind if...?' is a related alternative, but the meaning of a yes or no answer can differ.",
+      "searchTerms": [
+        "is it okay if",
+        "is it OK if",
+        "is it alright if",
+        "would it be okay if",
+        "would it be a problem if",
+        "is it a problem if",
+        "do you mind if",
+        "is it okay if I",
+        "is it okay if we",
+        "is it okay if he",
+        "is it okay if she",
+        "is it okay if I don't",
+        "may I do this",
+        "asking-permission",
+        "checking-for-inconvenience"
+      ],
+      "validationPatterns": [
+        "\\bis\\s+it\\s+(?:okay|ok|alright)\\s+if\\s+[a-z]+\\b",
+        "\\bwould\\s+it\\s+be\\s+(?:okay|ok|alright|a\\s+problem)\\s+if\\s+[a-z]+\\b",
+        "\\bis\\s+it\\s+a\\s+problem\\s+if\\s+[a-z]+\\b",
+        "\\bdo\\s+you\\s+mind\\s+if\\s+[a-z]+\\b"
+      ],
+      "tags": [
+        "sentence-generator",
+        "permission",
+        "polite-requests",
+        "politeness",
+        "questions",
+        "social-situations",
+        "everyday-conversation",
+        "american-english",
+        "spoken-english",
+        "respect"
+      ],
+      "structure": "MAIN STRUCTURE: IS + IT + OKAY + IF + SUBJECT + VERB? Examples: 'Is it okay if I sit here?', 'Is it okay if we start now?', and 'Is it okay if I call you later?'. NEGATIVE ACTION: 'Is it okay if I don't + verb?'. Example: 'Is it okay if I don't go?'. The negation applies to the proposed action, not the request for permission. MORE POLITE OR HYPOTHETICAL: WOULD IT BE OKAY IF + SUBJECT + PAST VERB? Example: 'Would it be okay if I left early?'. Here the past form often expresses politeness or hypothetical distance rather than past time. NATURAL ALTERNATIVE: 'Is it alright if...?' has a similar meaning. RELATED STRUCTURE: 'Do you mind if I open the window?'. ANSWERS: 'Yes, that's fine' normally grants permission after 'Is it okay if I...?'. After 'Do you mind if I...?', 'No, not at all' normally grants permission by saying the person does not mind. 'Is it okay if...' is particularly useful for avoiding that ambiguity. Both 'okay' and 'OK' are accepted spellings in American English.",
+      "category": "expressions",
+      "related": [],
+      "level": "A2",
+      "examples": [
+        {
+          "id": "92f51234-73c4-4709-94a8-e5a603fc29db",
+          "exampleItem": "Is it okay if I sit here?",
+          "intent": "Is it okay if I sit here"
+        },
+        {
+          "id": "a3062345-84d5-481a-85b9-f6b7140d3aec",
+          "exampleItem": "Is it okay if I call you later?",
+          "intent": "Is it okay if I call you later"
+        },
+        {
+          "id": "b4173456-95e6-492b-96ca-07c8251e4bfd",
+          "exampleItem": "Is it okay if I open the window?",
+          "intent": "Is it okay if I open the window"
+        },
+        {
+          "id": "c5284567-a6f7-4a3c-87db-18d9362f5c0e",
+          "exampleItem": "Is it okay if we start now?",
+          "intent": "Is it okay if we start now"
+        },
+        {
+          "id": "d6395678-b708-4b4d-98ec-29ea47306d1f",
+          "exampleItem": "Is it okay if I ask a question?",
+          "intent": "Is it okay if I ask a question"
+        },
+        {
+          "id": "e74a6789-c819-4c5e-89fd-3afb58417e20",
+          "exampleItem": "Is it okay if I don't attend the meeting?",
+          "intent": "Is it okay if I don't attend the meeting"
+        },
+        {
+          "id": "f85b7890-d92a-4d6f-9a0e-4b0c69528f31",
+          "exampleItem": "Is it okay if I don't answer right now?",
+          "intent": "Is it okay if I don't answer right now"
+        },
+        {
+          "id": "096c8901-ea3b-4e70-8b1f-5c1d7a639042",
+          "exampleItem": "Is it a problem if I arrive a little late?",
+          "intent": "Is it a problem if I arrive a little late"
+        },
+        {
+          "id": "1a7d9012-fb4c-4f81-9c20-6d2e8b74a153",
+          "exampleItem": "Is it okay if I use your computer?",
+          "intent": "Is it okay if I use your computer"
+        },
+        {
+          "id": "2b8e0123-0c5d-4092-8d31-7e3f9c85b264",
+          "exampleItem": "Would it be a problem if I left early?",
+          "intent": "Would it be a problem if I left early"
+        },
+        {
+          "id": "3c9f1234-1d6e-41a3-9e42-8f40ad96c375",
+          "exampleItem": "Is it okay if she comes with us?",
+          "intent": "Is it okay if she comes with us"
+        },
+        {
+          "id": "4da02345-2e7f-42b4-8f53-9051bea7d486",
+          "exampleItem": "Is it okay if I record our conversation to practice English?",
+          "intent": "Is it okay if I record our conversation to practice English"
         }
       ]
     }
