@@ -16,6 +16,7 @@ interface SidebarProps {
   onViewChange: (view: AppView) => void;
   mobileMenuOpenRequest?: number;
   donationEnabled?: boolean;
+  authorMode?: boolean;
 }
 
 export function Sidebar({
@@ -28,7 +29,8 @@ export function Sidebar({
   onOpenLanguages,
   onOpenAbout,
   mobileMenuOpenRequest = 0,
-  donationEnabled = false
+  donationEnabled = false,
+  authorMode = false
 }: SidebarProps) {
   const { t } = useTranslation();
 const menuItems: Array<{
@@ -39,7 +41,6 @@ const menuItems: Array<{
     { id: "study-dashboard", label: t("study.title"), icon: "\u{1F4CA}" },
     { id: "extra-activities", label: t("extras.title"), icon: "\u{23F1}" },
     { id: "small-talk", label: "Small Talk", icon: "💬" },
-    { id: "video-studio", label: "BEJ Video Studio 16:9", icon: "🎬" },
     { id: "brain-learning", label: "BEJ e seu Cérebro", icon: "🧠" },
     {
       id: "hashmap",
@@ -165,6 +166,15 @@ const menuItems: Array<{
             </button>
           );
         })}
+        {authorMode && (
+          <button type="button" className={`sidebar-menu-item${currentView === "video-studio" ? " active" : ""}`}
+            aria-current={currentView === "video-studio" ? "page" : undefined}
+            aria-label="Video Studio" title={collapsed ? "Video Studio" : undefined}
+            onClick={() => { setMenuOpen(false); onViewChange("video-studio"); }}>
+            <span className="sidebar-menu-icon" aria-hidden="true">🎬</span>
+            <span className="sidebar-menu-label">Video Studio</span>
+          </button>
+        )}
         <button type="button" className="sidebar-menu-item" aria-haspopup="dialog"
           aria-label={t("navigation.languages")} title={collapsed ? t("navigation.languages") : undefined}
           onClick={() => { setMenuOpen(false); onOpenLanguages(); }}>
