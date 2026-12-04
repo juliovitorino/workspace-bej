@@ -281,7 +281,7 @@ function imageRenderArgs(source,overlays,intentionId){
      filters.push("[clear"+i+"][blur"+i+"]overlay=x=0:y=0:enable='"+enabled+"':eof_action=pass[bg"+i+"]");
      current="bg"+i;
     }
-    filters.push("["+(i+1)+":v]scale="+width+":-2:flags=fast_bilinear,format=yuva420p,setsar=1[img"+i+"]");
+    filters.push("["+(i+1)+":v]"+(horizontal?"scale="+width+":"+canvasH+":force_original_aspect_ratio=decrease:flags=fast_bilinear":"scale="+width+":-2:flags=fast_bilinear")+",format=yuva420p,setsar=1[img"+i+"]");
     const y=item.position==="top"?"80":item.position==="bottom"?"H-h-100":"(H-h)/2";
     filters.push("["+current+"][img"+i+"]overlay=x=(W-w)/2:y="+y+":enable='"+enabled+"':eof_action=repeat:shortest=0[ov"+i+"]");
     current="ov"+i;
