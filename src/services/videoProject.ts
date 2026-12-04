@@ -15,7 +15,11 @@ export interface VideoImageOverlay {
   durationSeconds: number;
   position: "top" | "center" | "bottom";
   widthPercent: number;
-  layout?: "overlay" | "split";
+  layout?: "overlay" | "split" | "element";
+  elementX?: number;
+  elementY?: number;
+  elementScale?: number;
+  elementOpacity?: number;
   splitPercent?: number;
   splitPosition?: "top" | "bottom" | "left" | "right";
   blurBackground?: boolean;
@@ -119,8 +123,9 @@ export function toVideoProject(value: unknown): VideoProject {
           !Number.isFinite(image.durationSeconds) || image.durationSeconds! <= 0 || image.durationSeconds! > 600 ||
           !["top", "center", "bottom"].includes(image.position ?? "") ||
           !Number.isFinite(image.widthPercent) || image.widthPercent! < 10 || image.widthPercent! > 100 ||
-          (image.layout !== undefined && !["overlay", "split"].includes(image.layout)) ||
-          (image.blurBackground !== undefined && typeof image.blurBackground !== "boolean") ||
+          (image.layout !== undefined && !["overlay", "split", "element"].includes(image.layout)) ||
+          (image.layout === "element" && (!/\.png$/i.test(image.filename) || !Number.isFinite(image.elementX) || image.elementX! < 0 || image.elementX! > 100 || !Number.isFinite(image.elementY) || image.elementY! < 0 || image.elementY! > 100 || !Number.isFinite(image.elementScale) || image.elementScale! < 5 || image.elementScale! > 200 || !Number.isFinite(image.elementOpacity) || image.elementOpacity! < 0 || image.elementOpacity! > 100)) ||
+           (image.blurBackground !== undefined && typeof image.blurBackground !== "boolean") ||
            (image.blurIntensity !== undefined && (!Number.isInteger(image.blurIntensity) || image.blurIntensity < 0 || image.blurIntensity > 100)) ||
           (image.protectFromSilenceCuts !== undefined && typeof image.protectFromSilenceCuts !== "boolean") ||
         (image.layout === "split" && (!Number.isFinite(image.splitPercent) || image.splitPercent! < 20 || image.splitPercent! > 80 || !["top", "bottom", "left", "right"].includes(image.splitPosition ?? ""))))
@@ -128,6 +133,7 @@ export function toVideoProject(value: unknown): VideoProject {
       return { filename: image.filename, startSeconds: image.startSeconds!, durationSeconds: image.durationSeconds!,
         position: image.position!, widthPercent: image.widthPercent!,
         ...(image.layout ? {layout: image.layout} : {}),
+         ...(image.layout === "element" ? {elementX:image.elementX!,elementY:image.elementY!,elementScale:image.elementScale!,elementOpacity:image.elementOpacity!} : {}),
         ...(image.blurBackground !== undefined ? {blurBackground: image.blurBackground} : {}),
          ...(image.blurIntensity !== undefined ? {blurIntensity: image.blurIntensity} : {}),
         ...(image.protectFromSilenceCuts !== undefined ? {protectFromSilenceCuts: image.protectFromSilenceCuts} : {}),
