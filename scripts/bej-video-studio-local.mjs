@@ -185,7 +185,7 @@ async function finalSilence(source,destination,settings,id,skipSilenceCuts=false
  rmSync(temp,{force:true});rmSync(report,{force:true});
  try{
   const rangesFile=join(folder,".pilula-protected-broll.json");
-  const protectedRanges=id.startsWith("video-")?protectedOverlays.filter(item=>item.protectFromSilenceCuts!==false).map(item=>({start:item.startSeconds,end:item.startSeconds+item.durationSeconds})):[];
+  const protectedRanges=protectedOverlays.filter(item=>item.protectFromSilenceCuts!==false).map(item=>({start:item.startSeconds,end:item.startSeconds+item.durationSeconds}));
   try{
    const args=["scripts/bej-video-silences.py",source,"--output",temp,"--report",report,"--min-silence",String(settings.minSilence),"--min-cut",String(settings.minCut),"--margin",String(settings.margin)];
    if(protectedRanges.length){writeFileSync(rangesFile,JSON.stringify(protectedRanges),"utf-8");args.push("--protected-ranges",rangesFile);log("🛡️ Protegendo "+protectedRanges.length+" intervalo(s) de B-roll");}
@@ -226,7 +226,7 @@ async function renderIntermediates(x){
  }
  rmSync(second,{force:true});copyFileSync(source,second);
  await assertVideoStream(second,"Intermediário 2");
- await finalSilence(second,silenced,silence,id,skipSilenceCuts,id.startsWith("video-")?remapImages(overlays,timelineCuts):[]);
+ await finalSilence(second,silenced,silence,id,skipSilenceCuts,remapImages(overlays,timelineCuts));
  await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin","-i",silenced,"-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary],"Renderização final");
  await assertVideoStream(temporary,"MP4 final");
 }
@@ -790,7 +790,7 @@ const server=createServer(async(req,res)=>{
    const finalBase=join(productionPaths(data.intentionId).work,".pilula-final-base.mp4");
     const silence=state?.silenceSettings??data.silenceSettings;
     if(!silence)throw Error("Parâmetros de silêncio ausentes. Gere nova transcrição.");
-    const silenceCuts=await finalSilence(preview,finalBase,silence,data.intentionId,data.intentionId.startsWith("video-")&&(state?.skipSilenceCuts===true||data.skipSilenceCuts===true));
+    const silenceCuts=await finalSilence(preview,finalBase,silence,data.intentionId,false,overlays);
     renderedCues=remapSubtitleCues(renderedCues,silenceCuts);
     if(!renderedCues.length)throw Error("Os silêncios removeriam todas as legendas.");
     overlays=remapImages(overlays,silenceCuts);
@@ -846,7 +846,7 @@ const server=createServer(async(req,res)=>{
    if(!state.silenceSettings)throw Error("Revisão antiga: transcreva novamente.");
     writeFileSync(scriptFile,state.script,"utf-8");
     const started=Date.now(),renderStarted=Date.now();
-    await renderIntermediates({id:data.intentionId,preview,subtitles,scriptFile,cues:corrected,overlays:validateImageOverlays({intentionId:data.intentionId,imageOverlays:data.intentionId.startsWith("video-")&&data.imageOverlays!==undefined?data.imageOverlays:state.imageOverlays}),pattern:state.usagePattern,patternStart:state.usagePatternStart,patternDuration:state.usagePatternDuration,customCuts:state.customCuts,timelineCuts:validateTimelineCuts(data.timelineCuts??state.timelineCuts),silence:state.silenceSettings,skipSilenceCuts:data.intentionId.startsWith("video-")&&data.skipSilenceCuts===true,approvedFile,cutsFile,manuallyCut,timelineCut,temporary});
+    await renderIntermediates({id:data.intentionId,preview,subtitles,scriptFile,cues:corrected,overlays:validateImageOverlays({intentionId:data.intentionId,imageOverlays:data.imageOverlays!==undefined?data.imageOverlays:state.imageOverlays}),pattern:state.usagePattern,patternStart:state.usagePatternStart,patternDuration:state.usagePatternDuration,customCuts:state.customCuts,timelineCuts:validateTimelineCuts(data.timelineCuts??state.timelineCuts),silence:state.silenceSettings,skipSilenceCuts:data.intentionId.startsWith("video-")&&data.skipSilenceCuts===true,approvedFile,cutsFile,manuallyCut,timelineCut,temporary});
     const reviewDuration=await videoDuration(temporary);
     const reviewRenderMs=Date.now()-renderStarted;
    reviewStages.push({label:"Renderização com legendas revisadas",ms:reviewRenderMs,videoSeconds:reviewDuration});
