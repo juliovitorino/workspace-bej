@@ -742,6 +742,44 @@ const server=createServer(async(req,res)=>{
     }
     await assertVideoStream(preview,"Prévia reconstruída");
    }
+   if(data.intentionId.startsWith("video-")){
+    // 16:9: render media and captions first, then remove silence from the
+    // composited timeline. The existing 9:16 path below remains untouched.
+    const duration=await videoDuration(preview);
+    if(!Number.isFinite(duration)||duration<=0||renderedCues.some(cue=>cue.end>duration+0.15))throw Error("Legendas fora da duração do vídeo reconstruído.");
+    if(overlays.some(item=>item.startSeconds<0||item.startSeconds+item.durationSeconds>duration+0.1))throw Error("B-roll fora da duração do vídeo reconstruído.");
+    writeFileSync(correctionsFile,JSON.stringify(renderedCues,null,2)+"\n","utf-8");
+    writeFileSync(draftFile,JSON.stringify(corrected,null,2)+"\n","utf-8");
+    writeFileSync(scriptFile,data.script,"utf-8");
+    let stageStart=Date.now();
+    await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile,"--cues-input",correctionsFile],"Legendas importadas (sem Whisper)");
+    stages.push({label:"Legendas importadas (sem Whisper)",ms:Date.now()-stageStart});
+    if(usagePattern?.trim())addUsagePatternOverlay(subtitles,usagePattern.trim(),usagePatternStart,usagePatternDuration);
+    const composed=join(productionPaths(data.intentionId).work,".pilula-16-9-composed.mp4");
+    const silenced=join(productionPaths(data.intentionId).work,".pilula-16-9-silenced.mp4");
+    rmSync(composed,{force:true});rmSync(silenced,{force:true});
+    try{
+     stageStart=Date.now();
+     await run("ffmpeg",[...imageRenderArgs(preview,overlays,data.intentionId),composed],"16:9 · B-roll e legendas");
+     await assertVideoStream(composed,"16:9 com B-roll e legendas");
+     stages.push({label:"16:9 · B-roll e legendas",ms:Date.now()-stageStart,videoSeconds:duration});
+     stageStart=Date.now();
+     const silence=state?.silenceSettings??data.silenceSettings;
+     if(!silence)throw Error("Parâmetros de silêncio ausentes.");
+     await finalSilence(composed,silenced,silence,data.intentionId,state?.skipSilenceCuts===true||data.skipSilenceCuts===true);
+     stages.push({label:"16:9 · Cortes finais de silêncio",ms:Date.now()-stageStart});
+     stageStart=Date.now();
+     await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin","-i",silenced,"-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary],"16:9 · Codificação final");
+     await assertVideoStream(temporary,"MP4 horizontal final");
+     stages.push({label:"16:9 · Codificação final",ms:Date.now()-stageStart});
+     const finalFile=previewSeconds>0?join(productionPaths(data.intentionId).work,"pilula-teste.mp4"):output;
+     renameSync(temporary,finalFile);
+     const youtube=await publishYoutubeVideo(data.intentionId,data.finalManualCuts);
+     saveLastExecution(data.intentionId,[...(state?.preparationStages||[]),...stages],"completed");
+     res.end(JSON.stringify({ok:true,file:"videos/"+data.intentionId+"/output/pilula-editado.mp4",youtube,note:"B-roll e legendas antes do corte final de silêncios.",timings:{stages:[...(state?.preparationStages||[]),...stages].map(stage=>({label:stage.label,duration:elapsed(stage.ms)})),total:elapsed((state?.preparationMs||0)+Date.now()-started),renderTotal:elapsed(Date.now()-started)}}));
+    }finally{rmSync(composed,{force:true});rmSync(silenced,{force:true});}
+    return;
+   }
    const finalBase=join(productionPaths(data.intentionId).work,".pilula-final-base.mp4");
     const silence=state?.silenceSettings??data.silenceSettings;
     if(!silence)throw Error("Parâmetros de silêncio ausentes. Gere nova transcrição.");
