@@ -573,13 +573,28 @@ const server=createServer(async(req,res)=>{
    return;
   }
  }
- if(req.method!=="POST"||!["/generate","/review-cuts","/render-subtitles","/save-subtitles","/render-imported-subtitles","/prepare-imported-preview","/render-final-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
+ if(req.method!=="POST"||!["/transcribe-original","/generate","/review-cuts","/render-subtitles","/save-subtitles","/render-imported-subtitles","/prepare-imported-preview","/render-final-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
  if(busy){res.writeHead(409);res.end(JSON.stringify({error:"Já existe uma renderização em andamento."}));return;}
  let body="";for await(const chunk of req){body+=chunk;if(body.length>100000){res.writeHead(413);res.end();return;}}
  let data;try{data=JSON.parse(body);}catch{res.writeHead(400);res.end(JSON.stringify({error:"Roteiro inválido."}));return;}
  if(!intentionFolder.test(data.intentionId||"")){res.writeHead(400);res.end(JSON.stringify({error:"ID da intenção obrigatório ou inválido."}));return;}
  recoverLegacyReview(data.intentionId);
  const {folder,input,preview,temporary,subtitles,scriptFile,cutsFile,manuallyCut,cutPlan,approvedFile,output,previewInput,timelineCut,cuesFile,draftFile,reviewState,correctionsFile}=productionPaths(data.intentionId);
+ if(req.url==="/transcribe-original"){
+  if(!data.intentionId.startsWith("video-")){res.writeHead(403);res.end(JSON.stringify({error:"Transcrição avulsa exclusiva de vídeos independentes 16:9."}));return;}
+  if(!existsSync(input)){res.writeHead(400);res.end(JSON.stringify({error:"Vídeo original MOV/MP4 não encontrado."}));return;}
+  busy=true;
+  try{
+   const transcriptFile=join(folder,"work",".bej-transcricao-original.json");
+   const assFile=join(folder,"work",".bej-transcricao-original.ass");
+   await run(python,["scripts/bej-video-captions.py",input,"--output",assFile,"--cues-output",transcriptFile],"Whisper · Transcrição do vídeo original");
+   const cues=JSON.parse(readFileSync(transcriptFile,"utf-8"));
+   if(!Array.isArray(cues)||!cues.length)throw Error("Whisper não encontrou falas.");
+   res.end(JSON.stringify({ok:true,script:cues.map(c=>c.text).join("\\n"),cues}));
+  }catch(e){res.writeHead(500);res.end(JSON.stringify({error:e.message||"Falha na transcrição."}));}
+  finally{busy=false;}
+  return;
+ }
  if(["/generate","/review-cuts","/render-subtitles","/render-imported-subtitles","/prepare-imported-preview"].includes(req.url)){
   try{
    const diagnostic=await environmentCheck(data.intentionId);
