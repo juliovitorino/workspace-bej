@@ -25,6 +25,7 @@ import { ScrollToTopButton } from "./components/ScrollToTopButton";
 import { DesktopScrollToTopButton } from "./components/DesktopScrollToTopButton";
 import { SearchPanel, type ChunkFilter, type HqImageFilter, type YoutubeFilter } from "./components/SearchPanel";
 import { Sidebar, type AppView } from "./components/Sidebar";
+import { IndependentVideoStudio } from "./components/IndependentVideoStudio";
 import { ExercisePanel } from "./components/ExercisePanel";
 import { BasicTraining } from "./components/BasicTraining";
 import { AdvancedTraining } from "./components/AdvancedTraining";
@@ -557,7 +558,7 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
             } else {
               setFilterScrollRequest(0);
             }
-            if (view === "settings" || view === "shadowing" || view === "small-talk" || view === "brain-learning" || view === "would-you-rather" || view === "favorite-chunks" || view === "study-dashboard" || view === "extra-activities" || view === "donation") {
+            if (view === "video-studio" || view === "settings" || view === "shadowing" || view === "small-talk" || view === "brain-learning" || view === "would-you-rather" || view === "favorite-chunks" || view === "study-dashboard" || view === "extra-activities" || view === "donation") {
               closeTraining();
               setSelected(null);
               window.speechSynthesis?.cancel();
@@ -605,10 +606,11 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
             {currentView === "extra-activities" && <ExtraActivities language={language} state={extraActivity} />}
             {currentView === "would-you-rather" && <WouldYouRather key={`${sourceLanguage}-${language}`} language={language} sourceLanguage={sourceLanguage} onStudyState={reportStudy} deepLinkId={incomingDeepLink.current?.module === "wrg" ? incomingDeepLink.current.id : undefined} />}
             {currentView === "brain-learning" && <BrainLearningPage />}
+            {currentView === "video-studio" && <IndependentVideoStudio />}
             {currentView === "small-talk" && <SmallTalkPage onStudyState={reportStudy} onWalkingChange={setWalkingActive} language={language} sourceLanguage={sourceLanguage} deepLink={incomingDeepLink.current?.module === "small-talk" ? incomingDeepLink.current : undefined} />}
             {currentView === "shadowing" && <StoryShadowing key={`${sourceLanguage}-${language}`} language={language} onStudyState={reportStudy} onMenu={() => setCurrentView("hashmap")} />}
 
-        {loading && currentView !== "shadowing" && currentView !== "small-talk" && currentView !== "brain-learning" && currentView !== "would-you-rather" && currentView !== "study-dashboard" && currentView !== "extra-activities" && currentView !== "settings" && currentView !== "donation" && (
+        {loading && currentView !== "shadowing" && currentView !== "small-talk" && currentView !== "brain-learning" && currentView !== "video-studio" && currentView !== "would-you-rather" && currentView !== "study-dashboard" && currentView !== "extra-activities" && currentView !== "settings" && currentView !== "donation" && (
           <div className="status-card">
             <div className="spinner" />
             <p>{t("app.loadingMentalHashmap")}</p>
