@@ -165,7 +165,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       setMessage("Corte final adicionado. Será aplicado automaticamente após a renderização. Exporte o JSON para preservar a lista.");
     }catch(e){setError(e instanceof Error?e.message:"Corte final inválido.");}
   }
-  const [silenceSettings,setSilenceSettings] = useState<SilenceSettings>({...horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS});
+  const [silenceSettings,setSilenceSettings] = useState<SilenceSettings>({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)});
   const [skipSilenceCuts,setSkipSilenceCuts] = useState(false);
   const [localImages, setLocalImages] = useState<string[]>([]);
   const [imageLibraryError, setImageLibraryError] = useState("");
@@ -751,7 +751,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <p>{horizontal ? "Cole o roteiro do vídeo horizontal ou gere um roteiro a partir da gravação com Whisper." : "Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção."}</p>
         <label htmlFor="bej-video-existing">{horizontal ? "Produções deste vídeo" : "Produções desta intenção"}</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
-          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS}); setSkipSilenceCuts(false); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setTimelineCuts([]); setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
+          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setTimelineCuts([]); setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
         }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
           <option value="">Nova produção</option>
@@ -824,7 +824,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             {label}: <strong>{silenceSettings[key].toFixed(2)} s</strong>
             <input type="range" min={min} max={max} step={0.05} value={silenceSettings[key]} onChange={event=>setSilenceSettings(current=>({...current,[key]:Number(event.target.value)}))} style={{display:"block",width:"100%"}} />
           </label>)}
-          <button type="button" onClick={()=>setSilenceSettings({...horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS})}>Restaurar padrão recomendado</button>
+          <button type="button" onClick={()=>setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)})}>Restaurar padrão recomendado</button>
         </section>
         <p>Entrada: <code>videos/{intentionId}/{intentionId}.mp4</code>. Saída: <code>videos/{intentionId}/pilula-editado.mp4</code>.</p>
         <button type="button" className="primary-button" disabled={generating || !script.trim()} onClick={() => void generateVideo(false)}>
