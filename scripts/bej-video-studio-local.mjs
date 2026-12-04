@@ -80,6 +80,7 @@ function validateImageOverlays(data){
      !Number.isFinite(item.widthPercent)||item.widthPercent<10||item.widthPercent>100||
      (item.layout!==undefined&&!["overlay","split"].includes(item.layout))||
      (item.blurBackground!==undefined&&typeof item.blurBackground!=="boolean")||
+      (item.blurIntensity!==undefined&&(!Number.isInteger(item.blurIntensity)||item.blurIntensity<0||item.blurIntensity>100))||
       (item.protectFromSilenceCuts!==undefined&&typeof item.protectFromSilenceCuts!=="boolean")||
      (item.layout==="split"&&(!Number.isFinite(item.splitPercent)||item.splitPercent<20||item.splitPercent>80||!["top","bottom","left","right"].includes(item.splitPosition))))
    throw Error("Configuração inválida para imagem "+(index+1)+".");
@@ -294,11 +295,14 @@ function imageRenderArgs(source,overlays,intentionId){
     current="sm"+i;
    }else{
     const width=Math.round(canvasW*item.widthPercent/100/2)*2;
-    if(item.widthPercent<100&&item.blurBackground!==false){
+    if(item.widthPercent<100&&item.blurBackground!==false&&(item.blurIntensity??65)>0){
      // Blur the presenter only while this B-roll is visible. Keep the
      // foreground media sharp and restore the original frame afterward.
      filters.push("["+current+"]split=2[clear"+i+"][blurSource"+i+"]");
-     filters.push("[blurSource"+i+"]boxblur=luma_radius=14:luma_power=2:chroma_radius=7:chroma_power=1[blur"+i+"]");
+     const intensity=item.blurIntensity??65;
+      const lumaRadius=Math.max(1,Math.round(intensity*14/65));
+      const chromaRadius=Math.max(1,Math.round(intensity*7/65));
+      filters.push("[blurSource"+i+"]boxblur=luma_radius="+lumaRadius+":luma_power=2:chroma_radius="+chromaRadius+":chroma_power=1[blur"+i+"]");
      filters.push("[clear"+i+"][blur"+i+"]overlay=x=0:y=0:enable='"+enabled+"':eof_action=pass[bg"+i+"]");
      current="bg"+i;
     }
