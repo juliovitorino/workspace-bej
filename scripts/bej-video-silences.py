@@ -57,6 +57,25 @@ def build_cuts(silences, duration, minimum_cut, margin):
     return cuts
 
 
+def exclude_protected(cuts, protected, minimum_cut):
+    result = []
+    for start, end in cuts:
+        fragments = [(start, end)]
+        for safe_start, safe_end in protected:
+            remaining = []
+            for a, b in fragments:
+                if safe_end <= a or safe_start >= b:
+                    remaining.append((a, b))
+                else:
+                    if a < safe_start:
+                        remaining.append((a, min(b, safe_start)))
+                    if safe_end < b:
+                        remaining.append((max(a, safe_end), b))
+            fragments = remaining
+        result.extend((a, b) for a, b in fragments if b - a >= minimum_cut)
+    return sorted(result)
+
+
 def keep_segments(cuts, duration):
     keeps = []
     cursor = 0.0
@@ -92,6 +111,7 @@ def main():
     parser.add_argument("--margin", type=float, default=0.30,
                         help="Seconds preserved on each side of detected silence")
     parser.add_argument("--report", type=Path, default=None)
+    parser.add_argument("--protected-ranges", type=Path, default=None)
     parser.add_argument("--fast-preview", action="store_true", help="Lightweight review preview only")
     args = parser.parse_args()
     args.input = windows_compatible_path(args.input)
@@ -110,6 +130,19 @@ def main():
         duration = probe_duration(args.input)
         silences = find_silences(args.input, args.noise_db, args.min_silence, duration)
         cuts = build_cuts(silences, duration, args.min_cut, args.margin)
+        protected = []
+        if args.protected_ranges is not None:
+            values = json.loads(args.protected_ranges.read_text(encoding="utf-8"))
+            if not isinstance(values, list) or len(values) > 20:
+                raise ValueError("Intervalos protegidos inválidos.")
+            for item in values:
+                if (not isinstance(item, dict)
+                        or not isinstance(item.get("start"), (int, float))
+                        or not isinstance(item.get("end"), (int, float))
+                        or not (0 <= item["start"] < item["end"] <= duration + 0.1)):
+                    raise ValueError("Intervalo protegido inválido.")
+                protected.append((item["start"], min(duration, item["end"])))
+            cuts = exclude_protected(cuts, protected, args.min_cut)
         keeps = keep_segments(cuts, duration)
         report = {
             "input": str(args.input), "output": str(args.output),
@@ -117,6 +150,7 @@ def main():
             "min_silence_seconds": args.min_silence, "min_cut_seconds": args.min_cut,
             "margin_seconds": args.margin,
             "detected_silences": [{"start": a, "end": b} for a, b in silences],
+            "protected_ranges": [{"start": a, "end": b} for a, b in protected],
             "proposed_cuts": [{"start": a, "end": b} for a, b in cuts],
             "kept_segments": [{"start": a, "end": b} for a, b in keeps],
             "estimated_removed_seconds": sum(b - a for a, b in cuts),
