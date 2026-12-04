@@ -67,7 +67,7 @@ function validateImageOverlays(data){
      !Number.isFinite(item.widthPercent)||item.widthPercent<10||item.widthPercent>100||
      (item.layout!==undefined&&!["overlay","split"].includes(item.layout))||
      (item.blurBackground!==undefined&&typeof item.blurBackground!=="boolean")||
-     (item.layout==="split"&&(!Number.isFinite(item.splitPercent)||item.splitPercent<20||item.splitPercent>80||!["top","bottom"].includes(item.splitPosition))))
+     (item.layout==="split"&&(!Number.isFinite(item.splitPercent)||item.splitPercent<20||item.splitPercent>80||!["top","bottom","left","right"].includes(item.splitPosition))))
    throw Error("Configuração inválida para imagem "+(index+1)+".");
   const file=join(videos,data.intentionId,item.filename);
   if(!existsSync(file)||!statSync(file).isFile())throw Error("Imagem não encontrada: "+data.intentionId+"/"+item.filename);
@@ -231,7 +231,9 @@ async function assertVideoStream(file,label){
 }
 function imageRenderArgs(source,overlays,intentionId){
  const args=["-hide_banner","-loglevel","error","-y","-nostdin","-i",source];
- const base="scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1";
+ const horizontal=intentionId.startsWith("video-");
+ const canvasW=horizontal?1920:1080,canvasH=horizontal?1080:1920;
+ const base="scale="+canvasW+":"+canvasH+":force_original_aspect_ratio=decrease,pad="+canvasW+":"+canvasH+":(ow-iw)/2:(oh-ih)/2,setsar=1";
  const captions="ass=videos/"+intentionId+"/work/.pilula-legendas.ass";
  if(overlays.length===0){
   args.push("-vf",base+","+captions,"-map","0:v:0");
@@ -246,6 +248,19 @@ function imageRenderArgs(source,overlays,intentionId){
    const end=item.startSeconds+item.durationSeconds;
    const enabled="between(t,"+item.startSeconds+","+end+")";
    if(item.layout==="split"){
+    if(horizontal){
+     const mediaWidth=Math.round(canvasW*item.splitPercent/100/2)*2;
+     const presenterWidth=canvasW-mediaWidth;
+     const mediaX=item.splitPosition==="right"?presenterWidth:0;
+     const presenterX=item.splitPosition==="right"?0:mediaWidth;
+     // Preserve all details of a vertical screen recording by fitting inside its panel.
+     filters.push("[0:v]scale="+presenterWidth+":"+canvasH+":force_original_aspect_ratio=increase,crop="+presenterWidth+":"+canvasH+",setsar=1,format=yuva420p[p"+i+"]");
+     filters.push("["+current+"][p"+i+"]overlay=x="+presenterX+":y=0:enable='"+enabled+"':eof_action=pass:shortest=0[sp"+i+"]");
+     filters.push("["+(i+1)+":v]scale="+mediaWidth+":"+canvasH+":force_original_aspect_ratio=decrease,pad="+mediaWidth+":"+canvasH+":(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuva420p[m"+i+"]");
+     filters.push("[sp"+i+"][m"+i+"]overlay=x="+mediaX+":y=0:enable='"+enabled+"':eof_action=repeat:shortest=0[sm"+i+"]");
+     current="sm"+i;
+     continue;
+    }
     const mediaHeight=Math.round(1920*item.splitPercent/100/2)*2;
     const presenterHeight=1920-mediaHeight;
     const mediaY=item.splitPosition==="top"?0:presenterHeight;
@@ -257,7 +272,7 @@ function imageRenderArgs(source,overlays,intentionId){
     filters.push("[sp"+i+"][m"+i+"]overlay=x=0:y="+mediaY+":enable='"+enabled+"':eof_action=repeat:shortest=0[sm"+i+"]");
     current="sm"+i;
    }else{
-    const width=Math.round(1080*item.widthPercent/100/2)*2;
+    const width=Math.round(canvasW*item.widthPercent/100/2)*2;
     if(item.widthPercent<100&&item.blurBackground!==false){
      // Blur the presenter only while this B-roll is visible. Keep the
      // foreground media sharp and restore the original frame afterward.
