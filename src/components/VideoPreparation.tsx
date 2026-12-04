@@ -133,6 +133,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [selectedId, setSelectedId] = useState<string>("");
   const [title, setTitle] = useState(initialTitle);
   const [script, setScript] = useState("");
+  const [transcribingOriginal,setTranscribingOriginal] = useState(false);
+  const [originalTranscriptCues,setOriginalTranscriptCues] = useState<SubtitleCue[]>([]);
   const [customCuts, setCustomCuts] = useState("");
   const [usagePattern, setUsagePattern] = useState("");
   const [usagePatternStart, setUsagePatternStart] = useState(0);
@@ -463,6 +465,22 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     setMessage("");
   }
 
+  async function transcribeOriginal(){
+    if(!horizontal)return;
+    if(script.trim()&&!window.confirm("Substituir o roteiro atual pela transcrição do vídeo original?"))return;
+    setTranscribingOriginal(true);setError("");setMessage("Whisper está transcrevendo a gravação original. Aguarde...");
+    try{
+      const response=await fetch("http://127.0.0.1:4789/transcribe-original",{
+        method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({intentionId})
+      });
+      const result:{ok?:boolean;script?:string;cues?:SubtitleCue[];error?:string}=await response.json();
+      if(!response.ok||!result.ok||!result.script||!result.cues?.length)throw Error(result.error||"Não foi possível transcrever o vídeo.");
+      setScript(result.script);setOriginalTranscriptCues(result.cues);
+      setMessage("Transcrição concluída: "+result.cues.length+" trechos com tempos preservados. Revise o roteiro e salve a produção antes de renderizar.");
+    }catch(cause){setError(cause instanceof Error?cause.message:"Falha ao transcrever o vídeo.");setMessage("");}
+    finally{setTranscribingOriginal(false);}
+  }
+
   async function reviewCuts() {
     if (!script.trim() || !customCuts.trim()) { setError("Informe o roteiro e os cortes."); return; }
     setGenerating(true); setError(""); setProposals([]); setSelections([]); setMessage("Analisando falas com Whisper...");
@@ -721,7 +739,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           <input id="bej-video-import-file" type="file" accept=".json,application/json" aria-label="Selecionar arquivo de configuração JSON" style={{ display: "none" }} onChange={event => { void importProject(event.target.files?.[0]); event.target.value = ""; }} />
           <span style={{ fontSize: "0.85rem" }}>Exportar / importar JSON</span>
         </div>
-        <p>{horizontal ? "Cole o roteiro do vídeo horizontal e use a gravação na pasta desta produção." : "Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção."}</p>
+        <p>{horizontal ? "Cole o roteiro do vídeo horizontal ou gere um roteiro a partir da gravação com Whisper." : "Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção."}</p>
         <label htmlFor="bej-video-existing">{horizontal ? "Produções deste vídeo" : "Produções desta intenção"}</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
           if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setTimelineCuts([]); setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
@@ -733,7 +751,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <label htmlFor="bej-video-title">Nome da produção</label>
         <input id="bej-video-title" value={title} onChange={event => setTitle(event.target.value)} style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
-          <label htmlFor="bej-video-script">Roteiro exato do teleprompter</label>
+          <label htmlFor="bej-video-script">{horizontal ? "Roteiro do vídeo (manual ou transcrito)" : "Roteiro exato do teleprompter"}</label>
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
             <button type="button" className="secondary-button" title="Imprimir roteiro exato" aria-label="Imprimir roteiro exato" onClick={printExactScript} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "40px", height: "40px", padding: "8px" }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9V3h12v6" /><rect x="6" y="14" width="12" height="7" rx="1" /><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M18 12h.01" /></svg>
@@ -741,6 +759,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             <button type="button" className="secondary-button" onClick={() => void pasteScript()}>📋 Colar</button>
           </div>
         </div>
+        {horizontal&&<div style={{marginBottom:"0.75rem"}}><button type="button" className="secondary-button" disabled={transcribingOriginal||generating} onClick={()=>void transcribeOriginal()}>{transcribingOriginal?"⏳ Transcrevendo com Whisper...":"🎙️ Transcrever vídeo original com Whisper"}</button><p style={{fontSize:"0.85rem"}}>Opcional: use quando gravar sem teleprompter. O roteiro poderá ser editado; a transcrição original com timestamps fica preservada na pasta work/.</p>{originalTranscriptCues.length>0&&<p>Trechos reconhecidos: {originalTranscriptCues.length}.</p>}</div>}
         <textarea id="bej-video-script" value={script} onChange={event => { setScript(event.target.value); setProposals([]); setSelections([]); setMessage(""); }} rows={13} placeholder="Cole aqui o texto copiado da Pílula YouTube. Você poderá substituí-lo depois da gravação." style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem", flexWrap: "wrap" }}>
           <label htmlFor="bej-video-pattern">🧩 Padrão de uso (opcional)</label>
