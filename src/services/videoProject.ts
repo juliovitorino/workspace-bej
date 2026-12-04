@@ -17,8 +17,9 @@ export interface VideoImageOverlay {
   widthPercent: number;
   layout?: "overlay" | "split";
   splitPercent?: number;
-  splitPosition?: "top" | "bottom";
+  splitPosition?: "top" | "bottom" | "left" | "right";
   blurBackground?: boolean;
+  protectFromSilenceCuts?: boolean;
 }
 export interface VideoProject {
   schemaVersion: 1;
@@ -39,10 +40,11 @@ export interface VideoProject {
   timelineCuts?: {startSeconds:number;endSeconds:number}[];
   finalManualCuts?: {startSeconds:number;endSeconds:number}[];
   silenceSettings?: {minSilence:number;minCut:number;margin:number};
+  skipSilenceCuts?: boolean;
   correctedSubtitles?: {start:number;end:number;text:string;simultaneousText?:string}[];
   highlights: VideoHighlight[];
   cuts: VideoCut[];
-  output: { aspectRatio: "9:16"; format: "mp4" };
+  output: { aspectRatio: "9:16" | "16:9"; format: "mp4" };
 }
 export function extractHighlights(script: string): VideoHighlight[] {
   const found = new Set<string>();
@@ -118,14 +120,17 @@ export function toVideoProject(value: unknown): VideoProject {
           !Number.isFinite(image.widthPercent) || image.widthPercent! < 10 || image.widthPercent! > 100 ||
           (image.layout !== undefined && !["overlay", "split"].includes(image.layout)) ||
           (image.blurBackground !== undefined && typeof image.blurBackground !== "boolean") ||
-          (image.layout === "split" && (!Number.isFinite(image.splitPercent) || image.splitPercent! < 20 || image.splitPercent! > 80 || !["top", "bottom"].includes(image.splitPosition ?? ""))))
+          (image.protectFromSilenceCuts !== undefined && typeof image.protectFromSilenceCuts !== "boolean") ||
+        (image.layout === "split" && (!Number.isFinite(image.splitPercent) || image.splitPercent! < 20 || image.splitPercent! > 80 || !["top", "bottom", "left", "right"].includes(image.splitPosition ?? ""))))
         throw new Error("Configuração de imagem inválida");
       return { filename: image.filename, startSeconds: image.startSeconds!, durationSeconds: image.durationSeconds!,
         position: image.position!, widthPercent: image.widthPercent!,
         ...(image.layout ? {layout: image.layout} : {}),
         ...(image.blurBackground !== undefined ? {blurBackground: image.blurBackground} : {}),
+        ...(image.protectFromSilenceCuts !== undefined ? {protectFromSilenceCuts: image.protectFromSilenceCuts} : {}),
         ...(image.layout === "split" ? {splitPercent: image.splitPercent!, splitPosition: image.splitPosition!} : {}) };
     }) : [],
+    skipSilenceCuts: typeof p.intentionId === "string" && p.intentionId.startsWith("video-") && p.skipSilenceCuts === true,
     silenceSettings: (() => {
       if(p.silenceSettings===undefined)return {minSilence:0.55,minCut:2.0,margin:0.30};
       const settings=p.silenceSettings as Record<string,unknown>;
@@ -153,6 +158,6 @@ export function toVideoProject(value: unknown): VideoProject {
     finalManualCuts: normalizeFinalManualCuts(p.finalManualCuts),
     highlights: extractHighlights(p.script as string),
     cuts,
-    output: { aspectRatio: "9:16", format: "mp4" }
+    output: { aspectRatio: p.output && typeof p.output === "object" && (p.output as {aspectRatio?:string}).aspectRatio === "16:9" ? "16:9" : "9:16", format: "mp4" }
   };
 }

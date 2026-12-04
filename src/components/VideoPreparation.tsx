@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 interface SilenceSettings { minSilence: number; minCut: number; margin: number; }
 const NEW_SILENCE_DEFAULTS: SilenceSettings = { minSilence: 0.40, minCut: 0.25, margin: 0.15 };
+const HORIZONTAL_SILENCE_DEFAULTS: SilenceSettings = { minSilence: 0.85, minCut: 1.50, margin: 0.40 };
 const LEGACY_SILENCE_DEFAULTS: SilenceSettings = { minSilence: 0.55, minCut: 2.00, margin: 0.30 };
 interface Production {
   id: string;
@@ -22,6 +23,7 @@ interface Production {
   timelineCuts?: {startSeconds:number;endSeconds:number}[];
   finalManualCuts?: {startSeconds:number;endSeconds:number}[];
   silenceSettings?: SilenceSettings;
+  skipSilenceCuts?: boolean;
   correctedSubtitles?: SubtitleCue[];
 }
 interface CutCandidate { id: number; recognized: string; start: number; end: number; similarity: number; }
@@ -122,9 +124,10 @@ export function buildVideoEditingPrompt(production: Pick<Production, "title" | "
   ].join("\n");
 }
 
-export function VideoPreparation({ intentionId, initialTitle, intentionPattern, onClose }: {
+export function VideoPreparation({ intentionId, initialTitle, horizontal = false, intentionPattern, onClose }: {
   intentionId: string;
   initialTitle: string;
+  horizontal?: boolean;
   intentionPattern?: string;
   onClose: () => void;
 }) {
@@ -132,6 +135,8 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
   const [selectedId, setSelectedId] = useState<string>("");
   const [title, setTitle] = useState(initialTitle);
   const [script, setScript] = useState("");
+  const [transcribingOriginal,setTranscribingOriginal] = useState(false);
+  const [originalTranscriptCues,setOriginalTranscriptCues] = useState<SubtitleCue[]>([]);
   const [customCuts, setCustomCuts] = useState("");
   const [usagePattern, setUsagePattern] = useState("");
   const [usagePatternStart, setUsagePatternStart] = useState(0);
@@ -160,7 +165,8 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
       setMessage("Corte final adicionado. Será aplicado automaticamente após a renderização. Exporte o JSON para preservar a lista.");
     }catch(e){setError(e instanceof Error?e.message:"Corte final inválido.");}
   }
-  const [silenceSettings,setSilenceSettings] = useState<SilenceSettings>({...NEW_SILENCE_DEFAULTS});
+  const [silenceSettings,setSilenceSettings] = useState<SilenceSettings>({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)});
+  const [skipSilenceCuts,setSkipSilenceCuts] = useState(false);
   const [localImages, setLocalImages] = useState<string[]>([]);
   const [imageLibraryError, setImageLibraryError] = useState("");
   const [imagesLoading, setImagesLoading] = useState(false);
@@ -221,8 +227,11 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
       if(!text){setError("A área de transferência está vazia.");return;}
       if(/[\r\n]/.test(text)){setError("Cole apenas uma linha de legenda por vez.");return;}
       if(text.length>500){setError("A legenda deve ter no máximo 500 caracteres.");return;}
-      editSubtitleCues(current=>current.map((cue,i)=>i===index?{...cue,text}:cue));
-      setError("");setMessage("Texto colado na legenda "+(index+1)+".");
+      const existing=subtitleCues[index]?.text?.trim()??"";
+      const combined=existing ? existing+" "+text : text;
+      if(combined.length>500){setError("A legenda concatenada deve ter no máximo 500 caracteres.");return;}
+      editSubtitleCues(current=>current.map((cue,i)=>i===index?{...cue,text:combined}:cue));
+      setError("");setMessage("Texto acrescentado à legenda "+(index+1)+".");
     }catch{setError("Não foi possível acessar a área de transferência. Verifique a permissão do navegador.");}
   }
   function addSubtitleCut(cue:SubtitleCue,index:number) {
@@ -359,7 +368,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
     setImageOverlays(current => current.map((item, i) => i === index ? { ...item, ...patch } : item));
   }
   function addOverlay(name: string) {
-    setImageOverlays(current => [...current, { filename: name, startSeconds: 0, durationSeconds: 5, position: "center", widthPercent: 70, layout: "split", splitPercent: 40, splitPosition: "top" }]);
+    setImageOverlays(current => [...current, { filename: name, startSeconds: 0, durationSeconds: 5, position: "center", widthPercent: 70, layout: "split", splitPercent: 40, splitPosition: horizontal ? "left" : "top", ...(horizontal?{protectFromSilenceCuts:true}:{}) }]);
   }
   useEffect(() => { void refreshImages(); }, []);
   useEffect(() => {
@@ -420,6 +429,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
       timelineCuts: validCuts,
       finalManualCuts:normalizeFinalManualCuts(finalManualCuts),
       silenceSettings,
+      skipSilenceCuts: horizontal && skipSilenceCuts,
       correctedSubtitles: existing?.correctedSubtitles,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
@@ -457,9 +467,26 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
     setTimelineCuts(entry.timelineCuts ?? []);
     setFinalManualCuts(entry.finalManualCuts ?? []);
     setSilenceSettings(entry.silenceSettings ?? {...LEGACY_SILENCE_DEFAULTS});
+    setSkipSilenceCuts(horizontal && entry.skipSilenceCuts === true);
     setProposals([]); setSelections([]);
     setError("");
     setMessage("");
+  }
+
+  async function transcribeOriginal(){
+    if(!horizontal)return;
+    if(script.trim()&&!window.confirm("Substituir o roteiro atual pela transcrição do vídeo original?"))return;
+    setTranscribingOriginal(true);setError("");setMessage("Whisper está transcrevendo a gravação original. Aguarde...");
+    try{
+      const response=await fetch("http://127.0.0.1:4789/transcribe-original",{
+        method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({intentionId})
+      });
+      const result:{ok?:boolean;script?:string;cues?:SubtitleCue[];error?:string}=await response.json();
+      if(!response.ok||!result.ok||!result.script||!result.cues?.length)throw Error(result.error||"Não foi possível transcrever o vídeo.");
+      setScript(result.script);setOriginalTranscriptCues(result.cues);
+      setMessage("Transcrição concluída: "+result.cues.length+" trechos com tempos preservados. Revise o roteiro e salve a produção antes de renderizar.");
+    }catch(cause){setError(cause instanceof Error?cause.message:"Falha ao transcrever o vídeo.");setMessage("");}
+    finally{setTranscribingOriginal(false);}
   }
 
   async function reviewCuts() {
@@ -488,7 +515,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
       try{
         const response=await fetch("http://127.0.0.1:4789/render-imported-subtitles",{
           method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts:[],finalManualCuts,silenceSettings})
+          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts:[],finalManualCuts,silenceSettings,...(horizontal?{skipSilenceCuts}:{})})
         });
         const result:{ok?:boolean;file?:string;note?:string;error?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização com legendas importadas.");
@@ -510,7 +537,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intentionId, script, customCuts:"", selections:[], usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts:[], finalManualCuts, silenceSettings, reviewSubtitles })
+        body: JSON.stringify({ intentionId, script, customCuts:"", selections:[], usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts:[], finalManualCuts, silenceSettings, reviewSubtitles,...(horizontal?{skipSilenceCuts}:{}) })
       });
       const result: { ok?: boolean; review?: boolean; cues?: SubtitleCue[]; previewUrl?: string; error?: string; file?: string; note?: string; timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
@@ -572,7 +599,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
     try{
       const response=await fetch("http://127.0.0.1:4789"+(editingImportedSubtitles?"/render-imported-subtitles":"/render-subtitles"),{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts,finalManualCuts,silenceSettings}:{intentionId,cues:subtitleCues,timelineCuts,finalManualCuts})
+        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts,finalManualCuts,silenceSettings,...(horizontal?{skipSilenceCuts}:{})}:{intentionId,cues:subtitleCues,timelineCuts,finalManualCuts,...(horizontal?{imageOverlays,skipSilenceCuts}: {})})
       });
       const result:{ok?:boolean;file?:string;error?:string;corrections?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
@@ -628,11 +655,11 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
     if (!title.trim() || !script.trim()) { setError("Informe o título e o roteiro antes de exportar."); return; }
     if (usagePattern.trim() && parseMinutesSeconds(usagePatternStartText) === null) { setError("Corrija o início do padrão de uso antes de exportar."); return; }
     const entry = productions.find(value => value.id === selectedId);
-    const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays) && JSON.stringify(entry.timelineCuts ?? []) === JSON.stringify(validCuts) && JSON.stringify(entry.finalManualCuts ?? []) === JSON.stringify(finalManualCuts) && JSON.stringify(entry.silenceSettings ?? LEGACY_SILENCE_DEFAULTS) === JSON.stringify(silenceSettings)
-      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts: validCuts, finalManualCuts, silenceSettings, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+    const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays) && JSON.stringify(entry.timelineCuts ?? []) === JSON.stringify(validCuts) && JSON.stringify(entry.finalManualCuts ?? []) === JSON.stringify(finalManualCuts) && JSON.stringify(entry.silenceSettings ?? LEGACY_SILENCE_DEFAULTS) === JSON.stringify(silenceSettings) && (entry.skipSilenceCuts === true) === (horizontal && skipSilenceCuts)
+      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts: validCuts, finalManualCuts, silenceSettings, skipSilenceCuts:horizontal && skipSilenceCuts, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
     let correctedSubtitles = subtitleCues.length ? subtitleCues : entry?.correctedSubtitles;
     try {
-    const portable = toVideoProject({ ...data, timelineCuts: validCuts, finalManualCuts, correctedSubtitles, schemaVersion: 1 });
+    const portable = toVideoProject({ ...data, timelineCuts: validCuts, finalManualCuts, correctedSubtitles, schemaVersion: 1, output: { aspectRatio: horizontal ? "16:9" : "9:16", format: "mp4" } });
     const url = URL.createObjectURL(new Blob([JSON.stringify(portable, null, 2)], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
@@ -675,6 +702,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
       resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);
       setImportedSubtitleReview(incoming.correctedSubtitles?.length ? incoming.correctedSubtitles.map(cue=>({...cue})) : null);
     setSilenceSettings(incoming.silenceSettings ?? {...LEGACY_SILENCE_DEFAULTS});
+    setSkipSilenceCuts(horizontal && incoming.skipSilenceCuts === true);
       setProposals([]); setSelections([]);
       setMessage("Configuração importada. Cortes duplicados foram consolidados automaticamente, quando existentes. Confira as imagens locais e, se houver cortes personalizados, analise e aprove novamente antes de gerar o vídeo.");
       setError("");
@@ -685,7 +713,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
     <div className="modal-backdrop" onMouseDown={onClose} style={{ zIndex: 1100 }}>
       <article className="detail-panel" role="dialog" aria-modal="true" aria-label="Preparar vídeo" onMouseDown={event => event.stopPropagation()} style={{ maxWidth: "760px" }}>
         <button type="button" className="close-button" onClick={onClose} aria-label="Fechar">×</button>
-        <h2>🎬 Preparar vídeo</h2>
+        <h2>🎬 {horizontal ? "BEJ Video Studio — 16:9" : "Preparar vídeo"}</h2>
         <section aria-label="Diagnóstico do ambiente" style={{border:"1px solid #888",borderRadius:"8px",padding:"0.75rem",marginBottom:"1rem"}}>
           <div style={{display:"flex",alignItems:"center",gap:"0.5rem",flexWrap:"wrap"}}>
             <button type="button" className="secondary-button" aria-expanded={environmentOpen} onClick={()=>setEnvironmentOpen(v=>!v)}>🛡️ Diagnóstico do ambiente {environment?.ok?"✅":environment?"⚠️":""} {environmentOpen?"▴":"▾"}</button>
@@ -699,7 +727,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
           </>}
         </section>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
-          <span style={{ fontWeight: 600 }}>ID da intenção:</span>
+          <span style={{ fontWeight: 600 }}>{horizontal ? "ID da produção:" : "ID da intenção:"}</span>
           <code style={{ overflowWrap: "anywhere", minWidth: 0, flex: "1 1 160px" }}>{intentionId}</code>
           <button type="button" className="secondary-button" aria-label={intentionIdCopied ? "ID copiado" : "Copiar ID da intenção"} title={intentionIdCopied ? "Copiado!" : "Copiar ID da intenção"} onClick={() => void copyIntentionId()} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "40px", height: "40px", padding: "8px", flexShrink: 0 }}>
             {intentionIdCopied ? (
@@ -720,10 +748,10 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
           <input id="bej-video-import-file" type="file" accept=".json,application/json" aria-label="Selecionar arquivo de configuração JSON" style={{ display: "none" }} onChange={event => { void importProject(event.target.files?.[0]); event.target.value = ""; }} />
           <span style={{ fontSize: "0.85rem" }}>Exportar / importar JSON</span>
         </div>
-        <p>Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção.</p>
-        <label htmlFor="bej-video-existing">Produções desta intenção</label>
+        <p>{horizontal ? "Cole o roteiro do vídeo horizontal ou gere um roteiro a partir da gravação com Whisper." : "Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção."}</p>
+        <label htmlFor="bej-video-existing">{horizontal ? "Produções deste vídeo" : "Produções desta intenção"}</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
-          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setTimelineCuts([]); setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
+          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setTimelineCuts([]); setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
         }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
           <option value="">Nova produção</option>
@@ -732,7 +760,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
         <label htmlFor="bej-video-title">Nome da produção</label>
         <input id="bej-video-title" value={title} onChange={event => setTitle(event.target.value)} style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
-          <label htmlFor="bej-video-script">Roteiro exato do teleprompter</label>
+          <label htmlFor="bej-video-script">{horizontal ? "Roteiro do vídeo (manual ou transcrito)" : "Roteiro exato do teleprompter"}</label>
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
             <button type="button" className="secondary-button" title="Imprimir roteiro exato" aria-label="Imprimir roteiro exato" onClick={printExactScript} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "40px", height: "40px", padding: "8px" }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9V3h12v6" /><rect x="6" y="14" width="12" height="7" rx="1" /><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M18 12h.01" /></svg>
@@ -740,6 +768,7 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
             <button type="button" className="secondary-button" onClick={() => void pasteScript()}>📋 Colar</button>
           </div>
         </div>
+        {horizontal&&<div style={{marginBottom:"0.75rem"}}><button type="button" className="secondary-button" disabled={transcribingOriginal||generating} onClick={()=>void transcribeOriginal()}>{transcribingOriginal?"⏳ Transcrevendo com Whisper...":"🎙️ Transcrever vídeo original com Whisper"}</button><p style={{fontSize:"0.85rem"}}>Opcional: use quando gravar sem teleprompter. O roteiro poderá ser editado; a transcrição original com timestamps fica preservada na pasta work/.</p>{originalTranscriptCues.length>0&&<p>Trechos reconhecidos: {originalTranscriptCues.length}.</p>}</div>}
         <textarea id="bej-video-script" value={script} onChange={event => { setScript(event.target.value); setProposals([]); setSelections([]); setMessage(""); }} rows={13} placeholder="Cole aqui o texto copiado da Pílula YouTube. Você poderá substituí-lo depois da gravação." style={{ display: "block", width: "100%", marginBottom: "1rem" }}/>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem", flexWrap: "wrap" }}>
           <label htmlFor="bej-video-pattern">🧩 Padrão de uso (opcional)</label>
@@ -770,10 +799,11 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "0.5rem" }}>
               <label>Início (hh:mm:ss)<OverlayStartTime seconds={overlay.startSeconds} onCommit={seconds => { updateOverlay(index, { startSeconds: seconds }); setError(""); }} onInvalid={() => setError("Início do B-roll inválido. Use hh:mm:ss, por exemplo 00:03:15.")}/></label>
               <label>Duração (s)<input type="number" min={0.1} max={600} step={0.1} value={overlay.durationSeconds} onChange={event => updateOverlay(index, { durationSeconds: Number(event.target.value) })} style={{ display: "block", width: "6rem" }}/></label>
-              <label>Modo<select value={overlay.layout ?? "overlay"} onChange={event => updateOverlay(index, { layout: event.target.value as "overlay" | "split", splitPercent: overlay.splitPercent ?? 40, splitPosition: overlay.splitPosition ?? "top" })} style={{display:"block"}}><option value="split">Split Screen</option><option value="overlay">B-roll tradicional</option></select></label>
-              {overlay.layout === "split" ? <>
+              <label>Modo<select value={overlay.layout ?? "overlay"} onChange={event => updateOverlay(index, { layout: event.target.value as "overlay" | "split", splitPercent: overlay.splitPercent ?? 40, splitPosition: horizontal ? (overlay.splitPosition === "left" || overlay.splitPosition === "right" ? overlay.splitPosition : "left") : (overlay.splitPosition === "top" || overlay.splitPosition === "bottom" ? overlay.splitPosition : "top") })} style={{display:"block"}}><option value="split">Split Screen</option><option value="overlay">B-roll tradicional</option></select></label>
+              {horizontal&&<label style={{display:"flex",alignItems:"center",gap:"0.4rem",alignSelf:"end"}}><input type="checkbox" checked={overlay.protectFromSilenceCuts !== false} onChange={event=>updateOverlay(index,{protectFromSilenceCuts:event.target.checked})}/> Preservar durante cortes de silêncio</label>}
+               {overlay.layout === "split" ? <>
                 <label>Mídia (%)<input type="range" min={20} max={80} step={5} value={overlay.splitPercent ?? 40} onChange={event => updateOverlay(index, { splitPercent: Number(event.target.value) })} style={{display:"block",width:"9rem"}}/><strong>{overlay.splitPercent ?? 40}% mídia / {100-(overlay.splitPercent ?? 40)}% apresentador</strong></label>
-                <label>Posição da mídia<select value={overlay.splitPosition ?? "top"} onChange={event => updateOverlay(index, { splitPosition: event.target.value as "top" | "bottom" })} style={{display:"block"}}><option value="top">Acima</option><option value="bottom">Abaixo</option></select></label>
+                <label>Posição da mídia<select value={overlay.splitPosition ?? (horizontal ? "left" : "top")} onChange={event => updateOverlay(index, { splitPosition: event.target.value as "top" | "bottom" | "left" | "right" })} style={{display:"block"}}>{horizontal ? <><option value="left">Esquerda</option><option value="right">Direita</option></> : <><option value="top">Acima</option><option value="bottom">Abaixo</option></>}</select></label>
               </> : <>
               <label>Posição<select value={overlay.position} onChange={event => updateOverlay(index, { position: event.target.value as VideoImageOverlay["position"] })} style={{ display: "block" }}><option value="top">Topo</option><option value="center">Centro</option><option value="bottom">Rodapé</option></select></label>
               <label>Largura (%)<input type="number" min={10} max={100} step={5} value={overlay.widthPercent} onChange={event => updateOverlay(index, { widthPercent: Number(event.target.value) })} style={{ display: "block", width: "6rem" }}/></label>
@@ -789,11 +819,12 @@ export function VideoPreparation({ intentionId, initialTitle, intentionPattern, 
         <section aria-label="Configuração de cortes de silêncio" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>✂️ Cortes de silêncio — última etapa da edição</h3>
           <p>O BEJ gera primeiro um MP4 intermediário com B-roll, padrão de uso e legendas revisadas; depois cria outro intermediário com os cortes personalizados e de tesoura. Só então remove os silêncios, preservando a sincronização entre áudio e elementos já incorporados ao vídeo.</p>
-          {([["minSilence","Silêncio mínimo detectado",0.2,1.5],["minCut","Tempo mínimo removível",0.1,3],["margin","Margem preservada por lado",0.05,0.6]] as const).map(([key,label,min,max])=><label key={key} style={{display:"block",marginBottom:"0.8rem"}}>
+          {horizontal&&<label style={{display:"flex",gap:"0.5rem",alignItems:"center",marginBottom:"0.9rem"}}><input type="checkbox" checked={skipSilenceCuts} onChange={event=>setSkipSilenceCuts(event.target.checked)} /> Não cortar os silêncios</label>}
+          {(!horizontal||!skipSilenceCuts)&&([["minSilence","Silêncio mínimo detectado",0.2,1.5],["minCut","Tempo mínimo removível",0.1,3],["margin","Margem preservada por lado",0.05,0.6]] as const).map(([key,label,min,max])=><label key={key} style={{display:"block",marginBottom:"0.8rem"}}>
             {label}: <strong>{silenceSettings[key].toFixed(2)} s</strong>
             <input type="range" min={min} max={max} step={0.05} value={silenceSettings[key]} onChange={event=>setSilenceSettings(current=>({...current,[key]:Number(event.target.value)}))} style={{display:"block",width:"100%"}} />
           </label>)}
-          <button type="button" onClick={()=>setSilenceSettings({...NEW_SILENCE_DEFAULTS})}>Restaurar padrão recomendado</button>
+          <button type="button" onClick={()=>setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)})}>Restaurar padrão recomendado</button>
         </section>
         <p>Entrada: <code>videos/{intentionId}/{intentionId}.mp4</code>. Saída: <code>videos/{intentionId}/pilula-editado.mp4</code>.</p>
         <button type="button" className="primary-button" disabled={generating || !script.trim()} onClick={() => void generateVideo(false)}>

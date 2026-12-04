@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 const SIDEBAR_COLLAPSED_KEY = "bej-sidebar-collapsed";
 import type { ThemePreference } from "../theme";
-export type AppView = "settings" | "study-dashboard" | "extra-activities" | "personal-flashcards" | "memory-flashcards" | "daily-phrases" | "hashmap" | "exercises" | "speaking-game" | "would-you-rather" | "chunk-flashcards" | "favorite-chunks" | "interpretation" | "shadowing" | "small-talk" | "brain-learning" | "donation";
+export type AppView = "settings" | "study-dashboard" | "extra-activities" | "personal-flashcards" | "memory-flashcards" | "daily-phrases" | "hashmap" | "exercises" | "speaking-game" | "would-you-rather" | "chunk-flashcards" | "favorite-chunks" | "interpretation" | "shadowing" | "small-talk" | "brain-learning" | "donation" | "video-studio";
 interface SidebarProps {
   theme: ThemePreference;
   onThemeChange: (theme: ThemePreference) => void;
@@ -16,6 +16,7 @@ interface SidebarProps {
   onViewChange: (view: AppView) => void;
   mobileMenuOpenRequest?: number;
   donationEnabled?: boolean;
+  authorMode?: boolean;
 }
 
 export function Sidebar({
@@ -28,7 +29,8 @@ export function Sidebar({
   onOpenLanguages,
   onOpenAbout,
   mobileMenuOpenRequest = 0,
-  donationEnabled = false
+  donationEnabled = false,
+  authorMode = false
 }: SidebarProps) {
   const { t } = useTranslation();
 const menuItems: Array<{
@@ -164,6 +166,15 @@ const menuItems: Array<{
             </button>
           );
         })}
+        {authorMode && (
+          <button type="button" className={`sidebar-menu-item${currentView === "video-studio" ? " active" : ""}`}
+            aria-current={currentView === "video-studio" ? "page" : undefined}
+            aria-label="Video Studio" title={collapsed ? "Video Studio" : undefined}
+            onClick={() => { setMenuOpen(false); onViewChange("video-studio"); }}>
+            <span className="sidebar-menu-icon" aria-hidden="true">🎬</span>
+            <span className="sidebar-menu-label">Video Studio</span>
+          </button>
+        )}
         <button type="button" className="sidebar-menu-item" aria-haspopup="dialog"
           aria-label={t("navigation.languages")} title={collapsed ? t("navigation.languages") : undefined}
           onClick={() => { setMenuOpen(false); onOpenLanguages(); }}>
