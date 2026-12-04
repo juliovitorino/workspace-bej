@@ -91,7 +91,8 @@
 .daily-shuffle-button:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
 @media (max-width: 550px) { .daily-presentation-buttons button { min-width: 30px; } .daily-presentation-buttons button svg { width: 18px; height: 18px; } }
 
-/* Optional larger origin-language text for reading from a distance. */
+/* Enlarge both languages together, keeping the studied language 2pt larger. */
+.daily-presentation-slide h2.is-large-studied-font { font-size: calc(clamp(1.8rem, 5vw, 4.5rem) + 2pt); }
 .daily-presentation-slide p.is-large-origin-font { font-size: clamp(1.8rem, 5vw, 4.5rem); line-height: 1.2; font-weight: 750; color: #fff; }
 .daily-presentation-buttons button.is-font-active { background: #334155; color: #93c5fd; }
 
