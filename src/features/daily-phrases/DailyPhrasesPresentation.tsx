@@ -55,7 +55,7 @@ type Props = {
 
 const SLIDE_SECONDS = 10;
 const AUDIO_START_DELAY_MS = 350;
-const CELEBRATION_MS = 4200;
+const CELEBRATION_MS = 8400;
 const MILESTONE_MESSAGES = [
   "🎉 Sensacional! Você está evoluindo!",
   "🚀 Seu inglês está decolando!",
