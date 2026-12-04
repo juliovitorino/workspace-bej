@@ -78,7 +78,8 @@ function validateImageOverlays(data){
      !Number.isFinite(item.durationSeconds)||item.durationSeconds<=0||item.durationSeconds>600||
      !["top","center","bottom"].includes(item.position)||
      !Number.isFinite(item.widthPercent)||item.widthPercent<10||item.widthPercent>100||
-     (item.layout!==undefined&&!["overlay","split"].includes(item.layout))||
+     (item.layout!==undefined&&!["overlay","split","element"].includes(item.layout))||
+      (item.layout==="element"&&(!/\.png$/i.test(item.filename)||!Number.isFinite(item.elementX)||item.elementX<0||item.elementX>100||!Number.isFinite(item.elementY)||item.elementY<0||item.elementY>100||!Number.isFinite(item.elementScale)||item.elementScale<5||item.elementScale>200||!Number.isFinite(item.elementOpacity)||item.elementOpacity<0||item.elementOpacity>100))||
      (item.blurBackground!==undefined&&typeof item.blurBackground!=="boolean")||
       (item.blurIntensity!==undefined&&(!Number.isInteger(item.blurIntensity)||item.blurIntensity<0||item.blurIntensity>100))||
       (item.protectFromSilenceCuts!==undefined&&typeof item.protectFromSilenceCuts!=="boolean")||
@@ -269,6 +270,17 @@ function imageRenderArgs(source,overlays,intentionId){
    args.push("-i",item.file);
    const end=item.startSeconds+item.durationSeconds;
    const enabled="between(t,"+item.startSeconds+","+end+")";
+   if(item.layout==="element"){
+    // 100% scale means 20% of output width, independent of PNG source resolution.
+    const width=Math.max(2,Math.round(canvasW*0.2*item.elementScale/100/2)*2);
+    const opacity=(item.elementOpacity/100).toFixed(3);
+    filters.push("["+(i+1)+":v]format=rgba,scale="+width+":-2:flags=lanczos,format=rgba,colorchannelmixer=aa="+opacity+",setsar=1[el"+i+"]");
+    const x="max(0,min(W-w,W*"+(item.elementX/100).toFixed(4)+"-w/2))";
+    const y="max(0,min(H-h,H*"+(item.elementY/100).toFixed(4)+"-h/2))";
+    filters.push("["+current+"][el"+i+"]overlay=x='"+x+"':y='"+y+"':enable='"+enabled+"':eof_action=repeat:shortest=0[oe"+i+"]");
+    current="oe"+i;
+    continue;
+   }
    if(item.layout==="split"){
     if(horizontal){
      const mediaWidth=Math.round(canvasW*item.splitPercent/100/2)*2;
