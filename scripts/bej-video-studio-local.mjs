@@ -590,7 +590,7 @@ const server=createServer(async(req,res)=>{
    await run(python,["scripts/bej-video-captions.py",input,"--output",assFile,"--cues-output",transcriptFile],"Whisper · Transcrição do vídeo original");
    const cues=JSON.parse(readFileSync(transcriptFile,"utf-8"));
    if(!Array.isArray(cues)||!cues.length)throw Error("Whisper não encontrou falas.");
-   res.end(JSON.stringify({ok:true,script:cues.map(c=>c.text).join("\\n"),cues}));
+   res.end(JSON.stringify({ok:true,script:cues.map(c=>c.text).join("\n"),cues}));
   }catch(e){res.writeHead(500);res.end(JSON.stringify({error:e.message||"Falha na transcrição."}));}
   finally{busy=false;}
   return;
