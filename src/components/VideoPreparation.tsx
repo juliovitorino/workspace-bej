@@ -633,7 +633,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts: validCuts, finalManualCuts, silenceSettings, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
     let correctedSubtitles = subtitleCues.length ? subtitleCues : entry?.correctedSubtitles;
     try {
-    const portable = toVideoProject({ ...data, timelineCuts: validCuts, finalManualCuts, correctedSubtitles, schemaVersion: 1 });
+    const portable = toVideoProject({ ...data, timelineCuts: validCuts, finalManualCuts, correctedSubtitles, schemaVersion: 1, output: { aspectRatio: horizontal ? "16:9" : "9:16", format: "mp4" } });
     const url = URL.createObjectURL(new Blob([JSON.stringify(portable, null, 2)], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
@@ -686,7 +686,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     <div className="modal-backdrop" onMouseDown={onClose} style={{ zIndex: 1100 }}>
       <article className="detail-panel" role="dialog" aria-modal="true" aria-label="Preparar vídeo" onMouseDown={event => event.stopPropagation()} style={{ maxWidth: "760px" }}>
         <button type="button" className="close-button" onClick={onClose} aria-label="Fechar">×</button>
-        <h2>🎬 Preparar vídeo</h2>
+        <h2>🎬 {horizontal ? "BEJ Video Studio — 16:9" : "Preparar vídeo"}</h2>
         <section aria-label="Diagnóstico do ambiente" style={{border:"1px solid #888",borderRadius:"8px",padding:"0.75rem",marginBottom:"1rem"}}>
           <div style={{display:"flex",alignItems:"center",gap:"0.5rem",flexWrap:"wrap"}}>
             <button type="button" className="secondary-button" aria-expanded={environmentOpen} onClick={()=>setEnvironmentOpen(v=>!v)}>🛡️ Diagnóstico do ambiente {environment?.ok?"✅":environment?"⚠️":""} {environmentOpen?"▴":"▾"}</button>
