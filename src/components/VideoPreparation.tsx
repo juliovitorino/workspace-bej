@@ -22,6 +22,7 @@ interface Production {
   timelineCuts?: {startSeconds:number;endSeconds:number}[];
   finalManualCuts?: {startSeconds:number;endSeconds:number}[];
   silenceSettings?: SilenceSettings;
+  skipSilenceCuts?: boolean;
   correctedSubtitles?: SubtitleCue[];
 }
 interface CutCandidate { id: number; recognized: string; start: number; end: number; similarity: number; }
@@ -164,6 +165,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     }catch(e){setError(e instanceof Error?e.message:"Corte final inválido.");}
   }
   const [silenceSettings,setSilenceSettings] = useState<SilenceSettings>({...NEW_SILENCE_DEFAULTS});
+  const [skipSilenceCuts,setSkipSilenceCuts] = useState(false);
   const [localImages, setLocalImages] = useState<string[]>([]);
   const [imageLibraryError, setImageLibraryError] = useState("");
   const [imagesLoading, setImagesLoading] = useState(false);
@@ -423,6 +425,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       timelineCuts: validCuts,
       finalManualCuts:normalizeFinalManualCuts(finalManualCuts),
       silenceSettings,
+      skipSilenceCuts: horizontal && skipSilenceCuts,
       correctedSubtitles: existing?.correctedSubtitles,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
@@ -460,6 +463,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     setTimelineCuts(entry.timelineCuts ?? []);
     setFinalManualCuts(entry.finalManualCuts ?? []);
     setSilenceSettings(entry.silenceSettings ?? {...LEGACY_SILENCE_DEFAULTS});
+    setSkipSilenceCuts(horizontal && entry.skipSilenceCuts === true);
     setProposals([]); setSelections([]);
     setError("");
     setMessage("");
@@ -507,7 +511,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       try{
         const response=await fetch("http://127.0.0.1:4789/render-imported-subtitles",{
           method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts:[],finalManualCuts,silenceSettings})
+          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts:[],finalManualCuts,silenceSettings,...(horizontal?{skipSilenceCuts}:{})})
         });
         const result:{ok?:boolean;file?:string;note?:string;error?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização com legendas importadas.");
@@ -529,7 +533,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intentionId, script, customCuts:"", selections:[], usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts:[], finalManualCuts, silenceSettings, reviewSubtitles })
+        body: JSON.stringify({ intentionId, script, customCuts:"", selections:[], usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts:[], finalManualCuts, silenceSettings, reviewSubtitles,...(horizontal?{skipSilenceCuts}:{}) })
       });
       const result: { ok?: boolean; review?: boolean; cues?: SubtitleCue[]; previewUrl?: string; error?: string; file?: string; note?: string; timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
@@ -591,7 +595,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     try{
       const response=await fetch("http://127.0.0.1:4789"+(editingImportedSubtitles?"/render-imported-subtitles":"/render-subtitles"),{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts,finalManualCuts,silenceSettings}:{intentionId,cues:subtitleCues,timelineCuts,finalManualCuts,...(horizontal?{imageOverlays}: {})})
+        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts,finalManualCuts,silenceSettings,...(horizontal?{skipSilenceCuts}:{})}:{intentionId,cues:subtitleCues,timelineCuts,finalManualCuts,...(horizontal?{imageOverlays,skipSilenceCuts}: {})})
       });
       const result:{ok?:boolean;file?:string;error?:string;corrections?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
@@ -647,8 +651,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     if (!title.trim() || !script.trim()) { setError("Informe o título e o roteiro antes de exportar."); return; }
     if (usagePattern.trim() && parseMinutesSeconds(usagePatternStartText) === null) { setError("Corrija o início do padrão de uso antes de exportar."); return; }
     const entry = productions.find(value => value.id === selectedId);
-    const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays) && JSON.stringify(entry.timelineCuts ?? []) === JSON.stringify(validCuts) && JSON.stringify(entry.finalManualCuts ?? []) === JSON.stringify(finalManualCuts) && JSON.stringify(entry.silenceSettings ?? LEGACY_SILENCE_DEFAULTS) === JSON.stringify(silenceSettings)
-      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts: validCuts, finalManualCuts, silenceSettings, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+    const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays) && JSON.stringify(entry.timelineCuts ?? []) === JSON.stringify(validCuts) && JSON.stringify(entry.finalManualCuts ?? []) === JSON.stringify(finalManualCuts) && JSON.stringify(entry.silenceSettings ?? LEGACY_SILENCE_DEFAULTS) === JSON.stringify(silenceSettings) && (entry.skipSilenceCuts === true) === (horizontal && skipSilenceCuts)
+      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts: validCuts, finalManualCuts, silenceSettings, skipSilenceCuts:horizontal && skipSilenceCuts, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
     let correctedSubtitles = subtitleCues.length ? subtitleCues : entry?.correctedSubtitles;
     try {
     const portable = toVideoProject({ ...data, timelineCuts: validCuts, finalManualCuts, correctedSubtitles, schemaVersion: 1, output: { aspectRatio: horizontal ? "16:9" : "9:16", format: "mp4" } });
@@ -694,6 +698,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);
       setImportedSubtitleReview(incoming.correctedSubtitles?.length ? incoming.correctedSubtitles.map(cue=>({...cue})) : null);
     setSilenceSettings(incoming.silenceSettings ?? {...LEGACY_SILENCE_DEFAULTS});
+    setSkipSilenceCuts(horizontal && incoming.skipSilenceCuts === true);
       setProposals([]); setSelections([]);
       setMessage("Configuração importada. Cortes duplicados foram consolidados automaticamente, quando existentes. Confira as imagens locais e, se houver cortes personalizados, analise e aprove novamente antes de gerar o vídeo.");
       setError("");
@@ -809,7 +814,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <section aria-label="Configuração de cortes de silêncio" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>✂️ Cortes de silêncio — última etapa da edição</h3>
           <p>O BEJ gera primeiro um MP4 intermediário com B-roll, padrão de uso e legendas revisadas; depois cria outro intermediário com os cortes personalizados e de tesoura. Só então remove os silêncios, preservando a sincronização entre áudio e elementos já incorporados ao vídeo.</p>
-          {([["minSilence","Silêncio mínimo detectado",0.2,1.5],["minCut","Tempo mínimo removível",0.1,3],["margin","Margem preservada por lado",0.05,0.6]] as const).map(([key,label,min,max])=><label key={key} style={{display:"block",marginBottom:"0.8rem"}}>
+          {horizontal&&<label style={{display:"flex",gap:"0.5rem",alignItems:"center",marginBottom:"0.9rem"}}><input type="checkbox" checked={skipSilenceCuts} onChange={event=>setSkipSilenceCuts(event.target.checked)} /> Não cortar os silêncios</label>}
+          {(!horizontal||!skipSilenceCuts)&&([["minSilence","Silêncio mínimo detectado",0.2,1.5],["minCut","Tempo mínimo removível",0.1,3],["margin","Margem preservada por lado",0.05,0.6]] as const).map(([key,label,min,max])=><label key={key} style={{display:"block",marginBottom:"0.8rem"}}>
             {label}: <strong>{silenceSettings[key].toFixed(2)} s</strong>
             <input type="range" min={min} max={max} step={0.05} value={silenceSettings[key]} onChange={event=>setSilenceSettings(current=>({...current,[key]:Number(event.target.value)}))} style={{display:"block",width:"100%"}} />
           </label>)}
