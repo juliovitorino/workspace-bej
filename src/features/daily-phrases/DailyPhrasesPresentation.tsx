@@ -56,6 +56,30 @@ type Props = {
 const SLIDE_SECONDS = 10;
 const AUDIO_START_DELAY_MS = 350;
 const CELEBRATION_MS = 4200;
+const MILESTONE_MESSAGES = [
+  "🎉 Sensacional! Você está evoluindo!",
+  "🚀 Seu inglês está decolando!",
+  "🧠 Seu cérebro está criando novas conexões!",
+  "💪 Cada frase deixa você mais forte!",
+  "🔥 Você está mandando muito bem!",
+  "🌟 Continue assim! Seu futuro agradece!",
+  "🏆 Mais uma conquista desbloqueada!",
+  "🎯 Consistência é o segredo da fluência!",
+  "❤️ Você está investindo em você!",
+  "🇺🇸 You're doing great! Keep going!",
+  "⚡ Seu inglês melhora a cada repetição!",
+  "🗣️ Você está cada vez mais perto da fluência!",
+  "🎊 Mais uma etapa vencida na sua jornada!",
+  "💎 Pequenos passos, grandes resultados!",
+  "🌎 O mundo está ficando menor para você!",
+  "🥇 Você está construindo um hábito poderoso!",
+  "✨ A fluência nasce da prática diária!",
+  "🚀 Don't stop now! You've got this!",
+  "🧩 Cada frase é uma peça da sua fluência!",
+  "🎉 Brazilian English Journey: você consegue!"
+] as const;
+const MILESTONE_INTERVAL = 10;
+
 
 export function DailyPhrasesPresentation({ cards, initialIndex, language, sourceLanguage, onClose, shuffle, onToggleShuffle }: Props) {
   const [index, setIndex] = useState(initialIndex % cards.length);
@@ -63,6 +87,10 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
   const [controlsVisible, setControlsVisible] = useState(true);
   const [remaining, setRemaining] = useState(SLIDE_SECONDS * 1000);
   const [celebrating, setCelebrating] = useState(false);
+  const [celebrationMessage, setCelebrationMessage] = useState<{ title: string; description: string } | null>(null);
+  const completedCardsRef = useRef(new Set<string>());
+  const messageQueueRef = useRef<number[]>([]);
+  const lastMessageRef = useRef<number | null>(null);
   const [audioEnabled, setAudioEnabled] = useState(true);
   const [largeOriginFont, setLargeOriginFont] = useState(false);
   const audioStartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -103,20 +131,63 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
 
   const advance = useCallback(() => {
     if (celebrationRef.current || !cards.length) return;
-    if (indexRef.current === cards.length - 1) {
-      stopAudio();
-      celebrationRef.current = true;
-      setCelebrating(true);
-      celebrateCompletedSession("daily-phrases:presentation", "Rodada concluída!", `Você percorreu todas as ${cards.length} frases. Parabéns!`);
-      celebrationTimerRef.current = setTimeout(() => {
-        celebrationRef.current = false;
-        setCelebrating(false);
-        resetSlide(0);
-      }, CELEBRATION_MS);
-    } else {
+    const current = cards[indexRef.current];
+    if (!current) return;
+    completedCardsRef.current.add(current.id);
+    const count = completedCardsRef.current.size;
+    const finalCard = indexRef.current === cards.length - 1;
+    const milestone = count > 0 && count % MILESTONE_INTERVAL === 0;
+    if (!finalCard && !milestone) {
       resetSlide(indexRef.current + 1);
+      return;
     }
-  }, [cards.length, resetSlide, stopAudio]);
+    stopAudio();
+    deadlineRef.current = null;
+    celebrationRef.current = true;
+    setCelebrating(true);
+    let title: string;
+    let description: string;
+    if (finalCard) {
+      title = "Rodada concluída! 🎉";
+      description = `Você percorreu todas as ${cards.length} frases. Parabéns!`;
+    } else {
+      if (!messageQueueRef.current.length) {
+        const queue = Array.from({ length: MILESTONE_MESSAGES.length }, (_, i) => i);
+        for (let i = queue.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [queue[i], queue[j]] = [queue[j], queue[i]];
+        }
+        if (queue.length > 1 && queue[0] === lastMessageRef.current) {
+          [queue[0], queue[1]] = [queue[1], queue[0]];
+        }
+        messageQueueRef.current = queue;
+      }
+      const messageIndex = messageQueueRef.current.shift()!;
+      lastMessageRef.current = messageIndex;
+      title = MILESTONE_MESSAGES[messageIndex];
+      const progressMessages = [
+        `Parabéns, você é fera! Acabou de atingir ${count} cartões lidos!`,
+        `Meus parabéns! Você já estudou ${count} cartões nesta rodada!`,
+        `Incrível! Você acabou de completar ${count} cartões!`,
+        `Mais uma vitória: ${count} cartões concluídos!`,
+        `Você já praticou ${count} cartões. Continue assim!`
+      ];
+      description = progressMessages[(count / MILESTONE_INTERVAL - 1) % progressMessages.length];
+    }
+    setCelebrationMessage({ title, description });
+    celebrateCompletedSession(`daily-phrases:presentation:${finalCard ? "finished" : count}`, title, description);
+    celebrationTimerRef.current = setTimeout(() => {
+      celebrationTimerRef.current = null;
+      if (finalCard) completedCardsRef.current.clear();
+      remainingRef.current = SLIDE_SECONDS * 1000;
+      setRemaining(remainingRef.current);
+      deadlineRef.current = null;
+      setIndex(finalCard ? 0 : indexRef.current + 1);
+      celebrationRef.current = false;
+      setCelebrating(false);
+      setCelebrationMessage(null);
+    }, CELEBRATION_MS);
+  }, [cards, resetSlide, stopAudio]);
 
   const previous = useCallback(() => {
     if (celebrationRef.current || !cards.length) return;
@@ -125,6 +196,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
 
   const toggleShuffle = useCallback(() => {
     if (celebrationRef.current) return;
+    completedCardsRef.current.clear();
     resetSlide(0);
     onToggleShuffle();
   }, [onToggleShuffle, resetSlide]);
@@ -240,6 +312,13 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
         <span className="daily-presentation-caption daily-presentation-origin">{LANGUAGES[sourceLanguage].flag} IDIOMA DE ORIGEM</span>
         <p lang={sourceLanguage} className={largeOriginFont ? "is-large-origin-font" : undefined}>{card.source}</p>
       </div>
+      {celebrating && celebrationMessage && (
+        <div className="daily-presentation-milestone" role="status" aria-live="polite">
+          <span className="daily-presentation-milestone-symbol" aria-hidden="true">🎉 🏆 🎊</span>
+          <strong>{celebrationMessage.title}</strong>
+          <p>{celebrationMessage.description}</p>
+        </div>
+      )}
       <div className={`daily-presentation-controls ${controlsVisible ? "is-visible" : ""}`}>
         <span className="daily-presentation-count">{index + 1} / {cards.length}</span>
         <div className="daily-presentation-buttons">
