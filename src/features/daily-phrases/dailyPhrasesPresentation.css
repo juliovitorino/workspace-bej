@@ -101,3 +101,23 @@
 
 /* Match the level pill exactly and keep example marker alongside it. */
 .daily-presentation-badges { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; flex-shrink: 0; }
+
+/* Milestone overlay keeps the presentation visible while its timer and audio are paused. */
+.daily-presentation-milestone {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 28px;
+  text-align: center;
+  background: rgba(15, 23, 42, .96);
+  color: #fff;
+  pointer-events: none;
+}
+.daily-presentation-milestone-symbol { font-size: clamp(2.5rem, 8vw, 5rem); }
+.daily-presentation-milestone strong { max-width: 800px; font-size: clamp(1.5rem, 5vw, 3.25rem); line-height: 1.2; }
+.daily-presentation-milestone p { max-width: 760px; margin: 0; font-size: clamp(1.2rem, 3.5vw, 2rem); color: #fde68a; line-height: 1.35; }
