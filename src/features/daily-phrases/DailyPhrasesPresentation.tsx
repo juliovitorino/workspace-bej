@@ -31,6 +31,7 @@ function PresentationIcon({ name }: { name: PresentationIconName }) {
 export type PresentationCard = {
   id: string;
   intentionId: string;
+  isExample: boolean;
   target: string;
   source: string;
   level?: string;
@@ -216,7 +217,10 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
     <div className="daily-presentation" role="dialog" aria-modal="true" aria-label="BEJ Modo Apresentação">
       <div className="daily-presentation-top">
         <span className="daily-presentation-brand"><PresentationIcon name="presentation" /> BEJ · Apresentação</span>
-        {card.level && <span className="daily-presentation-level">{card.level}</span>}
+        <div className="daily-presentation-badges">
+          {card.level && <span className="daily-presentation-level">{card.level}</span>}
+          {card.isExample && <span className="daily-presentation-level" title="Exemplo" aria-label="Exemplo">E</span>}
+        </div>
       </div>
       <div className="daily-presentation-slide">
         <span className="daily-presentation-caption">{LANGUAGES[language].flag} IDIOMA ESTUDADO</span>
