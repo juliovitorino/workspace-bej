@@ -39,6 +39,7 @@ export interface VideoProject {
   timelineCuts?: {startSeconds:number;endSeconds:number}[];
   finalManualCuts?: {startSeconds:number;endSeconds:number}[];
   silenceSettings?: {minSilence:number;minCut:number;margin:number};
+  skipSilenceCuts?: boolean;
   correctedSubtitles?: {start:number;end:number;text:string;simultaneousText?:string}[];
   highlights: VideoHighlight[];
   cuts: VideoCut[];
@@ -126,6 +127,7 @@ export function toVideoProject(value: unknown): VideoProject {
         ...(image.blurBackground !== undefined ? {blurBackground: image.blurBackground} : {}),
         ...(image.layout === "split" ? {splitPercent: image.splitPercent!, splitPosition: image.splitPosition!} : {}) };
     }) : [],
+    skipSilenceCuts: p.intentionId?.startsWith("video-") && p.skipSilenceCuts === true,
     silenceSettings: (() => {
       if(p.silenceSettings===undefined)return {minSilence:0.55,minCut:2.0,margin:0.30};
       const settings=p.silenceSettings as Record<string,unknown>;
