@@ -707,7 +707,7 @@ const server=createServer(async(req,res)=>{
    let overlays;
    let usagePattern,usagePatternStart,usagePatternDuration;
    if(state){
-    overlays=validateImageOverlays({intentionId:data.intentionId,imageOverlays:state.imageOverlays});
+    overlays=validateImageOverlays({intentionId:data.intentionId,imageOverlays:data.imageOverlays??state.imageOverlays});
     usagePattern=state.usagePattern;usagePatternStart=state.usagePatternStart;usagePatternDuration=state.usagePatternDuration;
    }else{
     const silence=data.silenceSettings??{minSilence:0.55,minCut:2,margin:0.30};
