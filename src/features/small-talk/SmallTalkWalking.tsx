@@ -47,6 +47,7 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
   const [hasOriginal, setHasOriginal] = useState(false);
   const [editing, setEditing] = useState(false);
   const [presentation, setPresentation] = useState<SmallTalkPresentationData | null>(null);
+  const [presentationStartIndex, setPresentationStartIndex] = useState(0);
   const [answerDraft, setAnswerDraft] = useState('');
   const [editError, setEditError] = useState('');
   const [copyMessage, setCopyMessage] = useState('');
@@ -228,6 +229,19 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
       setCopyMessage('Pergunta copiada!');
     } catch { setCopyMessage('Não foi possível copiar. Verifique a permissão do navegador.'); }
   }
+  function presentationItemAt(position: number): SmallTalkPresentationData {
+    const item = items[position];
+    const overrides = readAnswerOverrides(window.localStorage);
+    const answer = Object.prototype.hasOwnProperty.call(overrides, item.id)
+      ? overrides[item.id].text ?? ''
+      : item.answer?.text || getSmallTalkActiveAnswer(item.id, window.localStorage);
+    return {
+      question: item.question?.text ?? '',
+      answer,
+      number: String(questionNumbers[item.id] ?? '—'),
+      topic: topicTitles[item.id] || item.source?.section || 'Small Talk'
+    };
+  }
   function openPresentation() {
     if (!current || editing) return;
     // Stop current speech/timers before opening. Closing does not resume the
@@ -235,12 +249,8 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
     stopAudio();
     setPaused(true);
     setPhase('paused');
-    setPresentation({
-      question: current.question?.text ?? '',
-      answer: activeAnswer(),
-      number: String(questionNumbers[current.id] ?? '—'),
-      topic: topicTitles[current.id] || current.source?.section || 'Small Talk'
-    });
+    setPresentationStartIndex(index);
+    setPresentation(presentationItemAt(index));
   }
   function openGoogleTranslate() {
     if (!current?.question?.text?.trim()) return;
@@ -302,6 +312,6 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
     {phase === 'complete' && <p>Você praticou {completed} perguntas nesta sessão.</p>}
     {!started && previous && <p className="settings-dialog-help">Última posição registrada: {previous.completed} perguntas concluídas. Este MVP recomeça do início por segurança.</p>}
     <button type="button" className="secondary-button" onClick={() => { stopAudio(); onExit(); }}>Voltar ao Small Talk</button>
-    {presentation && <SmallTalkPresentation data={presentation} onClose={() => setPresentation(null)} />}
+    {presentation && <SmallTalkPresentation data={presentation} onClose={() => setPresentation(null)} navigation={{ count: items.length, initialIndex: presentationStartIndex, getItem: presentationItemAt }} />}
   </section>;
 }
