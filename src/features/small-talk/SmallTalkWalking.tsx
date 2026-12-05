@@ -230,7 +230,7 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
     if (!current?.question?.text?.trim()) return;
     let answer = '';
     try { answer = activeAnswer().trim(); } catch { /* Translate the question even if storage is unavailable. */ }
-    const text = [current.question.text.trim(), answer].filter(Boolean).join('\\n\\n');
+    const text = [current.question.text.trim(), answer].filter(Boolean).join('\n\n');
     const url = new URL('https://translate.google.com/');
     url.searchParams.set('sl', 'en');
     url.searchParams.set('tl', 'pt');
