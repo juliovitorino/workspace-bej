@@ -49,6 +49,8 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
   const [editError, setEditError] = useState('');
   const [copyMessage, setCopyMessage] = useState('');
   const [pasteMessage, setPasteMessage] = useState('');
+  const [pendingHelpVisible, setPendingHelpVisible] = useState(false);
+  const pendingHelpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const generation = useRef(0);
   const skipped = useRef(0);
   const completionAnnounced = useRef(false);
@@ -56,6 +58,29 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
   const wakeLock = useRef<{ release(): Promise<void> } | null>(null);
   const current = items[index];
   const topicHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  function dismissPendingHelp() {
+    if (pendingHelpTimer.current !== null) clearTimeout(pendingHelpTimer.current);
+    pendingHelpTimer.current = null;
+    setPendingHelpVisible(false);
+  }
+
+  function showPendingHelp() {
+    if (pendingHelpTimer.current !== null) clearTimeout(pendingHelpTimer.current);
+    setPendingHelpVisible(true);
+    pendingHelpTimer.current = setTimeout(() => {
+      pendingHelpTimer.current = null;
+      setPendingHelpVisible(false);
+    }, 4000);
+  }
+
+  useEffect(() => {
+    dismissPendingHelp();
+    return () => {
+      if (pendingHelpTimer.current !== null) clearTimeout(pendingHelpTimer.current);
+      pendingHelpTimer.current = null;
+    };
+  }, [current?.id]);
 
   useEffect(() => {
     if (!started || !current) return;
@@ -188,6 +213,7 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
     try {
       saveAnswerOverride(current.id, answerDraft.trim(), current.answer?.text, window.localStorage);
       setHasOriginal(true);
+      dismissPendingHelp();
       setEditing(false);
       setEditError('');
       onAnswerSaved?.();
@@ -217,7 +243,8 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
     <header><h2>🚶 Small Talk — Modo Caminhada</h2><p>Responda em voz alta. Nenhum áudio da sua voz é gravado.</p></header>
     <p><strong>{completed} / {items.length}</strong> perguntas · Repetição <strong>{Math.min(repetition + 1, settings.repeatCount)} / {settings.repeatCount}</strong></p>
     {current && <h2 ref={topicHeadingRef} className="small-talk-walk-topic">{topicTitles[current.id] || current.source?.section || "Small Talk"}</h2>}
-    <h3>{current ? <><span className="small-talk-print-number" aria-label={`Pergunta ${questionNumbers[current.id] ?? '?'} no material impresso`}>{questionNumbers[current.id] ?? '?'}. </span>{current.question?.text}{!hasOriginal && <span className="small-talk-answer-indicator is-pending small-talk-walk-answer-indicator" role="img" aria-label="Sem resposta" title="Sem resposta">!</span>}</> : 'Treino concluído!'}</h3>
+    <h3>{current ? <><span className="small-talk-print-number" aria-label={`Pergunta ${questionNumbers[current.id] ?? '?'} no material impresso`}>{questionNumbers[current.id] ?? '?'}. </span>{current.question?.text}{!hasOriginal && <button type="button" className="small-talk-answer-indicator is-pending small-talk-walk-answer-indicator" onClick={showPendingHelp} aria-label="Esta pergunta está sem resposta. Toque para saber mais" aria-expanded={pendingHelpVisible} aria-controls="small-talk-walk-pending-help" title="Sem resposta">!</button>}</> : 'Treino concluído!'}</h3>
+    {pendingHelpVisible && !hasOriginal && current && <p id="small-talk-walk-pending-help" className="small-talk-walk-pending-help" role="status">Esta pergunta ainda não tem uma resposta definida.</p>}
     <p role="status">{phase === 'question' ? '🔊 Pergunta' : phase === 'thinking' ? '🎤 Sua vez de responder em voz alta' : phase === 'answer' ? '🔊 Resposta ativa' : phase === 'between' ? 'Próxima repetição' : phase === 'paused' ? 'Pausado' : phase === 'complete' ? 'Sessão concluída' : phase === 'error' ? 'Erro de áudio' : 'Pronto para começar'}</p>
     {settings.playDefaultAnswer && !hasOriginal && <p className="warning-banner">Esta pergunta não possui resposta ativa; será feita apenas a pausa para resposta espontânea.</p>}
     {error && <p role="alert">{error}</p>}
