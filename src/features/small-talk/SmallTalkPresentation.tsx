@@ -17,7 +17,7 @@ interface PresentationNavigation {
   getItem: (index: number) => SmallTalkPresentationData;
 }
 
-export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer }: { data: SmallTalkPresentationData; onClose: () => void; navigation?: PresentationNavigation; onSaveAnswer: (id: string, answer: string) => void }) {
+export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer, onSaveQuestion }: { data: SmallTalkPresentationData; onClose: () => void; navigation?: PresentationNavigation; onSaveAnswer: (id: string, answer: string) => void; onSaveQuestion: (id: string, question: string) => void }) {
   const [position, setPosition] = useState(navigation?.initialIndex ?? 0);
   const current = navigation ? navigation.getItem(position) : data;
   const scrollRef = useRef<HTMLElement>(null);
@@ -57,6 +57,8 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer 
     }
   }
   const [editing, setEditing] = useState(false);
+  const [editingQuestion, setEditingQuestion] = useState(false);
+  const [questionDraft, setQuestionDraft] = useState('');
   const [draft, setDraft] = useState('');
   const [feedback, setFeedback] = useState('');
   const [copied, setCopied] = useState(false);
@@ -66,10 +68,24 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer 
   function clearFeedbackTimer() { if (feedbackTimer.current !== null) clearTimeout(feedbackTimer.current); feedbackTimer.current = null; }
   function resetEditor() {
     activeItemRef.current = null;
-    setEditing(false); setDraft(''); setFeedback(''); setCopied(false); setPasteSuccess(false);
+    setEditing(false); setEditingQuestion(false); setQuestionDraft(''); setDraft(''); setFeedback(''); setCopied(false); setPasteSuccess(false);
     clearFeedbackTimer();
   }
+  function startQuestionEditor() {
+    if (editing) return;
+    stopPresentationAudio();
+    activeItemRef.current = current.id;
+    setQuestionDraft(current.question);
+    setFeedback('');
+    setEditingQuestion(true);
+  }
+  function saveQuestionEditor() {
+    if (!questionDraft.trim()) { setFeedback('Digite uma pergunta antes de salvar.'); return; }
+    try { onSaveQuestion(current.id, questionDraft.trim()); resetEditor(); }
+    catch { setFeedback('Não foi possível salvar a pergunta. Verifique o armazenamento local.'); }
+  }
   function startEditor() {
+    if (editingQuestion) return;
     stopPresentationAudio();
     activeItemRef.current = current.id;
     setDraft(current.answer);
@@ -109,7 +125,8 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer 
       const text = await navigator.clipboard.readText();
       if (activeItemRef.current !== id) return;
       if (!text) { setFeedback('A área de transferência está vazia.'); return; }
-      setDraft(text); setFeedback('Resposta colada!'); setPasteSuccess(true);
+      if (editingQuestion) setQuestionDraft(text); else setDraft(text);
+      setFeedback(editingQuestion ? 'Pergunta colada!' : 'Resposta colada!'); setPasteSuccess(true);
       clearFeedbackTimer();
       feedbackTimer.current = setTimeout(() => { setPasteSuccess(false); setFeedback(''); }, 2000);
     } catch {
@@ -117,7 +134,7 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer 
     }
   }
   function requestNavigate(offset: number) {
-    if (editing && draft !== current.answer && !window.confirm('Descartar as alterações não salvas da resposta?')) return;
+    if (((editing && draft !== current.answer) || (editingQuestion && questionDraft !== current.question)) && !window.confirm('Descartar as alterações não salvas?')) return;
     stopPresentationAudio(); resetEditor(); navigate(offset);
   }
   function requestClose() {
@@ -194,15 +211,23 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer 
             <div className="small-talk-presentation-label-actions">
               <button type="button" className="small-talk-presentation-action" onClick={() => toggleAudio('question')} disabled={!current.question.trim()} aria-label={playing === 'question' ? 'Parar áudio da pergunta' : 'Ouvir pergunta'} title={playing === 'question' ? 'Parar áudio da pergunta' : 'Ouvir pergunta'}><SmallTalkIcon name={playing === 'question' ? 'stop' : 'volume'}/></button>
               <button type="button" className="small-talk-presentation-action" onClick={copyQuestion} aria-label="Copiar pergunta" title="Copiar pergunta"><SmallTalkIcon name={copied ? 'check' : 'copy'}/></button>
+              {!editingQuestion && <button type="button" className="small-talk-presentation-action" onClick={startQuestionEditor} aria-label="Editar pergunta" title="Editar pergunta"><SmallTalkIcon name="edit"/></button>}
             </div>
           </div>
-          <h2 className="small-talk-presentation-question">{current.question}</h2>
+          {editingQuestion ? <div className="small-talk-presentation-editor">
+            <textarea aria-label="Editar pergunta" value={questionDraft} onChange={event => { setQuestionDraft(event.target.value); setFeedback(''); }} rows={4} autoFocus spellCheck lang="en-US" style={{ fontSize: 'var(--small-talk-presentation-font)' }}/>
+            <div className="small-talk-presentation-editor-actions">
+              <button type="button" onClick={pasteAnswer}><SmallTalkIcon name={pasteSuccess ? 'check' : 'paste'}/> Colar</button>
+              <button type="button" onClick={resetEditor}>Cancelar</button>
+              <button type="button" onClick={saveQuestionEditor}><SmallTalkIcon name="check"/> Salvar pergunta</button>
+            </div>
+          </div> : <h2 className="small-talk-presentation-question">{current.question}</h2>}
           <hr />
           <div className="small-talk-presentation-label-row">
             <p className="small-talk-presentation-label">MINHA RESPOSTA</p>
             {!editing && <div className="small-talk-presentation-label-actions">
               <button type="button" className="small-talk-presentation-action" onClick={() => toggleAudio('answer')} disabled={!current.answer.trim()} aria-label={playing === 'answer' ? 'Parar áudio da resposta' : 'Ouvir resposta'} title={playing === 'answer' ? 'Parar áudio da resposta' : 'Ouvir resposta'}><SmallTalkIcon name={playing === 'answer' ? 'stop' : 'volume'}/></button>
-              <button type="button" className="small-talk-presentation-action" onClick={startEditor} aria-label="Editar resposta" title="Editar resposta"><SmallTalkIcon name="edit"/></button>
+              <button type="button" className="small-talk-presentation-action" onClick={startEditor} disabled={editingQuestion} aria-label="Editar resposta" title="Editar resposta"><SmallTalkIcon name="edit"/></button>
             </div>}
           </div>
           {editing ? <div className="small-talk-presentation-editor">
