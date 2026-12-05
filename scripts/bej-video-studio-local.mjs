@@ -789,7 +789,8 @@ const server=createServer(async(req,res)=>{
      stageStart=Date.now();
      const silence=state?.silenceSettings??data.silenceSettings;
      if(!silence)throw Error("Parâmetros de silêncio ausentes.");
-     await finalSilence(composed,silenced,silence,data.intentionId,state?.skipSilenceCuts===true||data.skipSilenceCuts===true,overlays);
+     const skipSilenceCuts=typeof data.skipSilenceCuts==="boolean"?data.skipSilenceCuts:state?.skipSilenceCuts===true;
+     await finalSilence(composed,silenced,silence,data.intentionId,skipSilenceCuts,overlays);
      stages.push({label:"16:9 · Cortes finais de silêncio",ms:Date.now()-stageStart});
      stageStart=Date.now();
      await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin","-i",silenced,"-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary],"16:9 · Codificação final");
