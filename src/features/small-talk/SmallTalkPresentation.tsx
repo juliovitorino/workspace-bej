@@ -19,7 +19,15 @@ interface PresentationNavigation {
 
 export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer, onSaveQuestion }: { data: SmallTalkPresentationData; onClose: () => void; navigation?: PresentationNavigation; onSaveAnswer: (id: string, answer: string) => void; onSaveQuestion: (id: string, question: string) => void }) {
   const [position, setPosition] = useState(navigation?.initialIndex ?? 0);
-  const current = navigation ? navigation.getItem(position) : data;
+  const [answeredOnly, setAnsweredOnly] = useState(false);
+  const allIndices = navigation ? Array.from({ length: navigation.count }, (_, index) => index) : [0];
+  const eligibleIndices = answeredOnly && navigation
+    ? allIndices.filter(index => Boolean(navigation.getItem(index).answer.trim()))
+    : allIndices;
+  const selectedIndex = eligibleIndices.includes(position) ? position : (eligibleIndices[0] ?? -1);
+  const current = navigation && selectedIndex >= 0 ? navigation.getItem(selectedIndex) : data;
+  const visiblePosition = eligibleIndices.indexOf(selectedIndex);
+  const noAnsweredQuestions = answeredOnly && eligibleIndices.length === 0;
   const scrollRef = useRef<HTMLElement>(null);
   const [playing, setPlaying] = useState<'question' | 'answer' | null>(null);
   const audioRef = useRef<{ kind: 'question' | 'answer'; utterance: SpeechSynthesisUtterance } | null>(null);
@@ -133,12 +141,19 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
       if (activeItemRef.current === id) setFeedback('Permita acesso à área de transferência ou cole manualmente no campo.');
     }
   }
+  function toggleAnsweredOnly() {
+    if (((editing && draft !== current.answer) || (editingQuestion && questionDraft !== current.question)) &&
+      !window.confirm('Descartar as alterações não salvas?')) return;
+    stopPresentationAudio(); resetEditor();
+    setAnsweredOnly(value => !value);
+    scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+  }
   function requestNavigate(offset: number) {
     if (((editing && draft !== current.answer) || (editingQuestion && questionDraft !== current.question)) && !window.confirm('Descartar as alterações não salvas?')) return;
     stopPresentationAudio(); resetEditor(); navigate(offset);
   }
   function requestClose() {
-    if (editing && draft !== current.answer && !window.confirm('Descartar as alterações não salvas da resposta?')) return;
+    if (((editing && draft !== current.answer) || (editingQuestion && questionDraft !== current.question)) && !window.confirm('Descartar as alterações não salvas?')) return;
     stopPresentationAudio(); resetEditor(); onClose();
   }
   useEffect(() => () => {
@@ -147,9 +162,9 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
   }, []);
   function navigate(offset: number) {
     if (!navigation) return;
-    const next = position + offset;
-    if (next < 0 || next >= navigation.count) return;
-    setPosition(next);
+    const next = visiblePosition + offset;
+    if (next < 0 || next >= eligibleIndices.length) return;
+    setPosition(eligibleIndices[next]);
     scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
   }
   function openGoogleTranslate() {
@@ -197,6 +212,7 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
       <header className="small-talk-presentation-header">
         <strong id="small-talk-presentation-title">Small Talk · Apresentação</strong>
         <div className="small-talk-presentation-toolbar" role="group" aria-label="Controles da apresentação">
+          <button type="button" onClick={toggleAnsweredOnly} aria-pressed={answeredOnly} aria-label="Somente perguntas respondidas" title={answeredOnly ? 'Filtro ativado: somente respondidas' : 'Filtro desativado: todas as perguntas'} className={answeredOnly ? 'small-talk-presentation-filter-active' : undefined}><SmallTalkIcon name={answeredOnly ? 'answered-only' : 'all-questions'}/></button>
           <button type="button" onClick={openGoogleTranslate} disabled={!current.question.trim() && !current.answer.trim()} aria-label="Traduzir pergunta e resposta no Google Tradutor" title="Abrir Google Tradutor"><SmallTalkIcon name="translate"/></button>
           <button type="button" aria-label="Diminuir fonte" title="Diminuir fonte" disabled={fontSize <= 18} onClick={() => setFontSize(v => Math.max(18, v - 2))}>A−</button>
           <button type="button" aria-label="Aumentar fonte" title="Aumentar fonte" disabled={fontSize >= 48} onClick={() => setFontSize(v => Math.min(48, v + 2))}>A+</button>
@@ -206,6 +222,8 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
       <main ref={scrollRef} className="small-talk-presentation-scroll" tabIndex={0} aria-label="Pergunta e resposta; role para ler todo o conteúdo">
         <div className="small-talk-presentation-content" style={{ '--small-talk-presentation-font': `${fontSize}px` } as CSSProperties}>
           <p className="small-talk-presentation-topic">{current.topic}</p>
+          {noAnsweredQuestions && <p className="small-talk-presentation-empty" role="status">Nenhuma pergunta com resposta neste tópico. Desative o filtro para visualizar todas as perguntas.</p>}
+          {!noAnsweredQuestions && <>
           <div className="small-talk-presentation-label-row">
             <p className="small-talk-presentation-label">PERGUNTA {current.number}</p>
             <div className="small-talk-presentation-label-actions">
@@ -239,14 +257,15 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
             </div>
           </div> : current.answer.trim() ? <p className="small-talk-presentation-answer">{current.answer}</p> : <p className="small-talk-presentation-empty">Esta pergunta ainda não tem uma resposta definida.</p>}
           {feedback && <p className="small-talk-presentation-feedback" role="status">{feedback}</p>}
+          </>}
         </div>
       </main>
       {navigation && <nav className="small-talk-presentation-navigation" aria-label="Navegação entre perguntas">
-        <button type="button" onClick={() => requestNavigate(-1)} disabled={position === 0} aria-label="Pergunta anterior" title="Previous">
+        <button type="button" onClick={() => requestNavigate(-1)} disabled={visiblePosition <= 0} aria-label="Pergunta anterior" title="Previous">
           <SmallTalkIcon name="arrow-left"/> <span>Previous</span>
         </button>
-        <span className="small-talk-presentation-position" aria-live="polite">{position + 1} / {navigation.count}</span>
-        <button type="button" onClick={() => requestNavigate(1)} disabled={position >= navigation.count - 1} aria-label="Próxima pergunta" title="Next">
+        <span className="small-talk-presentation-position" aria-live="polite">{noAnsweredQuestions ? 0 : visiblePosition + 1} / {eligibleIndices.length}</span>
+        <button type="button" onClick={() => requestNavigate(1)} disabled={visiblePosition < 0 || visiblePosition >= eligibleIndices.length - 1} aria-label="Próxima pergunta" title="Next">
           <span>Next</span> <SmallTalkIcon name="arrow-right"/>
         </button>
       </nav>}

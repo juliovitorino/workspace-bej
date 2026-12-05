@@ -503,3 +503,10 @@
 /* Compact audio + action controls beside each presentation label. */
 .small-talk-presentation-label-actions { display: flex; align-items: center; gap: .5rem; flex-shrink: 0; }
 .small-talk-presentation-label-actions .small-talk-presentation-action:disabled { opacity: .4; cursor: not-allowed; }
+
+/* Filtro de perguntas respondidas: estado ativo distinguível por cor e SVG. */
+.small-talk-presentation-toolbar .small-talk-presentation-filter-active {
+  color: #15803d;
+  border-color: #15803d;
+  background: rgba(22, 163, 74, 0.12);
+}

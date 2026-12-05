@@ -3,7 +3,7 @@ export type SmallTalkIconName =
   | 'duplicate' | 'star' | 'eye' | 'eye-off' | 'edit' | 'trash' | 'printer'
   | 'clipboard' | 'globe' | 'settings' | 'arrow-up' | 'arrow-down'
   | 'arrow-left' | 'arrow-right' | 'plus' | 'minus' | 'play' | 'pause' | 'skip' | 'restart'
-  | 'sort' | 'copy' | 'paste' | 'check' | 'close' | 'translate' | 'presentation' | 'volume' | 'stop';
+  | 'sort' | 'copy' | 'paste' | 'check' | 'close' | 'translate' | 'presentation' | 'volume' | 'stop' | 'answered-only' | 'all-questions';
 
 export function SmallTalkIcon({ name, filled = false }: { name: SmallTalkIconName; filled?: boolean }) {
   return <svg aria-hidden="true" focusable="false" width="21" height="21" viewBox="0 0 24 24"
@@ -31,6 +31,8 @@ export function SmallTalkIcon({ name, filled = false }: { name: SmallTalkIconNam
     {name === 'sort' && <><path d="M7 19V5m-4 4 4-4 4 4m6-4v14m-4-4 4 4 4-4"/></>}
     {name === 'volume' && <><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></>}
     {name === 'stop' && <rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/>}
+    {name === 'answered-only' && <><path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.8-.9L3 20l1.2-4.7A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="m8 11.7 2.6 2.6 5.4-5.4"/></>}
+    {name === 'all-questions' && <><path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.8-.9L3 20l1.2-4.7A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M8.5 11.5h7"/></>}
     {name === 'copy' && <><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></>}
     {name === 'paste' && <><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M12 12v7m-3-3 3 3 3-3M16 9h5"/></>}
     {name === 'presentation' && <><rect x="3" y="4" width="18" height="15" rx="2"/><path d="M8 22h8M12 19v3m-3-13h6m-6 4h6"/></>}
