@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { isAuthorMode } from '../../utils/authorMode';
 import { AI_PROVIDER_CHANGED_EVENT, aiAssetPath, getAIProvider, type AIProvider } from '../../config/aiProvider';
@@ -1426,7 +1426,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
           </div>
         </header>
         <main className="small-talk-presentation-scroll" tabIndex={0} aria-label="Pergunta e resposta; role para ler todo o conteúdo">
-          <div className="small-talk-presentation-content" style={{ '--small-talk-presentation-font': `${presentationFontSize}px` } as React.CSSProperties}>
+          <div className="small-talk-presentation-content" style={{ '--small-talk-presentation-font': `${presentationFontSize}px` } as CSSProperties}>
             <p className="small-talk-presentation-topic">{presentation.topic}</p>
             <p className="small-talk-presentation-label">PERGUNTA {presentation.number}</p>
             <h2 className="small-talk-presentation-question">{presentation.question}</h2>
