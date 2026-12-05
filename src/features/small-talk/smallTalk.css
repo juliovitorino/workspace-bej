@@ -473,3 +473,29 @@
   .small-talk-presentation-navigation { gap: .3rem; }
   .small-talk-presentation-navigation button { min-width: 78px; padding: .35rem .4rem; }
 }
+
+/* Inline editing and clipboard actions inside the Small Talk presentation. */
+.small-talk-presentation-label-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.small-talk-presentation-label-row .small-talk-presentation-label { margin: 1.25rem 0 .75rem; }
+.small-talk-presentation-action {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  min-width: 44px; min-height: 44px; border: 1px solid #66799a; border-radius: .65rem;
+  background: #21334e; color: #f0f4ff; cursor: pointer;
+}
+.small-talk-presentation-editor { display: grid; gap: .8rem; margin-bottom: 2rem; }
+.small-talk-presentation-editor textarea {
+  width: 100%; box-sizing: border-box; min-height: 180px; resize: vertical;
+  padding: .85rem; border: 1px solid #66799a; border-radius: .75rem;
+  background: #15243a; color: #edf2ff; font-family: inherit; line-height: 1.5;
+}
+.small-talk-presentation-editor-actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; }
+.small-talk-presentation-editor-actions button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  min-height: 44px; padding: .5rem .75rem; border: 1px solid #66799a;
+  border-radius: .65rem; background: #21334e; color: #f0f4ff; font: inherit; cursor: pointer;
+}
+.small-talk-presentation-editor-actions button:last-child { background: #235d9c; }
+.small-talk-presentation-action:focus-visible,
+.small-talk-presentation-editor-actions button:focus-visible,
+.small-talk-presentation-editor textarea:focus-visible { outline: 2px solid #9cb5ff; outline-offset: 2px; }
+.small-talk-presentation-feedback { color: #f6d894; font-size: 1rem; margin: .5rem 0 1rem; }

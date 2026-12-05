@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { SmallTalkIcon } from './SmallTalkIcon';
 
 export interface SmallTalkPresentationData {
+  id: string;
   question: string;
   answer: string;
   number: string;
@@ -15,10 +16,78 @@ interface PresentationNavigation {
   getItem: (index: number) => SmallTalkPresentationData;
 }
 
-export function SmallTalkPresentation({ data, onClose, navigation }: { data: SmallTalkPresentationData; onClose: () => void; navigation?: PresentationNavigation }) {
+export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer }: { data: SmallTalkPresentationData; onClose: () => void; navigation?: PresentationNavigation; onSaveAnswer: (id: string, answer: string) => void }) {
   const [position, setPosition] = useState(navigation?.initialIndex ?? 0);
   const current = navigation ? navigation.getItem(position) : data;
   const scrollRef = useRef<HTMLElement>(null);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [feedback, setFeedback] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [pasteSuccess, setPasteSuccess] = useState(false);
+  const activeItemRef = useRef<string | null>(null);
+  const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  function clearFeedbackTimer() { if (feedbackTimer.current !== null) clearTimeout(feedbackTimer.current); feedbackTimer.current = null; }
+  function resetEditor() {
+    activeItemRef.current = null;
+    setEditing(false); setDraft(''); setFeedback(''); setCopied(false); setPasteSuccess(false);
+    clearFeedbackTimer();
+  }
+  function startEditor() {
+    activeItemRef.current = current.id;
+    setDraft(current.answer);
+    setFeedback('');
+    setEditing(true);
+  }
+  function saveEditor() {
+    if (!draft.trim()) { setFeedback('Digite uma resposta antes de salvar.'); return; }
+    try { onSaveAnswer(current.id, draft.trim()); resetEditor(); }
+    catch { setFeedback('Não foi possível salvar. Verifique o armazenamento local.'); }
+  }
+  async function copyQuestion() {
+    const text = current.question;
+    if (!text.trim()) return;
+    let success = false;
+    try { await navigator.clipboard.writeText(text); success = true; } catch { /* fallback */ }
+    if (!success) {
+      const field = document.createElement('textarea');
+      field.value = text; field.readOnly = true; field.style.position = 'fixed'; field.style.opacity = '0';
+      document.body.appendChild(field);
+      try { field.focus(); field.select(); success = document.execCommand('copy'); } catch { /* blocked */ }
+      finally { field.remove(); }
+    }
+    setFeedback(success ? 'Pergunta copiada!' : 'Não foi possível copiar. Verifique a permissão do navegador.');
+    if (success) {
+      setCopied(true); clearFeedbackTimer();
+      feedbackTimer.current = setTimeout(() => { setCopied(false); setFeedback(''); }, 2000);
+    }
+  }
+  async function pasteAnswer() {
+    const id = activeItemRef.current;
+    if (!id) return;
+    if (!navigator.clipboard?.readText) {
+      setFeedback('Use Colar do teclado para inserir a resposta neste navegador.'); return;
+    }
+    try {
+      const text = await navigator.clipboard.readText();
+      if (activeItemRef.current !== id) return;
+      if (!text) { setFeedback('A área de transferência está vazia.'); return; }
+      setDraft(text); setFeedback('Resposta colada!'); setPasteSuccess(true);
+      clearFeedbackTimer();
+      feedbackTimer.current = setTimeout(() => { setPasteSuccess(false); setFeedback(''); }, 2000);
+    } catch {
+      if (activeItemRef.current === id) setFeedback('Permita acesso à área de transferência ou cole manualmente no campo.');
+    }
+  }
+  function requestNavigate(offset: number) {
+    if (editing && draft !== current.answer && !window.confirm('Descartar as alterações não salvas da resposta?')) return;
+    resetEditor(); navigate(offset);
+  }
+  function requestClose() {
+    if (editing && draft !== current.answer && !window.confirm('Descartar as alterações não salvas da resposta?')) return;
+    resetEditor(); onClose();
+  }
+  useEffect(() => () => { if (feedbackTimer.current !== null) clearTimeout(feedbackTimer.current); }, []);
   function navigate(offset: number) {
     if (!navigation) return;
     const next = position + offset;
@@ -41,7 +110,7 @@ export function SmallTalkPresentation({ data, onClose, navigation }: { data: Sma
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  onCloseRef.current = requestClose;
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -74,25 +143,39 @@ export function SmallTalkPresentation({ data, onClose, navigation }: { data: Sma
           <button type="button" onClick={openGoogleTranslate} disabled={!current.question.trim() && !current.answer.trim()} aria-label="Traduzir pergunta e resposta no Google Tradutor" title="Abrir Google Tradutor"><SmallTalkIcon name="translate"/></button>
           <button type="button" aria-label="Diminuir fonte" title="Diminuir fonte" disabled={fontSize <= 18} onClick={() => setFontSize(v => Math.max(18, v - 2))}>A−</button>
           <button type="button" aria-label="Aumentar fonte" title="Aumentar fonte" disabled={fontSize >= 48} onClick={() => setFontSize(v => Math.min(48, v + 2))}>A+</button>
-          <button ref={closeRef} type="button" aria-label="Fechar apresentação" title="Voltar ao Small Talk" onClick={onClose}><SmallTalkIcon name="close"/></button>
+          <button ref={closeRef} type="button" aria-label="Fechar apresentação" title="Voltar ao Small Talk" onClick={requestClose}><SmallTalkIcon name="close"/></button>
         </div>
       </header>
       <main ref={scrollRef} className="small-talk-presentation-scroll" tabIndex={0} aria-label="Pergunta e resposta; role para ler todo o conteúdo">
         <div className="small-talk-presentation-content" style={{ '--small-talk-presentation-font': `${fontSize}px` } as CSSProperties}>
           <p className="small-talk-presentation-topic">{current.topic}</p>
-          <p className="small-talk-presentation-label">PERGUNTA {current.number}</p>
+          <div className="small-talk-presentation-label-row">
+            <p className="small-talk-presentation-label">PERGUNTA {current.number}</p>
+            <button type="button" className="small-talk-presentation-action" onClick={copyQuestion} aria-label="Copiar pergunta" title="Copiar pergunta"><SmallTalkIcon name={copied ? 'check' : 'copy'}/></button>
+          </div>
           <h2 className="small-talk-presentation-question">{current.question}</h2>
           <hr />
-          <p className="small-talk-presentation-label">MINHA RESPOSTA</p>
-          {current.answer.trim() ? <p className="small-talk-presentation-answer">{current.answer}</p> : <p className="small-talk-presentation-empty">Esta pergunta ainda não tem uma resposta definida.</p>}
+          <div className="small-talk-presentation-label-row">
+            <p className="small-talk-presentation-label">MINHA RESPOSTA</p>
+            {!editing && <button type="button" className="small-talk-presentation-action" onClick={startEditor} aria-label="Editar resposta" title="Editar resposta"><SmallTalkIcon name="edit"/></button>}
+          </div>
+          {editing ? <div className="small-talk-presentation-editor">
+            <textarea aria-label="Editar minha resposta" value={draft} onChange={event => { setDraft(event.target.value); setFeedback(''); }} rows={7} autoFocus style={{ fontSize: 'var(--small-talk-presentation-font)' }}/>
+            <div className="small-talk-presentation-editor-actions">
+              <button type="button" onClick={pasteAnswer}><SmallTalkIcon name={pasteSuccess ? 'check' : 'paste'}/> Colar</button>
+              <button type="button" onClick={resetEditor}>Cancelar</button>
+              <button type="button" onClick={saveEditor}><SmallTalkIcon name="check"/> Salvar</button>
+            </div>
+          </div> : current.answer.trim() ? <p className="small-talk-presentation-answer">{current.answer}</p> : <p className="small-talk-presentation-empty">Esta pergunta ainda não tem uma resposta definida.</p>}
+          {feedback && <p className="small-talk-presentation-feedback" role="status">{feedback}</p>}
         </div>
       </main>
       {navigation && <nav className="small-talk-presentation-navigation" aria-label="Navegação entre perguntas">
-        <button type="button" onClick={() => navigate(-1)} disabled={position === 0} aria-label="Pergunta anterior" title="Previous">
+        <button type="button" onClick={() => requestNavigate(-1)} disabled={position === 0} aria-label="Pergunta anterior" title="Previous">
           <SmallTalkIcon name="arrow-left"/> <span>Previous</span>
         </button>
         <span className="small-talk-presentation-position" aria-live="polite">{position + 1} / {navigation.count}</span>
-        <button type="button" onClick={() => navigate(1)} disabled={position >= navigation.count - 1} aria-label="Próxima pergunta" title="Next">
+        <button type="button" onClick={() => requestNavigate(1)} disabled={position >= navigation.count - 1} aria-label="Próxima pergunta" title="Next">
           <span>Next</span> <SmallTalkIcon name="arrow-right"/>
         </button>
       </nav>}
