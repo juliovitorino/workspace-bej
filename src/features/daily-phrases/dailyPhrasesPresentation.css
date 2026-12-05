@@ -141,3 +141,16 @@
 @media (max-width: 550px) {
   .daily-presentation-paused-actions { padding: 6px 8px; }
 }
+
+/* Keep the non-repeat control accessible on narrow Safari/iPhone viewports. */
+.daily-presentation-controls { min-width: 0; }
+.daily-presentation-buttons { min-width: 0; flex: 1 1 auto; }
+.daily-presentation-buttons button { flex: 0 0 auto; }
+@media (max-width: 550px) {
+  .daily-presentation-controls { gap: 2px; }
+  .daily-presentation-count { min-width: 37px; flex: 0 0 auto; font-size: .7rem; }
+  .daily-presentation-time { min-width: 44px; flex: 0 0 auto; font-size: .7rem; }
+  .daily-presentation-buttons { gap: 0; justify-content: space-around; }
+  .daily-presentation-buttons button { min-width: 27px; min-height: 40px; padding: 2px; }
+  .daily-presentation-buttons button svg { width: 17px; height: 17px; }
+}
