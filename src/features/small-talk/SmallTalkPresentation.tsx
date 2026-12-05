@@ -9,7 +9,23 @@ export interface SmallTalkPresentationData {
   topic: string;
 }
 
-export function SmallTalkPresentation({ data, onClose }: { data: SmallTalkPresentationData; onClose: () => void }) {
+interface PresentationNavigation {
+  count: number;
+  initialIndex: number;
+  getItem: (index: number) => SmallTalkPresentationData;
+}
+
+export function SmallTalkPresentation({ data, onClose, navigation }: { data: SmallTalkPresentationData; onClose: () => void; navigation?: PresentationNavigation }) {
+  const [position, setPosition] = useState(navigation?.initialIndex ?? 0);
+  const current = navigation ? navigation.getItem(position) : data;
+  const scrollRef = useRef<HTMLElement>(null);
+  function navigate(offset: number) {
+    if (!navigation) return;
+    const next = position + offset;
+    if (next < 0 || next >= navigation.count) return;
+    setPosition(next);
+    scrollRef.current?.scrollTo({ top: 0, behavior: 'instant' });
+  }
   const [fontSize, setFontSize] = useState(26);
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -49,16 +65,25 @@ export function SmallTalkPresentation({ data, onClose }: { data: SmallTalkPresen
           <button ref={closeRef} type="button" aria-label="Fechar apresentação" title="Voltar ao Small Talk" onClick={onClose}><SmallTalkIcon name="close"/></button>
         </div>
       </header>
-      <main className="small-talk-presentation-scroll" tabIndex={0} aria-label="Pergunta e resposta; role para ler todo o conteúdo">
+      <main ref={scrollRef} className="small-talk-presentation-scroll" tabIndex={0} aria-label="Pergunta e resposta; role para ler todo o conteúdo">
         <div className="small-talk-presentation-content" style={{ '--small-talk-presentation-font': `${fontSize}px` } as CSSProperties}>
-          <p className="small-talk-presentation-topic">{data.topic}</p>
-          <p className="small-talk-presentation-label">PERGUNTA {data.number}</p>
-          <h2 className="small-talk-presentation-question">{data.question}</h2>
+          <p className="small-talk-presentation-topic">{current.topic}</p>
+          <p className="small-talk-presentation-label">PERGUNTA {current.number}</p>
+          <h2 className="small-talk-presentation-question">{current.question}</h2>
           <hr />
           <p className="small-talk-presentation-label">MINHA RESPOSTA</p>
-          {data.answer.trim() ? <p className="small-talk-presentation-answer">{data.answer}</p> : <p className="small-talk-presentation-empty">Esta pergunta ainda não tem uma resposta definida.</p>}
+          {current.answer.trim() ? <p className="small-talk-presentation-answer">{current.answer}</p> : <p className="small-talk-presentation-empty">Esta pergunta ainda não tem uma resposta definida.</p>}
         </div>
       </main>
+      {navigation && <nav className="small-talk-presentation-navigation" aria-label="Navegação entre perguntas">
+        <button type="button" onClick={() => navigate(-1)} disabled={position === 0} aria-label="Pergunta anterior" title="Previous">
+          <SmallTalkIcon name="arrow-left"/> <span>Previous</span>
+        </button>
+        <span className="small-talk-presentation-position" aria-live="polite">{position + 1} / {navigation.count}</span>
+        <button type="button" onClick={() => navigate(1)} disabled={position >= navigation.count - 1} aria-label="Próxima pergunta" title="Next">
+          <span>Next</span> <SmallTalkIcon name="arrow-right"/>
+        </button>
+      </nav>}
     </div>, document.body
   );
 }
