@@ -394,7 +394,7 @@
 }
 
 /* Walking mode: compact single-row controls and contextual answer editor. */
-.small-talk-walk .small-talk-walk-controls { display: flex; flex-wrap: nowrap; gap: .5rem; align-items: center; }
+.small-talk-walk .small-talk-walk-controls { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .small-talk-walk .small-talk-walk-controls .small-talk-walk-icon-button {
   display: inline-flex; align-items: center; justify-content: center;
   flex: 0 0 auto; min-width: 48px; width: 52px; height: 52px; padding: 0;
