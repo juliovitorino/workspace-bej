@@ -375,6 +375,9 @@
 .small-talk-question-card.small-talk-card-pending { border-color: #c48b2e; background: rgba(196, 139, 46, .065); }
 .small-talk-answer-indicator { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; font-size: .85rem; font-weight: 800; }
 .small-talk-answer-indicator.is-pending { color: #8b5800; background: #fff0ca; border: 1px solid #c48b2e; }
+.small-talk-walk-answer-indicator { display: inline-flex; vertical-align: middle; margin-inline-start: .55rem; padding: 0; cursor: pointer; font: inherit; font-size: .85rem; font-weight: 800; }
+.small-talk-walk-answer-indicator:focus-visible { outline: 2px solid var(--primary, #2563eb); outline-offset: 3px; }
+.small-talk-walk .small-talk-walk-pending-help { justify-self: start; width: fit-content; max-width: min(100%, 30rem); box-sizing: border-box; margin: -.5rem 0 0; padding: .45rem .7rem; border: 1px solid #c48b2e; border-radius: .5rem; background: #332a19; color: #fff1cc; font-size: .85rem; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
 .small-talk-answer-summary { margin: .6rem 0; font-size: .9rem; color: var(--text-secondary, var(--text)); }
 @media (prefers-contrast: more) { .small-talk-question-card.small-talk-card-pending { border-width: 2px; } }
 
