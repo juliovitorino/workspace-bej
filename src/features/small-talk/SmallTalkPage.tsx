@@ -969,6 +969,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       );
       if (!firstTime) celebrateCompletedSession(`small-talk-walking:${topicId}`, title, description);
     }}
+    onAnswerSaved={() => { try { setAnswerOverrides(readAnswerOverrides()); } catch { /* manter estado anterior */ } }}
     onStudyState={onStudyState} onWalkingChange={onWalkingChange} onExit={() => { setWalking(false); onStudyState?.(false, 'walking'); }} />;
 
   return <section className="small-talk-page" aria-label="Small Talk">

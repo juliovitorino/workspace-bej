@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SmallTalkItem, SmallTalkWalkingSettings } from '../../types/smallTalk';
 import { SmallTalkIcon } from './SmallTalkIcon';
-import { getSmallTalkActiveAnswer, readAnswerOverrides } from './smallTalkAnswerOverrides';
+import { getSmallTalkActiveAnswer, readAnswerOverrides, saveAnswerOverride } from './smallTalkAnswerOverrides';
 import { speakStudyAudio } from '../study/studyAudio';
 import { SMALL_TALK_WALKING_PROGRESS_KEY, saveLocalJson, readLocalJson } from './smallTalkPreferences';
 
@@ -14,6 +14,7 @@ interface Props {
   onComplete?: (hadSkippedQuestions: boolean) => void;
   onStudyState?: (active: boolean, mode: 'manual' | 'walking') => void;
   onWalkingChange?: (active: boolean) => void;
+  onAnswerSaved?: () => void;
 }
 
 type Phase = 'idle' | 'question' | 'thinking' | 'answer' | 'between' | 'paused' | 'complete' | 'error';
@@ -34,7 +35,7 @@ function speak(text: string, onEnd: () => void, onError: () => void): () => void
   return () => { utterance.onend = utterance.onerror = null; window.speechSynthesis.cancel(); };
 }
 
-export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings, onExit, onComplete, onStudyState, onWalkingChange }: Props) {
+export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings, onExit, onComplete, onStudyState, onWalkingChange, onAnswerSaved }: Props) {
   const [started, setStarted] = useState(false);
   const [paused, setPaused] = useState(false);
   const [index, setIndex] = useState(0);
@@ -43,6 +44,11 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
   const [phase, setPhase] = useState<Phase>('idle');
   const [error, setError] = useState('');
   const [hasOriginal, setHasOriginal] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [answerDraft, setAnswerDraft] = useState('');
+  const [editError, setEditError] = useState('');
+  const [copyMessage, setCopyMessage] = useState('');
+  const [pasteMessage, setPasteMessage] = useState('');
   const generation = useRef(0);
   const skipped = useRef(0);
   const completionAnnounced = useRef(false);
@@ -160,9 +166,51 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
     onComplete?.(skipped.current > 0);
   }, [started, phase, completed, items.length, onComplete]);
 
-  function restart() { skipped.current = 0; completionAnnounced.current = false; stopAudio(); setStarted(false); setPaused(false); setIndex(0); setRepetition(0); setCompleted(0); setError(''); setPhase('idle'); }
-  function skip() { skipped.current += 1; stopAudio(); setRepetition(0); setCompleted(v => v + 1); if (index === items.length - 1) setPhase('complete'); else setIndex(v => v + 1); }
-  function togglePause() { stopAudio(); setPaused(value => !value); setPhase('paused'); }
+  function activeAnswer() {
+    if (!current) return '';
+    const overrides = readAnswerOverrides(window.localStorage);
+    return Object.prototype.hasOwnProperty.call(overrides, current.id)
+      ? overrides[current.id].text ?? ''
+      : current.answer?.text || getSmallTalkActiveAnswer(current.id, window.localStorage);
+  }
+  function openAnswerEditor() {
+    if (!paused || !current) return;
+    try {
+      setAnswerDraft(activeAnswer());
+      setEditError('');
+      setPasteMessage('');
+      setEditing(true);
+    } catch { setEditError('Não foi possível carregar a resposta.'); }
+  }
+  function saveAnswerEditor() {
+    if (!current) return;
+    if (!answerDraft.trim()) { setEditError('Digite uma resposta antes de salvar.'); return; }
+    try {
+      saveAnswerOverride(current.id, answerDraft.trim(), current.answer?.text, window.localStorage);
+      setHasOriginal(true);
+      setEditing(false);
+      setEditError('');
+      onAnswerSaved?.();
+    } catch { setEditError('Não foi possível salvar a resposta no armazenamento local.'); }
+  }
+  async function copyQuestion() {
+    if (!current?.question?.text) return;
+    try {
+      await navigator.clipboard.writeText(current.question.text);
+      setCopyMessage('Pergunta copiada!');
+    } catch { setCopyMessage('Não foi possível copiar. Verifique a permissão do navegador.'); }
+  }
+  async function pasteAnswer() {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text) { setPasteMessage('A área de transferência está vazia.'); return; }
+      setAnswerDraft(text);
+      setPasteMessage('Texto colado.');
+    } catch { setPasteMessage('Use a opção Colar do teclado para inserir o texto.'); }
+  }
+  function restart() { setEditing(false); skipped.current = 0; completionAnnounced.current = false; stopAudio(); setStarted(false); setPaused(false); setIndex(0); setRepetition(0); setCompleted(0); setError(''); setPhase('idle'); }
+  function skip() { if (editing) return; skipped.current += 1; stopAudio(); setRepetition(0); setCompleted(v => v + 1); if (index === items.length - 1) setPhase('complete'); else setIndex(v => v + 1); }
+  function togglePause() { if (editing) return; stopAudio(); setPaused(value => !value); setPhase('paused'); setCopyMessage(''); }
   const previous = readLocalJson<Progress | null>(SMALL_TALK_WALKING_PROGRESS_KEY, null);
 
   return <section className="small-talk-walk" aria-label="Small Talk — modo caminhada">
@@ -174,13 +222,26 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
     {settings.playDefaultAnswer && !hasOriginal && <p className="warning-banner">Esta pergunta não possui resposta ativa; será feita apenas a pausa para resposta espontânea.</p>}
     {error && <p role="alert">{error}</p>}
     {!started && phase !== 'complete' && <button className="primary-button" type="button" onClick={() => { setStarted(true); setPhase('question'); }}><SmallTalkIcon name="play"/> Iniciar</button>}
-    {started && phase !== 'complete' && <div className="small-talk-actions">
-      <button type="button" className="secondary-button" onClick={togglePause}><SmallTalkIcon name={paused ? 'play' : 'pause'}/> {paused ? 'Continuar' : 'Pausar'}</button>
-      <button type="button" className="secondary-button" onClick={skip}><SmallTalkIcon name="skip"/> Pular pergunta</button>
-      <button type="button" className="secondary-button" onClick={restart}><SmallTalkIcon name="restart"/> Recomeçar</button>
+    {started && phase !== 'complete' && <div className="small-talk-actions small-talk-walk-controls" role="group" aria-label="Controles do modo caminhada">
+      <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={togglePause} disabled={editing} aria-label={paused ? 'Continuar' : 'Pausar'} title={paused ? 'Continuar' : 'Pausar'}><SmallTalkIcon name={paused ? 'play' : 'pause'}/></button>
+      <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={skip} disabled={editing} aria-label="Pular pergunta" title="Pular pergunta"><SmallTalkIcon name="skip"/></button>
+      <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={restart} disabled={editing} aria-label="Recomeçar" title="Recomeçar"><SmallTalkIcon name="restart"/></button>
+      <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={() => { void copyQuestion(); }} aria-label="Copiar pergunta atual" title="Copiar pergunta atual"><SmallTalkIcon name="copy"/></button>
+      {paused && <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={openAnswerEditor} disabled={editing} aria-label="Editar resposta atual" title="Editar resposta atual"><SmallTalkIcon name="edit"/></button>}
+    </div>}
+    {copyMessage && <p role="status" className="small-talk-walk-feedback">{copyMessage}</p>}
+    {editing && paused && <div className="small-talk-walk-editor">
+      <label htmlFor="small-talk-walk-answer">Editar resposta da pergunta atual</label>
+      <textarea id="small-talk-walk-answer" rows={6} value={answerDraft} onChange={event => setAnswerDraft(event.currentTarget.value)} autoFocus />
+      <div className="small-talk-actions">
+        <button type="button" className="secondary-button" onClick={() => { void pasteAnswer(); }}><SmallTalkIcon name="paste"/> Colar</button>
+        <button type="button" className="secondary-button" onClick={() => { setEditing(false); setEditError(''); }}>Cancelar</button>
+        <button type="button" className="primary-button" onClick={saveAnswerEditor}><SmallTalkIcon name="check"/> Salvar</button>
+      </div>
+      {pasteMessage && <p role="status">{pasteMessage}</p>}
+      {editError && <p role="alert">{editError}</p>}
     </div>}
     {phase === 'complete' && <p>Você praticou {completed} perguntas nesta sessão.</p>}
-    <p className="settings-dialog-help">Voz: síntese de fala disponível no navegador. Cedar/Marin neural exigem MP3s próprios e ainda não estão conectados ao Small Talk.</p>
     {!started && previous && <p className="settings-dialog-help">Última posição registrada: {previous.completed} perguntas concluídas. Este MVP recomeça do início por segurança.</p>}
     <button type="button" className="secondary-button" onClick={() => { stopAudio(); onExit(); }}>Voltar ao Small Talk</button>
   </section>;

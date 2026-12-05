@@ -389,3 +389,21 @@
 .small-talk-question-card.small-talk-card-expanded .small-talk-card-chevron {
   color: #1684c7;
 }
+
+/* Walking mode: compact single-row controls and contextual answer editor. */
+.small-talk-walk .small-talk-walk-controls { display: flex; flex-wrap: nowrap; gap: .5rem; align-items: center; }
+.small-talk-walk .small-talk-walk-controls .small-talk-walk-icon-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 auto; min-width: 48px; width: 52px; height: 52px; padding: 0;
+  border-radius: 12px;
+}
+.small-talk-walk .small-talk-walk-controls .small-talk-walk-icon-button svg { width: 25px; height: 25px; }
+.small-talk-walk .small-talk-walk-controls .small-talk-walk-icon-button:disabled { opacity: .45; cursor: not-allowed; }
+.small-talk-walk-editor { display: grid; gap: .75rem; padding: 1rem; background: #1e293b; border-radius: 14px; }
+.small-talk-walk-editor label { font-weight: 700; }
+.small-talk-walk-editor textarea { width: 100%; box-sizing: border-box; min-height: 130px; padding: .75rem; border-radius: 10px; font: inherit; }
+.small-talk-walk-feedback { margin: 0; font-size: .9rem; }
+@media (max-width: 400px) {
+  .small-talk-walk .small-talk-walk-controls { gap: .35rem; }
+  .small-talk-walk .small-talk-walk-controls .small-talk-walk-icon-button { width: 46px; min-width: 46px; height: 46px; }
+}
