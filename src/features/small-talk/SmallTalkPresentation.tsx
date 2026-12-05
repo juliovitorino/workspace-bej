@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { SmallTalkIcon } from './SmallTalkIcon';
+import { speakStudyAudio, cancelStudyAudio } from '../study/studyAudio';
 
 export interface SmallTalkPresentationData {
   id: string;
@@ -20,6 +21,41 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer 
   const [position, setPosition] = useState(navigation?.initialIndex ?? 0);
   const current = navigation ? navigation.getItem(position) : data;
   const scrollRef = useRef<HTMLElement>(null);
+  const [playing, setPlaying] = useState<'question' | 'answer' | null>(null);
+  const audioRef = useRef<{ kind: 'question' | 'answer'; utterance: SpeechSynthesisUtterance } | null>(null);
+  function stopPresentationAudio() {
+    if (audioRef.current) {
+      audioRef.current.utterance.onend = null;
+      audioRef.current.utterance.onerror = null;
+      audioRef.current = null;
+      cancelStudyAudio();
+    }
+    setPlaying(null);
+  }
+  function toggleAudio(kind: 'question' | 'answer') {
+    if (audioRef.current?.kind === kind) { stopPresentationAudio(); return; }
+    stopPresentationAudio();
+    const text = kind === 'question' ? current.question.trim() : current.answer.trim();
+    if (!text) return;
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+      setFeedback('A reprodução de áudio não está disponível neste navegador.'); return;
+    }
+    try {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.95;
+      const voice = window.speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith('en-us'));
+      if (voice) utterance.voice = voice;
+      utterance.onend = () => { if (audioRef.current?.utterance === utterance) { audioRef.current = null; setPlaying(null); } };
+      utterance.onerror = () => { if (audioRef.current?.utterance === utterance) { audioRef.current = null; setPlaying(null); setFeedback('Não foi possível reproduzir o áudio.'); } };
+      audioRef.current = { kind, utterance };
+      setPlaying(kind);
+      speakStudyAudio(utterance);
+    } catch {
+      audioRef.current = null; setPlaying(null);
+      setFeedback('Não foi possível iniciar a reprodução de áudio.');
+    }
+  }
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const [feedback, setFeedback] = useState('');
@@ -34,6 +70,7 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer 
     clearFeedbackTimer();
   }
   function startEditor() {
+    stopPresentationAudio();
     activeItemRef.current = current.id;
     setDraft(current.answer);
     setFeedback('');
@@ -81,13 +118,16 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer 
   }
   function requestNavigate(offset: number) {
     if (editing && draft !== current.answer && !window.confirm('Descartar as alterações não salvas da resposta?')) return;
-    resetEditor(); navigate(offset);
+    stopPresentationAudio(); resetEditor(); navigate(offset);
   }
   function requestClose() {
     if (editing && draft !== current.answer && !window.confirm('Descartar as alterações não salvas da resposta?')) return;
-    resetEditor(); onClose();
+    stopPresentationAudio(); resetEditor(); onClose();
   }
-  useEffect(() => () => { if (feedbackTimer.current !== null) clearTimeout(feedbackTimer.current); }, []);
+  useEffect(() => () => {
+    if (feedbackTimer.current !== null) clearTimeout(feedbackTimer.current);
+    if (audioRef.current) { audioRef.current = null; cancelStudyAudio(); }
+  }, []);
   function navigate(offset: number) {
     if (!navigation) return;
     const next = position + offset;
@@ -151,13 +191,19 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer 
           <p className="small-talk-presentation-topic">{current.topic}</p>
           <div className="small-talk-presentation-label-row">
             <p className="small-talk-presentation-label">PERGUNTA {current.number}</p>
-            <button type="button" className="small-talk-presentation-action" onClick={copyQuestion} aria-label="Copiar pergunta" title="Copiar pergunta"><SmallTalkIcon name={copied ? 'check' : 'copy'}/></button>
+            <div className="small-talk-presentation-label-actions">
+              <button type="button" className="small-talk-presentation-action" onClick={() => toggleAudio('question')} disabled={!current.question.trim()} aria-label={playing === 'question' ? 'Parar áudio da pergunta' : 'Ouvir pergunta'} title={playing === 'question' ? 'Parar áudio da pergunta' : 'Ouvir pergunta'}><SmallTalkIcon name={playing === 'question' ? 'stop' : 'volume'}/></button>
+              <button type="button" className="small-talk-presentation-action" onClick={copyQuestion} aria-label="Copiar pergunta" title="Copiar pergunta"><SmallTalkIcon name={copied ? 'check' : 'copy'}/></button>
+            </div>
           </div>
           <h2 className="small-talk-presentation-question">{current.question}</h2>
           <hr />
           <div className="small-talk-presentation-label-row">
             <p className="small-talk-presentation-label">MINHA RESPOSTA</p>
-            {!editing && <button type="button" className="small-talk-presentation-action" onClick={startEditor} aria-label="Editar resposta" title="Editar resposta"><SmallTalkIcon name="edit"/></button>}
+            {!editing && <div className="small-talk-presentation-label-actions">
+              <button type="button" className="small-talk-presentation-action" onClick={() => toggleAudio('answer')} disabled={!current.answer.trim()} aria-label={playing === 'answer' ? 'Parar áudio da resposta' : 'Ouvir resposta'} title={playing === 'answer' ? 'Parar áudio da resposta' : 'Ouvir resposta'}><SmallTalkIcon name={playing === 'answer' ? 'stop' : 'volume'}/></button>
+              <button type="button" className="small-talk-presentation-action" onClick={startEditor} aria-label="Editar resposta" title="Editar resposta"><SmallTalkIcon name="edit"/></button>
+            </div>}
           </div>
           {editing ? <div className="small-talk-presentation-editor">
             <textarea aria-label="Editar minha resposta" value={draft} onChange={event => { setDraft(event.target.value); setFeedback(''); }} rows={7} autoFocus style={{ fontSize: 'var(--small-talk-presentation-font)' }}/>
