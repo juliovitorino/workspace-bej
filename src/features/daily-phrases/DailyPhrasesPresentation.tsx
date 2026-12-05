@@ -21,7 +21,8 @@ const iconPaths = {
   eye: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></>,
   eyeOff: <><path d="M3 3 21 21M10.6 5.1A11 11 0 0 1 12 5c6.5 0 10 7 10 7a15 15 0 0 1-3.2 3.9M6.4 6.4C3.5 8.4 2 12 2 12s3.5 7 10 7a10 10 0 0 0 4.2-.9M10 10a3 3 0 0 0 4 4"/></>,
   fontSize: <><path d="M3 19 9 5l6 14M5 15h8"/><path d="M15 12h6M18 9v6"/></>,
-  close: <path d="M18 6 6 18M6 6l12 12"/>
+  close: <path d="M18 6 6 18M6 6l12 12"/>,
+  noRepeat: <><path d="M4 6h2m4 0h10M4 12h2m4 0h10M4 18h2m4 0h10"/><path d="m2 12 2 2 3-4"/></>
 } as const;
 
 type PresentationIconName = keyof typeof iconPaths;
@@ -84,6 +85,20 @@ const MILESTONE_MESSAGES = [
   "🎉 Brazilian English Journey: você consegue!"
 ] as const;
 const MILESTONE_INTERVAL = 10;
+const NO_REPEAT_SETTING_KEY = "bej-daily-phrases-no-repeat";
+function historyKey(language: StudentLanguage, ids: string[]) {
+  const signature = [...new Set(ids)].sort().join("|");
+  let hash = 2166136261;
+  for (let i = 0; i < signature.length; i++) hash = Math.imul(hash ^ signature.charCodeAt(i), 16777619);
+  return `bej-daily-phrases-presented-ids:${language}:${(hash >>> 0).toString(16)}`;
+}
+function readHistory(key: string, allowed: Set<string>): Set<string> {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
+    return new Set(Array.isArray(value) ? value.filter((id): id is string => typeof id === "string" && allowed.has(id)) : []);
+  } catch { return new Set(); }
+}
+
 
 
 export function DailyPhrasesPresentation({ cards, initialIndex, language, sourceLanguage, onClose, shuffle, onToggleShuffle, onShowDetails, onToggleFavorite }: Props) {
@@ -97,6 +112,19 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
   const messageQueueRef = useRef<number[]>([]);
   const lastMessageRef = useRef<number | null>(null);
   const [audioEnabled, setAudioEnabled] = useState(true);
+  const [noRepeat, setNoRepeat] = useState(() => {
+    try { return localStorage.getItem(NO_REPEAT_SETTING_KEY) !== "false"; } catch { return true; }
+  });
+  const storageKey = historyKey(language, cards.map(card => card.id));
+  const historyRef = useRef<{ key: string; ids: Set<string> } | null>(null);
+  if (historyRef.current?.key !== storageKey) {
+    historyRef.current = { key: storageKey, ids: readHistory(storageKey, new Set(cards.map(card => card.id))) };
+  }
+  const persistHistory = (ids: Set<string>) => {
+    historyRef.current = { key: storageKey, ids };
+    try { localStorage.setItem(storageKey, JSON.stringify([...ids])); } catch { /* Storage unavailable */ }
+  };
+
   const [largeOriginFont, setLargeOriginFont] = useState(false);
   const audioStartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const deadlineRef = useRef<number | null>(null);
@@ -134,16 +162,46 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
     setIndex(nextIndex);
   }, [stopAudio]);
 
+  const pickNext = useCallback(() => {
+    const currentId = cards[indexRef.current]?.id;
+    const seen = historyRef.current?.ids ?? new Set<string>();
+    let pool = cards.map((card, position) => ({ id: card.id, position }))
+      .filter(card => !noRepeat || !seen.has(card.id));
+    if (pool.length > 1) pool = pool.filter(card => card.id !== currentId);
+    if (!pool.length) {
+      if (noRepeat) persistHistory(new Set());
+      pool = cards.map((card, position) => ({ id: card.id, position }));
+      if (pool.length > 1) pool = pool.filter(card => card.id !== currentId);
+    }
+    return pool[Math.floor(Math.random() * pool.length)]?.position ?? 0;
+  }, [cards, noRepeat, storageKey]);
+
+  useEffect(() => {
+    if (!shuffle || !noRepeat || celebrating || !cards[index]) return;
+    const next = new Set(historyRef.current?.ids ?? []);
+    next.add(cards[index].id);
+    persistHistory(next);
+  }, [index, cards, shuffle, noRepeat, celebrating, storageKey]);
+
+  const toggleNoRepeat = useCallback(() => {
+    const next = !noRepeat;
+    if (next) persistHistory(new Set());
+    try { localStorage.setItem(NO_REPEAT_SETTING_KEY, String(next)); } catch { /* Storage unavailable */ }
+    setNoRepeat(next);
+  }, [noRepeat, storageKey]);
+
   const advance = useCallback(() => {
     if (celebrationRef.current || !cards.length) return;
     const current = cards[indexRef.current];
     if (!current) return;
     completedCardsRef.current.add(current.id);
     const count = completedCardsRef.current.size;
-    const finalCard = indexRef.current === cards.length - 1;
+    const finalCard = shuffle && noRepeat
+      ? (historyRef.current?.ids.size ?? 0) >= new Set(cards.map(card => card.id)).size
+      : indexRef.current === cards.length - 1;
     const milestone = count > 0 && count % MILESTONE_INTERVAL === 0;
     if (!finalCard && !milestone) {
-      resetSlide(indexRef.current + 1);
+      resetSlide(shuffle ? pickNext() : indexRef.current + 1);
       return;
     }
     stopAudio();
@@ -187,17 +245,18 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
       remainingRef.current = SLIDE_SECONDS * 1000;
       setRemaining(remainingRef.current);
       deadlineRef.current = null;
-      setIndex(finalCard ? 0 : indexRef.current + 1);
+      if (finalCard && shuffle && noRepeat) persistHistory(new Set());
+      setIndex(shuffle ? pickNext() : finalCard ? 0 : indexRef.current + 1);
       celebrationRef.current = false;
       setCelebrating(false);
       setCelebrationMessage(null);
     }, CELEBRATION_MS);
-  }, [cards, resetSlide, stopAudio]);
+  }, [cards, resetSlide, stopAudio, shuffle, noRepeat, pickNext]);
 
   const previous = useCallback(() => {
     if (celebrationRef.current || !cards.length) return;
-    resetSlide((indexRef.current - 1 + cards.length) % cards.length);
-  }, [cards.length, resetSlide]);
+    resetSlide(shuffle ? pickNext() : (indexRef.current - 1 + cards.length) % cards.length);
+  }, [cards.length, resetSlide, shuffle, pickNext]);
 
   const toggleShuffle = useCallback(() => {
     if (celebrationRef.current) return;
@@ -348,6 +407,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
           <button type="button" onClick={togglePause} aria-label={paused ? "Continuar" : "Pausar"} title={paused ? "Continuar" : "Pausar"}><PresentationIcon name={paused ? "play" : "pause"} /></button>
           <button type="button" onClick={advance} aria-label="Próximo slide" title="Próximo"><PresentationIcon name="next" /></button>
           <button type="button" onClick={() => { setAudioEnabled(v => !v); stopAudio(); }} aria-label={audioEnabled ? "Desativar áudio automático" : "Ativar áudio automático"} title="Áudio automático"><PresentationIcon name={audioEnabled ? "volume" : "muted"} /></button>
+          <button type="button" className={noRepeat ? "is-shuffle-active" : ""} onClick={toggleNoRepeat} aria-label={noRepeat ? "Desativar não repetir" : "Ativar não repetir"} aria-pressed={noRepeat} title={noRepeat ? "Não repetir ligado" : "Permitir repetições"}><PresentationIcon name="noRepeat" /></button>
           <button type="button" className={shuffle ? "is-shuffle-active" : ""} onClick={toggleShuffle} aria-label={shuffle ? "Desativar modo aleatório" : "Ativar modo aleatório"} aria-pressed={shuffle} title={shuffle ? "Modo aleatório ligado" : "Modo aleatório desligado"}><ShuffleIcon /></button>
           <button type="button" className={`daily-font-toggle${largeOriginFont ? " is-font-active" : ""}`} onClick={() => setLargeOriginFont(value => !value)} aria-label={largeOriginFont ? "Restaurar tamanho das duas frases" : "Ampliar tamanho das duas frases"} aria-pressed={largeOriginFont} title={largeOriginFont ? "Restaurar fontes" : "Ampliar as duas frases"}><PresentationIcon name="fontSize" /></button>
           <button type="button" onClick={() => setControlsVisible(false)} aria-label="Ocultar controles" title="Ocultar controles"><PresentationIcon name="eyeOff" /></button>
