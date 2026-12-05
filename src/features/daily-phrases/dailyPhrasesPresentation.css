@@ -154,3 +154,8 @@
   .daily-presentation-buttons button { min-width: 27px; min-height: 40px; padding: 2px; }
   .daily-presentation-buttons button svg { width: 17px; height: 17px; }
 }
+
+/* Compact persisted-ID counter immediately before the language level. */
+.daily-presentation-shown-count { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; background: #166534; color: #fff; padding: 5px 10px; font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.daily-presentation-shown-count svg { width: 15px; height: 15px; flex-shrink: 0; }
+@media (max-width: 550px) { .daily-presentation-shown-count { padding: 5px 8px; gap: 4px; } .daily-presentation-shown-count svg { width: 13px; height: 13px; } }
