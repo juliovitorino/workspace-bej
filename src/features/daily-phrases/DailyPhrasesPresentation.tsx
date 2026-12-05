@@ -120,7 +120,10 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
   if (historyRef.current?.key !== storageKey) {
     historyRef.current = { key: storageKey, ids: readHistory(storageKey, new Set(cards.map(card => card.id))) };
   }
+  const [shownCount, setShownCount] = useState(() => historyRef.current?.ids.size ?? 0);
+  useEffect(() => { setShownCount(historyRef.current?.ids.size ?? 0); }, [storageKey]);
   const persistHistory = (ids: Set<string>) => {
+    setShownCount(ids.size);
     historyRef.current = { key: storageKey, ids };
     try { localStorage.setItem(storageKey, JSON.stringify([...ids])); } catch { /* Storage unavailable */ }
   };
@@ -365,6 +368,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
       <div className="daily-presentation-top">
         <span className="daily-presentation-brand"><PresentationIcon name="presentation" /> BEJ · Apresentação</span>
         <div className="daily-presentation-badges">
+          <span className="daily-presentation-shown-count" aria-label={"Já mostrei: " + shownCount + " de " + cards.length + " frases"} title={"Já mostrei: " + shownCount + " de " + cards.length}><PresentationIcon name="noRepeat" />{shownCount}</span>
           {card.level && <span className="daily-presentation-level">{card.level}</span>}
           {card.isExample && <span className="daily-presentation-level" title="Exemplo" aria-label="Exemplo">E</span>}
         </div>
