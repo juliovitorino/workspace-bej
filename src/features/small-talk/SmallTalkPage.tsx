@@ -1178,7 +1178,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
           <ShareStudyButton className="small-talk-icon-button" label="Compartilhar somente a pergunta"
             content={() => studyShareText([`❓ ${questionFor(item).trim()}`], createStudyDeepLink({ module: 'small-talk', id: item.id, topic: topicId, source: sourceLanguage, target: language }))} />
           {editorId !== item.id && <button type="button" className="small-talk-icon-button" aria-label={shown ? 'Ocultar resposta' : 'Ver resposta'} title={shown ? 'Ocultar resposta' : 'Ver resposta'} aria-pressed={shown} onClick={() => reveal(item.id)}><SmallTalkIcon name={shown ? 'eye-off' : 'eye'}/></button>}
-          <button type="button" className="small-talk-icon-button" aria-label="Apresentar pergunta e resposta em tela ampliada" title="Apresentar pergunta e resposta" onClick={() => { setPresentationItemId(item.id); setPresentation({ question: questionFor(item), answer: answerFor(item), number: String(printNumbers[item.id] ?? '—'), topic: topicDisplayName(item.source?.section || topic?.title || 'Small Talk') }); }}>
+          <button type="button" className="small-talk-icon-button" aria-label="Apresentar pergunta e resposta em tela ampliada" title="Apresentar pergunta e resposta" onClick={() => { setPresentationItemId(item.id); setPresentation({ id: item.id, question: questionFor(item), answer: answerFor(item), number: String(printNumbers[item.id] ?? '—'), topic: topicDisplayName(item.source?.section || topic?.title || 'Small Talk') }); }}>
             <SmallTalkIcon name="presentation"/>
           </button>
           <button type="button" className="small-talk-icon-button" aria-label={orderingCardId === item.id ? 'Ocultar setas de ordenação' : 'Mostrar setas de ordenação'} title={orderingCardId === item.id ? 'Ocultar setas de ordenação' : 'Ordenar pergunta'} aria-pressed={orderingCardId === item.id} onClick={() => setOrderingCardId(current => current === item.id ? null : item.id)}>
@@ -1390,13 +1390,14 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       </section>
     </div>}
 
-    {presentation && <SmallTalkPresentation data={presentation} onClose={() => setPresentation(null)}
+    {presentation && <SmallTalkPresentation data={presentation} onClose={() => setPresentation(null)} onSaveAnswer={(id, answer) => { const item = topic?.items.find(candidate => candidate.id === id); setAnswerOverrides(saveAnswerOverride(id, answer, item?.answer?.text)); setAnswerVisible(old => old.includes(id) ? old : [...old, id]); }}
       navigation={{
         count: filtered.length,
         initialIndex: Math.max(0, filtered.findIndex(item => item.id === presentationItemId)),
         getItem: (position) => {
           const item = filtered[position];
           return {
+            id: item.id,
             question: questionFor(item),
             answer: answerFor(item),
             number: String(printNumbers[item.id] ?? '—'),
