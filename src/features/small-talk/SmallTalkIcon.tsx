@@ -2,7 +2,7 @@
 export type SmallTalkIconName =
   | 'duplicate' | 'star' | 'eye' | 'eye-off' | 'edit' | 'trash' | 'printer'
   | 'clipboard' | 'globe' | 'settings' | 'arrow-up' | 'arrow-down'
-  | 'plus' | 'minus' | 'play' | 'pause' | 'skip' | 'restart'
+  | 'arrow-left' | 'arrow-right' | 'plus' | 'minus' | 'play' | 'pause' | 'skip' | 'restart'
   | 'sort' | 'copy' | 'paste' | 'check' | 'close' | 'translate' | 'presentation';
 
 export function SmallTalkIcon({ name, filled = false }: { name: SmallTalkIconName; filled?: boolean }) {
@@ -20,6 +20,8 @@ export function SmallTalkIcon({ name, filled = false }: { name: SmallTalkIconNam
     {name === 'settings' && <><path d="M10 2h4l.7 2.3 2 1.2 2.4-.5 2 3.5-1.8 1.7v2.4l1.8 1.7-2 3.5-2.4-.5-2 1.2L14 21h-4l-.7-2.3-2-1.2-2.4.5-2-3.5 1.8-1.7v-2.4L2.9 8.7l2-3.5 2.4.5 2-1.2L10 2Z"/><circle cx="12" cy="11.5" r="3"/></>}
     {name === 'arrow-up' && <><path d="m12 19 0-14m-6 6 6-6 6 6"/></>}
     {name === 'arrow-down' && <><path d="M12 5v14m-6-6 6 6 6-6"/></>}
+    {name === 'arrow-left' && <path d="M20 12H4m7-7-7 7 7 7"/>}
+    {name === 'arrow-right' && <path d="M4 12h16m-7-7 7 7-7 7"/>}
     {name === 'plus' && <path d="M12 5v14M5 12h14"/>}
     {name === 'minus' && <path d="M5 12h14"/>}
     {name === 'play' && <path fill="currentColor" stroke="none" d="m7 4 13 8-13 8V4Z"/>}
