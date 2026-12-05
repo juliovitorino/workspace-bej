@@ -24,7 +24,7 @@ export function SmallTalkPresentation({ data, onClose, navigation }: { data: Sma
     const next = position + offset;
     if (next < 0 || next >= navigation.count) return;
     setPosition(next);
-    scrollRef.current?.scrollTo({ top: 0, behavior: 'instant' });
+    scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
   }
   const [fontSize, setFontSize] = useState(26);
   const closeRef = useRef<HTMLButtonElement>(null);
