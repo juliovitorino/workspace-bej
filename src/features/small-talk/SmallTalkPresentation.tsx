@@ -26,6 +26,17 @@ export function SmallTalkPresentation({ data, onClose, navigation }: { data: Sma
     setPosition(next);
     scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
   }
+  function openGoogleTranslate() {
+    const text = [current.question.trim(), current.answer.trim()].filter(Boolean).join('\n\n');
+    if (!text) return;
+    const url = new URL('https://translate.google.com/');
+    url.searchParams.set('sl', 'en');
+    url.searchParams.set('tl', 'pt');
+    url.searchParams.set('text', text);
+    url.searchParams.set('op', 'translate');
+    // Open synchronously from the click to preserve Safari's user gesture.
+    window.open(url.toString(), '_blank', 'noopener,noreferrer');
+  }
   const [fontSize, setFontSize] = useState(26);
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -60,6 +71,7 @@ export function SmallTalkPresentation({ data, onClose, navigation }: { data: Sma
       <header className="small-talk-presentation-header">
         <strong id="small-talk-presentation-title">Small Talk · Apresentação</strong>
         <div className="small-talk-presentation-toolbar" role="group" aria-label="Controles da apresentação">
+          <button type="button" onClick={openGoogleTranslate} disabled={!current.question.trim() && !current.answer.trim()} aria-label="Traduzir pergunta e resposta no Google Tradutor" title="Abrir Google Tradutor"><SmallTalkIcon name="translate"/></button>
           <button type="button" aria-label="Diminuir fonte" title="Diminuir fonte" disabled={fontSize <= 18} onClick={() => setFontSize(v => Math.max(18, v - 2))}>A−</button>
           <button type="button" aria-label="Aumentar fonte" title="Aumentar fonte" disabled={fontSize >= 48} onClick={() => setFontSize(v => Math.min(48, v + 2))}>A+</button>
           <button ref={closeRef} type="button" aria-label="Fechar apresentação" title="Voltar ao Small Talk" onClick={onClose}><SmallTalkIcon name="close"/></button>
