@@ -452,3 +452,24 @@
   .small-talk-presentation-header strong { font-size: .95rem; }
   .small-talk-presentation-toolbar { gap: .35rem; }
 }
+
+/* Persistent Previous/Next navigation outside the scrollable presentation text. */
+.small-talk-presentation-navigation {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
+  gap: .75rem; padding: .65rem max(1rem, env(safe-area-inset-right)) max(.65rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  border-top: 1px solid #33435e; background: #111e32;
+}
+.small-talk-presentation-navigation button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  min-height: 44px; min-width: 92px; padding: .4rem .7rem;
+  border: 1px solid #66799a; border-radius: .65rem; background: #21334e;
+  color: #f0f4ff; font: inherit; font-weight: 700; cursor: pointer;
+}
+.small-talk-presentation-navigation button:disabled { opacity: .4; cursor: not-allowed; }
+.small-talk-presentation-navigation button:focus-visible { outline: 2px solid #9cb5ff; outline-offset: 2px; }
+.small-talk-presentation-navigation svg { width: 21px; height: 21px; flex-shrink: 0; }
+.small-talk-presentation-position { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 700; color: #d6e2ff; }
+@media (max-width: 360px) {
+  .small-talk-presentation-navigation { gap: .3rem; }
+  .small-talk-presentation-navigation button { min-width: 78px; padding: .35rem .4rem; }
+}
