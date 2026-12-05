@@ -92,6 +92,34 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [editorId, setEditorId] = useState<string | null>(null);
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
+  const [presentation, setPresentation] = useState<{ question: string; answer: string; number: string; topic: string } | null>(null);
+  const [presentationFontSize, setPresentationFontSize] = useState(26);
+  const presentationCloseRef = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (!presentation) return;
+    const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    document.body.style.overflow = 'hidden';
+    presentationCloseRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPresentation(null);
+      if (event.key === 'Tab') {
+        const dialog = document.querySelector<HTMLElement>('.small-talk-presentation');
+        const focusable = Array.from(dialog?.querySelectorAll<HTMLElement>('button:not(:disabled)') ?? []);
+        if (!focusable.length) return;
+        const first = focusable[0], last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+      previousFocus?.focus({ preventScroll: true });
+    };
+  }, [presentation]);
+
   const [orderingCardId, setOrderingCardId] = useState<string | null>(null);
   const [answerEditHistory, setAnswerEditHistory] = useState(() => beginAnswerEdit(''));
   const draft = answerEditHistory.present;
@@ -1175,6 +1203,9 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
           <ShareStudyButton className="small-talk-icon-button" label="Compartilhar somente a pergunta"
             content={() => studyShareText([`❓ ${questionFor(item).trim()}`], createStudyDeepLink({ module: 'small-talk', id: item.id, topic: topicId, source: sourceLanguage, target: language }))} />
           {editorId !== item.id && <button type="button" className="small-talk-icon-button" aria-label={shown ? 'Ocultar resposta' : 'Ver resposta'} title={shown ? 'Ocultar resposta' : 'Ver resposta'} aria-pressed={shown} onClick={() => reveal(item.id)}><SmallTalkIcon name={shown ? 'eye-off' : 'eye'}/></button>}
+          <button type="button" className="small-talk-icon-button" aria-label="Apresentar pergunta e resposta em tela ampliada" title="Apresentar pergunta e resposta" onClick={() => { setPresentationFontSize(26); setPresentation({ question: questionFor(item), answer: answerFor(item), number: String(printNumbers[item.id] ?? '—'), topic: topicDisplayName(item.source?.section || topic?.title || 'Small Talk') }); }}>
+            <SmallTalkIcon name="presentation"/>
+          </button>
           <button type="button" className="small-talk-icon-button" aria-label={orderingCardId === item.id ? 'Ocultar setas de ordenação' : 'Mostrar setas de ordenação'} title={orderingCardId === item.id ? 'Ocultar setas de ordenação' : 'Ordenar pergunta'} aria-pressed={orderingCardId === item.id} onClick={() => setOrderingCardId(current => current === item.id ? null : item.id)}>
             <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M8 6h13M8 12h13M8 18h13"/>
@@ -1384,5 +1415,27 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       </section>
     </div>}
 
+    {presentation && createPortal(
+      <div className="small-talk-presentation" role="dialog" aria-modal="true" aria-labelledby="small-talk-presentation-title">
+        <header className="small-talk-presentation-header">
+          <strong id="small-talk-presentation-title">Small Talk · Apresentação</strong>
+          <div className="small-talk-presentation-toolbar" role="group" aria-label="Controles da apresentação">
+            <button type="button" aria-label="Diminuir fonte" title="Diminuir fonte" disabled={presentationFontSize <= 18} onClick={() => setPresentationFontSize(v => Math.max(18, v - 2))}>A−</button>
+            <button type="button" aria-label="Aumentar fonte" title="Aumentar fonte" disabled={presentationFontSize >= 48} onClick={() => setPresentationFontSize(v => Math.min(48, v + 2))}>A+</button>
+            <button ref={presentationCloseRef} type="button" aria-label="Fechar apresentação" title="Voltar ao Small Talk" onClick={() => setPresentation(null)}><SmallTalkIcon name="close"/></button>
+          </div>
+        </header>
+        <main className="small-talk-presentation-scroll" tabIndex={0} aria-label="Pergunta e resposta; role para ler todo o conteúdo">
+          <div className="small-talk-presentation-content" style={{ '--small-talk-presentation-font': `${presentationFontSize}px` } as React.CSSProperties}>
+            <p className="small-talk-presentation-topic">{presentation.topic}</p>
+            <p className="small-talk-presentation-label">PERGUNTA {presentation.number}</p>
+            <h2 className="small-talk-presentation-question">{presentation.question}</h2>
+            <hr />
+            <p className="small-talk-presentation-label">MINHA RESPOSTA</p>
+            {presentation.answer.trim() ? <p className="small-talk-presentation-answer">{presentation.answer}</p> : <p className="small-talk-presentation-empty">Esta pergunta ainda não tem uma resposta definida.</p>}
+          </div>
+        </main>
+      </div>, document.body
+    )}
   </section>;
 }
