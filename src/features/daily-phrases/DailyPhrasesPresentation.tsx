@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { SourceLanguage, StudentLanguage } from "../../config/languages";
 import { LANGUAGES } from "../../config/languages";
 import { celebrateCompletedSession } from "../../utils/achievements";
-import type { HashmapExampleV4 } from "../../types/hashmap";
+import type { HashmapExampleV4, MentalIntention } from "../../types/hashmap";
+import { DailyPhraseCardActions } from "./DailyPhraseCardActions";
 import { cancelStudyAudio } from "../study/studyAudio";
 import { playNeuralExampleAudio } from "../study/neuralExampleAudio";
 import "./dailyPhrasesPresentation.css";
@@ -36,6 +37,8 @@ export type PresentationCard = {
   source: string;
   level?: string;
   audioExample: HashmapExampleV4;
+  item: MentalIntention;
+  favorite: boolean;
 };
 
 type WakeLockSentinelLike = { release: () => Promise<void> };
@@ -51,6 +54,8 @@ type Props = {
   onClose: (position: number) => void;
   shuffle: boolean;
   onToggleShuffle: () => void;
+  onShowDetails: (item: MentalIntention, position: number) => void;
+  onToggleFavorite: (item: MentalIntention, id: string) => void;
 };
 
 const SLIDE_SECONDS = 10;
@@ -81,7 +86,7 @@ const MILESTONE_MESSAGES = [
 const MILESTONE_INTERVAL = 10;
 
 
-export function DailyPhrasesPresentation({ cards, initialIndex, language, sourceLanguage, onClose, shuffle, onToggleShuffle }: Props) {
+export function DailyPhrasesPresentation({ cards, initialIndex, language, sourceLanguage, onClose, shuffle, onToggleShuffle, onShowDetails, onToggleFavorite }: Props) {
   const [index, setIndex] = useState(initialIndex % cards.length);
   const [paused, setPaused] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
@@ -312,6 +317,23 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
         <span className="daily-presentation-caption daily-presentation-origin">{LANGUAGES[sourceLanguage].flag} IDIOMA DE ORIGEM</span>
         <p lang={sourceLanguage} className={largeOriginFont ? "is-large-origin-font" : undefined}>{card.source}</p>
       </div>
+      {paused && !celebrating && (
+        <div className="daily-presentation-paused-actions" aria-label="Ações de estudo durante a pausa">
+          <DailyPhraseCardActions
+            key={card.id}
+            item={card.item}
+            id={card.id}
+            target={card.target}
+            source={card.source}
+            language={language}
+            sourceLanguage={sourceLanguage}
+            onShowDetails={item => { stopAudio(); onShowDetails(item, indexRef.current); }}
+            onSpeak={() => { stopAudio(); void playNeuralExampleAudio({ example: card.audioExample, language }); }}
+            favorite={card.favorite}
+            onToggleFavorite={() => onToggleFavorite(card.item, card.id)}
+          />
+        </div>
+      )}
       {celebrating && celebrationMessage && (
         <div className="daily-presentation-milestone" role="status" aria-live="polite">
           <span className="daily-presentation-milestone-symbol" aria-hidden="true">🎉 🏆 🎊</span>
