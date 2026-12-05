@@ -3,7 +3,7 @@ export type SmallTalkIconName =
   | 'duplicate' | 'star' | 'eye' | 'eye-off' | 'edit' | 'trash' | 'printer'
   | 'clipboard' | 'globe' | 'settings' | 'arrow-up' | 'arrow-down'
   | 'plus' | 'minus' | 'play' | 'pause' | 'skip' | 'restart'
-  | 'sort' | 'copy' | 'paste' | 'check' | 'close' | 'translate';
+  | 'sort' | 'copy' | 'paste' | 'check' | 'close' | 'translate' | 'presentation';
 
 export function SmallTalkIcon({ name, filled = false }: { name: SmallTalkIconName; filled?: boolean }) {
   return <svg aria-hidden="true" focusable="false" width="21" height="21" viewBox="0 0 24 24"
@@ -29,6 +29,7 @@ export function SmallTalkIcon({ name, filled = false }: { name: SmallTalkIconNam
     {name === 'sort' && <><path d="M7 19V5m-4 4 4-4 4 4m6-4v14m-4-4 4 4 4-4"/></>}
     {name === 'copy' && <><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></>}
     {name === 'paste' && <><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M12 12v7m-3-3 3 3 3-3M16 9h5"/></>}
+    {name === 'presentation' && <><rect x="3" y="4" width="18" height="15" rx="2"/><path d="M8 22h8M12 19v3m-3-13h6m-6 4h6"/></>}
     {name === 'translate' && <><path d="M3 5h13M9.5 3v2M5 9c1.4 4.1 4.6 7 9 8M14 8c-.6 4.3-4.1 8-9 10"/><path d="m13 21 4-10 4 10m-6.7-3h5.4"/></>}
     {name === 'check' && <path d="m4 12 5 5L20 6"/>}
     {name === 'close' && <path d="M5 5 19 19M19 5 5 19"/>}
