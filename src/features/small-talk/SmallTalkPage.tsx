@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { SmallTalkPresentation, type SmallTalkPresentationData } from './SmallTalkPresentation';
 import { isAuthorMode } from '../../utils/authorMode';
 import { AI_PROVIDER_CHANGED_EVENT, aiAssetPath, getAIProvider, type AIProvider } from '../../config/aiProvider';
 import { buildSmallTalkAnalysisPrompt } from './smallTalkAiPrompt';
@@ -92,6 +93,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [editorId, setEditorId] = useState<string | null>(null);
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
+  const [presentation, setPresentation] = useState<SmallTalkPresentationData | null>(null);
   const [orderingCardId, setOrderingCardId] = useState<string | null>(null);
   const [answerEditHistory, setAnswerEditHistory] = useState(() => beginAnswerEdit(''));
   const draft = answerEditHistory.present;
@@ -1175,6 +1177,9 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
           <ShareStudyButton className="small-talk-icon-button" label="Compartilhar somente a pergunta"
             content={() => studyShareText([`❓ ${questionFor(item).trim()}`], createStudyDeepLink({ module: 'small-talk', id: item.id, topic: topicId, source: sourceLanguage, target: language }))} />
           {editorId !== item.id && <button type="button" className="small-talk-icon-button" aria-label={shown ? 'Ocultar resposta' : 'Ver resposta'} title={shown ? 'Ocultar resposta' : 'Ver resposta'} aria-pressed={shown} onClick={() => reveal(item.id)}><SmallTalkIcon name={shown ? 'eye-off' : 'eye'}/></button>}
+          <button type="button" className="small-talk-icon-button" aria-label="Apresentar pergunta e resposta em tela ampliada" title="Apresentar pergunta e resposta" onClick={() => { setPresentation({ question: questionFor(item), answer: answerFor(item), number: String(printNumbers[item.id] ?? '—'), topic: topicDisplayName(item.source?.section || topic?.title || 'Small Talk') }); }}>
+            <SmallTalkIcon name="presentation"/>
+          </button>
           <button type="button" className="small-talk-icon-button" aria-label={orderingCardId === item.id ? 'Ocultar setas de ordenação' : 'Mostrar setas de ordenação'} title={orderingCardId === item.id ? 'Ocultar setas de ordenação' : 'Ordenar pergunta'} aria-pressed={orderingCardId === item.id} onClick={() => setOrderingCardId(current => current === item.id ? null : item.id)}>
             <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M8 6h13M8 12h13M8 18h13"/>
@@ -1383,6 +1388,8 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
         {exportMessage && <p role="status">{exportMessage}</p>}
       </section>
     </div>}
+
+    {presentation && <SmallTalkPresentation data={presentation} onClose={() => setPresentation(null)} />}
 
   </section>;
 }

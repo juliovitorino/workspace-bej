@@ -394,7 +394,7 @@
 }
 
 /* Walking mode: compact single-row controls and contextual answer editor. */
-.small-talk-walk .small-talk-walk-controls { display: flex; flex-wrap: nowrap; gap: .5rem; align-items: center; }
+.small-talk-walk .small-talk-walk-controls { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .small-talk-walk .small-talk-walk-controls .small-talk-walk-icon-button {
   display: inline-flex; align-items: center; justify-content: center;
   flex: 0 0 auto; min-width: 48px; width: 52px; height: 52px; padding: 0;
@@ -409,4 +409,46 @@
 @media (max-width: 400px) {
   .small-talk-walk .small-talk-walk-controls { gap: .35rem; }
   .small-talk-walk .small-talk-walk-controls .small-talk-walk-icon-button { width: 46px; min-width: 46px; height: 46px; }
+}
+
+
+/* Small Talk conversation presentation: one naturally scrolling reading surface. */
+.small-talk-presentation {
+  position: fixed; inset: 0; z-index: 10000;
+  display: flex; flex-direction: column;
+  background: #0b1425; color: #edf2ff;
+  font-family: inherit;
+}
+.small-talk-presentation-header {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: .75rem; padding: max(.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) .75rem max(1rem, env(safe-area-inset-left));
+  border-bottom: 1px solid #33435e; background: #111e32;
+}
+.small-talk-presentation-header strong { font-size: clamp(1rem, 2.5vw, 1.2rem); }
+.small-talk-presentation-toolbar { display: flex; gap: .5rem; align-items: center; }
+.small-talk-presentation-toolbar button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 44px; padding: .35rem .65rem;
+  border: 1px solid #66799a; border-radius: .65rem; background: #21334e;
+  color: #f0f4ff; font: inherit; font-weight: 700; cursor: pointer;
+}
+.small-talk-presentation-toolbar button:disabled { opacity: .4; cursor: not-allowed; }
+.small-talk-presentation-toolbar button:focus-visible { outline: 2px solid #9cb5ff; outline-offset: 2px; }
+.small-talk-presentation-scroll {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: clamp(1rem, 4vw, 3rem);
+  padding-bottom: max(2rem, env(safe-area-inset-bottom));
+}
+.small-talk-presentation-content { width: min(100%, 1050px); margin: 0 auto; overflow-wrap: anywhere; }
+.small-talk-presentation-topic { color: #a7bcff; font-size: clamp(1rem, 2vw, 1.3rem); font-weight: 700; margin: 0 0 1.75rem; }
+.small-talk-presentation-label { color: #a7bcff; font-size: clamp(.85rem, 1.5vw, 1rem); font-weight: 700; letter-spacing: .08em; margin: 1.25rem 0 .75rem; }
+.small-talk-presentation-question { font-size: var(--small-talk-presentation-font); line-height: 1.4; font-weight: 750; margin: 0 0 2rem; white-space: pre-wrap; }
+.small-talk-presentation-content hr { border: 0; border-top: 1px solid #394b66; margin: 1.5rem 0; }
+.small-talk-presentation-answer { font-size: var(--small-talk-presentation-font); line-height: 1.65; white-space: pre-wrap; margin: 0 0 3rem; }
+.small-talk-presentation-empty { color: #f6d894; font-size: clamp(1rem, 3vw, 1.25rem); }
+@media (max-width: 440px) {
+  .small-talk-presentation-header { gap: .5rem; }
+  .small-talk-presentation-header strong { font-size: .95rem; }
+  .small-talk-presentation-toolbar { gap: .35rem; }
 }
