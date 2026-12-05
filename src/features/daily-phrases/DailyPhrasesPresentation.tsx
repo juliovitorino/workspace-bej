@@ -150,12 +150,18 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
   }, []);
 
 
+  // Keep the playback callback stable across parent/card rerenders. On Safari,
+  // effect cleanup cancels speech and MP3 playback, so only actual slide/audio
+  // state changes should restart the player.
+  const playbackRef = useRef({ cards, language, audioEnabled });
+  playbackRef.current = { cards, language, audioEnabled };
   const speak = useCallback(() => {
-    if (!audioEnabled) return;
-    const current = cards[indexRef.current];
+    const { cards: latestCards, language: latestLanguage, audioEnabled: enabled } = playbackRef.current;
+    if (!enabled) return;
+    const current = latestCards[indexRef.current];
     if (!current) return;
-    void playNeuralExampleAudio({ example: current.audioExample, language });
-  }, [audioEnabled, cards, language]);
+    void playNeuralExampleAudio({ example: current.audioExample, language: latestLanguage });
+  }, []);
 
   const resetSlide = useCallback((nextIndex: number) => {
     stopAudio();
