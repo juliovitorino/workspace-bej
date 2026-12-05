@@ -226,6 +226,19 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
       setCopyMessage('Pergunta copiada!');
     } catch { setCopyMessage('Não foi possível copiar. Verifique a permissão do navegador.'); }
   }
+  function openGoogleTranslate() {
+    if (!current?.question?.text?.trim()) return;
+    let answer = '';
+    try { answer = activeAnswer().trim(); } catch { /* Translate the question even if storage is unavailable. */ }
+    const text = [current.question.text.trim(), answer].filter(Boolean).join('\n\n');
+    const url = new URL('https://translate.google.com/');
+    url.searchParams.set('sl', 'en');
+    url.searchParams.set('tl', 'pt');
+    url.searchParams.set('text', text);
+    url.searchParams.set('op', 'translate');
+    // Synchronous user gesture keeps Safari's new-tab permission intact.
+    window.open(url.toString(), '_blank', 'noopener,noreferrer');
+  }
   async function pasteAnswer() {
     try {
       const text = await navigator.clipboard.readText();
@@ -255,6 +268,7 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
       <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={restart} disabled={editing} aria-label="Recomeçar" title="Recomeçar"><SmallTalkIcon name="restart"/></button>
       <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={() => { void copyQuestion(); }} aria-label="Copiar pergunta atual" title="Copiar pergunta atual"><SmallTalkIcon name="copy"/></button>
       {paused && <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={openAnswerEditor} disabled={editing} aria-label="Editar resposta atual" title="Editar resposta atual"><SmallTalkIcon name="edit"/></button>}
+      <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={openGoogleTranslate} aria-label="Traduzir pergunta e resposta no Google Tradutor" title="Abrir Google Tradutor"><SmallTalkIcon name="translate"/></button>
     </div>}
     {copyMessage && <p role="status" className="small-talk-walk-feedback">{copyMessage}</p>}
     {editing && paused && <div className="small-talk-walk-editor">
