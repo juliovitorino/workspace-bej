@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SmallTalkItem, SmallTalkWalkingSettings } from '../../types/smallTalk';
 import { SmallTalkIcon } from './SmallTalkIcon';
+import { SmallTalkPresentation, type SmallTalkPresentationData } from './SmallTalkPresentation';
 import { getSmallTalkActiveAnswer, readAnswerOverrides, saveAnswerOverride } from './smallTalkAnswerOverrides';
 import { speakStudyAudio } from '../study/studyAudio';
 import { SMALL_TALK_WALKING_PROGRESS_KEY, saveLocalJson, readLocalJson } from './smallTalkPreferences';
@@ -45,6 +46,7 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
   const [error, setError] = useState('');
   const [hasOriginal, setHasOriginal] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [presentation, setPresentation] = useState<SmallTalkPresentationData | null>(null);
   const [answerDraft, setAnswerDraft] = useState('');
   const [editError, setEditError] = useState('');
   const [copyMessage, setCopyMessage] = useState('');
@@ -226,6 +228,20 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
       setCopyMessage('Pergunta copiada!');
     } catch { setCopyMessage('Não foi possível copiar. Verifique a permissão do navegador.'); }
   }
+  function openPresentation() {
+    if (!current || editing) return;
+    // Stop current speech/timers before opening. Closing does not resume the
+    // exercise automatically, preserving the current question and repetition.
+    stopAudio();
+    setPaused(true);
+    setPhase('paused');
+    setPresentation({
+      question: current.question?.text ?? '',
+      answer: activeAnswer(),
+      number: String(questionNumbers[current.id] ?? '—'),
+      topic: topicTitles[current.id] || current.source?.section || 'Small Talk'
+    });
+  }
   function openGoogleTranslate() {
     if (!current?.question?.text?.trim()) return;
     let answer = '';
@@ -268,6 +284,7 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
       <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={restart} disabled={editing} aria-label="Recomeçar" title="Recomeçar"><SmallTalkIcon name="restart"/></button>
       <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={() => { void copyQuestion(); }} aria-label="Copiar pergunta atual" title="Copiar pergunta atual"><SmallTalkIcon name="copy"/></button>
       {paused && <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={openAnswerEditor} disabled={editing} aria-label="Editar resposta atual" title="Editar resposta atual"><SmallTalkIcon name="edit"/></button>}
+      <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={openPresentation} disabled={editing} aria-label="Apresentar pergunta e resposta em tela ampliada" title="Apresentar pergunta e resposta"><SmallTalkIcon name="presentation"/></button>
       <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={openGoogleTranslate} aria-label="Traduzir pergunta e resposta no Google Tradutor" title="Abrir Google Tradutor"><SmallTalkIcon name="translate"/></button>
     </div>}
     {copyMessage && <p role="status" className="small-talk-walk-feedback">{copyMessage}</p>}
@@ -285,5 +302,6 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
     {phase === 'complete' && <p>Você praticou {completed} perguntas nesta sessão.</p>}
     {!started && previous && <p className="settings-dialog-help">Última posição registrada: {previous.completed} perguntas concluídas. Este MVP recomeça do início por segurança.</p>}
     <button type="button" className="secondary-button" onClick={() => { stopAudio(); onExit(); }}>Voltar ao Small Talk</button>
+    {presentation && <SmallTalkPresentation data={presentation} onClose={() => setPresentation(null)} />}
   </section>;
 }
