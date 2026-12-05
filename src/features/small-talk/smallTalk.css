@@ -441,7 +441,7 @@
   padding-bottom: max(2rem, env(safe-area-inset-bottom));
 }
 .small-talk-presentation-content { width: min(100%, 1050px); margin: 0 auto; overflow-wrap: anywhere; }
-.small-talk-presentation-topic { color: #a7bcff; font-size: clamp(1rem, 2vw, 1.3rem); font-weight: 700; margin: 0 0 1.75rem; }
+.small-talk-presentation-topic { color: #a7bcff; font-size: var(--small-talk-presentation-font); line-height: 1.4; font-weight: 700; margin: 0 0 1.75rem; }
 .small-talk-presentation-label { color: #a7bcff; font-size: clamp(.85rem, 1.5vw, 1rem); font-weight: 700; letter-spacing: .08em; margin: 1.25rem 0 .75rem; }
 .small-talk-presentation-question { font-size: var(--small-talk-presentation-font); line-height: 1.4; font-weight: 750; margin: 0 0 2rem; white-space: pre-wrap; }
 .small-talk-presentation-content hr { border: 0; border-top: 1px solid #394b66; margin: 1.5rem 0; }
