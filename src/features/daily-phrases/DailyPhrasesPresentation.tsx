@@ -198,7 +198,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
     const count = completedCardsRef.current.size;
     const finalCard = shuffle && noRepeat
       ? (historyRef.current?.ids.size ?? 0) >= new Set(cards.map(card => card.id)).size
-      : indexRef.current === cards.length - 1;
+      : !shuffle && indexRef.current === cards.length - 1;
     const milestone = count > 0 && count % MILESTONE_INTERVAL === 0;
     if (!finalCard && !milestone) {
       resetSlide(shuffle ? pickNext() : indexRef.current + 1);
