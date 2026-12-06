@@ -539,3 +539,27 @@
 }
 .small-talk-pending-report-list li strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .small-talk-pending-report-total { font-weight: 600; }
+
+/* Confirm before replacing a saved Small Talk answer directly from the clipboard. */
+.small-talk-paste-confirm-backdrop {
+  position: fixed; inset: 0; z-index: 10002; display: flex; align-items: center;
+  justify-content: center; padding: 20px; background: rgba(2, 6, 23, .8);
+}
+.small-talk-paste-confirm {
+  box-sizing: border-box; width: min(100%, 460px); padding: 24px; border-radius: 16px;
+  border: 1px solid #64748b; background: #17243b; color: #f8fafc;
+  box-shadow: 0 20px 55px rgba(0, 0, 0, .35);
+}
+.small-talk-paste-confirm h2 { margin: 0 0 14px; font-size: 1.3rem; color: inherit; }
+.small-talk-paste-confirm p { margin: 0 0 22px; line-height: 1.5; color: #e2e8f0; }
+.small-talk-paste-confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.small-talk-paste-confirm-actions button {
+  min-height: 44px; padding: 9px 14px; border: 1px solid #64748b; border-radius: 10px;
+  background: #263a58; color: #fff; cursor: pointer; font: inherit;
+}
+.small-talk-paste-confirm-actions button:last-child { background: #2563eb; border-color: #60a5fa; }
+.small-talk-paste-confirm-actions button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+@media (max-width: 550px) {
+  .small-talk-presentation-label-actions { flex-wrap: wrap; justify-content: flex-end; }
+  .small-talk-paste-confirm { padding: 20px; }
+}
