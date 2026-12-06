@@ -368,11 +368,11 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
         </div>
       </main>
       {pendingReplacement && pendingReplacement.id === current.id && <div className="small-talk-paste-confirm-backdrop">
-        <section className="small-talk-paste-confirm" role="alertdialog" aria-modal="true" aria-labelledby="small-talk-paste-confirm-title" aria-describedby="small-talk-paste-confirm-description">
+        <section className="small-talk-paste-confirm" onKeyDown={event => { event.stopPropagation(); if (event.key === "Escape") { event.preventDefault(); setPendingReplacement(null); } }} role="alertdialog" aria-modal="true" aria-labelledby="small-talk-paste-confirm-title" aria-describedby="small-talk-paste-confirm-description">
           <h2 id="small-talk-paste-confirm-title">Substituir minha resposta?</h2>
           <p id="small-talk-paste-confirm-description">O texto da área de transferência substituirá integralmente a resposta atual desta pergunta e será salvo imediatamente.</p>
           <div className="small-talk-paste-confirm-actions">
-            <button type="button" onClick={() => setPendingReplacement(null)}>Cancelar</button>
+            <button type="button" autoFocus onClick={() => setPendingReplacement(null)}>Cancelar</button>
             <button type="button" onClick={confirmPasteReplacement}>Confirmar substituição</button>
           </div>
         </section>
