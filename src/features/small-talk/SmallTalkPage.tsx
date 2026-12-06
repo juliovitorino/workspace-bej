@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { SmallTalkPresentation, type SmallTalkPresentationData } from './SmallTalkPresentation';
-import { isAuthorMode } from '../../utils/authorMode';
+import { SmallTalkPresentation, type SmallTalkPresentationData, type SmallTalkPendingTopic } from './SmallTalkPresentation';
+import { AUTHOR_MODE_CHANGED, isAuthorMode } from '../../utils/authorMode';
 import { AI_PROVIDER_CHANGED_EVENT, aiAssetPath, getAIProvider, type AIProvider } from '../../config/aiProvider';
 import { buildSmallTalkAnalysisPrompt } from './smallTalkAiPrompt';
 import { loadSmallTalkIndex, loadSmallTalkTopic, loadSmallTalkItems } from '../../services/smallTalkCatalogService';
@@ -57,7 +57,16 @@ const ALL_TOPICS_LABELS: Record<string, string> = {
 };
 
 export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceLanguage = "pt-BR", language = "en-US" }: Props) {
-  const authorMode = isAuthorMode();
+  const [authorMode, setAuthorMode] = useState(isAuthorMode);
+  useEffect(() => {
+    const refreshAuthorMode = () => setAuthorMode(isAuthorMode());
+    window.addEventListener(AUTHOR_MODE_CHANGED, refreshAuthorMode);
+    window.addEventListener('storage', refreshAuthorMode);
+    return () => {
+      window.removeEventListener(AUTHOR_MODE_CHANGED, refreshAuthorMode);
+      window.removeEventListener('storage', refreshAuthorMode);
+    };
+  }, []);
   const [aiProvider, setAiProvider] = useState<AIProvider>(getAIProvider);
   const [aiMessage, setAiMessage] = useState('');
   const [aiManualPrompt, setAiManualPrompt] = useState('');
@@ -632,6 +641,22 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     catch { setError('Não foi possível salvar as configurações da caminhada.'); }
   }
   function reveal(id: string) { setAnswerVisible(old => old.includes(id) ? old.filter(v => v !== id) : [...old, id]); }
+  async function loadPendingReport(): Promise<SmallTalkPendingTopic[]> {
+    // Load each enabled topic independently: the current search/level/favorites
+    // filters must not hide unanswered questions from the author report.
+    const results = await Promise.all(topics.map(async entry => {
+      const loaded = await loadSmallTalkTopic(entry.id, 'en-US');
+      const publishedIds = new Set(loaded.items.map(item => item.id));
+      const local = Object.values(customItems)
+        .filter(custom => custom.topicId === entry.id && !custom.deleted && !publishedIds.has(custom.item.id))
+        .map(custom => custom.item);
+      const items = [...loaded.items, ...local].filter(item => item.enabled && Boolean(item.question?.text?.trim()));
+      const missing = items.filter(item => !answerFor(item).trim()).length;
+      return { id: entry.id, title: topicDisplayName(entry.sourceTitle), missing, total: items.length };
+    }));
+    return results.filter(result => result.missing > 0);
+  }
+
   function answerFor(item: SmallTalkItem) {
     if (Object.prototype.hasOwnProperty.call(answerOverrides, item.id)) return answerOverrides[item.id].text ?? '';
     return item.answer?.text || personalAnswers?.answersByItemId[item.id]?.original?.segments.map(s => s.text).join('\n\n') || '';
@@ -953,7 +978,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     return [item.id, title];
   }));
 
-  if (walking) return <SmallTalkWalking items={sessionItems} questionNumbers={printNumbers} topicTitles={walkingTopicTitles} settings={settings}
+  if (walking) return <SmallTalkWalking onLoadPendingReport={authorMode ? loadPendingReport : undefined} items={sessionItems} questionNumbers={printNumbers} topicTitles={walkingTopicTitles} settings={settings}
     onComplete={(hadSkippedQuestions) => {
       const allQuestions = orderedTopicItems.filter(item => item.enabled && questionFor(item).trim());
       const fullTopic = !allTopicsSelected && !hadSkippedQuestions && topic?.topicId === topicId && allQuestions.length > 0 &&
@@ -1390,7 +1415,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       </section>
     </div>}
 
-    {presentation && <SmallTalkPresentation data={presentation} onClose={() => setPresentation(null)} onSaveAnswer={(id, answer) => { const item = topic?.items.find(candidate => candidate.id === id); setAnswerOverrides(saveAnswerOverride(id, answer, item?.answer?.text)); setAnswerVisible(old => old.includes(id) ? old : [...old, id]); }} onSaveQuestion={(id, question) => { const item = topic?.items.find(candidate => candidate.id === id); setQuestionOverrides(saveQuestionOverride(id, question, item?.question?.text)); }}
+    {presentation && <SmallTalkPresentation onLoadPendingReport={authorMode ? loadPendingReport : undefined} data={presentation} onClose={() => setPresentation(null)} onSaveAnswer={(id, answer) => { const item = topic?.items.find(candidate => candidate.id === id); setAnswerOverrides(saveAnswerOverride(id, answer, item?.answer?.text)); setAnswerVisible(old => old.includes(id) ? old : [...old, id]); }} onSaveQuestion={(id, question) => { const item = topic?.items.find(candidate => candidate.id === id); setQuestionOverrides(saveQuestionOverride(id, question, item?.question?.text)); }}
       navigation={{
         count: filtered.length,
         initialIndex: Math.max(0, filtered.findIndex(item => item.id === presentationItemId)),
