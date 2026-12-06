@@ -136,12 +136,14 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
   const deadlineRef = useRef<number | null>(null);
   const remainingRef = useRef(SLIDE_SECONDS * 1000);
   const pausedRef = useRef(false);
+  const slideLockedRef = useRef(false);
   const celebrationRef = useRef(false);
   const wakeLockRef = useRef<WakeLockSentinelLike | null>(null);
   const celebrationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const indexRef = useRef(index);
   indexRef.current = index;
   pausedRef.current = paused;
+  slideLockedRef.current = slideLocked;
   celebrationRef.current = celebrating;
 
   const stopAudio = useCallback(() => {
@@ -272,13 +274,10 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
   }, [onToggleShuffle, resetSlide]);
 
   const toggleSlideLock = useCallback(() => {
-    if (!slideLocked && deadlineRef.current !== null) {
-      remainingRef.current = Math.max(0, deadlineRef.current - Date.now());
-      setRemaining(remainingRef.current);
-      deadlineRef.current = null;
-    }
-    setSlideLocked(value => !value);
-  }, [slideLocked]);
+    // Only block automatic navigation; keep the timer and current audio untouched.
+    slideLockedRef.current = !slideLockedRef.current;
+    setSlideLocked(slideLockedRef.current);
+  }, []);
 
   const togglePause = useCallback(() => {
     setPaused(value => {
@@ -310,16 +309,23 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
   }, [index, paused, celebrating, audioEnabled, speak, stopAudio]);
 
   useEffect(() => {
-    if (paused || celebrating || slideLocked) { deadlineRef.current = null; return; }
+    if (paused || celebrating) { deadlineRef.current = null; return; }
     deadlineRef.current = Date.now() + remainingRef.current;
     const interval = setInterval(() => {
       if (deadlineRef.current === null) return;
       const left = Math.max(0, deadlineRef.current - Date.now());
       setRemaining(left);
       if (left === 0) {
-        clearInterval(interval);
-        deadlineRef.current = null;
-        advance();
+        if (slideLockedRef.current) {
+          // Start another ten-second cycle on the same phrase, without replaying or stopping audio.
+          remainingRef.current = SLIDE_SECONDS * 1000;
+          deadlineRef.current = Date.now() + remainingRef.current;
+          setRemaining(remainingRef.current);
+        } else {
+          clearInterval(interval);
+          deadlineRef.current = null;
+          advance();
+        }
       }
     }, 100);
     return () => {
@@ -329,7 +335,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
         deadlineRef.current = null;
       }
     };
-  }, [index, paused, celebrating, slideLocked, advance]);
+  }, [index, paused, celebrating, advance]);
 
   useEffect(() => {
     const onVisibility = () => {
@@ -430,7 +436,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
           <button type="button" onClick={() => setControlsVisible(false)} aria-label="Ocultar controles" title="Ocultar controles"><PresentationIcon name="eyeOff" /></button>
           <button type="button" onClick={() => onClose(indexRef.current)} aria-label="Sair da apresentação" title="Sair da apresentação"><PresentationIcon name="exit" /></button>
         </div>
-        <span className="daily-presentation-time">{paused ? "Pausado" : celebrating ? "Parabéns!" : slideLocked ? "Travado" : `${Math.ceil(remaining / 1000)}s`}</span>
+        <span className="daily-presentation-time">{paused ? "Pausado" : celebrating ? "Parabéns!" : `${Math.ceil(remaining / 1000)}s`}</span>
       </div>
       <div className="daily-presentation-progress" aria-hidden="true">
         <div style={{ width: `${(1 - remaining / (SLIDE_SECONDS * 1000)) * 100}%` }} />
