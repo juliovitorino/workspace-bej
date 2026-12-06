@@ -137,6 +137,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
   const remainingRef = useRef(SLIDE_SECONDS * 1000);
   const pausedRef = useRef(false);
   const slideLockedRef = useRef(false);
+  const audioSourceRef = useRef({ cards, language, audioEnabled });
   const celebrationRef = useRef(false);
   const wakeLockRef = useRef<WakeLockSentinelLike | null>(null);
   const celebrationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -144,6 +145,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
   indexRef.current = index;
   pausedRef.current = paused;
   slideLockedRef.current = slideLocked;
+  audioSourceRef.current = { cards, language, audioEnabled };
   celebrationRef.current = celebrating;
 
   const stopAudio = useCallback(() => {
@@ -155,12 +157,15 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
   }, []);
 
 
+  // Keep audio playback independent from render-time card references and lock toggles.
+  // Only a genuine slide change, pause, celebration or audio toggle may stop playback.
   const speak = useCallback(() => {
-    if (!audioEnabled) return;
-    const current = cards[indexRef.current];
+    const { cards: currentCards, language: currentLanguage, audioEnabled: enabled } = audioSourceRef.current;
+    if (!enabled) return;
+    const current = currentCards[indexRef.current];
     if (!current) return;
-    void playNeuralExampleAudio({ example: current.audioExample, language });
-  }, [audioEnabled, cards, language]);
+    void playNeuralExampleAudio({ example: current.audioExample, language: currentLanguage });
+  }, []);
 
   const resetSlide = useCallback((nextIndex: number) => {
     stopAudio();
