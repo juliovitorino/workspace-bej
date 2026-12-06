@@ -338,6 +338,8 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
     setPhase('paused');
     setCopyMessage('');
   }
+  const remainingSeconds = Math.ceil((thinkingRemainingMs ?? 0) / 1000);
+  const remainingLabel = `${String(Math.floor(remainingSeconds / 60)).padStart(2, '0')}:${String(remainingSeconds % 60).padStart(2, '0')}`;
   const previous = readLocalJson<Progress | null>(SMALL_TALK_WALKING_PROGRESS_KEY, null);
 
   return <section className="small-talk-walk" aria-label="Small Talk — modo caminhada">
@@ -348,7 +350,7 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
     {pendingHelpVisible && !hasOriginal && current && <p id="small-talk-walk-pending-help" className="small-talk-walk-pending-help" role="status">Esta pergunta ainda não tem uma resposta definida.</p>}
     <p role="status">{phase === 'question' ? '🔊 Pergunta' : phase === 'thinking' ? '🎤 Sua vez de responder em voz alta' : phase === 'answer' ? '🔊 Resposta ativa' : phase === 'between' ? 'Próxima repetição' : phase === 'paused' ? 'Pausado' : phase === 'complete' ? 'Sessão concluída' : phase === 'error' ? 'Erro de áudio' : 'Pronto para começar'}</p>
     {started && current && (phase === 'thinking' || (paused && resumeThinking.current)) && thinkingRemainingMs !== null && <div className="small-talk-walk-countdown" role="timer" aria-label={`Tempo restante para responder: ${Math.ceil(thinkingRemainingMs / 1000)} segundos`}>
-      <div className="small-talk-walk-countdown-heading"><span>🎤 Tempo para responder</span><strong>{`00:${String(Math.ceil(thinkingRemainingMs / 1000)).padStart(2, '0')}`}</strong></div>
+      <div className="small-talk-walk-countdown-heading"><span>🎤 Tempo para responder</span><strong>{remainingLabel}</strong></div>
       <div className="small-talk-walk-countdown-track" role="progressbar" aria-label="Tempo restante" aria-valuemin={0} aria-valuemax={Math.max(1, settings.pauseAfterQuestionSeconds)} aria-valuenow={Math.ceil(thinkingRemainingMs / 1000)}>
         <div className="small-talk-walk-countdown-fill" style={{ width: `${Math.min(100, Math.max(0, thinkingRemainingMs / Math.max(1, settings.pauseAfterQuestionSeconds * 1000) * 100))}%` }}/>
       </div>
