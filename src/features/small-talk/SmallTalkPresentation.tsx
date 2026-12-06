@@ -101,13 +101,16 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
   const [draft, setDraft] = useState('');
   const [feedback, setFeedback] = useState('');
   const [copied, setCopied] = useState(false);
+  const [answerCopied, setAnswerCopied] = useState(false);
   const [pasteSuccess, setPasteSuccess] = useState(false);
   const activeItemRef = useRef<string | null>(null);
+  const currentItemRef = useRef(current.id);
+  currentItemRef.current = current.id;
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   function clearFeedbackTimer() { if (feedbackTimer.current !== null) clearTimeout(feedbackTimer.current); feedbackTimer.current = null; }
   function resetEditor() {
     activeItemRef.current = null;
-    setEditing(false); setEditingQuestion(false); setQuestionDraft(''); setDraft(''); setFeedback(''); setCopied(false); setPasteSuccess(false);
+    setEditing(false); setEditingQuestion(false); setQuestionDraft(''); setDraft(''); setFeedback(''); setCopied(false); setAnswerCopied(false); setPasteSuccess(false);
     clearFeedbackTimer();
   }
   function startQuestionEditor() {
@@ -152,6 +155,26 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
     if (success) {
       setCopied(true); clearFeedbackTimer();
       feedbackTimer.current = setTimeout(() => { setCopied(false); setFeedback(''); }, 2000);
+    }
+  }
+  async function copyAnswer() {
+    const text = current.answer;
+    if (!text.trim()) return;
+    const copiedItemId = current.id;
+    let success = false;
+    try { await navigator.clipboard.writeText(text); success = true; } catch { /* Safari fallback */ }
+    if (!success) {
+      const field = document.createElement('textarea');
+      field.value = text; field.readOnly = true; field.style.position = 'fixed'; field.style.opacity = '0';
+      document.body.appendChild(field);
+      try { field.focus(); field.select(); success = document.execCommand('copy'); } catch { /* blocked */ }
+      finally { field.remove(); }
+    }
+    if (copiedItemId !== currentItemRef.current) return;
+    setFeedback(success ? 'Resposta copiada!' : 'Não foi possível copiar. Verifique a permissão do navegador.');
+    if (success) {
+      setAnswerCopied(true); clearFeedbackTimer();
+      feedbackTimer.current = setTimeout(() => { setAnswerCopied(false); setFeedback(''); }, 2000);
     }
   }
   async function pasteAnswer() {
@@ -279,6 +302,7 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
             <p className="small-talk-presentation-label">MINHA RESPOSTA</p>
             {!editing && <div className="small-talk-presentation-label-actions">
               <button type="button" className="small-talk-presentation-action" onClick={() => toggleAudio('answer')} disabled={!current.answer.trim()} aria-label={playing === 'answer' ? 'Parar áudio da resposta' : 'Ouvir resposta'} title={playing === 'answer' ? 'Parar áudio da resposta' : 'Ouvir resposta'}><SmallTalkIcon name={playing === 'answer' ? 'stop' : 'volume'}/></button>
+              <button type="button" className="small-talk-presentation-action" onClick={() => { void copyAnswer(); }} disabled={!current.answer.trim()} aria-label="Copiar minha resposta" title="Copiar minha resposta"><SmallTalkIcon name={answerCopied ? 'check' : 'copy'}/></button>
               <button type="button" className="small-talk-presentation-action" onClick={startEditor} disabled={editingQuestion} aria-label="Editar resposta" title="Editar resposta"><SmallTalkIcon name="edit"/></button>
             </div>}
           </div>
