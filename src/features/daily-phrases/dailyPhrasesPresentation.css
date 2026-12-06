@@ -159,3 +159,8 @@
 .daily-presentation-shown-count { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; background: #166534; color: #fff; padding: 5px 10px; font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .daily-presentation-shown-count svg { width: 15px; height: 15px; flex-shrink: 0; }
 @media (max-width: 550px) { .daily-presentation-shown-count { padding: 5px 8px; gap: 4px; } .daily-presentation-shown-count svg { width: 13px; height: 13px; } }
+
+/* Locked phrase: only automatic progression is suspended; manual controls stay available. */
+.daily-presentation-buttons button.is-slide-locked { background: #334155; color: #93c5fd; }
+.daily-presentation-buttons button.is-slide-locked:hover,
+.daily-presentation-buttons button.is-slide-locked:focus-visible { background: #475569; }

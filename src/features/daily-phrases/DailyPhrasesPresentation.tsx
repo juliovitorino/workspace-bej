@@ -22,6 +22,8 @@ const iconPaths = {
   eyeOff: <><path d="M3 3 21 21M10.6 5.1A11 11 0 0 1 12 5c6.5 0 10 7 10 7a15 15 0 0 1-3.2 3.9M6.4 6.4C3.5 8.4 2 12 2 12s3.5 7 10 7a10 10 0 0 0 4.2-.9M10 10a3 3 0 0 0 4 4"/></>,
   fontSize: <><path d="M3 19 9 5l6 14M5 15h8"/><path d="M15 12h6M18 9v6"/></>,
   close: <path d="M18 6 6 18M6 6l12 12"/>,
+  lockOpen: <><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M9 10V6a4 4 0 0 1 7.5-2"/></>,
+  lockClosed: <><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></>,
   noRepeat: <><path d="M4 6h2m4 0h10M4 12h2m4 0h10M4 18h2m4 0h10"/><path d="m2 12 2 2 3-4"/></>
 } as const;
 
@@ -104,6 +106,7 @@ function readHistory(key: string, allowed: Set<string>): Set<string> {
 export function DailyPhrasesPresentation({ cards, initialIndex, language, sourceLanguage, onClose, shuffle, onToggleShuffle, onShowDetails, onToggleFavorite }: Props) {
   const [index, setIndex] = useState(initialIndex % cards.length);
   const [paused, setPaused] = useState(false);
+  const [slideLocked, setSlideLocked] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
   const [remaining, setRemaining] = useState(SLIDE_SECONDS * 1000);
   const [celebrating, setCelebrating] = useState(false);
@@ -133,12 +136,16 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
   const deadlineRef = useRef<number | null>(null);
   const remainingRef = useRef(SLIDE_SECONDS * 1000);
   const pausedRef = useRef(false);
+  const slideLockedRef = useRef(false);
+  const audioSourceRef = useRef({ cards, language, audioEnabled });
   const celebrationRef = useRef(false);
   const wakeLockRef = useRef<WakeLockSentinelLike | null>(null);
   const celebrationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const indexRef = useRef(index);
   indexRef.current = index;
   pausedRef.current = paused;
+  slideLockedRef.current = slideLocked;
+  audioSourceRef.current = { cards, language, audioEnabled };
   celebrationRef.current = celebrating;
 
   const stopAudio = useCallback(() => {
@@ -150,12 +157,15 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
   }, []);
 
 
+  // Keep audio playback independent from render-time card references and lock toggles.
+  // Only a genuine slide change, pause, celebration or audio toggle may stop playback.
   const speak = useCallback(() => {
-    if (!audioEnabled) return;
-    const current = cards[indexRef.current];
+    const { cards: currentCards, language: currentLanguage, audioEnabled: enabled } = audioSourceRef.current;
+    if (!enabled) return;
+    const current = currentCards[indexRef.current];
     if (!current) return;
-    void playNeuralExampleAudio({ example: current.audioExample, language });
-  }, [audioEnabled, cards, language]);
+    void playNeuralExampleAudio({ example: current.audioExample, language: currentLanguage });
+  }, []);
 
   const resetSlide = useCallback((nextIndex: number) => {
     stopAudio();
@@ -268,6 +278,12 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
     onToggleShuffle();
   }, [onToggleShuffle, resetSlide]);
 
+  const toggleSlideLock = useCallback(() => {
+    // Only block automatic navigation; keep the timer and current audio untouched.
+    slideLockedRef.current = !slideLockedRef.current;
+    setSlideLocked(slideLockedRef.current);
+  }, []);
+
   const togglePause = useCallback(() => {
     setPaused(value => {
       if (!value) {
@@ -305,9 +321,23 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
       const left = Math.max(0, deadlineRef.current - Date.now());
       setRemaining(left);
       if (left === 0) {
-        clearInterval(interval);
-        deadlineRef.current = null;
-        advance();
+        if (slideLockedRef.current) {
+          // Repeat the same phrase every ten seconds, including its Cedar/TTS audio.
+          // Keep the same slide and timer effect; never reset the presentation or cancel
+          // audio merely because the lock was toggled.
+          remainingRef.current = SLIDE_SECONDS * 1000;
+          deadlineRef.current = Date.now() + remainingRef.current;
+          setRemaining(remainingRef.current);
+          if (audioStartTimerRef.current !== null) clearTimeout(audioStartTimerRef.current);
+          audioStartTimerRef.current = setTimeout(() => {
+            audioStartTimerRef.current = null;
+            if (!pausedRef.current && !celebrationRef.current && slideLockedRef.current) speak();
+          }, AUDIO_START_DELAY_MS);
+        } else {
+          clearInterval(interval);
+          deadlineRef.current = null;
+          advance();
+        }
       }
     }, 100);
     return () => {
@@ -317,7 +347,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
         deadlineRef.current = null;
       }
     };
-  }, [index, paused, celebrating, advance]);
+  }, [index, paused, celebrating, advance, speak]);
 
   useEffect(() => {
     const onVisibility = () => {
@@ -410,6 +440,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
           <button type="button" onClick={previous} aria-label="Slide anterior" title="Anterior"><PresentationIcon name="previous" /></button>
           <button type="button" onClick={togglePause} aria-label={paused ? "Continuar" : "Pausar"} title={paused ? "Continuar" : "Pausar"}><PresentationIcon name={paused ? "play" : "pause"} /></button>
           <button type="button" onClick={advance} aria-label="Próximo slide" title="Próximo"><PresentationIcon name="next" /></button>
+          <button type="button" className={slideLocked ? "is-slide-locked" : ""} onClick={toggleSlideLock} aria-label={slideLocked ? "Destravar frase e retomar avanço automático" : "Travar frase atual"} aria-pressed={slideLocked} title={slideLocked ? "Frase travada · destravar" : "Travar frase"}><PresentationIcon name={slideLocked ? "lockClosed" : "lockOpen"} /></button>
           <button type="button" onClick={() => { setAudioEnabled(v => !v); stopAudio(); }} aria-label={audioEnabled ? "Desativar áudio automático" : "Ativar áudio automático"} title="Áudio automático"><PresentationIcon name={audioEnabled ? "volume" : "muted"} /></button>
           <button type="button" className={noRepeat ? "is-shuffle-active" : ""} onClick={toggleNoRepeat} aria-label={noRepeat ? "Desativar não repetir" : "Ativar não repetir"} aria-pressed={noRepeat} title={noRepeat ? "Não repetir ligado" : "Permitir repetições"}><PresentationIcon name="noRepeat" /></button>
           <button type="button" className={shuffle ? "is-shuffle-active" : ""} onClick={toggleShuffle} aria-label={shuffle ? "Desativar modo aleatório" : "Ativar modo aleatório"} aria-pressed={shuffle} title={shuffle ? "Modo aleatório ligado" : "Modo aleatório desligado"}><ShuffleIcon /></button>
