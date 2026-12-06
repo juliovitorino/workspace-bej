@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SmallTalkItem, SmallTalkWalkingSettings } from '../../types/smallTalk';
 import { SmallTalkIcon } from './SmallTalkIcon';
-import { SmallTalkPresentation, type SmallTalkPresentationData } from './SmallTalkPresentation';
+import { SmallTalkPresentation, type SmallTalkPresentationData, type SmallTalkPendingTopic } from './SmallTalkPresentation';
 import { getSmallTalkActiveAnswer, readAnswerOverrides, saveAnswerOverride } from './smallTalkAnswerOverrides';
 import { readQuestionOverrides, saveQuestionOverride } from './smallTalkQuestionOverrides';
 import { speakStudyAudio } from '../study/studyAudio';
@@ -17,6 +17,7 @@ interface Props {
   onStudyState?: (active: boolean, mode: 'manual' | 'walking') => void;
   onWalkingChange?: (active: boolean) => void;
   onAnswerSaved?: () => void;
+  onLoadPendingReport?: () => Promise<SmallTalkPendingTopic[]>;
 }
 
 type Phase = 'idle' | 'question' | 'thinking' | 'answer' | 'between' | 'paused' | 'complete' | 'error';
@@ -37,7 +38,7 @@ function speak(text: string, onEnd: () => void, onError: () => void): () => void
   return () => { utterance.onend = utterance.onerror = null; window.speechSynthesis.cancel(); };
 }
 
-export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings, onExit, onComplete, onStudyState, onWalkingChange, onAnswerSaved }: Props) {
+export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings, onExit, onComplete, onStudyState, onWalkingChange, onAnswerSaved, onLoadPendingReport }: Props) {
   const [started, setStarted] = useState(false);
   const [paused, setPaused] = useState(false);
   const [index, setIndex] = useState(0);
@@ -314,6 +315,6 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
     {phase === 'complete' && <p>Você praticou {completed} perguntas nesta sessão.</p>}
     {!started && previous && <p className="settings-dialog-help">Última posição registrada: {previous.completed} perguntas concluídas. Este MVP recomeça do início por segurança.</p>}
     <button type="button" className="secondary-button" onClick={() => { stopAudio(); onExit(); }}>Voltar ao Small Talk</button>
-    {presentation && <SmallTalkPresentation data={presentation} onClose={() => setPresentation(null)} onSaveAnswer={(id, answer) => { const item = items.find(candidate => candidate.id === id); saveAnswerOverride(id, answer, item?.answer?.text, window.localStorage); setPresentation(previous => previous ? { ...previous } : null); onAnswerSaved?.(); }} onSaveQuestion={(id, question) => { const item = items.find(candidate => candidate.id === id); saveQuestionOverride(id, question, item?.question?.text, window.localStorage); setPresentation(previous => previous ? { ...previous } : null); onAnswerSaved?.(); }} navigation={{ count: items.length, initialIndex: presentationStartIndex, getItem: presentationItemAt }} />}
+    {presentation && <SmallTalkPresentation onLoadPendingReport={onLoadPendingReport} data={presentation} onClose={() => setPresentation(null)} onSaveAnswer={(id, answer) => { const item = items.find(candidate => candidate.id === id); saveAnswerOverride(id, answer, item?.answer?.text, window.localStorage); setPresentation(previous => previous ? { ...previous } : null); onAnswerSaved?.(); }} onSaveQuestion={(id, question) => { const item = items.find(candidate => candidate.id === id); saveQuestionOverride(id, question, item?.question?.text, window.localStorage); setPresentation(previous => previous ? { ...previous } : null); onAnswerSaved?.(); }} navigation={{ count: items.length, initialIndex: presentationStartIndex, getItem: presentationItemAt }} />}
   </section>;
 }
