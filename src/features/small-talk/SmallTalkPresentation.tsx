@@ -24,7 +24,7 @@ interface PresentationNavigation {
   getItem: (index: number) => SmallTalkPresentationData;
 }
 
-export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer, onSaveQuestion, onLoadPendingReport }: { data: SmallTalkPresentationData; onClose: () => void; navigation?: PresentationNavigation; onSaveAnswer: (id: string, answer: string) => void; onSaveQuestion: (id: string, question: string) => void; onLoadPendingReport?: () => Promise<SmallTalkPendingTopic[]> }) {
+export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer, onSaveQuestion, onLoadPendingReport }: { data: SmallTalkPresentationData; onClose: () => void; navigation?: PresentationNavigation; onSaveAnswer: (id: string, answer: string | null) => void; onSaveQuestion: (id: string, question: string) => void; onLoadPendingReport?: () => Promise<SmallTalkPendingTopic[]> }) {
   const [position, setPosition] = useState(navigation?.initialIndex ?? 0);
   const [answeredOnly, setAnsweredOnly] = useState(false);
   const [pendingReportOpen, setPendingReportOpen] = useState(false);
@@ -102,6 +102,9 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
   const [feedback, setFeedback] = useState('');
   const [copied, setCopied] = useState(false);
   const [answerCopied, setAnswerCopied] = useState(false);
+  const [pendingReplacement, setPendingReplacement] = useState<{ id: string; text: string } | null>(null);
+  const undoAnswersRef = useRef<Record<string, string>>({});
+  const [, setUndoRevision] = useState(0);
   const [pasteSuccess, setPasteSuccess] = useState(false);
   const activeItemRef = useRef<string | null>(null);
   const currentItemRef = useRef(current.id);
@@ -111,6 +114,7 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
   function resetEditor() {
     activeItemRef.current = null;
     setEditing(false); setEditingQuestion(false); setQuestionDraft(''); setDraft(''); setFeedback(''); setCopied(false); setAnswerCopied(false); setPasteSuccess(false);
+    setPendingReplacement(null);
     clearFeedbackTimer();
   }
   function startQuestionEditor() {
@@ -175,6 +179,49 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
     if (success) {
       setAnswerCopied(true); clearFeedbackTimer();
       feedbackTimer.current = setTimeout(() => { setAnswerCopied(false); setFeedback(''); }, 2000);
+    }
+  }
+  async function requestPasteReplacement() {
+    if (editing || editingQuestion) return;
+    const itemId = current.id;
+    if (!navigator.clipboard?.readText) {
+      setFeedback('Não foi possível acessar a área de transferência. Verifique a permissão do navegador.');
+      return;
+    }
+    try {
+      const text = await navigator.clipboard.readText();
+      if (currentItemRef.current !== itemId) return;
+      if (!text.trim()) { setFeedback('A área de transferência está vazia.'); return; }
+      setFeedback('');
+      setPendingReplacement({ id: itemId, text });
+    } catch {
+      if (currentItemRef.current === itemId) setFeedback('Não foi possível ler a área de transferência. Verifique a permissão do navegador.');
+    }
+  }
+  function confirmPasteReplacement() {
+    if (!pendingReplacement || pendingReplacement.id !== current.id) { setPendingReplacement(null); return; }
+    const previousAnswer = current.answer;
+    try {
+      onSaveAnswer(current.id, pendingReplacement.text);
+      undoAnswersRef.current[current.id] = previousAnswer;
+      setUndoRevision(value => value + 1);
+      setPendingReplacement(null);
+      setFeedback('Resposta substituída e salva!');
+    } catch {
+      setPendingReplacement(null);
+      setFeedback('Não foi possível salvar a nova resposta. Nenhuma alteração foi aplicada.');
+    }
+  }
+  function undoAnswerReplacement() {
+    if (!Object.prototype.hasOwnProperty.call(undoAnswersRef.current, current.id)) return;
+    const previousAnswer = undoAnswersRef.current[current.id];
+    try {
+      onSaveAnswer(current.id, previousAnswer || null);
+      delete undoAnswersRef.current[current.id];
+      setUndoRevision(value => value + 1);
+      setFeedback('Resposta anterior restaurada!');
+    } catch {
+      setFeedback('Não foi possível desfazer a substituição.');
     }
   }
   async function pasteAnswer() {
@@ -303,6 +350,8 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
             {!editing && <div className="small-talk-presentation-label-actions">
               <button type="button" className="small-talk-presentation-action" onClick={() => toggleAudio('answer')} disabled={!current.answer.trim()} aria-label={playing === 'answer' ? 'Parar áudio da resposta' : 'Ouvir resposta'} title={playing === 'answer' ? 'Parar áudio da resposta' : 'Ouvir resposta'}><SmallTalkIcon name={playing === 'answer' ? 'stop' : 'volume'}/></button>
               <button type="button" className="small-talk-presentation-action" onClick={() => { void copyAnswer(); }} disabled={!current.answer.trim()} aria-label="Copiar minha resposta" title="Copiar minha resposta"><SmallTalkIcon name={answerCopied ? 'check' : 'copy'}/></button>
+              <button type="button" className="small-talk-presentation-action" onClick={() => { void requestPasteReplacement(); }} disabled={editingQuestion} aria-label="Colar e substituir minha resposta" title="Colar e substituir minha resposta"><SmallTalkIcon name="paste"/></button>
+              <button type="button" className="small-talk-presentation-action" onClick={undoAnswerReplacement} disabled={!Object.prototype.hasOwnProperty.call(undoAnswersRef.current, current.id)} aria-label="Desfazer última substituição da resposta" title="Desfazer última substituição"><SmallTalkIcon name="restart"/></button>
               <button type="button" className="small-talk-presentation-action" onClick={startEditor} disabled={editingQuestion} aria-label="Editar resposta" title="Editar resposta"><SmallTalkIcon name="edit"/></button>
             </div>}
           </div>
@@ -318,6 +367,16 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
           </>}
         </div>
       </main>
+      {pendingReplacement && pendingReplacement.id === current.id && <div className="small-talk-paste-confirm-backdrop">
+        <section className="small-talk-paste-confirm" role="alertdialog" aria-modal="true" aria-labelledby="small-talk-paste-confirm-title" aria-describedby="small-talk-paste-confirm-description">
+          <h2 id="small-talk-paste-confirm-title">Substituir minha resposta?</h2>
+          <p id="small-talk-paste-confirm-description">O texto da área de transferência substituirá integralmente a resposta atual desta pergunta e será salvo imediatamente.</p>
+          <div className="small-talk-paste-confirm-actions">
+            <button type="button" onClick={() => setPendingReplacement(null)}>Cancelar</button>
+            <button type="button" onClick={confirmPasteReplacement}>Confirmar substituição</button>
+          </div>
+        </section>
+      </div>}
       {pendingReportOpen && <div className="small-talk-pending-report-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) closePendingReport(); }}>
         <section className="small-talk-pending-report" role="dialog" aria-modal="true" aria-labelledby="small-talk-pending-report-title">
           <header className="small-talk-pending-report-header">
