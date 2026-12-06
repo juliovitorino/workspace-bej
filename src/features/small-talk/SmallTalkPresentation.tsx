@@ -11,15 +11,46 @@ export interface SmallTalkPresentationData {
   topic: string;
 }
 
+export interface SmallTalkPendingTopic {
+  id: string;
+  title: string;
+  missing: number;
+  total: number;
+}
+
 interface PresentationNavigation {
   count: number;
   initialIndex: number;
   getItem: (index: number) => SmallTalkPresentationData;
 }
 
-export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer, onSaveQuestion }: { data: SmallTalkPresentationData; onClose: () => void; navigation?: PresentationNavigation; onSaveAnswer: (id: string, answer: string) => void; onSaveQuestion: (id: string, question: string) => void }) {
+export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer, onSaveQuestion, onLoadPendingReport }: { data: SmallTalkPresentationData; onClose: () => void; navigation?: PresentationNavigation; onSaveAnswer: (id: string, answer: string) => void; onSaveQuestion: (id: string, question: string) => void; onLoadPendingReport?: () => Promise<SmallTalkPendingTopic[]> }) {
   const [position, setPosition] = useState(navigation?.initialIndex ?? 0);
   const [answeredOnly, setAnsweredOnly] = useState(false);
+  const [pendingReportOpen, setPendingReportOpen] = useState(false);
+  const [pendingReportLoading, setPendingReportLoading] = useState(false);
+  const [pendingReportError, setPendingReportError] = useState('');
+  const [pendingTopics, setPendingTopics] = useState<SmallTalkPendingTopic[]>([]);
+  const pendingReportRequest = useRef(0);
+  async function openPendingReport() {
+    if (!onLoadPendingReport) return;
+    setPendingReportOpen(true);
+    setPendingReportLoading(true);
+    setPendingReportError('');
+    const request = ++pendingReportRequest.current;
+    try {
+      const topics = await onLoadPendingReport();
+      if (request === pendingReportRequest.current) setPendingTopics(topics.filter(topic => topic.missing > 0).sort((a, b) => b.missing - a.missing || a.title.localeCompare(b.title)));
+    } catch {
+      if (request === pendingReportRequest.current) setPendingReportError('Não foi possível carregar as pendências. Tente novamente.');
+    } finally {
+      if (request === pendingReportRequest.current) setPendingReportLoading(false);
+    }
+  }
+  function closePendingReport() {
+    pendingReportRequest.current += 1;
+    setPendingReportOpen(false);
+  }
   const allIndices = navigation ? Array.from({ length: navigation.count }, (_, index) => index) : [0];
   const eligibleIndices = answeredOnly && navigation
     ? allIndices.filter(index => Boolean(navigation.getItem(index).answer.trim()))
@@ -153,10 +184,12 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
     stopPresentationAudio(); resetEditor(); navigate(offset);
   }
   function requestClose() {
+    if (pendingReportOpen) { closePendingReport(); return; }
     if (((editing && draft !== current.answer) || (editingQuestion && questionDraft !== current.question)) && !window.confirm('Descartar as alterações não salvas?')) return;
     stopPresentationAudio(); resetEditor(); onClose();
   }
   useEffect(() => () => {
+    pendingReportRequest.current += 1;
     if (feedbackTimer.current !== null) clearTimeout(feedbackTimer.current);
     if (audioRef.current) { audioRef.current = null; cancelStudyAudio(); }
   }, []);
@@ -212,6 +245,7 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
       <header className="small-talk-presentation-header">
         <strong id="small-talk-presentation-title">Small Talk · Apresentação</strong>
         <div className="small-talk-presentation-toolbar" role="group" aria-label="Controles da apresentação">
+          {onLoadPendingReport && <button type="button" onClick={() => void openPendingReport()} aria-label="Relatório de respostas pendentes por tópico" title="Pendências por tópico"><SmallTalkIcon name="clipboard-report"/></button>}
           <button type="button" onClick={toggleAnsweredOnly} aria-pressed={answeredOnly} aria-label="Somente perguntas respondidas" title={answeredOnly ? 'Filtro ativado: somente respondidas' : 'Filtro desativado: todas as perguntas'} className={answeredOnly ? 'small-talk-presentation-filter-active' : undefined}><SmallTalkIcon name={answeredOnly ? 'answered-only' : 'all-questions'}/></button>
           <button type="button" onClick={openGoogleTranslate} disabled={!current.question.trim() && !current.answer.trim()} aria-label="Traduzir pergunta e resposta no Google Tradutor" title="Abrir Google Tradutor"><SmallTalkIcon name="translate"/></button>
           <button type="button" aria-label="Diminuir fonte" title="Diminuir fonte" disabled={fontSize <= 18} onClick={() => setFontSize(v => Math.max(18, v - 2))}>A−</button>
@@ -260,6 +294,24 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
           </>}
         </div>
       </main>
+      {pendingReportOpen && <div className="small-talk-pending-report-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) closePendingReport(); }}>
+        <section className="small-talk-pending-report" role="dialog" aria-modal="true" aria-labelledby="small-talk-pending-report-title">
+          <header className="small-talk-pending-report-header">
+            <h2 id="small-talk-pending-report-title">Pendências do Small Talk</h2>
+            <button type="button" onClick={closePendingReport} aria-label="Fechar relatório" title="Fechar relatório"><SmallTalkIcon name="close"/></button>
+          </header>
+          <p>Somente tópicos com respostas pendentes · Faltam / Total</p>
+          {pendingReportLoading ? <p role="status">Carregando pendências de todos os tópicos...</p> :
+            pendingReportError ? <p role="alert">{pendingReportError}</p> :
+            pendingTopics.length === 0 ? <p role="status">Parabéns! Todos os tópicos possuem respostas.</p> :
+            <>
+              <ul className="small-talk-pending-report-list">
+                {pendingTopics.map(topic => <li key={topic.id}><span>{topic.title}</span><strong>{topic.missing} / {topic.total}</strong></li>)}
+              </ul>
+              <p className="small-talk-pending-report-total">Total de respostas pendentes: <strong>{pendingTopics.reduce((sum, topic) => sum + topic.missing, 0)}</strong></p>
+            </>}
+        </section>
+      </div>}
       {navigation && <nav className="small-talk-presentation-navigation" aria-label="Navegação entre perguntas">
         <button type="button" onClick={() => requestNavigate(-1)} disabled={visiblePosition <= 0} aria-label="Pergunta anterior" title="Previous">
           <SmallTalkIcon name="arrow-left"/> <span>Previous</span>
