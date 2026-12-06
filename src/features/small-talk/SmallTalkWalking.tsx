@@ -57,6 +57,10 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
   const [pendingHelpVisible, setPendingHelpVisible] = useState(false);
   const pendingHelpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const generation = useRef(0);
+  const [thinkingRemainingMs, setThinkingRemainingMs] = useState<number | null>(null);
+  const thinkingDeadline = useRef<number | null>(null);
+  const thinkingRemainingRef = useRef<number | null>(null);
+  const resumeThinking = useRef(false);
   const skipped = useRef(0);
   const completionAnnounced = useRef(false);
   const cancelCurrent = useRef<() => void>(() => undefined);
@@ -139,6 +143,22 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
     const wait = (ms: number, then: () => void) => {
       timer = setTimeout(() => { if (live()) then(); }, ms);
     };
+    const startThinking = (then: () => void) => {
+      const duration = resumeThinking.current && thinkingRemainingRef.current !== null
+        ? thinkingRemainingRef.current
+        : Math.max(0, settings.pauseAfterQuestionSeconds * 1000);
+      resumeThinking.current = false;
+      thinkingRemainingRef.current = duration;
+      thinkingDeadline.current = Date.now() + duration;
+      setThinkingRemainingMs(duration);
+      setPhase('thinking');
+      wait(duration, () => {
+        thinkingDeadline.current = null;
+        thinkingRemainingRef.current = null;
+        setThinkingRemainingMs(null);
+        then();
+      });
+    };
     const next = () => {
       if (!live()) return;
       const completedNow = completed + (repetition + 1 >= settings.repeatCount ? 1 : 0);
@@ -169,10 +189,17 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
         if (live()) { setPhase('between'); wait(settings.pauseBetweenRepetitionsSeconds * 1000, next); }
       }, () => { if (live()) { setError('Não foi possível reproduzir a resposta.'); setPhase('error'); } });
     };
-    setPhase('question');
-    cancelCurrent.current = speak(current.question?.text ?? '', () => {
-      if (live()) { setPhase('thinking'); wait(settings.pauseAfterQuestionSeconds * 1000, playAnswer); }
-    }, () => { if (live()) { setError('Falha na síntese de voz. Verifique o áudio do navegador.'); setPhase('error'); } });
+    if (resumeThinking.current) {
+      startThinking(playAnswer);
+    } else {
+      thinkingDeadline.current = null;
+      thinkingRemainingRef.current = null;
+      setThinkingRemainingMs(null);
+      setPhase('question');
+      cancelCurrent.current = speak(current.question?.text ?? '', () => {
+      if (live()) startThinking(playAnswer);
+      }, () => { if (live()) { setError('Falha na síntese de voz. Verifique o áudio do navegador.'); setPhase('error'); } });
+    }
     return () => {
       cancelled = true;
       if (timer) clearTimeout(timer);
@@ -181,6 +208,14 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
       window.speechSynthesis?.cancel();
     };
   }, [started, paused, index, repetition, settings.repeatCount, settings.playDefaultAnswer, settings.pauseAfterQuestionSeconds, settings.pauseBetweenRepetitionsSeconds]);
+
+  useEffect(() => {
+    if (!started || paused || phase !== 'thinking' || thinkingDeadline.current === null) return;
+    const update = () => setThinkingRemainingMs(Math.max(0, (thinkingDeadline.current ?? Date.now()) - Date.now()));
+    update();
+    const interval = window.setInterval(update, 100);
+    return () => window.clearInterval(interval);
+  }, [started, paused, phase, index, repetition]);
 
   useEffect(() => {
     if (!started || !current) return;
@@ -249,6 +284,12 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
     if (!current || editing) return;
     // Stop current speech/timers before opening. Closing does not resume the
     // exercise automatically, preserving the current question and repetition.
+    if (!paused && phase === 'thinking' && thinkingDeadline.current !== null) {
+      const remaining = Math.max(0, thinkingDeadline.current - Date.now());
+      thinkingRemainingRef.current = remaining;
+      setThinkingRemainingMs(remaining);
+      resumeThinking.current = true;
+    }
     stopAudio();
     setPaused(true);
     setPhase('paused');
@@ -276,9 +317,27 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
       setPasteMessage('Texto colado.');
     } catch { setPasteMessage('Use a opção Colar do teclado para inserir o texto.'); }
   }
-  function restart() { setEditing(false); skipped.current = 0; completionAnnounced.current = false; stopAudio(); setStarted(false); setPaused(false); setIndex(0); setRepetition(0); setCompleted(0); setError(''); setPhase('idle'); }
-  function skip() { if (editing) return; skipped.current += 1; stopAudio(); setRepetition(0); setCompleted(v => v + 1); if (index === items.length - 1) setPhase('complete'); else setIndex(v => v + 1); }
-  function togglePause() { if (editing) return; stopAudio(); setPaused(value => !value); setPhase('paused'); setCopyMessage(''); }
+  function clearThinkingCountdown() {
+    resumeThinking.current = false;
+    thinkingDeadline.current = null;
+    thinkingRemainingRef.current = null;
+    setThinkingRemainingMs(null);
+  }
+  function restart() { clearThinkingCountdown(); setEditing(false); skipped.current = 0; completionAnnounced.current = false; stopAudio(); setStarted(false); setPaused(false); setIndex(0); setRepetition(0); setCompleted(0); setError(''); setPhase('idle'); }
+  function skip() { if (editing) return; clearThinkingCountdown(); skipped.current += 1; stopAudio(); setRepetition(0); setCompleted(v => v + 1); if (index === items.length - 1) setPhase('complete'); else setIndex(v => v + 1); }
+  function togglePause() {
+    if (editing) return;
+    if (!paused && phase === 'thinking' && thinkingDeadline.current !== null) {
+      const remaining = Math.max(0, thinkingDeadline.current - Date.now());
+      thinkingRemainingRef.current = remaining;
+      setThinkingRemainingMs(remaining);
+      resumeThinking.current = true;
+    }
+    stopAudio();
+    setPaused(value => !value);
+    setPhase('paused');
+    setCopyMessage('');
+  }
   const previous = readLocalJson<Progress | null>(SMALL_TALK_WALKING_PROGRESS_KEY, null);
 
   return <section className="small-talk-walk" aria-label="Small Talk — modo caminhada">
@@ -288,6 +347,12 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
     <h3>{current ? <><span className="small-talk-print-number" aria-label={`Pergunta ${questionNumbers[current.id] ?? '?'} no material impresso`}>{questionNumbers[current.id] ?? '?'}. </span>{current.question?.text}{!hasOriginal && <button type="button" className="small-talk-answer-indicator is-pending small-talk-walk-answer-indicator" onClick={showPendingHelp} aria-label="Esta pergunta está sem resposta. Toque para saber mais" aria-expanded={pendingHelpVisible} aria-controls="small-talk-walk-pending-help" title="Sem resposta">!</button>}</> : 'Treino concluído!'}</h3>
     {pendingHelpVisible && !hasOriginal && current && <p id="small-talk-walk-pending-help" className="small-talk-walk-pending-help" role="status">Esta pergunta ainda não tem uma resposta definida.</p>}
     <p role="status">{phase === 'question' ? '🔊 Pergunta' : phase === 'thinking' ? '🎤 Sua vez de responder em voz alta' : phase === 'answer' ? '🔊 Resposta ativa' : phase === 'between' ? 'Próxima repetição' : phase === 'paused' ? 'Pausado' : phase === 'complete' ? 'Sessão concluída' : phase === 'error' ? 'Erro de áudio' : 'Pronto para começar'}</p>
+    {started && current && (phase === 'thinking' || (paused && resumeThinking.current)) && thinkingRemainingMs !== null && <div className="small-talk-walk-countdown" role="timer" aria-label={`Tempo restante para responder: ${Math.ceil(thinkingRemainingMs / 1000)} segundos`}>
+      <div className="small-talk-walk-countdown-heading"><span>🎤 Tempo para responder</span><strong>{`00:${String(Math.ceil(thinkingRemainingMs / 1000)).padStart(2, '0')}`}</strong></div>
+      <div className="small-talk-walk-countdown-track" role="progressbar" aria-label="Tempo restante" aria-valuemin={0} aria-valuemax={Math.max(1, settings.pauseAfterQuestionSeconds)} aria-valuenow={Math.ceil(thinkingRemainingMs / 1000)}>
+        <div className="small-talk-walk-countdown-fill" style={{ width: `${Math.min(100, Math.max(0, thinkingRemainingMs / Math.max(1, settings.pauseAfterQuestionSeconds * 1000) * 100))}%` }}/>
+      </div>
+    </div>}
     {settings.playDefaultAnswer && !hasOriginal && <p className="warning-banner">Esta pergunta não possui resposta ativa; será feita apenas a pausa para resposta espontânea.</p>}
     {error && <p role="alert">{error}</p>}
     {!started && phase !== 'complete' && <button className="primary-button" type="button" onClick={() => { setStarted(true); setPhase('question'); }}><SmallTalkIcon name="play"/> Iniciar</button>}
