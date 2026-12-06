@@ -322,10 +322,17 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
       setRemaining(left);
       if (left === 0) {
         if (slideLockedRef.current) {
-          // Start another ten-second cycle on the same phrase, without replaying or stopping audio.
+          // Repeat the same phrase every ten seconds, including its Cedar/TTS audio.
+          // Keep the same slide and timer effect; never reset the presentation or cancel
+          // audio merely because the lock was toggled.
           remainingRef.current = SLIDE_SECONDS * 1000;
           deadlineRef.current = Date.now() + remainingRef.current;
           setRemaining(remainingRef.current);
+          if (audioStartTimerRef.current !== null) clearTimeout(audioStartTimerRef.current);
+          audioStartTimerRef.current = setTimeout(() => {
+            audioStartTimerRef.current = null;
+            if (!pausedRef.current && !celebrationRef.current && slideLockedRef.current) speak();
+          }, AUDIO_START_DELAY_MS);
         } else {
           clearInterval(interval);
           deadlineRef.current = null;
@@ -340,7 +347,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, language, source
         deadlineRef.current = null;
       }
     };
-  }, [index, paused, celebrating, advance]);
+  }, [index, paused, celebrating, advance, speak]);
 
   useEffect(() => {
     const onVisibility = () => {
