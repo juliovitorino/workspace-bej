@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { SmallTalkPresentation, type SmallTalkPresentationData, type SmallTalkPendingTopic } from './SmallTalkPresentation';
-import { isAuthorMode } from '../../utils/authorMode';
+import { AUTHOR_MODE_CHANGED, isAuthorMode } from '../../utils/authorMode';
 import { AI_PROVIDER_CHANGED_EVENT, aiAssetPath, getAIProvider, type AIProvider } from '../../config/aiProvider';
 import { buildSmallTalkAnalysisPrompt } from './smallTalkAiPrompt';
 import { loadSmallTalkIndex, loadSmallTalkTopic, loadSmallTalkItems } from '../../services/smallTalkCatalogService';
@@ -57,7 +57,16 @@ const ALL_TOPICS_LABELS: Record<string, string> = {
 };
 
 export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceLanguage = "pt-BR", language = "en-US" }: Props) {
-  const authorMode = isAuthorMode();
+  const [authorMode, setAuthorMode] = useState(isAuthorMode);
+  useEffect(() => {
+    const refreshAuthorMode = () => setAuthorMode(isAuthorMode());
+    window.addEventListener(AUTHOR_MODE_CHANGED, refreshAuthorMode);
+    window.addEventListener('storage', refreshAuthorMode);
+    return () => {
+      window.removeEventListener(AUTHOR_MODE_CHANGED, refreshAuthorMode);
+      window.removeEventListener('storage', refreshAuthorMode);
+    };
+  }, []);
   const [aiProvider, setAiProvider] = useState<AIProvider>(getAIProvider);
   const [aiMessage, setAiMessage] = useState('');
   const [aiManualPrompt, setAiManualPrompt] = useState('');
@@ -969,7 +978,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     return [item.id, title];
   }));
 
-  if (walking) return <SmallTalkWalking items={sessionItems} questionNumbers={printNumbers} topicTitles={walkingTopicTitles} settings={settings}
+  if (walking) return <SmallTalkWalking onLoadPendingReport={authorMode ? loadPendingReport : undefined} items={sessionItems} questionNumbers={printNumbers} topicTitles={walkingTopicTitles} settings={settings}
     onComplete={(hadSkippedQuestions) => {
       const allQuestions = orderedTopicItems.filter(item => item.enabled && questionFor(item).trim());
       const fullTopic = !allTopicsSelected && !hadSkippedQuestions && topic?.topicId === topicId && allQuestions.length > 0 &&
