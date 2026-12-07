@@ -204,6 +204,10 @@ function remapUsage(start,duration,cuts){
  if(remaining<=0.01)throw Error("O padrão de uso seria removido pelos silêncios.");
  return {start:mapTime(start,cuts),duration:remaining};
 }
+function traditionalBrollCaptionArgs(overlays=[]){
+ const ranges=overlays.filter(item=>item.layout!=="split"&&item.layout!=="element").map(item=>[item.startSeconds,item.startSeconds+item.durationSeconds]);
+ return ranges.length?["--hide-captions-ranges",JSON.stringify(ranges)]:[];
+}
 function safeCaptionArgs(id,area){
  if(id.startsWith("video-")||area===undefined||area===null||area.preset==="legacy")return [];
  if(!area||typeof area!=="object"||!["universal","youtube","tiktok","instagram","custom"].includes(area.preset)||!Number.isFinite(area.bottomPercent)||area.bottomPercent<10||area.bottomPercent>40)throw Error("Área segura das legendas inválida.");
@@ -214,7 +218,7 @@ async function renderIntermediates(x){
  const folder=productionPaths(id).work,first=join(folder,"pilula-intermediario-01.mp4"),second=join(folder,"pilula-intermediario-02.mp4"),silenced=join(folder,".pilula-final-base.mp4");
  const corrections=productionPaths(id).correctionsFile;
  writeFileSync(corrections,JSON.stringify(cues,null,2)+"\n","utf-8");
- await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile,"--cues-input",corrections,...safeCaptionArgs(id,subtitleSafeArea)],"Legendas revisadas");
+ await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile,"--cues-input",corrections,...safeCaptionArgs(id,subtitleSafeArea),...traditionalBrollCaptionArgs(overlays)],"Legendas revisadas");
  if(pattern?.trim())addUsagePatternOverlay(subtitles,pattern.trim(),patternStart,patternDuration);
  await run("ffmpeg",[...imageRenderArgs(preview,overlays,id),...(id.startsWith("video-")?["-t",String(await videoDuration(preview))]:[]),temporary],"Intermediário 1 · B-roll e legendas");
  await assertVideoStream(temporary,"Intermediário 1");
@@ -782,7 +786,7 @@ const server=createServer(async(req,res)=>{
     writeFileSync(draftFile,JSON.stringify(corrected,null,2)+"\n","utf-8");
     writeFileSync(scriptFile,data.script,"utf-8");
     let stageStart=Date.now();
-    await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile,"--cues-input",correctionsFile,...safeCaptionArgs(data.intentionId,data.subtitleSafeArea)],"Legendas importadas (sem Whisper)");
+    await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile,"--cues-input",correctionsFile,...safeCaptionArgs(data.intentionId,data.subtitleSafeArea),...traditionalBrollCaptionArgs(overlays)],"Legendas importadas (sem Whisper)");
     stages.push({label:"Legendas importadas (sem Whisper)",ms:Date.now()-stageStart});
     if(usagePattern?.trim())addUsagePatternOverlay(subtitles,usagePattern.trim(),usagePatternStart,usagePatternDuration);
     const composed=join(productionPaths(data.intentionId).work,".pilula-16-9-composed.mp4");
