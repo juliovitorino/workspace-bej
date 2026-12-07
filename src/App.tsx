@@ -244,6 +244,10 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
     setTrainingSignal({ view: studyView, language, active, mode, activeUntil });
   }, [studyView, language]);
   const extraActivity = useExtraActivity();
+  const paperTimerActive = extraActivity.draft?.module === "interpretation";
+  const reportInterpretation = useCallback((active: boolean, mode: "manual" | "walking" = "manual", until?: number) => {
+    reportStudy(active && !paperTimerActive, mode, until);
+  }, [reportStudy, paperTimerActive]);
   useEffect(() => {
     const draft = extraActivity.draft;
     if (currentView === "interpretation" && draft?.language === language) return;
@@ -804,7 +808,7 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
             {currentView === "interpretation" &&
               !trainingMode && (
                 <InterpretationPanel
-                  onStudyState={(active, mode, until) => reportStudy(active && extraActivity.draft?.module !== "interpretation", mode, until)}
+                  onStudyState={reportInterpretation}
                   language={language}
                   sourceLanguage={sourceLanguage}
                   intentions={data?.mentalMap ?? []}
