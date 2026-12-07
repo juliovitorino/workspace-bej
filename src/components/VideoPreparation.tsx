@@ -1,4 +1,4 @@
-import { extractHighlights, normalizeTimelineCuts, normalizeFinalManualCuts, toVideoProject, type VideoProject, type VideoImageOverlay } from "../services/videoProject";
+import { extractHighlights, normalizeTimelineCuts, normalizeFinalManualCuts, toVideoProject, type VideoProject, type VideoImageOverlay, type SubtitleSafeArea } from "../services/videoProject";
 import { useEffect, useRef, useState } from "react";
 
 interface SilenceSettings { minSilence: number; minCut: number; margin: number; }
@@ -25,11 +25,12 @@ interface Production {
   silenceSettings?: SilenceSettings;
   skipSilenceCuts?: boolean;
   correctedSubtitles?: SubtitleCue[];
+  subtitleSafeArea?: SubtitleSafeArea;
 }
 interface CutCandidate { id: number; recognized: string; start: number; end: number; similarity: number; }
 interface CutProposal { id: number; phrase: string; candidates: CutCandidate[]; }
 interface CutSelection { id: number; candidateId: number; approved: boolean; }
-interface SubtitleCue {start:number;end:number;text:string;simultaneousText?:string;}
+interface SubtitleCue {start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number;}
 interface EnvironmentDiagnostic {ok:boolean;checks:{key:string;status:"ok"|"warning"|"error";message:string}[];}
 function formatMinutesSeconds(seconds: number): string {
   const total = Math.max(0, Math.round(seconds * 10));
@@ -143,6 +144,9 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [usagePatternStartText, setUsagePatternStartText] = useState("00:00");
   const [usagePatternDuration, setUsagePatternDuration] = useState(5);
   const [imageOverlays, setImageOverlays] = useState<VideoImageOverlay[]>([]);
+  const [subtitleSafeArea,setSubtitleSafeArea] = useState<SubtitleSafeArea>({preset:"universal",bottomPercent:28});
+  const [showSafeAreaGuide,setShowSafeAreaGuide] = useState(true);
+  const safeAreaForRender = horizontal ? {} : {subtitleSafeArea};
   const [overlayGridVisible,setOverlayGridVisible] = useState(true);
   const [timelineCuts,setTimelineCuts] = useState<{startSeconds:number;endSeconds:number}[]>([]);
   const [finalManualCuts,setFinalManualCuts] = useState<{startSeconds:number;endSeconds:number}[]>([]);
@@ -427,6 +431,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       usagePatternStart,
       usagePatternDuration,
       imageOverlays,
+      ...safeAreaForRender,
       timelineCuts: validCuts,
       finalManualCuts:normalizeFinalManualCuts(finalManualCuts),
       silenceSettings,
@@ -465,6 +470,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     setUsagePatternStartText(formatMinutesSeconds(entry.usagePatternStart ?? 0));
     setUsagePatternDuration(entry.usagePatternDuration ?? 5);
     setImageOverlays(entry.imageOverlays ?? []);
+    setSubtitleSafeArea(entry.subtitleSafeArea ?? {preset:"legacy",bottomPercent:13});
     setTimelineCuts(entry.timelineCuts ?? []);
     setFinalManualCuts(entry.finalManualCuts ?? []);
     setSilenceSettings(entry.silenceSettings ?? {...LEGACY_SILENCE_DEFAULTS});
@@ -516,7 +522,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       try{
         const response=await fetch("http://127.0.0.1:4789/render-imported-subtitles",{
           method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts:[],finalManualCuts,silenceSettings,...(horizontal?{skipSilenceCuts}:{})})
+          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,...safeAreaForRender,timelineCuts:[],finalManualCuts,silenceSettings,...(horizontal?{skipSilenceCuts}:{})})
         });
         const result:{ok?:boolean;file?:string;note?:string;error?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização com legendas importadas.");
@@ -538,7 +544,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intentionId, script, customCuts:"", selections:[], usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts:[], finalManualCuts, silenceSettings, reviewSubtitles,...(horizontal?{skipSilenceCuts}:{}) })
+        body: JSON.stringify({ intentionId, script, customCuts:"", selections:[], usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, ...safeAreaForRender, timelineCuts:[], finalManualCuts, silenceSettings, reviewSubtitles,...(horizontal?{skipSilenceCuts}:{}) })
       });
       const result: { ok?: boolean; review?: boolean; cues?: SubtitleCue[]; previewUrl?: string; error?: string; file?: string; note?: string; timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
@@ -600,7 +606,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     try{
       const response=await fetch("http://127.0.0.1:4789"+(editingImportedSubtitles?"/render-imported-subtitles":"/render-subtitles"),{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,timelineCuts,finalManualCuts,silenceSettings,...(horizontal?{skipSilenceCuts}:{})}:{intentionId,cues:subtitleCues,timelineCuts,finalManualCuts,imageOverlays,...(horizontal?{skipSilenceCuts}: {})})
+        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,...(horizontal?{skipSilenceCuts}:{})}:{intentionId,cues:subtitleCues,timelineCuts,finalManualCuts,imageOverlays,...safeAreaForRender,...(horizontal?{skipSilenceCuts}: {})})
       });
       const result:{ok?:boolean;file?:string;error?:string;corrections?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
@@ -657,10 +663,11 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     if (usagePattern.trim() && parseMinutesSeconds(usagePatternStartText) === null) { setError("Corrija o início do padrão de uso antes de exportar."); return; }
     const entry = productions.find(value => value.id === selectedId);
     const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays) && JSON.stringify(entry.timelineCuts ?? []) === JSON.stringify(validCuts) && JSON.stringify(entry.finalManualCuts ?? []) === JSON.stringify(finalManualCuts) && JSON.stringify(entry.silenceSettings ?? LEGACY_SILENCE_DEFAULTS) === JSON.stringify(silenceSettings) && (entry.skipSilenceCuts === true) === (horizontal && skipSilenceCuts)
-      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, timelineCuts: validCuts, finalManualCuts, silenceSettings, skipSilenceCuts:horizontal && skipSilenceCuts, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+      && JSON.stringify(entry.subtitleSafeArea) === JSON.stringify(horizontal ? undefined : subtitleSafeArea)
+      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, ...safeAreaForRender, timelineCuts: validCuts, finalManualCuts, silenceSettings, skipSilenceCuts:horizontal && skipSilenceCuts, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
     let correctedSubtitles = subtitleCues.length ? subtitleCues : entry?.correctedSubtitles;
     try {
-    const portable = toVideoProject({ ...data, timelineCuts: validCuts, finalManualCuts, correctedSubtitles, schemaVersion: 1, output: { aspectRatio: horizontal ? "16:9" : "9:16", format: "mp4" } });
+    const portable = toVideoProject({ ...data, ...safeAreaForRender, timelineCuts: validCuts, finalManualCuts, correctedSubtitles, schemaVersion: 1, output: { aspectRatio: horizontal ? "16:9" : "9:16", format: "mp4" } });
     const url = URL.createObjectURL(new Blob([JSON.stringify(portable, null, 2)], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
@@ -698,6 +705,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       setUsagePatternStartText(formatMinutesSeconds(incoming.usagePatternStart ?? 0));
       setUsagePatternDuration(incoming.usagePatternDuration ?? 5);
       setImageOverlays(incoming.imageOverlays ?? []);
+    setSubtitleSafeArea(incoming.subtitleSafeArea ?? {preset:"legacy",bottomPercent:13});
       setTimelineCuts(incoming.timelineCuts ?? []);
       setFinalManualCuts(incoming.finalManualCuts ?? []);
       resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);
@@ -752,7 +760,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <p>{horizontal ? "Cole o roteiro do vídeo horizontal ou gere um roteiro a partir da gravação com Whisper." : "Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção."}</p>
         <label htmlFor="bej-video-existing">{horizontal ? "Produções deste vídeo" : "Produções desta intenção"}</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
-          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setTimelineCuts([]); setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
+          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setSubtitleSafeArea({preset:"universal",bottomPercent:28}); setTimelineCuts([]); setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
         }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
           <option value="">Nova produção</option>
@@ -781,6 +789,19 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           <label>Duração (segundos) <input type="number" min={0.1} step={0.1} value={usagePatternDuration} onChange={event => setUsagePatternDuration(Number(event.target.value))} style={{ display: "block", width: "9rem" }}/></label>
         </div>
         <p>O padrão aparece no topo do MP4 durante o intervalo informado, após os cortes de fala e silêncio. Não altera as legendas inferiores.</p>
+{!horizontal && <section aria-label="Área segura das legendas 9:16" style={{border:"1px solid #888",borderRadius:"8px",padding:"1rem",margin:"1rem 0"}}>
+<h3>📱 Área segura das legendas · Shorts / TikTok / Reels</h3>
+<p>Reserve espaço para os controles das plataformas. As guias são apenas visuais e não aparecem no MP4. Projetos antigos preservam a posição original.</p>
+<div style={{display:"flex",gap:"1rem",flexWrap:"wrap",alignItems:"center"}}>
+<label>Preset <select value={subtitleSafeArea.preset} onChange={event=>{const preset=event.target.value as SubtitleSafeArea["preset"];const margins={legacy:13,universal:28,youtube:25,tiktok:30,instagram:20,custom:subtitleSafeArea.bottomPercent};setSubtitleSafeArea({preset,bottomPercent:margins[preset]});}} style={{display:"block"}}>
+<option value="universal">Universal (recomendado)</option><option value="youtube">YouTube Shorts</option><option value="tiktok">TikTok</option><option value="instagram">Instagram Reels</option><option value="legacy">Original (sem ajuste)</option><option value="custom">Personalizado</option></select></label>
+<label>Margem inferior: {subtitleSafeArea.bottomPercent}% <input type="range" min={10} max={40} step={1} value={subtitleSafeArea.bottomPercent} onChange={event=>setSubtitleSafeArea({preset:"custom",bottomPercent:Number(event.target.value)})} style={{display:"block"}}/></label>
+<label><input type="checkbox" checked={showSafeAreaGuide} onChange={event=>setShowSafeAreaGuide(event.target.checked)}/> Mostrar guias</label></div>
+<div role="img" aria-label="Simulação da área segura vertical 9:16" style={{width:"162px",height:"288px",position:"relative",background:"#182B3C",borderRadius:"9px",overflow:"hidden",marginTop:"0.75rem",border:"2px solid #8899aa"}}>
+<div style={{position:"absolute",inset:0,display:"grid",placeItems:"center",color:"#cbd5e1",fontSize:"12px"}}>Vídeo 9:16</div>
+{showSafeAreaGuide&&<><div style={{position:"absolute",top:0,left:0,right:0,height:"10%",background:"rgba(225,70,70,.35)"}}/><div style={{position:"absolute",right:0,top:"15%",bottom:0,width:"16%",background:"rgba(225,70,70,.35)"}}/><div style={{position:"absolute",bottom:0,left:0,right:0,height:subtitleSafeArea.bottomPercent+"%",background:"rgba(225,70,70,.35)"}}/></>}
+<div style={{position:"absolute",bottom:(subtitleSafeArea.bottomPercent+2)+"%",left:"8%",right:"20%",textAlign:"center",color:"white",fontWeight:700,fontSize:"11px",textShadow:"0 1px 3px black"}}>Legenda de exemplo</div></div>
+<small>Medidas aproximadas e ajustáveis. A margem afeta legendas renderizadas, não cortes nem áudio.</small></section>}
         <section aria-label="Biblioteca local de imagens" style={{ margin: "1rem 0", padding: "1rem", border: "1px solid #888", borderRadius: "8px" }}>
           <h3>🎬 B-roll: imagens e vídeos da pasta videos/{intentionId}/</h3>
           <p>Prepare no Windows ou no MacBook. Apenas nomes e configurações entram no projeto JSON; os arquivos de mídia não são enviados ao GitHub. Use JPG, PNG, MP4 ou MOV. O Split Screen mantém sua narração e permite escolher a proporção e a posição da mídia.</p>
@@ -868,7 +889,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               </button>
             </div>
           </div>
-          <p>Edite apenas o texto. Os tempos originais são preservados. Use o reprodutor para escutar os trechos.</p>
+          <p>Edite o texto e personalize a posição (inferior, centro, superior) e as cores de cada legenda. Os tempos originais são preservados. Use o reprodutor para escutar os trechos.</p>
           {editingImportedSubtitles&&!subtitlePreview&&<button type="button" className="secondary-button" disabled={preparingImportedPreview||generating} onClick={()=>void prepareImportedPreview()}>{preparingImportedPreview?"⏳ Preparando prévia...":"▶ Gerar prévia para revisão (sem Whisper)"}</button>}
            {subtitlePreview&&<video controls preload="metadata" src={subtitlePreview} onTimeUpdate={event=>{if(playingCueEnd!==null&&event.currentTarget.currentTime>=playingCueEnd){event.currentTarget.pause();setPlayingCueEnd(null);}}} style={{width:"100%",maxHeight:"260px"}} />}
           <div style={{maxHeight:"420px",overflowY:"auto"}}>
@@ -882,8 +903,27 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6"/></svg>
                   </button><button type="button" title={cue.simultaneousText!==undefined?"Ocultar texto simultâneo":"Adicionar texto simultâneo"} aria-label={cue.simultaneousText!==undefined?"Ocultar texto simultâneo da legenda "+(index+1):"Adicionar texto simultâneo à legenda "+(index+1)} aria-pressed={cue.simultaneousText!==undefined} disabled={generating} onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?(item.simultaneousText!==undefined?{...item,simultaneousText:undefined}:{...item,simultaneousText:""}):item))} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",borderRadius:"5px",background:cue.simultaneousText!==undefined?"rgba(234,179,8,0.18)":"transparent",color:"inherit",cursor:"pointer"}}>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/><path d="M11.5 14.5h6M14.5 11.5v6"/></svg>
-                  </button></span>
-
+                  </button>
+                  <button type="button" disabled={generating} title={"Posição: "+(cue.position==="center"?"centro":cue.position==="top"?"superior":"inferior")+" — alternar"} aria-label={"Alternar posição da legenda "+(index+1)} onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,position:item.position==="center"?"top":item.position==="top"?"bottom":"center"}:item))} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",background:"transparent",color:"inherit",cursor:"pointer"}}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" opacity=".45"/><path d={cue.position==="top"?"M7 7h10M10 10h4":cue.position==="center"?"M7 12h10M10 15h4":"M7 17h10M10 14h4"}/></svg>
+                  </button>
+                  <button type="button" disabled={generating} title={cue.reverseStyle?"Estilo reverso ativo — voltar ao normal":"Inverter cores da legenda"} aria-label={"Alternar cores da legenda "+(index+1)} aria-pressed={cue.reverseStyle===true} onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,reverseStyle:!item.reverseStyle}:item))} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",borderRadius:"5px",background:cue.reverseStyle?"rgba(234,179,8,.2)":"transparent",color:"inherit",cursor:"pointer"}}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill={cue.reverseStyle?"currentColor":"none"}/></svg>
+                  </button>
+                  <button type="button" disabled={generating} title={cue.uppercase?"Restaurar letras originais":"Exibir em MAIÚSCULAS"} aria-label={"Alternar maiúsculas da legenda "+(index+1)} aria-pressed={cue.uppercase===true} onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,uppercase:!item.uppercase}:item))} style={{border:"none",borderRadius:"5px",padding:"0.25rem",background:cue.uppercase?"rgba(234,179,8,.2)":"transparent",color:"inherit",cursor:"pointer",fontWeight:700}}>AA</button>
+                  </span>
+                  <span style={{display:"flex",alignItems:"center",gap:"0.45rem",flexWrap:"wrap",marginTop:"0.25rem",fontSize:"0.75rem"}}>
+                    {cue.reverseStyle&&<label style={{display:"inline-flex",alignItems:"center",gap:"0.25rem"}} title="Cor do fundo reverso">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-2-2-3-4-3h-2a2 2 0 0 1-2-2V5a2 2 0 0 0-1-2Z"/><circle cx="7" cy="12" r="1"/><circle cx="11" cy="17" r="1"/><circle cx="8" cy="7" r="1"/></svg>
+                      Fundo <input type="color" disabled={generating} value={cue.reverseBackgroundColor??"#000000"} aria-label={"Cor de fundo reverso da legenda "+(index+1)} onChange={event=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,reverseBackgroundColor:event.target.value}:item))} style={{width:"32px",height:"24px",padding:0,cursor:"pointer"}}/>
+                    </label>}
+                    <label style={{display:"inline-flex",alignItems:"center",gap:"0.25rem"}} title="Tamanho individual da legenda">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 6h12M9 6v13M5 19h8M16 12h6M19 12v7M17 19h4"/></svg>
+                      Fonte <input type="range" min="28" max="88" step="2" disabled={generating} value={cue.fontSize??52} onChange={event=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,fontSize:Number(event.target.value)}:item))} style={{width:"100px"}}/>
+                      <strong>{cue.fontSize??52}px</strong>
+                      {cue.fontSize!==undefined&&<button type="button" disabled={generating} title="Restaurar fonte padrão" onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,fontSize:undefined}:item))} style={{border:0,background:"transparent",color:"inherit",cursor:"pointer"}}>↺</button>}
+                    </label>
+                  </span>
 
                 <input type="text" maxLength={500} value={cue.text} disabled={generating} onChange={event=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,text:event.target.value}:item))} style={{display:"block",width:"100%"}} />
                 {cue.simultaneousText!==undefined&&<div style={{marginTop:"0.4rem"}}>

@@ -26,6 +26,7 @@ export interface VideoImageOverlay {
   blurIntensity?: number;
   protectFromSilenceCuts?: boolean;
 }
+export type SubtitleSafeArea = { preset: "legacy" | "universal" | "youtube" | "tiktok" | "instagram" | "custom"; bottomPercent: number };
 export interface VideoProject {
   schemaVersion: 1;
   id: string;
@@ -46,7 +47,8 @@ export interface VideoProject {
   finalManualCuts?: {startSeconds:number;endSeconds:number}[];
   silenceSettings?: {minSilence:number;minCut:number;margin:number};
   skipSilenceCuts?: boolean;
-  correctedSubtitles?: {start:number;end:number;text:string;simultaneousText?:string}[];
+  correctedSubtitles?: {start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number}[];
+  subtitleSafeArea?: SubtitleSafeArea;
   highlights: VideoHighlight[];
   cuts: VideoCut[];
   output: { aspectRatio: "9:16" | "16:9"; format: "mp4" };
@@ -150,17 +152,28 @@ export function toVideoProject(value: unknown): VideoProject {
         throw new Error("Parâmetros de silêncio inválidos");
       return {minSilence:settings.minSilence,minCut:settings.minCut,margin:settings.margin};
     })(),
+    subtitleSafeArea: (() => {
+      if (p.subtitleSafeArea === undefined) return undefined; // Existing projects keep original caption position.
+      const a = p.subtitleSafeArea as Partial<SubtitleSafeArea>;
+      if (!a || !["legacy","universal","youtube","tiktok","instagram","custom"].includes(a.preset ?? "") || !Number.isFinite(a.bottomPercent) || a.bottomPercent! < 10 || a.bottomPercent! > 40) throw new Error("Área segura de legendas inválida");
+      return {preset:a.preset!,bottomPercent:a.bottomPercent!};
+    })(),
     correctedSubtitles: (() => {
       if(p.correctedSubtitles===undefined)return undefined;
       if(!Array.isArray(p.correctedSubtitles)||p.correctedSubtitles.length>10000)throw new Error("Legendas corrigidas inválidas");
       return p.correctedSubtitles.map((value:unknown)=>{
-        const cue=value as {start?:number;end?:number;text?:string;simultaneousText?:string}|null;
+        const cue=value as {start?:number;end?:number;text?:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number}|null;
         if(!cue||typeof cue.start!=="number"||!Number.isFinite(cue.start)||cue.start<0||
           typeof cue.end!=="number"||!Number.isFinite(cue.end)||cue.end<=cue.start||
           typeof cue.text!=="string"||!cue.text.trim()||cue.text.length>500||/[\r\n]/.test(cue.text))
           throw new Error("Legenda corrigida inválida");
-        if(cue.simultaneousText!==undefined&&(typeof cue.simultaneousText!=="string"||cue.simultaneousText.length>500||/[\r\n]/.test(cue.simultaneousText)))throw new Error("Texto simultâneo inválido");
-        return {start:cue.start,end:cue.end,text:cue.text.trim(),...(cue.simultaneousText?.trim()?{simultaneousText:cue.simultaneousText.trim()}:{})};
+        if(cue.position!==undefined&&!["bottom","center","top"].includes(cue.position))throw new Error("Posição de legenda inválida");
+         if(cue.reverseStyle!==undefined&&typeof cue.reverseStyle!=="boolean")throw new Error("Estilo reverso inválido");
+         if(cue.reverseBackgroundColor!==undefined&&!/^#[0-9a-fA-F]{6}$/.test(cue.reverseBackgroundColor))throw new Error("Cor de fundo reverso inválida");
+         if(cue.uppercase!==undefined&&typeof cue.uppercase!=="boolean")throw new Error("Maiúsculas inválidas");
+         if(cue.fontSize!==undefined&&(!Number.isInteger(cue.fontSize)||cue.fontSize<28||cue.fontSize>88))throw new Error("Tamanho de fonte inválido");
+         if(cue.simultaneousText!==undefined&&(typeof cue.simultaneousText!=="string"||cue.simultaneousText.length>500||/[\r\n]/.test(cue.simultaneousText)))throw new Error("Texto simultâneo inválido");
+        return {start:cue.start,end:cue.end,text:cue.text.trim(),...(cue.simultaneousText?.trim()?{simultaneousText:cue.simultaneousText.trim()}:{}),...(cue.position?{position:cue.position}:{}),...(cue.reverseStyle!==undefined?{reverseStyle:cue.reverseStyle}:{}),...(cue.reverseBackgroundColor?{reverseBackgroundColor:cue.reverseBackgroundColor}:{}),...(cue.uppercase!==undefined?{uppercase:cue.uppercase}:{}),...(cue.fontSize!==undefined?{fontSize:cue.fontSize}:{})};
       });
     })(),
     timelineCuts: normalizeTimelineCuts(p.timelineCuts),
