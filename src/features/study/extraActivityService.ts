@@ -3,7 +3,7 @@ import type { StudentLanguage } from "../../config/languages";
 import { studyTracker } from "./studyTrackingService";
 import { advanceExtra, extraEstimate, finishExtra, rewindExtra } from "./extraActivityTime";
 
-export async function startExtraActivity(language: StudentLanguage, category: ExtraCategory, note: string, subcategory?: OtherStudySubcategory) {
+export async function startExtraActivity(language: StudentLanguage, category: ExtraCategory, note: string, subcategory?: OtherStudySubcategory, module?: "interpretation") {
   await studyTracker.acquireExtraControl();
   await studyTracker.seal();
   return updateStudyStore(store => {
@@ -11,6 +11,7 @@ export async function startExtraActivity(language: StudentLanguage, category: Ex
     if (store.extraActivity) throw new StudyError("extraActive");
     const now = new Date(Date.now()).toISOString();
     return { ...store, extraActivity: { id: newStudyId(), owner: studyTracker.extraOwner, language, category,
+      ...(module ? { module } : {}),
       ...(category === "other" && subcategory ? { subcategory } : {}),
       ...(note.trim() ? { note: note.trim() } : {}), startedAt: now, updatedAt: now, state: "running",
       accumulatedMs: 0, dailyMs: {}, runningSince: now } };
@@ -21,7 +22,7 @@ export function changeExtraActivity(id: string, action: "pause" | "resume" | "re
     studyTracker.requireExtraControl();
     const draft = store.extraActivity;
     if (!draft) {
-      if ((action === "stop" || action === "confirm") && store.studyData.sessions.some(s => s.id === id && s.module === "extra-activities")) return store;
+      if ((action === "stop" || action === "confirm") && store.studyData.sessions.some(s => s.id === id && (s.module === "extra-activities" || s.module === "interpretation"))) return store;
       throw new StudyError("stale");
     }
     if (draft.id !== id) throw new StudyError("stale");
