@@ -73,7 +73,7 @@ def subtitle_line_break(words, max_chars=34):
     ))
 
 
-def write_ass(path, cues, script):
+def write_ass(path, cues, script, bottom_percent=None):
     phrases = re.findall(r"(?<!\*)\*([^*\n]+)\*(?!\*)", script)
     spoken = [(i, j, norm(w)) for i, (_, _, words, _) in enumerate(cues) for j, w in enumerate(words)]
     spoken = [item for item in spoken if item[2]]
@@ -114,6 +114,8 @@ Style: Simultaneous,Arial,46,&H0000D7FF,&H0000D7FF,&H00000000,&H00000000,-1,0,0,
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
+    # Legacy captions stay at 245 px. Safe-area margins use 1920px canvas.
+    base_margin = 245 if bottom_percent is None else round(1920 * bottom_percent / 100)
     lines = [header]
     for i, (start, end, words, simultaneous) in enumerate(cues):
         parts = []
@@ -126,11 +128,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         break_at = subtitle_line_break(words)
         rendered = " ".join(parts) if break_at is None else " ".join(parts[:break_at]) + r"\N" + " ".join(parts[break_at:])
         # Keep both simultaneous captions above YouTube Shorts bottom controls.
-        primary_margin = 475 if simultaneous else 245
+        primary_margin = base_margin + 230 if simultaneous else base_margin
         lines.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Default,,0,0,{primary_margin},,{rendered}\n")
         if simultaneous:
             secondary = simultaneous.replace("{", "(").replace("}", ")").replace("\\", "/")
-            lines.append(f"Dialogue: 1,{ass_time(start)},{ass_time(end)},Simultaneous,,0,0,365,,{secondary}\n")
+            lines.append(f"Dialogue: 1,{ass_time(start)},{ass_time(end)},Simultaneous,,0,0,{base_margin + 120},,{secondary}\n")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(lines), encoding="utf-8")
     print(f"Destaques do roteiro reconhecidos: {matched}/{len(seen)} expressões únicas", flush=True)
@@ -145,7 +147,10 @@ def main():
     parser.add_argument("--script", type=Path)
     parser.add_argument("--cues-output", type=Path, help="Salva trechos editáveis com timestamps.")
     parser.add_argument("--cues-input", type=Path, help="Regera ASS de trechos revisados sem executar Whisper.")
+    parser.add_argument("--safe-bottom-percent", type=float, help="Área inferior reservada (10 a 40 por cento da altura 9:16).")
     args = parser.parse_args()
+    if args.safe_bottom_percent is not None and not 10 <= args.safe_bottom_percent <= 40:
+        parser.error("Área segura inferior deve estar entre 10 e 40 por cento")
     script = args.script.read_text(encoding="utf-8") if args.script else ""
     if args.cues_input:
         cues = json.loads(args.cues_input.read_text(encoding="utf-8"))
@@ -162,7 +167,7 @@ def main():
             if not isinstance(simultaneous, str) or len(simultaneous) > 500 or "\n" in simultaneous or "\r" in simultaneous:
                 raise ValueError("Texto simultâneo inválido.")
             normalized.append((a, b, cue["text"].split(), simultaneous.strip()))
-        write_ass(args.output, normalized, script)
+        write_ass(args.output, normalized, script, args.safe_bottom_percent)
         return
     try:
         from faster_whisper import WhisperModel
@@ -176,7 +181,7 @@ def main():
     if args.cues_output:
         args.cues_output.parent.mkdir(parents=True, exist_ok=True)
         args.cues_output.write_text(json.dumps([{"start": a, "end": b, "text": t} for a, b, t in cues], ensure_ascii=False, indent=2), encoding="utf-8")
-    write_ass(args.output, [(a, b, t.split(), "") for a, b, t in cues], script)
+    write_ass(args.output, [(a, b, t.split(), "") for a, b, t in cues], script, args.safe_bottom_percent)
     print(f"Legendas geradas: {len(cues)} trechos, {args.output}", flush=True)
 
 if __name__ == "__main__":
