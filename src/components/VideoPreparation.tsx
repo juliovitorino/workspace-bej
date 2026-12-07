@@ -30,7 +30,7 @@ interface Production {
 interface CutCandidate { id: number; recognized: string; start: number; end: number; similarity: number; }
 interface CutProposal { id: number; phrase: string; candidates: CutCandidate[]; }
 interface CutSelection { id: number; candidateId: number; approved: boolean; }
-interface SubtitleCue {start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;}
+interface SubtitleCue {start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number;}
 interface EnvironmentDiagnostic {ok:boolean;checks:{key:string;status:"ok"|"warning"|"error";message:string}[];}
 function formatMinutesSeconds(seconds: number): string {
   const total = Math.max(0, Math.round(seconds * 10));
@@ -909,8 +909,21 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
                   </button>
                   <button type="button" disabled={generating} title={cue.reverseStyle?"Estilo reverso ativo — voltar ao normal":"Inverter cores da legenda"} aria-label={"Alternar cores da legenda "+(index+1)} aria-pressed={cue.reverseStyle===true} onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,reverseStyle:!item.reverseStyle}:item))} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",borderRadius:"5px",background:cue.reverseStyle?"rgba(234,179,8,.2)":"transparent",color:"inherit",cursor:"pointer"}}>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill={cue.reverseStyle?"currentColor":"none"}/></svg>
-                  </button></span>
-
+                  </button>
+                  <button type="button" disabled={generating} title={cue.uppercase?"Restaurar letras originais":"Exibir em MAIÚSCULAS"} aria-label={"Alternar maiúsculas da legenda "+(index+1)} aria-pressed={cue.uppercase===true} onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,uppercase:!item.uppercase}:item))} style={{border:"none",borderRadius:"5px",padding:"0.25rem",background:cue.uppercase?"rgba(234,179,8,.2)":"transparent",color:"inherit",cursor:"pointer",fontWeight:700}}>AA</button>
+                  </span>
+                  <span style={{display:"flex",alignItems:"center",gap:"0.45rem",flexWrap:"wrap",marginTop:"0.25rem",fontSize:"0.75rem"}}>
+                    {cue.reverseStyle&&<label style={{display:"inline-flex",alignItems:"center",gap:"0.25rem"}} title="Cor do fundo reverso">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-2-2-3-4-3h-2a2 2 0 0 1-2-2V5a2 2 0 0 0-1-2Z"/><circle cx="7" cy="12" r="1"/><circle cx="11" cy="17" r="1"/><circle cx="8" cy="7" r="1"/></svg>
+                      Fundo <input type="color" disabled={generating} value={cue.reverseBackgroundColor??"#000000"} aria-label={"Cor de fundo reverso da legenda "+(index+1)} onChange={event=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,reverseBackgroundColor:event.target.value}:item))} style={{width:"32px",height:"24px",padding:0,cursor:"pointer"}}/>
+                    </label>}
+                    <label style={{display:"inline-flex",alignItems:"center",gap:"0.25rem"}} title="Tamanho individual da legenda">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 6h12M9 6v13M5 19h8M16 12h6M19 12v7M17 19h4"/></svg>
+                      Fonte <input type="range" min="28" max="88" step="2" disabled={generating} value={cue.fontSize??52} onChange={event=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,fontSize:Number(event.target.value)}:item))} style={{width:"100px"}}/>
+                      <strong>{cue.fontSize??52}px</strong>
+                      {cue.fontSize!==undefined&&<button type="button" disabled={generating} title="Restaurar fonte padrão" onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,fontSize:undefined}:item))} style={{border:0,background:"transparent",color:"inherit",cursor:"pointer"}}>↺</button>}
+                    </label>
+                  </span>
 
                 <input type="text" maxLength={500} value={cue.text} disabled={generating} onChange={event=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,text:event.target.value}:item))} style={{display:"block",width:"100%"}} />
                 {cue.simultaneousText!==undefined&&<div style={{marginTop:"0.4rem"}}>
