@@ -169,7 +169,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             placement += r"{\1c" + ass_color(text_color) + r"\3c" + ass_color(background_color) + r"\4c" + ass_color(background_color) + "}"
         if reverse_style:
             # Opaque-box captions need explicit border padding to show a visible background.
-            placement += r"{\bord12\shad0\3c&H000000&\4c&H000000&}"
+            placement += r"{\bord12\shad0}"
         if position == "top":
             placement += r"{\pos(540,270)}" if not simultaneous else r"{\pos(540,270)}"
         elif position == "center":
