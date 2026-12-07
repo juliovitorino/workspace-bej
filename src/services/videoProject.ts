@@ -26,6 +26,7 @@ export interface VideoImageOverlay {
   blurIntensity?: number;
   protectFromSilenceCuts?: boolean;
 }
+export type SubtitleSafeArea = { preset: "legacy" | "universal" | "youtube" | "tiktok" | "instagram" | "custom"; bottomPercent: number };
 export interface VideoProject {
   schemaVersion: 1;
   id: string;
@@ -47,6 +48,7 @@ export interface VideoProject {
   silenceSettings?: {minSilence:number;minCut:number;margin:number};
   skipSilenceCuts?: boolean;
   correctedSubtitles?: {start:number;end:number;text:string;simultaneousText?:string}[];
+  subtitleSafeArea?: SubtitleSafeArea;
   highlights: VideoHighlight[];
   cuts: VideoCut[];
   output: { aspectRatio: "9:16" | "16:9"; format: "mp4" };
@@ -149,6 +151,12 @@ export function toVideoProject(value: unknown): VideoProject {
         typeof settings.margin!=="number"||!Number.isFinite(settings.margin)||settings.margin<0.05||settings.margin>0.6)
         throw new Error("Parâmetros de silêncio inválidos");
       return {minSilence:settings.minSilence,minCut:settings.minCut,margin:settings.margin};
+    })(),
+    subtitleSafeArea: (() => {
+      if (p.subtitleSafeArea === undefined) return undefined; // Existing projects keep original caption position.
+      const a = p.subtitleSafeArea as Partial<SubtitleSafeArea>;
+      if (!a || !["legacy","universal","youtube","tiktok","instagram","custom"].includes(a.preset ?? "") || !Number.isFinite(a.bottomPercent) || a.bottomPercent! < 10 || a.bottomPercent! > 40) throw new Error("Área segura de legendas inválida");
+      return {preset:a.preset!,bottomPercent:a.bottomPercent!};
     })(),
     correctedSubtitles: (() => {
       if(p.correctedSubtitles===undefined)return undefined;
