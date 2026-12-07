@@ -95,11 +95,22 @@ function historyKey(language: StudentLanguage, ids: string[]) {
   for (let i = 0; i < signature.length; i++) hash = Math.imul(hash ^ signature.charCodeAt(i), 16777619);
   return `bej-daily-phrases-presented-ids:${language}:${(hash >>> 0).toString(16)}`;
 }
-function readHistory(key: string, allowed: Set<string>): Set<string> {
+type StudyProgress = { count: number; seen: Set<string> };
+function readProgress(key: string, allowed: Set<string>): StudyProgress {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
-    return new Set(Array.isArray(value) ? value.filter((id): id is string => typeof id === "string" && allowed.has(id)) : []);
-  } catch { return new Set(); }
+    const value: unknown = JSON.parse(localStorage.getItem(key) ?? "null");
+    // v2 stored an array of unique IDs. Migrate without discarding its count.
+    if (Array.isArray(value)) {
+      const seen = new Set(value.filter((id): id is string => typeof id === "string" && allowed.has(id)));
+      return { count: seen.size, seen };
+    }
+    if (value && typeof value === "object" && "count" in value && "seen" in value) {
+      const saved = value as { count: unknown; seen: unknown };
+      const seen = new Set(Array.isArray(saved.seen) ? saved.seen.filter((id): id is string => typeof id === "string" && allowed.has(id)) : []);
+      return { count: typeof saved.count === "number" && Number.isSafeInteger(saved.count) && saved.count >= 0 ? saved.count : seen.size, seen };
+    }
+  } catch { /* Invalid or unavailable storage */ }
+  return { count: 0, seen: new Set() };
 }
 
 
@@ -122,24 +133,24 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
   // must not create a fresh study session. Keep the legacy signature only for migration.
   const storageKey = `bej-daily-phrases-presented-ids:v2:${language}:${progressScope}`;
   const legacyKey = historyKey(language, cards.map(card => card.id));
-  const historyRef = useRef<{ key: string; ids: Set<string> } | null>(null);
+  const historyRef = useRef<{ key: string; progress: StudyProgress } | null>(null);
   if (historyRef.current?.key !== storageKey) {
     const allowed = new Set(cards.map(card => card.id));
-    let stored = readHistory(storageKey, allowed);
+    let progress = readProgress(storageKey, allowed);
     try {
       if (localStorage.getItem(storageKey) === null) {
-        stored = readHistory(legacyKey, allowed);
-        localStorage.setItem(storageKey, JSON.stringify([...stored]));
+        progress = readProgress(legacyKey, allowed);
+        localStorage.setItem(storageKey, JSON.stringify({ count: progress.count, seen: [...progress.seen] }));
       }
     } catch { /* Storage unavailable */ }
-    historyRef.current = { key: storageKey, ids: stored };
+    historyRef.current = { key: storageKey, progress };
   }
-  const [shownCount, setShownCount] = useState(() => historyRef.current?.ids.size ?? 0);
-  useEffect(() => { setShownCount(historyRef.current?.ids.size ?? 0); }, [storageKey]);
-  const persistHistory = (ids: Set<string>) => {
-    setShownCount(ids.size);
-    historyRef.current = { key: storageKey, ids };
-    try { localStorage.setItem(storageKey, JSON.stringify([...ids])); } catch { /* Storage unavailable */ }
+  const [shownCount, setShownCount] = useState(() => historyRef.current?.progress.count ?? 0);
+  useEffect(() => { setShownCount(historyRef.current?.progress.count ?? 0); }, [storageKey]);
+  const persistProgress = (progress: StudyProgress) => {
+    setShownCount(progress.count);
+    historyRef.current = { key: storageKey, progress };
+    try { localStorage.setItem(storageKey, JSON.stringify({ count: progress.count, seen: [...progress.seen] })); } catch { /* Storage unavailable */ }
   };
 
   const [largeOriginFont, setLargeOriginFont] = useState(false);
@@ -188,42 +199,36 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
 
   const pickNext = useCallback(() => {
     const currentId = cards[indexRef.current]?.id;
-    const seen = historyRef.current?.ids ?? new Set<string>();
+    const seen = historyRef.current?.progress.seen ?? new Set<string>();
     let pool = cards.map((card, position) => ({ id: card.id, position }))
       .filter(card => !noRepeat || !seen.has(card.id));
     if (pool.length > 1) pool = pool.filter(card => card.id !== currentId);
     if (!pool.length) {
-      if (noRepeat) persistHistory(new Set());
+      // Exhaustion starts a new shuffle cycle, never a new cumulative count.
       pool = cards.map((card, position) => ({ id: card.id, position }));
       if (pool.length > 1) pool = pool.filter(card => card.id !== currentId);
     }
     return pool[Math.floor(Math.random() * pool.length)]?.position ?? 0;
   }, [cards, noRepeat, storageKey]);
 
-  useEffect(() => {
-    if (celebrating || !cards[index]) return;
-    const next = new Set(historyRef.current?.ids ?? []);
-    next.add(cards[index].id);
-    persistHistory(next);
-  }, [index, cards, celebrating, storageKey]);
-
   const toggleNoRepeat = useCallback(() => {
     const next = !noRepeat;
     try { localStorage.setItem(NO_REPEAT_SETTING_KEY, String(next)); } catch { /* Storage unavailable */ }
     setNoRepeat(next);
-  }, [noRepeat, storageKey]);
+  }, [noRepeat]);
 
   const advance = useCallback(() => {
     if (celebrationRef.current || !cards.length) return;
     const current = cards[indexRef.current];
     if (!current) return;
-    // Persist across presentation sessions, not only within this component mount.
-    const seen = new Set(historyRef.current?.ids ?? []);
+    // Count a completed presentation, not a render or a unique card.
+    const previousProgress = historyRef.current?.progress ?? { count: 0, seen: new Set<string>() };
+    const seen = new Set(previousProgress.seen);
     seen.add(current.id);
-    if (seen.size !== (historyRef.current?.ids.size ?? 0)) persistHistory(seen);
-    const count = seen.size;
+    const count = previousProgress.count + 1;
+    persistProgress({ count, seen });
     const finalCard = shuffle && noRepeat
-      ? (historyRef.current?.ids.size ?? 0) >= new Set(cards.map(card => card.id)).size
+      ? seen.size >= new Set(cards.map(card => card.id)).size
       : !shuffle && indexRef.current === cards.length - 1;
     const milestone = count > 0 && count % MILESTONE_INTERVAL === 0;
     if (!finalCard && !milestone) {
@@ -271,7 +276,10 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
       remainingRef.current = SLIDE_SECONDS * 1000;
       setRemaining(remainingRef.current);
       deadlineRef.current = null;
-      if (finalCard && shuffle && noRepeat) persistHistory(new Set());
+      if (finalCard && shuffle && noRepeat) {
+        const progress = historyRef.current?.progress;
+        if (progress) persistProgress({ count: progress.count, seen: new Set() });
+      }
       setIndex(shuffle ? pickNext() : finalCard ? 0 : indexRef.current + 1);
       celebrationRef.current = false;
       setCelebrating(false);
