@@ -86,6 +86,16 @@ def visible_caption_intervals(start, end, hidden_ranges):
         intervals = next_intervals
     return [(a, b) for a, b in intervals if b - a >= 0.01]
 
+def ass_color(hex_color):
+    # ASS uses BGR rather than RGB.
+    return "&H" + hex_color[5:7] + hex_color[3:5] + hex_color[1:3] + "&"
+
+def contrasting_text_color(hex_color):
+    rgb = [int(hex_color[i:i+2], 16) / 255 for i in (1, 3, 5)]
+    linear = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in rgb]
+    luminance = sum(a * b for a, b in zip(linear, (0.2126, 0.7152, 0.0722)))
+    return "#000000" if luminance > 0.179 else "#FFFFFF"
+
 def write_ass(path, cues, script, bottom_percent=None, hidden_ranges=()):
     phrases = re.findall(r"(?<!\*)\*([^*\n]+)\*(?!\*)", script)
     spoken = [(i, j, norm(w)) for i, (_, _, words, _, _, _) in enumerate(cues) for j, w in enumerate(words)]
@@ -132,7 +142,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     # Legacy captions stay at 245 px. Safe-area margins use 1920px canvas.
     base_margin = 245 if bottom_percent is None else round(1920 * bottom_percent / 100)
     lines = [header]
-    for i, (start, end, words, simultaneous, position, reverse_style) in enumerate(cues):
+    for i, (start, end, words, simultaneous, position, reverse_style, background_color, uppercase, font_size) in enumerate(cues):
+        if uppercase:
+            words = [word.upper() for word in words]
         parts = []
         for j, word in enumerate(words):
             clean = word.replace("{", "(").replace("}", ")")
@@ -140,6 +152,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 parts.append((r"{\c&HFFFFFF&}" + clean + r"{\c&H00D7FF&}") if reverse_style else (r"{\c&H00D7FF&}" + clean + r"{\c&HFFFFFF&}"))
             else:
                 parts.append(clean)
+        # Custom background colors must not be overwritten by the script's word highlights.
+        if reverse_style:
+            parts = [word.replace("{", "(").replace("}", ")") for word in words]
         break_at = subtitle_line_break(words)
         rendered = " ".join(parts) if break_at is None else " ".join(parts[:break_at]) + r"\N" + " ".join(parts[break_at:])
         # Keep both simultaneous captions above YouTube Shorts bottom controls.
@@ -147,6 +162,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         alignment = {"bottom": 2, "center": 5, "top": 8}.get(position, 2)
         # ASS alignment override moves each cue without changing its timestamps.
         placement = rf"{{\an{alignment}}}"
+        if font_size is not None:
+            placement += rf"{{\fs{font_size}}}"
+        if reverse_style:
+            text_color = contrasting_text_color(background_color)
+            placement += r"{\1c" + ass_color(text_color) + r"\3c" + ass_color(background_color) + r"\4c" + ass_color(background_color) + "}"
         if reverse_style:
             # Opaque-box captions need explicit border padding to show a visible background.
             placement += r"{\bord12\shad0\3c&H000000&\4c&H000000&}"
@@ -210,7 +230,16 @@ def main():
             reverse_style = cue.get("reverseStyle", False)
             if position not in ("bottom", "center", "top") or not isinstance(reverse_style, bool):
                 raise ValueError("Posição ou estilo reverso inválido.")
-            normalized.append((a, b, cue["text"].split(), simultaneous.strip(), position, reverse_style))
+            background_color = cue.get("reverseBackgroundColor", "#000000")
+            uppercase = cue.get("uppercase", False)
+            font_size = cue.get("fontSize")
+            if not isinstance(background_color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", background_color):
+                raise ValueError("Cor de fundo reverso inválida.")
+            if not isinstance(uppercase, bool):
+                raise ValueError("Maiúsculas inválidas.")
+            if font_size is not None and (not isinstance(font_size, int) or isinstance(font_size, bool) or not 28 <= font_size <= 88):
+                raise ValueError("Tamanho de fonte inválido.")
+            normalized.append((a, b, cue["text"].split(), simultaneous.strip(), position, reverse_style, background_color, uppercase, font_size))
         write_ass(args.output, normalized, script, args.safe_bottom_percent, hidden_ranges)
         return
     try:
@@ -225,7 +254,7 @@ def main():
     if args.cues_output:
         args.cues_output.parent.mkdir(parents=True, exist_ok=True)
         args.cues_output.write_text(json.dumps([{"start": a, "end": b, "text": t} for a, b, t in cues], ensure_ascii=False, indent=2), encoding="utf-8")
-    write_ass(args.output, [(a, b, t.split(), "", "bottom", False) for a, b, t in cues], script, args.safe_bottom_percent, hidden_ranges)
+    write_ass(args.output, [(a, b, t.split(), "", "bottom", False, "#000000", False, None) for a, b, t in cues], script, args.safe_bottom_percent, hidden_ranges)
     print(f"Legendas geradas: {len(cues)} trechos, {args.output}", flush=True)
 
 if __name__ == "__main__":
