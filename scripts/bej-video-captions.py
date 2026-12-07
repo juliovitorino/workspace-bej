@@ -98,7 +98,7 @@ def contrasting_text_color(hex_color):
 
 def write_ass(path, cues, script, bottom_percent=None, hidden_ranges=()):
     phrases = re.findall(r"(?<!\*)\*([^*\n]+)\*(?!\*)", script)
-    spoken = [(i, j, norm(w)) for i, (_, _, words, _, _, _) in enumerate(cues) for j, w in enumerate(words)]
+    spoken = [(i, j, norm(w)) for i, (_, _, words, *_) in enumerate(cues) for j, w in enumerate(words)]
     spoken = [item for item in spoken if item[2]]
     # Match each distinct highlighted phrase independently, regardless of the
     # order of Portuguese/English examples in the script or subtitle timeline.
