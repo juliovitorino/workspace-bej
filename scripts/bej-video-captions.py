@@ -110,8 +110,8 @@ ScaledBorderAndShadow: yes
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Default,Arial,52,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,4,0,2,75,75,245,1
 Style: Simultaneous,Arial,46,&H0000D7FF,&H0000D7FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,4,0,2,75,75,185,1
-Style: Reverse,Arial,52,&H0000D7FF,&H0000D7FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,3,0,0,2,75,75,245,1
-Style: ReverseSimultaneous,Arial,46,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,3,0,0,2,75,75,185,1
+Style: Reverse,Arial,52,&H0000D7FF,&H0000D7FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,3,12,0,2,75,75,245,1
+Style: ReverseSimultaneous,Arial,46,&H00000000,&H00000000,&H0000D7FF,&H0000D7FF,-1,0,0,0,100,100,0,0,3,12,0,2,75,75,185,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -134,6 +134,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         alignment = {"bottom": 2, "center": 5, "top": 8}.get(position, 2)
         # ASS alignment override moves each cue without changing its timestamps.
         placement = rf"{{\an{alignment}}}"
+        if reverse_style:
+            # Opaque-box captions need explicit border padding to show a visible background.
+            placement += r"{\bord12\shad0\3c&H000000&\4c&H000000&}"
         if position == "top":
             placement += r"{\pos(540,270)}" if not simultaneous else r"{\pos(540,270)}"
         elif position == "center":
@@ -144,6 +147,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             secondary = simultaneous.replace("{", "(").replace("}", ")").replace("\\", "/")
             secondary_style = "ReverseSimultaneous" if reverse_style else "Simultaneous"
             secondary_placement = r"{\an8\pos(540,410)}" if position == "top" else (r"{\an5\pos(540,1070)}" if position == "center" else "")
+            if reverse_style:
+                secondary_placement += r"{\bord12\shad0\3c&H00D7FF&\4c&H00D7FF&}"
             lines.append(f"Dialogue: 1,{ass_time(start)},{ass_time(end)},{secondary_style},,0,0,{base_margin + 120},,{secondary_placement}{secondary}\n")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(lines), encoding="utf-8")
