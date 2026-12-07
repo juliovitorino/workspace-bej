@@ -8,6 +8,7 @@ import { cancelStudyAudio } from "../study/studyAudio";
 import { playNeuralExampleAudio } from "../study/neuralExampleAudio";
 import "./dailyPhrasesPresentation.css";
 import { ShuffleIcon } from "./ShuffleIcon";
+import { AUTHOR_MODE_CHANGED, isAuthorMode } from "../../utils/authorMode";
 
 const iconPaths = {
   presentation: <><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4M8 8l3 3 5-5"/></>,
@@ -24,6 +25,10 @@ const iconPaths = {
   close: <path d="M18 6 6 18M6 6l12 12"/>,
   lockOpen: <><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M9 10V6a4 4 0 0 1 7.5-2"/></>,
   lockClosed: <><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></>,
+  trash: <><path d="M3 6h18M8 6V4h8v2M5 6l1 15h12l1-15M10 10v7M14 10v7"/></>,
+  copy: <><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></>,
+  check: <path d="m4 12 5 5L20 6"/>,
+  clear: <><path d="M5 5l14 14M19 5 5 19"/></>,
   noRepeat: <><path d="M4 6h2m4 0h10M4 12h2m4 0h10M4 18h2m4 0h10"/><path d="m2 12 2 2 3-4"/></>
 } as const;
 
@@ -89,6 +94,13 @@ const MILESTONE_MESSAGES = [
 ] as const;
 const MILESTONE_INTERVAL = 10;
 const NO_REPEAT_SETTING_KEY = "bej-daily-phrases-no-repeat";
+const CURATION_STORAGE_KEY = "bej-daily-phrases-curation-intention-ids:v1";
+function readCurationIds(): string[] {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(CURATION_STORAGE_KEY) ?? "[]");
+    return Array.isArray(stored) ? [...new Set(stored.filter((id): id is string => typeof id === "string" && id.length > 0))] : [];
+  } catch { return []; }
+}
 function historyKey(language: StudentLanguage, ids: string[]) {
   const signature = [...new Set(ids)].sort().join("|");
   let hash = 2166136261;
@@ -126,6 +138,52 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
   const messageQueueRef = useRef<number[]>([]);
   const lastMessageRef = useRef<number | null>(null);
   const [audioEnabled, setAudioEnabled] = useState(true);
+  const [authorMode, setAuthorMode] = useState(isAuthorMode);
+  const [curationIds, setCurationIds] = useState<string[]>(readCurationIds);
+  const [curationFeedback, setCurationFeedback] = useState<"marked" | "unmarked" | "copied" | "error" | "cleared" | null>(null);
+  const curationFeedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    const refresh = () => setAuthorMode(isAuthorMode());
+    window.addEventListener(AUTHOR_MODE_CHANGED, refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener(AUTHOR_MODE_CHANGED, refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, []);
+  const showCurationFeedback = (value: "marked" | "unmarked" | "copied" | "error" | "cleared") => {
+    if (curationFeedbackTimerRef.current) clearTimeout(curationFeedbackTimerRef.current);
+    setCurationFeedback(value);
+    curationFeedbackTimerRef.current = setTimeout(() => { setCurationFeedback(null); curationFeedbackTimerRef.current = null; }, 2000);
+  };
+  const saveCuration = (ids: string[]) => {
+    try {
+      localStorage.setItem(CURATION_STORAGE_KEY, JSON.stringify(ids));
+      setCurationIds(ids);
+      return true;
+    } catch {
+      showCurationFeedback("error");
+      return false;
+    }
+  };
+  const toggleCuration = (intentionId: string) => {
+    if (!isAuthorMode()) return;
+    const marked = curationIds.includes(intentionId);
+    const next = marked ? curationIds.filter(id => id !== intentionId) : [...curationIds, intentionId];
+    if (saveCuration(next)) showCurationFeedback(marked ? "unmarked" : "marked");
+  };
+  const copyCuration = async () => {
+    if (!isAuthorMode() || !curationIds.length) return;
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(curationIds, null, 2));
+      showCurationFeedback("copied");
+    } catch { showCurationFeedback("error"); }
+  };
+  const clearCuration = () => {
+    if (!isAuthorMode() || !curationIds.length) return;
+    if (!window.confirm(`A curadoria dos ${curationIds.length} IDs já foi concluída? Limpar a lista persistida?`)) return;
+    if (saveCuration([])) showCurationFeedback("cleared");
+  };
   const [noRepeat, setNoRepeat] = useState(() => {
     try { return localStorage.getItem(NO_REPEAT_SETTING_KEY) !== "false"; } catch { return true; }
   });
@@ -320,6 +378,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
       stopAudio();
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
       if (celebrationTimerRef.current) clearTimeout(celebrationTimerRef.current);
+      if (curationFeedbackTimerRef.current) clearTimeout(curationFeedbackTimerRef.current);
     };
   }, [stopAudio]);
 
@@ -424,6 +483,17 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
         </div>
       </div>
       <div className="daily-presentation-slide">
+        {authorMode && (
+          <div className="daily-presentation-curation" aria-label="Fila de curadoria do Author">
+            <button type="button" className={curationIds.includes(card.intentionId) ? "is-marked" : ""} onClick={() => toggleCuration(card.intentionId)} aria-pressed={curationIds.includes(card.intentionId)} aria-label={curationIds.includes(card.intentionId) ? "Remover intenção da fila de curadoria" : "Adicionar intenção à fila de curadoria"} title="Marcar ou desmarcar intenção para curadoria">
+              <PresentationIcon name={curationFeedback === "marked" || curationFeedback === "unmarked" ? "check" : "trash"} />
+              <span className="daily-presentation-curation-count">{curationIds.length}</span>
+            </button>
+            <button type="button" disabled={!curationIds.length} onClick={() => { void copyCuration(); }} aria-label="Copiar IDs da fila de curadoria" title="Copiar IDs da curadoria em JSON"><PresentationIcon name={curationFeedback === "copied" ? "check" : "copy"} /></button>
+            <button type="button" disabled={!curationIds.length} onClick={clearCuration} aria-label="Limpar fila de curadoria após concluir revisão" title="Limpar lista após concluir a curadoria (com confirmação)"><PresentationIcon name="clear" /></button>
+            <span className="daily-presentation-curation-feedback" role="status" aria-live="polite">{curationFeedback === "marked" ? "Adicionada" : curationFeedback === "unmarked" ? "Removida" : curationFeedback === "copied" ? "Copiada" : curationFeedback === "cleared" ? "Lista limpa" : curationFeedback === "error" ? "Não foi possível salvar ou copiar" : ""}</span>
+          </div>
+        )}
         <span className="daily-presentation-caption">{LANGUAGES[language].flag} IDIOMA ESTUDADO</span>
         <h2 lang={language} className={largeOriginFont ? "is-large-studied-font" : undefined}>{card.target}</h2>
         <div className="daily-presentation-divider" />
