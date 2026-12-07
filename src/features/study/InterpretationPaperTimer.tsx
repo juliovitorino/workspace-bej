@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { StudentLanguage } from "../../config/languages";
 import { changeExtraActivity, startExtraActivity } from "./extraActivityService";
 import { extraEstimate } from "./extraActivityTime";
@@ -12,6 +13,7 @@ function clock(seconds: number) {
 
 /** The paper timer uses the durable extra-activity clock, but records time as interpretation. */
 export function InterpretationPaperTimer({ language }: { language: StudentLanguage }) {
+  const { t } = useTranslation();
   const { draft: activeDraft, available, error: storageError } = useExtraActivity();
   const draft = activeDraft?.module === "interpretation" ? activeDraft : null;
   const [now, setNow] = useState(Date.now);
@@ -42,7 +44,7 @@ export function InterpretationPaperTimer({ language }: { language: StudentLangua
       else setSavedSeconds(null);
       setNow(Date.now());
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Não foi possível atualizar a sessão.");
+      setError(cause instanceof Error ? cause.message : t("interpretationPaper.failure"));
     } finally {
       setBusy(false);
     }
@@ -50,43 +52,43 @@ export function InterpretationPaperTimer({ language }: { language: StudentLangua
 
   const disabled = busy || !available || !!storageError;
   return (
-    <section className="study-panel" aria-label="Cronômetro de Interpretação no papel" style={{ margin: "1rem 0", padding: "1rem", borderRadius: "0.8rem" }}>
-      <strong>✍️ Estudo no papel — Interpretação</strong>
-      <p style={{ margin: "0.4rem 0" }}>Inicie o cronômetro para ler e escrever fora da tela. O tempo será registrado no módulo Interpretação.</p>
-      <time className="extra-activity-clock" aria-label="Tempo de estudo no papel" style={{ display: "block", margin: "0.6rem 0" }}>{clock(draft ? maximum : savedSeconds ?? 0)}</time>
+    <section className="study-panel" aria-label={t("interpretationPaper.title")} style={{ margin: "1rem 0", padding: "1rem", borderRadius: "0.8rem" }}>
+      <strong>{t("interpretationPaper.title")}</strong>
+      <p style={{ margin: "0.4rem 0" }}>{t("interpretationPaper.intro")}</p>
+      <time className="extra-activity-clock" aria-label={t("interpretationPaper.timer")} style={{ display: "block", margin: "0.6rem 0" }}>{clock(draft ? maximum : savedSeconds ?? 0)}</time>
       {(error || storageError) && <p role="alert" className="warning-banner">{error || storageError}</p>}
-      {activeDraft && !draft && <p role="status">Finalize a sessão de Atividades Extras antes de iniciar o estudo no papel.</p>}
-      {draft && <p role="status">{recovering ? "Sessão recuperada: confirme o tempo realmente estudado." : draft.state === "running" ? "Cronômetro em andamento" : "Cronômetro pausado"}</p>}
+      {activeDraft && !draft && <p role="status">{t("interpretationPaper.conflict")}</p>}
+      {draft && <p role="status">{recovering ? t("interpretationPaper.recovered") : draft.state === "running" ? t("interpretationPaper.running") : t("interpretationPaper.paused")}</p>}
       {recovering && draft ? (
         <div className="study-actions" style={{ flexWrap: "wrap" }}>
-          <label>Segundos estudados
+          <label>{t("interpretationPaper.seconds")}
             <input type="number" min="1" max={maximum} step="1" value={confirmed} onChange={event => setConfirmed(event.target.value)} disabled={disabled || !draft.recoveryAt} />
           </label>
           <button type="button" className="primary-button" disabled={disabled || !draft.recoveryAt || !validConfirmation}
-            onClick={() => void run(() => changeExtraActivity(draft.id, "confirm", confirmedValue), true)}>Confirmar e salvar</button>
+            onClick={() => void run(() => changeExtraActivity(draft.id, "confirm", confirmedValue), true)}>{t("interpretationPaper.confirm")}</button>
           <button type="button" className="secondary-button" disabled={disabled}
-            onClick={() => { if (window.confirm("Descartar a sessão recuperada?")) void run(() => changeExtraActivity(draft.id, "discard")); }}>Descartar</button>
+            onClick={() => { if (window.confirm(t("interpretationPaper.discardRecovered"))) void run(() => changeExtraActivity(draft.id, "discard")); }}>{t("interpretationPaper.discard")}</button>
         </div>
       ) : (
         <div className="study-actions" style={{ flexWrap: "wrap" }}>
           {!draft ? (
             <button type="button" className="primary-button" disabled={disabled || !!activeDraft}
-              onClick={() => void run(() => startExtraActivity(language, "reading", "", undefined, "interpretation"))}>▶ Iniciar</button>
+              onClick={() => void run(() => startExtraActivity(language, "reading", "", undefined, "interpretation"))}>{t("interpretationPaper.start")}</button>
           ) : (
             <>
               <button type="button" className="secondary-button" disabled={disabled}
                 onClick={() => void run(() => changeExtraActivity(draft.id, draft.state === "running" ? "pause" : "resume"))}>
-                {draft.state === "running" ? "⏸ Pausar" : "▶ Continuar"}
+                {draft.state === "running" ? t("interpretationPaper.pause") : t("interpretationPaper.resume")}
               </button>
               <button type="button" className="primary-button" disabled={disabled || maximum === 0}
-                onClick={() => void run(() => changeExtraActivity(draft.id, "stop"), true)}>■ Finalizar e salvar</button>
+                onClick={() => void run(() => changeExtraActivity(draft.id, "stop"), true)}>{t("interpretationPaper.finish")}</button>
               <button type="button" className="secondary-button" disabled={disabled}
-                onClick={() => { if (maximum === 0 || window.confirm("Descartar o tempo desta sessão?")) void run(() => changeExtraActivity(draft.id, "discard")); }}>Descartar</button>
+                onClick={() => { if (maximum === 0 || window.confirm(t("interpretationPaper.discardTime"))) void run(() => changeExtraActivity(draft.id, "discard")); }}>{t("interpretationPaper.discard")}</button>
             </>
           )}
         </div>
       )}
-      <small>O cronômetro manual não depende de toques na tela. Ao trocar de módulo, pause o estudo; a sessão pode ser retomada aqui.</small>
+      <small>{t("interpretationPaper.hint")}</small>
     </section>
   );
 }
