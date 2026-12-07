@@ -61,6 +61,7 @@ export function ExtraActivities({ language, state }: { language: StudentLanguage
     <header><h2 id="extras-title">{t("extras.title")}</h2><p>{t("extras.intro")}</p></header>
     {(error || storageError) && <p className="status-card error-card" role="alert">{t(`study.errors.${error || storageError}`)}</p>}
     {!available && <p className="warning-banner" role="status">{t("study.warning.otherTab")}</p>}
+    {activeDraft?.module === "interpretation" && <p className="warning-banner" role="status">Há uma sessão de Interpretação no papel. Volte ao módulo Interpretação para pausá-la ou finalizá-la.</p>}
     <section className="study-panel">
       <fieldset disabled={busy || !!activeDraft}>
         <legend>{t("extras.configuration")}</legend>
