@@ -73,7 +73,20 @@ def subtitle_line_break(words, max_chars=34):
     ))
 
 
-def write_ass(path, cues, script, bottom_percent=None):
+def visible_caption_intervals(start, end, hidden_ranges):
+    intervals = [(start, end)]
+    for hidden_start, hidden_end in hidden_ranges:
+        next_intervals = []
+        for a, b in intervals:
+            if hidden_end <= a or hidden_start >= b:
+                next_intervals.append((a, b))
+            else:
+                if hidden_start > a: next_intervals.append((a, hidden_start))
+                if hidden_end < b: next_intervals.append((hidden_end, b))
+        intervals = next_intervals
+    return [(a, b) for a, b in intervals if b - a >= 0.01]
+
+def write_ass(path, cues, script, bottom_percent=None, hidden_ranges=()):
     phrases = re.findall(r"(?<!\*)\*([^*\n]+)\*(?!\*)", script)
     spoken = [(i, j, norm(w)) for i, (_, _, words, _, _, _) in enumerate(cues) for j, w in enumerate(words)]
     spoken = [item for item in spoken if item[2]]
@@ -142,14 +155,17 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         elif position == "center":
             placement += r"{\pos(540,960)}" if not simultaneous else r"{\pos(540,850)}"
         style = "Reverse" if reverse_style else "Default"
-        lines.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},{style},,0,0,{primary_margin},,{placement}{rendered}\n")
+        visible_intervals = visible_caption_intervals(start, end, hidden_ranges)
+        for visible_start, visible_end in visible_intervals:
+            lines.append(f"Dialogue: 0,{ass_time(visible_start)},{ass_time(visible_end)},{style},,0,0,{primary_margin},,{placement}{rendered}\n")
         if simultaneous:
             secondary = simultaneous.replace("{", "(").replace("}", ")").replace("\\", "/")
             secondary_style = "ReverseSimultaneous" if reverse_style else "Simultaneous"
             secondary_placement = r"{\an8\pos(540,410)}" if position == "top" else (r"{\an5\pos(540,1070)}" if position == "center" else "")
             if reverse_style:
                 secondary_placement += r"{\bord12\shad0\3c&H00D7FF&\4c&H00D7FF&}"
-            lines.append(f"Dialogue: 1,{ass_time(start)},{ass_time(end)},{secondary_style},,0,0,{base_margin + 120},,{secondary_placement}{secondary}\n")
+            for visible_start, visible_end in visible_intervals:
+                lines.append(f"Dialogue: 1,{ass_time(visible_start)},{ass_time(visible_end)},{secondary_style},,0,0,{base_margin + 120},,{secondary_placement}{secondary}\n")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(lines), encoding="utf-8")
     print(f"Destaques do roteiro reconhecidos: {matched}/{len(seen)} expressões únicas", flush=True)
@@ -165,7 +181,14 @@ def main():
     parser.add_argument("--cues-output", type=Path, help="Salva trechos editáveis com timestamps.")
     parser.add_argument("--cues-input", type=Path, help="Regera ASS de trechos revisados sem executar Whisper.")
     parser.add_argument("--safe-bottom-percent", type=float, help="Área inferior reservada (10 a 40 por cento da altura 9:16).")
+    parser.add_argument("--hide-captions-ranges", default="[]", help="JSON de intervalos [início,fim] para ocultar legendas durante B-roll tradicional.")
     args = parser.parse_args()
+    try:
+        hidden_ranges = json.loads(args.hide_captions_ranges)
+        if not isinstance(hidden_ranges, list) or len(hidden_ranges) > 1000 or any(not isinstance(r, list) or len(r) != 2 or any(not isinstance(v, (int, float)) or isinstance(v, bool) or not 0 <= v < 86400 for v in r) or r[1] <= r[0] for r in hidden_ranges):
+            raise ValueError()
+    except (ValueError, TypeError):
+        parser.error("Intervalos de ocultação das legendas inválidos")
     if args.safe_bottom_percent is not None and not 10 <= args.safe_bottom_percent <= 40:
         parser.error("Área segura inferior deve estar entre 10 e 40 por cento")
     script = args.script.read_text(encoding="utf-8") if args.script else ""
@@ -188,7 +211,7 @@ def main():
             if position not in ("bottom", "center", "top") or not isinstance(reverse_style, bool):
                 raise ValueError("Posição ou estilo reverso inválido.")
             normalized.append((a, b, cue["text"].split(), simultaneous.strip(), position, reverse_style))
-        write_ass(args.output, normalized, script, args.safe_bottom_percent)
+        write_ass(args.output, normalized, script, args.safe_bottom_percent, hidden_ranges)
         return
     try:
         from faster_whisper import WhisperModel
@@ -202,7 +225,7 @@ def main():
     if args.cues_output:
         args.cues_output.parent.mkdir(parents=True, exist_ok=True)
         args.cues_output.write_text(json.dumps([{"start": a, "end": b, "text": t} for a, b, t in cues], ensure_ascii=False, indent=2), encoding="utf-8")
-    write_ass(args.output, [(a, b, t.split(), "", "bottom", False) for a, b, t in cues], script, args.safe_bottom_percent)
+    write_ass(args.output, [(a, b, t.split(), "", "bottom", False) for a, b, t in cues], script, args.safe_bottom_percent, hidden_ranges)
     print(f"Legendas geradas: {len(cues)} trechos, {args.output}", flush=True)
 
 if __name__ == "__main__":
