@@ -6,7 +6,7 @@
     "language": "fr-FR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1329,
+    "totalIntentions": 1333,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -57278,6 +57278,580 @@
           "id": "4da02345-2e7f-42b4-8f53-9051bea7d486",
           "exampleItem": "Ça te va si j’enregistre notre conversation pour pratiquer l’anglais ?",
           "intent": "Ça te va si j’enregistre notre conversation pour pratiquer l’anglais"
+        }
+      ]
+    },
+    {
+      "id": "como-fazer-algo-how-to-7c4a91e2-6b35-4f80-9d21-a8e503c76b14",
+      "intention": "Apprends à… / Vois comment… / Découvre comment… / Montre comment… / Sache comment…",
+      "pattern": "verbe principal + comment + infinitif / verbe principal + comment + sujet + verbe",
+      "description": "Exprime le souhait d’apprendre, de montrer, de découvrir, d’expliquer, de vérifier ou de comprendre comment accomplir une action. En français, on emploie notamment « apprendre à + infinitif », « savoir comment + infinitif » et « montrer comment + sujet + verbe ». En anglais américain, « how to + base verb » suit des verbes comme learn, see, show, explain, discover, find out, know et understand. Lorsque l’auteur de l’action est explicite, on utilise « how + subject + verb », comme dans « See how it works » (Vois comment ça fonctionne). Ces constructions sont utiles dans les tutoriels, les consignes, l’apprentissage, la technologie et la conversation. Il faut distinguer « how to » de « how + subject + verb ».",
+      "category": "expressions",
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "apprends à",
+        "apprendre à",
+        "vois comment",
+        "découvre comment",
+        "sache comment",
+        "montre comment",
+        "montre-moi comment",
+        "explique comment",
+        "explique-moi comment",
+        "comprends comment",
+        "enseigne comment",
+        "apprends-moi à",
+        "je veux apprendre à",
+        "je veux savoir comment",
+        "je ne sais pas comment",
+        "je ne comprends pas comment",
+        "sais-tu comment",
+        "peux-tu montrer comment",
+        "peux-tu expliquer comment",
+        "je vais montrer comment",
+        "je vais expliquer comment",
+        "je dois découvrir comment",
+        "comment faire",
+        "comment utiliser",
+        "comment ça fonctionne",
+        "comment résoudre",
+        "comment commencer",
+        "comment améliorer",
+        "comment apprendre"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:apprends|apprendre|apprenez|apprends-moi)\\s+à\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])(?:comment)\\s+\\S+"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "conversation-quotidienne",
+        "anglais-américain",
+        "anglais-parlé",
+        "forme-affirmative",
+        "forme-négative",
+        "forme-interrogative",
+        "mode-d’emploi",
+        "consignes",
+        "apprentissage",
+        "explications",
+        "découvertes",
+        "tutoriels",
+        "compétences",
+        "questions-indirectes"
+      ],
+      "structure": "STRUCTURE PRINCIPALE : verbe + comment + infinitif, ou apprendre à + infinitif. « Apprends à parler anglais », « Vois comment utiliser cette application », « Découvre comment résoudre le problème » et « Montre-moi comment faire ». En anglais : MAIN VERB + HOW TO + BASE VERB ; le verbe après to reste à la forme de base. SUJET EXPLICITE : verbe + comment + sujet + verbe, par exemple « Vois comment ça fonctionne », « Je sais comment elle fait » et « Laisse-moi te montrer comment je fais ». En anglais : MAIN VERB + HOW + SUBJECT + VERB. NÉGATION : « Je ne sais pas comment faire », « Je ne comprends pas comment ça fonctionne » ou « Apprends à ne pas refaire cette erreur ». La négation peut porter sur le verbe principal ou sur l’action décrite. QUESTIONS : « Sais-tu comment utiliser ceci ? », « Peux-tu me montrer comment faire ? » et « Comprends-tu comment ça fonctionne ? ». QUESTION INDIRECTE EN ANGLAIS : « Do you know how it works? », sans inversion après how ; la question directe est « How does it work? ». « Show me how to fix it » met l’accent sur la procédure ; « Show me how you fix it » sur la façon dont une personne s’y prend. « Learn how to » et « learn to » peuvent tous deux correspondre à « apprendre à », mais le premier souligne parfois la méthode. « See how to » convient aux consignes, « see how it works » au fonctionnement observé, « find out how to » à la découverte d’une méthode et « know how to » au savoir-faire.",
+      "examples": [
+        {
+          "id": "a103b7e2-4c95-4d68-8f21-6e903ac7d154",
+          "exampleItem": "Apprends à parler anglais avec plus d’assurance.",
+          "intent": "Apprends à parler anglais"
+        },
+        {
+          "id": "b214c8f3-5da6-4e79-9032-7fa14bd8e265",
+          "exampleItem": "Vois comment utiliser cette application.",
+          "intent": "Vois comment utiliser cette application"
+        },
+        {
+          "id": "c325d904-6eb7-4f8a-8143-80b25ce9f376",
+          "exampleItem": "Découvre comment résoudre ce problème.",
+          "intent": "Découvre comment résoudre ce problème"
+        },
+        {
+          "id": "d436ea15-7fc8-409b-9254-91c36dfa0487",
+          "exampleItem": "Montre-moi comment faire.",
+          "intent": "Montre-moi comment faire"
+        },
+        {
+          "id": "e547fb26-80d9-41ac-8365-a2d47e0b1598",
+          "exampleItem": "Vois comment ça fonctionne.",
+          "intent": "Vois comment ça fonctionne"
+        },
+        {
+          "id": "f6580c37-91ea-42bd-9476-b3e58f1c26a9",
+          "exampleItem": "Apprends à améliorer ta prononciation.",
+          "intent": "Apprends à améliorer ta prononciation"
+        },
+        {
+          "id": "07691d48-a2fb-43ce-8587-c4f6902d37ba",
+          "exampleItem": "Je vais te montrer comment créer un projet de zéro.",
+          "intent": "montrer comment créer un projet de zéro"
+        },
+        {
+          "id": "187a2e59-b30c-44df-9698-d507a13e48cb",
+          "exampleItem": "Explique-moi comment ça fonctionne.",
+          "intent": "Explique-moi comment ça fonctionne"
+        },
+        {
+          "id": "298b3f6a-c41d-45e0-87a9-e618b24f59dc",
+          "exampleItem": "Découvre comment gagner du temps au travail.",
+          "intent": "Découvre comment gagner du temps au travail"
+        },
+        {
+          "id": "39ac407b-d52e-46f1-98ba-f729c3506aed",
+          "exampleItem": "Je veux apprendre à monter des vidéos.",
+          "intent": "apprendre à monter des vidéos"
+        },
+        {
+          "id": "4abd518c-e63f-4702-89cb-083ad4617bfe",
+          "exampleItem": "Je ne sais pas comment résoudre ça.",
+          "intent": "ne sais pas comment résoudre ça"
+        },
+        {
+          "id": "5bce629d-f740-4813-9adc-194be5728c0f",
+          "exampleItem": "Je ne comprends pas comment ce système fonctionne.",
+          "intent": "ne comprends pas comment ce système fonctionne"
+        },
+        {
+          "id": "6cdf73ae-0851-4924-8bed-2a5cf6839d10",
+          "exampleItem": "Apprends à ne pas refaire cette erreur.",
+          "intent": "Apprends à ne pas refaire cette erreur"
+        },
+        {
+          "id": "7de084bf-1962-4a35-9cfe-3b6d0794ae21",
+          "exampleItem": "Sais-tu comment utiliser cet outil ?",
+          "intent": "Sais-tu comment utiliser cet outil"
+        },
+        {
+          "id": "8ef195c0-2a73-4b46-8d0f-4c7e18a5bf32",
+          "exampleItem": "Peux-tu me montrer comment faire ?",
+          "intent": "montrer comment faire"
+        },
+        {
+          "id": "9f02a6d1-3b84-4c57-9e10-5d8f29b6c043",
+          "exampleItem": "Comprends-tu comment ça fonctionne ?",
+          "intent": "Comprends-tu comment ça fonctionne"
+        },
+        {
+          "id": "a013b7e2-4c95-4d68-8f21-6e903ac7d155",
+          "exampleItem": "Apprends-moi à engager une conversation en anglais.",
+          "intent": "Apprends-moi à engager une conversation en anglais"
+        },
+        {
+          "id": "b124c8f3-5da6-4e79-9032-7fa14bd8e266",
+          "exampleItem": "Laisse-moi te montrer comment je fais.",
+          "intent": "montrer comment je fais"
+        },
+        {
+          "id": "c235d904-6eb7-4f8a-8143-80b25ce9f377",
+          "exampleItem": "Je dois découvrir comment corriger cette erreur.",
+          "intent": "découvrir comment corriger cette erreur"
+        },
+        {
+          "id": "d346ea15-7fc8-409b-9254-91c36dfa0488",
+          "exampleItem": "Vois comment tu peux pratiquer l’anglais tous les jours.",
+          "intent": "Vois comment tu peux pratiquer l’anglais"
+        }
+      ]
+    },
+    {
+      "id": "quando-quiser-a-qualquer-momento-9b3d7e02-5a86-4f91-8c24-b6e150a9d738",
+      "intention": "Quand tu veux… / Quand tu peux… / À tout moment…",
+      "pattern": "proposition principale + quand + sujet + vouloir/pouvoir / à tout moment",
+      "description": "Exprime la liberté de choisir le moment d’une action, la souplesse ou l’absence de contrainte horaire. En anglais américain, whenever peut signifier « quand tu veux », « à tout moment » ou « quand cela t’arrange », selon le contexte. On l’utilise pour inviter, proposer son aide, donner une permission, se rendre disponible ou laisser l’autre choisir le moment opportun. Cette intention accepte les formes négatives et interrogatives. Contrairement à every time, qui exprime la répétition, whenever souligne ici le libre choix du moment.",
+      "category": "expressions",
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "quand tu veux",
+        "quand vous voulez",
+        "quand je veux",
+        "quand on veut",
+        "quand tu peux",
+        "quand vous pouvez",
+        "quand je peux",
+        "quand cela convient",
+        "quand cela t’arrange",
+        "quand tu le juges bon",
+        "quand tu penses que c’est le mieux",
+        "à tout moment",
+        "à n’importe quelle heure",
+        "à l’heure que tu veux",
+        "quand tu seras prêt",
+        "quand tu seras prête",
+        "quand tu seras disponible",
+        "quand tu auras le temps",
+        "quand ce sera possible",
+        "quand tu préfères",
+        "quand tu ne seras pas occupé"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])quand\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])à\\s+(?:tout\\s+moment|n[’']importe\\s+quelle\\s+heure)(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "conversation-quotidienne",
+        "anglais-américain",
+        "anglais-parlé",
+        "forme-affirmative",
+        "forme-négative",
+        "forme-interrogative",
+        "liberté-de-choix",
+        "souplesse",
+        "disponibilité",
+        "invitations",
+        "permission",
+        "proposer-son-aide",
+        "politesse",
+        "temps"
+      ],
+      "structure": "INTENTION : quand tu veux / à tout moment / quand cela t’arrange. En anglais : MAIN CLAUSE + WHENEVER + SUBJECT + VERB. « Call me whenever you want » signifie « Appelle-moi quand tu veux » ; want peut rester sans complément si le contexte suffit. Autres variantes : « Quand tu seras prêt », « Quand tu auras le temps », « Quand cela t’arrangera » et « Quand tu préfères ». PERMISSION : « Tu peux partir quand tu veux » et « Tu peux commencer quand tu seras prêt ». DISPONIBILITÉ : « Je suis là quand tu as besoin de moi ». NÉGATION : « Tu n’as pas besoin de répondre maintenant. Tu peux répondre quand tu veux » ; une condition négative est aussi possible : « Appelle-moi quand tu ne seras pas occupé ». QUESTIONS : « Est-ce que je peux t’appeler quand je veux ? » et « Pouvons-nous commencer quand tu seras prêt ? ». DISTINCTION : « Whenever you call me, I feel happy » décrit une répétition, tandis que « Call me whenever you want » laisse choisir le moment. Every time ne remplace pas naturellement whenever dans ce second sens. « Whenever you can » peut exprimer une possibilité ponctuelle ou une répétition selon le contexte. TEMPS VERBAL : pour le futur, l’anglais emploie normalement le présent après whenever : « I’ll help you whenever you need me », sans will dans la subordonnée. Le français emploie souvent le futur : « Je t’aiderai quand tu auras besoin de moi ».",
+      "examples": [
+        {
+          "id": "f902a6d1-3b84-4c57-9e10-5d8f29b6c043",
+          "exampleItem": "Appelle-moi quand tu veux.",
+          "intent": "quand tu veux"
+        },
+        {
+          "id": "0a13b7e2-4c95-4d68-8f21-6e903ac7d155",
+          "exampleItem": "Tu peux commencer quand tu veux.",
+          "intent": "quand tu veux"
+        },
+        {
+          "id": "1b24c8f3-5da6-4e79-9032-7fa14bd8e266",
+          "exampleItem": "Viens me voir quand tu peux.",
+          "intent": "quand tu peux"
+        },
+        {
+          "id": "2c35d904-6eb7-4f8a-8143-80b25ce9f377",
+          "exampleItem": "Nous pouvons discuter quand tu auras le temps.",
+          "intent": "quand tu auras le temps"
+        },
+        {
+          "id": "3d46ea15-7fc8-409b-9254-91c36dfa0488",
+          "exampleItem": "Tu peux m’envoyer un message à n’importe quelle heure.",
+          "intent": "à n’importe quelle heure"
+        },
+        {
+          "id": "4e57fb26-80d9-41ac-8365-a2d47e0b1599",
+          "exampleItem": "Je suis disponible quand tu as besoin de moi.",
+          "intent": "quand tu as besoin de moi"
+        },
+        {
+          "id": "5f680c37-91ea-42bd-9476-b3e58f1c26aa",
+          "exampleItem": "Tu peux partir quand tu le juges bon.",
+          "intent": "quand tu le juges bon"
+        },
+        {
+          "id": "60791d48-a2fb-43ce-8587-c4f6902d37bb",
+          "exampleItem": "Commence quand tu seras prêt.",
+          "intent": "quand tu seras prêt"
+        },
+        {
+          "id": "718a2e59-b30c-44df-9698-d507a13e48cc",
+          "exampleItem": "Nous pouvons fixer la réunion quand cela t’arrangera.",
+          "intent": "quand cela t’arrangera"
+        },
+        {
+          "id": "829b3f6a-c41d-45e0-87a9-e618b24f59dd",
+          "exampleItem": "Tu n’as pas besoin de répondre maintenant. Tu peux répondre quand tu veux.",
+          "intent": "quand tu veux"
+        },
+        {
+          "id": "93ac407b-d52e-46f1-98ba-f729c3506aee",
+          "exampleItem": "Appelle-moi quand tu ne seras pas occupé.",
+          "intent": "quand tu ne seras pas occupé"
+        },
+        {
+          "id": "a4bd518c-e63f-4702-89cb-083ad4617bff",
+          "exampleItem": "Est-ce que je peux t’appeler quand je veux ?",
+          "intent": "quand je veux"
+        },
+        {
+          "id": "b5ce629d-f740-4813-9adc-194be5728c10",
+          "exampleItem": "Pouvons-nous commencer quand tu seras prêt ?",
+          "intent": "quand tu seras prêt"
+        },
+        {
+          "id": "c6df73ae-0851-4924-8bed-2a5cf6839d11",
+          "exampleItem": "Tu peux choisir l’horaire quand tu préfères.",
+          "intent": "quand tu préfères"
+        },
+        {
+          "id": "d7e084bf-1962-4a35-9cfe-3b6d0794ae22",
+          "exampleItem": "Tu peux demander de l’aide à tout moment.",
+          "intent": "à tout moment"
+        }
+      ]
+    },
+    {
+      "id": "sempre-que-toda-vez-que-8f2a6c91-3d74-4b50-9e18-a5c720d4f683",
+      "intention": "Chaque fois que… / Toutes les fois que… / Dès que…",
+      "pattern": "chaque fois que / toutes les fois que + proposition",
+      "description": "Exprime qu’une situation, une action ou une conséquence se reproduit lorsqu’une condition ou un événement survient. En anglais américain, « whenever + clause » et « every time (that) + clause » sont souvent équivalents dans ce sens. Whenever convient aux généralités et aux habitudes ; every time insiste davantage sur chaque occurrence. Cette intention permet de parler d’habitudes, de sentiments, d’expériences, de difficultés, de travail et d’apprentissage, y compris à la forme négative ou interrogative. Ici, whenever signifie « chaque fois que », et non « quand tu veux ».",
+      "category": "expressions",
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "chaque fois que",
+        "toutes les fois que",
+        "à chaque fois que",
+        "dès que",
+        "chaque fois que je",
+        "chaque fois que tu",
+        "chaque fois qu’on",
+        "toutes les fois où je",
+        "toutes les fois où tu",
+        "chaque fois que j’essaie",
+        "chaque fois que cela arrive",
+        "toutes les fois que cela arrive",
+        "chaque fois que je fais",
+        "toutes les fois que je fais",
+        "chaque fois que je ne",
+        "toutes les fois que je ne",
+        "chaque fois que j’ai besoin",
+        "chaque fois que je pense"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:chaque\\s+fois|toutes\\s+les\\s+fois)\\s+qu(?:e\\s+|[’'])\\S+"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "conversation-quotidienne",
+        "anglais-américain",
+        "anglais-parlé",
+        "forme-affirmative",
+        "forme-négative",
+        "forme-interrogative",
+        "fréquence",
+        "répétition",
+        "récurrence",
+        "habitudes",
+        "conditions",
+        "relations-temporelles"
+      ],
+      "structure": "STRUCTURE 1 EN ANGLAIS : WHENEVER + SUBJECT + VERB, + MAIN CLAUSE. STRUCTURE 2 : EVERY TIME (THAT) + SUBJECT + VERB, + MAIN CLAUSE. « Whenever I see her, I smile » et « Every time I see her, I smile » signifient « Chaque fois que je la vois, je souris ». Les deux expriment une récurrence ; every time insiste sur chaque occurrence et that est facultatif. La subordonnée temporelle peut commencer ou terminer la phrase : « Chaque fois que je fais une erreur, j’apprends quelque chose » ou « J’apprends quelque chose chaque fois que je fais une erreur ». En tête de phrase, elle est généralement suivie d’une virgule. NÉGATION : « Chaque fois que j’essaie, je n’abandonne pas » ou « Chaque fois que je dors mal, je suis fatigué ». QUESTIONS : « Est-ce que tu es nerveux chaque fois que tu parles anglais ? » et « Te sens-tu mieux chaque fois que tu fais de l’exercice ? ». TEMPS : le présent convient aux habitudes, l’imparfait aux événements passés récurrents : « Chaque fois que je rendais visite à mes grands-parents, ils préparaient du café ». Pour une référence future, l’anglais conserve normalement le présent après whenever, sans will : « Whenever I have time, I’ll call you ». En français : « Chaque fois que j’aurai le temps, je t’appellerai ». DISTINCTION : « Whenever you call me, I feel happy » exprime une répétition ; « Call me whenever you want » donne le libre choix du moment et relève d’une autre intention.",
+      "examples": [
+        {
+          "id": "0a13b7e2-4c95-4d68-8f21-6e903ac7d154",
+          "exampleItem": "Chaque fois que je te vois, je suis heureux.",
+          "intent": "Chaque fois que je te vois"
+        },
+        {
+          "id": "1b24c8f3-5da6-4e79-9032-7fa14bd8e265",
+          "exampleItem": "Chaque fois que j’essaie de parler anglais, je suis nerveux.",
+          "intent": "Chaque fois que j’essaie de parler anglais"
+        },
+        {
+          "id": "2c35d904-6eb7-4f8a-8143-80b25ce9f376",
+          "exampleItem": "Chaque fois que je fais une erreur, j’apprends quelque chose.",
+          "intent": "Chaque fois que je fais une erreur"
+        },
+        {
+          "id": "3d46ea15-7fc8-409b-9254-91c36dfa0487",
+          "exampleItem": "Chaque fois que je vais à la salle de sport, je me sens mieux.",
+          "intent": "Chaque fois que je vais à la salle de sport"
+        },
+        {
+          "id": "4e57fb26-80d9-41ac-8365-a2d47e0b1598",
+          "exampleItem": "Chaque fois que j’ai du temps libre, je pratique l’anglais.",
+          "intent": "Chaque fois que j’ai du temps libre"
+        },
+        {
+          "id": "5f680c37-91ea-42bd-9476-b3e58f1c26a9",
+          "exampleItem": "Chaque fois que je discute avec un étranger, je prends confiance en moi.",
+          "intent": "Chaque fois que je discute avec un étranger"
+        },
+        {
+          "id": "60791d48-a2fb-43ce-8587-c4f6902d37ba",
+          "exampleItem": "Chaque fois que j’écoute cette chanson, je repense à mon enfance.",
+          "intent": "Chaque fois que j’écoute cette chanson"
+        },
+        {
+          "id": "718a2e59-b30c-44df-9698-d507a13e48cb",
+          "exampleItem": "Chaque fois qu’il arrive en retard, la réunion commence sans lui.",
+          "intent": "Chaque fois qu’il arrive en retard"
+        },
+        {
+          "id": "829b3f6a-c41d-45e0-87a9-e618b24f59dc",
+          "exampleItem": "Chaque fois que je ne comprends pas quelque chose, je pose une question.",
+          "intent": "Chaque fois que je ne comprends pas quelque chose"
+        },
+        {
+          "id": "93ac407b-d52e-46f1-98ba-f729c3506aed",
+          "exampleItem": "Chaque fois que je dors mal, je suis fatigué le lendemain.",
+          "intent": "Chaque fois que je dors mal"
+        },
+        {
+          "id": "a4bd518c-e63f-4702-89cb-083ad4617bfe",
+          "exampleItem": "Chaque fois que je rencontre un problème difficile, je n’abandonne pas facilement.",
+          "intent": "Chaque fois que je rencontre un problème difficile"
+        },
+        {
+          "id": "b5ce629d-f740-4813-9adc-194be5728c0f",
+          "exampleItem": "Es-tu nerveux chaque fois que tu dois parler en public ?",
+          "intent": "chaque fois que tu dois parler en public"
+        },
+        {
+          "id": "c6df73ae-0851-4924-8bed-2a5cf6839d10",
+          "exampleItem": "Te sens-tu mieux chaque fois que tu fais de l’exercice ?",
+          "intent": "chaque fois que tu fais de l’exercice"
+        },
+        {
+          "id": "d7e084bf-1962-4a35-9cfe-3b6d0794ae21",
+          "exampleItem": "Chaque fois que je rendais visite à mes grands-parents, ils préparaient du café.",
+          "intent": "Chaque fois que je rendais visite à mes grands-parents"
+        },
+        {
+          "id": "e8f195c0-2a73-4b46-8d0f-4c7e18a5bf32",
+          "exampleItem": "Chaque fois que j’en aurai l’occasion, je pratiquerai mon anglais.",
+          "intent": "Chaque fois que j’en aurai l’occasion"
+        }
+      ]
+    },
+    {
+      "id": "como-era-antigamente-like-it-used-to-be-6a9c2f17-4e83-4d50-9b26-1f7a8c3e9045",
+      "intention": "… comme avant / … comme autrefois / … comme c’était à l’époque",
+      "pattern": "sujet + verbe + comme avant / comme autrefois / comme + sujet + imparfait",
+      "description": "Compare la situation actuelle à ce qu’elle était autrefois. En anglais américain, « like it used to be » et « like they used to be » permettent de parler des changements dans les relations, le travail, la technologie, les habitudes, les lieux et la vie quotidienne. L’intention peut exprimer la nostalgie, le manque, la satisfaction, la déception ou une comparaison objective, sous forme affirmative, négative ou interrogative. It renvoie généralement à une situation au singulier et they à des choses ou personnes au pluriel. Des variantes comme « like I used to » et « like we used to » comparent des actions habituelles passées.",
+      "category": "expressions",
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "comme avant",
+        "comme autrefois",
+        "comme c’était avant",
+        "comme c’était à l’époque",
+        "comme ils étaient avant",
+        "comme elles étaient autrefois",
+        "ce n’est pas comme avant",
+        "ce n’est plus comme avant",
+        "ils ne sont plus comme avant",
+        "comme au bon vieux temps",
+        "pareil qu’avant",
+        "comme à l’époque",
+        "redevenir comme avant",
+        "je voudrais que ce soit comme avant",
+        "les choses ont changé",
+        "ce n’est plus pareil",
+        "la vie comme avant",
+        "comme on faisait autrefois",
+        "comme je faisais avant",
+        "comme nous avions l’habitude de faire"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])comme\\s+(?:avant|autrefois|au\\s+bon\\s+vieux\\s+temps|à\\s+l[’']époque)(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])comme\\s+(?:c[’']était|je\\s+faisais|on\\s+faisait|nous\\s+faisions)\\b"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "conversation-quotidienne",
+        "anglais-américain",
+        "anglais-parlé",
+        "forme-affirmative",
+        "forme-négative",
+        "forme-interrogative",
+        "comparaison",
+        "passé-et-présent",
+        "nostalgie",
+        "sentiment-de-manque",
+        "changements",
+        "anciennes-habitudes",
+        "habitude-passée"
+      ],
+      "structure": "STRUCTURE PRINCIPALE EN ANGLAIS : CLAUSE + LIKE + SUBJECT + USED TO + BE. « It’s like it used to be » signifie « C’est comme avant » ; « Things aren’t like they used to be » signifie « Les choses ne sont plus comme autrefois ». AFFIRMATION : « Tout est comme avant ». NÉGATION : « Ce n’est plus comme avant ». QUESTION : « Est-ce encore comme autrefois ? ». ACTIONS : « I still do it like I used to » correspond à « Je le fais encore comme avant » ; « We don’t talk like we used to » à « On ne se parle plus comme autrefois » ; « Do you still work like you used to? » à « Est-ce que tu travailles encore comme avant ? ». Be disparaît lorsque used to reprend une action déjà mentionnée. DISTINCTION : « like it used to be » compare un état présent à un état passé ; « like I used to » compare une manière ou une fréquence d’agir. Used to indique une habitude ou un état passé ; be used to signifie « être habitué à ». EXPRESSION VOISINE : back in the day signifie « à l’époque » ou « autrefois », sans nécessairement comparer : « Back in the day, we wrote letters » (À l’époque, nous écrivions des lettres). « It’s not like it used to be » est naturel pour dire « Ce n’est plus comme avant ». On dit aussi « Things aren’t what they used to be » : « Les choses ne sont plus ce qu’elles étaient ».",
+      "examples": [
+        {
+          "id": "a0172b34-5c68-4d90-8e21-6f3a7b9c0142",
+          "exampleItem": "Les choses ne sont plus comme autrefois.",
+          "intent": "comme autrefois"
+        },
+        {
+          "id": "b1283c45-6d79-4ea1-9f32-704b8cad1253",
+          "exampleItem": "La vie n’est plus comme avant.",
+          "intent": "comme avant"
+        },
+        {
+          "id": "c2394d56-7e8a-4fb2-8043-815c9dbe2364",
+          "exampleItem": "Tout est comme avant.",
+          "intent": "comme avant"
+        },
+        {
+          "id": "d34a5e67-8f9b-40c3-9154-926daecf3475",
+          "exampleItem": "J’aimerais que tout soit comme autrefois.",
+          "intent": "comme autrefois"
+        },
+        {
+          "id": "e45b6f78-90ac-41d4-8265-a37ebfd04586",
+          "exampleItem": "Cet endroit est encore comme autrefois.",
+          "intent": "comme autrefois"
+        },
+        {
+          "id": "f56c7089-a1bd-42e5-9376-b48fc0e15697",
+          "exampleItem": "Notre amitié n’est plus comme avant.",
+          "intent": "comme avant"
+        },
+        {
+          "id": "067d819a-b2ce-43f6-8487-c590d1f267a8",
+          "exampleItem": "Le travail n’est plus comme avant.",
+          "intent": "comme avant"
+        },
+        {
+          "id": "178e92ab-c3df-4407-9598-d6a1e20378b9",
+          "exampleItem": "Les gens ne communiquent plus comme autrefois.",
+          "intent": "comme autrefois"
+        },
+        {
+          "id": "289fa3bc-d4e0-4518-86a9-e7b2f31489ca",
+          "exampleItem": "Je le fais encore comme avant.",
+          "intent": "comme avant"
+        },
+        {
+          "id": "39a0b4cd-e5f1-4629-97ba-f8c304259adb",
+          "exampleItem": "On ne se parle plus comme autrefois.",
+          "intent": "comme autrefois"
+        },
+        {
+          "id": "4ab1c5de-f602-473a-88cb-09d41536abec",
+          "exampleItem": "J’aimerais que notre famille soit comme avant.",
+          "intent": "comme avant"
+        },
+        {
+          "id": "5bc2d6ef-0713-484b-99dc-1ae52647bcfd",
+          "exampleItem": "La ville n’est plus comme autrefois.",
+          "intent": "comme autrefois"
+        },
+        {
+          "id": "6cd3e7f0-1824-495c-8aed-2bf63758cd0e",
+          "exampleItem": "Est-ce qu’un jour les choses redeviendront comme avant ?",
+          "intent": "comme avant"
+        },
+        {
+          "id": "7de4f801-2935-4a6d-9bfe-3c074869de1f",
+          "exampleItem": "L’école est-elle encore comme autrefois ?",
+          "intent": "comme autrefois"
+        },
+        {
+          "id": "8ef50912-3a46-4b7e-8c0f-4d18597aef20",
+          "exampleItem": "Les choses sont-elles encore comme avant ?",
+          "intent": "comme avant"
+        },
+        {
+          "id": "9f061a23-4b57-4c8f-9d10-5e296a8bf031",
+          "exampleItem": "Est-ce que tu travailles encore comme avant ?",
+          "intent": "comme avant"
+        },
+        {
+          "id": "a0172b35-5c68-4d90-8e21-6f3a7b9c0143",
+          "exampleItem": "Penses-tu que la vie redeviendra comme avant ?",
+          "intent": "comme avant"
+        },
+        {
+          "id": "b1283c46-6d79-4ea1-9f32-704b8cad1254",
+          "exampleItem": "Les choses ne seront plus jamais comme autrefois.",
+          "intent": "comme autrefois"
+        },
+        {
+          "id": "c2394d57-7e8a-4fb2-8043-815c9dbe2365",
+          "exampleItem": "Le temps où tout était comme au bon vieux temps me manque.",
+          "intent": "comme au bon vieux temps"
+        },
+        {
+          "id": "d34a5e68-8f9b-40c3-9154-926daecf3476",
+          "exampleItem": "Cela fait plaisir de voir que certaines choses sont encore comme autrefois.",
+          "intent": "comme autrefois"
         }
       ]
     }

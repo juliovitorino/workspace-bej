@@ -6,7 +6,7 @@
     "language": "en-US",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1329,
+    "totalIntentions": 1333,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -80657,6 +80657,560 @@
           "id": "4da02345-2e7f-42b4-8f53-9051bea7d486",
           "exampleItem": "Is it okay if I record our conversation to practice English?",
           "intent": "Is it okay if I record our conversation to practice English"
+        }
+      ]
+    },
+    {
+      "id": "como-fazer-algo-how-to-7c4a91e2-6b35-4f80-9d21-a8e503c76b14",
+      "intention": "Learn how to... / See how to... / Find out how to... / Show how to... / Know how to...",
+      "pattern": "main verb + how to + base verb / main verb + how + subject + verb",
+      "description": "Expresses learning, showing, discovering, explaining, checking, or understanding how to perform an action. In American English, 'how to + base verb' commonly follows learn, see, show, explain, discover, find out, know, and understand. When the person or thing performing the action is stated explicitly, use 'how + subject + verb', as in 'See how it works' and 'I know how she does it'. These constructions are useful in tutorials, instructions, explanations, learning, technology, and everyday conversation. 'How to' and 'how + subject + verb' have different grammatical structures.",
+      "category": "expressions",
+      "searchTerms": [
+        "learn how to",
+        "see how to",
+        "find out how to",
+        "know how to",
+        "show me how to",
+        "explain how",
+        "understand how",
+        "teach me how to",
+        "I want to learn how to",
+        "I want to know how",
+        "I do not know how",
+        "I do not understand how",
+        "do you know how",
+        "can you show me how",
+        "can you explain how",
+        "I will show you how",
+        "I will explain how",
+        "I need to find out how",
+        "how to do",
+        "how to use",
+        "how it works",
+        "how to solve",
+        "how to start",
+        "how to improve",
+        "how to learn"
+      ],
+      "validationPatterns": [
+        "\\b(?:learn(?:ing|ed)?|see|show(?:ing|ed)?|explain(?:ing|ed)?|understand|teach|know|discover(?:ed)?|find\\s+out)\\b(?:\\s+(?:me|you|us|them|to)){0,2}\\s+how\\s+\\S+"
+      ],
+      "tags": [
+        "sentence-builder",
+        "how-to",
+        "instructions",
+        "learning",
+        "explanations",
+        "discoveries",
+        "tutorials",
+        "skills",
+        "indirect-questions",
+        "daily-conversation",
+        "American-English",
+        "spoken-English",
+        "affirmative-form",
+        "negative-form",
+        "interrogative-form"
+      ],
+      "related": [],
+      "structure": "MAIN STRUCTURE: MAIN VERB + HOW TO + BASE VERB: 'Learn how to speak English', 'See how to use this app', 'Find out how to solve the problem', and 'Show me how to do it'. The verb after 'how to' stays in its base form. EXPLICIT SUBJECT: MAIN VERB + HOW + SUBJECT + VERB: 'See how it works', 'I know how she does it', and 'Let me show you how I do it'. NEGATIVES: 'I don't know how to do it', 'I don't understand how it works', and 'Learn how not to make this mistake'. Negation can apply to the main verb or the action described. QUESTIONS: 'Do you know how to use this?', 'Can you show me how to do it?', and 'Do you understand how it works?'. INDIRECT QUESTIONS: use 'Do you know how it works?', rather than 'Do you know how does it work?'. A direct question is 'How does it work?'. 'Show me how to fix it' focuses on the procedure; 'Show me how you fix it' focuses on how a particular person performs it. Both 'learn how to' and 'learn to' can describe learning a skill, but 'learn how to' can emphasize the method or process. 'See how to' fits instructions and tutorials, while 'See how it works' fits observing how something functions. 'Find out how to' emphasizes discovering a method. 'Know how to' expresses knowledge or ability.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a103b7e2-4c95-4d68-8f21-6e903ac7d154",
+          "exampleItem": "Learn how to speak English with more confidence.",
+          "intent": "Learn how to speak English"
+        },
+        {
+          "id": "b214c8f3-5da6-4e79-9032-7fa14bd8e265",
+          "exampleItem": "See how to use this app.",
+          "intent": "See how to use this app"
+        },
+        {
+          "id": "c325d904-6eb7-4f8a-8143-80b25ce9f376",
+          "exampleItem": "Find out how to solve this problem.",
+          "intent": "Find out how to solve this problem"
+        },
+        {
+          "id": "d436ea15-7fc8-409b-9254-91c36dfa0487",
+          "exampleItem": "Show me how to do this.",
+          "intent": "Show me how to do this"
+        },
+        {
+          "id": "e547fb26-80d9-41ac-8365-a2d47e0b1598",
+          "exampleItem": "See how it works.",
+          "intent": "See how it works"
+        },
+        {
+          "id": "f6580c37-91ea-42bd-9476-b3e58f1c26a9",
+          "exampleItem": "Learn how to improve your pronunciation.",
+          "intent": "Learn how to improve your pronunciation"
+        },
+        {
+          "id": "07691d48-a2fb-43ce-8587-c4f6902d37ba",
+          "exampleItem": "I'll show you how to create a project from scratch.",
+          "intent": "show you how to create a project from scratch"
+        },
+        {
+          "id": "187a2e59-b30c-44df-9698-d507a13e48cb",
+          "exampleItem": "Explain to me how this works.",
+          "intent": "Explain to me how this works"
+        },
+        {
+          "id": "298b3f6a-c41d-45e0-87a9-e618b24f59dc",
+          "exampleItem": "Find out how to save time at work.",
+          "intent": "Find out how to save time at work"
+        },
+        {
+          "id": "39ac407b-d52e-46f1-98ba-f729c3506aed",
+          "exampleItem": "I want to learn how to edit videos.",
+          "intent": "learn how to edit videos"
+        },
+        {
+          "id": "4abd518c-e63f-4702-89cb-083ad4617bfe",
+          "exampleItem": "I don't know how to solve this.",
+          "intent": "don't know how to solve this"
+        },
+        {
+          "id": "5bce629d-f740-4813-9adc-194be5728c0f",
+          "exampleItem": "I don't understand how this system works.",
+          "intent": "don't understand how this system works"
+        },
+        {
+          "id": "6cdf73ae-0851-4924-8bed-2a5cf6839d10",
+          "exampleItem": "Learn how not to make this mistake again.",
+          "intent": "Learn how not to make this mistake"
+        },
+        {
+          "id": "7de084bf-1962-4a35-9cfe-3b6d0794ae21",
+          "exampleItem": "Do you know how to use this tool?",
+          "intent": "know how to use this tool"
+        },
+        {
+          "id": "8ef195c0-2a73-4b46-8d0f-4c7e18a5bf32",
+          "exampleItem": "Can you show me how to do this?",
+          "intent": "show me how to do this"
+        },
+        {
+          "id": "9f02a6d1-3b84-4c57-9e10-5d8f29b6c043",
+          "exampleItem": "Do you understand how this works?",
+          "intent": "understand how this works"
+        },
+        {
+          "id": "a013b7e2-4c95-4d68-8f21-6e903ac7d155",
+          "exampleItem": "Teach me how to start a conversation in English.",
+          "intent": "Teach me how to start a conversation in English"
+        },
+        {
+          "id": "b124c8f3-5da6-4e79-9032-7fa14bd8e266",
+          "exampleItem": "Let me show you how I do this.",
+          "intent": "show you how I do this"
+        },
+        {
+          "id": "c235d904-6eb7-4f8a-8143-80b25ce9f377",
+          "exampleItem": "I need to find out how to fix this error.",
+          "intent": "find out how to fix this error"
+        },
+        {
+          "id": "d346ea15-7fc8-409b-9254-91c36dfa0488",
+          "exampleItem": "See how you can practice English every day.",
+          "intent": "See how you can practice English"
+        }
+      ]
+    },
+    {
+      "id": "quando-quiser-a-qualquer-momento-9b3d7e02-5a86-4f91-8c24-b6e150a9d738",
+      "intention": "Whenever you want... / Whenever you can... / Anytime...",
+      "pattern": "main clause + whenever + subject + verb",
+      "description": "Expresses freedom, flexibility, or a lack of restrictions on when an action may happen. In American English, 'whenever' can mean at any time you want or whenever it is convenient, depending on the context. It is commonly used to invite someone, offer help, give permission, express availability, or let another person choose a suitable time. It also works in negative statements and questions. Unlike 'every time', which indicates repetition, 'whenever' in this sense emphasizes freedom to choose the time.",
+      "category": "expressions",
+      "searchTerms": [
+        "whenever you want",
+        "whenever you can",
+        "anytime",
+        "at any time",
+        "whenever you have time",
+        "whenever you need me",
+        "whenever you prefer",
+        "whenever you are ready",
+        "whenever it is convenient",
+        "choose the time",
+        "flexible timing",
+        "permission",
+        "availability"
+      ],
+      "validationPatterns": [
+        "\\bwhenever\\s+\\S+",
+        "\\b(?:at\\s+any\\s+time|anytime)\\b"
+      ],
+      "tags": [
+        "sentence-builder",
+        "freedom-of-choice",
+        "flexibility",
+        "availability",
+        "invitations",
+        "permission",
+        "offering-help",
+        "politeness",
+        "time",
+        "daily-conversation",
+        "American-English",
+        "spoken-English",
+        "affirmative-form",
+        "negative-form",
+        "interrogative-form"
+      ],
+      "related": [],
+      "structure": "MAIN STRUCTURE: MAIN CLAUSE + WHENEVER + SUBJECT + VERB: 'Call me whenever you want'. The verb 'want' can stand without a complement when the intended action is clear from context. OTHER FORMS: 'Whenever you're ready', 'Whenever you have time', 'Whenever it's convenient for you', and 'Whenever you prefer'. PERMISSION: 'You can leave whenever you want' and 'You can start whenever you're ready'. AVAILABILITY: 'I'm here whenever you need me'. NEGATIVES: 'You don't have to answer now. You can reply whenever you want'. A negative condition is also possible: 'Call me whenever you're not busy'. QUESTIONS: 'Can I call you whenever I want?' and 'Can we start whenever you're ready?'. DISTINCTION: 'Whenever you call me, I feel happy' describes repetition; 'Call me whenever you want' offers a choice of time. 'Every time' cannot naturally replace 'whenever' in the latter sense. 'Whenever you can' can also describe repeated occasions, so interpret it in context. FUTURE REFERENCE: the whenever-clause normally uses the present, even when the main clause refers to the future: 'I'll help you whenever you need me', rather than 'whenever you will need me'.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "f902a6d1-3b84-4c57-9e10-5d8f29b6c043",
+          "exampleItem": "Call me whenever you want.",
+          "intent": "whenever you want"
+        },
+        {
+          "id": "0a13b7e2-4c95-4d68-8f21-6e903ac7d155",
+          "exampleItem": "You can start whenever you want.",
+          "intent": "whenever you want"
+        },
+        {
+          "id": "1b24c8f3-5da6-4e79-9032-7fa14bd8e266",
+          "exampleItem": "Come visit me whenever you can.",
+          "intent": "whenever you can"
+        },
+        {
+          "id": "2c35d904-6eb7-4f8a-8143-80b25ce9f377",
+          "exampleItem": "We can talk whenever you have time.",
+          "intent": "whenever you have time"
+        },
+        {
+          "id": "3d46ea15-7fc8-409b-9254-91c36dfa0488",
+          "exampleItem": "You can text me anytime.",
+          "intent": "anytime"
+        },
+        {
+          "id": "4e57fb26-80d9-41ac-8365-a2d47e0b1599",
+          "exampleItem": "I'm available whenever you need me.",
+          "intent": "whenever you need me"
+        },
+        {
+          "id": "5f680c37-91ea-42bd-9476-b3e58f1c26aa",
+          "exampleItem": "You can leave whenever you think it's best.",
+          "intent": "whenever you think it's best"
+        },
+        {
+          "id": "60791d48-a2fb-43ce-8587-c4f6902d37bb",
+          "exampleItem": "Start whenever you're ready.",
+          "intent": "whenever you're ready"
+        },
+        {
+          "id": "718a2e59-b30c-44df-9698-d507a13e48cc",
+          "exampleItem": "We can schedule the meeting whenever it's convenient for you.",
+          "intent": "whenever it's convenient for you"
+        },
+        {
+          "id": "829b3f6a-c41d-45e0-87a9-e618b24f59dd",
+          "exampleItem": "You don't need to reply now. You can reply whenever you want.",
+          "intent": "whenever you want"
+        },
+        {
+          "id": "93ac407b-d52e-46f1-98ba-f729c3506aee",
+          "exampleItem": "Call me whenever you're not busy.",
+          "intent": "whenever you're not busy"
+        },
+        {
+          "id": "a4bd518c-e63f-4702-89cb-083ad4617bff",
+          "exampleItem": "Can I call you whenever I want?",
+          "intent": "whenever I want"
+        },
+        {
+          "id": "b5ce629d-f740-4813-9adc-194be5728c10",
+          "exampleItem": "Can we start whenever you're ready?",
+          "intent": "whenever you're ready"
+        },
+        {
+          "id": "c6df73ae-0851-4924-8bed-2a5cf6839d11",
+          "exampleItem": "You can choose the time whenever you prefer.",
+          "intent": "whenever you prefer"
+        },
+        {
+          "id": "d7e084bf-1962-4a35-9cfe-3b6d0794ae22",
+          "exampleItem": "You can ask for help at any time.",
+          "intent": "at any time"
+        }
+      ]
+    },
+    {
+      "id": "sempre-que-toda-vez-que-8f2a6c91-3d74-4b50-9e18-a5c720d4f683",
+      "intention": "Whenever... / Every time... / Each time...",
+      "pattern": "whenever / every time / each time + clause",
+      "description": "Expresses a situation, action, or consequence that occurs repeatedly when a condition or event arises. In American English, 'Whenever + clause' and 'Every time (that) + clause' are often equivalent in this sense. 'Whenever' can flow naturally in generalizations and descriptions of habits, while 'every time' tends to emphasize each individual occurrence. Use these constructions for habits, feelings, experiences, difficulties, work, learning, and everyday situations, including negative statements and questions. Here, 'whenever' means on every occasion, rather than at any time you choose.",
+      "category": "expressions",
+      "searchTerms": [
+        "whenever",
+        "every time",
+        "each time",
+        "every time that",
+        "whenever I",
+        "whenever you",
+        "every time I try",
+        "whenever it happens",
+        "every time I do",
+        "whenever I do not",
+        "whenever I need",
+        "every time I think",
+        "recurring events",
+        "habits",
+        "repetition"
+      ],
+      "validationPatterns": [
+        "\\b(?:whenever|every\\s+time(?:\\s+that)?|each\\s+time)\\s+\\S+"
+      ],
+      "tags": [
+        "sentence-builder",
+        "frequency",
+        "repetition",
+        "recurrence",
+        "habits",
+        "conditions",
+        "temporal-relations",
+        "daily-conversation",
+        "American-English",
+        "spoken-English",
+        "affirmative-form",
+        "negative-form",
+        "interrogative-form"
+      ],
+      "related": [],
+      "structure": "STRUCTURE 1: WHENEVER + SUBJECT + VERB, + MAIN CLAUSE: 'Whenever I see her, I smile'. STRUCTURE 2: EVERY TIME (THAT) + SUBJECT + VERB, + MAIN CLAUSE: 'Every time I see her, I smile'. Both express recurrence and can often be interchanged. 'Every time' tends to emphasize individual occurrences, and 'that' is optional. The time clause can come first or last: 'Whenever I make a mistake, I learn something' or 'I learn something whenever I make a mistake'. Use a comma after an introductory time clause. NEGATIVE MAIN CLAUSE: 'Whenever I try, I don't give up'. NEGATIVE TIME CLAUSE: 'Every time I don't sleep well, I feel tired'. QUESTIONS: 'Do you get nervous every time you speak English?' and 'Do you feel better whenever you exercise?'. TENSE: the simple present is common for habits; the past describes repeated past events: 'Every time I visited my grandparents, they made coffee'. For future events, the time clause normally uses the present: 'Whenever I have time, I'll call you'. DISTINCTION: 'Whenever you call me, I feel happy' describes recurrence; 'Call me whenever you want' offers freedom to choose the time and belongs to the separate flexible-timing intention.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "0a13b7e2-4c95-4d68-8f21-6e903ac7d154",
+          "exampleItem": "Whenever I see you, I feel happy.",
+          "intent": "Whenever I see you"
+        },
+        {
+          "id": "1b24c8f3-5da6-4e79-9032-7fa14bd8e265",
+          "exampleItem": "Every time I try to speak English, I get nervous.",
+          "intent": "Every time I try to speak English"
+        },
+        {
+          "id": "2c35d904-6eb7-4f8a-8143-80b25ce9f376",
+          "exampleItem": "Whenever I make a mistake, I learn something.",
+          "intent": "Whenever I make a mistake"
+        },
+        {
+          "id": "3d46ea15-7fc8-409b-9254-91c36dfa0487",
+          "exampleItem": "Every time I go to the gym, I feel better.",
+          "intent": "Every time I go to the gym"
+        },
+        {
+          "id": "4e57fb26-80d9-41ac-8365-a2d47e0b1598",
+          "exampleItem": "Whenever I have free time, I practice English.",
+          "intent": "Whenever I have free time"
+        },
+        {
+          "id": "5f680c37-91ea-42bd-9476-b3e58f1c26a9",
+          "exampleItem": "Each time I talk to someone from another country, I gain more confidence.",
+          "intent": "Each time I talk to someone from another country"
+        },
+        {
+          "id": "60791d48-a2fb-43ce-8587-c4f6902d37ba",
+          "exampleItem": "Whenever I hear this song, I remember my childhood.",
+          "intent": "Whenever I hear this song"
+        },
+        {
+          "id": "718a2e59-b30c-44df-9698-d507a13e48cb",
+          "exampleItem": "Every time he arrives late, the meeting starts without him.",
+          "intent": "Every time he arrives late"
+        },
+        {
+          "id": "829b3f6a-c41d-45e0-87a9-e618b24f59dc",
+          "exampleItem": "Whenever I don't understand something, I ask a question.",
+          "intent": "Whenever I don't understand something"
+        },
+        {
+          "id": "93ac407b-d52e-46f1-98ba-f729c3506aed",
+          "exampleItem": "Every time I don't sleep well, I feel tired the next day.",
+          "intent": "Every time I don't sleep well"
+        },
+        {
+          "id": "a4bd518c-e63f-4702-89cb-083ad4617bfe",
+          "exampleItem": "Whenever I face a difficult problem, I don't give up easily.",
+          "intent": "Whenever I face a difficult problem"
+        },
+        {
+          "id": "b5ce629d-f740-4813-9adc-194be5728c0f",
+          "exampleItem": "Do you get nervous every time you need to speak in public?",
+          "intent": "every time you need to speak in public"
+        },
+        {
+          "id": "c6df73ae-0851-4924-8bed-2a5cf6839d10",
+          "exampleItem": "Do you feel better whenever you exercise?",
+          "intent": "whenever you exercise"
+        },
+        {
+          "id": "d7e084bf-1962-4a35-9cfe-3b6d0794ae21",
+          "exampleItem": "Every time I visited my grandparents, they made coffee.",
+          "intent": "Every time I visited my grandparents"
+        },
+        {
+          "id": "e8f195c0-2a73-4b46-8d0f-4c7e18a5bf32",
+          "exampleItem": "Whenever I get a chance, I'll practice my English.",
+          "intent": "Whenever I get a chance"
+        }
+      ]
+    },
+    {
+      "id": "como-era-antigamente-like-it-used-to-be-6a9c2f17-4e83-4d50-9b26-1f7a8c3e9045",
+      "intention": "... like it used to be / ... like they used to be / ... like before",
+      "pattern": "subject + verb + like + subject + used to + be / implied action",
+      "description": "Compares the current situation with how something was in the past. In American English, 'like it used to be' and 'like they used to be' naturally describe changes in relationships, work, technology, habits, places, and life in general. The intention can convey nostalgia, longing, satisfaction, disappointment, or an objective comparison. It works in affirmative and negative statements and questions. 'It' normally refers to a singular situation, while 'they' can refer to plural things or people. Variants such as 'like I used to' and 'like we used to' compare habitual actions with the past.",
+      "category": "expressions",
+      "searchTerms": [
+        "like it used to be",
+        "like they used to be",
+        "like before",
+        "like it was before",
+        "not like it used to be",
+        "not what they used to be",
+        "like the old days",
+        "back to how it was",
+        "I wish it was like before",
+        "things have changed",
+        "not the same anymore",
+        "like I used to",
+        "like we used to",
+        "past and present",
+        "nostalgia"
+      ],
+      "validationPatterns": [
+        "\\blike\\s+(?:it|they|I|you|he|she|we|things)\\s+used\\s+to\\b",
+        "\\blike\\s+(?:before|(?:in\\s+)?the\\s+old\\s+days)\\b",
+        "\\blike\\s+(?:it|they)\\s+(?:was|were)\\s+before\\b"
+      ],
+      "tags": [
+        "sentence-builder",
+        "comparison",
+        "past-and-present",
+        "nostalgia",
+        "longing",
+        "changes",
+        "old-habits",
+        "used-to",
+        "daily-conversation",
+        "American-English",
+        "spoken-English",
+        "affirmative-form",
+        "negative-form",
+        "interrogative-form"
+      ],
+      "related": [],
+      "structure": "MAIN STRUCTURE: CLAUSE + LIKE + SUBJECT + USED TO + BE: 'It's like it used to be', 'Things aren't like they used to be', and 'I wish everything was like it used to be'. AFFIRMATIVE: 'Everything is like it used to be'. NEGATIVE: 'It's not like it used to be' or 'Things aren't like they used to be'. QUESTIONS: 'Is it like it used to be?' and 'Are things like they used to be?'. ACTION VARIANTS: 'I still do it like I used to', 'We don't talk like we used to', and 'Do you still work like you used to?'. In these cases, 'be' is omitted because 'used to' refers back to an action already mentioned. 'Like it used to be' compares a current state with an earlier state; 'like I used to' compares the manner or frequency of an action. 'Used to' describes a past condition or habit, whereas 'be used to' means be accustomed to something. RELATED EXPRESSION: 'Back in the day, we wrote letters'. 'Back in the day' refers to the past without necessarily making a comparison. 'It's not like it used to be' is a natural way to describe something that has changed. Another common American English expression is 'Things aren't what they used to be'.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a0172b34-5c68-4d90-8e21-6f3a7b9c0142",
+          "exampleItem": "Things aren't like they used to be.",
+          "intent": "like they used to be"
+        },
+        {
+          "id": "b1283c45-6d79-4ea1-9f32-704b8cad1253",
+          "exampleItem": "Life isn't like it used to be.",
+          "intent": "like it used to be"
+        },
+        {
+          "id": "c2394d56-7e8a-4fb2-8043-815c9dbe2364",
+          "exampleItem": "Everything is like it was before.",
+          "intent": "like it was before"
+        },
+        {
+          "id": "d34a5e67-8f9b-40c3-9154-926daecf3475",
+          "exampleItem": "I wish everything was like it used to be.",
+          "intent": "like it used to be"
+        },
+        {
+          "id": "e45b6f78-90ac-41d4-8265-a37ebfd04586",
+          "exampleItem": "This place is still like it used to be.",
+          "intent": "like it used to be"
+        },
+        {
+          "id": "f56c7089-a1bd-42e5-9376-b48fc0e15697",
+          "exampleItem": "Our friendship isn't like it used to be anymore.",
+          "intent": "like it used to be"
+        },
+        {
+          "id": "067d819a-b2ce-43f6-8487-c590d1f267a8",
+          "exampleItem": "Work isn't like it used to be.",
+          "intent": "like it used to be"
+        },
+        {
+          "id": "178e92ab-c3df-4407-9598-d6a1e20378b9",
+          "exampleItem": "People don't communicate like they used to.",
+          "intent": "like they used to"
+        },
+        {
+          "id": "289fa3bc-d4e0-4518-86a9-e7b2f31489ca",
+          "exampleItem": "I still do this like I used to.",
+          "intent": "like I used to"
+        },
+        {
+          "id": "39a0b4cd-e5f1-4629-97ba-f8c304259adb",
+          "exampleItem": "We don't talk like we used to.",
+          "intent": "like we used to"
+        },
+        {
+          "id": "4ab1c5de-f602-473a-88cb-09d41536abec",
+          "exampleItem": "I wish our family was like it used to be.",
+          "intent": "like it used to be"
+        },
+        {
+          "id": "5bc2d6ef-0713-484b-99dc-1ae52647bcfd",
+          "exampleItem": "The city isn't like it used to be anymore.",
+          "intent": "like it used to be"
+        },
+        {
+          "id": "6cd3e7f0-1824-495c-8aed-2bf63758cd0e",
+          "exampleItem": "Will things ever go back to being like they used to be?",
+          "intent": "like they used to be"
+        },
+        {
+          "id": "7de4f801-2935-4a6d-9bfe-3c074869de1f",
+          "exampleItem": "Is the school still like it used to be?",
+          "intent": "like it used to be"
+        },
+        {
+          "id": "8ef50912-3a46-4b7e-8c0f-4d18597aef20",
+          "exampleItem": "Are things still like they used to be?",
+          "intent": "like they used to be"
+        },
+        {
+          "id": "9f061a23-4b57-4c8f-9d10-5e296a8bf031",
+          "exampleItem": "Do you still work like you used to?",
+          "intent": "like you used to"
+        },
+        {
+          "id": "a0172b35-5c68-4d90-8e21-6f3a7b9c0143",
+          "exampleItem": "Do you think life will go back to being like it used to be?",
+          "intent": "like it used to be"
+        },
+        {
+          "id": "b1283c46-6d79-4ea1-9f32-704b8cad1254",
+          "exampleItem": "Things will never be like they used to be again.",
+          "intent": "like they used to be"
+        },
+        {
+          "id": "c2394d57-7e8a-4fb2-8043-815c9dbe2365",
+          "exampleItem": "I miss when everything was like the old days.",
+          "intent": "like the old days"
+        },
+        {
+          "id": "d34a5e68-8f9b-40c3-9154-926daecf3476",
+          "exampleItem": "It's good to see that some things are still like they used to be.",
+          "intent": "like they used to be"
         }
       ]
     }
