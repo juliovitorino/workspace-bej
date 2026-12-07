@@ -175,6 +175,11 @@ export class StudyTracker {
   set(context: StudyContext | null, active: boolean, until = Infinity, blocked = false) {
     const wasActive = this.active;
     this.context = context; this.active = active; this.until = until; this.blocked = blocked;
+    // Paper-study sessions own the Interpretation time; audio must not add a second clock.
+    if (blocked && context?.module === "interpretation" && this.mediaTokens.size > 0) {
+      this.mediaTokens.clear();
+      this.clock.setMedia(false, Date.now());
+    }
     const module = context?.module ?? null;
     if (module !== this.desiredModule) {
       if (this.status === "otherTab") this.report("");
@@ -236,7 +241,7 @@ export class StudyTracker {
   private lastExtraWrite = -Infinity;
   private notifyReading() { this.listeners.forEach(listener => listener(this.status)); }
   media(token: string, playing: boolean, resuming = false) {
-    if (!this.hasControl()) return;
+    if (!this.hasControl() || (playing && this.blocked && this.context?.module === "interpretation")) return;
     if (!playing && !this.mediaTokens.has(token)) return;
     if (playing && this.context) this.clock.set(this.context, true, Date.now());
     if (playing) this.mediaTokens.add(token); else this.mediaTokens.delete(token);
