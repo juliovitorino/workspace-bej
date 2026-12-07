@@ -12,6 +12,8 @@ import { HIDDEN_MAINTENANCE_CONFIG, isMaintenanceLocked, loadMaintenanceConfig, 
 import { DISABLED_DONATION_CONFIG, loadDonationConfig, type DonationConfig } from "./features/donation/donationConfig";
 import { ExtraActivities } from "./features/study/ExtraActivities";
 import { useExtraActivity } from "./features/study/useExtraActivity";
+import { changeExtraActivity } from "./features/study/extraActivityService";
+import { studyTracker } from "./features/study/studyTrackingService";
 import { effectiveStudyView, useStudyTracking, type StudySignal } from "./features/study/useStudyTracking";
 import { t } from "./i18n";
 import { useTranslation } from "react-i18next";
@@ -242,6 +244,15 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
     setTrainingSignal({ view: studyView, language, active, mode, activeUntil });
   }, [studyView, language]);
   const extraActivity = useExtraActivity();
+  useEffect(() => {
+    const draft = extraActivity.draft;
+    if (currentView === "interpretation" && draft?.language === language) return;
+    if (draft?.module !== "interpretation" || draft.state !== "running" || draft.recoveryAt) return;
+    // Navigating away pauses paper study; locking the screen keeps it running.
+    void studyTracker.acquireExtraControl()
+      .then(() => changeExtraActivity(draft.id, "pause"))
+      .catch(error => console.warn("[Interpretation] Could not pause paper study:", error));
+  }, [currentView, language, extraActivity.draft?.id, extraActivity.draft?.state]);
   const studyWarning = useStudyTracking(studyView, language, trainingMode ? trainingSignal : studySignal,
     backupReminderOpen || !!settingsDialog || (studyView === "interpretation" && extraActivity.draft?.module === "interpretation") || (!["shadowing", "would-you-rather", "small-talk"].includes(studyView) && (loading || !data)));
 
