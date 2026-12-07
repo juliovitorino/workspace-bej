@@ -25,7 +25,7 @@ export interface StudySession {
 }
 // Unconfirmed external time is deliberately separate from automatic checkpoints.
 export interface ExtraActivityDraft {
-  id: string; owner: string; language: StudentLanguage; category: ExtraCategory; subcategory?: OtherStudySubcategory; note?: string;
+  id: string; owner: string; language: StudentLanguage; category: ExtraCategory; module?: "interpretation"; subcategory?: OtherStudySubcategory; note?: string;
   startedAt: string; updatedAt: string; state: "running" | "paused";
   accumulatedMs: number; dailyMs: Record<string, number>; runningSince: string | null;
   recoveryAt?: string;
@@ -82,6 +82,8 @@ function session(v: unknown): StudySession {
 }
 function extraDraft(v: unknown): ExtraActivityDraft {
   if (!object(v) || !id(v.id) || !id(v.owner) || !isStudentLanguage(v.language) || !EXTRA_CATEGORIES.includes(v.category as ExtraCategory) ||
+    (v.module !== undefined && v.module !== "interpretation") ||
+    (v.module === "interpretation" && v.category !== "reading") ||
     (v.note !== undefined && (typeof v.note !== "string" || v.note.length > 1000)) ||
     (v.subcategory !== undefined && (v.category !== "other" || !OTHER_STUDY_SUBCATEGORIES.includes(v.subcategory as OtherStudySubcategory))) || !instant(v.startedAt) || !instant(v.updatedAt) ||
     !["running", "paused"].includes(v.state as string) || !seconds(v.accumulatedMs) || !object(v.dailyMs)) return invalid();
@@ -96,6 +98,7 @@ function extraDraft(v: unknown): ExtraActivityDraft {
   }
   if (Object.values(dailyMs).reduce((a, b) => a + b, 0) !== v.accumulatedMs) return invalid();
   return { id: v.id, owner: v.owner, language: v.language, category: v.category as ExtraCategory,
+    ...(v.module === "interpretation" ? { module: "interpretation" as const } : {}),
     ...(v.subcategory !== undefined ? { subcategory: v.subcategory as OtherStudySubcategory } : {}),
     ...(v.note !== undefined ? { note: v.note as string } : {}), startedAt: v.startedAt, updatedAt: v.updatedAt,
     state: v.state as ExtraActivityDraft["state"], accumulatedMs: v.accumulatedMs, dailyMs, runningSince: v.runningSince as string | null,
