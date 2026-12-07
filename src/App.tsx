@@ -243,7 +243,7 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
   }, [studyView, language]);
   const extraActivity = useExtraActivity();
   const studyWarning = useStudyTracking(studyView, language, trainingMode ? trainingSignal : studySignal,
-    backupReminderOpen || !!settingsDialog || (!["shadowing", "would-you-rather", "small-talk"].includes(studyView) && (loading || !data)));
+    backupReminderOpen || !!settingsDialog || (studyView === "interpretation" && extraActivity.draft?.module === "interpretation") || (!["shadowing", "would-you-rather", "small-talk"].includes(studyView) && (loading || !data)));
 
   // Mesma verificacao de modo autor usada pelas ferramentas existentes.
   const [, refreshAuthorMode] = useState(0);
@@ -604,7 +604,7 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
               window.scrollTo({ top: 0, left: 0, behavior: "instant" });
               setMobileMenuOpenRequest(request => request + 1);
             }} />}
-            {extraActivity.draft && currentView !== "extra-activities" && <p className="warning-banner" role="status">{t("extras.activeNotice")} <button type="button" className="secondary-button" onClick={() => { closeTraining(); setSelected(null); setCurrentView("extra-activities"); }}>{t("extras.open")}</button></p>}
+            {extraActivity.draft && currentView !== (extraActivity.draft.module === "interpretation" ? "interpretation" : "extra-activities") && <p className="warning-banner" role="status">{extraActivity.draft.module === "interpretation" ? "Sessão de Interpretação em andamento." : t("extras.activeNotice")} <button type="button" className="secondary-button" onClick={() => { closeTraining(); setSelected(null); setCurrentView(extraActivity.draft?.module === "interpretation" ? "interpretation" : "extra-activities"); }}>{t("extras.open")}</button></p>}
             {currentView === "extra-activities" && <ExtraActivities language={language} state={extraActivity} />}
             {currentView === "would-you-rather" && <WouldYouRather key={`${sourceLanguage}-${language}`} language={language} sourceLanguage={sourceLanguage} onStudyState={reportStudy} deepLinkId={incomingDeepLink.current?.module === "wrg" ? incomingDeepLink.current.id : undefined} />}
             {currentView === "brain-learning" && <BrainLearningPage />}
@@ -793,7 +793,7 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
             {currentView === "interpretation" &&
               !trainingMode && (
                 <InterpretationPanel
-                  onStudyState={reportStudy}
+                  onStudyState={(active, mode, until) => reportStudy(active && extraActivity.draft?.module !== "interpretation", mode, until)}
                   language={language}
                   sourceLanguage={sourceLanguage}
                   intentions={data?.mentalMap ?? []}
