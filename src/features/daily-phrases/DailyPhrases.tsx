@@ -149,6 +149,7 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
     {presenting && presentationCards.length > 0 && <DailyPhrasesPresentation
       cards={presentationCards}
       initialIndex={position % presentationCards.length}
+      progressScope={`${selectedLevel}:${favoritesOnly ? "favorites" : "all"}`}
       language={language}
       sourceLanguage={sourceLanguage}
       onClose={closePresentation}
