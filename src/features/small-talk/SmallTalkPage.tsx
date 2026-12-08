@@ -1142,7 +1142,6 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     <div className="small-talk-filters">
       <label>Tópico <select value={topicId} onChange={e => selectTopic(e.target.value)}><option value={ALL_TOPICS}>{allTopicsLabel}</option>{topics.map(t => <option key={t.id} value={t.id}>{topicDisplayName(t.sourceTitle)}</option>)}</select></label>
       <label>Pesquisa global <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Digite termos, ex.: useful app" aria-controls="small-talk-global-search-results" /></label>
-      <label className="small-talk-exact-search-toggle"><input type="checkbox" role="switch" checked={exactSearch} onChange={e => setExactSearch(e.target.checked)} aria-label="Pesquisa exata" /> Pesquisa exata</label>
       <label>Nível <select value={level} onChange={e => setLevel(e.target.value as LevelFilter)}>{levelOptions.map(l => <option key={l} value={l}>{l === 'all' ? 'Todos' : l === 'unclassified' ? 'Sem classificação' : l.toUpperCase()}</option>)}</select></label>
       <label>Respostas <select value={answerStatusFilter} onChange={e => setAnswerStatusFilter(e.target.value as 'all' | 'pending' | 'answered')}><option value="all">Todas as perguntas</option><option value="pending">Somente sem resposta</option><option value="answered">Somente respondidas</option></select></label>
       <label><input type="checkbox" checked={favoritesOnly} onChange={e => setFavoritesOnly(e.target.checked)} /> Apenas favoritos</label>
@@ -1150,7 +1149,10 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       <label>Ordenar por ocorrências <select value={occurrenceSort} onChange={e => setOccurrenceSort(e.target.value as OccurrenceSort)}><option value="manual">Ordem personalizada</option><option value="most">Maior ocorrência primeiro</option><option value="least">Menor ocorrência primeiro</option></select></label>
     </div>
     {query.trim() && <section id="small-talk-global-search-results" className="small-talk-global-search" aria-label="Resultados da pesquisa global">
-      <h3>Resultados em todos os tópicos</h3>
+      <div className="small-talk-global-search-header">
+        <h3>Resultados em todos os tópicos</h3>
+        <label className="small-talk-exact-search-toggle"><input type="checkbox" role="switch" checked={exactSearch} onChange={e => setExactSearch(e.target.checked)} aria-label="Pesquisa exata" /> Pesquisa exata</label>
+      </div>
       {globalSearchLoading ? <p role="status">Pesquisando perguntas e respostas...</p> :
         globalSearchError ? <p role="alert">{globalSearchError}</p> :
         <>
