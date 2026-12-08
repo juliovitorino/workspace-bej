@@ -636,7 +636,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
 
   function hasSearchTerm(text: string, term: string): boolean {
     const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    return new RegExp('(^|[^\\p{L}\\p{N}])' + escaped + '(?=$|[^\\p{L}\\p{N}])', 'u').test(text);
+    return new RegExp('(^|[^\\p{L}\\p{N}])' + escaped, 'u').test(text);
   }
 
   function searchAnswerExcerpt(answer: string, search: string, exact: boolean): string {
@@ -660,9 +660,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       while (from < normalized.length) {
         const at = normalized.indexOf(term, from);
         if (at < 0) break;
-        if (hasSearchTerm(normalized.slice(at, at + term.length), term) &&
-          (at === 0 || !/[\p{L}\p{N}]/u.test(normalized[at - 1])) &&
-          (at + term.length === normalized.length || !/[\p{L}\p{N}]/u.test(normalized[at + term.length]))) {
+        if (exactSearch || at === 0 || !/[\p{L}\p{N}]/u.test(normalized[at - 1])) {
           matches.push({ start: at, end: at + term.length });
         }
         from = at + term.length;
@@ -696,8 +694,8 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
         const normalizedAnswer = normalizeSearch(answer);
         const inQuestion = (term: string) => hasSearchTerm(normalizedQuestion, term);
         const inAnswer = (term: string) => hasSearchTerm(normalizedAnswer, term);
-        const questionMatch = exactSearch ? inQuestion(phrase) : tokens.every(inQuestion);
-        const answerMatch = exactSearch ? inAnswer(phrase) : tokens.every(inAnswer);
+        const questionMatch = exactSearch ? normalizedQuestion.includes(phrase) : tokens.every(inQuestion);
+        const answerMatch = exactSearch ? normalizedAnswer.includes(phrase) : tokens.every(inAnswer);
         const combinedMatch = !exactSearch && tokens.every(term => inQuestion(term) || inAnswer(term));
         if (!questionMatch && !answerMatch && !combinedMatch) return [];
         return [{ topicId: loaded.topicId, topicTitle: topicDisplayName(loaded.title), item, question, answer,
