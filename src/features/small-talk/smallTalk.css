@@ -589,3 +589,8 @@
 .small-talk-exact-search-toggle input[role="switch"]:checked { background: #7899f7; border-color: #7899f7; }
 .small-talk-exact-search-toggle input[role="switch"]:checked::before { transform: translateX(1.2rem); }
 .small-talk-exact-search-toggle input[role="switch"]:focus-visible { outline: 2px solid #a3b7ff; outline-offset: 3px; }
+
+/* Keep exact-search controls inside the results panel without crowding study filters. */
+.small-talk-global-search-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1rem; margin-bottom: .5rem; }
+.small-talk-global-search-header h3 { margin: 0; }
+@media (max-width: 520px) { .small-talk-global-search-header { align-items: flex-start; } }
