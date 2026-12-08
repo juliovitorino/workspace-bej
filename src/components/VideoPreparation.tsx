@@ -167,6 +167,9 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [usagePatternDuration, setUsagePatternDuration] = useState(5);
   const [imageOverlays, setImageOverlays] = useState<VideoImageOverlay[]>([]);
   const [textOverlays, setTextOverlays] = useState<VideoTextOverlay[]>([]);
+  const [overlayPreviewMode,setOverlayPreviewMode] = useState<"composition"|"temporal">("composition");
+  const [overlayPreviewSeconds,setOverlayPreviewSeconds] = useState(0);
+  const [selectedOverlayIndex,setSelectedOverlayIndex] = useState<number|null>(null);
   const [subtitleSafeArea,setSubtitleSafeArea] = useState<SubtitleSafeArea>({preset:"universal",bottomPercent:28});
   const [showSafeAreaGuide,setShowSafeAreaGuide] = useState(true);
   const safeAreaForRender = horizontal ? {} : {subtitleSafeArea};
@@ -832,11 +835,36 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           <h3>📝 Frases sobrepostas · {horizontal ? "16:9" : "9:16"}</h3>
           <p>Faixas de texto no tempo final do vídeo, após cortes e silêncios. Posição X/Y dentro da área protegida.</p>
           <button type="button" className="secondary-button" disabled={textOverlays.length>=50} onClick={()=>setTextOverlays(v=>[...v,{text:"ON TOP OF THAT...",startSeconds:0,endSeconds:3.5,xPercent:50,yPercent:50,backgroundColor:"#C90019",textColor:"#FFFFFF",fontSize:60,fadeMs:0}])}>+ Adicionar frase</button>
+          {textOverlays.length>0&&<div style={{marginTop:"1rem",padding:"0.75rem",border:"1px solid #64748b",borderRadius:"8px"}}>
+            <strong>Prévia geral · {textOverlays.length} frase(s)</strong>
+            <div style={{display:"flex",gap:"0.5rem",alignItems:"center",flexWrap:"wrap",marginTop:"0.75rem"}}>
+              <button type="button" className="secondary-button" aria-pressed={overlayPreviewMode==="composition"} onClick={()=>setOverlayPreviewMode("composition")}>Composição</button>
+              <button type="button" className="secondary-button" aria-pressed={overlayPreviewMode==="temporal"} onClick={()=>setOverlayPreviewMode("temporal")}>Temporal</button>
+              {overlayPreviewMode==="temporal"&&<label style={{display:"flex",alignItems:"center",gap:"0.5rem",flexWrap:"wrap"}}>Tempo
+                <input type="range" min={0} max={Math.max(1,...textOverlays.map(item=>item.endSeconds))} step={0.1} value={Math.min(overlayPreviewSeconds,Math.max(1,...textOverlays.map(item=>item.endSeconds)))} onChange={event=>setOverlayPreviewSeconds(Number(event.target.value))}/>
+                <span>{formatOverlayTime(overlayPreviewSeconds)}</span>
+              </label>}
+            </div>
+            <div style={{position:"relative",marginTop:"0.75rem",background:"#172338",borderRadius:"8px",width:"100%",maxWidth:horizontal?"420px":"240px",aspectRatio:horizontal?"16/9":"9/16",padding:"10%"}}>
+              <div style={{position:"relative",width:"100%",height:"100%",border:"1px dashed #88aaff",overflow:"hidden"}}>
+                {textOverlays.map((item,index)=>{
+                  if(overlayPreviewMode==="temporal"&&(overlayPreviewSeconds<item.startSeconds||overlayPreviewSeconds>=item.endSeconds))return null;
+                  const font=overlayFontSize(item.text,item.fontSize,horizontal);
+                  return <div key={index} title={"Frase "+(index+1)+" · "+formatOverlayTime(item.startSeconds)+" – "+formatOverlayTime(item.endSeconds)}
+                    onClick={()=>setSelectedOverlayIndex(index)}
+                    style={{position:"absolute",left:item.xPercent+"%",top:item.yPercent+"%",transform:"translate(-50%,-50%)",background:item.backgroundColor,color:item.textColor,fontWeight:800,fontSize:(font/(horizontal?1920:1080)*(horizontal?336:192))+"px",padding:"3px",borderRadius:"4px",textAlign:"center",whiteSpace:"pre",lineHeight:1.35,maxWidth:"100%",outline:selectedOverlayIndex===index?"2px solid #facc15":undefined,cursor:"pointer",zIndex:selectedOverlayIndex===index?2:1}}>
+                    {item.text}
+                  </div>;
+                })}
+              </div>
+            </div>
+            <small>{overlayPreviewMode==="composition"?"Todas as frases visíveis para conferir posicionamento. Clique em uma frase para destacá-la.":"Somente as frases ativas no instante selecionado."} Prévia esquemática dentro da área protegida.</small>
+          </div>}
           {textOverlays.map((item,index)=>{
             const update=(patch:Partial<VideoTextOverlay>)=>setTextOverlays(v=>v.map((x,i)=>i===index?{...x,...patch}:x));
             return <div key={index} style={{borderTop:"1px solid #777",marginTop:"1rem",paddingTop:"0.75rem"}}>
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:"0.5rem",flexWrap:"wrap"}}>
-                <strong>Frase {index+1}</strong>
+                <strong onClick={()=>setSelectedOverlayIndex(index)} style={{cursor:"pointer",color:selectedOverlayIndex===index?"#facc15":undefined}}>Frase {index+1}</strong>
                 <div style={{display:"flex",gap:"0.5rem"}}>
                   <button type="button" className="secondary-button" disabled={textOverlays.length>=50} onClick={()=>setTextOverlays(v=>[...v.slice(0,index+1),{...item},...v.slice(index+1)])}>Duplicar</button>
                   <button type="button" className="secondary-button" onClick={()=>setTextOverlays(v=>v.filter((_,i)=>i!==index))}>Remover</button>
@@ -863,12 +891,6 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
                 <label>Texto<input type="color" style={{display:"block"}} value={item.textColor} onChange={e=>update({textColor:e.target.value})}/></label>
                 <label>Fade (ms)<input type="number" min={0} max={1500} step={50} style={{display:"block",width:"6rem"}} value={item.fadeMs??0} onChange={e=>update({fadeMs:Number(e.target.value)})}/></label>
               </div>
-              <div style={{position:"relative",marginTop:"0.75rem",background:"#172338",borderRadius:"8px",maxWidth:horizontal?"420px":"240px",aspectRatio:horizontal?"16/9":"9/16",padding:"10%"}}>
-                <div style={{position:"relative",width:"100%",height:"100%",border:"1px dashed #88aaff"}}>
-                  <div style={{position:"absolute",left:"clamp(0px, "+item.xPercent+"%, 100%)",top:item.yPercent+"%",transform:"translate(-50%,-50%)",background:item.backgroundColor,color:item.textColor,fontWeight:800,fontSize:(overlayFontSize(item.text,item.fontSize,horizontal)/(horizontal?1920:1080)* (horizontal?336:192))+"px",padding:"3px",borderRadius:"4px",textAlign:"center",whiteSpace:"pre",lineHeight:1.35,maxWidth:"100%"}}>{item.text}</div>
-                </div>
-              </div>
-              <small>Prévia esquemática. As faixas serão renderizadas na área protegida.</small>
             </div>;
           })}
         </section>
