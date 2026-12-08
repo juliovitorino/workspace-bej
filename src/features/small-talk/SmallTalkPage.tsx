@@ -630,20 +630,56 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     return () => controller.abort();
   }, [Boolean(query.trim()), topics, globalTopics]);
 
-  // Accent- and case-insensitive matching, with AND semantics across terms.
+  // Match complete words (or an exact phrase), not accidental substrings.
   const normalizeSearch = (value: string) =>
     value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
 
+  function hasSearchTerm(text: string, term: string): boolean {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('(^|[^\\p{L}\\p{N}])' + escaped + '(?=$|[^\\p{L}\\p{N}])', 'u').test(text);
+  }
+
   function searchAnswerExcerpt(answer: string, search: string, exact: boolean): string {
     const normalized = normalizeSearch(answer);
-    const tokens = normalizeSearch(search.trim()).split(/\s+/).filter(Boolean);
-    const positions = (exact ? [normalizeSearch(search.trim())] : tokens)
-      .map(token => normalized.indexOf(token)).filter(position => position >= 0);
+    const tokens = exact ? [normalizeSearch(search.trim())] : normalizeSearch(search.trim()).split(/\s+/).filter(Boolean);
+    const positions = tokens.map(token => normalized.indexOf(token)).filter(position => position >= 0);
     const position = positions.length ? Math.min(...positions) : -1;
     if (position < 0) return answer.slice(0, 210);
     const start = Math.max(0, position - 65);
     const end = Math.min(answer.length, position + 145);
     return (start ? '…' : '') + answer.slice(start, end) + (end < answer.length ? '…' : '');
+  }
+
+  function highlightSearch(text: string): React.ReactNode {
+    const terms = exactSearch ? [normalizeSearch(query.trim())] : normalizeSearch(query.trim()).split(/\s+/).filter(Boolean);
+    if (!terms.length) return text;
+    const normalized = normalizeSearch(text);
+    const matches: Array<{ start: number; end: number }> = [];
+    terms.forEach(term => {
+      let from = 0;
+      while (from < normalized.length) {
+        const at = normalized.indexOf(term, from);
+        if (at < 0) break;
+        if (hasSearchTerm(normalized.slice(at, at + term.length), term) &&
+          (at === 0 || !/[\p{L}\p{N}]/u.test(normalized[at - 1])) &&
+          (at + term.length === normalized.length || !/[\p{L}\p{N}]/u.test(normalized[at + term.length]))) {
+          matches.push({ start: at, end: at + term.length });
+        }
+        from = at + term.length;
+      }
+    });
+    if (!matches.length) return text;
+    matches.sort((a, b) => a.start - b.start || b.end - a.end);
+    const parts: React.ReactNode[] = [];
+    let cursor = 0;
+    matches.forEach(match => {
+      if (match.start < cursor) return;
+      if (match.start > cursor) parts.push(text.slice(cursor, match.start));
+      parts.push(<mark key={match.start} className="small-talk-search-highlight">{text.slice(match.start, match.end)}</mark>);
+      cursor = match.end;
+    });
+    parts.push(text.slice(cursor));
+    return parts;
   }
 
   const globalResults = useMemo(() => {
@@ -658,14 +694,15 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
         const answer = answerFor(item);
         const normalizedQuestion = normalizeSearch(question);
         const normalizedAnswer = normalizeSearch(answer);
-        const questionMatch = exactSearch ? normalizedQuestion.includes(phrase) : tokens.every(token => normalizedQuestion.includes(token));
-        const answerMatch = exactSearch ? normalizedAnswer.includes(phrase) : tokens.every(token => normalizedAnswer.includes(token));
-        const combinedMatch = !exactSearch && tokens.every(token => normalizedQuestion.includes(token) || normalizedAnswer.includes(token));
-        return questionMatch || answerMatch || combinedMatch
-          ? [{ topicId: loaded.topicId, topicTitle: topicDisplayName(loaded.title), item, question, answer,
-            questionMatch: exactSearch ? questionMatch : tokens.some(token => normalizedQuestion.includes(token)),
-            answerMatch: exactSearch ? answerMatch : tokens.some(token => normalizedAnswer.includes(token)) }]
-          : [];
+        const inQuestion = (term: string) => hasSearchTerm(normalizedQuestion, term);
+        const inAnswer = (term: string) => hasSearchTerm(normalizedAnswer, term);
+        const questionMatch = exactSearch ? inQuestion(phrase) : tokens.every(inQuestion);
+        const answerMatch = exactSearch ? inAnswer(phrase) : tokens.every(inAnswer);
+        const combinedMatch = !exactSearch && tokens.every(term => inQuestion(term) || inAnswer(term));
+        if (!questionMatch && !answerMatch && !combinedMatch) return [];
+        return [{ topicId: loaded.topicId, topicTitle: topicDisplayName(loaded.title), item, question, answer,
+          questionMatch: exactSearch ? questionMatch : tokens.some(inQuestion),
+          answerMatch: exactSearch ? answerMatch : tokens.some(inAnswer) }];
       });
     });
   }, [query, exactSearch, globalTopics, customItems, questionOverrides, answerOverrides, personalAnswers]);
@@ -1162,8 +1199,8 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
             {globalResults.map(result => <button type="button" key={result.topicId + ':' + result.item.id}
               className="small-talk-global-search-result" onClick={() => openGlobalSearchResult(result.topicId, result.item.id)}>
               <span className="small-talk-global-search-topic">{result.topicTitle}</span>
-              <strong>{result.question}</strong>
-              {result.answerMatch && <span className="small-talk-global-search-answer">{searchAnswerExcerpt(result.answer, query, exactSearch)}</span>}
+              <strong>{highlightSearch(result.question)}</strong>
+              {result.answerMatch && <span className="small-talk-global-search-answer">{highlightSearch(searchAnswerExcerpt(result.answer, query, exactSearch))}</span>}
               <span className="small-talk-global-search-meta">{result.questionMatch && result.answerMatch ? 'Pergunta e resposta' : result.questionMatch ? 'Pergunta' : 'Resposta'} · ▶ Abrir no Modo Apresentação</span>
             </button>)}
           </div>
