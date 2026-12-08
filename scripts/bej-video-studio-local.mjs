@@ -90,10 +90,10 @@ function writeTextOverlaysAss(id,items,area){
  const horizontal=id.startsWith("video-"),w=horizontal?1920:1080,h=horizontal?1080:1920;
  const bottom=horizontal?10:(area?.bottomPercent??28);
  const xMin=w*.10,xMax=w*.88,yMin=h*.12,yMax=h*(1-bottom/100);
- const head="[Script Info]\\nScriptType: v4.00+\\nPlayResX: "+w+"\\nPlayResY: "+h+"\\nWrapStyle: 2\\nScaledBorderAndShadow: yes\\n\\n[V4+ Styles]\\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\\n";
- const style=items.map((v,i)=>"Style: Banner"+i+",Arial,"+v.fontSize+","+assColor(v.textColor)+",&H00000000&,"+assColor(v.backgroundColor)+","+assColor(v.backgroundColor)+",-1,0,0,0,100,100,0,0,3,12,0,5,0,0,0,1").join("\\n");
- const events="\\n\\n[Events]\\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\\n"+items.map((v,i)=>{
-  const lines=v.text.split("\\n"),maxWidth=xMax-xMin-32,maxHeight=yMax-yMin-32;
+ const head="[Script Info]\nScriptType: v4.00+\nPlayResX: "+w+"\nPlayResY: "+h+"\nWrapStyle: 2\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n";
+ const style=items.map((v,i)=>"Style: Banner"+i+",Arial,"+v.fontSize+","+assColor(v.textColor)+",&H00000000&,"+assColor(v.backgroundColor)+","+assColor(v.backgroundColor)+",-1,0,0,0,100,100,0,0,3,12,0,5,0,0,0,1").join("\n");
+ const events="\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"+items.map((v,i)=>{
+  const lines=v.text.split("\n"),maxWidth=xMax-xMin-32,maxHeight=yMax-yMin-32;
   const measured=Math.max(1,...lines.map(line=>overlayTextWidth(line,1)));
   const size=Math.max(10,Math.min(v.fontSize,Math.floor(maxWidth/measured),Math.floor(maxHeight/(lines.length*1.35))));
   const boxWidth=Math.min(maxWidth,measured*size+24),boxHeight=lines.length*size*1.35+24;
@@ -101,10 +101,10 @@ function writeTextOverlaysAss(id,items,area){
   const x=Math.round(Math.max(xMin+boxWidth/2,Math.min(xMax-boxWidth/2,desiredX)));
   const y=Math.round(Math.max(yMin+boxHeight/2,Math.min(yMax-boxHeight/2,desiredY)));
   const fade=Math.min(v.fadeMs??0,Math.floor((v.endSeconds-v.startSeconds)*500));
-  const tags="{\\\\pos("+x+","+y+")\\\\q2\\\\fs"+size+(fade?"\\\\fad("+fade+","+fade+")":"")+"}";
-  const safe=lines.map(line=>line.replace(/[{}\\\\]/g,"")).join("\\\\N");
+  const tags="{\\\pos("+x+","+y+")\\\q2\\\fs"+size+(fade?"\\\fad("+fade+","+fade+")":"")+"}";
+  const safe=lines.map(line=>line.replace(/[{}\\\\]/g,"")).join("\\\N");
   return "Dialogue: 0,"+assTime(v.startSeconds)+","+assTime(v.endSeconds)+",Banner"+i+",,0,0,0,,"+tags+safe;
- }).join("\\n")+"\\n";
+ }).join("\n")+"\n";
  const file=join(productionPaths(id).work,".pilula-frases.ass");
  writeFileSync(file,head+style+events,"utf-8");
  return file;
