@@ -101,8 +101,8 @@ function writeTextOverlaysAss(id,items,area){
   const x=Math.round(Math.max(xMin+boxWidth/2,Math.min(xMax-boxWidth/2,desiredX)));
   const y=Math.round(Math.max(yMin+boxHeight/2,Math.min(yMax-boxHeight/2,desiredY)));
   const fade=Math.min(v.fadeMs??0,Math.floor((v.endSeconds-v.startSeconds)*500));
-  const tags="{\\\pos("+x+","+y+")\\\q2\\\fs"+size+(fade?"\\\fad("+fade+","+fade+")":"")+"}";
-  const safe=lines.map(line=>line.replace(/[{}\\\\]/g,"")).join("\\\N");
+  const tags="{\\pos("+x+","+y+")\\q2\\fs"+size+(fade?"\\fad("+fade+","+fade+")":"")+"}";
+  const safe=lines.map(line=>line.replace(/[{}\\\\]/g,"")).join("\\N");
   return "Dialogue: 0,"+assTime(v.startSeconds)+","+assTime(v.endSeconds)+",Banner"+i+",,0,0,0,,"+tags+safe;
  }).join("\n")+"\n";
  const file=join(productionPaths(id).work,".pilula-frases.ass");
