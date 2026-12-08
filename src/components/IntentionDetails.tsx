@@ -1767,8 +1767,8 @@ Mandatório:
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "flex-start",
-                        flexWrap: "nowrap",
-                        overflowX: "auto",
+                        flexWrap: "wrap",
+                        overflowX: "visible",
                         minWidth: 0,
                         gap: "0.45rem",
                         width: "100%"
