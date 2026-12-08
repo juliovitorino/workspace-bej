@@ -50,7 +50,7 @@ function OverlayTimeInput({seconds,onCommit,label}:{seconds:number;onCommit:(val
   return <input aria-label={label} aria-invalid={invalid} title="HH:MM:SS.ffff" style={{display:"block",width:"10.5rem",borderColor:invalid?"#ef4444":undefined}} value={draft} onChange={e=>setDraft(e.target.value)} onBlur={commit} onKeyDown={e=>{if(e.key==="Enter")e.currentTarget.blur();}}/>;
 }
 function overlayFontSize(text:string,requested:number,horizontal:boolean):number {
-  const lines=text.split("\\n"),longest=Math.max(1,...lines.map(line=>[...line].reduce((n,ch)=>n+(ch===" "?0.35:/[ilI.,'!]/.test(ch)?0.32:/[MW@]/.test(ch)?0.9:0.62),0)));
+  const lines=text.split("\n"),longest=Math.max(1,...lines.map(line=>[...line].reduce((n,ch)=>n+(ch===" "?0.35:/[ilI.,'!]/.test(ch)?0.32:/[MW@]/.test(ch)?0.9:0.62),0)));
   const width=horizontal?1920:1080,height=horizontal?1080:1920;
   return Math.max(10,Math.min(requested,Math.floor((width*.78-32)/(longest*.99)),Math.floor((height*.66-32)/(lines.length*1.35))));
 }
@@ -843,14 +843,14 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
                 </div>
               </div>
               <label style={{display:"block",marginTop:"0.5rem"}}>Texto
-                <textarea id={"bej-text-overlay-"+index} rows={Math.max(1,item.text.split("\\n").length)} style={{width:"100%",display:"block",resize:"vertical"}} maxLength={180} value={item.text} onChange={e=>update({text:e.target.value.replace(/\\r/g,"")})}/>
+                <textarea id={"bej-text-overlay-"+index} rows={Math.max(1,item.text.split("\n").length)} style={{width:"100%",display:"block",resize:"vertical"}} maxLength={180} value={item.text} onChange={e=>update({text:e.target.value.replace(/\\r/g,"")})}/>
               </label>
               <button type="button" className="secondary-button" title="Inserir quebra de linha na posição do cursor" aria-label="Inserir quebra de linha" onClick={()=>{
                 const field=document.getElementById("bej-text-overlay-"+index) as HTMLTextAreaElement|null;
                 if(!field)return;
                 const start=field.selectionStart,end=field.selectionEnd;
                 if(item.text.length-(end-start)>=180)return;
-                update({text:item.text.slice(0,start)+"\\n"+item.text.slice(end)});
+                update({text:item.text.slice(0,start)+"\n"+item.text.slice(end)});
                 requestAnimationFrame(()=>{field.focus();field.setSelectionRange(start+1,start+1);});
               }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 10 4 15l5 5"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg></button>
               <div style={{display:"flex",flexWrap:"wrap",gap:"0.75rem",marginTop:"0.5rem"}}>
