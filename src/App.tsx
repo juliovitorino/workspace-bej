@@ -12,6 +12,8 @@ import { HIDDEN_MAINTENANCE_CONFIG, isMaintenanceLocked, loadMaintenanceConfig, 
 import { DISABLED_DONATION_CONFIG, loadDonationConfig, type DonationConfig } from "./features/donation/donationConfig";
 import { ExtraActivities } from "./features/study/ExtraActivities";
 import { useExtraActivity } from "./features/study/useExtraActivity";
+import { changeExtraActivity } from "./features/study/extraActivityService";
+import { studyTracker } from "./features/study/studyTrackingService";
 import { effectiveStudyView, useStudyTracking, type StudySignal } from "./features/study/useStudyTracking";
 import { t } from "./i18n";
 import { useTranslation } from "react-i18next";
@@ -242,8 +244,21 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
     setTrainingSignal({ view: studyView, language, active, mode, activeUntil });
   }, [studyView, language]);
   const extraActivity = useExtraActivity();
+  const paperTimerActive = extraActivity.draft?.module === "interpretation";
+  const reportInterpretation = useCallback((active: boolean, mode: "manual" | "walking" = "manual", until?: number) => {
+    reportStudy(active && !paperTimerActive, mode, until);
+  }, [reportStudy, paperTimerActive]);
+  useEffect(() => {
+    const draft = extraActivity.draft;
+    if (currentView === "interpretation" && draft?.language === language) return;
+    if (draft?.module !== "interpretation" || draft.state !== "running" || draft.recoveryAt) return;
+    // Navigating away pauses paper study; locking the screen keeps it running.
+    void studyTracker.acquireExtraControl()
+      .then(() => changeExtraActivity(draft.id, "pause"))
+      .catch(error => console.warn("[Interpretation] Could not pause paper study:", error));
+  }, [currentView, language, extraActivity.draft?.id, extraActivity.draft?.state]);
   const studyWarning = useStudyTracking(studyView, language, trainingMode ? trainingSignal : studySignal,
-    backupReminderOpen || !!settingsDialog || (!["shadowing", "would-you-rather", "small-talk"].includes(studyView) && (loading || !data)));
+    backupReminderOpen || !!settingsDialog || (studyView === "interpretation" && extraActivity.draft?.module === "interpretation") || (!["shadowing", "would-you-rather", "small-talk"].includes(studyView) && (loading || !data)));
 
   // Mesma verificacao de modo autor usada pelas ferramentas existentes.
   const [, refreshAuthorMode] = useState(0);
@@ -604,7 +619,7 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
               window.scrollTo({ top: 0, left: 0, behavior: "instant" });
               setMobileMenuOpenRequest(request => request + 1);
             }} />}
-            {extraActivity.draft && currentView !== "extra-activities" && <p className="warning-banner" role="status">{t("extras.activeNotice")} <button type="button" className="secondary-button" onClick={() => { closeTraining(); setSelected(null); setCurrentView("extra-activities"); }}>{t("extras.open")}</button></p>}
+            {extraActivity.draft && currentView !== (extraActivity.draft.module === "interpretation" ? "interpretation" : "extra-activities") && <p className="warning-banner" role="status">{extraActivity.draft.module === "interpretation" ? "Sessão de Interpretação em andamento." : t("extras.activeNotice")} <button type="button" className="secondary-button" onClick={() => { closeTraining(); setSelected(null); setCurrentView(extraActivity.draft?.module === "interpretation" ? "interpretation" : "extra-activities"); }}>{t("extras.open")}</button></p>}
             {currentView === "extra-activities" && <ExtraActivities language={language} state={extraActivity} />}
             {currentView === "would-you-rather" && <WouldYouRather key={`${sourceLanguage}-${language}`} language={language} sourceLanguage={sourceLanguage} onStudyState={reportStudy} deepLinkId={incomingDeepLink.current?.module === "wrg" ? incomingDeepLink.current.id : undefined} />}
             {currentView === "brain-learning" && <BrainLearningPage />}
@@ -793,7 +808,7 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
             {currentView === "interpretation" &&
               !trainingMode && (
                 <InterpretationPanel
-                  onStudyState={reportStudy}
+                  onStudyState={reportInterpretation}
                   language={language}
                   sourceLanguage={sourceLanguage}
                   intentions={data?.mentalMap ?? []}

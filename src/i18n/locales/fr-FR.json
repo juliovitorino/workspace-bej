@@ -1379,5 +1379,25 @@
     "copyErrorTitle": "Copie impossible",
     "copyDialogOk": "OK",
     "bitcoinRotationHint": "Chaque copie sélectionne une autre adresse. Le QR code correspond toujours à l'adresse affichée."
+  },
+  "interpretationPaper": {
+    "title": "✍️ Étude sur papier — Interprétation",
+    "intro": "Démarrez le chronomètre pour lire et écrire hors écran. Le temps sera comptabilisé dans Interprétation.",
+    "timer": "Temps d'étude sur papier",
+    "failure": "Impossible de mettre à jour la session.",
+    "discardRecovered": "Supprimer la session récupérée ?",
+    "discardTime": "Supprimer le temps de cette session ?",
+    "conflict": "Terminez la session Activités supplémentaires avant de commencer.",
+    "recovered": "Session récupérée : confirmez le temps réellement étudié.",
+    "running": "Chronomètre en cours",
+    "paused": "Chronomètre en pause",
+    "seconds": "Secondes étudiées",
+    "confirm": "Confirmer et enregistrer",
+    "discard": "Supprimer",
+    "start": "▶ Démarrer",
+    "pause": "⏸ Pause",
+    "resume": "▶ Reprendre",
+    "finish": "■ Terminer et enregistrer",
+    "hint": "Le chronomètre manuel fonctionne sans interaction avec l'écran. Changer de module met la session en pause."
   }
 }
