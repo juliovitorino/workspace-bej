@@ -629,6 +629,15 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     return () => controller.abort();
   }, [Boolean(query.trim()), topics, globalTopics]);
 
+  function searchAnswerExcerpt(answer: string, search: string): string {
+    const normalize = (value: string) => value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase();
+    const position = normalize(answer).indexOf(normalize(search.trim()));
+    if (position < 0) return answer.slice(0, 210);
+    const start = Math.max(0, position - 65);
+    const end = Math.min(answer.length, position + search.trim().length + 110);
+    return (start ? '…' : '') + answer.slice(start, end) + (end < answer.length ? '…' : '');
+  }
+
   const globalResults = useMemo(() => {
     const normalize = (value: string) => value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase();
     const term = normalize(query.trim());
@@ -1136,7 +1145,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
               className="small-talk-global-search-result" onClick={() => openGlobalSearchResult(result.topicId, result.item.id)}>
               <span className="small-talk-global-search-topic">{result.topicTitle}</span>
               <strong>{result.question}</strong>
-              {result.answerMatch && <span className="small-talk-global-search-answer">{result.answer}</span>}
+              {result.answerMatch && <span className="small-talk-global-search-answer">{searchAnswerExcerpt(result.answer, query)}</span>}
               <span className="small-talk-global-search-meta">{result.questionMatch && result.answerMatch ? 'Pergunta e resposta' : result.questionMatch ? 'Pergunta' : 'Resposta'} · ▶ Abrir no Modo Apresentação</span>
             </button>)}
           </div>
