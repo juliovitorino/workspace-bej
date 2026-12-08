@@ -293,6 +293,19 @@ async function renderIntermediates(x){
  await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin","-i",silenced,...(overlayAss?["-vf","ass="+overlayAss]:[]),"-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary],"Renderização final");
  await assertVideoStream(temporary,"MP4 final");
 }
+async function applyFinalTextOverlays(id,source,destination,items,area,label){
+ const overlays=validateTextOverlays({textOverlays:items});
+ if(!overlays.length){copyFileSync(source,destination);return;}
+ const duration=await videoDuration(source);
+ for(const item of overlays){
+  if(item.startSeconds>=duration||item.endSeconds>duration+0.1)
+   throw Error("Frase sobreposta fora da duração final ("+duration.toFixed(2)+"s). Ajuste início e fim após os cortes.");
+ }
+ const assFile=writeTextOverlaysAss(id,overlays,area);
+ log("📝 Aplicando "+overlays.length+" frase(s) sobreposta(s) ao vídeo final: "+assFile);
+ await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin","-i",source,"-vf","ass="+assFile,"-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",destination],label);
+ await assertVideoStream(destination,label);
+}
 async function videoDuration(file){
  return Number((await new Promise((ok,fail)=>{
   const p=spawn("ffprobe",["-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",file]);
@@ -861,7 +874,7 @@ const server=createServer(async(req,res)=>{
      await finalSilence(composed,silenced,silence,data.intentionId,skipSilenceCuts,overlays);
      stages.push({label:"16:9 · Cortes finais de silêncio",ms:Date.now()-stageStart});
      stageStart=Date.now();
-     await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin","-i",silenced,"-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary],"16:9 · Codificação final");
+     await applyFinalTextOverlays(data.intentionId,silenced,temporary,textOverlays,data.subtitleSafeArea??state?.subtitleSafeArea,"16:9 · Frases sobrepostas e codificação final");
      await assertVideoStream(temporary,"MP4 horizontal final");
      stages.push({label:"16:9 · Codificação final",ms:Date.now()-stageStart});
      const finalFile=previewSeconds>0?join(productionPaths(data.intentionId).work,"pilula-teste.mp4"):output;
@@ -895,6 +908,14 @@ const server=createServer(async(req,res)=>{
    args.splice(4,0,"-progress","pipe:2");
    start=Date.now();
    await run("ffmpeg",[...args,temporary],"Renderização direta com legendas importadas",describeEstimate("Renderização com legendas revisadas",duration));
+   if(textOverlays.length){
+    const textOutput=join(productionPaths(data.intentionId).work,".pilula-imported-text.mp4");
+    rmSync(textOutput,{force:true});
+    try{
+     await applyFinalTextOverlays(data.intentionId,temporary,textOutput,textOverlays,data.subtitleSafeArea??state?.subtitleSafeArea,"Frases sobrepostas · legendas importadas");
+     rmSync(temporary,{force:true});renameSync(textOutput,temporary);
+    }finally{rmSync(textOutput,{force:true});}
+   }
    stages.push({label:"Renderização direta com legendas importadas",ms:Date.now()-start,videoSeconds:duration});
    await assertVideoStream(temporary,"MP4 com legendas importadas");
    const finalFile=previewSeconds>0?join(productionPaths(data.intentionId).work,"pilula-teste.mp4"):output;
