@@ -807,6 +807,40 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
 {showSafeAreaGuide&&<><div style={{position:"absolute",top:0,left:0,right:0,height:"10%",background:"rgba(225,70,70,.35)"}}/><div style={{position:"absolute",right:0,top:"15%",bottom:0,width:"16%",background:"rgba(225,70,70,.35)"}}/><div style={{position:"absolute",bottom:0,left:0,right:0,height:subtitleSafeArea.bottomPercent+"%",background:"rgba(225,70,70,.35)"}}/></>}
 <div style={{position:"absolute",bottom:(subtitleSafeArea.bottomPercent+2)+"%",left:"8%",right:"20%",textAlign:"center",color:"white",fontWeight:700,fontSize:"11px",textShadow:"0 1px 3px black"}}>Legenda de exemplo</div></div>
 <small>Medidas aproximadas e ajustáveis. A margem afeta legendas renderizadas, não cortes nem áudio.</small></section>}
+        <section aria-label="Frases sobrepostas" style={{margin:"1rem 0",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
+          <h3>📝 Frases sobrepostas · {horizontal ? "16:9" : "9:16"}</h3>
+          <p>Faixas de texto no tempo final do vídeo, após cortes e silêncios. Posição X/Y dentro da área protegida.</p>
+          <button type="button" className="secondary-button" disabled={textOverlays.length>=50} onClick={()=>setTextOverlays(v=>[...v,{text:"ON TOP OF THAT...",startSeconds:0,endSeconds:3.5,xPercent:50,yPercent:50,backgroundColor:"#C90019",textColor:"#FFFFFF",fontSize:60,fadeMs:0}])}>+ Adicionar frase</button>
+          {textOverlays.map((item,index)=>{
+            const update=(patch:Partial<VideoTextOverlay>)=>setTextOverlays(v=>v.map((x,i)=>i===index?{...x,...patch}:x));
+            return <div key={index} style={{borderTop:"1px solid #777",marginTop:"1rem",paddingTop:"0.75rem"}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:"0.5rem",flexWrap:"wrap"}}>
+                <strong>Frase {index+1}</strong>
+                <div style={{display:"flex",gap:"0.5rem"}}>
+                  <button type="button" className="secondary-button" disabled={textOverlays.length>=50} onClick={()=>setTextOverlays(v=>[...v.slice(0,index+1),{...item},...v.slice(index+1)])}>Duplicar</button>
+                  <button type="button" className="secondary-button" onClick={()=>setTextOverlays(v=>v.filter((_,i)=>i!==index))}>Remover</button>
+                </div>
+              </div>
+              <label style={{display:"block",marginTop:"0.5rem"}}>Texto <input style={{width:"100%",display:"block"}} maxLength={180} value={item.text} onChange={e=>update({text:e.target.value})}/></label>
+              <div style={{display:"flex",flexWrap:"wrap",gap:"0.75rem",marginTop:"0.5rem"}}>
+                <label>Início (segundos)<input type="number" min={0} step={0.1} style={{display:"block",width:"7rem"}} value={item.startSeconds} onChange={e=>update({startSeconds:Number(e.target.value)})}/></label>
+                <label>Fim (segundos)<input type="number" min={0} step={0.1} style={{display:"block",width:"7rem"}} value={item.endSeconds} onChange={e=>update({endSeconds:Number(e.target.value)})}/></label>
+                <label>X (%)<input type="number" min={0} max={100} style={{display:"block",width:"5rem"}} value={item.xPercent} onChange={e=>update({xPercent:Number(e.target.value)})}/></label>
+                <label>Y (%)<input type="number" min={0} max={100} style={{display:"block",width:"5rem"}} value={item.yPercent} onChange={e=>update({yPercent:Number(e.target.value)})}/></label>
+                <label>Tamanho da fonte<input type="number" min={20} max={100} style={{display:"block",width:"6rem"}} value={item.fontSize} onChange={e=>update({fontSize:Number(e.target.value)})}/></label>
+                <label>Fundo<input type="color" style={{display:"block"}} value={item.backgroundColor} onChange={e=>update({backgroundColor:e.target.value})}/></label>
+                <label>Texto<input type="color" style={{display:"block"}} value={item.textColor} onChange={e=>update({textColor:e.target.value})}/></label>
+                <label>Fade (ms)<input type="number" min={0} max={1500} step={50} style={{display:"block",width:"6rem"}} value={item.fadeMs??0} onChange={e=>update({fadeMs:Number(e.target.value)})}/></label>
+              </div>
+              <div style={{position:"relative",marginTop:"0.75rem",background:"#172338",borderRadius:"8px",maxWidth:horizontal?"420px":"240px",aspectRatio:horizontal?"16/9":"9/16",padding:"10%"}}>
+                <div style={{position:"relative",width:"100%",height:"100%",border:"1px dashed #88aaff"}}>
+                  <div style={{position:"absolute",left:item.xPercent+"%",top:item.yPercent+"%",transform:"translate(-50%,-50%)",background:item.backgroundColor,color:item.textColor,fontWeight:800,fontSize:"12px",padding:"5px",borderRadius:"4px",textAlign:"center",maxWidth:"85%",overflowWrap:"anywhere"}}>{item.text}</div>
+                </div>
+              </div>
+              <small>Prévia esquemática. As faixas serão renderizadas na área protegida.</small>
+            </div>;
+          })}
+        </section>
         <section aria-label="Biblioteca local de imagens" style={{ margin: "1rem 0", padding: "1rem", border: "1px solid #888", borderRadius: "8px" }}>
           <h3>🎬 B-roll: imagens e vídeos da pasta videos/{intentionId}/</h3>
           <p>Prepare no Windows ou no MacBook. Apenas nomes e configurações entram no projeto JSON; os arquivos de mídia não são enviados ao GitHub. Use JPG, PNG, MP4 ou MOV. O Split Screen mantém sua narração e permite escolher a proporção e a posição da mídia.</p>
