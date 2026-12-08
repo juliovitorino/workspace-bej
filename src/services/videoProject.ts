@@ -26,6 +26,38 @@ export interface VideoImageOverlay {
   blurIntensity?: number;
   protectFromSilenceCuts?: boolean;
 }
+export interface VideoTextOverlay {
+  text: string;
+  startSeconds: number;
+  endSeconds: number;
+  xPercent: number;
+  yPercent: number;
+  backgroundColor: string;
+  textColor: string;
+  fontSize: number;
+  fadeMs?: number;
+}
+export function normalizeTextOverlays(value: unknown): VideoTextOverlay[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length > 50) throw new Error("Máximo de 50 frases sobrepostas.");
+  return value.map((raw, index) => {
+    const item = raw as Partial<VideoTextOverlay> | null;
+    if (!item || typeof item.text !== "string" || !item.text.trim() || item.text.length > 180 ||
+      /[\r\n]/.test(item.text) ||
+      !Number.isFinite(item.startSeconds) || item.startSeconds! < 0 ||
+      !Number.isFinite(item.endSeconds) || item.endSeconds! <= item.startSeconds! ||
+      !Number.isFinite(item.xPercent) || item.xPercent! < 0 || item.xPercent! > 100 ||
+      !Number.isFinite(item.yPercent) || item.yPercent! < 0 || item.yPercent! > 100 ||
+      !/^#[0-9a-fA-F]{6}$/.test(item.backgroundColor ?? "") ||
+      !/^#[0-9a-fA-F]{6}$/.test(item.textColor ?? "") ||
+      !Number.isFinite(item.fontSize) || item.fontSize! < 20 || item.fontSize! > 100 ||
+      (item.fadeMs !== undefined && (!Number.isFinite(item.fadeMs) || item.fadeMs < 0 || item.fadeMs > 1500)))
+      throw new Error("Frase sobreposta inválida na posição " + (index + 1));
+    return {text:item.text.trim(),startSeconds:item.startSeconds!,endSeconds:item.endSeconds!,
+      xPercent:item.xPercent!,yPercent:item.yPercent!,backgroundColor:item.backgroundColor!,
+      textColor:item.textColor!,fontSize:item.fontSize!,...(item.fadeMs !== undefined ? {fadeMs:item.fadeMs} : {})};
+  });
+}
 export type SubtitleSafeArea = { preset: "legacy" | "universal" | "youtube" | "tiktok" | "instagram" | "custom"; bottomPercent: number };
 export interface VideoProject {
   schemaVersion: 1;
@@ -43,6 +75,7 @@ export interface VideoProject {
   /** Filename hint only: video is always stored on the MacBook. */
   localVideoFilename?: string;
   imageOverlays?: VideoImageOverlay[];
+  textOverlays?: VideoTextOverlay[];
   timelineCuts?: {startSeconds:number;endSeconds:number}[];
   finalManualCuts?: {startSeconds:number;endSeconds:number}[];
   silenceSettings?: {minSilence:number;minCut:number;margin:number};
@@ -176,6 +209,7 @@ export function toVideoProject(value: unknown): VideoProject {
         return {start:cue.start,end:cue.end,text:cue.text.trim(),...(cue.simultaneousText?.trim()?{simultaneousText:cue.simultaneousText.trim()}:{}),...(cue.position?{position:cue.position}:{}),...(cue.reverseStyle!==undefined?{reverseStyle:cue.reverseStyle}:{}),...(cue.reverseBackgroundColor?{reverseBackgroundColor:cue.reverseBackgroundColor}:{}),...(cue.uppercase!==undefined?{uppercase:cue.uppercase}:{}),...(cue.fontSize!==undefined?{fontSize:cue.fontSize}:{})};
       });
     })(),
+    textOverlays: normalizeTextOverlays(p.textOverlays),
     timelineCuts: normalizeTimelineCuts(p.timelineCuts),
     finalManualCuts: normalizeFinalManualCuts(p.finalManualCuts),
     highlights: extractHighlights(p.script as string),
