@@ -1676,7 +1676,7 @@ export function InterpretationPanel({
           </div>
         )}
 
-      {!generating && <InterpretationPaperTimer language={language} />}
+      {!generating && story && <InterpretationPaperTimer language={language} />}
 
       {!generating && story && (
         <article ref={studyContent} className="interpretation-story" {...studyEvents}>
