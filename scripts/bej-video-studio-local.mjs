@@ -270,6 +270,12 @@ async function renderIntermediates(x){
  rmSync(second,{force:true});copyFileSync(source,second);
  await assertVideoStream(second,"Intermediário 2");
  await finalSilence(second,silenced,silence,id,skipSilenceCuts,remapImages(overlays,timelineCuts));
+ if(textOverlays.length){
+  const finalDuration=await videoDuration(silenced);
+  for(const item of textOverlays){
+   if(item.startSeconds>=finalDuration||item.endSeconds>finalDuration+0.1)throw Error("Frase sobreposta fora da duração final ("+finalDuration.toFixed(2)+"s). Ajuste início e fim após os cortes de silêncio.");
+  }
+ }
  await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin","-i",silenced,...(textOverlays.length?["-vf","ass="+writeTextOverlaysAss(id,textOverlays,subtitleSafeArea)]:[]),"-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary],"Renderização final");
  await assertVideoStream(temporary,"MP4 final");
 }
