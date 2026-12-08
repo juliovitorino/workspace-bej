@@ -1,4 +1,4 @@
-import { extractHighlights, normalizeTimelineCuts, normalizeFinalManualCuts, toVideoProject, type VideoProject, type VideoImageOverlay, type SubtitleSafeArea } from "../services/videoProject";
+import { extractHighlights, normalizeTimelineCuts, normalizeFinalManualCuts, toVideoProject, type VideoProject, type VideoImageOverlay, type VideoTextOverlay, type SubtitleSafeArea } from "../services/videoProject";
 import { useEffect, useRef, useState } from "react";
 
 interface SilenceSettings { minSilence: number; minCut: number; margin: number; }
@@ -20,6 +20,7 @@ interface Production {
   cuts?: VideoProject["cuts"];
   localVideoFilename?: string;
   imageOverlays?: VideoImageOverlay[];
+  textOverlays?: VideoTextOverlay[];
   timelineCuts?: {startSeconds:number;endSeconds:number}[];
   finalManualCuts?: {startSeconds:number;endSeconds:number}[];
   silenceSettings?: SilenceSettings;
@@ -32,6 +33,27 @@ interface CutProposal { id: number; phrase: string; candidates: CutCandidate[]; 
 interface CutSelection { id: number; candidateId: number; approved: boolean; }
 interface SubtitleCue {start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number;}
 interface EnvironmentDiagnostic {ok:boolean;checks:{key:string;status:"ok"|"warning"|"error";message:string}[];}
+function formatOverlayTime(seconds:number):string {
+  const units=Math.round(Math.max(0,seconds)*10000);
+  const h=Math.floor(units/36000000),m=Math.floor(units%36000000/600000),s=Math.floor(units%600000/10000),fraction=units%10000;
+  return [String(h).padStart(2,"0"),String(m).padStart(2,"0"),String(s).padStart(2,"0")].join(":")+"."+String(fraction).padStart(4,"0");
+}
+function parseOverlayTime(value:string):number|null {
+  const match=/^(\d{2,3}):([0-5]\d):([0-5]\d)\.(\d{4})$/.exec(value.trim());
+  return match?Number(match[1])*3600+Number(match[2])*60+Number(match[3])+Number(match[4])/10000:null;
+}
+function OverlayTimeInput({seconds,onCommit,label}:{seconds:number;onCommit:(value:number)=>void;label:string}) {
+  const [draft,setDraft]=useState(()=>formatOverlayTime(seconds));
+  const [invalid,setInvalid]=useState(false);
+  useEffect(()=>{setDraft(formatOverlayTime(seconds));setInvalid(false);},[seconds]);
+  const commit=()=>{const value=parseOverlayTime(draft);if(value===null){setInvalid(true);return;}setInvalid(false);setDraft(formatOverlayTime(value));onCommit(value);};
+  return <input aria-label={label} aria-invalid={invalid} title="HH:MM:SS.ffff" style={{display:"block",width:"10.5rem",borderColor:invalid?"#ef4444":undefined}} value={draft} onChange={e=>setDraft(e.target.value)} onBlur={commit} onKeyDown={e=>{if(e.key==="Enter")e.currentTarget.blur();}}/>;
+}
+function overlayFontSize(text:string,requested:number,horizontal:boolean):number {
+  const lines=text.split("\n"),longest=Math.max(1,...lines.map(line=>[...line].reduce((n,ch)=>n+(ch===" "?0.35:/[ilI.,'!]/.test(ch)?0.32:/[MW@]/.test(ch)?0.9:0.62),0)));
+  const width=horizontal?1920:1080,height=horizontal?1080:1920;
+  return Math.max(10,Math.min(requested,Math.floor((width*.78-32)/(longest*.99)),Math.floor((height*.66-32)/(lines.length*1.35))));
+}
 function formatMinutesSeconds(seconds: number): string {
   const total = Math.max(0, Math.round(seconds * 10));
   const minutes = Math.floor(total / 600);
@@ -144,6 +166,10 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [usagePatternStartText, setUsagePatternStartText] = useState("00:00");
   const [usagePatternDuration, setUsagePatternDuration] = useState(5);
   const [imageOverlays, setImageOverlays] = useState<VideoImageOverlay[]>([]);
+  const [textOverlays, setTextOverlays] = useState<VideoTextOverlay[]>([]);
+  const [overlayPreviewMode,setOverlayPreviewMode] = useState<"composition"|"temporal">("composition");
+  const [overlayPreviewSeconds,setOverlayPreviewSeconds] = useState(0);
+  const [selectedOverlayIndex,setSelectedOverlayIndex] = useState<number|null>(null);
   const [subtitleSafeArea,setSubtitleSafeArea] = useState<SubtitleSafeArea>({preset:"universal",bottomPercent:28});
   const [showSafeAreaGuide,setShowSafeAreaGuide] = useState(true);
   const safeAreaForRender = horizontal ? {} : {subtitleSafeArea};
@@ -391,7 +417,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
 
   function validateImages(): boolean {
     try {
-      toVideoProject({ id: "validation", intentionId, title, script, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), imageOverlays });
+      toVideoProject({ id: "validation", intentionId, title, script, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), imageOverlays, textOverlays });
       return true;
     } catch {
       setError("Confira os tempos, dimensões, posição e opacidade dos elementos e B-rolls.");
@@ -431,6 +457,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       usagePatternStart,
       usagePatternDuration,
       imageOverlays,
+      textOverlays,
       ...safeAreaForRender,
       timelineCuts: validCuts,
       finalManualCuts:normalizeFinalManualCuts(finalManualCuts),
@@ -470,6 +497,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     setUsagePatternStartText(formatMinutesSeconds(entry.usagePatternStart ?? 0));
     setUsagePatternDuration(entry.usagePatternDuration ?? 5);
     setImageOverlays(entry.imageOverlays ?? []);
+    setTextOverlays(entry.textOverlays ?? []);
     setSubtitleSafeArea(entry.subtitleSafeArea ?? {preset:"legacy",bottomPercent:13});
     setTimelineCuts(entry.timelineCuts ?? []);
     setFinalManualCuts(entry.finalManualCuts ?? []);
@@ -522,7 +550,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       try{
         const response=await fetch("http://127.0.0.1:4789/render-imported-subtitles",{
           method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,...safeAreaForRender,timelineCuts:[],finalManualCuts,silenceSettings,...(horizontal?{skipSilenceCuts}:{})})
+          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts:[],finalManualCuts,silenceSettings,...(horizontal?{skipSilenceCuts}:{})})
         });
         const result:{ok?:boolean;file?:string;note?:string;error?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização com legendas importadas.");
@@ -544,7 +572,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intentionId, script, customCuts:"", selections:[], usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, ...safeAreaForRender, timelineCuts:[], finalManualCuts, silenceSettings, reviewSubtitles,...(horizontal?{skipSilenceCuts}:{}) })
+        body: JSON.stringify({ intentionId, script, customCuts:"", selections:[], usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, textOverlays, ...safeAreaForRender, timelineCuts:[], finalManualCuts, silenceSettings, reviewSubtitles,...(horizontal?{skipSilenceCuts}:{}) })
       });
       const result: { ok?: boolean; review?: boolean; cues?: SubtitleCue[]; previewUrl?: string; error?: string; file?: string; note?: string; timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
@@ -606,7 +634,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     try{
       const response=await fetch("http://127.0.0.1:4789"+(editingImportedSubtitles?"/render-imported-subtitles":"/render-subtitles"),{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,...(horizontal?{skipSilenceCuts}:{})}:{intentionId,cues:subtitleCues,timelineCuts,finalManualCuts,imageOverlays,...safeAreaForRender,...(horizontal?{skipSilenceCuts}: {})})
+        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,...(horizontal?{skipSilenceCuts}:{})}:{intentionId,cues:subtitleCues,timelineCuts,finalManualCuts,imageOverlays,textOverlays,...safeAreaForRender,...(horizontal?{skipSilenceCuts}: {})})
       });
       const result:{ok?:boolean;file?:string;error?:string;corrections?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
@@ -662,9 +690,9 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     if (!title.trim() || !script.trim()) { setError("Informe o título e o roteiro antes de exportar."); return; }
     if (usagePattern.trim() && parseMinutesSeconds(usagePatternStartText) === null) { setError("Corrija o início do padrão de uso antes de exportar."); return; }
     const entry = productions.find(value => value.id === selectedId);
-    const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays) && JSON.stringify(entry.timelineCuts ?? []) === JSON.stringify(validCuts) && JSON.stringify(entry.finalManualCuts ?? []) === JSON.stringify(finalManualCuts) && JSON.stringify(entry.silenceSettings ?? LEGACY_SILENCE_DEFAULTS) === JSON.stringify(silenceSettings) && (entry.skipSilenceCuts === true) === (horizontal && skipSilenceCuts)
+    const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays) && JSON.stringify(entry.textOverlays ?? []) === JSON.stringify(textOverlays) && JSON.stringify(entry.timelineCuts ?? []) === JSON.stringify(validCuts) && JSON.stringify(entry.finalManualCuts ?? []) === JSON.stringify(finalManualCuts) && JSON.stringify(entry.silenceSettings ?? LEGACY_SILENCE_DEFAULTS) === JSON.stringify(silenceSettings) && (entry.skipSilenceCuts === true) === (horizontal && skipSilenceCuts)
       && JSON.stringify(entry.subtitleSafeArea) === JSON.stringify(horizontal ? undefined : subtitleSafeArea)
-      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, ...safeAreaForRender, timelineCuts: validCuts, finalManualCuts, silenceSettings, skipSilenceCuts:horizontal && skipSilenceCuts, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, textOverlays, ...safeAreaForRender, timelineCuts: validCuts, finalManualCuts, silenceSettings, skipSilenceCuts:horizontal && skipSilenceCuts, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
     let correctedSubtitles = subtitleCues.length ? subtitleCues : entry?.correctedSubtitles;
     try {
     const portable = toVideoProject({ ...data, ...safeAreaForRender, timelineCuts: validCuts, finalManualCuts, correctedSubtitles, schemaVersion: 1, output: { aspectRatio: horizontal ? "16:9" : "9:16", format: "mp4" } });
@@ -705,6 +733,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       setUsagePatternStartText(formatMinutesSeconds(incoming.usagePatternStart ?? 0));
       setUsagePatternDuration(incoming.usagePatternDuration ?? 5);
       setImageOverlays(incoming.imageOverlays ?? []);
+      setTextOverlays(incoming.textOverlays ?? []);
     setSubtitleSafeArea(incoming.subtitleSafeArea ?? {preset:"legacy",bottomPercent:13});
       setTimelineCuts(incoming.timelineCuts ?? []);
       setFinalManualCuts(incoming.finalManualCuts ?? []);
@@ -723,7 +752,20 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       <article className="detail-panel" role="dialog" aria-modal="true" aria-label="Preparar vídeo" onMouseDown={event => event.stopPropagation()} style={{ maxWidth: "760px" }}>
         <button type="button" className="close-button" onClick={onClose} aria-label="Fechar">×</button>
         <h2>🎬 {horizontal ? "BEJ Video Studio — 16:9" : "Preparar vídeo"}</h2>
-        <section aria-label="Diagnóstico do ambiente" style={{border:"1px solid #888",borderRadius:"8px",padding:"0.75rem",marginBottom:"1rem"}}>
+                <style>{`
+          .bej-studio-fold {border:1px solid #64748b;border-radius:8px;margin:0.85rem 0;overflow:hidden}
+          .bej-studio-fold > summary {display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0.85rem 1rem;cursor:pointer;font-weight:700;list-style:none}
+          .bej-studio-fold > summary::-webkit-details-marker {display:none}
+          .bej-studio-fold > summary .bej-chevron {width:20px;height:20px;flex-shrink:0;transition:transform .15s ease}
+          .bej-studio-fold[open] > summary .bej-chevron {transform:rotate(180deg)}
+          .bej-studio-fold > section {margin:0!important;border:0!important;border-top:1px solid #64748b!important;border-radius:0!important}
+          .bej-studio-phrase {border-top:1px solid #777;margin-top:1rem}
+          .bej-studio-phrase > summary {display:flex;justify-content:space-between;align-items:center;gap:0.5rem;padding:0.75rem 0;cursor:pointer;list-style:none}
+          .bej-studio-phrase > summary::-webkit-details-marker {display:none}
+          .bej-studio-phrase > summary .bej-chevron {width:18px;height:18px;transition:transform .15s ease}
+          .bej-studio-phrase[open] > summary .bej-chevron {transform:rotate(180deg)}
+        `}</style>
+<details className="bej-studio-fold"><summary><span>🛡️ Diagnóstico do ambiente</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Diagnóstico do ambiente" style={{border:"1px solid #888",borderRadius:"8px",padding:"0.75rem",marginBottom:"1rem"}}>
           <div style={{display:"flex",alignItems:"center",gap:"0.5rem",flexWrap:"wrap"}}>
             <button type="button" className="secondary-button" aria-expanded={environmentOpen} onClick={()=>setEnvironmentOpen(v=>!v)}>🛡️ Diagnóstico do ambiente {environment?.ok?"✅":environment?"⚠️":""} {environmentOpen?"▴":"▾"}</button>
             <button type="button" className="secondary-button" disabled={environmentLoading} onClick={()=>void checkEnvironment()}>{environmentLoading?"⏳ Verificando...":"🔄 Revalidar ambiente"}</button>
@@ -734,7 +776,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             {environment&&!environment.ok&&<p role="alert"><strong>Corrija os itens ❌ antes de processar o vídeo.</strong></p>}
             {environment?.ok&&<p>Ambiente pronto. Alertas ⚠️ permitem continuar, mas merecem atenção.</p>}
           </>}
-        </section>
+        </section></details>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
           <span style={{ fontWeight: 600 }}>{horizontal ? "ID da produção:" : "ID da intenção:"}</span>
           <code style={{ overflowWrap: "anywhere", minWidth: 0, flex: "1 1 160px" }}>{intentionId}</code>
@@ -757,10 +799,11 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           <input id="bej-video-import-file" type="file" accept=".json,application/json" aria-label="Selecionar arquivo de configuração JSON" style={{ display: "none" }} onChange={event => { void importProject(event.target.files?.[0]); event.target.value = ""; }} />
           <span style={{ fontSize: "0.85rem" }}>Exportar / importar JSON</span>
         </div>
+        <details className="bej-studio-fold"><summary><span>📋 Produção, roteiro e padrão de uso</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Produção, roteiro e padrão de uso" style={{padding:"1rem"}}>
         <p>{horizontal ? "Cole o roteiro do vídeo horizontal ou gere um roteiro a partir da gravação com Whisper." : "Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção."}</p>
         <label htmlFor="bej-video-existing">{horizontal ? "Produções deste vídeo" : "Produções desta intenção"}</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
-          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setSubtitleSafeArea({preset:"universal",bottomPercent:28}); setTimelineCuts([]); setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
+          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setTextOverlays([]); setSubtitleSafeArea({preset:"universal",bottomPercent:28}); setTimelineCuts([]); setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
         }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
           <option value="">Nova produção</option>
@@ -789,7 +832,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           <label>Duração (segundos) <input type="number" min={0.1} step={0.1} value={usagePatternDuration} onChange={event => setUsagePatternDuration(Number(event.target.value))} style={{ display: "block", width: "9rem" }}/></label>
         </div>
         <p>O padrão aparece no topo do MP4 durante o intervalo informado, após os cortes de fala e silêncio. Não altera as legendas inferiores.</p>
-{!horizontal && <section aria-label="Área segura das legendas 9:16" style={{border:"1px solid #888",borderRadius:"8px",padding:"1rem",margin:"1rem 0"}}>
+        </section></details>
+{!horizontal && <details className="bej-studio-fold"><summary><span>📱 Área segura das legendas</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Área segura das legendas 9:16" style={{border:"1px solid #888",borderRadius:"8px",padding:"1rem",margin:"1rem 0"}}>
 <h3>📱 Área segura das legendas · Shorts / TikTok / Reels</h3>
 <p>Reserve espaço para os controles das plataformas. As guias são apenas visuais e não aparecem no MP4. Projetos antigos preservam a posição original.</p>
 <div style={{display:"flex",gap:"1rem",flexWrap:"wrap",alignItems:"center"}}>
@@ -801,8 +845,71 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
 <div style={{position:"absolute",inset:0,display:"grid",placeItems:"center",color:"#cbd5e1",fontSize:"12px"}}>Vídeo 9:16</div>
 {showSafeAreaGuide&&<><div style={{position:"absolute",top:0,left:0,right:0,height:"10%",background:"rgba(225,70,70,.35)"}}/><div style={{position:"absolute",right:0,top:"15%",bottom:0,width:"16%",background:"rgba(225,70,70,.35)"}}/><div style={{position:"absolute",bottom:0,left:0,right:0,height:subtitleSafeArea.bottomPercent+"%",background:"rgba(225,70,70,.35)"}}/></>}
 <div style={{position:"absolute",bottom:(subtitleSafeArea.bottomPercent+2)+"%",left:"8%",right:"20%",textAlign:"center",color:"white",fontWeight:700,fontSize:"11px",textShadow:"0 1px 3px black"}}>Legenda de exemplo</div></div>
-<small>Medidas aproximadas e ajustáveis. A margem afeta legendas renderizadas, não cortes nem áudio.</small></section>}
-        <section aria-label="Biblioteca local de imagens" style={{ margin: "1rem 0", padding: "1rem", border: "1px solid #888", borderRadius: "8px" }}>
+<small>Medidas aproximadas e ajustáveis. A margem afeta legendas renderizadas, não cortes nem áudio.</small></section></details>}
+        <details className="bej-studio-fold"><summary><span>📝 Frases sobrepostas</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Frases sobrepostas" style={{margin:"1rem 0",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
+          <h3>📝 Frases sobrepostas · {horizontal ? "16:9" : "9:16"}</h3>
+          <p>Faixas de texto no tempo final do vídeo, após cortes e silêncios. Posição X/Y dentro da área protegida.</p>
+          <button type="button" className="secondary-button" disabled={textOverlays.length>=50} onClick={()=>setTextOverlays(v=>[...v,{text:"ON TOP OF THAT...",startSeconds:0,endSeconds:3.5,xPercent:50,yPercent:50,backgroundColor:"#C90019",textColor:"#FFFFFF",fontSize:60,fadeMs:0}])}>+ Adicionar frase</button>
+          {textOverlays.length>0&&<div style={{marginTop:"1rem",padding:"0.75rem",border:"1px solid #64748b",borderRadius:"8px"}}>
+            <strong>Prévia geral · {textOverlays.length} frase(s)</strong>
+            <div style={{display:"flex",gap:"0.5rem",alignItems:"center",flexWrap:"wrap",marginTop:"0.75rem"}}>
+              <button type="button" className="secondary-button" aria-pressed={overlayPreviewMode==="composition"} onClick={()=>setOverlayPreviewMode("composition")}>Composição</button>
+              <button type="button" className="secondary-button" aria-pressed={overlayPreviewMode==="temporal"} onClick={()=>setOverlayPreviewMode("temporal")}>Temporal</button>
+              {overlayPreviewMode==="temporal"&&<label style={{display:"flex",alignItems:"center",gap:"0.5rem",flexWrap:"wrap"}}>Tempo
+                <input type="range" min={0} max={Math.max(1,...textOverlays.map(item=>item.endSeconds))} step={0.1} value={Math.min(overlayPreviewSeconds,Math.max(1,...textOverlays.map(item=>item.endSeconds)))} onChange={event=>setOverlayPreviewSeconds(Number(event.target.value))}/>
+                <span>{formatOverlayTime(overlayPreviewSeconds)}</span>
+              </label>}
+            </div>
+            <div style={{position:"relative",marginTop:"0.75rem",background:"#172338",borderRadius:"8px",width:"100%",maxWidth:horizontal?"420px":"240px",aspectRatio:horizontal?"16/9":"9/16",padding:"10%"}}>
+              <div style={{position:"relative",width:"100%",height:"100%",border:"1px dashed #88aaff",overflow:"hidden"}}>
+                {textOverlays.map((item,index)=>{
+                  if(overlayPreviewMode==="temporal"&&(overlayPreviewSeconds<item.startSeconds||overlayPreviewSeconds>=item.endSeconds))return null;
+                  const font=overlayFontSize(item.text,item.fontSize,horizontal);
+                  return <div key={index} title={"Frase "+(index+1)+" · "+formatOverlayTime(item.startSeconds)+" – "+formatOverlayTime(item.endSeconds)}
+                    onClick={()=>setSelectedOverlayIndex(index)}
+                    style={{position:"absolute",left:item.xPercent+"%",top:item.yPercent+"%",transform:"translate(-50%,-50%)",background:item.backgroundColor,color:item.textColor,fontWeight:800,fontSize:(font/(horizontal?1920:1080)*(horizontal?336:192))+"px",padding:"3px",borderRadius:"4px",textAlign:"center",whiteSpace:"pre",lineHeight:1.35,maxWidth:"100%",outline:selectedOverlayIndex===index?"2px solid #facc15":undefined,cursor:"pointer",zIndex:selectedOverlayIndex===index?2:1}}>
+                    {item.text}
+                  </div>;
+                })}
+              </div>
+            </div>
+            <small>{overlayPreviewMode==="composition"?"Todas as frases visíveis para conferir posicionamento. Clique em uma frase para destacá-la.":"Somente as frases ativas no instante selecionado."} Prévia esquemática dentro da área protegida.</small>
+          </div>}
+          {textOverlays.map((item,index)=>{
+            const update=(patch:Partial<VideoTextOverlay>)=>setTextOverlays(v=>v.map((x,i)=>i===index?{...x,...patch}:x));
+            return <details key={index} className="bej-studio-phrase"><summary><span><strong>Frase {index+1}</strong></span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div style={{paddingBottom:"0.75rem"}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:"0.5rem",flexWrap:"wrap"}}>
+                <strong onClick={()=>setSelectedOverlayIndex(index)} style={{cursor:"pointer",color:selectedOverlayIndex===index?"#facc15":undefined}}>Frase {index+1}</strong>
+                <div style={{display:"flex",gap:"0.5rem"}}>
+                  <button type="button" className="secondary-button" disabled={textOverlays.length>=50} onClick={()=>setTextOverlays(v=>[...v.slice(0,index+1),{...item},...v.slice(index+1)])}>Duplicar</button>
+                  <button type="button" className="secondary-button" onClick={()=>setTextOverlays(v=>v.filter((_,i)=>i!==index))}>Remover</button>
+                </div>
+              </div>
+              <label style={{display:"block",marginTop:"0.5rem"}}>Texto
+                <textarea id={"bej-text-overlay-"+index} rows={Math.max(1,item.text.split("\n").length)} style={{width:"100%",display:"block",resize:"vertical"}} maxLength={180} value={item.text} onChange={e=>update({text:e.target.value.replace(/\\r/g,"")})}/>
+              </label>
+              <button type="button" className="secondary-button" title="Inserir quebra de linha na posição do cursor" aria-label="Inserir quebra de linha" onClick={()=>{
+                const field=document.getElementById("bej-text-overlay-"+index) as HTMLTextAreaElement|null;
+                if(!field)return;
+                const start=field.selectionStart,end=field.selectionEnd;
+                if(item.text.length-(end-start)>=180)return;
+                update({text:item.text.slice(0,start)+"\n"+item.text.slice(end)});
+                requestAnimationFrame(()=>{field.focus();field.setSelectionRange(start+1,start+1);});
+              }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 10 4 15l5 5"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg></button>
+              <div style={{display:"flex",flexWrap:"wrap",gap:"0.75rem",marginTop:"0.5rem"}}>
+                <label>Início (HH:MM:SS.ffff)<OverlayTimeInput label="Início da frase" seconds={item.startSeconds} onCommit={startSeconds=>update({startSeconds})}/></label>
+                <label>Fim (HH:MM:SS.ffff)<OverlayTimeInput label="Fim da frase" seconds={item.endSeconds} onCommit={endSeconds=>update({endSeconds})}/></label>
+                <label>X (%)<input type="number" min={0} max={100} style={{display:"block",width:"5rem"}} value={item.xPercent} onChange={e=>update({xPercent:Number(e.target.value)})}/></label>
+                <label>Y (%)<input type="number" min={0} max={100} style={{display:"block",width:"5rem"}} value={item.yPercent} onChange={e=>update({yPercent:Number(e.target.value)})}/></label>
+                <label>Tamanho da fonte<input type="number" min={20} max={100} style={{display:"block",width:"6rem"}} value={item.fontSize} onChange={e=>update({fontSize:Number(e.target.value)})}/></label>
+                <label>Fundo<input type="color" style={{display:"block"}} value={item.backgroundColor} onChange={e=>update({backgroundColor:e.target.value})}/></label>
+                <label>Texto<input type="color" style={{display:"block"}} value={item.textColor} onChange={e=>update({textColor:e.target.value})}/></label>
+                <label>Fade (ms)<input type="number" min={0} max={1500} step={50} style={{display:"block",width:"6rem"}} value={item.fadeMs??0} onChange={e=>update({fadeMs:Number(e.target.value)})}/></label>
+              </div>
+            </div></details>;
+          })}
+        </section></details>
+        <details className="bej-studio-fold"><summary><span>🎬 B-roll — Imagens e vídeos</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Biblioteca local de imagens" style={{ margin: "1rem 0", padding: "1rem", border: "1px solid #888", borderRadius: "8px" }}>
           <h3>🎬 B-roll: imagens e vídeos da pasta videos/{intentionId}/</h3>
           <p>Prepare no Windows ou no MacBook. Apenas nomes e configurações entram no projeto JSON; os arquivos de mídia não são enviados ao GitHub. Use JPG, PNG, MP4 ou MOV. O Split Screen mantém sua narração e permite escolher a proporção e a posição da mídia.</p>
           <p style={{ overflowWrap: "anywhere" }}><code>videos/{intentionId}/</code></p>
@@ -858,8 +965,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             </button>
           </div>)}
           {imageOverlays.length > 0 && <p>Salve a produção ou exporte o projeto JSON para conservar os posicionamentos e tempos.</p>}
-        </section>
-        <section aria-label="Configuração de cortes de silêncio" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
+        </section></details>
+        <details className="bej-studio-fold"><summary><span>✂️ Cortes de silêncio</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Configuração de cortes de silêncio" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>✂️ Cortes de silêncio — última etapa da edição</h3>
           <p>O BEJ gera primeiro um MP4 intermediário com B-roll, padrão de uso e legendas revisadas; depois cria outro intermediário com os cortes personalizados e de tesoura. Só então remove os silêncios, preservando a sincronização entre áudio e elementos já incorporados ao vídeo.</p>
           {horizontal&&<label style={{display:"flex",gap:"0.5rem",alignItems:"center",marginBottom:"0.9rem"}}><input type="checkbox" checked={skipSilenceCuts} onChange={event=>setSkipSilenceCuts(event.target.checked)} /> Não cortar os silêncios</label>}
@@ -868,7 +975,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             <input type="range" min={min} max={max} step={0.05} value={silenceSettings[key]} onChange={event=>setSilenceSettings(current=>({...current,[key]:Number(event.target.value)}))} style={{display:"block",width:"100%"}} />
           </label>)}
           <button type="button" onClick={()=>setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)})}>Restaurar padrão recomendado</button>
-        </section>
+        </section></details>
         <p>Entrada: <code>videos/{intentionId}/{intentionId}.mp4</code>. Saída: <code>videos/{intentionId}/pilula-editado.mp4</code>.</p>
         <button type="button" className="primary-button" disabled={generating || !script.trim()} onClick={() => void generateVideo(false)}>
           {generating ? "⏳ Gerando vídeo..." : "🎬 Gerar vídeo"}
@@ -877,7 +984,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           {generating?"⏳ Processando...":"✏️ Transcrever e revisar legendas"}
         </button>}
         {(savedSubtitlesAvailable || Boolean(importedSubtitleReview?.length) || Boolean(productions.find(item=>item.id===selectedId)?.correctedSubtitles?.length)) && <button type="button" className="secondary-button" disabled={generating} onClick={()=>void reopenReviewedSubtitles()} style={{marginLeft:"0.5rem"}}>✏️ Editar legendas ✂️</button>}
-        {subtitleCues.length>0&&<section ref={subtitleEditorRef} aria-label="Revisão manual das legendas em inglês" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
+        {subtitleCues.length>0&&<details className="bej-studio-fold"><summary><span>✏️ Revisão de legendas</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section ref={subtitleEditorRef} aria-label="Revisão manual das legendas em inglês" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"0.75rem",flexWrap:"wrap"}}>
             <h3 style={{margin:0}}>✏️ Revisar legendas em inglês</h3>
             <div style={{display:"flex",gap:"0.4rem"}} aria-label="Histórico de edição das legendas">
@@ -939,8 +1046,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             {generating?"⏳ Renderizando...":"🎬 Renderizar com correções"}
           </button>
           <p>As correções serão salvas na pasta local do vídeo. A renderização não repete o Whisper nem o corte de silêncios.</p>
-        </section>}
-        <section aria-label="Cortes manuais finais para YouTube" style={{marginTop:"1.25rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
+        </section></details>}
+        <details className="bej-studio-fold"><summary><span>✂️ Cortes manuais finais</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Cortes manuais finais para YouTube" style={{marginTop:"1.25rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>✂️ Cortes manuais finais</h3>
           <p>Etapa independente: os intervalos são removidos somente de <code>pilula-editado.mp4</code>, depois de concluída a renderização principal. O arquivo original é preservado.</p>
           <div style={{display:"flex",gap:"0.75rem",flexWrap:"wrap",alignItems:"end"}}>
@@ -962,10 +1069,10 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             </li>)}
           </ol>}
           <p>Os intervalos ficam no JSON exportado como <code>finalManualCuts</code>. Após cada renderização completa, o Studio gera automaticamente <code>pilula-liberada-youtube.mp4</code>: aplica a lista quando houver cortes ou copia <code>pilula-editado.mp4</code> quando estiver vazia. O vídeo editado é preservado.</p>
-        </section>
+        </section></details>
         <p>Para usar no MacBook: execute <code>npm run studio</code> na raiz do repositório e abra o BEJ localmente com <code>npm run dev</code>. Esta versão remove silêncios, transcreve a fala e incorpora legendas e imagens temporizadas ao MP4 vertical. Revise as legendas: o reconhecimento pode errar. Os cortes por fala são aplicados antes dos silêncios e das legendas; revise o resultado antes de publicar.</p>
         {message && <p role="status">{message}</p>}
-        {!generating && timings && <section aria-label="Relatório de tempos do processamento" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
+        {!generating && timings && <details className="bej-studio-fold"><summary><span>⏱️ Tempos do processamento</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Relatório de tempos do processamento" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>⏱️ Tempos do processamento</h3>
           <table style={{width:"100%",borderCollapse:"collapse"}}>
             <thead><tr><th scope="col" style={{textAlign:"left",padding:"0.5rem"}}>Etapa</th><th scope="col" style={{textAlign:"right",padding:"0.5rem"}}>Tempo (HH:MM:SS)</th></tr></thead>
@@ -976,7 +1083,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             </tbody>
           </table>
           <p>O total do fluxo soma a análise de cortes aprovada (quando realizada) e a edição/renderização, incluindo operações intermediárias. Etapas não executadas não aparecem na tabela.</p>
-        </section>}
+        </section></details>}
         {error && <p role="alert" style={{ color: "var(--bad)" }}>{error}</p>}
       </article>
 
