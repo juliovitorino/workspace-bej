@@ -1,4 +1,4 @@
-import { extractHighlights, normalizeTimelineCuts, normalizeFinalManualCuts, toVideoProject, type VideoProject, type VideoImageOverlay, type SubtitleSafeArea } from "../services/videoProject";
+import { extractHighlights, normalizeTimelineCuts, normalizeFinalManualCuts, toVideoProject, type VideoProject, type VideoImageOverlay, type VideoTextOverlay, type SubtitleSafeArea } from "../services/videoProject";
 import { useEffect, useRef, useState } from "react";
 
 interface SilenceSettings { minSilence: number; minCut: number; margin: number; }
@@ -20,6 +20,7 @@ interface Production {
   cuts?: VideoProject["cuts"];
   localVideoFilename?: string;
   imageOverlays?: VideoImageOverlay[];
+  textOverlays?: VideoTextOverlay[];
   timelineCuts?: {startSeconds:number;endSeconds:number}[];
   finalManualCuts?: {startSeconds:number;endSeconds:number}[];
   silenceSettings?: SilenceSettings;
@@ -144,6 +145,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [usagePatternStartText, setUsagePatternStartText] = useState("00:00");
   const [usagePatternDuration, setUsagePatternDuration] = useState(5);
   const [imageOverlays, setImageOverlays] = useState<VideoImageOverlay[]>([]);
+  const [textOverlays, setTextOverlays] = useState<VideoTextOverlay[]>([]);
   const [subtitleSafeArea,setSubtitleSafeArea] = useState<SubtitleSafeArea>({preset:"universal",bottomPercent:28});
   const [showSafeAreaGuide,setShowSafeAreaGuide] = useState(true);
   const safeAreaForRender = horizontal ? {} : {subtitleSafeArea};
@@ -391,7 +393,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
 
   function validateImages(): boolean {
     try {
-      toVideoProject({ id: "validation", intentionId, title, script, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), imageOverlays });
+      toVideoProject({ id: "validation", intentionId, title, script, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), imageOverlays, textOverlays });
       return true;
     } catch {
       setError("Confira os tempos, dimensões, posição e opacidade dos elementos e B-rolls.");
@@ -431,6 +433,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       usagePatternStart,
       usagePatternDuration,
       imageOverlays,
+      textOverlays,
       ...safeAreaForRender,
       timelineCuts: validCuts,
       finalManualCuts:normalizeFinalManualCuts(finalManualCuts),
@@ -470,6 +473,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     setUsagePatternStartText(formatMinutesSeconds(entry.usagePatternStart ?? 0));
     setUsagePatternDuration(entry.usagePatternDuration ?? 5);
     setImageOverlays(entry.imageOverlays ?? []);
+    setTextOverlays(entry.textOverlays ?? []);
     setSubtitleSafeArea(entry.subtitleSafeArea ?? {preset:"legacy",bottomPercent:13});
     setTimelineCuts(entry.timelineCuts ?? []);
     setFinalManualCuts(entry.finalManualCuts ?? []);
@@ -522,7 +526,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       try{
         const response=await fetch("http://127.0.0.1:4789/render-imported-subtitles",{
           method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,...safeAreaForRender,timelineCuts:[],finalManualCuts,silenceSettings,...(horizontal?{skipSilenceCuts}:{})})
+          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts:[],finalManualCuts,silenceSettings,...(horizontal?{skipSilenceCuts}:{})})
         });
         const result:{ok?:boolean;file?:string;note?:string;error?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização com legendas importadas.");
@@ -544,7 +548,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intentionId, script, customCuts:"", selections:[], usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, ...safeAreaForRender, timelineCuts:[], finalManualCuts, silenceSettings, reviewSubtitles,...(horizontal?{skipSilenceCuts}:{}) })
+        body: JSON.stringify({ intentionId, script, customCuts:"", selections:[], usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, textOverlays, ...safeAreaForRender, timelineCuts:[], finalManualCuts, silenceSettings, reviewSubtitles,...(horizontal?{skipSilenceCuts}:{}) })
       });
       const result: { ok?: boolean; review?: boolean; cues?: SubtitleCue[]; previewUrl?: string; error?: string; file?: string; note?: string; timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
@@ -606,7 +610,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     try{
       const response=await fetch("http://127.0.0.1:4789"+(editingImportedSubtitles?"/render-imported-subtitles":"/render-subtitles"),{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,...(horizontal?{skipSilenceCuts}:{})}:{intentionId,cues:subtitleCues,timelineCuts,finalManualCuts,imageOverlays,...safeAreaForRender,...(horizontal?{skipSilenceCuts}: {})})
+        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,...(horizontal?{skipSilenceCuts}:{})}:{intentionId,cues:subtitleCues,timelineCuts,finalManualCuts,imageOverlays,textOverlays,...safeAreaForRender,...(horizontal?{skipSilenceCuts}: {})})
       });
       const result:{ok?:boolean;file?:string;error?:string;corrections?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
@@ -662,9 +666,9 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     if (!title.trim() || !script.trim()) { setError("Informe o título e o roteiro antes de exportar."); return; }
     if (usagePattern.trim() && parseMinutesSeconds(usagePatternStartText) === null) { setError("Corrija o início do padrão de uso antes de exportar."); return; }
     const entry = productions.find(value => value.id === selectedId);
-    const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays) && JSON.stringify(entry.timelineCuts ?? []) === JSON.stringify(validCuts) && JSON.stringify(entry.finalManualCuts ?? []) === JSON.stringify(finalManualCuts) && JSON.stringify(entry.silenceSettings ?? LEGACY_SILENCE_DEFAULTS) === JSON.stringify(silenceSettings) && (entry.skipSilenceCuts === true) === (horizontal && skipSilenceCuts)
+    const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays) && JSON.stringify(entry.textOverlays ?? []) === JSON.stringify(textOverlays) && JSON.stringify(entry.timelineCuts ?? []) === JSON.stringify(validCuts) && JSON.stringify(entry.finalManualCuts ?? []) === JSON.stringify(finalManualCuts) && JSON.stringify(entry.silenceSettings ?? LEGACY_SILENCE_DEFAULTS) === JSON.stringify(silenceSettings) && (entry.skipSilenceCuts === true) === (horizontal && skipSilenceCuts)
       && JSON.stringify(entry.subtitleSafeArea) === JSON.stringify(horizontal ? undefined : subtitleSafeArea)
-      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, ...safeAreaForRender, timelineCuts: validCuts, finalManualCuts, silenceSettings, skipSilenceCuts:horizontal && skipSilenceCuts, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, textOverlays, ...safeAreaForRender, timelineCuts: validCuts, finalManualCuts, silenceSettings, skipSilenceCuts:horizontal && skipSilenceCuts, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
     let correctedSubtitles = subtitleCues.length ? subtitleCues : entry?.correctedSubtitles;
     try {
     const portable = toVideoProject({ ...data, ...safeAreaForRender, timelineCuts: validCuts, finalManualCuts, correctedSubtitles, schemaVersion: 1, output: { aspectRatio: horizontal ? "16:9" : "9:16", format: "mp4" } });
@@ -705,6 +709,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       setUsagePatternStartText(formatMinutesSeconds(incoming.usagePatternStart ?? 0));
       setUsagePatternDuration(incoming.usagePatternDuration ?? 5);
       setImageOverlays(incoming.imageOverlays ?? []);
+      setTextOverlays(incoming.textOverlays ?? []);
     setSubtitleSafeArea(incoming.subtitleSafeArea ?? {preset:"legacy",bottomPercent:13});
       setTimelineCuts(incoming.timelineCuts ?? []);
       setFinalManualCuts(incoming.finalManualCuts ?? []);
@@ -760,7 +765,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <p>{horizontal ? "Cole o roteiro do vídeo horizontal ou gere um roteiro a partir da gravação com Whisper." : "Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção."}</p>
         <label htmlFor="bej-video-existing">{horizontal ? "Produções deste vídeo" : "Produções desta intenção"}</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
-          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setSubtitleSafeArea({preset:"universal",bottomPercent:28}); setTimelineCuts([]); setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
+          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setTextOverlays([]); setSubtitleSafeArea({preset:"universal",bottomPercent:28}); setTimelineCuts([]); setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
         }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
           <option value="">Nova produção</option>
