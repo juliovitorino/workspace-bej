@@ -33,6 +33,27 @@ interface CutProposal { id: number; phrase: string; candidates: CutCandidate[]; 
 interface CutSelection { id: number; candidateId: number; approved: boolean; }
 interface SubtitleCue {start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number;}
 interface EnvironmentDiagnostic {ok:boolean;checks:{key:string;status:"ok"|"warning"|"error";message:string}[];}
+function formatOverlayTime(seconds:number):string {
+  const units=Math.round(Math.max(0,seconds)*10000);
+  const h=Math.floor(units/36000000),m=Math.floor(units%36000000/600000),s=Math.floor(units%600000/10000),fraction=units%10000;
+  return [String(h).padStart(2,"0"),String(m).padStart(2,"0"),String(s).padStart(2,"0")].join(":")+"."+String(fraction).padStart(4,"0");
+}
+function parseOverlayTime(value:string):number|null {
+  const match=/^(\\d{2,3}):([0-5]\\d):([0-5]\\d)\\.(\\d{4})$/.exec(value.trim());
+  return match?Number(match[1])*3600+Number(match[2])*60+Number(match[3])+Number(match[4])/10000:null;
+}
+function OverlayTimeInput({seconds,onCommit,label}:{seconds:number;onCommit:(value:number)=>void;label:string}) {
+  const [draft,setDraft]=useState(()=>formatOverlayTime(seconds));
+  const [invalid,setInvalid]=useState(false);
+  useEffect(()=>{setDraft(formatOverlayTime(seconds));setInvalid(false);},[seconds]);
+  const commit=()=>{const value=parseOverlayTime(draft);if(value===null){setInvalid(true);return;}setInvalid(false);setDraft(formatOverlayTime(value));onCommit(value);};
+  return <input aria-label={label} aria-invalid={invalid} title="HH:MM:SS.ffff" style={{display:"block",width:"10.5rem",borderColor:invalid?"#ef4444":undefined}} value={draft} onChange={e=>setDraft(e.target.value)} onBlur={commit} onKeyDown={e=>{if(e.key==="Enter")e.currentTarget.blur();}}/>;
+}
+function overlayFontSize(text:string,requested:number,horizontal:boolean):number {
+  const lines=text.split("\\n"),longest=Math.max(1,...lines.map(line=>[...line].reduce((n,ch)=>n+(ch===" "?0.35:/[ilI.,'!]/.test(ch)?0.32:/[MW@]/.test(ch)?0.9:0.62),0)));
+  const width=horizontal?1920:1080,height=horizontal?1080:1920;
+  return Math.max(10,Math.min(requested,Math.floor((width*.78-32)/(longest*.99)),Math.floor((height*.66-32)/(lines.length*1.35))));
+}
 function formatMinutesSeconds(seconds: number): string {
   const total = Math.max(0, Math.round(seconds * 10));
   const minutes = Math.floor(total / 600);
@@ -821,10 +842,20 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
                   <button type="button" className="secondary-button" onClick={()=>setTextOverlays(v=>v.filter((_,i)=>i!==index))}>Remover</button>
                 </div>
               </div>
-              <label style={{display:"block",marginTop:"0.5rem"}}>Texto <input style={{width:"100%",display:"block"}} maxLength={180} value={item.text} onChange={e=>update({text:e.target.value})}/></label>
+              <label style={{display:"block",marginTop:"0.5rem"}}>Texto
+                <textarea id={"bej-text-overlay-"+index} rows={Math.max(1,item.text.split("\\n").length)} style={{width:"100%",display:"block",resize:"vertical"}} maxLength={180} value={item.text} onChange={e=>update({text:e.target.value.replace(/\\r/g,"")})}/>
+              </label>
+              <button type="button" className="secondary-button" title="Inserir quebra de linha na posição do cursor" aria-label="Inserir quebra de linha" onClick={()=>{
+                const field=document.getElementById("bej-text-overlay-"+index) as HTMLTextAreaElement|null;
+                if(!field)return;
+                const start=field.selectionStart,end=field.selectionEnd;
+                if(item.text.length-(end-start)>=180)return;
+                update({text:item.text.slice(0,start)+"\\n"+item.text.slice(end)});
+                requestAnimationFrame(()=>{field.focus();field.setSelectionRange(start+1,start+1);});
+              }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 10 4 15l5 5"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg></button>
               <div style={{display:"flex",flexWrap:"wrap",gap:"0.75rem",marginTop:"0.5rem"}}>
-                <label>Início (segundos)<input type="number" min={0} step={0.1} style={{display:"block",width:"7rem"}} value={item.startSeconds} onChange={e=>update({startSeconds:Number(e.target.value)})}/></label>
-                <label>Fim (segundos)<input type="number" min={0} step={0.1} style={{display:"block",width:"7rem"}} value={item.endSeconds} onChange={e=>update({endSeconds:Number(e.target.value)})}/></label>
+                <label>Início (HH:MM:SS.ffff)<OverlayTimeInput label="Início da frase" seconds={item.startSeconds} onCommit={startSeconds=>update({startSeconds})}/></label>
+                <label>Fim (HH:MM:SS.ffff)<OverlayTimeInput label="Fim da frase" seconds={item.endSeconds} onCommit={endSeconds=>update({endSeconds})}/></label>
                 <label>X (%)<input type="number" min={0} max={100} style={{display:"block",width:"5rem"}} value={item.xPercent} onChange={e=>update({xPercent:Number(e.target.value)})}/></label>
                 <label>Y (%)<input type="number" min={0} max={100} style={{display:"block",width:"5rem"}} value={item.yPercent} onChange={e=>update({yPercent:Number(e.target.value)})}/></label>
                 <label>Tamanho da fonte<input type="number" min={20} max={100} style={{display:"block",width:"6rem"}} value={item.fontSize} onChange={e=>update({fontSize:Number(e.target.value)})}/></label>
@@ -834,7 +865,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               </div>
               <div style={{position:"relative",marginTop:"0.75rem",background:"#172338",borderRadius:"8px",maxWidth:horizontal?"420px":"240px",aspectRatio:horizontal?"16/9":"9/16",padding:"10%"}}>
                 <div style={{position:"relative",width:"100%",height:"100%",border:"1px dashed #88aaff"}}>
-                  <div style={{position:"absolute",left:item.xPercent+"%",top:item.yPercent+"%",transform:"translate(-50%,-50%)",background:item.backgroundColor,color:item.textColor,fontWeight:800,fontSize:"12px",padding:"5px",borderRadius:"4px",textAlign:"center",maxWidth:"85%",overflowWrap:"anywhere"}}>{item.text}</div>
+                  <div style={{position:"absolute",left:"clamp(0px, "+item.xPercent+"%, 100%)",top:item.yPercent+"%",transform:"translate(-50%,-50%)",background:item.backgroundColor,color:item.textColor,fontWeight:800,fontSize:(overlayFontSize(item.text,item.fontSize,horizontal)/(horizontal?1920:1080)* (horizontal?336:192))+"px",padding:"3px",borderRadius:"4px",textAlign:"center",whiteSpace:"pre",lineHeight:1.35,maxWidth:"100%"}}>{item.text}</div>
                 </div>
               </div>
               <small>Prévia esquemática. As faixas serão renderizadas na área protegida.</small>
