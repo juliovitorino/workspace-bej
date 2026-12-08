@@ -90,6 +90,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
+  const [exactSearch, setExactSearch] = useState(false);
   const [globalTopics, setGlobalTopics] = useState<SmallTalkTopic[]>([]);
   const [globalSearchLoading, setGlobalSearchLoading] = useState(false);
   const [globalSearchError, setGlobalSearchError] = useState('');
@@ -629,31 +630,80 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     return () => controller.abort();
   }, [Boolean(query.trim()), topics, globalTopics]);
 
-  function searchAnswerExcerpt(answer: string, search: string): string {
-    const normalize = (value: string) => value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase();
-    const position = normalize(answer).indexOf(normalize(search.trim()));
+  // Match complete words (or an exact phrase), not accidental substrings.
+  const normalizeSearch = (value: string) =>
+    value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+
+  function hasSearchTerm(text: string, term: string): boolean {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('(^|[^\\p{L}\\p{N}])' + escaped, 'u').test(text);
+  }
+
+  function searchAnswerExcerpt(answer: string, search: string, exact: boolean): string {
+    const normalized = normalizeSearch(answer);
+    const tokens = exact ? [normalizeSearch(search.trim())] : normalizeSearch(search.trim()).split(/\s+/).filter(Boolean);
+    const positions = tokens.map(token => normalized.indexOf(token)).filter(position => position >= 0);
+    const position = positions.length ? Math.min(...positions) : -1;
     if (position < 0) return answer.slice(0, 210);
     const start = Math.max(0, position - 65);
-    const end = Math.min(answer.length, position + search.trim().length + 110);
+    const end = Math.min(answer.length, position + 145);
     return (start ? '…' : '') + answer.slice(start, end) + (end < answer.length ? '…' : '');
   }
 
+  function highlightSearch(text: string): React.ReactNode {
+    const terms = exactSearch ? [normalizeSearch(query.trim())] : normalizeSearch(query.trim()).split(/\s+/).filter(Boolean);
+    if (!terms.length) return text;
+    const normalized = normalizeSearch(text);
+    const matches: Array<{ start: number; end: number }> = [];
+    terms.forEach(term => {
+      let from = 0;
+      while (from < normalized.length) {
+        const at = normalized.indexOf(term, from);
+        if (at < 0) break;
+        if (exactSearch || at === 0 || !/[\p{L}\p{N}]/u.test(normalized[at - 1])) {
+          matches.push({ start: at, end: at + term.length });
+        }
+        from = at + term.length;
+      }
+    });
+    if (!matches.length) return text;
+    matches.sort((a, b) => a.start - b.start || b.end - a.end);
+    const parts: React.ReactNode[] = [];
+    let cursor = 0;
+    matches.forEach(match => {
+      if (match.start < cursor) return;
+      if (match.start > cursor) parts.push(text.slice(cursor, match.start));
+      parts.push(<mark key={match.start} className="small-talk-search-highlight">{text.slice(match.start, match.end)}</mark>);
+      cursor = match.end;
+    });
+    parts.push(text.slice(cursor));
+    return parts;
+  }
+
   const globalResults = useMemo(() => {
-    const normalize = (value: string) => value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase();
-    const term = normalize(query.trim());
-    if (!term) return [];
+    const phrase = normalizeSearch(query.trim());
+    const tokens = phrase.split(/\s+/).filter(Boolean);
+    if (!tokens.length) return [];
     return globalTopics.flatMap(loaded => {
       const ids = new Set(loaded.items.map(item => item.id));
       const local = Object.values(customItems).filter(entry => entry.topicId === loaded.topicId && !entry.deleted && !ids.has(entry.item.id)).map(entry => entry.item);
       return [...loaded.items, ...local].filter(item => item.enabled && Boolean(questionFor(item).trim())).flatMap(item => {
         const question = questionFor(item);
         const answer = answerFor(item);
-        const questionMatch = normalize(question).includes(term);
-        const answerMatch = normalize(answer).includes(term);
-        return questionMatch || answerMatch ? [{ topicId: loaded.topicId, topicTitle: topicDisplayName(loaded.title), item, question, answer, questionMatch, answerMatch }] : [];
+        const normalizedQuestion = normalizeSearch(question);
+        const normalizedAnswer = normalizeSearch(answer);
+        const inQuestion = (term: string) => hasSearchTerm(normalizedQuestion, term);
+        const inAnswer = (term: string) => hasSearchTerm(normalizedAnswer, term);
+        const questionMatch = exactSearch ? normalizedQuestion.includes(phrase) : tokens.every(inQuestion);
+        const answerMatch = exactSearch ? normalizedAnswer.includes(phrase) : tokens.every(inAnswer);
+        const combinedMatch = !exactSearch && tokens.every(term => inQuestion(term) || inAnswer(term));
+        if (!questionMatch && !answerMatch && !combinedMatch) return [];
+        return [{ topicId: loaded.topicId, topicTitle: topicDisplayName(loaded.title), item, question, answer,
+          questionMatch: exactSearch ? questionMatch : tokens.some(inQuestion),
+          answerMatch: exactSearch ? answerMatch : tokens.some(inAnswer) }];
       });
     });
-  }, [query, globalTopics, customItems, questionOverrides, answerOverrides, personalAnswers]);
+  }, [query, exactSearch, globalTopics, customItems, questionOverrides, answerOverrides, personalAnswers]);
 
   // Resolve the originating topic before opening the existing presentation.
   useEffect(() => {
@@ -1126,7 +1176,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     </div>}
     <div className="small-talk-filters">
       <label>Tópico <select value={topicId} onChange={e => selectTopic(e.target.value)}><option value={ALL_TOPICS}>{allTopicsLabel}</option>{topics.map(t => <option key={t.id} value={t.id}>{topicDisplayName(t.sourceTitle)}</option>)}</select></label>
-      <label>Pesquisa global <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Pesquisar perguntas e respostas em todos os tópicos..." aria-controls="small-talk-global-search-results" /></label>
+      <label>Pesquisa global <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Digite termos, ex.: useful app" aria-controls="small-talk-global-search-results" /></label>
       <label>Nível <select value={level} onChange={e => setLevel(e.target.value as LevelFilter)}>{levelOptions.map(l => <option key={l} value={l}>{l === 'all' ? 'Todos' : l === 'unclassified' ? 'Sem classificação' : l.toUpperCase()}</option>)}</select></label>
       <label>Respostas <select value={answerStatusFilter} onChange={e => setAnswerStatusFilter(e.target.value as 'all' | 'pending' | 'answered')}><option value="all">Todas as perguntas</option><option value="pending">Somente sem resposta</option><option value="answered">Somente respondidas</option></select></label>
       <label><input type="checkbox" checked={favoritesOnly} onChange={e => setFavoritesOnly(e.target.checked)} /> Apenas favoritos</label>
@@ -1134,18 +1184,21 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       <label>Ordenar por ocorrências <select value={occurrenceSort} onChange={e => setOccurrenceSort(e.target.value as OccurrenceSort)}><option value="manual">Ordem personalizada</option><option value="most">Maior ocorrência primeiro</option><option value="least">Menor ocorrência primeiro</option></select></label>
     </div>
     {query.trim() && <section id="small-talk-global-search-results" className="small-talk-global-search" aria-label="Resultados da pesquisa global">
-      <h3>Resultados em todos os tópicos</h3>
+      <div className="small-talk-global-search-header">
+        <h3>Resultados em todos os tópicos</h3>
+        <label className="small-talk-exact-search-toggle"><input type="checkbox" role="switch" checked={exactSearch} onChange={e => setExactSearch(e.target.checked)} aria-label="Pesquisa exata" /> Pesquisa exata</label>
+      </div>
       {globalSearchLoading ? <p role="status">Pesquisando perguntas e respostas...</p> :
         globalSearchError ? <p role="alert">{globalSearchError}</p> :
         <>
-          <p role="status">{globalResults.length} {globalResults.length === 1 ? 'resultado encontrado' : 'resultados encontrados'} para “{query.trim()}”.</p>
+          <p role="status">{globalResults.length} {globalResults.length === 1 ? 'resultado encontrado' : 'resultados encontrados'} para “{query.trim()}” · {exactSearch ? "expressão exata" : "todos os termos"}.</p>
           {globalResults.length === 0 && <p>Nenhuma pergunta ou resposta encontrada.</p>}
           <div className="small-talk-global-search-list">
             {globalResults.map(result => <button type="button" key={result.topicId + ':' + result.item.id}
               className="small-talk-global-search-result" onClick={() => openGlobalSearchResult(result.topicId, result.item.id)}>
               <span className="small-talk-global-search-topic">{result.topicTitle}</span>
-              <strong>{result.question}</strong>
-              {result.answerMatch && <span className="small-talk-global-search-answer">{searchAnswerExcerpt(result.answer, query)}</span>}
+              <strong>{highlightSearch(result.question)}</strong>
+              {result.answerMatch && <span className="small-talk-global-search-answer">{highlightSearch(searchAnswerExcerpt(result.answer, query, exactSearch))}</span>}
               <span className="small-talk-global-search-meta">{result.questionMatch && result.answerMatch ? 'Pergunta e resposta' : result.questionMatch ? 'Pergunta' : 'Resposta'} · ▶ Abrir no Modo Apresentação</span>
             </button>)}
           </div>
