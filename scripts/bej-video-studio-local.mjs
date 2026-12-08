@@ -68,6 +68,38 @@ function addUsagePatternOverlay(file,pattern,start,duration){
  if(!raw.includes("[Events]")||!raw.includes("[V4+ Styles]"))throw Error("Formato de legendas ASS inválido.");
  writeFileSync(file,raw.replace("\n[Events]","\n"+style+"\n\n[Events]")+event,"utf-8");
 }
+function validateTextOverlays(data){
+ const items=data.textOverlays===undefined?[]:data.textOverlays;
+ if(!Array.isArray(items)||items.length>50)throw Error("Máximo de 50 frases sobrepostas.");
+ return items.map((item,index)=>{
+  if(!item||typeof item.text!=="string"||!item.text.trim()||item.text.length>180||/[\r\n]/.test(item.text)||
+   !Number.isFinite(item.startSeconds)||item.startSeconds<0||!Number.isFinite(item.endSeconds)||item.endSeconds<=item.startSeconds||
+   !Number.isFinite(item.xPercent)||item.xPercent<0||item.xPercent>100||!Number.isFinite(item.yPercent)||item.yPercent<0||item.yPercent>100||
+   !/^#[0-9a-fA-F]{6}$/.test(item.backgroundColor||"")||!/^#[0-9a-fA-F]{6}$/.test(item.textColor||"")||
+   !Number.isFinite(item.fontSize)||item.fontSize<20||item.fontSize>100||
+   (item.fadeMs!==undefined&&(!Number.isFinite(item.fadeMs)||item.fadeMs<0||item.fadeMs>1500)))
+    throw Error("Frase sobreposta inválida na posição "+(index+1));
+  return {...item,text:item.text.trim()};
+ });
+}
+function assColor(hex){return "&H00"+hex.slice(5,7)+hex.slice(3,5)+hex.slice(1,3)+"&";}
+function writeTextOverlaysAss(id,items,area){
+ const horizontal=id.startsWith("video-"),w=horizontal?1920:1080,h=horizontal?1080:1920;
+ const bottom=horizontal?10:(area?.bottomPercent??28);
+ const xMin=w*.10,xMax=w*.88,yMin=h*.12,yMax=h*(1-bottom/100);
+ const head="[Script Info]\nScriptType: v4.00+\nPlayResX: "+w+"\nPlayResY: "+h+"\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n";
+ const style=items.map((v,i)=>"Style: Banner"+i+",Arial,"+v.fontSize+","+assColor(v.textColor)+",&H00000000&,"+assColor(v.backgroundColor)+","+assColor(v.backgroundColor)+",-1,0,0,0,100,100,0,0,3,12,0,5,100,100,0,1").join("\n");
+ const events="\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"+items.map((v,i)=>{
+  const x=Math.round(xMin+(xMax-xMin)*v.xPercent/100),y=Math.round(yMin+(yMax-yMin)*v.yPercent/100);
+  const fade=Math.min(v.fadeMs??0,Math.floor((v.endSeconds-v.startSeconds)*500));
+  const tags="{\\pos("+x+","+y+")"+(fade?"\\fad("+fade+","+fade+")":"")+"}";
+  const safe=v.text.replace(/[{}\\]/g,"").replace(/,/g,",");
+  return "Dialogue: 0,"+assTime(v.startSeconds)+","+assTime(v.endSeconds)+",Banner"+i+",,0,0,0,,"+tags+safe;
+ }).join("\n")+"\n";
+ const file=join(productionPaths(id).work,".pilula-frases.ass");
+ writeFileSync(file,head+style+events,"utf-8");
+ return file;
+}
 function validateImageOverlays(data){
  const items=data.imageOverlays===undefined?[]:data.imageOverlays;
  if(!Array.isArray(items)||items.length>20)throw Error("Máximo de 20 mídias por vídeo.");
@@ -214,7 +246,7 @@ function safeCaptionArgs(id,area){
  return ["--safe-bottom-percent",String(area.bottomPercent)];
 }
 async function renderIntermediates(x){
- const {id,preview,subtitles,scriptFile,cues,overlays,pattern,patternStart,patternDuration,customCuts,timelineCuts,silence,skipSilenceCuts,approvedFile,cutsFile,manuallyCut,timelineCut,temporary,subtitleSafeArea}=x;
+ const {id,preview,subtitles,scriptFile,cues,overlays,textOverlays=[],pattern,patternStart,patternDuration,customCuts,timelineCuts,silence,skipSilenceCuts,approvedFile,cutsFile,manuallyCut,timelineCut,temporary,subtitleSafeArea}=x;
  const folder=productionPaths(id).work,first=join(folder,"pilula-intermediario-01.mp4"),second=join(folder,"pilula-intermediario-02.mp4"),silenced=join(folder,".pilula-final-base.mp4");
  const corrections=productionPaths(id).correctionsFile;
  writeFileSync(corrections,JSON.stringify(cues,null,2)+"\n","utf-8");
@@ -238,7 +270,7 @@ async function renderIntermediates(x){
  rmSync(second,{force:true});copyFileSync(source,second);
  await assertVideoStream(second,"Intermediário 2");
  await finalSilence(second,silenced,silence,id,skipSilenceCuts,remapImages(overlays,timelineCuts));
- await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin","-i",silenced,"-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary],"Renderização final");
+ await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin","-i",silenced,...(textOverlays.length?["-vf","ass="+writeTextOverlaysAss(id,textOverlays,subtitleSafeArea)]:[]),"-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary],"Renderização final");
  await assertVideoStream(temporary,"MP4 final");
 }
 async function videoDuration(file){
