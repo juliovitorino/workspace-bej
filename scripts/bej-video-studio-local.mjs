@@ -285,7 +285,12 @@ async function renderIntermediates(x){
    if(item.startSeconds>=finalDuration||item.endSeconds>finalDuration+0.1)throw Error("Frase sobreposta fora da duração final ("+finalDuration.toFixed(2)+"s). Ajuste início e fim após os cortes de silêncio.");
   }
  }
- await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin","-i",silenced,...(textOverlays.length?["-vf","ass="+writeTextOverlaysAss(id,textOverlays,subtitleSafeArea)]:[]),"-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary],"Renderização final");
+ const overlayAss=textOverlays.length?writeTextOverlaysAss(id,textOverlays,subtitleSafeArea):null;
+ if(overlayAss){
+  log("📝 Frases sobrepostas: "+textOverlays.length+" | arquivo ASS: "+overlayAss);
+  for(const item of textOverlays)log("📝 "+assTime(item.startSeconds)+" → "+assTime(item.endSeconds)+" | "+item.text.replace(/\\n/g," / "));
+ }
+ await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin","-i",silenced,...(overlayAss?["-vf","ass="+overlayAss]:[]),"-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary],"Renderização final");
  await assertVideoStream(temporary,"MP4 final");
 }
 async function videoDuration(file){
