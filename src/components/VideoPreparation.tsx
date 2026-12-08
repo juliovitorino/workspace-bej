@@ -752,7 +752,20 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       <article className="detail-panel" role="dialog" aria-modal="true" aria-label="Preparar vídeo" onMouseDown={event => event.stopPropagation()} style={{ maxWidth: "760px" }}>
         <button type="button" className="close-button" onClick={onClose} aria-label="Fechar">×</button>
         <h2>🎬 {horizontal ? "BEJ Video Studio — 16:9" : "Preparar vídeo"}</h2>
-        <section aria-label="Diagnóstico do ambiente" style={{border:"1px solid #888",borderRadius:"8px",padding:"0.75rem",marginBottom:"1rem"}}>
+                <style>{`
+          .bej-studio-fold {border:1px solid #64748b;border-radius:8px;margin:0.85rem 0;overflow:hidden}
+          .bej-studio-fold > summary {display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0.85rem 1rem;cursor:pointer;font-weight:700;list-style:none}
+          .bej-studio-fold > summary::-webkit-details-marker {display:none}
+          .bej-studio-fold > summary .bej-chevron {width:20px;height:20px;flex-shrink:0;transition:transform .15s ease}
+          .bej-studio-fold[open] > summary .bej-chevron {transform:rotate(180deg)}
+          .bej-studio-fold > section {margin:0!important;border:0!important;border-top:1px solid #64748b!important;border-radius:0!important}
+          .bej-studio-phrase {border-top:1px solid #777;margin-top:1rem}
+          .bej-studio-phrase > summary {display:flex;justify-content:space-between;align-items:center;gap:0.5rem;padding:0.75rem 0;cursor:pointer;list-style:none}
+          .bej-studio-phrase > summary::-webkit-details-marker {display:none}
+          .bej-studio-phrase > summary .bej-chevron {width:18px;height:18px;transition:transform .15s ease}
+          .bej-studio-phrase[open] > summary .bej-chevron {transform:rotate(180deg)}
+        `}</style>
+<details className="bej-studio-fold"><summary><span>🛡️ Diagnóstico do ambiente</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Diagnóstico do ambiente" style={{border:"1px solid #888",borderRadius:"8px",padding:"0.75rem",marginBottom:"1rem"}}>
           <div style={{display:"flex",alignItems:"center",gap:"0.5rem",flexWrap:"wrap"}}>
             <button type="button" className="secondary-button" aria-expanded={environmentOpen} onClick={()=>setEnvironmentOpen(v=>!v)}>🛡️ Diagnóstico do ambiente {environment?.ok?"✅":environment?"⚠️":""} {environmentOpen?"▴":"▾"}</button>
             <button type="button" className="secondary-button" disabled={environmentLoading} onClick={()=>void checkEnvironment()}>{environmentLoading?"⏳ Verificando...":"🔄 Revalidar ambiente"}</button>
@@ -763,7 +776,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             {environment&&!environment.ok&&<p role="alert"><strong>Corrija os itens ❌ antes de processar o vídeo.</strong></p>}
             {environment?.ok&&<p>Ambiente pronto. Alertas ⚠️ permitem continuar, mas merecem atenção.</p>}
           </>}
-        </section>
+        </section></details>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
           <span style={{ fontWeight: 600 }}>{horizontal ? "ID da produção:" : "ID da intenção:"}</span>
           <code style={{ overflowWrap: "anywhere", minWidth: 0, flex: "1 1 160px" }}>{intentionId}</code>
@@ -818,7 +831,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           <label>Duração (segundos) <input type="number" min={0.1} step={0.1} value={usagePatternDuration} onChange={event => setUsagePatternDuration(Number(event.target.value))} style={{ display: "block", width: "9rem" }}/></label>
         </div>
         <p>O padrão aparece no topo do MP4 durante o intervalo informado, após os cortes de fala e silêncio. Não altera as legendas inferiores.</p>
-{!horizontal && <section aria-label="Área segura das legendas 9:16" style={{border:"1px solid #888",borderRadius:"8px",padding:"1rem",margin:"1rem 0"}}>
+{!horizontal && <details className="bej-studio-fold"><summary><span>📱 Área segura das legendas</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Área segura das legendas 9:16" style={{border:"1px solid #888",borderRadius:"8px",padding:"1rem",margin:"1rem 0"}}>
 <h3>📱 Área segura das legendas · Shorts / TikTok / Reels</h3>
 <p>Reserve espaço para os controles das plataformas. As guias são apenas visuais e não aparecem no MP4. Projetos antigos preservam a posição original.</p>
 <div style={{display:"flex",gap:"1rem",flexWrap:"wrap",alignItems:"center"}}>
@@ -830,8 +843,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
 <div style={{position:"absolute",inset:0,display:"grid",placeItems:"center",color:"#cbd5e1",fontSize:"12px"}}>Vídeo 9:16</div>
 {showSafeAreaGuide&&<><div style={{position:"absolute",top:0,left:0,right:0,height:"10%",background:"rgba(225,70,70,.35)"}}/><div style={{position:"absolute",right:0,top:"15%",bottom:0,width:"16%",background:"rgba(225,70,70,.35)"}}/><div style={{position:"absolute",bottom:0,left:0,right:0,height:subtitleSafeArea.bottomPercent+"%",background:"rgba(225,70,70,.35)"}}/></>}
 <div style={{position:"absolute",bottom:(subtitleSafeArea.bottomPercent+2)+"%",left:"8%",right:"20%",textAlign:"center",color:"white",fontWeight:700,fontSize:"11px",textShadow:"0 1px 3px black"}}>Legenda de exemplo</div></div>
-<small>Medidas aproximadas e ajustáveis. A margem afeta legendas renderizadas, não cortes nem áudio.</small></section>}
-        <section aria-label="Frases sobrepostas" style={{margin:"1rem 0",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
+<small>Medidas aproximadas e ajustáveis. A margem afeta legendas renderizadas, não cortes nem áudio.</small></section></details>}
+        <details className="bej-studio-fold"><summary><span>📝 Frases sobrepostas</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Frases sobrepostas" style={{margin:"1rem 0",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>📝 Frases sobrepostas · {horizontal ? "16:9" : "9:16"}</h3>
           <p>Faixas de texto no tempo final do vídeo, após cortes e silêncios. Posição X/Y dentro da área protegida.</p>
           <button type="button" className="secondary-button" disabled={textOverlays.length>=50} onClick={()=>setTextOverlays(v=>[...v,{text:"ON TOP OF THAT...",startSeconds:0,endSeconds:3.5,xPercent:50,yPercent:50,backgroundColor:"#C90019",textColor:"#FFFFFF",fontSize:60,fadeMs:0}])}>+ Adicionar frase</button>
@@ -862,7 +875,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           </div>}
           {textOverlays.map((item,index)=>{
             const update=(patch:Partial<VideoTextOverlay>)=>setTextOverlays(v=>v.map((x,i)=>i===index?{...x,...patch}:x));
-            return <div key={index} style={{borderTop:"1px solid #777",marginTop:"1rem",paddingTop:"0.75rem"}}>
+            return <details key={index} className="bej-studio-phrase"><summary><span><strong>Frase {index+1}</strong></span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div style={{paddingBottom:"0.75rem"}}>
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:"0.5rem",flexWrap:"wrap"}}>
                 <strong onClick={()=>setSelectedOverlayIndex(index)} style={{cursor:"pointer",color:selectedOverlayIndex===index?"#facc15":undefined}}>Frase {index+1}</strong>
                 <div style={{display:"flex",gap:"0.5rem"}}>
@@ -891,10 +904,10 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
                 <label>Texto<input type="color" style={{display:"block"}} value={item.textColor} onChange={e=>update({textColor:e.target.value})}/></label>
                 <label>Fade (ms)<input type="number" min={0} max={1500} step={50} style={{display:"block",width:"6rem"}} value={item.fadeMs??0} onChange={e=>update({fadeMs:Number(e.target.value)})}/></label>
               </div>
-            </div>;
+            </div></details>;
           })}
-        </section>
-        <section aria-label="Biblioteca local de imagens" style={{ margin: "1rem 0", padding: "1rem", border: "1px solid #888", borderRadius: "8px" }}>
+        </section></details>
+        <details className="bej-studio-fold"><summary><span>🎬 B-roll — Imagens e vídeos</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Biblioteca local de imagens" style={{ margin: "1rem 0", padding: "1rem", border: "1px solid #888", borderRadius: "8px" }}>
           <h3>🎬 B-roll: imagens e vídeos da pasta videos/{intentionId}/</h3>
           <p>Prepare no Windows ou no MacBook. Apenas nomes e configurações entram no projeto JSON; os arquivos de mídia não são enviados ao GitHub. Use JPG, PNG, MP4 ou MOV. O Split Screen mantém sua narração e permite escolher a proporção e a posição da mídia.</p>
           <p style={{ overflowWrap: "anywhere" }}><code>videos/{intentionId}/</code></p>
@@ -950,8 +963,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             </button>
           </div>)}
           {imageOverlays.length > 0 && <p>Salve a produção ou exporte o projeto JSON para conservar os posicionamentos e tempos.</p>}
-        </section>
-        <section aria-label="Configuração de cortes de silêncio" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
+        </section></details>
+        <details className="bej-studio-fold"><summary><span>✂️ Cortes de silêncio</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Configuração de cortes de silêncio" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>✂️ Cortes de silêncio — última etapa da edição</h3>
           <p>O BEJ gera primeiro um MP4 intermediário com B-roll, padrão de uso e legendas revisadas; depois cria outro intermediário com os cortes personalizados e de tesoura. Só então remove os silêncios, preservando a sincronização entre áudio e elementos já incorporados ao vídeo.</p>
           {horizontal&&<label style={{display:"flex",gap:"0.5rem",alignItems:"center",marginBottom:"0.9rem"}}><input type="checkbox" checked={skipSilenceCuts} onChange={event=>setSkipSilenceCuts(event.target.checked)} /> Não cortar os silêncios</label>}
@@ -960,7 +973,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             <input type="range" min={min} max={max} step={0.05} value={silenceSettings[key]} onChange={event=>setSilenceSettings(current=>({...current,[key]:Number(event.target.value)}))} style={{display:"block",width:"100%"}} />
           </label>)}
           <button type="button" onClick={()=>setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)})}>Restaurar padrão recomendado</button>
-        </section>
+        </section></details>
         <p>Entrada: <code>videos/{intentionId}/{intentionId}.mp4</code>. Saída: <code>videos/{intentionId}/pilula-editado.mp4</code>.</p>
         <button type="button" className="primary-button" disabled={generating || !script.trim()} onClick={() => void generateVideo(false)}>
           {generating ? "⏳ Gerando vídeo..." : "🎬 Gerar vídeo"}
@@ -969,7 +982,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           {generating?"⏳ Processando...":"✏️ Transcrever e revisar legendas"}
         </button>}
         {(savedSubtitlesAvailable || Boolean(importedSubtitleReview?.length) || Boolean(productions.find(item=>item.id===selectedId)?.correctedSubtitles?.length)) && <button type="button" className="secondary-button" disabled={generating} onClick={()=>void reopenReviewedSubtitles()} style={{marginLeft:"0.5rem"}}>✏️ Editar legendas ✂️</button>}
-        {subtitleCues.length>0&&<section ref={subtitleEditorRef} aria-label="Revisão manual das legendas em inglês" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
+        {subtitleCues.length>0&&<details className="bej-studio-fold"><summary><span>✏️ Revisão de legendas</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section ref={subtitleEditorRef} aria-label="Revisão manual das legendas em inglês" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"0.75rem",flexWrap:"wrap"}}>
             <h3 style={{margin:0}}>✏️ Revisar legendas em inglês</h3>
             <div style={{display:"flex",gap:"0.4rem"}} aria-label="Histórico de edição das legendas">
@@ -1031,8 +1044,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             {generating?"⏳ Renderizando...":"🎬 Renderizar com correções"}
           </button>
           <p>As correções serão salvas na pasta local do vídeo. A renderização não repete o Whisper nem o corte de silêncios.</p>
-        </section>}
-        <section aria-label="Cortes manuais finais para YouTube" style={{marginTop:"1.25rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
+        </section></details>}
+        <details className="bej-studio-fold"><summary><span>✂️ Cortes manuais finais</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Cortes manuais finais para YouTube" style={{marginTop:"1.25rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>✂️ Cortes manuais finais</h3>
           <p>Etapa independente: os intervalos são removidos somente de <code>pilula-editado.mp4</code>, depois de concluída a renderização principal. O arquivo original é preservado.</p>
           <div style={{display:"flex",gap:"0.75rem",flexWrap:"wrap",alignItems:"end"}}>
@@ -1054,10 +1067,10 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             </li>)}
           </ol>}
           <p>Os intervalos ficam no JSON exportado como <code>finalManualCuts</code>. Após cada renderização completa, o Studio gera automaticamente <code>pilula-liberada-youtube.mp4</code>: aplica a lista quando houver cortes ou copia <code>pilula-editado.mp4</code> quando estiver vazia. O vídeo editado é preservado.</p>
-        </section>
+        </section></details>
         <p>Para usar no MacBook: execute <code>npm run studio</code> na raiz do repositório e abra o BEJ localmente com <code>npm run dev</code>. Esta versão remove silêncios, transcreve a fala e incorpora legendas e imagens temporizadas ao MP4 vertical. Revise as legendas: o reconhecimento pode errar. Os cortes por fala são aplicados antes dos silêncios e das legendas; revise o resultado antes de publicar.</p>
         {message && <p role="status">{message}</p>}
-        {!generating && timings && <section aria-label="Relatório de tempos do processamento" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
+        {!generating && timings && <details className="bej-studio-fold"><summary><span>⏱️ Tempos do processamento</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Relatório de tempos do processamento" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>⏱️ Tempos do processamento</h3>
           <table style={{width:"100%",borderCollapse:"collapse"}}>
             <thead><tr><th scope="col" style={{textAlign:"left",padding:"0.5rem"}}>Etapa</th><th scope="col" style={{textAlign:"right",padding:"0.5rem"}}>Tempo (HH:MM:SS)</th></tr></thead>
@@ -1068,7 +1081,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             </tbody>
           </table>
           <p>O total do fluxo soma a análise de cortes aprovada (quando realizada) e a edição/renderização, incluindo operações intermediárias. Etapas não executadas não aparecem na tabela.</p>
-        </section>}
+        </section></details>}
         {error && <p role="alert" style={{ color: "var(--bad)" }}>{error}</p>}
       </article>
 
