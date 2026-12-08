@@ -6,7 +6,7 @@
     "language": "es-ES",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1333,
+    "totalIntentions": 1338,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -57283,6 +57283,434 @@
           "id": "d34a5e68-8f9b-40c3-9154-926daecf3476",
           "exampleItem": "Es bueno ver que algunas cosas siguen siendo como eran antes.",
           "intent": "como eran antes"
+        }
+      ]
+    },
+    {
+      "id": "quando-se-trata-de-when-it-comes-to-8a31d5c2-7b49-4e60-9f12-3c84a7b6d205",
+      "intention": "Cuando se trata de... / En lo que respecta a...",
+      "pattern": "cuando se trata de + sustantivo / infinitivo",
+      "description": "Introduce un tema sobre el que se quiere expresar una opinión, preferencia, experiencia o valoración. Es útil en conversaciones cotidianas, entrevistas y conversaciones sobre trabajo, tecnología, estudios y hábitos. Puede aparecer al principio o en medio de la oración. Su equivalente habitual en inglés americano es «when it comes to + sustantivo / verbo en -ing».",
+      "category": "expressions",
+      "searchTerms": [
+        "cuando se trata de",
+        "cuando el tema es",
+        "cuando hablamos de",
+        "en lo que respecta a",
+        "cuando se trata del",
+        "cuando se trata de la"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])cuando\\s+se\\s+trata\\s+(?:de|del)\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])cuando\\s+el\\s+tema\\s+es\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])cuando\\s+hablamos\\s+(?:de|del)\\s+\\S+"
+      ],
+      "tags": [
+        "generador-de-frases",
+        "introducir-un-tema",
+        "opinión",
+        "preferencias",
+        "comparación",
+        "conversación-cotidiana",
+        "inglés-americano",
+        "inglés-hablado"
+      ],
+      "related": [],
+      "structure": "ESTRUCTURA: CUANDO SE TRATA DE + SUSTANTIVO / INFINITIVO, + ORACIÓN PRINCIPAL. Ejemplo: «Cuando se trata de aprender inglés, la constancia importa». Se usa el infinitivo tras «de»: «cuando se trata de aprender». También puede aparecer al final: «Soy muy cuidadoso cuando se trata de dinero». NEGATIVA: «Cuando se trata de tecnología, no me gusta perder el tiempo». INTERROGATIVA: «Cuando se trata de aprender inglés, ¿qué te funciona mejor?». En inglés, «when it comes to» lleva un sustantivo o un verbo en -ing, porque «to» es una preposición en esta expresión.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "2c01f7a4-8e53-4d29-9a61-b704e5c18320",
+          "exampleItem": "Cuando se trata de aprender inglés, la constancia es muy importante.",
+          "intent": "Cuando se trata de aprender inglés"
+        },
+        {
+          "id": "3d12a8b5-9f64-4e30-8b72-c815f6d29431",
+          "exampleItem": "Cuando se trata de tecnología, me gusta probar cosas nuevas.",
+          "intent": "Cuando se trata de tecnología"
+        },
+        {
+          "id": "4e23b9c6-a075-4f41-9c83-d926a7e30542",
+          "exampleItem": "Cuando se trata de viajar, prefiero ir en moto.",
+          "intent": "Cuando se trata de viajar"
+        },
+        {
+          "id": "5f34cad7-b186-4052-8d94-e037b8f41653",
+          "exampleItem": "Cuando el tema es la programación, tengo bastante experiencia.",
+          "intent": "Cuando el tema es la programación"
+        },
+        {
+          "id": "6045dbe8-c297-4163-9ea5-f148c9052764",
+          "exampleItem": "Cuando se trata de dinero, no me gusta correr riesgos innecesarios.",
+          "intent": "Cuando se trata de dinero"
+        },
+        {
+          "id": "7156ecf9-d3a8-4274-8fb6-a259da163875",
+          "exampleItem": "Cuando hablamos de salud, la prevención marca una gran diferencia.",
+          "intent": "Cuando hablamos de salud"
+        },
+        {
+          "id": "8267fd0a-e4b9-4385-90c7-b36aeb274986",
+          "exampleItem": "Cuando se trata de teletrabajo, la comunicación es esencial.",
+          "intent": "Cuando se trata de teletrabajo"
+        },
+        {
+          "id": "93780e1b-f5ca-4496-81d8-c47bfc385a97",
+          "exampleItem": "Cuando se trata de aprender idiomas, ¿qué te funciona mejor?",
+          "intent": "Cuando se trata de aprender idiomas"
+        },
+        {
+          "id": "a4891f2c-06db-45a7-92e9-d58c0d496ba8",
+          "exampleItem": "Cuando el tema es la comida brasileña, ¿cuál es tu plato favorito?",
+          "intent": "Cuando el tema es la comida brasileña"
+        },
+        {
+          "id": "b59a203d-17ec-46b8-83fa-e69d1e5a7cb9",
+          "exampleItem": "Cuando se trata de resolver problemas, no me rindo fácilmente.",
+          "intent": "Cuando se trata de resolver problemas"
+        }
+      ]
+    },
+    {
+      "id": "no-que-diz-respeito-a-as-far-as-concerned-9b42e6d3-8c50-4f71-8a23-4d95b8c7e316",
+      "intention": "En lo que respecta a... / En cuanto a... / En lo que concierne a...",
+      "pattern": "en lo que respecta a / en cuanto a + tema",
+      "description": "Delimita el tema o la perspectiva para los que es válida una afirmación. Se emplea en contextos profesionales y conversaciones elaboradas. En inglés, «as far as + sujeto + be + concerned» especifica el aspecto considerado; el verbo concuerda con el sujeto: «performance is» y «costs are». La variante «as far as I’m concerned» suele significar «en mi opinión» y debe interpretarse según el contexto.",
+      "category": "expressions",
+      "searchTerms": [
+        "en lo que respecta a",
+        "en lo que respecta al",
+        "en cuanto a",
+        "en cuanto al",
+        "en lo que concierne a",
+        "en lo que concierne al"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])en\\s+lo\\s+que\\s+(?:respecta|concierne)\\s+(?:a|al)\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])en\\s+cuanto\\s+(?:a|al)\\s+\\S+"
+      ],
+      "tags": [
+        "generador-de-frases",
+        "delimitación-del-tema",
+        "comparación",
+        "análisis",
+        "comunicación-profesional",
+        "inglés-americano",
+        "inglés-formal"
+      ],
+      "related": [],
+      "structure": "ESTRUCTURA: EN LO QUE RESPECTA A + TEMA, + ORACIÓN PRINCIPAL. Ejemplos: «En lo que respecta al rendimiento, el sistema es estable» y «En cuanto a los costes, debemos tener cuidado». En español, «a» y «el» se contraen en «al». NEGATIVA: «En lo que concierne a la seguridad, no tenemos problemas importantes». INTERROGATIVA: «En lo que respecta al rendimiento, ¿qué debemos mejorar?». El equivalente inglés «as far as + sujeto + is/are + concerned» exige concordancia; «as far as I’m concerned» suele expresar una opinión personal. En conversaciones informales, «cuando se trata de» puede resultar más natural.",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "c6ab314e-28fd-47c9-940b-f7ae2f6b8dca",
+          "exampleItem": "En lo que respecta al rendimiento, el sistema ha mejorado mucho.",
+          "intent": "En lo que respecta al rendimiento"
+        },
+        {
+          "id": "d7bc425f-390e-48da-851c-08bf307c9edb",
+          "exampleItem": "En lo que respecta a la seguridad, todavía tenemos que mejorar.",
+          "intent": "En lo que respecta a la seguridad"
+        },
+        {
+          "id": "e8cd5360-4a1f-49eb-962d-19c0418dafec",
+          "exampleItem": "En cuanto a los costes, debemos tener más cuidado.",
+          "intent": "En cuanto a los costes"
+        },
+        {
+          "id": "f9de6471-5b20-4afc-873e-2ad1529eb0fd",
+          "exampleItem": "En lo que respecta a la calidad, no podemos conformarnos con menos.",
+          "intent": "En lo que respecta a la calidad"
+        },
+        {
+          "id": "0aef7582-6c31-4b0d-984f-3be263afc10e",
+          "exampleItem": "En cuanto al calendario, vamos según lo previsto.",
+          "intent": "En cuanto al calendario"
+        },
+        {
+          "id": "1bf08693-7d42-4c1e-8950-4cf374b0d21f",
+          "exampleItem": "En lo que concierne a la privacidad, no tenemos grandes problemas.",
+          "intent": "En lo que concierne a la privacidad"
+        },
+        {
+          "id": "2c0197a4-8e53-4d2f-9a61-5d0485c1e320",
+          "exampleItem": "En lo que respecta a la experiencia de usuario, tenemos que simplificar la interfaz.",
+          "intent": "En lo que respecta a la experiencia de usuario"
+        },
+        {
+          "id": "3d12a8b5-9f64-4e30-8b72-6e1596d2f431",
+          "exampleItem": "En cuanto al mantenimiento, la nueva arquitectura es más sencilla.",
+          "intent": "En cuanto al mantenimiento"
+        },
+        {
+          "id": "4e23b9c6-a075-4f41-9c83-7f26a7e30542",
+          "exampleItem": "En lo que respecta al rendimiento, ¿qué debemos mejorar?",
+          "intent": "En lo que respecta al rendimiento"
+        },
+        {
+          "id": "5f34cad7-b186-4052-8d94-8037b8f41653",
+          "exampleItem": "En cuanto a los resultados, ¿estás satisfecho con el proyecto?",
+          "intent": "En cuanto a los resultados"
+        }
+      ]
+    },
+    {
+      "id": "com-relacao-a-regarding-0c53f7e4-9d61-4082-9b34-5ea6c9d8f427",
+      "intention": "Con relación a... / En relación con... / Sobre...",
+      "pattern": "con relación a / en relación con / sobre + tema",
+      "description": "Introduce directamente el tema de una comunicación, comentario, pregunta o actualización. Es habitual en correos electrónicos, reuniones y mensajes profesionales. Frente a «cuando se trata de», suele resultar más directo y profesional. También se utiliza en oraciones negativas y preguntas. Su equivalente inglés «regarding» ya funciona como preposición y no debe ir seguido de «to».",
+      "category": "expressions",
+      "searchTerms": [
+        "con relación a",
+        "con relación al",
+        "en relación con",
+        "en relación con el",
+        "sobre el tema",
+        "a propósito de",
+        "acerca de"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])con\\s+relación\\s+(?:a|al)\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])en\\s+relación\\s+con\\s+\\S+"
+      ],
+      "tags": [
+        "generador-de-frases",
+        "introducir-un-tema",
+        "comunicación-profesional",
+        "reuniones",
+        "correos-electrónicos",
+        "aclaraciones",
+        "inglés-americano",
+        "inglés-profesional"
+      ],
+      "related": [],
+      "structure": "ESTRUCTURA: CON RELACIÓN A / EN RELACIÓN CON + SUSTANTIVO O GRUPO NOMINAL, + ORACIÓN PRINCIPAL. Ejemplo: «Con relación al proyecto, tenemos que hablar de algunos detalles». También puede aparecer después de un sustantivo: «Tengo una pregunta en relación con el plazo». NEGATIVA: «En relación con tu solicitud, todavía no hemos tomado una decisión». INTERROGATIVA: «Con relación a la reunión, ¿hay alguna novedad?». En español son válidas «con relación a» y «en relación con». En inglés se dice «regarding the project», sin «to»; «with regard to the project» es otra opción. En contextos informales, «sobre» suele resultar natural.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "6145dbe8-c297-4163-9ea5-9148c9052764",
+          "exampleItem": "Con relación al proyecto, tenemos que hablar de algunos detalles.",
+          "intent": "Con relación al proyecto"
+        },
+        {
+          "id": "7256ecf9-d3a8-4274-8fb6-a259da163875",
+          "exampleItem": "En relación con la reunión, todavía no hemos recibido confirmación.",
+          "intent": "En relación con la reunión"
+        },
+        {
+          "id": "8367fd0a-e4b9-4385-90c7-b36aeb274986",
+          "exampleItem": "Con relación al plazo, necesitamos dos días más.",
+          "intent": "Con relación al plazo"
+        },
+        {
+          "id": "94780e1b-f5ca-4496-81d8-c47bfc385a97",
+          "exampleItem": "En relación con tu pregunta, voy a comprobar la información.",
+          "intent": "En relación con tu pregunta"
+        },
+        {
+          "id": "a5891f2c-06db-45a7-92e9-d58c0d496ba8",
+          "exampleItem": "Con relación al contrato, todavía tenemos algunas dudas.",
+          "intent": "Con relación al contrato"
+        },
+        {
+          "id": "b69a203d-17ec-46b8-83fa-e69d1e5a7cb9",
+          "exampleItem": "En relación con la propuesta, todavía no hemos tomado una decisión.",
+          "intent": "En relación con la propuesta"
+        },
+        {
+          "id": "c7ab314e-28fd-47c9-940b-f7ae2f6b8dca",
+          "exampleItem": "Con relación a la actualización, el sistema ya está funcionando.",
+          "intent": "Con relación a la actualización"
+        },
+        {
+          "id": "d8bc425f-390e-48da-851c-08bf307c9edb",
+          "exampleItem": "En relación con el pago, ¿has recibido alguna confirmación?",
+          "intent": "En relación con el pago"
+        },
+        {
+          "id": "e9cd5360-4a1f-49eb-962d-19c0418dafec",
+          "exampleItem": "Con relación a la documentación, ¿tenemos que cambiar algo?",
+          "intent": "Con relación a la documentación"
+        },
+        {
+          "id": "fade6471-5b20-4afc-873e-2ad1529eb0fd",
+          "exampleItem": "Tengo una pregunta con relación a la nueva funcionalidad.",
+          "intent": "con relación a la nueva funcionalidad"
+        }
+      ]
+    },
+    {
+      "id": "em-termos-de-in-terms-of-1d64a8f5-0e72-4193-8c45-6fb7d0e9a538",
+      "intention": "En términos de... / Desde el punto de vista de...",
+      "pattern": "en términos de / desde el punto de vista de + aspecto evaluado",
+      "description": "Delimita un criterio, dimensión o aspecto que se utiliza para evaluar, comparar o explicar una situación. Se emplea para hablar de rendimiento, coste, calidad, seguridad, productividad, experiencia y resultados. Es útil en conversaciones técnicas, presentaciones, entrevistas y análisis. A diferencia de «con relación a», destaca el criterio desde el que se considera algo. Su equivalente inglés habitual es «in terms of + sustantivo / verbo en -ing».",
+      "category": "expressions",
+      "searchTerms": [
+        "en términos de",
+        "desde el punto de vista de",
+        "desde el punto de vista del",
+        "desde la perspectiva de",
+        "en materia de",
+        "en términos de rendimiento",
+        "en términos de coste",
+        "en términos de calidad",
+        "en términos de seguridad"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])en\\s+términos\\s+(?:de|del)\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])desde\\s+el\\s+punto\\s+de\\s+vista\\s+\\S+"
+      ],
+      "tags": [
+        "generador-de-frases",
+        "análisis",
+        "comparación",
+        "criterios",
+        "rendimiento",
+        "evaluación",
+        "comunicación-profesional",
+        "inglés-americano",
+        "inglés-técnico"
+      ],
+      "related": [],
+      "structure": "ESTRUCTURA: EN TÉRMINOS DE + SUSTANTIVO O GRUPO NOMINAL, + ORACIÓN PRINCIPAL. Ejemplo: «En términos de rendimiento, el nuevo sistema es mucho más rápido». Destaca el aspecto analizado: «En términos de coste, esta opción es mejor». NEGATIVA: «En términos de seguridad, todavía no hemos avanzado lo suficiente». INTERROGATIVA: «En términos de rendimiento, ¿qué solución es mejor?». «Con relación al rendimiento» introduce el tema; «en términos de rendimiento» indica el criterio de evaluación. También se puede decir «desde el punto de vista financiero». En inglés, «in terms of» puede ir seguido de un verbo en -ing y no requiere «the» ante conceptos generales como «performance», «cost» o «quality».",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "0bef7582-6c31-4b0d-984f-3be263afc10e",
+          "exampleItem": "En términos de rendimiento, el nuevo sistema es mucho más rápido.",
+          "intent": "En términos de rendimiento"
+        },
+        {
+          "id": "1cf08693-7d42-4c1e-8950-4cf374b0d21f",
+          "exampleItem": "En términos de coste, esta solución es más barata.",
+          "intent": "En términos de coste"
+        },
+        {
+          "id": "2d0197a4-8e53-4d2f-9a61-5d0485c1e320",
+          "exampleItem": "En términos de calidad, hemos mejorado mucho.",
+          "intent": "En términos de calidad"
+        },
+        {
+          "id": "3e12a8b5-9f64-4e30-8b72-6e1596d2f431",
+          "exampleItem": "Desde el punto de vista de la seguridad, tenemos que ser más cuidadosos.",
+          "intent": "Desde el punto de vista de la seguridad"
+        },
+        {
+          "id": "4f23b9c6-a075-4f41-9c83-7f26a7e30542",
+          "exampleItem": "En términos de productividad, trabajar desde casa me funciona muy bien.",
+          "intent": "En términos de productividad"
+        },
+        {
+          "id": "5034cad7-b186-4052-8d94-8037b8f41653",
+          "exampleItem": "En términos de experiencia, nuestro equipo está bien preparado.",
+          "intent": "En términos de experiencia"
+        },
+        {
+          "id": "6145dbe8-c297-4163-9ea5-9148c9052765",
+          "exampleItem": "En términos de seguridad, todavía no hemos avanzado lo suficiente.",
+          "intent": "En términos de seguridad"
+        },
+        {
+          "id": "7256ecf9-d3a8-4274-8fb6-a259da163876",
+          "exampleItem": "En términos de rendimiento, ¿qué solución es mejor?",
+          "intent": "En términos de rendimiento"
+        },
+        {
+          "id": "8367fd0a-e4b9-4385-90c7-b36aeb274987",
+          "exampleItem": "Desde el punto de vista financiero, ¿tiene sentido esta decisión?",
+          "intent": "Desde el punto de vista financiero"
+        },
+        {
+          "id": "94780e1b-f5ca-4496-81d8-c47bfc385a98",
+          "exampleItem": "En términos de aprender inglés, la práctica diaria marca una gran diferencia.",
+          "intent": "En términos de aprender inglés"
+        }
+      ]
+    },
+    {
+      "id": "no-que-tange-a-with-regard-to-2e75b906-1f83-42a4-9d56-70c8e1fab649",
+      "intention": "En lo que atañe a... / En lo que se refiere a... / En lo tocante a...",
+      "pattern": "en lo que atañe a / en lo que se refiere a / en lo tocante a + tema",
+      "description": "Introduce un tema de manera formal, especialmente en informes, documentos, presentaciones, reuniones de empresa y comunicaciones institucionales. Corresponde a la expresión inglesa «with regard to» y es una alternativa formal a «sobre». En inglés americano, «with regard to» es una construcción establecida; aunque «with regards to» aparece en el uso informal, se prefiere la forma sin «s» en la escritura profesional.",
+      "category": "expressions",
+      "searchTerms": [
+        "en lo que atañe a",
+        "en lo que atañe al",
+        "en lo que se refiere a",
+        "en lo que se refiere al",
+        "en lo tocante a",
+        "en lo tocante al",
+        "con respecto a",
+        "con respecto al"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])en\\s+lo\\s+que\\s+(?:atañe|se\\s+refiere)\\s+(?:a|al)\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])en\\s+lo\\s+tocante\\s+(?:a|al)\\s+\\S+"
+      ],
+      "tags": [
+        "generador-de-frases",
+        "introducir-un-tema",
+        "comunicación-formal",
+        "comunicación-profesional",
+        "informes",
+        "documentación",
+        "presentaciones",
+        "inglés-americano",
+        "inglés-formal"
+      ],
+      "related": [],
+      "structure": "ESTRUCTURA: EN LO QUE ATAÑE A / EN LO QUE SE REFIERE A / EN LO TOCANTE A + TEMA, + ORACIÓN PRINCIPAL. Ejemplo: «En lo que atañe a la seguridad, debemos revisar nuestros procedimientos». También puede aparecer en medio de una frase: «Tenemos algunas inquietudes en lo que se refiere a la privacidad de los datos». NEGATIVA: «En lo que se refiere al contrato, todavía no hemos llegado a un acuerdo». INTERROGATIVA: «En lo que se refiere al cumplimiento normativo, ¿estamos cumpliendo todos los requisitos?». Estas expresiones son apropiadas para la escritura profesional; «sobre» resulta más conciso y «cuando se trata de» suele ser más natural en conversaciones informales. En inglés se recomienda «with regard to», sin «s» en «regard»; también existe «in regard to».",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "a5891f2c-06db-45a7-92e9-d58c0d496ba9",
+          "exampleItem": "En lo que atañe a la seguridad, debemos revisar nuestros procedimientos.",
+          "intent": "En lo que atañe a la seguridad"
+        },
+        {
+          "id": "b69a203d-17ec-46b8-83fa-e69d1e5a7cba",
+          "exampleItem": "En lo que se refiere al contrato, todavía no hemos llegado a un acuerdo.",
+          "intent": "En lo que se refiere al contrato"
+        },
+        {
+          "id": "c7ab314e-28fd-47c9-940b-f7ae2f6b8dcb",
+          "exampleItem": "En lo tocante a la documentación, se han actualizado todos los archivos.",
+          "intent": "En lo tocante a la documentación"
+        },
+        {
+          "id": "d8bc425f-390e-48da-851c-08bf307c9edc",
+          "exampleItem": "En lo que atañe a la privacidad de los datos, tenemos que cumplir las normas.",
+          "intent": "En lo que atañe a la privacidad de los datos"
+        },
+        {
+          "id": "e9cd5360-4a1f-49eb-962d-19c0418dafed",
+          "exampleItem": "En lo que se refiere a la implementación, debemos seguir el plan.",
+          "intent": "En lo que se refiere a la implementación"
+        },
+        {
+          "id": "fade6471-5b20-4afc-873e-2ad1529eb0fe",
+          "exampleItem": "En lo tocante a los resultados, todavía no tenemos información suficiente.",
+          "intent": "En lo tocante a los resultados"
+        },
+        {
+          "id": "0bef7582-6c31-4b0d-984f-3be263afc10f",
+          "exampleItem": "En lo que atañe al presupuesto, no podemos superar el límite establecido.",
+          "intent": "En lo que atañe al presupuesto"
+        },
+        {
+          "id": "1cf08693-7d42-4c1e-8950-4cf374b0d220",
+          "exampleItem": "En lo que se refiere al cumplimiento normativo, ¿estamos cumpliendo todos los requisitos?",
+          "intent": "En lo que se refiere al cumplimiento normativo"
+        },
+        {
+          "id": "2d0197a4-8e53-4d2f-9a61-5d0485c1e321",
+          "exampleItem": "En lo que atañe a la arquitectura del sistema, ¿qué cambios son necesarios?",
+          "intent": "En lo que atañe a la arquitectura del sistema"
+        },
+        {
+          "id": "3e12a8b5-9f64-4e30-8b72-6e1596d2f432",
+          "exampleItem": "Tenemos algunas inquietudes en lo que se refiere a la protección de la información.",
+          "intent": "en lo que se refiere a la protección de la información"
         }
       ]
     }

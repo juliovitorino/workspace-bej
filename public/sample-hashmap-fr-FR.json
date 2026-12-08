@@ -6,7 +6,7 @@
     "language": "fr-FR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1333,
+    "totalIntentions": 1338,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -57852,6 +57852,420 @@
           "id": "d34a5e68-8f9b-40c3-9154-926daecf3476",
           "exampleItem": "Cela fait plaisir de voir que certaines choses sont encore comme autrefois.",
           "intent": "comme autrefois"
+        }
+      ]
+    },
+    {
+      "id": "quando-se-trata-de-when-it-comes-to-8a31d5c2-7b49-4e60-9f12-3c84a7b6d205",
+      "intention": "Quand il s’agit de… / Pour ce qui est de…",
+      "pattern": "quand il s’agit de + nom / infinitif",
+      "description": "Introduit un sujet sur lequel le locuteur souhaite exprimer une opinion, une préférence, une expérience ou une appréciation. En anglais américain parlé, « when it comes to + nom / verbe en -ing » est naturel en début ou en milieu de phrase. En français, on emploie notamment « quand il s’agit de » ou « pour ce qui est de », dans les conversations sur le travail, la technologie, les études et les habitudes.",
+      "category": "expressions",
+      "searchTerms": [
+        "quand il s’agit de",
+        "quand on parle de",
+        "pour ce qui est de",
+        "en matière de"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])quand\\s+il\\s+s[’']agit\\s+d(?:e\\s+|[’'])\\S+",
+        "(?<![\\p{L}\\p{N}_])quand\\s+on\\s+parle\\s+d(?:e\\s+|[’'])\\S+"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "introduire-un-sujet",
+        "opinion",
+        "préférences",
+        "comparaison",
+        "conversation-quotidienne",
+        "anglais-américain",
+        "anglais-parlé"
+      ],
+      "related": [],
+      "structure": "STRUCTURE EN ANGLAIS : WHEN IT COMES TO + NOM / VERBE EN -ING, + PROPOSITION PRINCIPALE. « When it comes to learning English, consistency matters » : « Quand il s’agit d’apprendre l’anglais, la régularité compte ». To est une préposition : on dit learning, et non learn. L’expression peut terminer la phrase : « I’m very careful when it comes to money » (« Je suis très prudent quand il s’agit d’argent »). NÉGATION : « Quand il s’agit de technologie, je n’aime pas perdre de temps ». QUESTION : « Quand il s’agit d’apprendre l’anglais, qu’est-ce qui marche le mieux pour toi ? ». En français, de peut être suivi d’un nom ou d’un infinitif. Cette construction introduit naturellement un thème dans une conversation.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "2c01f7a4-8e53-4d29-9a61-b704e5c18320",
+          "exampleItem": "Quand il s’agit d’apprendre l’anglais, la régularité est très importante.",
+          "intent": "Quand il s’agit d’apprendre l’anglais"
+        },
+        {
+          "id": "3d12a8b5-9f64-4e30-8b72-c815f6d29431",
+          "exampleItem": "Quand il s’agit de technologie, j’aime essayer de nouvelles choses.",
+          "intent": "Quand il s’agit de technologie"
+        },
+        {
+          "id": "4e23b9c6-a075-4f41-9c83-d926a7e30542",
+          "exampleItem": "Quand il s’agit de voyager, je préfère me déplacer à moto.",
+          "intent": "Quand il s’agit de voyager"
+        },
+        {
+          "id": "5f34cad7-b186-4052-8d94-e037b8f41653",
+          "exampleItem": "Quand on parle de programmation, j’ai pas mal d’expérience.",
+          "intent": "Quand on parle de programmation"
+        },
+        {
+          "id": "6045dbe8-c297-4163-9ea5-f148c9052764",
+          "exampleItem": "Quand il s’agit d’argent, je n’aime pas prendre de risques inutiles.",
+          "intent": "Quand il s’agit d’argent"
+        },
+        {
+          "id": "7156ecf9-d3a8-4274-8fb6-a259da163875",
+          "exampleItem": "Quand on parle de santé, la prévention fait une grande différence.",
+          "intent": "Quand on parle de santé"
+        },
+        {
+          "id": "8267fd0a-e4b9-4385-90c7-b36aeb274986",
+          "exampleItem": "Quand il s’agit de télétravail, la communication est essentielle.",
+          "intent": "Quand il s’agit de télétravail"
+        },
+        {
+          "id": "93780e1b-f5ca-4496-81d8-c47bfc385a97",
+          "exampleItem": "Quand il s’agit d’apprendre des langues, qu’est-ce qui marche le mieux pour toi ?",
+          "intent": "Quand il s’agit d’apprendre des langues"
+        },
+        {
+          "id": "a4891f2c-06db-45a7-92e9-d58c0d496ba8",
+          "exampleItem": "Quand on parle de cuisine brésilienne, quel est ton plat préféré ?",
+          "intent": "Quand on parle de cuisine brésilienne"
+        },
+        {
+          "id": "b59a203d-17ec-46b8-83fa-e69d1e5a7cb9",
+          "exampleItem": "Quand il s’agit de résoudre des problèmes, je ne baisse pas facilement les bras.",
+          "intent": "Quand il s’agit de résoudre des problèmes"
+        }
+      ]
+    },
+    {
+      "id": "no-que-diz-respeito-a-as-far-as-concerned-9b42e6d3-8c50-4f71-8a23-4d95b8c7e316",
+      "intention": "En ce qui concerne… / Quant à…",
+      "pattern": "en ce qui concerne + sujet / quant à + sujet",
+      "description": "Délimite le sujet ou le point de vue pour lequel une affirmation est valable. En anglais, « as far as + sujet + be + concerned » précise l’aspect considéré dans les échanges professionnels ou les conversations plus élaborées. Be s’accorde avec le sujet : « as far as performance is concerned », mais « as far as costs are concerned ». La variante « as far as I’m concerned » signifie souvent « à mon avis » et doit être interprétée séparément.",
+      "category": "expressions",
+      "searchTerms": [
+        "en ce qui concerne",
+        "quant à",
+        "quant au",
+        "quant aux"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])en\\s+ce\\s+qui\\s+concerne\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])quant\\s+(?:à|au|aux)\\s+\\S+"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "délimiter-un-sujet",
+        "comparaison",
+        "analyse",
+        "communication-professionnelle",
+        "anglais-américain",
+        "anglais-formel"
+      ],
+      "related": [],
+      "structure": "STRUCTURE EN ANGLAIS : AS FAR AS + SUJET + IS/ARE + CONCERNED, + PROPOSITION PRINCIPALE. « As far as performance is concerned, the system is stable » : « En ce qui concerne les performances, le système est stable ». « As far as costs are concerned, we need to be careful » : « Quant aux coûts, nous devons être prudents ». ACCORD : is au singulier, are au pluriel. NÉGATION : « En ce qui concerne la sécurité, nous n’avons pas de problèmes majeurs ». QUESTION : « En ce qui concerne les performances, que devrions-nous améliorer ? ». DISTINCTION : « As far as I’m concerned » signifie généralement « À mon avis » ou « Pour ma part ». Dans une conversation informelle en anglais, when it comes to est souvent plus naturel.",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "c6ab314e-28fd-47c9-940b-f7ae2f6b8dca",
+          "exampleItem": "En ce qui concerne les performances, le système s’est beaucoup amélioré.",
+          "intent": "En ce qui concerne les performances"
+        },
+        {
+          "id": "d7bc425f-390e-48da-851c-08bf307c9edb",
+          "exampleItem": "En ce qui concerne la sécurité, nous devons encore nous améliorer.",
+          "intent": "En ce qui concerne la sécurité"
+        },
+        {
+          "id": "e8cd5360-4a1f-49eb-962d-19c0418dafec",
+          "exampleItem": "Quant aux coûts, nous devons être plus prudents.",
+          "intent": "Quant aux coûts"
+        },
+        {
+          "id": "f9de6471-5b20-4afc-873e-2ad1529eb0fd",
+          "exampleItem": "En ce qui concerne la qualité, nous ne pouvons pas accepter moins.",
+          "intent": "En ce qui concerne la qualité"
+        },
+        {
+          "id": "0aef7582-6c31-4b0d-984f-3be263afc10e",
+          "exampleItem": "Quant au calendrier, nous respectons les délais.",
+          "intent": "Quant au calendrier"
+        },
+        {
+          "id": "1bf08693-7d42-4c1e-8950-4cf374b0d21f",
+          "exampleItem": "En ce qui concerne la confidentialité, nous n’avons pas de problèmes majeurs.",
+          "intent": "En ce qui concerne la confidentialité"
+        },
+        {
+          "id": "2c0197a4-8e53-4d2f-9a61-5d0485c1e320",
+          "exampleItem": "En ce qui concerne l’expérience utilisateur, nous devons simplifier l’interface.",
+          "intent": "En ce qui concerne l’expérience utilisateur"
+        },
+        {
+          "id": "3d12a8b5-9f64-4e30-8b72-6e1596d2f431",
+          "exampleItem": "Quant à la maintenance, la nouvelle architecture est plus simple.",
+          "intent": "Quant à la maintenance"
+        },
+        {
+          "id": "4e23b9c6-a075-4f41-9c83-7f26a7e30542",
+          "exampleItem": "En ce qui concerne les performances, que devrions-nous améliorer ?",
+          "intent": "En ce qui concerne les performances"
+        },
+        {
+          "id": "5f34cad7-b186-4052-8d94-8037b8f41653",
+          "exampleItem": "Quant aux résultats, es-tu satisfait du projet ?",
+          "intent": "Quant aux résultats"
+        }
+      ]
+    },
+    {
+      "id": "com-relacao-a-regarding-0c53f7e4-9d61-4082-9b34-5ea6c9d8f427",
+      "intention": "Concernant… / À propos de… / Au sujet de…",
+      "pattern": "concernant / à propos de / au sujet de + sujet",
+      "description": "Introduit directement le sujet d’une communication, d’un commentaire, d’une question ou d’une mise à jour. En anglais, « regarding + nom / groupe nominal » est fréquent dans les courriels, les réunions et les messages professionnels. Plus direct et professionnel que when it comes to, regarding peut aussi apparaître dans les phrases négatives et les questions. Cette préposition anglaise ne doit pas être suivie de to.",
+      "category": "expressions",
+      "searchTerms": [
+        "concernant",
+        "à propos de",
+        "au sujet de",
+        "en ce qui concerne"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])concernant\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])(?:à\\s+propos|au\\s+sujet)\\s+d(?:e\\s+|u\\s+|es\\s+|[’'])\\S+"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "introduire-un-sujet",
+        "communication-professionnelle",
+        "réunions",
+        "courriels",
+        "éclaircissements",
+        "anglais-américain",
+        "anglais-professionnel"
+      ],
+      "related": [],
+      "structure": "STRUCTURE EN ANGLAIS : REGARDING + NOM / GROUPE NOMINAL, + PROPOSITION PRINCIPALE. « Regarding the project, we need to discuss a few things » : « Concernant le projet, nous devons discuter de certains points ». L’expression peut suivre un nom : « I have a question regarding the deadline » (« J’ai une question concernant le délai »). NÉGATION : « Concernant votre demande, nous n’avons pas encore pris de décision ». QUESTION : « Concernant la réunion, avons-nous du nouveau ? ». ATTENTION : regarding est déjà une préposition ; regarding to the project est incorrect. On dit regarding the project ou with regard to the project. Dans les échanges informels, about est parfois plus naturel.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "6145dbe8-c297-4163-9ea5-9148c9052764",
+          "exampleItem": "Concernant le projet, nous devons discuter de quelques détails.",
+          "intent": "Concernant le projet"
+        },
+        {
+          "id": "7256ecf9-d3a8-4274-8fb6-a259da163875",
+          "exampleItem": "Concernant la réunion, nous n’avons pas encore reçu de confirmation.",
+          "intent": "Concernant la réunion"
+        },
+        {
+          "id": "8367fd0a-e4b9-4385-90c7-b36aeb274986",
+          "exampleItem": "Concernant le délai, il nous faut deux jours de plus.",
+          "intent": "Concernant le délai"
+        },
+        {
+          "id": "94780e1b-f5ca-4496-81d8-c47bfc385a97",
+          "exampleItem": "Concernant votre question, je vais vérifier l’information.",
+          "intent": "Concernant votre question"
+        },
+        {
+          "id": "a5891f2c-06db-45a7-92e9-d58c0d496ba8",
+          "exampleItem": "Concernant le contrat, nous avons encore quelques questions.",
+          "intent": "Concernant le contrat"
+        },
+        {
+          "id": "b69a203d-17ec-46b8-83fa-e69d1e5a7cb9",
+          "exampleItem": "Concernant la proposition, nous n’avons pas encore pris de décision.",
+          "intent": "Concernant la proposition"
+        },
+        {
+          "id": "c7ab314e-28fd-47c9-940b-f7ae2f6b8dca",
+          "exampleItem": "Concernant la mise à jour, le système fonctionne déjà.",
+          "intent": "Concernant la mise à jour"
+        },
+        {
+          "id": "d8bc425f-390e-48da-851c-08bf307c9edb",
+          "exampleItem": "Concernant le paiement, avez-vous reçu une confirmation ?",
+          "intent": "Concernant le paiement"
+        },
+        {
+          "id": "e9cd5360-4a1f-49eb-962d-19c0418dafec",
+          "exampleItem": "Concernant la documentation, devons-nous modifier quelque chose ?",
+          "intent": "Concernant la documentation"
+        },
+        {
+          "id": "fade6471-5b20-4afc-873e-2ad1529eb0fd",
+          "exampleItem": "J’ai une question concernant la nouvelle fonctionnalité.",
+          "intent": "concernant la nouvelle fonctionnalité"
+        }
+      ]
+    },
+    {
+      "id": "em-termos-de-in-terms-of-1d64a8f5-0e72-4193-8c45-6fb7d0e9a538",
+      "intention": "En termes de… / Du point de vue de…",
+      "pattern": "en termes de / du point de vue de + aspect évalué",
+      "description": "Délimite un critère, une dimension ou un aspect servant à évaluer, comparer ou expliquer une situation. En anglais américain, « in terms of + nom / verbe en -ing » permet de parler des performances, du coût, de la qualité, de la sécurité, de la productivité, de l’expérience ou des résultats. L’expression convient aux échanges techniques, aux présentations, aux entretiens et aux analyses. Contrairement à regarding, elle met généralement l’accent sur le critère d’évaluation.",
+      "category": "expressions",
+      "searchTerms": [
+        "en termes de",
+        "du point de vue de",
+        "du point de vue financier",
+        "en matière de",
+        "sous l’angle de"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])en\\s+termes\\s+d(?:e\\s+|[’'])\\S+",
+        "(?<![\\p{L}\\p{N}_])du\\s+point\\s+de\\s+vue\\s+\\S+"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "analyse",
+        "comparaison",
+        "critères",
+        "performances",
+        "évaluation",
+        "communication-professionnelle",
+        "anglais-américain",
+        "anglais-technique"
+      ],
+      "related": [],
+      "structure": "STRUCTURE EN ANGLAIS : IN TERMS OF + NOM / VERBE EN -ING, + PROPOSITION PRINCIPALE. « In terms of performance, the new system is much faster » : « En termes de performances, le nouveau système est beaucoup plus rapide ». L’expression précise le critère analysé. « In terms of cost, this option is better » : « En termes de coût, cette option est meilleure ». « In terms of learning English, practice is essential » : « Pour l’apprentissage de l’anglais, la pratique est essentielle ». NÉGATION : « En termes de sécurité, nous n’avons pas assez progressé ». QUESTION : « En termes de performances, quelle solution est la meilleure ? ». DISTINCTION : regarding performance introduit le sujet des performances, tandis que in terms of performance en fait le critère d’évaluation. En anglais, the n’est pas nécessaire devant un concept général comme performance, cost ou quality.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "0bef7582-6c31-4b0d-984f-3be263afc10e",
+          "exampleItem": "En termes de performances, le nouveau système est beaucoup plus rapide.",
+          "intent": "En termes de performances"
+        },
+        {
+          "id": "1cf08693-7d42-4c1e-8950-4cf374b0d21f",
+          "exampleItem": "En termes de coût, cette solution est moins chère.",
+          "intent": "En termes de coût"
+        },
+        {
+          "id": "2d0197a4-8e53-4d2f-9a61-5d0485c1e320",
+          "exampleItem": "En termes de qualité, nous avons fait de gros progrès.",
+          "intent": "En termes de qualité"
+        },
+        {
+          "id": "3e12a8b5-9f64-4e30-8b72-6e1596d2f431",
+          "exampleItem": "Du point de vue de la sécurité, nous devons être plus prudents.",
+          "intent": "Du point de vue de la sécurité"
+        },
+        {
+          "id": "4f23b9c6-a075-4f41-9c83-7f26a7e30542",
+          "exampleItem": "En termes de productivité, le télétravail me convient très bien.",
+          "intent": "En termes de productivité"
+        },
+        {
+          "id": "5034cad7-b186-4052-8d94-8037b8f41653",
+          "exampleItem": "En termes d’expérience, notre équipe est bien préparée.",
+          "intent": "En termes d’expérience"
+        },
+        {
+          "id": "6145dbe8-c297-4163-9ea5-9148c9052765",
+          "exampleItem": "En termes de sécurité, nous n’avons pas encore assez progressé.",
+          "intent": "En termes de sécurité"
+        },
+        {
+          "id": "7256ecf9-d3a8-4274-8fb6-a259da163876",
+          "exampleItem": "En termes de performances, quelle solution est la meilleure ?",
+          "intent": "En termes de performances"
+        },
+        {
+          "id": "8367fd0a-e4b9-4385-90c7-b36aeb274987",
+          "exampleItem": "Du point de vue financier, cette décision est-elle judicieuse ?",
+          "intent": "Du point de vue financier"
+        },
+        {
+          "id": "94780e1b-f5ca-4496-81d8-c47bfc385a98",
+          "exampleItem": "En termes d’apprentissage de l’anglais, la pratique quotidienne fait une grande différence.",
+          "intent": "En termes d’apprentissage de l’anglais"
+        }
+      ]
+    },
+    {
+      "id": "no-que-tange-a-with-regard-to-2e75b906-1f83-42a4-9d56-70c8e1fab649",
+      "intention": "En ce qui concerne… / Pour ce qui est de… / S’agissant de…",
+      "pattern": "en ce qui concerne / pour ce qui est de / s’agissant de + sujet",
+      "description": "Introduit un sujet dans un registre formel, notamment dans les rapports, les documents, les présentations, les réunions d’entreprise et les communications institutionnelles. « With regard to + nom / groupe nominal » correspond à « en ce qui concerne », « pour ce qui est de » ou « s’agissant de ». C’est une alternative plus formelle à regarding et about. En anglais américain, with regard to est bien établi ; with regards to s’entend dans l’usage informel, mais la forme sans s est préférable à l’écrit professionnel.",
+      "category": "expressions",
+      "searchTerms": [
+        "en ce qui concerne",
+        "pour ce qui est de",
+        "s’agissant de",
+        "relativement à",
+        "au sujet de"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])en\\s+ce\\s+qui\\s+concerne\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])pour\\s+ce\\s+qui\\s+est\\s+d(?:e\\s+|u\\s+|es\\s+|[’'])\\S+",
+        "(?<![\\p{L}\\p{N}_])s[’']agissant\\s+d(?:e\\s+|u\\s+|es\\s+|[’'])\\S+"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "introduire-un-sujet",
+        "communication-formelle",
+        "communication-professionnelle",
+        "rapports",
+        "documentation",
+        "présentations",
+        "anglais-américain",
+        "anglais-formel"
+      ],
+      "related": [],
+      "structure": "STRUCTURE EN ANGLAIS : WITH REGARD TO + NOM / GROUPE NOMINAL, + PROPOSITION PRINCIPALE. « With regard to security, we need to review our procedures » : « En ce qui concerne la sécurité, nous devons revoir nos procédures ». L’expression peut se placer au milieu de la phrase : « We have some concerns with regard to data privacy » (« Nous avons quelques inquiétudes en ce qui concerne la confidentialité des données »). NÉGATION : « En ce qui concerne le contrat, nous ne sommes pas encore parvenus à un accord ». QUESTION : « En ce qui concerne la conformité, respectons-nous toutes les exigences ? ». REGISTRE : with regard to convient à l’écrit professionnel ; regarding est plus concis, et when it comes to plus naturel dans une conversation informelle. La forme recommandée est with regard to, sans s à regard. In regard to existe également.",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "a5891f2c-06db-45a7-92e9-d58c0d496ba9",
+          "exampleItem": "En ce qui concerne la sécurité, nous devons revoir nos procédures.",
+          "intent": "En ce qui concerne la sécurité"
+        },
+        {
+          "id": "b69a203d-17ec-46b8-83fa-e69d1e5a7cba",
+          "exampleItem": "En ce qui concerne le contrat, nous ne sommes pas encore parvenus à un accord.",
+          "intent": "En ce qui concerne le contrat"
+        },
+        {
+          "id": "c7ab314e-28fd-47c9-940b-f7ae2f6b8dcb",
+          "exampleItem": "S’agissant de la documentation, tous les fichiers ont été mis à jour.",
+          "intent": "S’agissant de la documentation"
+        },
+        {
+          "id": "d8bc425f-390e-48da-851c-08bf307c9edc",
+          "exampleItem": "En ce qui concerne la confidentialité des données, nous devons respecter les normes.",
+          "intent": "En ce qui concerne la confidentialité des données"
+        },
+        {
+          "id": "e9cd5360-4a1f-49eb-962d-19c0418dafed",
+          "exampleItem": "Pour ce qui est de la mise en œuvre, nous devons suivre le plan prévu.",
+          "intent": "Pour ce qui est de la mise en œuvre"
+        },
+        {
+          "id": "fade6471-5b20-4afc-873e-2ad1529eb0fe",
+          "exampleItem": "S’agissant des résultats, nous n’avons pas encore assez d’informations.",
+          "intent": "S’agissant des résultats"
+        },
+        {
+          "id": "0bef7582-6c31-4b0d-984f-3be263afc10f",
+          "exampleItem": "En ce qui concerne le budget, nous ne pouvons pas dépasser le plafond fixé.",
+          "intent": "En ce qui concerne le budget"
+        },
+        {
+          "id": "1cf08693-7d42-4c1e-8950-4cf374b0d220",
+          "exampleItem": "En ce qui concerne la conformité, respectons-nous toutes les exigences ?",
+          "intent": "En ce qui concerne la conformité"
+        },
+        {
+          "id": "2d0197a4-8e53-4d2f-9a61-5d0485c1e321",
+          "exampleItem": "En ce qui concerne l’architecture du système, quels changements sont nécessaires ?",
+          "intent": "En ce qui concerne l’architecture du système"
+        },
+        {
+          "id": "3e12a8b5-9f64-4e30-8b72-6e1596d2f432",
+          "exampleItem": "Nous avons quelques inquiétudes en ce qui concerne la protection des informations.",
+          "intent": "en ce qui concerne la protection des informations"
         }
       ]
     }

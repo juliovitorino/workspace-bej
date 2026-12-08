@@ -6,7 +6,7 @@
     "language": "en-US",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1333,
+    "totalIntentions": 1338,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -81211,6 +81211,420 @@
           "id": "d34a5e68-8f9b-40c3-9154-926daecf3476",
           "exampleItem": "It's good to see that some things are still like they used to be.",
           "intent": "like they used to be"
+        }
+      ]
+    },
+    {
+      "id": "quando-se-trata-de-when-it-comes-to-8a31d5c2-7b49-4e60-9f12-3c84a7b6d205",
+      "intention": "When it comes to...",
+      "pattern": "when it comes to + noun / verb-ing",
+      "description": "Introduces a topic on which the speaker wants to express an opinion, preference, experience, or assessment. Very natural in spoken American English, 'when it comes to + noun / verb-ing' can appear at the beginning or in the middle of a sentence. It is especially useful in small talk, interviews, and conversations about work, technology, studies, and habits.",
+      "searchTerms": [
+        "when it comes to",
+        "when the subject is",
+        "when we talk about",
+        "as for",
+        "speaking of"
+      ],
+      "validationPatterns": [
+        "\\bwhen\\s+it\\s+comes\\s+to\\s+\\S+"
+      ],
+      "tags": [
+        "sentence-builder",
+        "introducing-a-topic",
+        "opinion",
+        "preferences",
+        "comparison",
+        "daily-conversation",
+        "American-English",
+        "spoken-English"
+      ],
+      "structure": "STRUCTURE: WHEN IT COMES TO + NOUN / VERB-ING, + MAIN CLAUSE. Example: 'When it comes to learning English, consistency matters'. After 'to', use a noun or a verb ending in -ing because 'to' is a preposition in this expression. 'When it comes to learning' is correct; 'when it comes to learn' is not. The expression can also appear at the end: 'I'm very careful when it comes to money'. NEGATIVE: 'When it comes to technology, I don't like wasting time'. QUESTION: 'When it comes to learning English, what works best for you?'. This is a natural construction for introducing topics in small talk.",
+      "category": "expressions",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "2c01f7a4-8e53-4d29-9a61-b704e5c18320",
+          "exampleItem": "When it comes to learning English, consistency is very important.",
+          "intent": "When it comes to learning English"
+        },
+        {
+          "id": "3d12a8b5-9f64-4e30-8b72-c815f6d29431",
+          "exampleItem": "When it comes to technology, I like trying new things.",
+          "intent": "When it comes to technology"
+        },
+        {
+          "id": "4e23b9c6-a075-4f41-9c83-d926a7e30542",
+          "exampleItem": "When it comes to traveling, I prefer riding a motorcycle.",
+          "intent": "When it comes to traveling"
+        },
+        {
+          "id": "5f34cad7-b186-4052-8d94-e037b8f41653",
+          "exampleItem": "When it comes to programming, I have a lot of experience.",
+          "intent": "When it comes to programming"
+        },
+        {
+          "id": "6045dbe8-c297-4163-9ea5-f148c9052764",
+          "exampleItem": "When it comes to money, I don't like taking unnecessary risks.",
+          "intent": "When it comes to money"
+        },
+        {
+          "id": "7156ecf9-d3a8-4274-8fb6-a259da163875",
+          "exampleItem": "When it comes to health, prevention makes a big difference.",
+          "intent": "When it comes to health"
+        },
+        {
+          "id": "8267fd0a-e4b9-4385-90c7-b36aeb274986",
+          "exampleItem": "When it comes to remote work, communication is essential.",
+          "intent": "When it comes to remote work"
+        },
+        {
+          "id": "93780e1b-f5ca-4496-81d8-c47bfc385a97",
+          "exampleItem": "When it comes to learning languages, what works best for you?",
+          "intent": "When it comes to learning languages"
+        },
+        {
+          "id": "a4891f2c-06db-45a7-92e9-d58c0d496ba8",
+          "exampleItem": "When it comes to Brazilian food, what's your favorite dish?",
+          "intent": "When it comes to Brazilian food"
+        },
+        {
+          "id": "b59a203d-17ec-46b8-83fa-e69d1e5a7cb9",
+          "exampleItem": "When it comes to solving problems, I don't give up easily.",
+          "intent": "When it comes to solving problems"
+        }
+      ]
+    },
+    {
+      "id": "no-que-diz-respeito-a-as-far-as-concerned-9b42e6d3-8c50-4f71-8a23-4d95b8c7e316",
+      "intention": "As far as ... is concerned / As far as ... are concerned",
+      "pattern": "as far as + subject + is/are + concerned",
+      "description": "Defines the topic or perspective to which a statement applies. 'As far as + subject + be + concerned' specifies the aspect under consideration and is useful in professional settings and more elaborate conversations. The verb 'be' agrees with the subject: 'As far as performance is concerned' and 'As far as costs are concerned'. The variant 'As far as I'm concerned' often means 'in my opinion' and must be interpreted separately.",
+      "searchTerms": [
+        "as far as",
+        "is concerned",
+        "are concerned",
+        "as far as performance is concerned",
+        "as far as costs are concerned"
+      ],
+      "validationPatterns": [
+        "\\bas\\s+far\\s+as\\s+[^.!?,;]+?\\s+(?:is|are)\\s+concerned\\b"
+      ],
+      "tags": [
+        "sentence-builder",
+        "defining-the-topic",
+        "comparison",
+        "analysis",
+        "professional-communication",
+        "American-English",
+        "formal-English"
+      ],
+      "structure": "STRUCTURE: AS FAR AS + SUBJECT + IS/ARE + CONCERNED, + MAIN CLAUSE. Examples: 'As far as performance is concerned, the system is stable' and 'As far as costs are concerned, we need to be careful'. AGREEMENT: use 'is' with a singular subject and 'are' with a plural subject. NEGATIVE: negate the main clause normally, as in 'As far as security is concerned, we don't have any major issues'. QUESTION: 'As far as performance is concerned, what should we improve?'. IMPORTANT DISTINCTION: 'As far as I'm concerned' normally means 'in my opinion' or 'as I see it', rather than simply 'regarding me'. Interpret it according to context. In informal conversations, 'when it comes to' often sounds more natural.",
+      "category": "expressions",
+      "related": [],
+      "level": "B2",
+      "examples": [
+        {
+          "id": "c6ab314e-28fd-47c9-940b-f7ae2f6b8dca",
+          "exampleItem": "As far as performance is concerned, the system is much better.",
+          "intent": "As far as performance is concerned"
+        },
+        {
+          "id": "d7bc425f-390e-48da-851c-08bf307c9edb",
+          "exampleItem": "As far as security is concerned, we still need to improve.",
+          "intent": "As far as security is concerned"
+        },
+        {
+          "id": "e8cd5360-4a1f-49eb-962d-19c0418dafec",
+          "exampleItem": "As far as costs are concerned, we need to be more careful.",
+          "intent": "As far as costs are concerned"
+        },
+        {
+          "id": "f9de6471-5b20-4afc-873e-2ad1529eb0fd",
+          "exampleItem": "As far as quality is concerned, we can't accept anything less.",
+          "intent": "As far as quality is concerned"
+        },
+        {
+          "id": "0aef7582-6c31-4b0d-984f-3be263afc10e",
+          "exampleItem": "As far as the schedule is concerned, we're on time.",
+          "intent": "As far as the schedule is concerned"
+        },
+        {
+          "id": "1bf08693-7d42-4c1e-8950-4cf374b0d21f",
+          "exampleItem": "As far as privacy is concerned, we don't have any major issues.",
+          "intent": "As far as privacy is concerned"
+        },
+        {
+          "id": "2c0197a4-8e53-4d2f-9a61-5d0485c1e320",
+          "exampleItem": "As far as user experience is concerned, we need to simplify the interface.",
+          "intent": "As far as user experience is concerned"
+        },
+        {
+          "id": "3d12a8b5-9f64-4e30-8b72-6e1596d2f431",
+          "exampleItem": "As far as maintenance is concerned, the new architecture is simpler.",
+          "intent": "As far as maintenance is concerned"
+        },
+        {
+          "id": "4e23b9c6-a075-4f41-9c83-7f26a7e30542",
+          "exampleItem": "As far as performance is concerned, what should we improve?",
+          "intent": "As far as performance is concerned"
+        },
+        {
+          "id": "5f34cad7-b186-4052-8d94-8037b8f41653",
+          "exampleItem": "As far as the results are concerned, are you satisfied with the project?",
+          "intent": "As far as the results are concerned"
+        }
+      ]
+    },
+    {
+      "id": "com-relacao-a-regarding-0c53f7e4-9d61-4082-9b34-5ea6c9d8f427",
+      "intention": "Regarding... / About...",
+      "pattern": "regarding + noun / noun phrase",
+      "description": "Directly introduces the subject of a message, comment, question, or update. 'Regarding + noun / noun phrase' is common in emails, meetings, professional messages, and concise communication. Compared with 'when it comes to', it usually sounds more direct and professional. It can also be used in negative statements and questions. 'Regarding' is already a preposition and must not be followed by 'to'.",
+      "searchTerms": [
+        "regarding",
+        "regarding the project",
+        "regarding your question",
+        "about",
+        "concerning"
+      ],
+      "validationPatterns": [
+        "\\bregarding\\s+(?!to\\b)\\S+"
+      ],
+      "tags": [
+        "sentence-builder",
+        "introducing-a-topic",
+        "professional-communication",
+        "meetings",
+        "emails",
+        "clarifications",
+        "American-English",
+        "business-English"
+      ],
+      "structure": "STRUCTURE: REGARDING + NOUN / NOUN PHRASE, + MAIN CLAUSE. Example: 'Regarding the project, we need to discuss a few things'. It can also follow a noun: 'I have a question regarding the deadline'. NEGATIVE: 'Regarding your request, we haven't made a decision yet'. QUESTION: 'Regarding the meeting, do we have any updates?'. IMPORTANT DISTINCTION: 'Regarding' is a preposition and does not take 'to'. 'Regarding to the project' is incorrect. Use 'regarding the project' or 'with regard to the project'. In informal contexts, 'about' may sound more natural.",
+      "category": "expressions",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "6145dbe8-c297-4163-9ea5-9148c9052764",
+          "exampleItem": "Regarding the project, we need to discuss a few details.",
+          "intent": "Regarding the project"
+        },
+        {
+          "id": "7256ecf9-d3a8-4274-8fb6-a259da163875",
+          "exampleItem": "Regarding the meeting, we still haven't received confirmation.",
+          "intent": "Regarding the meeting"
+        },
+        {
+          "id": "8367fd0a-e4b9-4385-90c7-b36aeb274986",
+          "exampleItem": "Regarding the deadline, we need two more days.",
+          "intent": "Regarding the deadline"
+        },
+        {
+          "id": "94780e1b-f5ca-4496-81d8-c47bfc385a97",
+          "exampleItem": "Regarding your question, I'll check the information.",
+          "intent": "Regarding your question"
+        },
+        {
+          "id": "a5891f2c-06db-45a7-92e9-d58c0d496ba8",
+          "exampleItem": "Regarding the contract, we still have a few questions.",
+          "intent": "Regarding the contract"
+        },
+        {
+          "id": "b69a203d-17ec-46b8-83fa-e69d1e5a7cb9",
+          "exampleItem": "Regarding the proposal, we haven't made a decision yet.",
+          "intent": "Regarding the proposal"
+        },
+        {
+          "id": "c7ab314e-28fd-47c9-940b-f7ae2f6b8dca",
+          "exampleItem": "Regarding the update, the system is already working.",
+          "intent": "Regarding the update"
+        },
+        {
+          "id": "d8bc425f-390e-48da-851c-08bf307c9edb",
+          "exampleItem": "Regarding the payment, have you received any confirmation?",
+          "intent": "Regarding the payment"
+        },
+        {
+          "id": "e9cd5360-4a1f-49eb-962d-19c0418dafec",
+          "exampleItem": "Regarding the documentation, do we need to change anything?",
+          "intent": "Regarding the documentation"
+        },
+        {
+          "id": "fade6471-5b20-4afc-873e-2ad1529eb0fd",
+          "exampleItem": "I have a question regarding the new feature.",
+          "intent": "regarding the new feature"
+        }
+      ]
+    },
+    {
+      "id": "em-termos-de-in-terms-of-1d64a8f5-0e72-4193-8c45-6fb7d0e9a538",
+      "intention": "In terms of... / From the standpoint of...",
+      "pattern": "in terms of + noun / verb-ing",
+      "description": "Defines a criterion, dimension, or aspect used to evaluate, compare, or explain a situation. 'In terms of + noun / verb-ing' is widely used in American English to discuss performance, cost, quality, security, productivity, experience, and results. It is especially useful in technical conversations, presentations, interviews, and analysis. Unlike 'regarding', it usually highlights the criterion by which something is being considered.",
+      "searchTerms": [
+        "in terms of",
+        "from the standpoint of",
+        "from the perspective of",
+        "in terms of performance",
+        "in terms of cost",
+        "in terms of quality",
+        "in terms of security"
+      ],
+      "validationPatterns": [
+        "\\bin\\s+terms\\s+of\\s+\\S+"
+      ],
+      "tags": [
+        "sentence-builder",
+        "analysis",
+        "comparison",
+        "criteria",
+        "performance",
+        "evaluation",
+        "professional-communication",
+        "American-English",
+        "technical-English"
+      ],
+      "structure": "STRUCTURE: IN TERMS OF + NOUN / VERB-ING, + MAIN CLAUSE. Example: 'In terms of performance, the new system is much faster'. The expression highlights the aspect being analyzed. Other examples: 'In terms of cost, this option is better' and 'In terms of learning English, practice is essential'. NEGATIVE: 'In terms of security, we haven't made enough progress'. QUESTION: 'In terms of performance, which solution is better?'. DISTINCTION: 'Regarding performance' simply introduces performance as a topic; 'In terms of performance' identifies performance as the criterion for analysis. Do not add 'the' after 'in terms of' when discussing a general concept such as performance, cost, or quality.",
+      "category": "expressions",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "0bef7582-6c31-4b0d-984f-3be263afc10e",
+          "exampleItem": "In terms of performance, the new system is much faster.",
+          "intent": "In terms of performance"
+        },
+        {
+          "id": "1cf08693-7d42-4c1e-8950-4cf374b0d21f",
+          "exampleItem": "In terms of cost, this solution is cheaper.",
+          "intent": "In terms of cost"
+        },
+        {
+          "id": "2d0197a4-8e53-4d2f-9a61-5d0485c1e320",
+          "exampleItem": "In terms of quality, we've seen a major improvement.",
+          "intent": "In terms of quality"
+        },
+        {
+          "id": "3e12a8b5-9f64-4e30-8b72-6e1596d2f431",
+          "exampleItem": "In terms of security, we need to be more careful.",
+          "intent": "In terms of security"
+        },
+        {
+          "id": "4f23b9c6-a075-4f41-9c83-7f26a7e30542",
+          "exampleItem": "In terms of productivity, working from home works very well for me.",
+          "intent": "In terms of productivity"
+        },
+        {
+          "id": "5034cad7-b186-4052-8d94-8037b8f41653",
+          "exampleItem": "In terms of experience, our team is well prepared.",
+          "intent": "In terms of experience"
+        },
+        {
+          "id": "6145dbe8-c297-4163-9ea5-9148c9052765",
+          "exampleItem": "In terms of security, we still haven't made enough progress.",
+          "intent": "In terms of security"
+        },
+        {
+          "id": "7256ecf9-d3a8-4274-8fb6-a259da163876",
+          "exampleItem": "In terms of performance, which solution is better?",
+          "intent": "In terms of performance"
+        },
+        {
+          "id": "8367fd0a-e4b9-4385-90c7-b36aeb274987",
+          "exampleItem": "In terms of finances, does this decision make sense?",
+          "intent": "In terms of finances"
+        },
+        {
+          "id": "94780e1b-f5ca-4496-81d8-c47bfc385a98",
+          "exampleItem": "In terms of learning English, daily practice makes a big difference.",
+          "intent": "In terms of learning English"
+        }
+      ]
+    },
+    {
+      "id": "no-que-tange-a-with-regard-to-2e75b906-1f83-42a4-9d56-70c8e1fab649",
+      "intention": "With regard to... / In regard to...",
+      "pattern": "with regard to + noun / noun phrase",
+      "description": "Introduces a topic formally, especially in reports, documents, presentations, corporate meetings, and institutional communication. 'With regard to + noun / noun phrase' is a more formal alternative to 'regarding' and 'about'. In American English, 'with regard to' is an established construction. 'With regards to' occurs informally, but 'with regard to' is preferable in professional writing.",
+      "searchTerms": [
+        "with regard to",
+        "in regard to",
+        "with regard to security",
+        "with regard to the contract",
+        "concerning",
+        "regarding"
+      ],
+      "validationPatterns": [
+        "\\b(?:with|in)\\s+regard\\s+to\\s+\\S+"
+      ],
+      "tags": [
+        "sentence-builder",
+        "introducing-a-topic",
+        "formal-communication",
+        "professional-communication",
+        "reports",
+        "documentation",
+        "presentations",
+        "American-English",
+        "formal-English"
+      ],
+      "structure": "STRUCTURE: WITH REGARD TO + NOUN / NOUN PHRASE, + MAIN CLAUSE. Example: 'With regard to security, we need to review our procedures'. It can also appear in the middle of a sentence: 'We have some concerns with regard to data privacy'. NEGATIVE: 'With regard to the contract, we haven't reached an agreement yet'. QUESTION: 'With regard to compliance, are we meeting all the requirements?'. DISTINCTION: 'With regard to' is formal and well suited to professional writing. 'Regarding' is usually more concise, while 'when it comes to' often sounds more natural in informal conversation. NOTE: the recommended form is 'with regard to', without an 's' on 'regard'. 'In regard to' is also used, but 'with regard to' is a reliable choice for formal communication.",
+      "category": "expressions",
+      "related": [],
+      "level": "B2",
+      "examples": [
+        {
+          "id": "a5891f2c-06db-45a7-92e9-d58c0d496ba9",
+          "exampleItem": "With regard to security, we need to review our procedures.",
+          "intent": "With regard to security"
+        },
+        {
+          "id": "b69a203d-17ec-46b8-83fa-e69d1e5a7cba",
+          "exampleItem": "With regard to the contract, we haven't reached an agreement yet.",
+          "intent": "With regard to the contract"
+        },
+        {
+          "id": "c7ab314e-28fd-47c9-940b-f7ae2f6b8dcb",
+          "exampleItem": "With regard to the documentation, all the files have been updated.",
+          "intent": "With regard to the documentation"
+        },
+        {
+          "id": "d8bc425f-390e-48da-851c-08bf307c9edc",
+          "exampleItem": "With regard to data privacy, we need to comply with the regulations.",
+          "intent": "With regard to data privacy"
+        },
+        {
+          "id": "e9cd5360-4a1f-49eb-962d-19c0418dafed",
+          "exampleItem": "With regard to implementation, we need to follow the plan.",
+          "intent": "With regard to implementation"
+        },
+        {
+          "id": "fade6471-5b20-4afc-873e-2ad1529eb0fe",
+          "exampleItem": "With regard to the results, we still don't have enough information.",
+          "intent": "With regard to the results"
+        },
+        {
+          "id": "0bef7582-6c31-4b0d-984f-3be263afc10f",
+          "exampleItem": "With regard to the budget, we can't exceed the established limit.",
+          "intent": "With regard to the budget"
+        },
+        {
+          "id": "1cf08693-7d42-4c1e-8950-4cf374b0d220",
+          "exampleItem": "With regard to compliance, are we meeting all the requirements?",
+          "intent": "With regard to compliance"
+        },
+        {
+          "id": "2d0197a4-8e53-4d2f-9a61-5d0485c1e321",
+          "exampleItem": "With regard to the system architecture, what changes are needed?",
+          "intent": "With regard to the system architecture"
+        },
+        {
+          "id": "3e12a8b5-9f64-4e30-8b72-6e1596d2f432",
+          "exampleItem": "We have some concerns with regard to information security.",
+          "intent": "with regard to information security"
         }
       ]
     }
