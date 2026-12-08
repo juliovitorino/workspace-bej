@@ -1379,5 +1379,25 @@
     "copyErrorTitle": "No se pudo copiar",
     "copyDialogOk": "Aceptar",
     "bitcoinRotationHint": "Cada vez que copias, se elige otra dirección. El código QR coincide con la dirección mostrada."
+  },
+  "interpretationPaper": {
+    "title": "✍️ Estudio en papel — Interpretación",
+    "intro": "Inicia el cronómetro para leer y escribir sin usar la pantalla. El tiempo se registrará en Interpretación.",
+    "timer": "Tiempo de estudio en papel",
+    "failure": "No se pudo actualizar la sesión.",
+    "discardRecovered": "¿Descartar la sesión recuperada?",
+    "discardTime": "¿Descartar el tiempo de esta sesión?",
+    "conflict": "Finaliza la sesión de Actividades Extras antes de estudiar en papel.",
+    "recovered": "Sesión recuperada: confirma el tiempo realmente estudiado.",
+    "running": "Cronómetro en marcha",
+    "paused": "Cronómetro pausado",
+    "seconds": "Segundos estudiados",
+    "confirm": "Confirmar y guardar",
+    "discard": "Descartar",
+    "start": "▶ Iniciar",
+    "pause": "⏸ Pausar",
+    "resume": "▶ Continuar",
+    "finish": "■ Finalizar y guardar",
+    "hint": "El cronómetro manual no requiere interacción con la pantalla. Al cambiar de módulo, la sesión se pausa."
   }
 }

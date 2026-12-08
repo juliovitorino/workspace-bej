@@ -1379,5 +1379,25 @@
     "copyErrorTitle": "Unable to copy",
     "copyDialogOk": "OK",
     "bitcoinRotationHint": "Each copy picks a different address. The QR code always matches the address shown."
+  },
+  "interpretationPaper": {
+    "title": "✍️ Paper study — Interpretation",
+    "intro": "Start the timer to read and write away from the screen. Time will count toward Interpretation.",
+    "timer": "Paper study time",
+    "failure": "Could not update the session.",
+    "discardRecovered": "Discard the recovered session?",
+    "discardTime": "Discard this session's study time?",
+    "conflict": "Finish your Extra Activities session before starting paper study.",
+    "recovered": "Recovered session: confirm how long you actually studied.",
+    "running": "Timer running",
+    "paused": "Timer paused",
+    "seconds": "Seconds studied",
+    "confirm": "Confirm and save",
+    "discard": "Discard",
+    "start": "▶ Start",
+    "pause": "⏸ Pause",
+    "resume": "▶ Resume",
+    "finish": "■ Finish and save",
+    "hint": "The manual timer does not require screen interaction. Switching modules pauses the session."
   }
 }

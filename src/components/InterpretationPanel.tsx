@@ -3,6 +3,7 @@ import { t, languageName as localizedLanguageName } from "../i18n";
 import { useTranslation } from "react-i18next";
 import { isAuthorMode } from "../utils/authorMode";
 import { useTrainingStudy, type TrainingStudyReporter } from "../features/study/useTrainingStudy";
+import { InterpretationPaperTimer } from "../features/study/InterpretationPaperTimer";
 import type { StudentLanguage } from "../config/languages";
 import {
   useEffect,
@@ -1674,6 +1675,8 @@ export function InterpretationPanel({
             </div>
           </div>
         )}
+
+      {!generating && <InterpretationPaperTimer language={language} />}
 
       {!generating && story && (
         <article ref={studyContent} className="interpretation-story" {...studyEvents}>

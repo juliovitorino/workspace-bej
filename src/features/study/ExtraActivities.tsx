@@ -14,7 +14,8 @@ function clock(seconds: number) {
 }
 export function ExtraActivities({ language, state }: { language: StudentLanguage; state: ReturnType<typeof useExtraActivity> }) {
   const { t } = useTranslation();
-  const { draft, available, error: storageError } = state;
+  const { draft: activeDraft, available, error: storageError } = state;
+  const draft = activeDraft?.module === "interpretation" ? null : activeDraft;
   const [selectedLanguage, setLanguage] = useState(language);
   const [category, setCategory] = useState<ExtraCategory>("conversation");
   const [subcategory, setSubcategory] = useState<OtherStudySubcategory>("misc");
@@ -60,8 +61,9 @@ export function ExtraActivities({ language, state }: { language: StudentLanguage
     <header><h2 id="extras-title">{t("extras.title")}</h2><p>{t("extras.intro")}</p></header>
     {(error || storageError) && <p className="status-card error-card" role="alert">{t(`study.errors.${error || storageError}`)}</p>}
     {!available && <p className="warning-banner" role="status">{t("study.warning.otherTab")}</p>}
+    {activeDraft?.module === "interpretation" && <p className="warning-banner" role="status">Há uma sessão de Interpretação no papel. Volte ao módulo Interpretação para pausá-la ou finalizá-la.</p>}
     <section className="study-panel">
-      <fieldset disabled={busy || !!draft}>
+      <fieldset disabled={busy || !!activeDraft}>
         <legend>{t("extras.configuration")}</legend>
         <label>{t("study.language")}<select value={draft?.language ?? selectedLanguage} onChange={e => setLanguage(e.target.value as StudentLanguage)}>
           {(Object.keys(LANGUAGES) as StudentLanguage[]).map(code => <option key={code} value={code}>{languageName(code)}</option>)}
@@ -87,7 +89,7 @@ export function ExtraActivities({ language, state }: { language: StudentLanguage
         <div className="study-actions"><button type="button" className="primary-button" disabled={busy || !available || !draft.recoveryAt || !confirmationValid} onClick={() => void act(() => changeExtraActivity(draft.id, "confirm", Number(confirmed)), Number(confirmed))}>{t("extras.confirmSave")}</button>
           <button type="button" className="secondary-button" disabled={busy || !available} onClick={discard}>{t("extras.discard")}</button></div>
       </div> : <div className="study-actions">
-        {!draft ? <button type="button" className="primary-button" disabled={busy || !available || !!storageError} onClick={() => void act(() => startExtraActivity(selectedLanguage, category, note, category === "other" ? subcategory : undefined))}>{t("extras.start")}</button> : <>
+        {!draft ? <button type="button" className="primary-button" disabled={busy || !available || !!storageError || !!activeDraft} onClick={() => void act(() => startExtraActivity(selectedLanguage, category, note, category === "other" ? subcategory : undefined))}>{t("extras.start")}</button> : <>
           <button type="button" className="secondary-button" disabled={busy || !available} onClick={() => void act(() => changeExtraActivity(draft.id, draft.state === "running" ? "pause" : "resume"))}>{t(draft.state === "running" ? "common.pause" : "common.resume")}</button>
           <button type="button" className="secondary-button extra-activity-rewind" disabled={busy || !available || maximum === 0}
             onClick={() => void act(() => changeExtraActivity(draft.id, "rewind"))}
