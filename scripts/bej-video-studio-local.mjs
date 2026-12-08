@@ -72,7 +72,7 @@ function validateTextOverlays(data){
  const items=data.textOverlays===undefined?[]:data.textOverlays;
  if(!Array.isArray(items)||items.length>50)throw Error("Máximo de 50 frases sobrepostas.");
  return items.map((item,index)=>{
-  if(!item||typeof item.text!=="string"||!item.text.trim()||item.text.length>180||/[\r\n]/.test(item.text)||
+  if(!item||typeof item.text!=="string"||!item.text.trim()||item.text.length>180||/\r/.test(item.text)||
    !Number.isFinite(item.startSeconds)||item.startSeconds<0||!Number.isFinite(item.endSeconds)||item.endSeconds<=item.startSeconds||
    !Number.isFinite(item.xPercent)||item.xPercent<0||item.xPercent>100||!Number.isFinite(item.yPercent)||item.yPercent<0||item.yPercent>100||
    !/^#[0-9a-fA-F]{6}$/.test(item.backgroundColor||"")||!/^#[0-9a-fA-F]{6}$/.test(item.textColor||"")||
@@ -83,19 +83,28 @@ function validateTextOverlays(data){
  });
 }
 function assColor(hex){return "&H00"+hex.slice(5,7)+hex.slice(3,5)+hex.slice(1,3)+"&";}
+function overlayTextWidth(line,size){
+ return [...line].reduce((sum,ch)=>sum+size*(ch===" "?0.35:/[ilI.,'!]/.test(ch)?0.32:/[MW@]/.test(ch)?0.9:0.62),0);
+}
 function writeTextOverlaysAss(id,items,area){
  const horizontal=id.startsWith("video-"),w=horizontal?1920:1080,h=horizontal?1080:1920;
  const bottom=horizontal?10:(area?.bottomPercent??28);
  const xMin=w*.10,xMax=w*.88,yMin=h*.12,yMax=h*(1-bottom/100);
- const head="[Script Info]\nScriptType: v4.00+\nPlayResX: "+w+"\nPlayResY: "+h+"\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n";
- const style=items.map((v,i)=>"Style: Banner"+i+",Arial,"+v.fontSize+","+assColor(v.textColor)+",&H00000000&,"+assColor(v.backgroundColor)+","+assColor(v.backgroundColor)+",-1,0,0,0,100,100,0,0,3,12,0,5,100,100,0,1").join("\n");
- const events="\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"+items.map((v,i)=>{
-  const x=Math.round(xMin+(xMax-xMin)*v.xPercent/100),y=Math.round(yMin+(yMax-yMin)*v.yPercent/100);
+ const head="[Script Info]\\nScriptType: v4.00+\\nPlayResX: "+w+"\\nPlayResY: "+h+"\\nWrapStyle: 2\\nScaledBorderAndShadow: yes\\n\\n[V4+ Styles]\\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\\n";
+ const style=items.map((v,i)=>"Style: Banner"+i+",Arial,"+v.fontSize+","+assColor(v.textColor)+",&H00000000&,"+assColor(v.backgroundColor)+","+assColor(v.backgroundColor)+",-1,0,0,0,100,100,0,0,3,12,0,5,0,0,0,1").join("\\n");
+ const events="\\n\\n[Events]\\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\\n"+items.map((v,i)=>{
+  const lines=v.text.split("\\n"),maxWidth=xMax-xMin-32,maxHeight=yMax-yMin-32;
+  const measured=Math.max(1,...lines.map(line=>overlayTextWidth(line,1)));
+  const size=Math.max(10,Math.min(v.fontSize,Math.floor(maxWidth/measured),Math.floor(maxHeight/(lines.length*1.35))));
+  const boxWidth=Math.min(maxWidth,measured*size+24),boxHeight=lines.length*size*1.35+24;
+  const desiredX=xMin+(xMax-xMin)*v.xPercent/100,desiredY=yMin+(yMax-yMin)*v.yPercent/100;
+  const x=Math.round(Math.max(xMin+boxWidth/2,Math.min(xMax-boxWidth/2,desiredX)));
+  const y=Math.round(Math.max(yMin+boxHeight/2,Math.min(yMax-boxHeight/2,desiredY)));
   const fade=Math.min(v.fadeMs??0,Math.floor((v.endSeconds-v.startSeconds)*500));
-  const tags="{\\pos("+x+","+y+")"+(fade?"\\fad("+fade+","+fade+")":"")+"}";
-  const safe=v.text.replace(/[{}\\]/g,"").replace(/,/g,",");
+  const tags="{\\\\pos("+x+","+y+")\\\\q2\\\\fs"+size+(fade?"\\\\fad("+fade+","+fade+")":"")+"}";
+  const safe=lines.map(line=>line.replace(/[{}\\\\]/g,"")).join("\\\\N");
   return "Dialogue: 0,"+assTime(v.startSeconds)+","+assTime(v.endSeconds)+",Banner"+i+",,0,0,0,,"+tags+safe;
- }).join("\n")+"\n";
+ }).join("\\n")+"\\n";
  const file=join(productionPaths(id).work,".pilula-frases.ass");
  writeFileSync(file,head+style+events,"utf-8");
  return file;
