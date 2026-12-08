@@ -90,6 +90,10 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
+  const [globalTopics, setGlobalTopics] = useState<SmallTalkTopic[]>([]);
+  const [globalSearchLoading, setGlobalSearchLoading] = useState(false);
+  const [globalSearchError, setGlobalSearchError] = useState('');
+  const [pendingSearchPresentation, setPendingSearchPresentation] = useState<{ topicId: string; itemId: string } | null>(null);
   const [level, setLevel] = useState<LevelFilter>('all');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [answerStatusFilter, setAnswerStatusFilter] = useState<'all' | 'pending' | 'answered'>('all');
@@ -584,14 +588,14 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     setCopiedQuestionId(null);
     setQuestionCopyError(null);
     setTopicId(id);
-    setQuery(''); // Evita ocultar perguntas por um termo de busca do tópico anterior.
+    // A busca global não depende do tópico selecionado.
     setTopicsMenuOpen(false);
   }
 
   const filtered = useMemo(() => {
     const matches = orderedTopicItems.filter(item => {
       if (!item.enabled || !item.question?.text) return false;
-      if (query.trim() && !questionFor(item).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) return false;
+      
       if (level !== 'all' && (level === 'unclassified' ? item.level !== null : item.level !== level)) return false;
       if (favoritesOnly && !favorites.includes(item.id)) return false;
        const hasAnswer = Boolean(answerFor(item).trim());
@@ -611,7 +615,64 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       const countB = Number.isSafeInteger(occurrences[b.id]) && occurrences[b.id] > 0 ? occurrences[b.id] : 0;
       return occurrenceSort === 'most' ? countB - countA : countA - countB;
     });
-  }, [orderedTopicItems, query, level, favoritesOnly, favorites, answerStatusFilter, answerOverrides, personalAnswers, questionOverrides, occurrenceFilter, occurrenceSort, occurrences]);
+  }, [orderedTopicItems, level, favoritesOnly, favorites, answerStatusFilter, answerOverrides, personalAnswers, questionOverrides, occurrenceFilter, occurrenceSort, occurrences]);
+
+  // Global search indexes public questions and active local answers without persisting a duplicate index.
+  useEffect(() => {
+    if (!query.trim() || topics.length === 0) { setGlobalSearchLoading(false); setGlobalSearchError(''); return; }
+    if (globalTopics.length === topics.length && globalTopics.every(loaded => topics.some(entry => entry.id === loaded.topicId))) return;
+    const controller = new AbortController();
+    setGlobalSearchLoading(true); setGlobalSearchError('');
+    Promise.all(topics.map(entry => loadSmallTalkTopic(entry.id, 'en-US', controller.signal)))
+      .then(loaded => { if (!controller.signal.aborted) { setGlobalTopics(loaded); setGlobalSearchLoading(false); } })
+      .catch(() => { if (!controller.signal.aborted) { setGlobalSearchError('Não foi possível pesquisar todos os tópicos. Tente novamente.'); setGlobalSearchLoading(false); } });
+    return () => controller.abort();
+  }, [Boolean(query.trim()), topics, globalTopics]);
+
+  function searchAnswerExcerpt(answer: string, search: string): string {
+    const normalize = (value: string) => value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase();
+    const position = normalize(answer).indexOf(normalize(search.trim()));
+    if (position < 0) return answer.slice(0, 210);
+    const start = Math.max(0, position - 65);
+    const end = Math.min(answer.length, position + search.trim().length + 110);
+    return (start ? '…' : '') + answer.slice(start, end) + (end < answer.length ? '…' : '');
+  }
+
+  const globalResults = useMemo(() => {
+    const normalize = (value: string) => value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase();
+    const term = normalize(query.trim());
+    if (!term) return [];
+    return globalTopics.flatMap(loaded => {
+      const ids = new Set(loaded.items.map(item => item.id));
+      const local = Object.values(customItems).filter(entry => entry.topicId === loaded.topicId && !entry.deleted && !ids.has(entry.item.id)).map(entry => entry.item);
+      return [...loaded.items, ...local].filter(item => item.enabled && Boolean(questionFor(item).trim())).flatMap(item => {
+        const question = questionFor(item);
+        const answer = answerFor(item);
+        const questionMatch = normalize(question).includes(term);
+        const answerMatch = normalize(answer).includes(term);
+        return questionMatch || answerMatch ? [{ topicId: loaded.topicId, topicTitle: topicDisplayName(loaded.title), item, question, answer, questionMatch, answerMatch }] : [];
+      });
+    });
+  }, [query, globalTopics, customItems, questionOverrides, answerOverrides, personalAnswers]);
+
+  // Resolve the originating topic before opening the existing presentation.
+  useEffect(() => {
+    if (!pendingSearchPresentation || loading || topic?.topicId !== pendingSearchPresentation.topicId) return;
+    const item = activeTopicItems.find(candidate => candidate.id === pendingSearchPresentation.itemId && candidate.enabled);
+    if (!item) { setPendingSearchPresentation(null); setGlobalSearchError('A pergunta selecionada não está mais disponível.'); return; }
+    setLevel('all'); setFavoritesOnly(false); setAnswerStatusFilter('all');
+    setOccurrenceFilter('all'); setOccurrenceSort('manual');
+    setPresentationItemId(item.id);
+    setPresentation({ id: item.id, question: questionFor(item), answer: answerFor(item),
+      number: String(orderedTopicItems.findIndex(candidate => candidate.id === item.id) + 1),
+      topic: topicDisplayName(topic.title) });
+    setPendingSearchPresentation(null);
+  }, [pendingSearchPresentation, topic, loading, activeTopicItems, orderedTopicItems, questionOverrides, answerOverrides, personalAnswers]);
+
+  function openGlobalSearchResult(targetTopicId: string, itemId: string) {
+    setPendingSearchPresentation({ topicId: targetTopicId, itemId });
+    if (targetTopicId !== topicId) setTopicId(targetTopicId);
+  }
 
   const deepLinkApplied = useRef(false);
   useEffect(() => {
@@ -1065,13 +1126,31 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     </div>}
     <div className="small-talk-filters">
       <label>Tópico <select value={topicId} onChange={e => selectTopic(e.target.value)}><option value={ALL_TOPICS}>{allTopicsLabel}</option>{topics.map(t => <option key={t.id} value={t.id}>{topicDisplayName(t.sourceTitle)}</option>)}</select></label>
-      <label>Pesquisar pergunta <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search questions..." /></label>
+      <label>Pesquisa global <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Pesquisar perguntas e respostas em todos os tópicos..." aria-controls="small-talk-global-search-results" /></label>
       <label>Nível <select value={level} onChange={e => setLevel(e.target.value as LevelFilter)}>{levelOptions.map(l => <option key={l} value={l}>{l === 'all' ? 'Todos' : l === 'unclassified' ? 'Sem classificação' : l.toUpperCase()}</option>)}</select></label>
       <label>Respostas <select value={answerStatusFilter} onChange={e => setAnswerStatusFilter(e.target.value as 'all' | 'pending' | 'answered')}><option value="all">Todas as perguntas</option><option value="pending">Somente sem resposta</option><option value="answered">Somente respondidas</option></select></label>
       <label><input type="checkbox" checked={favoritesOnly} onChange={e => setFavoritesOnly(e.target.checked)} /> Apenas favoritos</label>
       {authorMode && <label>Ocorrências HelloTalk <select value={occurrenceFilter} onChange={e => setOccurrenceFilter(e.target.value as OccurrenceFilter)}><option value="all">Todas</option><option value="zero">Sem ocorrências (0)</option><option value="low">Baixa (1–2)</option><option value="medium">Média (3–9)</option><option value="high">Alta (10+)</option></select></label>}
       <label>Ordenar por ocorrências <select value={occurrenceSort} onChange={e => setOccurrenceSort(e.target.value as OccurrenceSort)}><option value="manual">Ordem personalizada</option><option value="most">Maior ocorrência primeiro</option><option value="least">Menor ocorrência primeiro</option></select></label>
     </div>
+    {query.trim() && <section id="small-talk-global-search-results" className="small-talk-global-search" aria-label="Resultados da pesquisa global">
+      <h3>Resultados em todos os tópicos</h3>
+      {globalSearchLoading ? <p role="status">Pesquisando perguntas e respostas...</p> :
+        globalSearchError ? <p role="alert">{globalSearchError}</p> :
+        <>
+          <p role="status">{globalResults.length} {globalResults.length === 1 ? 'resultado encontrado' : 'resultados encontrados'} para “{query.trim()}”.</p>
+          {globalResults.length === 0 && <p>Nenhuma pergunta ou resposta encontrada.</p>}
+          <div className="small-talk-global-search-list">
+            {globalResults.map(result => <button type="button" key={result.topicId + ':' + result.item.id}
+              className="small-talk-global-search-result" onClick={() => openGlobalSearchResult(result.topicId, result.item.id)}>
+              <span className="small-talk-global-search-topic">{result.topicTitle}</span>
+              <strong>{result.question}</strong>
+              {result.answerMatch && <span className="small-talk-global-search-answer">{searchAnswerExcerpt(result.answer, query)}</span>}
+              <span className="small-talk-global-search-meta">{result.questionMatch && result.answerMatch ? 'Pergunta e resposta' : result.questionMatch ? 'Pergunta' : 'Resposta'} · ▶ Abrir no Modo Apresentação</span>
+            </button>)}
+          </div>
+        </>}
+    </section>}
     <div className="small-talk-configuration-toggle">
       <button type="button" className="small-talk-icon-button" aria-label="Configurar Modo Caminhada" title="Configurar Modo Caminhada" aria-expanded={settingsOpen} aria-controls="small-talk-settings-panel" onClick={() => setSettingsOpen(v => !v)}><SmallTalkIcon name="settings"/></button>
       <span>Configurar Modo Caminhada</span>
