@@ -43,7 +43,7 @@ export function normalizeTextOverlays(value: unknown): VideoTextOverlay[] {
   return value.map((raw, index) => {
     const item = raw as Partial<VideoTextOverlay> | null;
     if (!item || typeof item.text !== "string" || !item.text.trim() || item.text.length > 180 ||
-      /[\r\n]/.test(item.text) ||
+      /\r/.test(item.text) ||
       !Number.isFinite(item.startSeconds) || item.startSeconds! < 0 ||
       !Number.isFinite(item.endSeconds) || item.endSeconds! <= item.startSeconds! ||
       !Number.isFinite(item.xPercent) || item.xPercent! < 0 || item.xPercent! > 100 ||
