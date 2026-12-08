@@ -39,7 +39,7 @@ function formatOverlayTime(seconds:number):string {
   return [String(h).padStart(2,"0"),String(m).padStart(2,"0"),String(s).padStart(2,"0")].join(":")+"."+String(fraction).padStart(4,"0");
 }
 function parseOverlayTime(value:string):number|null {
-  const match=/^(\\d{2,3}):([0-5]\\d):([0-5]\\d)\\.(\\d{4})$/.exec(value.trim());
+  const match=/^(\d{2,3}):([0-5]\d):([0-5]\d)\.(\d{4})$/.exec(value.trim());
   return match?Number(match[1])*3600+Number(match[2])*60+Number(match[3])+Number(match[4])/10000:null;
 }
 function OverlayTimeInput({seconds,onCommit,label}:{seconds:number;onCommit:(value:number)=>void;label:string}) {
