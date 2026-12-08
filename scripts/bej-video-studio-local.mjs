@@ -1,7 +1,7 @@
 import {createServer} from "node:http";
 import {spawn} from "node:child_process";
 import {existsSync,mkdirSync,renameSync,rmSync,statSync,writeFileSync,readFileSync,readdirSync,createReadStream,statfsSync,copyFileSync} from "node:fs";
-import {resolve,join} from "node:path";
+import {resolve,join,relative} from "node:path";
 import {fileURLToPath} from "node:url";
 const root=resolve(fileURLToPath(new URL("..",import.meta.url)));
 const videos=join(root,"videos");
@@ -83,6 +83,15 @@ function validateTextOverlays(data){
  });
 }
 function assColor(hex){return "&H00"+hex.slice(5,7)+hex.slice(3,5)+hex.slice(1,3)+"&";}
+function assFilterArgument(file){
+ // FFmpeg parses ':' as a filter option separator (Windows drive letters).
+ // Use a relative POSIX-style path when studio and video are on the same drive.
+ const relativeFile=relative(process.cwd(),file).replace(/\\/g,"/");
+ if(/^[A-Za-z]:/.test(relativeFile))throw Error("Arquivo ASS em unidade diferente da pasta do BEJ Studio: "+file);
+ // Quote for FFmpeg's filtergraph parser and escape characters within the path.
+ const escaped=relativeFile.replace(/'/g,"'\\\\\\''").replace(/:/g,"\\\\:");
+ return "ass=filename='"+escaped+"'";
+}
 function overlayTextWidth(line,size){
  return [...line].reduce((sum,ch)=>sum+size*(ch===" "?0.35:/[ilI.,'!]/.test(ch)?0.32:/[MW@]/.test(ch)?0.9:0.62),0);
 }
@@ -290,7 +299,7 @@ async function renderIntermediates(x){
   log("📝 Frases sobrepostas: "+textOverlays.length+" | arquivo ASS: "+overlayAss);
   for(const item of textOverlays)log("📝 "+assTime(item.startSeconds)+" → "+assTime(item.endSeconds)+" | "+item.text.replace(/\\n/g," / "));
  }
- await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin","-i",silenced,...(overlayAss?["-vf","ass="+overlayAss]:[]),"-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary],"Renderização final");
+ await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin","-i",silenced,...(overlayAss?["-vf",assFilterArgument(overlayAss)]:[]),"-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",temporary],"Renderização final");
  await assertVideoStream(temporary,"MP4 final");
 }
 async function applyFinalTextOverlays(id,source,destination,items,area,label){
@@ -303,7 +312,7 @@ async function applyFinalTextOverlays(id,source,destination,items,area,label){
  }
  const assFile=writeTextOverlaysAss(id,overlays,area);
  log("📝 Aplicando "+overlays.length+" frase(s) sobreposta(s) ao vídeo final: "+assFile);
- await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin","-i",source,"-vf","ass="+assFile,"-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",destination],label);
+ await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin","-i",source,"-vf",assFilterArgument(assFile),"-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",destination],label);
  await assertVideoStream(destination,label);
 }
 async function videoDuration(file){
