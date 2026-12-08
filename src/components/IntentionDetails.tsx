@@ -1860,21 +1860,20 @@ Mandatório:
                         className="secondary-button"
                         onClick={() => {
                           const sourceText = example.pt?.trim() ?? "";
-                          const studiedText = targetSentence(example).trim();
-                          if (!sourceText && !studiedText) return;
-                          // Google Translate accepts one input field; include both original
-                          // sentences rather than pretending its URL supports two editable panes.
+                          if (!sourceText) return;
+                          // Submit only the source example and request translation
+                          // into the language currently being studied.
                           const url = new URL("https://translate.google.com/");
                           url.searchParams.set("hl", sourceLanguage);
-                          url.searchParams.set("sl", "auto");
+                          url.searchParams.set("sl", sourceLanguage.split("-")[0]);
                           url.searchParams.set("tl", language.split("-")[0]);
-                          url.searchParams.set("text", [sourceText, studiedText].filter(Boolean).join("\n"));
+                          url.searchParams.set("text", sourceText);
                           url.searchParams.set("op", "translate");
                           window.open(url.toString(), "_blank", "noopener,noreferrer");
                         }}
-                        disabled={!example.pt?.trim() && !targetSentence(example).trim()}
-                        title="Abrir os dois textos no Google Tradutor"
-                        aria-label={`Abrir exemplo ${index + 1} nos idiomas de origem e estudo no Google Tradutor`}
+                        disabled={!example.pt?.trim()}
+                        title="Traduzir o exemplo de origem para o idioma estudado"
+                        aria-label={`Traduzir o exemplo ${index + 1} do idioma de origem para o idioma estudado no Google Tradutor`}
                         style={{ width: "2.5rem", minWidth: "2.5rem", height: "2.5rem", minHeight: "2.5rem", padding: 0, borderRadius: "999px", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
                       >
                         <GoogleTranslateIcon size={22} />
