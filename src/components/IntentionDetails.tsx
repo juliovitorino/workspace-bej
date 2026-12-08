@@ -1860,20 +1860,21 @@ Mandatório:
                         className="secondary-button"
                         onClick={() => {
                           const sourceText = example.pt?.trim() ?? "";
-                          if (!sourceText) return;
-                          // Google Translate receives only the source-language sentence.
-                          // The translated text is generated in the selected study language.
+                          const studiedText = targetSentence(example).trim();
+                          if (!sourceText && !studiedText) return;
+                          // Google Translate has a single input field: preserve both
+                          // original example texts on separate lines.
                           const url = new URL("https://translate.google.com/");
                           url.searchParams.set("hl", sourceLanguage);
                           url.searchParams.set("sl", sourceLanguage.split("-")[0]);
                           url.searchParams.set("tl", language.split("-")[0]);
-                          url.searchParams.set("text", sourceText);
+                          url.searchParams.set("text", [sourceText, studiedText].filter(Boolean).join("\n"));
                           url.searchParams.set("op", "translate");
                           window.open(url.toString(), "_blank", "noopener,noreferrer");
                         }}
-                        disabled={!example.pt?.trim()}
-                        title="Traduzir o texto de origem no Google Tradutor"
-                        aria-label={`Traduzir o texto de origem do exemplo ${index + 1} no Google Tradutor`}
+                        disabled={!example.pt?.trim() && !targetSentence(example).trim()}
+                        title="Abrir os textos de origem e estudo no Google Tradutor"
+                        aria-label={`Abrir os textos de origem e estudo do exemplo ${index + 1} no Google Tradutor`}
                         style={{ width: "2.5rem", minWidth: "2.5rem", height: "2.5rem", minHeight: "2.5rem", padding: 0, borderRadius: "999px", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
                       >
                         <GoogleTranslateIcon size={22} />
