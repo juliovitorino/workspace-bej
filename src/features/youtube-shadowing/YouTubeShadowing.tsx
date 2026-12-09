@@ -1,0 +1,148 @@
+import { useEffect, useRef, useState } from "react";
+import type { StudentLanguage } from "../../config/languages";
+import { newStudyId, updateStudyStore } from "../study/studyStorage";
+import { localDay } from "../study/studyTrackingService";
+import { addYouTubeShadowingVideo, deleteYouTubeShadowingVideo, readYouTubeShadowingLibrary, writeYouTubeShadowingLibrary, type YouTubeShadowingLibrary, type YouTubeShadowingVideo } from "./youtubeShadowingStorage";
+
+type TimerState = "idle" | "running" | "paused" | "saving";
+const format = (seconds: number) => [Math.floor(seconds / 3600), Math.floor(seconds % 3600 / 60), seconds % 60].map(n => String(n).padStart(2, "0")).join(":");
+export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
+  const [library, setLibrary] = useState<YouTubeShadowingLibrary>(() => readYouTubeShadowingLibrary());
+  const [input, setInput] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [timer, setTimer] = useState<TimerState>("idle");
+  const [seconds, setSeconds] = useState(0);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const timerRef = useRef({ state: "idle" as TimerState, elapsedMs: 0, runningSince: 0, startedAt: "", videoId: "" });
+  const current = timerRef.current;
+  const videos = library.videos.filter(v => !v.deletedAt).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
+  const selected = videos.find(v => v.id === selectedId) ?? videos[0] ?? null;
+
+  useEffect(() => {
+    const refresh = () => { try { setLibrary(readYouTubeShadowingLibrary()); } catch { setError("Não foi possível carregar a biblioteca."); } };
+    window.addEventListener("storage", refresh);
+    return () => window.removeEventListener("storage", refresh);
+  }, []);
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      const t = timerRef.current;
+      setSeconds(Math.floor((t.elapsedMs + (t.state === "running" ? Math.max(0, Date.now() - t.runningSince) : 0)) / 1000));
+    }, 250);
+    const onVisibility = () => {
+      if (document.hidden && timerRef.current.state === "running") pause();
+    };
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (timerRef.current.state !== "idle") { event.preventDefault(); event.returnValue = ""; }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => { window.clearInterval(interval); document.removeEventListener("visibilitychange", onVisibility); window.removeEventListener("beforeunload", onBeforeUnload); };
+  }, []);
+  function updateLibrary(next: YouTubeShadowingLibrary) {
+    writeYouTubeShadowingLibrary(next);
+    setLibrary(next);
+  }
+  function addVideo(event: React.FormEvent) {
+    event.preventDefault(); setError(""); setMessage("");
+    try {
+      const next = addYouTubeShadowingVideo(library, input, language);
+      const added = next.videos.find(v => !library.videos.some(previous => previous.youtubeVideoId === v.youtubeVideoId && !previous.deletedAt));
+      updateLibrary(next); setSelectedId(added?.id ?? null); setInput("");
+    } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível adicionar o vídeo."); }
+  }
+  function removeVideo(video: YouTubeShadowingVideo) {
+    if (current.state !== "idle" && current.videoId === video.youtubeVideoId) { setError("Encerre a sessão antes de remover este vídeo."); return; }
+    if (!window.confirm("Remover este vídeo da biblioteca? O histórico de estudo será preservado.")) return;
+    try { updateLibrary(deleteYouTubeShadowingVideo(library, video.id)); if (selectedId === video.id) setSelectedId(null); }
+    catch { setError("Não foi possível remover o vídeo."); }
+  }
+  function start() {
+    if (!selected || current.state !== "idle") return;
+    const now = Date.now();
+    Object.assign(current, { state: "running", elapsedMs: 0, runningSince: now, startedAt: new Date(now).toISOString(), videoId: selected.youtubeVideoId });
+    setSeconds(0); setTimer("running"); setError(""); setMessage("");
+  }
+  function pause() {
+    const t = timerRef.current;
+    if (t.state !== "running") return;
+    t.elapsedMs += Math.max(0, Date.now() - t.runningSince);
+    t.runningSince = 0; t.state = "paused"; setTimer("paused"); setSeconds(Math.floor(t.elapsedMs / 1000));
+  }
+  function resume() {
+    if (current.state !== "paused") return;
+    current.runningSince = Date.now(); current.state = "running"; setTimer("running");
+  }
+  async function stop() {
+    const t = timerRef.current;
+    if (t.state === "idle" || t.state === "saving") return;
+    if (t.state === "running") pause();
+    t.state = "saving"; setTimer("saving"); setError("");
+    const duration = Math.floor(t.elapsedMs / 1000);
+    if (duration < 1) {
+      Object.assign(t, { state: "idle", elapsedMs: 0, runningSince: 0, startedAt: "", videoId: "" });
+      setTimer("idle"); setSeconds(0); setMessage("Sessão inferior a 1 segundo; nenhum tempo registrado.");
+      return;
+    }
+    const endedAt = new Date().toISOString();
+    const startedAt = t.startedAt;
+    const youtubeVideoId = t.videoId;
+    const id = newStudyId();
+    try {
+      await updateStudyStore(store => ({
+        ...store, studyData: { ...store.studyData, sessions: [...store.studyData.sessions, {
+          id, language, module: "youtube-shadowing", mode: "manual", startedAt, endedAt, activeSeconds: duration,
+          dailySeconds: { [localDay(new Date(endedAt))]: duration }, note: `YouTube: ${youtubeVideoId}`,
+        }] }
+      }), "youtube-shadowing");
+      Object.assign(t, { state: "idle", elapsedMs: 0, runningSince: 0, startedAt: "", videoId: "" });
+      setTimer("idle"); setSeconds(0); setMessage(`Sessão registrada: ${format(duration)}. O Dashboard consolida este tempo em Shadowing.`);
+    } catch (e) {
+      t.state = "paused"; setTimer("paused");
+      setError(e instanceof Error ? e.message : "Erro ao salvar a sessão. Tente Stop novamente.");
+    }
+  }
+  return <section className="youtube-shadowing">
+    <h2>▶ YouTube Shadowing</h2>
+    <p>Salve Shorts, pratique a pronúncia e acompanhe seu tempo de estudo. O cronômetro é independente do player.</p>
+    <form onSubmit={addVideo} className="youtube-shadowing-add">
+      <label htmlFor="youtube-shadowing-url">URL do YouTube Short</label>
+      <div className="youtube-shadowing-add-row">
+        <input id="youtube-shadowing-url" type="url" required value={input} onChange={e => setInput(e.target.value)} placeholder="https://www.youtube.com/shorts/6o4869HA3Aw" />
+        <button type="submit" className="primary-button">Adicionar</button>
+      </div>
+    </form>
+    {error && <p role="alert" className="warning-banner">{error}</p>}
+    {message && <p role="status">{message}</p>}
+    <div className="youtube-shadowing-layout">
+      <div className="youtube-shadowing-library">
+        <h3>Meus vídeos ({videos.length})</h3>
+        {!videos.length && <p>Nenhum vídeo salvo. Adicione seu primeiro Short.</p>}
+        {videos.map(video => <div key={video.id} className={`youtube-shadowing-item${selected?.id === video.id ? " selected" : ""}`}>
+          <button type="button" onClick={() => { if (current.state !== "idle") { setError("Encerre a sessão antes de trocar de vídeo."); return; } setSelectedId(video.id); setError(""); }} aria-label={`Selecionar vídeo ${video.youtubeVideoId}`}>
+            <img src={`https://img.youtube.com/vi/${video.youtubeVideoId}/mqdefault.jpg`} alt="" loading="lazy" />
+            <span>{video.title || video.youtubeVideoId}</span>
+          </button>
+          <button type="button" title="Excluir vídeo" aria-label={`Excluir vídeo ${video.youtubeVideoId}`} onClick={() => removeVideo(video)}>🗑</button>
+        </div>)}
+      </div>
+      <div className="youtube-shadowing-practice">
+        {selected ? <>
+          <h3>{selected.title || "Vídeo selecionado"}</h3>
+          <div className="youtube-shadowing-player">
+            <iframe key={selected.youtubeVideoId} title="YouTube Shadowing" src={`https://www.youtube-nocookie.com/embed/${selected.youtubeVideoId}?playsinline=1`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+          </div>
+          <a href={selected.url} target="_blank" rel="noopener noreferrer">Abrir no YouTube (caso a incorporação não funcione)</a>
+          <div className="youtube-shadowing-clock" role="timer" aria-label="Tempo efetivo de prática">{format(seconds)}</div>
+          <div className="youtube-shadowing-actions" role="group" aria-label="Controles do cronômetro">
+            <button type="button" onClick={start} disabled={timer !== "idle"} title="Iniciar" aria-label="Play">▶</button>
+            <button type="button" onClick={pause} disabled={timer !== "running"} title="Pausar" aria-label="Pause">⏸</button>
+            <button type="button" onClick={resume} disabled={timer !== "paused"} title="Continuar" aria-label="Continue">⏵</button>
+            <button type="button" onClick={() => void stop()} disabled={timer === "idle" || timer === "saving"} title="Parar e registrar automaticamente" aria-label="Stop">⏹</button>
+          </div>
+          <p>Ao clicar em Stop, o tempo é salvo automaticamente no histórico do BEJ. Pausas não são contabilizadas.</p>
+        </> : <p>Selecione um vídeo para começar.</p>}
+      </div>
+    </div>
+  </section>;
+}
