@@ -3272,3 +3272,27 @@ button { color: inherit; }
   width: 100%; flex: none;
 }
 .youtube-shadowing-accordion-content .youtube-shadowing-star.active { color: #e9ad27; }
+
+/* Independent accordion scrolling: headers remain visible while video lists scroll. */
+.youtube-shadowing-library {
+  max-height: none;
+  overflow: visible;
+}
+.youtube-shadowing-accordion {
+  flex: 0 0 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.youtube-shadowing-accordion-content {
+  display: grid;
+  max-height: min(48vh, 360px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  align-content: start;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 750px) {
+  .youtube-shadowing-accordion-content { max-height: min(42vh, 320px); }
+}
