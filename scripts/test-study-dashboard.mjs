@@ -278,14 +278,32 @@ const otherData = {
 };
 const otherBars = moduleChartValues(otherData, moduleChartFilters);
 assert.equal(otherBars[`${EXTRA_MODULE_PREFIX}other`], undefined, 'generic Other studies must not appear');
-assert.equal(otherBars[`${OTHER_SUBCATEGORY_MODULE_PREFIX}shadowing`], 240);
+assert.equal(otherBars.shadowing, 240, 'external Shadowing uses the same key as the dedicated module');
+assert.equal(otherBars[`${OTHER_SUBCATEGORY_MODULE_PREFIX}shadowing`], undefined, 'duplicate Shadowing row must not exist');
 assert.equal(otherBars[`${OTHER_SUBCATEGORY_MODULE_PREFIX}self-speaking`], 300);
 assert.equal(otherBars[`${OTHER_SUBCATEGORY_MODULE_PREFIX}misc`], 60);
 assert.equal(Object.values(otherBars).reduce((sum, value) => sum + value, 0), 1800, 'total remains unchanged');
-assert.deepEqual(moduleChartValues(otherData, { ...moduleChartFilters, extraCategory: 'other', extraSubcategory: 'shadowing' }), { [`${OTHER_SUBCATEGORY_MODULE_PREFIX}shadowing`]: 240 });
+assert.deepEqual(moduleChartValues(otherData, { ...moduleChartFilters, extraCategory: 'other', extraSubcategory: 'shadowing' }), { shadowing: 240 });
 assert.equal(Object.keys(moduleChartValues(otherData, { ...moduleChartFilters, origin: 'internal' })).some(key => key.startsWith(OTHER_SUBCATEGORY_MODULE_PREFIX)), false);
 assert.match(readFileSync('src/features/study/StudyDashboard.tsx', 'utf8'), /extras\.subcategories/);
 console.log('PASS: Other studies ranking shows individual subcategories without double-counting, respecting filters.');
+ 
+// Dedicated and extra-activity Shadowing are one row for all-time, filtered and previous-period rankings.
+const unifiedShadowing = {
+  ...otherData,
+  byModule: { ...otherData.byModule, shadowing: 180 },
+};
+const unifiedBars = moduleChartValues(unifiedShadowing, moduleChartFilters);
+assert.equal(unifiedBars.shadowing, 420, 'dedicated 180s + extra 240s are consolidated');
+assert.equal(unifiedBars[`${OTHER_SUBCATEGORY_MODULE_PREFIX}shadowing`], undefined);
+assert.equal(Object.values(unifiedBars).reduce((sum, seconds) => sum + seconds, 0), 1980, 'consolidation preserves the total');
+assert.equal(moduleChartValues(unifiedShadowing, { ...moduleChartFilters, origin: 'internal' }).shadowing, 180);
+assert.equal(moduleChartValues(unifiedShadowing, { ...moduleChartFilters, origin: 'external' }).shadowing, 240);
+assert.deepEqual(moduleChartValues(unifiedShadowing, { ...moduleChartFilters, extraCategory: 'other', extraSubcategory: 'shadowing' }), { shadowing: 240 });
+assert.equal(moduleChartValues(unifiedShadowing, { ...moduleChartFilters, module: 'shadowing' }).shadowing, 180);
+assert.equal(moduleChartValues(unifiedShadowing, { ...moduleChartFilters, module: 'extra-activities' }).shadowing, 240);
+assert.equal(moduleChartValues(unifiedShadowing, { ...moduleChartFilters, extraCategory: 'other', extraSubcategory: 'self-speaking' }).shadowing, undefined);
+console.log('PASS: Shadowing combines both sources in one ranking row, without losing origin and category filters.');
 
 // Display order (after sorting and zero-value filtering) determines the numbering.
 // Only the Time by Module section is numbered; the other dashboard charts stay unchanged.
@@ -352,12 +370,16 @@ const records = { sessions: [
   { id: 'new', module: 'small-talk', language: 'en-US', mode: 'walking', activeSeconds: 20, endedAt: '2026-11-18T12:00:00.000Z' },
   { id: 'empty', module: 'hashmap', language: 'en-US', mode: 'manual', activeSeconds: 0, endedAt: '2026-11-19T12:00:00.000Z' },
   { id: 'other', module: 'small-talk', language: 'fr-FR', mode: 'manual', activeSeconds: 20, endedAt: '2026-11-19T12:00:00.000Z' },
-  { id: 'external', module: 'extra-activities', category: 'conversation', language: 'en-US', mode: 'manual', activeSeconds: 60, endedAt: '2026-11-17T12:00:00.000Z' }
+  { id: 'external', module: 'extra-activities', category: 'conversation', language: 'en-US', mode: 'manual', activeSeconds: 60, endedAt: '2026-11-17T12:00:00.000Z' },
+  { id: 'shadow-module', module: 'shadowing', language: 'en-US', mode: 'manual', activeSeconds: 60, endedAt: '2026-11-15T12:00:00.000Z' },
+  { id: 'shadow-extra', module: 'extra-activities', category: 'other', subcategory: 'shadowing', language: 'en-US', mode: 'manual', activeSeconds: 60, endedAt: '2026-11-20T12:00:00.000Z' }
 ], manualAdjustments: [{ id: 'prior', language: 'en-US', seconds: 120, date: '2026-10-01' }] };
 const allActivity = moduleLastActivity(records, { language: 'en-US', mode: 'all' });
 assert.equal(allActivity['small-talk'], at('2026-11-18T12:00:00.000Z'));
 assert.equal(allActivity['hashmap'], undefined, 'unrecorded module has no last activity');
 assert.equal(allActivity['extra-category:conversation'], at('2026-11-17T12:00:00.000Z'));
+assert.equal(allActivity.shadowing, at('2026-11-20T12:00:00.000Z'), 'latest Shadowing time includes extra activities');
+assert.equal(allActivity['extra-other-subcategory:shadowing'], undefined, 'no separate Shadowing recency row');
 assert.ok(Number.isFinite(allActivity.previous), 'prior-hours adjustment is represented');
 assert.equal(moduleLastActivity(records, { language: 'en-US', mode: 'manual' })['small-talk'], at('2026-11-10T12:00:00.000Z'));
 assert.equal(moduleLastActivity(records, { language: 'en-US', mode: 'walking' }).previous, undefined);
