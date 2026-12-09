@@ -174,7 +174,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
     <div className="youtube-shadowing-layout">
       <div className="youtube-shadowing-library">
         <div className="youtube-shadowing-accordion">
-          <button type="button" aria-expanded={curationOpen} onClick={() => setCurationOpen(open => !open)} className="youtube-shadowing-accordion-toggle" style={{ display: "flex", width: "100%", alignItems: "center", justifyContent: "space-between", padding: "0.75rem", cursor: "pointer" }}>
+          <button type="button" aria-expanded={curationOpen} onClick={() => setCurationOpen(open => !open)} className="youtube-shadowing-accordion-toggle">
             <strong>Curadoria BEJ ({curatedVideos.length})</strong><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={curationOpen ? "m18 15-6-6-6 6" : "m6 9 6 6 6-6"} /></svg>
           </button>
           {curationOpen && <div className="youtube-shadowing-accordion-content">
@@ -189,7 +189,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
           </div>}
         </div>
         <div className="youtube-shadowing-accordion">
-          <button type="button" aria-expanded={personalOpen} onClick={() => setPersonalOpen(open => !open)} className="youtube-shadowing-accordion-toggle" style={{ display: "flex", width: "100%", alignItems: "center", justifyContent: "space-between", padding: "0.75rem", cursor: "pointer" }}>
+          <button type="button" aria-expanded={personalOpen} onClick={() => setPersonalOpen(open => !open)} className="youtube-shadowing-accordion-toggle">
             <strong>Meus Vídeos ({videos.length}/{MAX_YOUTUBE_SHADOWING_VIDEOS_PER_LANGUAGE})</strong><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={personalOpen ? "m18 15-6-6-6 6" : "m6 9 6 6 6-6"} /></svg>
           </button>
           {personalOpen && <div className="youtube-shadowing-accordion-content">
