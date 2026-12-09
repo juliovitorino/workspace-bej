@@ -53,7 +53,7 @@ export function finishExtra(draft: ExtraActivityDraft, now: number, confirmedSec
     if (seconds) dailySeconds[day] = seconds;
     used += take; remaining -= take;
   }
-  return { id: draft.id, language: draft.language, module: draft.module ?? "extra-activities", mode: "manual", ...(draft.module ? {} : { category: draft.category }),
+  return { id: draft.id, language: draft.language, ...(draft.sourceLanguage ? { sourceLanguage: draft.sourceLanguage } : {}), module: draft.module ?? "extra-activities", mode: "manual", ...(draft.module ? {} : { category: draft.category }),
     ...(draft.subcategory ? { subcategory: draft.subcategory } : {}),
     ...(draft.note ? { note: draft.note } : {}), startedAt: draft.startedAt, endedAt: estimate.updatedAt,
     activeSeconds: confirmedSeconds, dailySeconds };
