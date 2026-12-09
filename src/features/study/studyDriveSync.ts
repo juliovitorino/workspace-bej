@@ -101,18 +101,31 @@ export async function authorizeDrive(): Promise<string> {
     }).requestAccessToken({ prompt: "consent" });
   });
 }
+/** Retry only read-only Drive requests. Never replay POST/PATCH: a write may have succeeded remotely. */
 async function request(token: string, url: string, init: RequestInit = {}): Promise<Response> {
-  const method = init.method ?? "GET";
-  let response: Response;
-  try {
-    response = await fetch(url, { ...init, headers: { Authorization: "Bearer " + token, ...init.headers } });
-  } catch (cause) {
-    // Chrome on mobile often reports a generic "Load failed" without an HTTP status.
-    const message = cause instanceof Error ? cause.message : String(cause);
-    throw new Error("Google Drive " + method + " network failure: " + message);
+  const method = (init.method ?? "GET").toUpperCase();
+  const endpoint = url.startsWith(API) ? "files" : url.startsWith(UPLOAD) ? "upload" : "unknown";
+  const attempts = method === "GET" ? 3 : 1;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    let response: Response;
+    try {
+      response = await fetch(url, { ...init, headers: { Authorization: "Bearer " + token, ...init.headers } });
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : String(cause);
+      if (attempt < attempts) {
+        await new Promise(resolve => setTimeout(resolve, 250 * attempt));
+        continue;
+      }
+      // Do not include OAuth tokens, file IDs or user data in diagnostics.
+      throw new Error("Google Drive " + method + " network failure (" + endpoint + ", attempt " + attempt + "/" + attempts + "): " + message);
+    }
+    if (!response.ok) {
+      const detail = (await response.text()).slice(0, 200);
+      throw new Error("Google Drive " + method + " HTTP " + response.status + " (" + endpoint + "): " + detail);
+    }
+    return response;
   }
-  if (!response.ok) throw new Error("Google Drive " + method + " HTTP " + response.status + ": " + (await response.text()).slice(0, 200));
-  return response;
+  throw new Error("Google Drive " + method + " network failure.");
 }
 export async function listSyncFiles(token: string, folder: string): Promise<DriveFile[]> {
   const result: DriveFile[] = []; let pageToken = "";
@@ -180,13 +193,16 @@ export async function uploadSnapshot(token: string, folder: string, files: Drive
   });
 }
 /** Publish a fresh local snapshot. Safe to retry after a failed upload; never reapplies the merge. */
-export async function publishCurrentSnapshot(token: string, folder: string): Promise<void> {
+export async function publishCurrentSnapshot(token: string, folder: string, inspectedFiles?: DriveFile[]): Promise<void> {
   if (readStudyStore().extraActivity) throw new Error("Finish the extra activity before publishing to Drive.");
   const snapshot = await createSnapshot();
   const baseline = syncBaseline();
   if (JSON.stringify(snapshot.likes) !== baseline.likes) throw new Error("Chunk likes changed during Drive snapshot. Retry.");
   assertNoUncommittedCheckpoints();
-  const files = await listSyncFiles(token, folder);
+  // During confirmation, the same Drive listing was already read and validated in the preview.
+  // Avoid a redundant GET immediately after the mobile browser starts a safety-backup download.
+  // Standalone publication/retry still obtains a fresh listing.
+  const files = inspectedFiles ?? await listSyncFiles(token, folder);
   await uploadSnapshot(token, folder, files, snapshot);
   if (JSON.stringify(syncBaseline()) !== JSON.stringify(baseline))
     throw new Error("Local study data changed during Drive upload. Publish again.");
