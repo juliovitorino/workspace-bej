@@ -3,7 +3,7 @@ import { ControlIcon } from "../../components/ControlIcon";
 import type { StudentLanguage } from "../../config/languages";
 import { newStudyId, updateStudyStore } from "../study/studyStorage";
 import { localDay } from "../study/studyTrackingService";
-import { addYouTubeShadowingVideo, deleteYouTubeShadowingVideo, readYouTubeShadowingLibrary, writeYouTubeShadowingLibrary, type YouTubeShadowingLibrary, type YouTubeShadowingVideo } from "./youtubeShadowingStorage";
+import { addYouTubeShadowingVideo, deleteYouTubeShadowingVideo, readYouTubeShadowingLibrary, writeYouTubeShadowingLibrary, MAX_YOUTUBE_SHADOWING_VIDEOS_PER_LANGUAGE, type YouTubeShadowingLibrary, type YouTubeShadowingVideo } from "./youtubeShadowingStorage";
 
 type TimerState = "idle" | "running" | "paused" | "saving";
 const DRAFT_KEY = "bej-youtube-shadowing-draft-v1";
@@ -36,11 +36,11 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
         !Number.isFinite(Date.parse(draft.startedAt)) || !/^[a-zA-Z0-9_-]{11}$/.test(draft.videoId)) return;
       Object.assign(timerRef.current, { state: "paused", elapsedMs: draft.elapsedMs, runningSince: 0, startedAt: draft.startedAt, videoId: draft.videoId });
       setTimer("paused"); setSeconds(Math.floor(draft.elapsedMs / 1000));
-      setSelectedId(readYouTubeShadowingLibrary().videos.find(v => v.youtubeVideoId === draft.videoId && !v.deletedAt)?.id ?? null);
+      setSelectedId(readYouTubeShadowingLibrary().videos.find(v => v.youtubeVideoId === draft.videoId && v.language === language && !v.deletedAt)?.id ?? null);
       setMessage("Sessão anterior recuperada e pausada. Continue ou clique em Stop para registrar.");
     } catch { /* A malformed draft must not block the library. */ }
   }, [language]);
-  const videos = library.videos.filter(v => !v.deletedAt).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
+  const videos = library.videos.filter(v => !v.deletedAt && v.language === language).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
   const selected = videos.find(v => v.id === selectedId) ?? videos[0] ?? null;
 
   useEffect(() => {
@@ -83,7 +83,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
     event.preventDefault(); setError(""); setMessage("");
     try {
       const next = addYouTubeShadowingVideo(library, input, language);
-      const added = next.videos.find(v => !library.videos.some(previous => previous.youtubeVideoId === v.youtubeVideoId && !previous.deletedAt));
+      const added = next.videos.find(v => v.language === language && !v.deletedAt && !library.videos.some(previous => previous.youtubeVideoId === v.youtubeVideoId && previous.language === v.language && !previous.deletedAt));
       updateLibrary(next); setSelectedId(added?.id ?? null); setInput("");
     } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível adicionar o vídeo."); }
   }
@@ -167,7 +167,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
     {message && <p role="status">{message}</p>}
     <div className="youtube-shadowing-layout">
       <div className="youtube-shadowing-library">
-        <h3>Meus vídeos ({videos.length})</h3>
+        <h3>Meus vídeos ({videos.length}/{MAX_YOUTUBE_SHADOWING_VIDEOS_PER_LANGUAGE})</h3>
         {!videos.length && <p>Nenhum vídeo salvo. Adicione seu primeiro Short.</p>}
         {videos.map(video => <div key={video.id} className={`youtube-shadowing-item${selected?.id === video.id ? " selected" : ""}`}>
           <button type="button" onClick={() => { if (current.state !== "idle") { setError("Encerre a sessão antes de trocar de vídeo."); return; } setSelectedId(video.id); setError(""); }} aria-label={`Selecionar vídeo ${video.youtubeVideoId}`}>
