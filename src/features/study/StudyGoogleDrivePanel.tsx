@@ -1,3 +1,4 @@
+import { readYouTubeShadowingLibrary } from "../youtube-shadowing/youtubeShadowingStorage";
 import { StudyCollapseToggle } from "./StudyCollapseToggle";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -85,7 +86,8 @@ export function StudyDriveSync({ allSectionsExpanded }: { allSectionsExpanded?: 
         JSON.stringify(local.wyrProgress) !== baseline.wyrProgress ||
         JSON.stringify(local.smallTalk) !== baseline.smallTalk ||
         JSON.stringify(local.likes) !== baseline.likes ||
-        JSON.stringify(local.dailyPhrases ?? {}) !== baseline.dailyPhrases) throw new Error(t("study.errors.stale"));
+        JSON.stringify(local.dailyPhrases ?? {}) !== baseline.dailyPhrases ||
+        JSON.stringify(local.youtubeShadowing) !== baseline.youtubeShadowing) throw new Error(t("study.errors.stale"));
     nextProgress(3);
     const files = await listSyncFiles(token, folder);
     nextProgress(4);
