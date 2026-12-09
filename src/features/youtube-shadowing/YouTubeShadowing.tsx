@@ -36,6 +36,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
         !Number.isFinite(Date.parse(draft.startedAt)) || !/^[a-zA-Z0-9_-]{11}$/.test(draft.videoId)) return;
       Object.assign(timerRef.current, { state: "paused", elapsedMs: draft.elapsedMs, runningSince: 0, startedAt: draft.startedAt, videoId: draft.videoId });
       setTimer("paused"); setSeconds(Math.floor(draft.elapsedMs / 1000));
+      setSelectedId(readYouTubeShadowingLibrary().videos.find(v => v.youtubeVideoId === draft.videoId && !v.deletedAt)?.id ?? null);
       setMessage("Sessão anterior recuperada e pausada. Continue ou clique em Stop para registrar.");
     } catch { /* A malformed draft must not block the library. */ }
   }, [language]);
