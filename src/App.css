@@ -3194,8 +3194,16 @@ button { color: inherit; }
 .youtube-shadowing-actions button:disabled { opacity: .35; cursor: not-allowed; }
 @media (max-width: 750px) { .youtube-shadowing-layout { grid-template-columns: 1fr; } .youtube-shadowing-library { max-height: 260px; } }
 
-.youtube-shadowing-paste { display: inline-flex; align-items: center; justify-content: center; min-width: 46px; min-height: 44px; border: 1px solid var(--border-color, #aaa5); border-radius: 8px; cursor: pointer; }
-.youtube-shadowing-paste svg { display: block; }
+.youtube-shadowing-add-row .youtube-shadowing-paste {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 36px; width: 36px; height: 36px; min-width: 36px; min-height: 36px;
+  padding: 0; border: 1px solid var(--border-color, #aaa5); border-radius: 8px;
+  background: transparent; color: inherit; box-shadow: none; cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.youtube-shadowing-add-row .youtube-shadowing-paste:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.youtube-shadowing-add-row .youtube-shadowing-paste:focus-visible { outline: 2px solid var(--primary-color, #678cbd); outline-offset: 2px; }
+.youtube-shadowing-add-row .youtube-shadowing-paste svg { display: block; width: 18px; height: 18px; flex: 0 0 auto; stroke: currentColor; }
 
 /* YouTube Shadowing: compact, theme-aware accordion and video list. */
 .youtube-shadowing-library { display: flex; flex-direction: column; gap: .85rem; }
