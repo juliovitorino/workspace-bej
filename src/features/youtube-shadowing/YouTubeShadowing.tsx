@@ -6,6 +6,7 @@ import { localDay } from "../study/studyTrackingService";
 import { addYouTubeShadowingVideo, deleteYouTubeShadowingVideo, readYouTubeShadowingLibrary, writeYouTubeShadowingLibrary, type YouTubeShadowingLibrary, type YouTubeShadowingVideo } from "./youtubeShadowingStorage";
 
 type TimerState = "idle" | "running" | "paused" | "saving";
+const DRAFT_KEY = "bej-youtube-shadowing-draft-v1";
 const format = (seconds: number) => [Math.floor(seconds / 3600), Math.floor(seconds % 3600 / 60), seconds % 60].map(n => String(n).padStart(2, "0")).join(":");
 export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
   const [library, setLibrary] = useState<YouTubeShadowingLibrary>(() => readYouTubeShadowingLibrary());
@@ -17,6 +18,27 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
   const [message, setMessage] = useState("");
   const timerRef = useRef({ state: "idle" as TimerState, elapsedMs: 0, runningSince: 0, startedAt: "", videoId: "" });
   const current = timerRef.current;
+  function saveDraft() {
+    const t = timerRef.current;
+    if (t.state === "idle") { sessionStorage.removeItem(DRAFT_KEY); return; }
+    if (t.state === "running") {
+      t.elapsedMs += Math.max(0, Date.now() - t.runningSince);
+      t.runningSince = 0; t.state = "paused";
+    }
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ elapsedMs: t.elapsedMs, startedAt: t.startedAt, videoId: t.videoId, language }));
+  }
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw) as { elapsedMs: number; startedAt: string; videoId: string; language: string };
+      if (draft.language !== language || !Number.isSafeInteger(draft.elapsedMs) || draft.elapsedMs < 0 ||
+        !Number.isFinite(Date.parse(draft.startedAt)) || !/^[a-zA-Z0-9_-]{11}$/.test(draft.videoId)) return;
+      Object.assign(timerRef.current, { state: "paused", elapsedMs: draft.elapsedMs, runningSince: 0, startedAt: draft.startedAt, videoId: draft.videoId });
+      setTimer("paused"); setSeconds(Math.floor(draft.elapsedMs / 1000));
+      setMessage("Sessão anterior recuperada e pausada. Continue ou clique em Stop para registrar.");
+    } catch { /* A malformed draft must not block the library. */ }
+  }, [language]);
   const videos = library.videos.filter(v => !v.deletedAt).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
   const selected = videos.find(v => v.id === selectedId) ?? videos[0] ?? null;
 
@@ -38,7 +60,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
     };
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("beforeunload", onBeforeUnload);
-    return () => { window.clearInterval(interval); document.removeEventListener("visibilitychange", onVisibility); window.removeEventListener("beforeunload", onBeforeUnload); };
+    return () => { saveDraft(); window.clearInterval(interval); document.removeEventListener("visibilitychange", onVisibility); window.removeEventListener("beforeunload", onBeforeUnload); };
   }, []);
   function updateLibrary(next: YouTubeShadowingLibrary) {
     writeYouTubeShadowingLibrary(next);
@@ -63,12 +85,14 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
     const now = Date.now();
     Object.assign(current, { state: "running", elapsedMs: 0, runningSince: now, startedAt: new Date(now).toISOString(), videoId: selected.youtubeVideoId });
     setSeconds(0); setTimer("running"); setError(""); setMessage("");
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ elapsedMs: 0, startedAt: current.startedAt, videoId: current.videoId, language }));
   }
   function pause() {
     const t = timerRef.current;
     if (t.state !== "running") return;
     t.elapsedMs += Math.max(0, Date.now() - t.runningSince);
     t.runningSince = 0; t.state = "paused"; setTimer("paused"); setSeconds(Math.floor(t.elapsedMs / 1000));
+    saveDraft();
   }
   function resume() {
     if (current.state !== "paused") return;
@@ -82,7 +106,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
     const duration = Math.floor(t.elapsedMs / 1000);
     if (duration < 1) {
       Object.assign(t, { state: "idle", elapsedMs: 0, runningSince: 0, startedAt: "", videoId: "" });
-      setTimer("idle"); setSeconds(0); setMessage("Sessão inferior a 1 segundo; nenhum tempo registrado.");
+      sessionStorage.removeItem(DRAFT_KEY); setTimer("idle"); setSeconds(0); setMessage("Sessão inferior a 1 segundo; nenhum tempo registrado.");
       return;
     }
     const endedAt = new Date().toISOString();
@@ -97,9 +121,10 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
         }] }
       }), "youtube-shadowing");
       Object.assign(t, { state: "idle", elapsedMs: 0, runningSince: 0, startedAt: "", videoId: "" });
-      setTimer("idle"); setSeconds(0); setMessage(`Sessão registrada: ${format(duration)}. O Dashboard consolida este tempo em Shadowing.`);
+      sessionStorage.removeItem(DRAFT_KEY); setTimer("idle"); setSeconds(0); setMessage(`Sessão registrada: ${format(duration)}. O Dashboard consolida este tempo em Shadowing.`);
     } catch (e) {
       t.state = "paused"; setTimer("paused");
+      saveDraft();
       setError(e instanceof Error ? e.message : "Erro ao salvar a sessão. Tente Stop novamente.");
     }
   }
