@@ -16,7 +16,7 @@ export type OtherStudySubcategory = typeof OTHER_STUDY_SUBCATEGORIES[number];
 export type StudyModule = typeof STUDY_MODULES[number];
 export type StudyMode = "manual" | "walking";
 export interface StudySession {
-  id: string; language: StudentLanguage; module: StudyModule; mode: StudyMode;
+  id: string; language: StudentLanguage; sourceLanguage?: StudentLanguage; module: StudyModule; mode: StudyMode;
   startedAt: string; endedAt: string; activeSeconds: number;
   dailySeconds?: Record<string, number>;
   category?: ExtraCategory;
@@ -25,13 +25,13 @@ export interface StudySession {
 }
 // Unconfirmed external time is deliberately separate from automatic checkpoints.
 export interface ExtraActivityDraft {
-  id: string; owner: string; language: StudentLanguage; category: ExtraCategory; module?: "interpretation"; subcategory?: OtherStudySubcategory; note?: string;
+  id: string; owner: string; language: StudentLanguage; sourceLanguage?: StudentLanguage; category: ExtraCategory; module?: "interpretation"; subcategory?: OtherStudySubcategory; note?: string;
   startedAt: string; updatedAt: string; state: "running" | "paused";
   accumulatedMs: number; dailyMs: Record<string, number>; runningSince: string | null;
   recoveryAt?: string;
 }
 export interface ManualAdjustment {
-  id: string; language: StudentLanguage; seconds: number; date: string; description: string;
+  id: string; language: StudentLanguage; sourceLanguage?: StudentLanguage; seconds: number; date: string; description: string;
 }
 export interface StudyData {
   goals: Partial<Record<StudentLanguage, number>>;
@@ -60,6 +60,7 @@ function session(v: unknown): StudySession {
     !["manual", "walking"].includes(v.mode as string) || !instant(v.startedAt) || !instant(v.endedAt) || !seconds(v.activeSeconds) ||
     Date.parse(v.endedAt) < Date.parse(v.startedAt) || v.activeSeconds > Math.floor((Date.parse(v.endedAt) - Date.parse(v.startedAt)) / 1000)) return invalid();
   if (v.module === "extra-activities" && (!EXTRA_CATEGORIES.includes(v.category as ExtraCategory) || v.mode !== "manual" || v.activeSeconds === 0)) return invalid();
+  if (v.sourceLanguage !== undefined && (!isStudentLanguage(v.sourceLanguage) || v.sourceLanguage === v.language)) return invalid();
   if (v.category !== undefined && !EXTRA_CATEGORIES.includes(v.category as ExtraCategory)) return invalid();
   if (v.subcategory !== undefined && (v.category !== "other" || !OTHER_STUDY_SUBCATEGORIES.includes(v.subcategory as OtherStudySubcategory))) return invalid();
   if (v.note !== undefined && (typeof v.note !== "string" || v.note.length > 1000)) return invalid();
@@ -74,7 +75,7 @@ function session(v: unknown): StudySession {
     }
     if (Object.values(dailySeconds).reduce((a, b) => a + b, 0) !== v.activeSeconds) return invalid();
   }
-  return { id: v.id, language: v.language, module: v.module as StudyModule, mode: v.mode as StudyMode,
+  return { id: v.id, language: v.language, ...(v.sourceLanguage ? { sourceLanguage: v.sourceLanguage as StudentLanguage } : {}), module: v.module as StudyModule, mode: v.mode as StudyMode,
     startedAt: new Date(v.startedAt).toISOString(), endedAt: new Date(v.endedAt).toISOString(), activeSeconds: v.activeSeconds,
     ...(dailySeconds ? { dailySeconds } : {}), ...(v.category !== undefined ? { category: v.category as ExtraCategory } : {}),
     ...(v.subcategory !== undefined ? { subcategory: v.subcategory as OtherStudySubcategory } : {}),
@@ -87,6 +88,7 @@ function extraDraft(v: unknown): ExtraActivityDraft {
     (v.note !== undefined && (typeof v.note !== "string" || v.note.length > 1000)) ||
     (v.subcategory !== undefined && (v.category !== "other" || !OTHER_STUDY_SUBCATEGORIES.includes(v.subcategory as OtherStudySubcategory))) || !instant(v.startedAt) || !instant(v.updatedAt) ||
     !["running", "paused"].includes(v.state as string) || !seconds(v.accumulatedMs) || !object(v.dailyMs)) return invalid();
+  if (v.sourceLanguage !== undefined && (!isStudentLanguage(v.sourceLanguage) || v.sourceLanguage === v.language)) return invalid();
   const start = Date.parse(v.startedAt), updated = Date.parse(v.updatedAt);
   if (updated < start || v.accumulatedMs > updated - start ||
     (v.state === "running" ? v.runningSince !== v.updatedAt : v.runningSince !== null) ||
@@ -97,7 +99,7 @@ function extraDraft(v: unknown): ExtraActivityDraft {
     dailyMs[day] = ms;
   }
   if (Object.values(dailyMs).reduce((a, b) => a + b, 0) !== v.accumulatedMs) return invalid();
-  return { id: v.id, owner: v.owner, language: v.language, category: v.category as ExtraCategory,
+  return { id: v.id, owner: v.owner, language: v.language, ...(v.sourceLanguage ? { sourceLanguage: v.sourceLanguage as StudentLanguage } : {}), category: v.category as ExtraCategory,
     ...(v.module === "interpretation" ? { module: "interpretation" as const } : {}),
     ...(v.subcategory !== undefined ? { subcategory: v.subcategory as OtherStudySubcategory } : {}),
     ...(v.note !== undefined ? { note: v.note as string } : {}), startedAt: v.startedAt, updatedAt: v.updatedAt,
@@ -106,8 +108,8 @@ function extraDraft(v: unknown): ExtraActivityDraft {
 }
 function adjustment(v: unknown): ManualAdjustment {
   if (!object(v) || !id(v.id) || !isStudentLanguage(v.language) || !seconds(v.seconds) || !validDay(v.date) ||
-    typeof v.description !== "string" || v.description.length > 1000) return invalid();
-  return { id: v.id, language: v.language, seconds: v.seconds, date: v.date, description: v.description };
+    typeof v.description !== "string" || v.description.length > 1000 || (v.sourceLanguage !== undefined && (!isStudentLanguage(v.sourceLanguage) || v.sourceLanguage === v.language))) return invalid();
+  return { id: v.id, language: v.language, ...(v.sourceLanguage ? { sourceLanguage: v.sourceLanguage as StudentLanguage } : {}), seconds: v.seconds, date: v.date, description: v.description };
 }
 function goals(v: unknown): StudyData["goals"] {
   if (!object(v)) return invalid();

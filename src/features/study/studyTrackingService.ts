@@ -4,7 +4,7 @@ import type { StudentLanguage } from "../../config/languages";
 import { StudyLease } from "./studyLease";
 import { readResetGenerations } from "./studyStorage";
 
-export interface StudyContext { language: StudentLanguage; module: StudyModule; mode: StudyMode }
+export interface StudyContext { language: StudentLanguage; sourceLanguage?: StudentLanguage; module: StudyModule; mode: StudyMode }
 export interface StudyReading { seconds: number; state: "waiting" | "active" | "idle" | "unavailable" }
 export const IDLE_MS = 3 * 60 * 1000;
 export const CONTROL_RETRY_MS = 15000;
@@ -52,7 +52,7 @@ export class StudyClock {
     this.media = playing;
   }
   set(context: StudyContext | null, active: boolean, now: number, _until = Infinity): StudySession | null {
-    const same = context && this.current && context.language === this.current.language && context.module === this.current.module && context.mode === this.current.mode;
+    const same = context && this.current && context.language === this.current.language && context.sourceLanguage === this.current.sourceLanguage && context.module === this.current.module && context.mode === this.current.mode;
     if (same) {
       if (active !== this.enabled) { this.commit(now); this.enabled = active; }
       return null;
@@ -113,7 +113,7 @@ export class StudyTracker {
   requireExtraControl() { if (!this.hasExtraControl()) throw new StudyError(this.failed ? "storage" : "otherTab"); }
   readSession(context: StudyContext): StudyReading {
     if (!this.hasControl()) return { seconds: 0, state: "unavailable" };
-    if (!this.context || this.context.module !== context.module || this.context.language !== context.language || this.context.mode !== context.mode) return { seconds: 0, state: "waiting" };
+    if (!this.context || this.context.module !== context.module || this.context.language !== context.language || this.context.sourceLanguage !== context.sourceLanguage || this.context.mode !== context.mode) return { seconds: 0, state: "waiting" };
     const now = Date.now(), current = this.clock.snapshot(now);
     return { seconds: current?.activeSeconds ?? 0, state: this.blocked ? "unavailable" : !current ? "waiting" : !this.clock.isIdle(now) && (this.active || this.mediaTokens.size > 0) ? "active" : this.clock.isIdle(now) ? "idle" : "unavailable" };
   }

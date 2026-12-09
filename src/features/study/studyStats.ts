@@ -18,7 +18,7 @@ export interface StudyFilters {
   extraCategory?: ExtraCategory | "all";
   extraSubcategory?: OtherStudySubcategory | "all";
 }
-export interface StudyEntry { id: string; date: string; language: StudentLanguage; module: StudyModule | "previous"; mode: StudyMode | "previous"; seconds: number; description?: string; category?: ExtraCategory; subcategory?: OtherStudySubcategory; note?: string }
+export interface StudyEntry { id: string; date: string; language: StudentLanguage; sourceLanguage?: StudentLanguage; module: StudyModule | "previous"; mode: StudyMode | "previous"; seconds: number; description?: string; category?: ExtraCategory; subcategory?: OtherStudySubcategory; note?: string }
 export function previousDay(day: string, offset: number): string {
   const d = new Date(day + "T12:00:00"); d.setDate(d.getDate() + offset); return localDay(d);
 }
@@ -63,8 +63,8 @@ export function previousStudyPeriodRange(filters: Pick<StudyFilters, "period" | 
 export function studyEntries(data: StudyData): StudyEntry[] {
   return [
     ...data.sessions.flatMap(s => Object.entries(s.dailySeconds ?? { [localDay(new Date(s.startedAt))]: s.activeSeconds }).map(([date, seconds]) =>
-      ({ id: s.id, date, language: s.language, module: s.module, mode: s.mode, seconds, ...(s.category ? { category: s.category } : {}), ...(s.subcategory ? { subcategory: s.subcategory } : {}), ...(s.note ? { note: s.note } : {}) }))),
-    ...data.manualAdjustments.map(a => ({ id: a.id, date: a.date, language: a.language, module: "previous" as const, mode: "previous" as const, seconds: a.seconds, description: a.description }))
+      ({ id: s.id, date, language: s.language, ...(s.sourceLanguage ? { sourceLanguage: s.sourceLanguage } : {}), module: s.module, mode: s.mode, seconds, ...(s.category ? { category: s.category } : {}), ...(s.subcategory ? { subcategory: s.subcategory } : {}), ...(s.note ? { note: s.note } : {}) }))),
+    ...data.manualAdjustments.map(a => ({ id: a.id, date: a.date, language: a.language, ...(a.sourceLanguage ? { sourceLanguage: a.sourceLanguage } : {}), module: "previous" as const, mode: "previous" as const, seconds: a.seconds, description: a.description }))
   ];
 }
 /** Select entries for the active study language, preserving the explicit all-languages view. */

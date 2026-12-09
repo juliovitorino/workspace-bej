@@ -7,7 +7,7 @@ export interface StudySignal { view: string; language: StudentLanguage; active: 
 export function effectiveStudyView(view: string, trainingMode: "basic" | "advanced" | "review" | null): string {
   return trainingMode === "basic" ? "basic-training" : trainingMode === "advanced" ? "advanced-training" : trainingMode === "review" ? "review-training" : view;
 }
-export function useStudyTracking(view: string, language: StudentLanguage, signal: StudySignal | null, blocked: boolean) {
+export function useStudyTracking(view: string, language: StudentLanguage, sourceLanguage: StudentLanguage, signal: StudySignal | null, blocked: boolean) {
   const [warning, setWarning] = useState("");
   useEffect(() => studyTracker.subscribe(status => setWarning(status)), []);
   useEffect(() => studyTracker.start(), []);
@@ -19,7 +19,7 @@ export function useStudyTracking(view: string, language: StudentLanguage, signal
     const module: StudyModule | null = view === "favorite-chunks" ? "chunk-favorites"
       : ["hashmap", "memory-flashcards", "daily-phrases", "chunk-flashcards", "shadowing", "basic-training", "advanced-training", "review-training", "speaking-game", "would-you-rather", "interpretation", "small-talk"].includes(view) ? view as StudyModule : null;
     studyTracker.setExtraView(view === "extra-activities" || view === "interpretation");
-    const context: StudyContext | null = module ? { language, module, mode: module === "hashmap" ? "manual" : signal?.mode ?? "manual" } : null;
+    const context: StudyContext | null = module ? { language, sourceLanguage, module, mode: module === "hashmap" ? "manual" : signal?.mode ?? "manual" } : null;
     const refresh = () => {
       const { signal: current, blocked } = policy.current;
       const walking = context?.mode === "walking";
@@ -58,7 +58,7 @@ export function useStudyTracking(view: string, language: StudentLanguage, signal
       window.removeEventListener("focus", lifecycle); window.removeEventListener("blur", blur);
       refreshPolicy.current = null;
     };
-  }, [view, language, signal?.mode]);
+  }, [view, language, sourceLanguage, signal?.mode]);
   useEffect(() => { refreshPolicy.current?.(); }, [signal, blocked]);
   return warning;
 }
