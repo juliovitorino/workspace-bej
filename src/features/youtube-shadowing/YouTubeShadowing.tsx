@@ -67,6 +67,18 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
     writeYouTubeShadowingLibrary(next);
     setLibrary(next);
   }
+  async function pasteVideoUrl() {
+    setError("");
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text.trim()) { setError("A área de transferência está vazia."); return; }
+      setInput(text.trim());
+    } catch { setError("Não foi possível acessar a área de transferência. Cole a URL manualmente."); }
+  }
+  function playOrContinue() {
+    if (timerRef.current.state === "idle") start();
+    else if (timerRef.current.state === "paused") resume();
+  }
   function addVideo(event: FormEvent) {
     event.preventDefault(); setError(""); setMessage("");
     try {
@@ -145,6 +157,9 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
       <label htmlFor="youtube-shadowing-url">URL do YouTube Short</label>
       <div className="youtube-shadowing-add-row">
         <input id="youtube-shadowing-url" type="url" required value={input} onChange={e => setInput(e.target.value)} placeholder="https://www.youtube.com/shorts/6o4869HA3Aw" />
+        <button type="button" className="youtube-shadowing-paste" title="Colar URL da área de transferência" aria-label="Colar URL" onClick={() => void pasteVideoUrl()}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2" /><rect x="9" y="2" width="6" height="4" rx="1" /><path d="M9 12h6M9 16h6" /></svg>
+        </button>
         <button type="submit" className="primary-button">Adicionar</button>
       </div>
     </form>
@@ -172,7 +187,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
           <a href={selected.url} target="_blank" rel="noopener noreferrer">Abrir no YouTube (caso a incorporação não funcione)</a>
           <div className="youtube-shadowing-clock" role="timer" aria-label="Tempo efetivo de prática">{format(seconds)}</div>
           <div className="youtube-shadowing-actions" role="group" aria-label="Controles do cronômetro">
-            <button type="button" onClick={start} disabled={timer !== "idle"} title="Iniciar" aria-label="Play"><ControlIcon lucide name="play" /></button>
+            <button type="button" onClick={playOrContinue} disabled={timer === "running" || timer === "saving"} title={timer === "paused" ? "Continuar" : "Iniciar"} aria-label={timer === "paused" ? "Continue" : "Play"}><ControlIcon lucide name="play" /></button>
             <button type="button" onClick={pause} disabled={timer !== "running"} title="Pausar" aria-label="Pause"><ControlIcon lucide name="pause" /></button>
             <button type="button" onClick={resume} disabled={timer !== "paused"} title="Continuar" aria-label="Continue"><ControlIcon lucide name="play" /></button>
             <button type="button" onClick={() => void stop()} disabled={timer === "idle" || timer === "saving"} title="Parar e registrar automaticamente" aria-label="Stop"><ControlIcon lucide name="stop" /></button>
