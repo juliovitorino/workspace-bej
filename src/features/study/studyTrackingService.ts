@@ -4,7 +4,7 @@ import type { StudentLanguage } from "../../config/languages";
 import { StudyLease } from "./studyLease";
 import { readResetGenerations } from "./studyStorage";
 
-export interface StudyContext { language: StudentLanguage; sourceLanguage: StudentLanguage; module: StudyModule; mode: StudyMode }
+export interface StudyContext { language: StudentLanguage; sourceLanguage?: StudentLanguage; module: StudyModule; mode: StudyMode }
 export interface StudyReading { seconds: number; state: "waiting" | "active" | "idle" | "unavailable" }
 export const IDLE_MS = 3 * 60 * 1000;
 export const CONTROL_RETRY_MS = 15000;
