@@ -52,6 +52,7 @@ const menuItems: Array<{
       label: t("common.shadowing"),
       icon: "🎧" 
     },
+    { id: "youtube-shadowing", label: "YouTube Shadowing", icon: "▶️" },
     {
       id: "exercises",
       label: t("common.exercises"),
