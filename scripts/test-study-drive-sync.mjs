@@ -27,6 +27,18 @@ function load(file) {
   return module.exports;
 }
 
+// Guard the inbound-only sync contract: confirmation must never publish to Drive.
+const panelSource = readFileSync('src/features/study/StudyGoogleDrivePanel.tsx', 'utf8');
+const confirmSource = panelSource.split('  async function confirmSync() {')[1]?.split('  async function retryPublication() {')[0];
+assert.ok(confirmSource, 'sync confirmation handler exists');
+assert.match(confirmSource, /await exportStudyBackup\\(\\)/, 'safety backup precedes local merge');
+assert.match(confirmSource, /await applySync\\(preview\\.merged, preview\\.baseline\\)/, 'sync applies the merged data');
+assert.doesNotMatch(confirmSource, /publishCurrentSnapshot|markPendingDrivePublication|uploadSnapshot|request\\(/,
+  'sync confirmation must not write to Google Drive');
+assert.match(panelSource, /async function exportDrive\\(\\)[\\s\\S]*?await publishCurrentSnapshot\\(token, folder\\)/,
+  'explicit export remains responsible for Drive publication');
+console.log('PASS sync confirmation is inbound-only; export remains an explicit upload.');
+
 const storage = load('src/features/study/studyStorage.ts');
 const sync = load('src/features/study/studyDriveSync.ts');
 const wyr = load('src/features/would-you-rather/wouldYouRatherStorage.ts');
