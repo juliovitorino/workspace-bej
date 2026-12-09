@@ -117,7 +117,7 @@ async function request(token: string, url: string, init: RequestInit = {}): Prom
         continue;
       }
       // Do not include OAuth tokens, file IDs or user data in diagnostics.
-      throw new Error("Google Drive " + method + " network failure (" + endpoint + ", attempt " + attempt + "/" + attempts + "): " + message);
+      throw new Error("Google Drive " + method + " network failure: " + message + " (" + endpoint + ", attempt " + attempt + "/" + attempts + ")");
     }
     if (!response.ok) {
       const detail = (await response.text()).slice(0, 200);
