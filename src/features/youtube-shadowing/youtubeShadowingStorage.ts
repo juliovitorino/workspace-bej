@@ -13,7 +13,8 @@ export interface YouTubeShadowingVideo {
   updatedAt: string;
   deletedAt?: string;
 }
-export interface YouTubeShadowingLibrary { schemaVersion: 1; videos: YouTubeShadowingVideo[] }
+export interface YouTubeShadowingFavorite { language: string; youtubeVideoId: string; favorite: boolean; updatedAt: string }
+export interface YouTubeShadowingLibrary { schemaVersion: 1; videos: YouTubeShadowingVideo[]; favorites?: YouTubeShadowingFavorite[] }
 
 const empty = (): YouTubeShadowingLibrary => ({ schemaVersion: 1, videos: [] });
 const videoIdPattern = /^[a-zA-Z0-9_-]{11}$/;
@@ -50,7 +51,19 @@ export function validateYouTubeShadowingLibrary(value: unknown): YouTubeShadowin
     seen.add(videoKey(v));
     return { ...v, url: `https://www.youtube.com/shorts/${v.youtubeVideoId}` };
   });
-  return { schemaVersion: 1, videos };
+  const favorites = obj.favorites === undefined ? [] : obj.favorites;
+  if (!Array.isArray(favorites) || favorites.length > 3000) throw new Error("Favoritos YouTube Shadowing inválidos.");
+  const seenFavorites = new Set<string>();
+  const validatedFavorites = favorites.map(entry => {
+    if (!entry || typeof entry !== "object" || typeof entry.language !== "string" || entry.language.length > 20 ||
+      typeof entry.youtubeVideoId !== "string" || !videoIdPattern.test(entry.youtubeVideoId) ||
+      typeof entry.favorite !== "boolean" || !timestamp(entry.updatedAt)) throw new Error("Favorito YouTube Shadowing inválido.");
+    const key = entry.language + ":" + entry.youtubeVideoId;
+    if (seenFavorites.has(key)) throw new Error("Favorito duplicado na biblioteca.");
+    seenFavorites.add(key);
+    return { language: entry.language, youtubeVideoId: entry.youtubeVideoId, favorite: entry.favorite, updatedAt: entry.updatedAt };
+  });
+  return { schemaVersion: 1, videos, favorites: validatedFavorites };
 }
 export function readYouTubeShadowingLibrary(): YouTubeShadowingLibrary {
   const raw = localStorage.getItem(YOUTUBE_SHADOWING_KEY);
@@ -71,7 +84,14 @@ export function mergeYouTubeShadowingLibraries(...libraries: YouTubeShadowingLib
       (revision(video) === revision(existing) && (Boolean(video.deletedAt) !== Boolean(existing.deletedAt)
         ? Boolean(video.deletedAt) : JSON.stringify(video) > JSON.stringify(existing)))) merged.set(key, video);
   }
-  return validateYouTubeShadowingLibrary({ schemaVersion: 1, videos: [...merged.values()].sort((a,b) => a.youtubeVideoId.localeCompare(b.youtubeVideoId)) });
+  const favorites = new Map<string, YouTubeShadowingFavorite>();
+  for (const library of libraries) for (const entry of validateYouTubeShadowingLibrary(library).favorites ?? []) {
+    const key = entry.language + ":" + entry.youtubeVideoId;
+    const previous = favorites.get(key);
+    if (!previous || entry.updatedAt > previous.updatedAt ||
+      (entry.updatedAt === previous.updatedAt && !entry.favorite && previous.favorite)) favorites.set(key, entry);
+  }
+  return validateYouTubeShadowingLibrary({ schemaVersion: 1, videos: [...merged.values()].sort((a,b) => a.youtubeVideoId.localeCompare(b.youtubeVideoId)), favorites: [...favorites.values()].sort((a,b) => (a.language + ":" + a.youtubeVideoId).localeCompare(b.language + ":" + b.youtubeVideoId)) });
 }
 export function addYouTubeShadowingVideo(library: YouTubeShadowingLibrary, input: string, language: string): YouTubeShadowingLibrary {
   const youtubeVideoId = parseYouTubeVideoId(input);
@@ -83,9 +103,18 @@ export function addYouTubeShadowingVideo(library: YouTubeShadowingLibrary, input
   const video: YouTubeShadowingVideo = { id: existing?.id ?? crypto.randomUUID(), youtubeVideoId,
     url: `https://www.youtube.com/shorts/${youtubeVideoId}`, title: existing?.title ?? "", language,
     createdAt: existing?.createdAt ?? now, updatedAt: now };
-  return validateYouTubeShadowingLibrary({ schemaVersion: 1, videos: [...library.videos.filter(v => !(v.youtubeVideoId === youtubeVideoId && v.language === language)), video] });
+  return validateYouTubeShadowingLibrary({ schemaVersion: 1, videos: [...library.videos.filter(v => !(v.youtubeVideoId === youtubeVideoId && v.language === language)), video], favorites: library.favorites });
 }
 export function deleteYouTubeShadowingVideo(library: YouTubeShadowingLibrary, id: string): YouTubeShadowingLibrary {
   const now = new Date().toISOString();
-  return validateYouTubeShadowingLibrary({ schemaVersion: 1, videos: library.videos.map(v => v.id === id ? { ...v, updatedAt: now, deletedAt: now } : v) });
+  return validateYouTubeShadowingLibrary({ schemaVersion: 1, videos: library.videos.map(v => v.id === id ? { ...v, updatedAt: now, deletedAt: now } : v), favorites: library.favorites });
+}
+
+export function setYouTubeShadowingFavorite(library: YouTubeShadowingLibrary, language: string, youtubeVideoId: string, favorite: boolean): YouTubeShadowingLibrary {
+  if (!videoIdPattern.test(youtubeVideoId)) throw new Error("Short inválido.");
+  const updatedAt = new Date().toISOString();
+  return validateYouTubeShadowingLibrary({ ...library, favorites: [
+    ...(library.favorites ?? []).filter(v => v.language !== language || v.youtubeVideoId !== youtubeVideoId),
+    { language, youtubeVideoId, favorite, updatedAt }
+  ] });
 }
