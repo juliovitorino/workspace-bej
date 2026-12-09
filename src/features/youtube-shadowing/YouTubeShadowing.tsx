@@ -28,6 +28,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
   const [curationOpen, setCurationOpen] = useState(false);
   const [personalOpen, setPersonalOpen] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [expandedPersonalId, setExpandedPersonalId] = useState<string | null>(null);
   const [timer, setTimer] = useState<TimerState>("idle");
   const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState("");
@@ -57,6 +58,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
     } catch { /* A malformed draft must not block the library. */ }
   }, [language]);
   const videos = library.videos.filter(v => !v.deletedAt && v.language === language).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
+  useEffect(() => { setExpandedPersonalId(null); }, [language]);
   const curatedVideos = curatedIds.map(id => ({ id: `curadoria:${id}`, youtubeVideoId: id, url: `https://www.youtube.com/shorts/${id}`, title: "" }));
   const allVideos = [...curatedVideos, ...videos];
   const selected = allVideos.find(v => v.id === selectedId) ?? (selectedId === null ? (videos[0] ?? curatedVideos[0] ?? null) : null);
@@ -125,7 +127,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
   function removeVideo(video: YouTubeShadowingVideo) {
     if (current.state !== "idle" && current.videoId === video.youtubeVideoId) { setError(ui.deleteBlocked); return; }
     if (!window.confirm(ui.deleteConfirm)) return;
-    try { updateLibrary(deleteYouTubeShadowingVideo(library, video.id)); if (selectedId === video.id) setSelectedId(null); }
+    try { updateLibrary(deleteYouTubeShadowingVideo(library, video.id)); if (selectedId === video.id) setSelectedId(null); if (expandedPersonalId === video.id) setExpandedPersonalId(null); }
     catch { setError(ui.deleteError); }
   }
   function start() {
@@ -216,14 +218,14 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
 
             {!videos.length && <p>{ui.emptyPersonal}</p>}
             {videos.map(video => <div key={video.id} className={`youtube-shadowing-item youtube-shadowing-personal-item${selected?.id === video.id ? " selected" : ""}`}>
-              <button type="button" onClick={() => { if (current.state !== "idle") { setError(ui.changeBlocked); return; } setSelectedId(video.id); setError(""); }} aria-label={`${ui.select} ${video.youtubeVideoId}`}>
+              <button type="button" onClick={() => { if (current.state !== "idle") { setError(ui.changeBlocked); return; } setSelectedId(video.id); setExpandedPersonalId(previous => previous === video.id ? null : video.id); setError(""); }} aria-expanded={expandedPersonalId === video.id} aria-label={`${ui.select} ${video.youtubeVideoId}`}>
                 <img src={`https://img.youtube.com/vi/${video.youtubeVideoId}/mqdefault.jpg`} alt="" loading="lazy" />
                 <span>{video.title || video.youtubeVideoId}</span>
               </button>
-              <div className="youtube-shadowing-personal-actions">
+              {expandedPersonalId === video.id && <div className="youtube-shadowing-personal-actions">
               <button type="button" title={ui.edit} aria-label={`${ui.edit} ${video.youtubeVideoId}`} onClick={() => renameVideo(video)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z" /></svg></button>
               <button type="button" title={ui.remove} aria-label={`${ui.remove} ${video.youtubeVideoId}`} onClick={() => removeVideo(video)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 10v7M14 10v7" /></svg></button>
-              </div>
+              </div>}
             </div>)}
           </div>}
         </div>
