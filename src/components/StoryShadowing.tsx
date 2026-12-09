@@ -3,12 +3,12 @@ import { t, languageName as localizedLanguageName } from "../i18n";
 import { useTranslation } from "react-i18next";
 import { ControlIcon } from "./ControlIcon";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { LANGUAGES, type StudentLanguage } from "../config/languages";
+import { LANGUAGES, getSourceLanguage, type StudentLanguage } from "../config/languages";
 import { getStoryTitle, getParagraphText, searchShadowingStories, type LocalStory } from "../services/localStoryService";
 import { defaultShadowingSettings, formatPracticeTime, sentenceSegments, type ShadowingSettings } from "../utils/storyShadowing";
 import { useStoryShadowing } from "../hooks/useStoryShadowing";
 import { ChunkLevelSelect } from "./ChunkLevelSelect";
-import { NeuralVoiceSelect } from "./NeuralVoiceSelect";
+import { GoogleTranslateIcon } from "./GoogleTranslateIcon";
 import type { ChunkLevel } from "../utils/chunkEligibility";
 
 const techniqueNames = () => ({ listen: t("shadowing.listen"), repeat: t("shadowing.repeatAfterMe"), shadow: t("shadowing.shadowingSpeakAlongWithTheVoice"), combined: [t("shadowing.listen"), t("shadowing.repeatAfterMe"), "Shadowing"].join(" → ") });
@@ -56,11 +56,20 @@ function Practice({ story, language, settings, selected, onSettings, onBack, onM
     });
   }
   const paragraph = story.paragraphs[session.paragraph];
+  function openGoogleTranslate() {
+    const text = getParagraphText(paragraph, language).trim();
+    if (!text) return;
+    const url = new URL("https://translate.google.com/");
+    url.searchParams.set("sl", language.split("-")[0]);
+    url.searchParams.set("tl", getSourceLanguage().split("-")[0]);
+    url.searchParams.set("text", text);
+    url.searchParams.set("op", "translate");
+    window.open(url.toString(), "_blank", "noopener,noreferrer");
+  }
   return <>
     <div className="shadowing-heading"><h3>{getStoryTitle(story, language)}</h3><button type="button" onClick={() => { session.stop(); onBack(); }}>{t("shadowing.chooseAnotherStory")}</button></div>
     <section ref={summaryRef} className="shadowing-session" aria-label={t("shadowing.practiceSummary")}>
       <div className="shadowing-session-meta"><span>{localizedLanguageName(language)}</span><span className="shadowing-level">{story.englishLevel}</span></div>
-      {language === "en-US" && <NeuralVoiceSelect />}
       <div className="shadowing-session-stats">
         <div className="shadowing-session-clock"><span className="shadowing-stat-label">{t("shadowing.practiceTime")}</span><time>{formatPracticeTime(trackedSeconds === null ? session.elapsed : trackedSeconds * 1000)}</time><span className="shadowing-stat-note">{t("shadowing.everyMinuteCounts")}</span></div>
         <div className="shadowing-session-progress">
@@ -83,21 +92,23 @@ function Practice({ story, language, settings, selected, onSettings, onBack, onM
       <p role="status">{session.fullReading ? t("shadowing.readTheFullParagraphAloud") : techniqueNames()[session.step.technique]}  {t("shadowing.repetition")} {session.step.repetition}/{session.step.total} · <strong>{session.playing ? session.phase === "wait" ? t("shadowing.practicePause") : t("common.playing") : t("shadowing.waitingForPlay")}</strong></p>
       {settings.unit === "sentence" && <p>{t("shadowing.sentence")} {session.sentence + 1}/{session.segments.length}</p>}
       <div className="shadowing-controls shadowing-desktop-controls" role="group" aria-label={t("shadowing.playbackControls")}>
-        <button type="button" aria-label={t("common.previous")} disabled={!session.canPrevious} onClick={() => session.navigate(-1)}>{"⏮ "}{t("common.previous")}</button>
-        <button type="button" aria-label={t("shadowing.play")} disabled={session.playing || !session.hasVoice || configuring} onClick={play}>{"▶ "}{t("shadowing.play")}</button>
-        <button type="button" aria-label={t("common.pause")} disabled={!session.playing} onClick={session.pause}>{"⏸ "}{t("common.pause")}</button>
-        <button type="button" aria-label={t("common.next")} disabled={!session.canNext} onClick={() => session.navigate(1)}>{t("common.next")}{" ⏭"}</button>
-        <button type="button" aria-label={t("shadowing.repeat")} disabled={!session.hasVoice || configuring} onClick={session.repeat}>{"↻ "}{t("shadowing.repeat")}</button>
-        <button type="button" aria-label={t("common.stop")} onClick={session.stop}>{"■ "}{t("common.stop")}</button>
-        <button type="button" aria-label={t("shadowing.settings")} aria-expanded={configuring} onClick={() => { session.pause(); setConfiguring(v => !v); }}>{t("shadowing.settings")}</button>
+        <button type="button" aria-label={t("common.previous")} title={t("common.previous")} disabled={!session.canPrevious} onClick={() => session.navigate(-1)}><ControlIcon lucide name="previous" /></button>
+        <button type="button" aria-label={t("shadowing.play")} title={t("shadowing.play")} disabled={session.playing || !session.hasVoice || configuring} onClick={play}><ControlIcon lucide name="play" /></button>
+        <button type="button" aria-label={t("common.pause")} title={t("common.pause")} disabled={!session.playing} onClick={session.pause}><ControlIcon lucide name="pause" /></button>
+        <button type="button" aria-label={t("common.next")} title={t("common.next")} disabled={!session.canNext} onClick={() => session.navigate(1)}><ControlIcon lucide name="next" /></button>
+        <button type="button" aria-label={t("shadowing.repeat")} title={t("shadowing.repeat")} disabled={!session.hasVoice || configuring} onClick={session.repeat}><ControlIcon lucide name="repeat" /></button>
+        <button type="button" aria-label={t("common.stop")} title={t("common.stop")} onClick={session.stop}><ControlIcon lucide name="stop" /></button>
+        <button type="button" aria-label={"Google Tradutor"} title={"Google Tradutor"} onClick={openGoogleTranslate}><GoogleTranslateIcon size={24} /></button>
+        <button type="button" aria-label={t("shadowing.settings")} title={t("shadowing.settings")} aria-expanded={configuring} onClick={() => { session.pause(); setConfiguring(v => !v); }}><ControlIcon lucide name="settings" /></button>
       </div>
       <div className="shadowing-mobile-controls" role="group" aria-label={t("shadowing.mobilePlaybackControls")}>
-        <button type="button" aria-label={t("common.previous")} disabled={!session.canPrevious} onClick={() => session.navigate(-1)}><ControlIcon lucide name="previous" /></button>
-        <button type="button" className="walking-toggle" aria-label={session.playing ? t("common.pause") : t("common.resume")} disabled={!session.playing && (!session.hasVoice || configuring)} onClick={session.playing ? session.pause : play}><ControlIcon lucide name={session.playing ? "pause" : "play"} /></button>
-        <button type="button" aria-label={t("common.next")} disabled={!session.canNext} onClick={() => session.navigate(1)}><ControlIcon lucide name="next" /></button>
-        <button type="button" aria-label={t("shadowing.repeat")} disabled={!session.hasVoice || configuring} onClick={session.repeat}><ControlIcon lucide name="repeat" /></button>
-        <button type="button" aria-label={t("common.stop")} onClick={session.stop}><ControlIcon lucide name="stop" /></button>
-        <button type="button" aria-label={t("shadowing.settings")} aria-expanded={configuring} onClick={() => { session.pause(); setConfiguring(v => !v); }}><ControlIcon lucide name="settings" /></button>
+        <button type="button" aria-label={t("common.previous")} title={t("common.previous")} disabled={!session.canPrevious} onClick={() => session.navigate(-1)}><ControlIcon lucide name="previous" /></button>
+        <button type="button" className="walking-toggle" aria-label={session.playing ? t("common.pause") : t("common.resume")} title={session.playing ? t("common.pause") : t("common.resume")} disabled={!session.playing && (!session.hasVoice || configuring)} onClick={session.playing ? session.pause : play}><ControlIcon lucide name={session.playing ? "pause" : "play"} /></button>
+        <button type="button" aria-label={t("common.next")} title={t("common.next")} disabled={!session.canNext} onClick={() => session.navigate(1)}><ControlIcon lucide name="next" /></button>
+        <button type="button" aria-label={t("shadowing.repeat")} title={t("shadowing.repeat")} disabled={!session.hasVoice || configuring} onClick={session.repeat}><ControlIcon lucide name="repeat" /></button>
+        <button type="button" aria-label={t("common.stop")} title={t("common.stop")} onClick={session.stop}><ControlIcon lucide name="stop" /></button>
+        <button type="button" aria-label={"Google Tradutor"} title={"Google Tradutor"} onClick={openGoogleTranslate}><GoogleTranslateIcon size={24} /></button>
+        <button type="button" aria-label={t("shadowing.settings")} title={t("shadowing.settings")} aria-expanded={configuring} onClick={() => { session.pause(); setConfiguring(v => !v); }}><ControlIcon lucide name="settings" /></button>
       </div>
     </>}
     {settings.unit === "sentence" && <button type="button" disabled={!session.hasVoice || configuring} onClick={session.readParagraph}>{t("shadowing.listenToTheFullParagraph")}</button>}
@@ -128,7 +139,6 @@ export function StoryShadowing({ language, onMenu, onStudyState }: { language: S
     <h2 id="shadowing-title">{"🎧 "}{t("common.shadowing")}</h2>
     {practicing && story ? <Practice key={sessionVersion} {...{ story, language, settings, selected, onMenu, onStudyState }} onRestart={() => setSessionVersion(v => v + 1)} onSettings={setSettings} onBack={back} /> : story ? <>
       <h3>{getStoryTitle(story, language)}</h3><p>{story.englishLevel} · {t("shadowing.paragraphsCount", { count: story.paragraphs.length })}</p>
-      {language === "en-US" && <NeuralVoiceSelect />}
       <Settings value={settings} onChange={setSettings} sentenceAvailable={story.paragraphs.some(p => sentenceSegments(getParagraphText(p, language), language).length > 1)} />
       {settings.scope === "paragraph" && <label>{t("shadowing.selectParagraph")}<select value={selected} onChange={e => setSelected(Number(e.target.value))}>{story.paragraphs.map((_, i) => <option key={i} value={i}>{t("shadowing.paragraph")} {i + 1}</option>)}</select></label>}
       <p className="shadowing-preview" lang={language}>{getParagraphText(story.paragraphs[settings.scope === "paragraph" ? selected : 0], language)}</p>
