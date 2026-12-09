@@ -565,3 +565,16 @@ assert.match(weeklySource, /if \(!minutes\) return `\$\{hours\}h`/);
 assert.match(weeklySource, /\{time\(weekTotal\)\}/);
 assert.match(weeklySource, /\{time\(Math\.round\(dailyAverage\)\)\}/);
 console.log('PASS: ranking defaults to hours and weekly total/average suppress zero units.');
+
+
+const youtubeData = {
+  byModule: { shadowing: 120, "youtube-shadowing": 300 },
+  byExtraCategory: { other: 90 },
+  byOtherSubcategory: { shadowing: 90 },
+};
+const youtubeChart = moduleChartValues(youtubeData, { module: 'all', origin: 'all', extraCategory: 'all', extraSubcategory: 'all' });
+assert.equal(youtubeChart.shadowing, 510, 'all three Shadowing sources appear in one row');
+assert.equal(youtubeChart['youtube-shadowing'], undefined, 'YouTube Shadowing does not duplicate the ranking');
+assert.equal(moduleChartValues(youtubeData, { module: 'youtube-shadowing', origin: 'internal', extraCategory: 'all', extraSubcategory: 'all' }).shadowing, 300);
+assert.equal(moduleChartValues(youtubeData, { module: 'all', origin: 'external', extraCategory: 'all', extraSubcategory: 'all' }).shadowing, 90);
+console.log('PASS: YouTube Shadowing merges with both existing sources in the dashboard.');
