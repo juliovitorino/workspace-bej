@@ -52,7 +52,7 @@ const menuItems: Array<{
       label: t("common.shadowing"),
       icon: "🎧" 
     },
-    { id: "youtube-shadowing", label: "YouTube Shadowing", icon: "▶️" },
+    { id: "youtube-shadowing", label: "YouTube Shadowing", icon: "/images/youtube-video.png" },
     {
       id: "exercises",
       label: t("common.exercises"),
@@ -162,7 +162,7 @@ const menuItems: Array<{
               aria-label={item.label}
               title={collapsed ? item.label : undefined}
             >
-              <span className="sidebar-menu-icon" aria-hidden="true">{item.icon}</span>
+              <span className="sidebar-menu-icon" aria-hidden="true">{item.id === "youtube-shadowing" ? <img src={item.icon} alt="" width="24" height="24" style={{ objectFit: "contain" }} /> : item.icon}</span>
               <span className="sidebar-menu-label">{item.label}</span>
             </button>
           );
