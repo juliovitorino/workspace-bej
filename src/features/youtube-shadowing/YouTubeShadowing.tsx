@@ -189,7 +189,6 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
           <div className="youtube-shadowing-actions" role="group" aria-label="Controles do cronômetro">
             <button type="button" onClick={playOrContinue} disabled={timer === "running" || timer === "saving"} title={timer === "paused" ? "Continuar" : "Iniciar"} aria-label={timer === "paused" ? "Continue" : "Play"}><ControlIcon lucide name="play" /></button>
             <button type="button" onClick={pause} disabled={timer !== "running"} title="Pausar" aria-label="Pause"><ControlIcon lucide name="pause" /></button>
-            <button type="button" onClick={resume} disabled={timer !== "paused"} title="Continuar" aria-label="Continue"><ControlIcon lucide name="play" /></button>
             <button type="button" onClick={() => void stop()} disabled={timer === "idle" || timer === "saving"} title="Parar e registrar automaticamente" aria-label="Stop"><ControlIcon lucide name="stop" /></button>
           </div>
           <p>Ao clicar em Stop, o tempo é salvo automaticamente no histórico do BEJ. Pausas não são contabilizadas.</p>
