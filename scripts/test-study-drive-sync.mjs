@@ -27,6 +27,18 @@ function load(file) {
   return module.exports;
 }
 
+// Guard the inbound-only sync contract: confirmation must never publish to Drive.
+const panelSource = readFileSync('src/features/study/StudyGoogleDrivePanel.tsx', 'utf8');
+const confirmSource = panelSource.split('  async function confirmSync() {')[1]?.split('  async function retryPublication() {')[0];
+assert.ok(confirmSource, 'sync confirmation handler exists');
+assert.match(confirmSource, /await exportStudyBackup\(\)/, 'safety backup precedes local merge');
+assert.match(confirmSource, /await applySync\(preview\.merged, preview\.baseline\)/, 'sync applies the merged data');
+assert.doesNotMatch(confirmSource, /publishCurrentSnapshot|markPendingDrivePublication|uploadSnapshot|request\(/,
+  'sync confirmation must not write to Google Drive');
+assert.match(panelSource, /async function exportDrive\(\)[\s\S]*?await publishCurrentSnapshot\(token, folder\)/,
+  'explicit export remains responsible for Drive publication');
+console.log('PASS sync confirmation is inbound-only; export remains an explicit upload.');
+
 const storage = load('src/features/study/studyStorage.ts');
 const sync = load('src/features/study/studyDriveSync.ts');
 const wyr = load('src/features/would-you-rather/wouldYouRatherStorage.ts');
@@ -303,17 +315,68 @@ try {
   assert.equal(uploadAttempts, 2);
   assert.equal(JSON.stringify(storage.readStudyStore().studyData), localBefore,
     'retry publishes the local snapshot without altering sessions');
+  // Confirming a preview must not issue another GET after the browser starts a backup download.
+  let confirmationGets = 0;
+  let confirmationPatches = 0;
+  globalThis.fetch = async (_url, init = {}) => {
+    if ((init.method ?? 'GET') === 'GET') {
+      confirmationGets++;
+      throw new TypeError('Load failed');
+    }
+    assert.equal(init.method, 'PATCH');
+    confirmationPatches++;
+    return new Response('{}', { status: 200 });
+  };
+  await sync.publishCurrentSnapshot('token', folder, [
+    { id: 'existing-file', name: 'bej-study-' + sync.deviceId() + '.json' }
+  ]);
+  assert.equal(confirmationGets, 0, 'confirmation reuses the listing already inspected before the backup');
+  assert.equal(confirmationPatches, 1, 'confirmation still uploads the current snapshot');
+  assert.equal(JSON.stringify(storage.readStudyStore().studyData), localBefore);
   let created = 0;
+  let mediaUploads = 0;
   globalThis.fetch = async (_url, init = {}) => {
     if ((init.method ?? 'GET') === 'GET') return new Response(JSON.stringify({ files: [] }), { status: 200 });
-    assert.equal(init.method, 'POST');
-    assert.match(String(_url), /uploadType=multipart/);
-    assert.match(init.headers['Content-Type'], /multipart\/related/);
-    created++;
+    if (init.method === 'POST') {
+      assert.match(String(_url), /drive\/v3\/files\?fields=id/);
+      assert.equal(init.headers['Content-Type'], 'application/json');
+      assert.deepEqual(JSON.parse(init.body).parents, [folder]);
+      created++;
+      return new Response(JSON.stringify({ id: 'new-file' }), { status: 200 });
+    }
+    assert.equal(init.method, 'PATCH');
+    assert.match(String(_url), /new-file\?uploadType=media/);
+    mediaUploads++;
     return new Response('{}', { status: 200 });
   };
   await sync.publishCurrentSnapshot('token', folder);
-  assert.equal(created, 1, 'first upload creates a file in the selected folder');
+  assert.equal(created, 1, 'first publication creates metadata in the selected folder');
+  assert.equal(mediaUploads, 1, 'first publication uploads the JSON through media PATCH');
+
+  // A lost POST response must not trigger another create or duplicate the device file.
+  let lostResponseCreates = 0;
+  let lookupCount = 0;
+  let recoveredUploads = 0;
+  globalThis.fetch = async (_url, init = {}) => {
+    if ((init.method ?? 'GET') === 'GET') {
+      lookupCount++;
+      return new Response(JSON.stringify({ files: lookupCount === 1 ? [] : [
+        { id: 'created-but-response-lost', name: 'bej-study-' + sync.deviceId() + '.json' }
+      ] }), { status: 200 });
+    }
+    if (init.method === 'POST') {
+      lostResponseCreates++;
+      throw new TypeError('Load failed');
+    }
+    assert.equal(init.method, 'PATCH');
+    assert.match(String(_url), /created-but-response-lost\?uploadType=media/);
+    recoveredUploads++;
+    return new Response('{}', { status: 200 });
+  };
+  await sync.publishCurrentSnapshot('token', folder);
+  assert.equal(lostResponseCreates, 1, 'a failed create POST is never repeated');
+  assert.equal(recoveredUploads, 1, 'an already-created file receives the JSON');
+  assert.equal(JSON.stringify(storage.readStudyStore().studyData), localBefore);
 } finally {
   globalThis.fetch = previousFetch;
 }
