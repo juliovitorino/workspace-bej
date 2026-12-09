@@ -17,7 +17,7 @@ export function moduleLastActivity(
       (filters.mode !== "all" && session.mode !== filters.mode)) continue;
     const key = session.module === "extra-activities"
       ? session.category === "other"
-        ? `${OTHER_SUBCATEGORY_MODULE_PREFIX}${session.subcategory ?? "misc"}`
+        ? session.subcategory === "shadowing" ? "shadowing" : `${OTHER_SUBCATEGORY_MODULE_PREFIX}${session.subcategory ?? "misc"}`
         : session.category && `${EXTRA_MODULE_PREFIX}${session.category}`
       : session.module;
     if (key) add(key, Date.parse(session.endedAt));
