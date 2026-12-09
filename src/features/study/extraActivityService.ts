@@ -1,5 +1,5 @@
 import { newStudyId, StudyError, updateStudyStore, type ExtraCategory, type OtherStudySubcategory } from "./studyStorage";
-import type { StudentLanguage } from "../../config/languages";
+import { getSourceLanguage, type StudentLanguage } from "../../config/languages";
 import { studyTracker } from "./studyTrackingService";
 import { advanceExtra, extraEstimate, finishExtra, rewindExtra } from "./extraActivityTime";
 
@@ -10,7 +10,7 @@ export async function startExtraActivity(language: StudentLanguage, category: Ex
     studyTracker.requireExtraControl();
     if (store.extraActivity) throw new StudyError("extraActive");
     const now = new Date(Date.now()).toISOString();
-    return { ...store, extraActivity: { id: newStudyId(), owner: studyTracker.extraOwner, language, category,
+    return { ...store, extraActivity: { id: newStudyId(), owner: studyTracker.extraOwner, language, ...(getSourceLanguage() !== language ? { sourceLanguage: getSourceLanguage() } : {}), category,
       ...(module ? { module } : {}),
       ...(category === "other" && subcategory ? { subcategory } : {}),
       ...(note.trim() ? { note: note.trim() } : {}), startedAt: now, updatedAt: now, state: "running",
