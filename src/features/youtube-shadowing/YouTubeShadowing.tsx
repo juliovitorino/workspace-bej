@@ -1,16 +1,26 @@
 import { getSourceLanguage } from "../../config/languages";
 import { loadYouTubeShadowingCuration } from "./youtubeShadowingCuration";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { ControlIcon } from "../../components/ControlIcon";
 import type { StudentLanguage } from "../../config/languages";
 import { newStudyId, updateStudyStore } from "../study/studyStorage";
 import { localDay } from "../study/studyTrackingService";
 import { addYouTubeShadowingVideo, deleteYouTubeShadowingVideo, readYouTubeShadowingLibrary, writeYouTubeShadowingLibrary, MAX_YOUTUBE_SHADOWING_VIDEOS_PER_LANGUAGE, type YouTubeShadowingLibrary, type YouTubeShadowingVideo } from "./youtubeShadowingStorage";
 
+const copy = {
+  "pt-BR": { intro:"Salve Shorts, pratique a pronúncia e acompanhe seu tempo de estudo. O cronômetro é independente do player.", curated:"Curadoria BEJ", personal:"Meus Vídeos", emptyCurated:"Nenhum Short disponível na curadoria deste idioma.", emptyPersonal:"Nenhum vídeo salvo. Adicione seu primeiro Short.", url:"URL do YouTube Short", add:"Adicionar", paste:"Colar URL", edit:"Editar título", remove:"Excluir vídeo", selected:"Vídeo selecionado", select:"Selecionar vídeo", selectCurated:"Selecionar Short da curadoria", open:"Abrir no YouTube (caso a incorporação não funcione)", clock:"Tempo efetivo de prática", controls:"Controles do cronômetro", start:"Iniciar", resume:"Continuar", pause:"Pausar", stop:"Parar e registrar automaticamente", hint:"Ao clicar em Stop, o tempo é salvo automaticamente no histórico do BEJ. Pausas não são contabilizadas.", choose:"Selecione um vídeo para começar.", changeBlocked:ui.changeBlocked, curationError:ui.curationError, libraryError:ui.libraryError, clipboardEmpty:ui.clipboardEmpty, clipboardError:ui.clipboardError, titlePrompt:ui.titlePrompt, titleLimit:ui.titleLimit, titleError:ui.titleError, deleteConfirm:ui.deleteConfirm, deleteBlocked:ui.deleteBlocked, deleteError:ui.deleteError, recovered:ui.recovered, tooShort:ui.tooShort, saved:"Sessão registrada: {time}. O Dashboard consolida este tempo em Shadowing.", saveError:ui.saveError, addError:ui.addError },
+  "en-US": { intro:"Save Shorts, practice pronunciation, and track your study time. The timer works independently of the player.", curated:"BEJ Curation", personal:"My Videos", emptyCurated:"No curated Shorts available for this language.", emptyPersonal:"No saved videos. Add your first Short.", url:"YouTube Short URL", add:"Add", paste:"Paste URL", edit:"Edit title", remove:"Delete video", selected:"Selected video", select:"Select video", selectCurated:"Select curated Short", open:"Open on YouTube (if embedding is unavailable)", clock:"Active practice time", controls:"Timer controls", start:"Start", resume:"Resume", pause:"Pause", stop:"Stop and save automatically", hint:"Click Stop to save study time to your BEJ history. Pauses are not counted.", choose:"Select a video to begin.", changeBlocked:"End the session before switching videos.", curationError:"Could not load BEJ curation for this language.", libraryError:"Could not load your library.", clipboardEmpty:"The clipboard is empty.", clipboardError:"Could not access the clipboard. Paste the URL manually.", titlePrompt:"Video title (optional)", titleLimit:"Title must be at most 200 characters.", titleError:"Could not update the title.", deleteConfirm:"Remove this video from your library? Study history will be preserved.", deleteBlocked:"End the session before removing this video.", deleteError:"Could not remove the video.", recovered:"Previous session restored and paused. Resume or click Stop to save.", tooShort:"Session under 1 second; no time saved.", saved:"Session saved: {time}. The Dashboard includes this time in Shadowing.", saveError:"Could not save the session. Try Stop again.", addError:"Could not add the video." },
+  "es-ES": { intro:"Guarda Shorts, practica la pronunciación y registra tu tiempo de estudio. El cronómetro funciona independientemente del reproductor.", curated:"Selección BEJ", personal:"Mis vídeos", emptyCurated:"No hay Shorts seleccionados para este idioma.", emptyPersonal:"No hay vídeos guardados. Añade tu primer Short.", url:"URL del Short de YouTube", add:"Añadir", paste:"Pegar URL", edit:"Editar título", remove:"Eliminar vídeo", selected:"Vídeo seleccionado", select:"Seleccionar vídeo", selectCurated:"Seleccionar Short", open:"Abrir en YouTube (si no funciona la inserción)", clock:"Tiempo de práctica", controls:"Controles del cronómetro", start:"Iniciar", resume:"Continuar", pause:"Pausar", stop:"Detener y guardar automáticamente", hint:"Al pulsar Detener, el tiempo se guarda en el historial de BEJ. Las pausas no cuentan.", choose:"Selecciona un vídeo para comenzar.", changeBlocked:"Termina la sesión antes de cambiar de vídeo.", curationError:"No se pudo cargar la selección BEJ.", libraryError:"No se pudo cargar la biblioteca.", clipboardEmpty:"El portapapeles está vacío.", clipboardError:"No se pudo acceder al portapapeles. Pega la URL manualmente.", titlePrompt:"Título del vídeo (opcional)", titleLimit:"El título debe tener 200 caracteres como máximo.", titleError:"No se pudo cambiar el título.", deleteConfirm:"¿Eliminar este vídeo de la biblioteca? Se conservará el historial.", deleteBlocked:"Termina la sesión antes de eliminar el vídeo.", deleteError:"No se pudo eliminar el vídeo.", recovered:"Sesión anterior recuperada y pausada. Continúa o pulsa Detener para guardar.", tooShort:"Sesión inferior a 1 segundo; no se guardó tiempo.", saved:"Sesión guardada: {time}. El Dashboard incluye este tiempo en Shadowing.", saveError:"Error al guardar la sesión. Intenta detenerla de nuevo.", addError:"No se pudo añadir el vídeo." },
+  "fr-FR": { intro:"Enregistrez des Shorts, entraînez votre prononciation et suivez votre temps d'étude. Le chronomètre fonctionne indépendamment du lecteur.", curated:"Sélection BEJ", personal:"Mes vidéos", emptyCurated:"Aucun Short sélectionné pour cette langue.", emptyPersonal:"Aucune vidéo enregistrée. Ajoutez votre premier Short.", url:"URL du Short YouTube", add:"Ajouter", paste:"Coller l'URL", edit:"Modifier le titre", remove:"Supprimer la vidéo", selected:"Vidéo sélectionnée", select:"Sélectionner la vidéo", selectCurated:"Sélectionner le Short", open:"Ouvrir sur YouTube (si l'intégration échoue)", clock:"Temps de pratique", controls:"Commandes du chronomètre", start:"Démarrer", resume:"Reprendre", pause:"Pause", stop:"Arrêter et enregistrer", hint:"Cliquez sur Arrêter pour enregistrer votre temps dans BEJ. Les pauses ne sont pas comptées.", choose:"Sélectionnez une vidéo pour commencer.", changeBlocked:"Terminez la session avant de changer de vidéo.", curationError:"Impossible de charger la sélection BEJ.", libraryError:"Impossible de charger la bibliothèque.", clipboardEmpty:"Le presse-papiers est vide.", clipboardError:"Impossible d'accéder au presse-papiers. Collez l'URL manuellement.", titlePrompt:"Titre de la vidéo (facultatif)", titleLimit:"Le titre ne doit pas dépasser 200 caractères.", titleError:"Impossible de modifier le titre.", deleteConfirm:"Supprimer cette vidéo ? L'historique d'étude sera conservé.", deleteBlocked:"Terminez la session avant de supprimer la vidéo.", deleteError:"Impossible de supprimer la vidéo.", recovered:"Session précédente récupérée et mise en pause. Reprenez ou cliquez sur Arrêter pour enregistrer.", tooShort:"Session de moins d'une seconde ; aucun temps enregistré.", saved:"Session enregistrée : {time}. Le Dashboard inclut ce temps dans Shadowing.", saveError:"Erreur d'enregistrement. Réessayez d'arrêter la session.", addError:"Impossible d'ajouter la vidéo." }
+} as const;
+
 type TimerState = "idle" | "running" | "paused" | "saving";
 const DRAFT_KEY = "bej-youtube-shadowing-draft-v1";
 const format = (seconds: number) => [Math.floor(seconds / 3600), Math.floor(seconds % 3600 / 60), seconds % 60].map(n => String(n).padStart(2, "0")).join(":");
 export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
+  const { i18n } = useTranslation();
+  const ui = copy[(i18n.resolvedLanguage ?? i18n.language).slice(0, 2) === "en" ? "en-US" : (i18n.resolvedLanguage ?? i18n.language).slice(0, 2) === "es" ? "es-ES" : (i18n.resolvedLanguage ?? i18n.language).slice(0, 2) === "fr" ? "fr-FR" : "pt-BR"];
   const [library, setLibrary] = useState<YouTubeShadowingLibrary>(() => readYouTubeShadowingLibrary());
   const [input, setInput] = useState("");
   const [curatedIds, setCuratedIds] = useState<string[]>([]);
@@ -43,7 +53,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
       Object.assign(timerRef.current, { state: "paused", elapsedMs: draft.elapsedMs, runningSince: 0, startedAt: draft.startedAt, videoId: draft.videoId });
       setTimer("paused"); setSeconds(Math.floor(draft.elapsedMs / 1000));
       setSelectedId(readYouTubeShadowingLibrary().videos.find(v => v.youtubeVideoId === draft.videoId && v.language === language && !v.deletedAt)?.id ?? `curadoria:${draft.videoId}`);
-      setMessage("Sessão anterior recuperada e pausada. Continue ou clique em Stop para registrar.");
+      setMessage(ui.recovered);
     } catch { /* A malformed draft must not block the library. */ }
   }, [language]);
   const videos = library.videos.filter(v => !v.deletedAt && v.language === language).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
@@ -55,12 +65,12 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
     let active = true;
     setCuratedIds([]); setCurationError("");
     loadYouTubeShadowingCuration(language).then(ids => { if (active) setCuratedIds(ids); })
-      .catch(() => { if (active) setCurationError("Não foi possível carregar a Curadoria BEJ deste idioma."); });
+      .catch(() => { if (active) setCurationError(ui.curationError); });
     return () => { active = false; };
   }, [language]);
 
   useEffect(() => {
-    const refresh = () => { try { setLibrary(readYouTubeShadowingLibrary()); } catch { setError("Não foi possível carregar a biblioteca."); } };
+    const refresh = () => { try { setLibrary(readYouTubeShadowingLibrary()); } catch { setError(ui.libraryError); } };
     window.addEventListener("storage", refresh);
     return () => window.removeEventListener("storage", refresh);
   }, []);
@@ -87,9 +97,9 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
     setError("");
     try {
       const text = await navigator.clipboard.readText();
-      if (!text.trim()) { setError("A área de transferência está vazia."); return; }
+      if (!text.trim()) { setError(ui.clipboardEmpty); return; }
       setInput(text.trim());
-    } catch { setError("Não foi possível acessar a área de transferência. Cole a URL manualmente."); }
+    } catch { setError(ui.clipboardError); }
   }
   function playOrContinue() {
     if (timerRef.current.state === "idle") start();
@@ -101,22 +111,22 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
       const next = addYouTubeShadowingVideo(library, input, language);
       const added = next.videos.find(v => v.language === language && !v.deletedAt && !library.videos.some(previous => previous.youtubeVideoId === v.youtubeVideoId && previous.language === v.language && !previous.deletedAt));
       updateLibrary(next); setSelectedId(added?.id ?? null); setPersonalOpen(true); setInput("");
-    } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível adicionar o vídeo."); }
+    } catch (e) { setError(e instanceof Error ? e.message : ui.addError); }
   }
   function renameVideo(video: YouTubeShadowingVideo) {
-    const title = window.prompt("Título do vídeo (opcional)", video.title);
+    const title = window.prompt(ui.titlePrompt, video.title);
     if (title === null) return;
-    if (title.trim().length > 200) { setError("O título deve ter no máximo 200 caracteres."); return; }
+    if (title.trim().length > 200) { setError(ui.titleLimit); return; }
     try {
       updateLibrary({ ...library, videos: library.videos.map(v => v.id === video.id ? { ...v, title: title.trim(), updatedAt: new Date().toISOString() } : v) });
       setError("");
-    } catch { setError("Não foi possível alterar o título."); }
+    } catch { setError(ui.titleError); }
   }
   function removeVideo(video: YouTubeShadowingVideo) {
-    if (current.state !== "idle" && current.videoId === video.youtubeVideoId) { setError("Encerre a sessão antes de remover este vídeo."); return; }
-    if (!window.confirm("Remover este vídeo da biblioteca? O histórico de estudo será preservado.")) return;
+    if (current.state !== "idle" && current.videoId === video.youtubeVideoId) { setError(ui.deleteBlocked); return; }
+    if (!window.confirm(ui.deleteConfirm)) return;
     try { updateLibrary(deleteYouTubeShadowingVideo(library, video.id)); if (selectedId === video.id) setSelectedId(null); }
-    catch { setError("Não foi possível remover o vídeo."); }
+    catch { setError(ui.deleteError); }
   }
   function start() {
     if (!selected || current.state !== "idle") return;
@@ -144,7 +154,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
     const duration = Math.floor(t.elapsedMs / 1000);
     if (duration < 1) {
       Object.assign(t, { state: "idle", elapsedMs: 0, runningSince: 0, startedAt: "", videoId: "" });
-      sessionStorage.removeItem(DRAFT_KEY); setTimer("idle"); setSeconds(0); setMessage("Sessão inferior a 1 segundo; nenhum tempo registrado.");
+      sessionStorage.removeItem(DRAFT_KEY); setTimer("idle"); setSeconds(0); setMessage(ui.tooShort);
       return;
     }
     const endedAt = new Date().toISOString();
@@ -159,29 +169,29 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
         }] }
       }), "youtube-shadowing");
       Object.assign(t, { state: "idle", elapsedMs: 0, runningSince: 0, startedAt: "", videoId: "" });
-      sessionStorage.removeItem(DRAFT_KEY); setTimer("idle"); setSeconds(0); setMessage(`Sessão registrada: ${format(duration)}. O Dashboard consolida este tempo em Shadowing.`);
+      sessionStorage.removeItem(DRAFT_KEY); setTimer("idle"); setSeconds(0); setMessage(ui.saved.replace("{time}", format(duration)));
     } catch (e) {
       t.state = "paused"; setTimer("paused");
       saveDraft();
-      setError(e instanceof Error ? e.message : "Erro ao salvar a sessão. Tente Stop novamente.");
+      setError(e instanceof Error ? e.message : ui.saveError);
     }
   }
   return <section className="youtube-shadowing">
     <h2 className="youtube-shadowing-title"><img src="/images/youtube-video.png" alt="" aria-hidden="true" width="28" height="28" />YouTube Shadowing</h2>
-    <p>Salve Shorts, pratique a pronúncia e acompanhe seu tempo de estudo. O cronômetro é independente do player.</p>
+    <p>{ui.intro}</p>
     {error && <p role="alert" className="warning-banner">{error}</p>}
     {message && <p role="status">{message}</p>}
     <div className="youtube-shadowing-layout">
       <div className="youtube-shadowing-library">
         <div className="youtube-shadowing-accordion">
           <button type="button" aria-expanded={curationOpen} onClick={() => setCurationOpen(open => !open)} className="youtube-shadowing-accordion-toggle">
-            <strong>Curadoria BEJ ({curatedVideos.length})</strong><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={curationOpen ? "m18 15-6-6-6 6" : "m6 9 6 6 6-6"} /></svg>
+            <strong>{ui.curated} ({curatedVideos.length})</strong><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={curationOpen ? "m18 15-6-6-6 6" : "m6 9 6 6 6-6"} /></svg>
           </button>
           {curationOpen && <div className="youtube-shadowing-accordion-content">
             {curationError && <p role="alert" className="warning-banner">{curationError}</p>}
-            {!curationError && !curatedVideos.length && <p>Nenhum Short disponível na curadoria deste idioma.</p>}
+            {!curationError && !curatedVideos.length && <p>{ui.emptyCurated}</p>}
             {curatedVideos.map(video => <div key={video.id} className={`youtube-shadowing-item${selected?.id === video.id ? " selected" : ""}`}>
-              <button type="button" onClick={() => { if (current.state !== "idle") { setError("Encerre a sessão antes de trocar de vídeo."); return; } setSelectedId(video.id); setError(""); }} aria-label={`Selecionar Short da curadoria ${video.youtubeVideoId}`}>
+              <button type="button" onClick={() => { if (current.state !== "idle") { setError(ui.changeBlocked); return; } setSelectedId(video.id); setError(""); }} aria-label={`${ui.selectCurated} ${video.youtubeVideoId}`}>
                 <img src={`https://img.youtube.com/vi/${video.youtubeVideoId}/mqdefault.jpg`} alt="" loading="lazy" />
                 <span>{video.youtubeVideoId}</span>
               </button>
@@ -190,47 +200,47 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
         </div>
         <div className="youtube-shadowing-accordion">
           <button type="button" aria-expanded={personalOpen} onClick={() => setPersonalOpen(open => !open)} className="youtube-shadowing-accordion-toggle">
-            <strong>Meus Vídeos ({videos.length}/{MAX_YOUTUBE_SHADOWING_VIDEOS_PER_LANGUAGE})</strong><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={personalOpen ? "m18 15-6-6-6 6" : "m6 9 6 6 6-6"} /></svg>
+            <strong>{ui.personal} ({videos.length}/{MAX_YOUTUBE_SHADOWING_VIDEOS_PER_LANGUAGE})</strong><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={personalOpen ? "m18 15-6-6-6 6" : "m6 9 6 6 6-6"} /></svg>
           </button>
           {personalOpen && <div className="youtube-shadowing-accordion-content">
     <form onSubmit={addVideo} className="youtube-shadowing-add">
-      <label htmlFor="youtube-shadowing-url">URL do YouTube Short</label>
+      <label htmlFor="youtube-shadowing-url">{ui.url}</label>
       <div className="youtube-shadowing-add-row">
         <input id="youtube-shadowing-url" type="url" required value={input} onChange={e => setInput(e.target.value)} placeholder="https://www.youtube.com/shorts/6o4869HA3Aw" />
-        <button type="button" className="youtube-shadowing-paste" title="Colar URL da área de transferência" aria-label="Colar URL" onClick={() => void pasteVideoUrl()}>
+        <button type="button" className="youtube-shadowing-paste" title={ui.paste} aria-label={ui.paste} onClick={() => void pasteVideoUrl()}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2" /><rect x="9" y="2" width="6" height="4" rx="1" /><path d="M9 12h6M9 16h6" /></svg>
         </button>
-        <button type="submit" className="primary-button">Adicionar</button>
+        <button type="submit" className="primary-button">{ui.add}</button>
       </div>
     </form>
 
-            {!videos.length && <p>Nenhum vídeo salvo. Adicione seu primeiro Short.</p>}
+            {!videos.length && <p>{ui.emptyPersonal}</p>}
             {videos.map(video => <div key={video.id} className={`youtube-shadowing-item${selected?.id === video.id ? " selected" : ""}`}>
-              <button type="button" onClick={() => { if (current.state !== "idle") { setError("Encerre a sessão antes de trocar de vídeo."); return; } setSelectedId(video.id); setError(""); }} aria-label={`Selecionar vídeo ${video.youtubeVideoId}`}>
+              <button type="button" onClick={() => { if (current.state !== "idle") { setError(ui.changeBlocked); return; } setSelectedId(video.id); setError(""); }} aria-label={`${ui.select} ${video.youtubeVideoId}`}>
                 <img src={`https://img.youtube.com/vi/${video.youtubeVideoId}/mqdefault.jpg`} alt="" loading="lazy" />
                 <span>{video.title || video.youtubeVideoId}</span>
               </button>
-              <button type="button" title="Editar título" aria-label={`Editar título do vídeo ${video.youtubeVideoId}`} onClick={() => renameVideo(video)}>✎</button>
-              <button type="button" title="Excluir vídeo" aria-label={`Excluir vídeo ${video.youtubeVideoId}`} onClick={() => removeVideo(video)}>🗑</button>
+              <button type="button" title={ui.edit} aria-label={`${ui.edit} ${video.youtubeVideoId}`} onClick={() => renameVideo(video)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z" /></svg></button>
+              <button type="button" title={ui.remove} aria-label={`${ui.remove} ${video.youtubeVideoId}`} onClick={() => removeVideo(video)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 10v7M14 10v7" /></svg></button>
             </div>)}
           </div>}
         </div>
       </div>
       <div className="youtube-shadowing-practice">
         {selected ? <>
-          <h3>{selected.title || "Vídeo selecionado"}</h3>
+          <h3>{selected.title || ui.selected}</h3>
           <div className="youtube-shadowing-player">
             <iframe key={selected.youtubeVideoId} title="YouTube Shadowing" src={`https://www.youtube-nocookie.com/embed/${selected.youtubeVideoId}?playsinline=1`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
           </div>
-          <a href={selected.url} target="_blank" rel="noopener noreferrer">Abrir no YouTube (caso a incorporação não funcione)</a>
-          <div className="youtube-shadowing-clock" role="timer" aria-label="Tempo efetivo de prática">{format(seconds)}</div>
-          <div className="youtube-shadowing-actions" role="group" aria-label="Controles do cronômetro">
-            <button type="button" onClick={playOrContinue} disabled={timer === "running" || timer === "saving"} title={timer === "paused" ? "Continuar" : "Iniciar"} aria-label={timer === "paused" ? "Continue" : "Play"}><ControlIcon lucide name="play" /></button>
-            <button type="button" onClick={pause} disabled={timer !== "running"} title="Pausar" aria-label="Pause"><ControlIcon lucide name="pause" /></button>
-            <button type="button" onClick={() => void stop()} disabled={timer === "idle" || timer === "saving"} title="Parar e registrar automaticamente" aria-label="Stop"><ControlIcon lucide name="stop" /></button>
+          <a href={selected.url} target="_blank" rel="noopener noreferrer">{ui.open}</a>
+          <div className="youtube-shadowing-clock" role="timer" aria-label={ui.clock}>{format(seconds)}</div>
+          <div className="youtube-shadowing-actions" role="group" aria-label={ui.controls}>
+            <button type="button" onClick={playOrContinue} disabled={timer === "running" || timer === "saving"} title={timer === "paused" ? ui.resume : ui.start} aria-label={timer === "paused" ? ui.resume : ui.start}><ControlIcon lucide name="play" /></button>
+            <button type="button" onClick={pause} disabled={timer !== "running"} title={ui.pause} aria-label={ui.pause}><ControlIcon lucide name="pause" /></button>
+            <button type="button" onClick={() => void stop()} disabled={timer === "idle" || timer === "saving"} title={ui.stop} aria-label={ui.stop}><ControlIcon lucide name="stop" /></button>
           </div>
-          <p>Ao clicar em Stop, o tempo é salvo automaticamente no histórico do BEJ. Pausas não são contabilizadas.</p>
-        </> : <p>Selecione um vídeo para começar.</p>}
+          <p>{ui.hint}</p>
+        </> : <p>{ui.choose}</p>}
       </div>
     </div>
   </section>;
