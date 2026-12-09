@@ -151,7 +151,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
     }
   }
   return <section className="youtube-shadowing">
-    <h2>▶ YouTube Shadowing</h2>
+    <h2 className="youtube-shadowing-title"><img src="/images/youtube-video.png" alt="" aria-hidden="true" width="28" height="28" />YouTube Shadowing</h2>
     <p>Salve Shorts, pratique a pronúncia e acompanhe seu tempo de estudo. O cronômetro é independente do player.</p>
     <form onSubmit={addVideo} className="youtube-shadowing-add">
       <label htmlFor="youtube-shadowing-url">URL do YouTube Short</label>

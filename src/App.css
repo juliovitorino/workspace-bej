@@ -3173,6 +3173,8 @@ button { color: inherit; }
 
 /* YouTube Shadowing — responsive practice library and Shorts player. */
 .youtube-shadowing { display: grid; gap: 1rem; }
+.youtube-shadowing-title { display: flex; align-items: center; gap: .55rem; }
+.youtube-shadowing-title img { display: block; width: 28px; height: 28px; flex: 0 0 28px; object-fit: contain; }
 .youtube-shadowing-add { display: grid; gap: .4rem; }
 .youtube-shadowing-add-row { display: flex; flex-wrap: wrap; gap: .65rem; }
 .youtube-shadowing-add-row input { flex: 1 1 280px; min-width: 0; padding: .65rem; }
