@@ -1,4 +1,5 @@
 import { getSourceLanguage } from "../../config/languages";
+import { loadYouTubeShadowingCuration } from "./youtubeShadowingCuration";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ControlIcon } from "../../components/ControlIcon";
 import type { StudentLanguage } from "../../config/languages";
@@ -12,6 +13,10 @@ const format = (seconds: number) => [Math.floor(seconds / 3600), Math.floor(seco
 export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
   const [library, setLibrary] = useState<YouTubeShadowingLibrary>(() => readYouTubeShadowingLibrary());
   const [input, setInput] = useState("");
+  const [curatedIds, setCuratedIds] = useState<string[]>([]);
+  const [curationError, setCurationError] = useState("");
+  const [curationOpen, setCurationOpen] = useState(false);
+  const [personalOpen, setPersonalOpen] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [timer, setTimer] = useState<TimerState>("idle");
   const [seconds, setSeconds] = useState(0);
@@ -37,12 +42,22 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
         !Number.isFinite(Date.parse(draft.startedAt)) || !/^[a-zA-Z0-9_-]{11}$/.test(draft.videoId)) return;
       Object.assign(timerRef.current, { state: "paused", elapsedMs: draft.elapsedMs, runningSince: 0, startedAt: draft.startedAt, videoId: draft.videoId });
       setTimer("paused"); setSeconds(Math.floor(draft.elapsedMs / 1000));
-      setSelectedId(readYouTubeShadowingLibrary().videos.find(v => v.youtubeVideoId === draft.videoId && v.language === language && !v.deletedAt)?.id ?? null);
+      setSelectedId(readYouTubeShadowingLibrary().videos.find(v => v.youtubeVideoId === draft.videoId && v.language === language && !v.deletedAt)?.id ?? `curadoria:${draft.videoId}`);
       setMessage("Sessão anterior recuperada e pausada. Continue ou clique em Stop para registrar.");
     } catch { /* A malformed draft must not block the library. */ }
   }, [language]);
   const videos = library.videos.filter(v => !v.deletedAt && v.language === language).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
-  const selected = videos.find(v => v.id === selectedId) ?? videos[0] ?? null;
+  const curatedVideos = curatedIds.map(id => ({ id: `curadoria:${id}`, youtubeVideoId: id, url: `https://www.youtube.com/shorts/${id}`, title: "" }));
+  const allVideos = [...curatedVideos, ...videos];
+  const selected = allVideos.find(v => v.id === selectedId) ?? (selectedId === null ? (videos[0] ?? curatedVideos[0] ?? null) : null);
+
+  useEffect(() => {
+    let active = true;
+    setCuratedIds([]); setCurationError("");
+    loadYouTubeShadowingCuration(language).then(ids => { if (active) setCuratedIds(ids); })
+      .catch(() => { if (active) setCurationError("Não foi possível carregar a Curadoria BEJ deste idioma."); });
+    return () => { active = false; };
+  }, [language]);
 
   useEffect(() => {
     const refresh = () => { try { setLibrary(readYouTubeShadowingLibrary()); } catch { setError("Não foi possível carregar a biblioteca."); } };
@@ -85,7 +100,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
     try {
       const next = addYouTubeShadowingVideo(library, input, language);
       const added = next.videos.find(v => v.language === language && !v.deletedAt && !library.videos.some(previous => previous.youtubeVideoId === v.youtubeVideoId && previous.language === v.language && !previous.deletedAt));
-      updateLibrary(next); setSelectedId(added?.id ?? null); setInput("");
+      updateLibrary(next); setSelectedId(added?.id ?? null); setPersonalOpen(true); setInput("");
     } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível adicionar o vídeo."); }
   }
   function renameVideo(video: YouTubeShadowingVideo) {
@@ -154,6 +169,30 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
   return <section className="youtube-shadowing">
     <h2 className="youtube-shadowing-title"><img src="/images/youtube-video.png" alt="" aria-hidden="true" width="28" height="28" />YouTube Shadowing</h2>
     <p>Salve Shorts, pratique a pronúncia e acompanhe seu tempo de estudo. O cronômetro é independente do player.</p>
+    {error && <p role="alert" className="warning-banner">{error}</p>}
+    {message && <p role="status">{message}</p>}
+    <div className="youtube-shadowing-layout">
+      <div className="youtube-shadowing-library">
+        <div className="youtube-shadowing-accordion">
+          <button type="button" aria-expanded={curationOpen} onClick={() => setCurationOpen(open => !open)} className="youtube-shadowing-accordion-toggle" style={{ display: "flex", width: "100%", alignItems: "center", justifyContent: "space-between", padding: "0.75rem", cursor: "pointer" }}>
+            <strong>Curadoria BEJ ({curatedVideos.length})</strong><ControlIcon lucide name={curationOpen ? "chevron-up" : "chevron-down"} />
+          </button>
+          {curationOpen && <div className="youtube-shadowing-accordion-content">
+            {curationError && <p role="alert" className="warning-banner">{curationError}</p>}
+            {!curationError && !curatedVideos.length && <p>Nenhum Short disponível na curadoria deste idioma.</p>}
+            {curatedVideos.map(video => <div key={video.id} className={`youtube-shadowing-item${selected?.id === video.id ? " selected" : ""}`}>
+              <button type="button" onClick={() => { if (current.state !== "idle") { setError("Encerre a sessão antes de trocar de vídeo."); return; } setSelectedId(video.id); setError(""); }} aria-label={`Selecionar Short da curadoria ${video.youtubeVideoId}`}>
+                <img src={`https://img.youtube.com/vi/${video.youtubeVideoId}/mqdefault.jpg`} alt="" loading="lazy" />
+                <span>{video.youtubeVideoId}</span>
+              </button>
+            </div>)}
+          </div>}
+        </div>
+        <div className="youtube-shadowing-accordion">
+          <button type="button" aria-expanded={personalOpen} onClick={() => setPersonalOpen(open => !open)} className="youtube-shadowing-accordion-toggle" style={{ display: "flex", width: "100%", alignItems: "center", justifyContent: "space-between", padding: "0.75rem", cursor: "pointer" }}>
+            <strong>Meus Vídeos ({videos.length}/{MAX_YOUTUBE_SHADOWING_VIDEOS_PER_LANGUAGE})</strong><ControlIcon lucide name={personalOpen ? "chevron-up" : "chevron-down"} />
+          </button>
+          {personalOpen && <div className="youtube-shadowing-accordion-content">
     <form onSubmit={addVideo} className="youtube-shadowing-add">
       <label htmlFor="youtube-shadowing-url">URL do YouTube Short</label>
       <div className="youtube-shadowing-add-row">
@@ -164,20 +203,18 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
         <button type="submit" className="primary-button">Adicionar</button>
       </div>
     </form>
-    {error && <p role="alert" className="warning-banner">{error}</p>}
-    {message && <p role="status">{message}</p>}
-    <div className="youtube-shadowing-layout">
-      <div className="youtube-shadowing-library">
-        <h3>Meus vídeos ({videos.length}/{MAX_YOUTUBE_SHADOWING_VIDEOS_PER_LANGUAGE})</h3>
-        {!videos.length && <p>Nenhum vídeo salvo. Adicione seu primeiro Short.</p>}
-        {videos.map(video => <div key={video.id} className={`youtube-shadowing-item${selected?.id === video.id ? " selected" : ""}`}>
-          <button type="button" onClick={() => { if (current.state !== "idle") { setError("Encerre a sessão antes de trocar de vídeo."); return; } setSelectedId(video.id); setError(""); }} aria-label={`Selecionar vídeo ${video.youtubeVideoId}`}>
-            <img src={`https://img.youtube.com/vi/${video.youtubeVideoId}/mqdefault.jpg`} alt="" loading="lazy" />
-            <span>{video.title || video.youtubeVideoId}</span>
-          </button>
-          <button type="button" title="Editar título" aria-label={`Editar título do vídeo ${video.youtubeVideoId}`} onClick={() => renameVideo(video)}>✎</button>
-          <button type="button" title="Excluir vídeo" aria-label={`Excluir vídeo ${video.youtubeVideoId}`} onClick={() => removeVideo(video)}>🗑</button>
-        </div>)}
+
+            {!videos.length && <p>Nenhum vídeo salvo. Adicione seu primeiro Short.</p>}
+            {videos.map(video => <div key={video.id} className={`youtube-shadowing-item${selected?.id === video.id ? " selected" : ""}`}>
+              <button type="button" onClick={() => { if (current.state !== "idle") { setError("Encerre a sessão antes de trocar de vídeo."); return; } setSelectedId(video.id); setError(""); }} aria-label={`Selecionar vídeo ${video.youtubeVideoId}`}>
+                <img src={`https://img.youtube.com/vi/${video.youtubeVideoId}/mqdefault.jpg`} alt="" loading="lazy" />
+                <span>{video.title || video.youtubeVideoId}</span>
+              </button>
+              <button type="button" title="Editar título" aria-label={`Editar título do vídeo ${video.youtubeVideoId}`} onClick={() => renameVideo(video)}>✎</button>
+              <button type="button" title="Excluir vídeo" aria-label={`Excluir vídeo ${video.youtubeVideoId}`} onClick={() => removeVideo(video)}>🗑</button>
+            </div>)}
+          </div>}
+        </div>
       </div>
       <div className="youtube-shadowing-practice">
         {selected ? <>
