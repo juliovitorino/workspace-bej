@@ -303,6 +303,24 @@ try {
   assert.equal(uploadAttempts, 2);
   assert.equal(JSON.stringify(storage.readStudyStore().studyData), localBefore,
     'retry publishes the local snapshot without altering sessions');
+  // Confirming a preview must not issue another GET after the browser starts a backup download.
+  let confirmationGets = 0;
+  let confirmationPatches = 0;
+  globalThis.fetch = async (_url, init = {}) => {
+    if ((init.method ?? 'GET') === 'GET') {
+      confirmationGets++;
+      throw new TypeError('Load failed');
+    }
+    assert.equal(init.method, 'PATCH');
+    confirmationPatches++;
+    return new Response('{}', { status: 200 });
+  };
+  await sync.publishCurrentSnapshot('token', folder, [
+    { id: 'existing-file', name: 'bej-study-' + sync.deviceId() + '.json' }
+  ]);
+  assert.equal(confirmationGets, 0, 'confirmation reuses the listing already inspected before the backup');
+  assert.equal(confirmationPatches, 1, 'confirmation still uploads the current snapshot');
+  assert.equal(JSON.stringify(storage.readStudyStore().studyData), localBefore);
   let created = 0;
   globalThis.fetch = async (_url, init = {}) => {
     if ((init.method ?? 'GET') === 'GET') return new Response(JSON.stringify({ files: [] }), { status: 200 });
