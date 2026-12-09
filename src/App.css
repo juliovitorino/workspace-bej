@@ -3196,3 +3196,24 @@ button { color: inherit; }
 
 .youtube-shadowing-paste { display: inline-flex; align-items: center; justify-content: center; min-width: 46px; min-height: 44px; border: 1px solid var(--border-color, #aaa5); border-radius: 8px; cursor: pointer; }
 .youtube-shadowing-paste svg { display: block; }
+
+/* YouTube Shadowing: compact, theme-aware accordion and video list. */
+.youtube-shadowing-library { display: flex; flex-direction: column; gap: .85rem; }
+.youtube-shadowing-accordion { border: 1px solid var(--border-color, #aaa5); border-radius: 12px; overflow: hidden; background: transparent; }
+.youtube-shadowing-accordion-toggle { display: flex; align-items: center; justify-content: space-between; gap: .75rem; width: 100%; min-height: 48px; padding: .8rem .9rem; margin: 0; border: 0; border-radius: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; transition: background-color .15s ease; }
+.youtube-shadowing-accordion-toggle:hover { background: color-mix(in srgb, currentColor 6%, transparent); }
+.youtube-shadowing-accordion-toggle:focus-visible { outline: 2px solid var(--primary-color, #678cbd); outline-offset: -3px; }
+.youtube-shadowing-accordion-toggle strong { font-size: .94rem; font-weight: 650; line-height: 1.35; }
+.youtube-shadowing-accordion-toggle svg { flex: 0 0 auto; opacity: .7; }
+.youtube-shadowing-accordion-toggle[aria-expanded="true"] { border-bottom: 1px solid var(--border-color, #aaa5); }
+.youtube-shadowing-accordion-content { display: grid; gap: .55rem; padding: .7rem; min-width: 0; }
+.youtube-shadowing-accordion-content > p { margin: .35rem 0; }
+.youtube-shadowing-accordion-content .youtube-shadowing-add { margin-bottom: .45rem; }
+.youtube-shadowing-accordion-content .youtube-shadowing-item { gap: .35rem; padding: .25rem; border: 1px solid transparent; border-radius: 9px; min-width: 0; transition: background-color .15s ease, border-color .15s ease; }
+.youtube-shadowing-accordion-content .youtube-shadowing-item:hover { background: color-mix(in srgb, currentColor 5%, transparent); }
+.youtube-shadowing-accordion-content .youtube-shadowing-item.selected { outline: none; border-color: var(--primary-color, #678cbd); background: color-mix(in srgb, var(--primary-color, #678cbd) 10%, transparent); }
+.youtube-shadowing-accordion-content .youtube-shadowing-item > button:first-child { min-width: 0; padding: .25rem; border: 0; background: transparent; color: inherit; border-radius: 7px; }
+.youtube-shadowing-accordion-content .youtube-shadowing-item > button:first-child:focus-visible { outline: 2px solid var(--primary-color, #678cbd); outline-offset: -2px; }
+.youtube-shadowing-accordion-content .youtube-shadowing-item img { flex: 0 0 72px; width: 72px; aspect-ratio: 16 / 9; border-radius: 6px; object-fit: cover; }
+.youtube-shadowing-accordion-content .youtube-shadowing-item span { min-width: 0; font-size: .86rem; line-height: 1.4; overflow-wrap: anywhere; }
+@media (max-width: 750px) { .youtube-shadowing-library { max-height: none; } }
