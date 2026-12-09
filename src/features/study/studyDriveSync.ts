@@ -185,11 +185,32 @@ export async function uploadSnapshot(token: string, folder: string, files: Drive
     });
     return;
   }
+  // Mobile WebKit can fail the multipart/related POST before returning an HTTP response.
+  // Create metadata with ordinary JSON, then upload bytes through the same media PATCH
+  // already used for existing files. Never retry a write blindly.
   const metadata = { name, parents: [folder], mimeType: "application/json" };
-  const boundary = "bej_sync_boundary";
-  const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${content}\r\n--${boundary}--`;
-  await request(token, `${UPLOAD}?uploadType=multipart`, {
-    method: "POST", headers: { "Content-Type": `multipart/related; boundary=${boundary}` }, body
+  let createdId: string;
+  try {
+    const created = await request(token, API + "?fields=id", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(metadata)
+    });
+    const result = await created.json() as { id?: string };
+    if (!result.id) throw new Error("Google Drive create returned no file ID.");
+    createdId = result.id;
+  } catch (cause) {
+    // The POST might have succeeded remotely even if its response was lost.
+    // Reconcile by name before deciding whether publication is still pending.
+    let matchesAfterFailure: DriveFile[];
+    try {
+      matchesAfterFailure = (await listSyncFiles(token, folder)).filter(file => file.name === name);
+    } catch {
+      throw cause;
+    }
+    if (matchesAfterFailure.length !== 1) throw cause;
+    createdId = matchesAfterFailure[0].id;
+  }
+  await request(token, `${UPLOAD}/${encodeURIComponent(createdId)}?uploadType=media`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" }, body: content
   });
 }
 /** Publish a fresh local snapshot. Safe to retry after a failed upload; never reapplies the merge. */
