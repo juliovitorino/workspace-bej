@@ -24,7 +24,7 @@ interface PresentationNavigation {
   getItem: (index: number) => SmallTalkPresentationData;
 }
 
-export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer, onSaveQuestion, onLoadPendingReport }: { data: SmallTalkPresentationData; onClose: () => void; navigation?: PresentationNavigation; onSaveAnswer: (id: string, answer: string | null) => void; onSaveQuestion: (id: string, question: string) => void; onLoadPendingReport?: () => Promise<SmallTalkPendingTopic[]> }) {
+export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer, onSaveQuestion, onLoadPendingReport, onPrintCard }: { data: SmallTalkPresentationData; onClose: () => void; navigation?: PresentationNavigation; onSaveAnswer: (id: string, answer: string | null) => void; onSaveQuestion: (id: string, question: string) => void; onPrintCard?: (id: string) => void; onLoadPendingReport?: () => Promise<SmallTalkPendingTopic[]> }) {
   const [position, setPosition] = useState(navigation?.initialIndex ?? 0);
   const [answeredOnly, setAnsweredOnly] = useState(false);
   const [pendingReportOpen, setPendingReportOpen] = useState(false);
@@ -318,6 +318,7 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
           {onLoadPendingReport && <button type="button" onClick={() => void openPendingReport()} aria-label="Relatório de respostas pendentes por tópico" title="Pendências por tópico"><SmallTalkIcon name="clipboard-report"/></button>}
           <button type="button" onClick={toggleAnsweredOnly} aria-pressed={answeredOnly} aria-label="Somente perguntas respondidas" title={answeredOnly ? 'Filtro ativado: somente respondidas' : 'Filtro desativado: todas as perguntas'} className={answeredOnly ? 'small-talk-presentation-filter-active' : undefined}><SmallTalkIcon name={answeredOnly ? 'answered-only' : 'all-questions'}/></button>
           <button type="button" onClick={openGoogleTranslate} disabled={!current.question.trim() && !current.answer.trim()} aria-label="Traduzir pergunta e resposta no Google Tradutor" title="Abrir Google Tradutor"><SmallTalkIcon name="translate"/></button>
+          {onPrintCard && <button type="button" onClick={() => onPrintCard(current.id)} disabled={!current.question.trim()} aria-label="Imprimir esta pergunta e resposta" title="Imprimir apenas este card (A4)"><SmallTalkIcon name="printer"/></button>}
           <button type="button" aria-label="Diminuir fonte" title="Diminuir fonte" disabled={fontSize <= 18} onClick={() => setFontSize(v => Math.max(18, v - 2))}>A−</button>
           <button type="button" aria-label="Aumentar fonte" title="Aumentar fonte" disabled={fontSize >= 48} onClick={() => setFontSize(v => Math.min(48, v + 2))}>A+</button>
           <button ref={closeRef} type="button" aria-label="Fechar apresentação" title="Voltar ao Small Talk" onClick={requestClose}><SmallTalkIcon name="close"/></button>
@@ -351,7 +352,7 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
               <button type="button" className="small-talk-presentation-action" onClick={() => toggleAudio('answer')} disabled={!current.answer.trim()} aria-label={playing === 'answer' ? 'Parar áudio da resposta' : 'Ouvir resposta'} title={playing === 'answer' ? 'Parar áudio da resposta' : 'Ouvir resposta'}><SmallTalkIcon name={playing === 'answer' ? 'stop' : 'volume'}/></button>
               <button type="button" className="small-talk-presentation-action" onClick={() => { void copyAnswer(); }} disabled={!current.answer.trim()} aria-label="Copiar minha resposta" title="Copiar minha resposta"><SmallTalkIcon name={answerCopied ? 'check' : 'copy'}/></button>
               <button type="button" className="small-talk-presentation-action" onClick={() => { void requestPasteReplacement(); }} disabled={editingQuestion} aria-label="Colar e substituir minha resposta" title="Colar e substituir minha resposta"><SmallTalkIcon name="paste"/></button>
-              <button type="button" className="small-talk-presentation-action" onClick={undoAnswerReplacement} disabled={!Object.prototype.hasOwnProperty.call(undoAnswersRef.current, current.id)} aria-label="Desfazer última substituição da resposta" title="Desfazer última substituição"><SmallTalkIcon name="restart"/></button>
+              {Object.prototype.hasOwnProperty.call(undoAnswersRef.current, current.id) && <button type="button" className="small-talk-presentation-action" onClick={undoAnswerReplacement} aria-label="Desfazer última substituição da resposta" title="Desfazer última substituição"><SmallTalkIcon name="restart"/></button>}
               <button type="button" className="small-talk-presentation-action" onClick={startEditor} disabled={editingQuestion} aria-label="Editar resposta" title="Editar resposta"><SmallTalkIcon name="edit"/></button>
             </div>}
           </div>

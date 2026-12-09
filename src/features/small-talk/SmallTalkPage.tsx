@@ -1547,7 +1547,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       </section>
     </div>}
 
-    {presentation && <SmallTalkPresentation onLoadPendingReport={authorMode ? loadPendingReport : undefined} data={presentation} onClose={() => setPresentation(null)} onSaveAnswer={(id, answer) => { const item = topic?.items.find(candidate => candidate.id === id); setAnswerOverrides(saveAnswerOverride(id, answer, item?.answer?.text)); setAnswerVisible(old => old.includes(id) ? old : [...old, id]); }} onSaveQuestion={(id, question) => { const item = topic?.items.find(candidate => candidate.id === id); setQuestionOverrides(saveQuestionOverride(id, question, item?.question?.text)); }}
+    {presentation && <SmallTalkPresentation onLoadPendingReport={authorMode ? loadPendingReport : undefined} data={presentation} onClose={() => setPresentation(null)} onSaveAnswer={(id, answer) => { const item = topic?.items.find(candidate => candidate.id === id); setAnswerOverrides(saveAnswerOverride(id, answer, item?.answer?.text)); setAnswerVisible(old => old.includes(id) ? old : [...old, id]); }} onSaveQuestion={(id, question) => { const item = topic?.items.find(candidate => candidate.id === id); setQuestionOverrides(saveQuestionOverride(id, question, item?.question?.text)); }} onPrintCard={(id) => { const item = filtered.find(candidate => candidate.id === id); if (item) printCard(item); }}
       navigation={{
         count: filtered.length,
         initialIndex: Math.max(0, filtered.findIndex(item => item.id === presentationItemId)),
