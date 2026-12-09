@@ -338,14 +338,14 @@ try {
   globalThis.fetch = async (_url, init = {}) => {
     if ((init.method ?? 'GET') === 'GET') return new Response(JSON.stringify({ files: [] }), { status: 200 });
     if (init.method === 'POST') {
-      assert.match(String(_url), /drive\\/v3\\/files\\?fields=id/);
+      assert.match(String(_url), /drive\/v3\/files\?fields=id/);
       assert.equal(init.headers['Content-Type'], 'application/json');
       assert.deepEqual(JSON.parse(init.body).parents, [folder]);
       created++;
       return new Response(JSON.stringify({ id: 'new-file' }), { status: 200 });
     }
     assert.equal(init.method, 'PATCH');
-    assert.match(String(_url), /new-file\\?uploadType=media/);
+    assert.match(String(_url), /new-file\?uploadType=media/);
     mediaUploads++;
     return new Response('{}', { status: 200 });
   };
@@ -369,7 +369,7 @@ try {
       throw new TypeError('Load failed');
     }
     assert.equal(init.method, 'PATCH');
-    assert.match(String(_url), /created-but-response-lost\\?uploadType=media/);
+    assert.match(String(_url), /created-but-response-lost\?uploadType=media/);
     recoveredUploads++;
     return new Response('{}', { status: 200 });
   };
