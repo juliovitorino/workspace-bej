@@ -1,4 +1,3 @@
-import { readYouTubeShadowingLibrary } from "../youtube-shadowing/youtubeShadowingStorage";
 import { StudyCollapseToggle } from "./StudyCollapseToggle";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
