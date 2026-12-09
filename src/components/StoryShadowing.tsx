@@ -103,8 +103,7 @@ function Practice({ story, language, settings, selected, onSettings, onBack, onM
       </div>
       <div className="shadowing-mobile-controls" role="group" aria-label={t("shadowing.mobilePlaybackControls")}>
         <button type="button" aria-label={t("common.previous")} title={t("common.previous")} disabled={!session.canPrevious} onClick={() => session.navigate(-1)}><ControlIcon lucide name="previous" /></button>
-        <button type="button" aria-label={t("shadowing.play")} title={t("shadowing.play")} disabled={session.playing || !session.hasVoice || configuring} onClick={play}><ControlIcon lucide name="play" /></button>
-        <button type="button" aria-label={t("common.pause")} title={t("common.pause")} disabled={!session.playing} onClick={session.pause}><ControlIcon lucide name="pause" /></button>
+        <button type="button" className="walking-toggle" aria-label={session.playing ? t("common.pause") : t("common.resume")} title={session.playing ? t("common.pause") : t("common.resume")} disabled={!session.playing && (!session.hasVoice || configuring)} onClick={session.playing ? session.pause : play}><ControlIcon lucide name={session.playing ? "pause" : "play"} /></button>
         <button type="button" aria-label={t("common.next")} title={t("common.next")} disabled={!session.canNext} onClick={() => session.navigate(1)}><ControlIcon lucide name="next" /></button>
         <button type="button" aria-label={t("shadowing.repeat")} title={t("shadowing.repeat")} disabled={!session.hasVoice || configuring} onClick={session.repeat}><ControlIcon lucide name="repeat" /></button>
         <button type="button" aria-label={t("common.stop")} title={t("common.stop")} onClick={session.stop}><ControlIcon lucide name="stop" /></button>
