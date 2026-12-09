@@ -2,6 +2,13 @@
   "schemaVersion": 1,
   "language": "en-US",
   "videos": [
-    "pjhx3e8ZbKs","yOrhW2YLgvU"
+    {
+      "short": "pjhx3e8ZbKs",
+      "visible": true
+    },
+    {
+      "short": "yOrhW2YLgvU",
+      "visible": true
+    }
   ]
 }
