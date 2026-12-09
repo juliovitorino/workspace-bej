@@ -27,7 +27,10 @@ export function moduleChartValues(
         if (category === "other") {
           for (const subcategory of OTHER_STUDY_SUBCATEGORIES) {
             if (!filters.extraSubcategory || filters.extraSubcategory === "all" || filters.extraSubcategory === subcategory) {
-              values[`${OTHER_SUBCATEGORY_MODULE_PREFIX}${subcategory}`] = stats.byOtherSubcategory[subcategory] ?? 0;
+              // Shadowing from Extra Activities and the dedicated module share one ranking row.
+              // Merge only in the view; preserve the original sessions and their source.
+              const key = subcategory === "shadowing" ? "shadowing" : `${OTHER_SUBCATEGORY_MODULE_PREFIX}${subcategory}`;
+              values[key] = (values[key] ?? 0) + (stats.byOtherSubcategory[subcategory] ?? 0);
             }
           }
         } else {
