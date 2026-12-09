@@ -3194,8 +3194,16 @@ button { color: inherit; }
 .youtube-shadowing-actions button:disabled { opacity: .35; cursor: not-allowed; }
 @media (max-width: 750px) { .youtube-shadowing-layout { grid-template-columns: 1fr; } .youtube-shadowing-library { max-height: 260px; } }
 
-.youtube-shadowing-paste { display: inline-flex; align-items: center; justify-content: center; min-width: 46px; min-height: 44px; border: 1px solid var(--border-color, #aaa5); border-radius: 8px; cursor: pointer; }
-.youtube-shadowing-paste svg { display: block; }
+.youtube-shadowing-add-row .youtube-shadowing-paste {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 36px; width: 36px; height: 36px; min-width: 36px; min-height: 36px;
+  padding: 0; border: 1px solid var(--border-color, #aaa5); border-radius: 8px;
+  background: transparent; color: inherit; box-shadow: none; cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.youtube-shadowing-add-row .youtube-shadowing-paste:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.youtube-shadowing-add-row .youtube-shadowing-paste:focus-visible { outline: 2px solid var(--primary-color, #678cbd); outline-offset: 2px; }
+.youtube-shadowing-add-row .youtube-shadowing-paste svg { display: block; width: 18px; height: 18px; flex: 0 0 auto; stroke: currentColor; }
 
 /* YouTube Shadowing: compact, theme-aware accordion and video list. */
 .youtube-shadowing-library { display: flex; flex-direction: column; gap: .85rem; }
@@ -3217,3 +3225,74 @@ button { color: inherit; }
 .youtube-shadowing-accordion-content .youtube-shadowing-item img { flex: 0 0 72px; width: 72px; aspect-ratio: 16 / 9; border-radius: 6px; object-fit: cover; }
 .youtube-shadowing-accordion-content .youtube-shadowing-item span { min-width: 0; font-size: .86rem; line-height: 1.4; overflow-wrap: anywhere; }
 @media (max-width: 750px) { .youtube-shadowing-library { max-height: none; } }
+
+/* YouTube Shadowing: icon actions match compact Small Talk card controls. */
+.youtube-shadowing-accordion-content .youtube-shadowing-item { gap: .4rem; }
+.youtube-shadowing-accordion-content .youtube-shadowing-item > button:not(:first-child) {
+  flex: 0 0 32px; width: 32px; height: 32px; min-width: 32px;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0; border: 1px solid var(--border-color, #aaa5);
+  border-radius: 8px; background: transparent; color: inherit;
+  cursor: pointer; transition: background-color .15s ease, border-color .15s ease;
+}
+.youtube-shadowing-accordion-content .youtube-shadowing-item > button:not(:first-child):hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.youtube-shadowing-accordion-content .youtube-shadowing-item > button:not(:first-child):focus-visible { outline: 2px solid var(--primary-color, #678cbd); outline-offset: 2px; }
+.youtube-shadowing-accordion-content .youtube-shadowing-item > button:not(:first-child) svg { display: block; flex: 0 0 auto; }
+.youtube-shadowing-accordion-content .youtube-shadowing-item > button:first-child { overflow: hidden; }
+.youtube-shadowing-accordion-content .youtube-shadowing-item span { overflow-wrap: anywhere; word-break: normal; }
+
+/* Personal Shorts: thumbnail and title on the first row; action icons on the second. */
+.youtube-shadowing-accordion-content .youtube-shadowing-personal-item {
+  display: flex; flex-direction: column; align-items: stretch; gap: .35rem;
+}
+.youtube-shadowing-accordion-content .youtube-shadowing-personal-item > button:first-child {
+  display: flex; width: 100%; flex: none; align-items: center; gap: .65rem; text-align: left;
+}
+.youtube-shadowing-accordion-content .youtube-shadowing-personal-item > button:first-child span {
+  flex: 1; min-width: 0; overflow-wrap: anywhere;
+}
+.youtube-shadowing-personal-actions {
+  display: flex; align-items: center; justify-content: flex-end; gap: .5rem; padding: 0 .25rem .2rem;
+}
+.youtube-shadowing-accordion-content .youtube-shadowing-personal-actions > button {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; min-width: 32px; padding: 0;
+  border: 1px solid var(--border-color, #aaa5); border-radius: 8px;
+  background: transparent; color: inherit; cursor: pointer;
+}
+.youtube-shadowing-accordion-content .youtube-shadowing-personal-actions > button:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.youtube-shadowing-accordion-content .youtube-shadowing-personal-actions > button:focus-visible { outline: 2px solid var(--primary-color, #678cbd); outline-offset: 2px; }
+.youtube-shadowing-accordion-content .youtube-shadowing-personal-actions svg { display: block; }
+
+/* Curated Shorts: contextual favorite star shares the card action style. */
+.youtube-shadowing-accordion-content .youtube-shadowing-item:has(> .youtube-shadowing-personal-actions) {
+  display: flex; flex-direction: column; align-items: stretch; gap: .3rem;
+}
+.youtube-shadowing-accordion-content .youtube-shadowing-item:has(> .youtube-shadowing-personal-actions) > button:first-child {
+  width: 100%; flex: none;
+}
+.youtube-shadowing-accordion-content .youtube-shadowing-star.active { color: #e9ad27; }
+
+/* Independent accordion scrolling: headers remain visible while video lists scroll. */
+.youtube-shadowing-library {
+  max-height: none;
+  overflow: visible;
+}
+.youtube-shadowing-accordion {
+  flex: 0 0 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.youtube-shadowing-accordion-content {
+  display: grid;
+  max-height: min(48vh, 360px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  align-content: start;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 750px) {
+  .youtube-shadowing-accordion-content { max-height: min(42vh, 320px); }
+}
