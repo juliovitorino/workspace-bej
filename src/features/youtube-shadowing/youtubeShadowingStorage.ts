@@ -1,6 +1,8 @@
 import { STUDY_CHANGED } from "../study/studyStorage";
 
 export const YOUTUBE_SHADOWING_KEY = "bej-youtube-shadowing-v1";
+export const MAX_YOUTUBE_SHADOWING_VIDEOS_PER_LANGUAGE = 10;
+const videoKey = (v: Pick<YouTubeShadowingVideo, "language" | "youtubeVideoId">) => `${v.language}:${v.youtubeVideoId}`;
 export interface YouTubeShadowingVideo {
   id: string;
   youtubeVideoId: string;
@@ -44,8 +46,8 @@ export function validateYouTubeShadowingLibrary(value: unknown): YouTubeShadowin
       typeof v.language !== "string" || v.language.length > 20 ||
       !timestamp(v.createdAt) || !timestamp(v.updatedAt) ||
       (v.deletedAt !== undefined && !timestamp(v.deletedAt))) throw new Error("Vídeo YouTube Shadowing inválido.");
-    if (seen.has(v.youtubeVideoId)) throw new Error("Vídeo duplicado na biblioteca.");
-    seen.add(v.youtubeVideoId);
+    if (seen.has(videoKey(v))) throw new Error("Vídeo duplicado na biblioteca para este idioma.");
+    seen.add(videoKey(v));
     return { ...v, url: `https://www.youtube.com/shorts/${v.youtubeVideoId}` };
   });
   return { schemaVersion: 1, videos };
@@ -61,25 +63,27 @@ export function writeYouTubeShadowingLibrary(library: YouTubeShadowingLibrary): 
 export function mergeYouTubeShadowingLibraries(...libraries: YouTubeShadowingLibrary[]): YouTubeShadowingLibrary {
   const merged = new Map<string, YouTubeShadowingVideo>();
   for (const library of libraries) for (const video of validateYouTubeShadowingLibrary(library).videos) {
-    const existing = merged.get(video.youtubeVideoId);
+    const key = videoKey(video);
+    const existing = merged.get(key);
     // Last-write-wins with deterministic tie breaking; deletion tombstones prevent resurrection.
     const revision = (v: YouTubeShadowingVideo) => v.deletedAt && v.deletedAt > v.updatedAt ? v.deletedAt : v.updatedAt;
     if (!existing || revision(video) > revision(existing) ||
       (revision(video) === revision(existing) && (Boolean(video.deletedAt) !== Boolean(existing.deletedAt)
-        ? Boolean(video.deletedAt) : JSON.stringify(video) > JSON.stringify(existing)))) merged.set(video.youtubeVideoId, video);
+        ? Boolean(video.deletedAt) : JSON.stringify(video) > JSON.stringify(existing)))) merged.set(key, video);
   }
   return validateYouTubeShadowingLibrary({ schemaVersion: 1, videos: [...merged.values()].sort((a,b) => a.youtubeVideoId.localeCompare(b.youtubeVideoId)) });
 }
 export function addYouTubeShadowingVideo(library: YouTubeShadowingLibrary, input: string, language: string): YouTubeShadowingLibrary {
   const youtubeVideoId = parseYouTubeVideoId(input);
   if (!youtubeVideoId) throw new Error("Informe uma URL válida do YouTube Shorts.");
-  const existing = library.videos.find(v => v.youtubeVideoId === youtubeVideoId);
-  if (existing && !existing.deletedAt) throw new Error("Este vídeo já está na sua biblioteca.");
+  const existing = library.videos.find(v => v.youtubeVideoId === youtubeVideoId && v.language === language);
+  if (existing && !existing.deletedAt) throw new Error("Este vídeo já está na sua biblioteca deste idioma.");
+  if (library.videos.filter(v => !v.deletedAt && v.language === language).length >= MAX_YOUTUBE_SHADOWING_VIDEOS_PER_LANGUAGE) throw new Error("Limite de 10 vídeos por idioma atingido. Exclua um vídeo antes de adicionar outro.");
   const now = new Date().toISOString();
   const video: YouTubeShadowingVideo = { id: existing?.id ?? crypto.randomUUID(), youtubeVideoId,
     url: `https://www.youtube.com/shorts/${youtubeVideoId}`, title: existing?.title ?? "", language,
     createdAt: existing?.createdAt ?? now, updatedAt: now };
-  return validateYouTubeShadowingLibrary({ schemaVersion: 1, videos: [...library.videos.filter(v => v.youtubeVideoId !== youtubeVideoId), video] });
+  return validateYouTubeShadowingLibrary({ schemaVersion: 1, videos: [...library.videos.filter(v => !(v.youtubeVideoId === youtubeVideoId && v.language === language)), video] });
 }
 export function deleteYouTubeShadowingVideo(library: YouTubeShadowingLibrary, id: string): YouTubeShadowingLibrary {
   const now = new Date().toISOString();
