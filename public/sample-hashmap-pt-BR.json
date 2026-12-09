@@ -40917,7 +40917,8 @@
       "category": "decisions-and-connectors",
       "allowLanguageChunkPractice": true,
       "searchTerms": [
-        "de qualquer forma"
+        "de qualquer forma",
+        "de um jeito ou de outro"
       ],
       "validationPatterns": [
         "(?<![\\p{L}\\p{N}_])De\\s+qualquer\\s+forma(?![\\p{L}\\p{N}_])"
