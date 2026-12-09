@@ -31,11 +31,11 @@ function load(file) {
 const panelSource = readFileSync('src/features/study/StudyGoogleDrivePanel.tsx', 'utf8');
 const confirmSource = panelSource.split('  async function confirmSync() {')[1]?.split('  async function retryPublication() {')[0];
 assert.ok(confirmSource, 'sync confirmation handler exists');
-assert.match(confirmSource, /await exportStudyBackup\\(\\)/, 'safety backup precedes local merge');
-assert.match(confirmSource, /await applySync\\(preview\\.merged, preview\\.baseline\\)/, 'sync applies the merged data');
-assert.doesNotMatch(confirmSource, /publishCurrentSnapshot|markPendingDrivePublication|uploadSnapshot|request\\(/,
+assert.match(confirmSource, /await exportStudyBackup\(\)/, 'safety backup precedes local merge');
+assert.match(confirmSource, /await applySync\(preview\.merged, preview\.baseline\)/, 'sync applies the merged data');
+assert.doesNotMatch(confirmSource, /publishCurrentSnapshot|markPendingDrivePublication|uploadSnapshot|request\(/,
   'sync confirmation must not write to Google Drive');
-assert.match(panelSource, /async function exportDrive\\(\\)[\\s\\S]*?await publishCurrentSnapshot\\(token, folder\\)/,
+assert.match(panelSource, /async function exportDrive\(\)[\s\S]*?await publishCurrentSnapshot\(token, folder\)/,
   'explicit export remains responsible for Drive publication');
 console.log('PASS sync confirmation is inbound-only; export remains an explicit upload.');
 
