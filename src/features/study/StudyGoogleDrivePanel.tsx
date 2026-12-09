@@ -8,9 +8,9 @@ import { readStudyStore, STUDY_CHANGED, StudyError } from "./studyStorage";
 import { chunkLikeTotal } from "../../utils/chunkLikes";
 import type { StudentLanguage } from "../../config/languages";
 import { languageName } from "../../i18n";
-import { applySync, assertNoUncommittedCheckpoints, authorizeDrive, clearPendingDrivePublication, combineSyncFiles, createSnapshot, deviceId, folderId, GOOGLE_CLIENT_ID, listSyncFiles, markPendingDrivePublication, pendingDrivePublication, publishCurrentSnapshot, readSyncFile, saveFolder, studySyncDiagnostics, syncBaseline, type SyncBaseline, type SyncFile } from "./studyDriveSync";
+import { applySync, assertNoUncommittedCheckpoints, authorizeDrive, clearPendingDrivePublication, combineSyncFiles, createSnapshot, deviceId, folderId, GOOGLE_CLIENT_ID, listSyncFiles, pendingDrivePublication, publishCurrentSnapshot, readSyncFile, saveFolder, studySyncDiagnostics, syncBaseline, type SyncBaseline, type SyncFile } from "./studyDriveSync";
 
-type Preview = { baseline: SyncBaseline; local: SyncFile; merged: ReturnType<typeof combineSyncFiles>; token: string; folder: string; files: Awaited<ReturnType<typeof listSyncFiles>>; remoteCount: number; recoveredSeconds: number };
+type Preview = { baseline: SyncBaseline; local: SyncFile; merged: ReturnType<typeof combineSyncFiles>; remoteCount: number; recoveredSeconds: number };
 function formatSeconds(seconds: number): string {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor(seconds % 3600 / 60);
@@ -28,7 +28,7 @@ export function StudyDriveSync({ allSectionsExpanded }: { allSectionsExpanded?: 
   const [progress, setProgress] = useState<ProgressState | null>(null);
   const progressLabels: Record<ProgressMode, string[]> = {
     inspect: [t("driveSync.progressAuthorize", { defaultValue: "Conectando ao Google Drive" }), t("driveSync.progressSnapshot", { defaultValue: "Preparando dados locais" }), t("driveSync.progressValidate", { defaultValue: "Verificando consistência dos dados" }), t("driveSync.progressList", { defaultValue: "Localizando arquivos no Drive" }), t("driveSync.progressDownload", { defaultValue: "Baixando arquivos do Drive" }), t("driveSync.progressMerge", { defaultValue: "Comparando e mesclando dados" })],
-    confirm: [t("driveSync.progressBackup", { defaultValue: "Criando backup de segurança" }), t("driveSync.progressApply", { defaultValue: "Aplicando dados no dispositivo" }), t("driveSync.progressPublish", { defaultValue: "Publicando dados no Drive" })],
+    confirm: [t("driveSync.progressBackup", { defaultValue: "Criando backup de segurança" }), t("driveSync.progressApply", { defaultValue: "Aplicando dados no dispositivo" })],
     export: [t("driveSync.progressAuthorize", { defaultValue: "Conectando ao Google Drive" }), t("driveSync.progressPublish", { defaultValue: "Publicando dados no Drive" })],
     retry: [t("driveSync.progressAuthorize", { defaultValue: "Conectando ao Google Drive" }), t("driveSync.progressPublish", { defaultValue: "Publicando dados no Drive" })],
   };
@@ -93,7 +93,7 @@ export function StudyDriveSync({ allSectionsExpanded }: { allSectionsExpanded?: 
     nextProgress(5);
     if (JSON.stringify(syncBaseline()) !== JSON.stringify(baseline)) throw new Error(t("study.errors.stale"));
     const merged = combineSyncFiles(local, incoming);
-    setPreview({ baseline, local, merged, token, folder, files, remoteCount: incoming.length, recoveredSeconds });
+    setPreview({ baseline, local, merged, remoteCount: incoming.length, recoveredSeconds });
   }
   async function confirmSync() {
     if (!preview) return;
@@ -102,20 +102,10 @@ export function StudyDriveSync({ allSectionsExpanded }: { allSectionsExpanded?: 
     await exportStudyBackup();
     nextProgress(1);
     await applySync(preview.merged, preview.baseline);
-    // The local merge is committed. A network failure is a publication failure,
-    // not a rolled-back synchronization.
-    nextProgress(2);
-    const publication = markPendingDrivePublication(preview.folder);
-    setPending(publication);
-    try {
-      await publishCurrentSnapshot(preview.token, preview.folder, preview.files);
-      clearPendingDrivePublication(preview.folder);
-      setPending(null);
-      setMessage(t("driveSync.synced"));
-    } catch (cause) {
-      setMessage(t("driveSync.localSavedPending"));
-      throw cause;
-    }
+    // Sync is inbound only: the Drive is read, validated and merged into this device.
+    // Upload remains an explicit action via "Export to Drive".
+    setMessage(t("driveSync.synced"));
+
   }
   async function retryPublication() {
     if (!pending || pending.folder !== folder) return;
