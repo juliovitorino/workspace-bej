@@ -1,4 +1,5 @@
-import { readYouTubeShadowingLibrary, writeYouTubeShadowingLibrary, validateYouTubeShadowingLibrary, mergeYouTubeShadowingLibraries, type YouTubeShadowingLibrary } from "../youtube-shadowing/youtubeShadowingStorage";\nimport { mergeDailyPhrases, readDailyPhrases, validateDailyPhrases, writeDailyPhrases, type DailyPhraseData } from "../daily-phrases/dailyPhraseStorage";
+import { readYouTubeShadowingLibrary, writeYouTubeShadowingLibrary, validateYouTubeShadowingLibrary, mergeYouTubeShadowingLibraries, type YouTubeShadowingLibrary } from "../youtube-shadowing/youtubeShadowingStorage";
+import { mergeDailyPhrases, readDailyPhrases, validateDailyPhrases, writeDailyPhrases, type DailyPhraseData } from "../daily-phrases/dailyPhraseStorage";
 import { FAVORITE_CHUNKS_KEY, parseFavoriteChunks, readFavoriteChunks, type FavoriteChunk } from "../../utils/favoriteChunks";
 import { backupOf, mergeStudyData, parseStudyBackup, readStudyCheckpoints, readStudyStore, reconcileOrphanedCheckpoints, updateStudyStore, STUDY_CHANGED, StudyError, type StudyBackup, type StudyData, type StudySession } from "./studyStorage";
 import type { StudentLanguage } from "../../config/languages";
@@ -236,7 +237,8 @@ export function combineSyncFiles(local: SyncFile, incoming: SyncFile[]): { study
   let wyrProgress = validateWyrProgress(local.wyrProgress);
   let smallTalk = validateSmallTalkSync(local.smallTalk ?? readSmallTalkSync());
   let likes = validateChunkLikes(local.likes ?? {});
-  let dailyPhrases = validateDailyPhrases(local.dailyPhrases ?? {});\n  let youtubeShadowing = validateYouTubeShadowingLibrary(local.youtubeShadowing);
+  let dailyPhrases = validateDailyPhrases(local.dailyPhrases ?? {});
+  let youtubeShadowing = validateYouTubeShadowingLibrary(local.youtubeShadowing);
   const favoriteMap = new Map<string, FavoriteChunk>();
   for (const favorite of local.favorites) favoriteMap.set(`${favorite.language}:${favorite.type ?? "chunk"}:${favorite.id}`, favorite);
   for (const remote of incoming) {
@@ -244,7 +246,8 @@ export function combineSyncFiles(local: SyncFile, incoming: SyncFile[]): { study
     if (remote.wyrProgress) wyrProgress = mergeWyrProgress(wyrProgress, remote.wyrProgress);
     if (remote.smallTalk) smallTalk = mergeSmallTalkSync(smallTalk, remote.smallTalk);
     if (remote.likes) likes = mergeChunkLikes(likes, remote.likes);
-    if (remote.dailyPhrases) dailyPhrases = mergeDailyPhrases(dailyPhrases, remote.dailyPhrases);\n    if (remote.youtubeShadowing) youtubeShadowing = mergeYouTubeShadowingLibraries(youtubeShadowing, remote.youtubeShadowing);
+    if (remote.dailyPhrases) dailyPhrases = mergeDailyPhrases(dailyPhrases, remote.dailyPhrases);
+    if (remote.youtubeShadowing) youtubeShadowing = mergeYouTubeShadowingLibraries(youtubeShadowing, remote.youtubeShadowing);
     const merged = mergeStudyData(study, remote.study.studyData);
     study = { ...merged.studyData, goals: local.study.studyData.goals, monthlyGoals: local.study.studyData.monthlyGoals };
     newSessions += merged.newSessions; newAdjustments += merged.newAdjustments;
@@ -260,7 +263,8 @@ export async function applySync(merged: ReturnType<typeof combineSyncFiles>, bas
     JSON.stringify(readWyrProgress()) === baseline.wyrProgress &&
     JSON.stringify(readSmallTalkSync()) === baseline.smallTalk &&
     JSON.stringify(readChunkLikes()) === baseline.likes &&
-    JSON.stringify(readDailyPhrases()) === baseline.dailyPhrases &&\n    JSON.stringify(readYouTubeShadowingLibrary()) === baseline.youtubeShadowing;
+    JSON.stringify(readDailyPhrases()) === baseline.dailyPhrases &&
+    JSON.stringify(readYouTubeShadowingLibrary()) === baseline.youtubeShadowing;
   const store = readStudyStore();
   if (JSON.stringify(store) !== baseline.study || JSON.stringify(readStudyCheckpoints()) !== baseline.checkpoints || store.extraActivity || store.activeSession) throw new Error("Study data or checkpoints changed. Retry Sync.");
   if (!unchangedAuxiliaryData()) throw new Error("Auxiliary study data changed. Retry Sync.");
@@ -278,7 +282,8 @@ export async function applySync(merged: ReturnType<typeof combineSyncFiles>, bas
   if (!writeWyrProgress(merged.wyrProgress)) throw new Error("Could not save synchronized WRG choices and favorites.");
   localStorage.setItem(FAVORITE_CHUNKS_KEY, JSON.stringify(merged.favorites));
   writeChunkLikes(merged.likes);
-  writeDailyPhrases(merged.dailyPhrases);\n  writeYouTubeShadowingLibrary(merged.youtubeShadowing);
+  writeDailyPhrases(merged.dailyPhrases);
+  writeYouTubeShadowingLibrary(merged.youtubeShadowing);
   window.dispatchEvent(new Event(STUDY_CHANGED));
   window.dispatchEvent(new StorageEvent("storage", { key: FAVORITE_CHUNKS_KEY }));
 }
