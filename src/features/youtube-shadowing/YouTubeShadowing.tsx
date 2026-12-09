@@ -6,7 +6,7 @@ import { ControlIcon } from "../../components/ControlIcon";
 import type { StudentLanguage } from "../../config/languages";
 import { newStudyId, updateStudyStore } from "../study/studyStorage";
 import { localDay } from "../study/studyTrackingService";
-import { addYouTubeShadowingVideo, deleteYouTubeShadowingVideo, readYouTubeShadowingLibrary, writeYouTubeShadowingLibrary, MAX_YOUTUBE_SHADOWING_VIDEOS_PER_LANGUAGE, type YouTubeShadowingLibrary, type YouTubeShadowingVideo } from "./youtubeShadowingStorage";
+import { addYouTubeShadowingVideo, deleteYouTubeShadowingVideo, setYouTubeShadowingFavorite, readYouTubeShadowingLibrary, writeYouTubeShadowingLibrary, MAX_YOUTUBE_SHADOWING_VIDEOS_PER_LANGUAGE, type YouTubeShadowingLibrary, type YouTubeShadowingVideo } from "./youtubeShadowingStorage";
 
 const copy = {
   "pt-BR": { intro:"Salve Shorts, pratique a pronúncia e acompanhe seu tempo de estudo. O cronômetro é independente do player.", curated:"Curadoria BEJ", personal:"Meus Vídeos", emptyCurated:"Nenhum Short disponível na curadoria deste idioma.", emptyPersonal:"Nenhum vídeo salvo. Adicione seu primeiro Short.", url:"URL do YouTube Short", add:"Adicionar", paste:"Colar URL", edit:"Editar título", remove:"Excluir vídeo", selected:"Vídeo selecionado", select:"Selecionar vídeo", selectCurated:"Selecionar Short da curadoria", open:"Abrir no YouTube (caso a incorporação não funcione)", clock:"Tempo efetivo de prática", controls:"Controles do cronômetro", start:"Iniciar", resume:"Continuar", pause:"Pausar", stop:"Parar e registrar automaticamente", hint:"Ao clicar em Stop, o tempo é salvo automaticamente no histórico do BEJ. Pausas não são contabilizadas.", choose:"Selecione um vídeo para começar.", changeBlocked:"Encerre a sessão antes de trocar de vídeo.", curationError:"Não foi possível carregar a Curadoria BEJ deste idioma.", libraryError:"Não foi possível carregar a biblioteca.", clipboardEmpty:"A área de transferência está vazia.", clipboardError:"Não foi possível acessar a área de transferência. Cole a URL manualmente.", titlePrompt:"Título do vídeo (opcional)", titleLimit:"O título deve ter no máximo 200 caracteres.", titleError:"Não foi possível alterar o título.", deleteConfirm:"Remover este vídeo da biblioteca? O histórico de estudo será preservado.", deleteBlocked:"Encerre a sessão antes de remover este vídeo.", deleteError:"Não foi possível remover o vídeo.", recovered:"Sessão anterior recuperada e pausada. Continue ou clique em Stop para registrar.", tooShort:"Sessão inferior a 1 segundo; nenhum tempo registrado.", saved:"Sessão registrada: {time}. O Dashboard consolida este tempo em Shadowing.", saveError:"Erro ao salvar a sessão. Tente Stop novamente.", addError:"Não foi possível adicionar o vídeo." },
@@ -27,6 +27,8 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
   const [curationError, setCurationError] = useState("");
   const [curationOpen, setCurationOpen] = useState(false);
   const [personalOpen, setPersonalOpen] = useState(true);
+  const [favoritesOpen, setFavoritesOpen] = useState(false);
+  const [expandedCuratedId, setExpandedCuratedId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [expandedPersonalId, setExpandedPersonalId] = useState<string | null>(null);
   const [timer, setTimer] = useState<TimerState>("idle");
@@ -58,8 +60,10 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
     } catch { /* A malformed draft must not block the library. */ }
   }, [language]);
   const videos = library.videos.filter(v => !v.deletedAt && v.language === language).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
-  useEffect(() => { setExpandedPersonalId(null); }, [language]);
+  useEffect(() => { setExpandedPersonalId(null); setExpandedCuratedId(null); }, [language]);
   const curatedVideos = curatedIds.map(id => ({ id: `curadoria:${id}`, youtubeVideoId: id, url: `https://www.youtube.com/shorts/${id}`, title: "" }));
+  const favoriteIds = new Set((library.favorites ?? []).filter(entry => entry.language === language && entry.favorite).map(entry => entry.youtubeVideoId));
+  const favoriteVideos = curatedVideos.filter(video => favoriteIds.has(video.youtubeVideoId));
   const allVideos = [...curatedVideos, ...videos];
   const selected = allVideos.find(v => v.id === selectedId) ?? (selectedId === null ? (videos[0] ?? curatedVideos[0] ?? null) : null);
 
@@ -91,6 +95,10 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
     window.addEventListener("beforeunload", onBeforeUnload);
     return () => { saveDraft(); window.clearInterval(interval); document.removeEventListener("visibilitychange", onVisibility); window.removeEventListener("beforeunload", onBeforeUnload); };
   }, []);
+  function toggleCuratedFavorite(id: string) {
+    try { updateLibrary(setYouTubeShadowingFavorite(library, language, id, !favoriteIds.has(id))); setError(""); }
+    catch { setError(ui.libraryError); }
+  }
   function updateLibrary(next: YouTubeShadowingLibrary) {
     writeYouTubeShadowingLibrary(next);
     setLibrary(next);
@@ -178,6 +186,8 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
       setError(e instanceof Error ? e.message : ui.saveError);
     }
   }
+  const favoriteLabel = ui.personal === "My Videos" ? "Favorites" : ui.personal === "Mes vidéos" ? "Favoris" : "Favoritos";
+  const starLabel = (active: boolean) => active ? "★" : "☆";
   return <section className="youtube-shadowing">
     <h2 className="youtube-shadowing-title"><img src="/images/youtube-video.png" alt="" aria-hidden="true" width="28" height="28" />YouTube Shadowing</h2>
     <p>{ui.intro}</p>
@@ -193,13 +203,31 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
             {curationError && <p role="alert" className="warning-banner">{curationError}</p>}
             {!curationError && !curatedVideos.length && <p>{ui.emptyCurated}</p>}
             {curatedVideos.map(video => <div key={video.id} className={`youtube-shadowing-item${selected?.id === video.id ? " selected" : ""}`}>
-              <button type="button" onClick={() => { if (current.state !== "idle") { setError(ui.changeBlocked); return; } setSelectedId(video.id); setError(""); }} aria-label={`${ui.selectCurated} ${video.youtubeVideoId}`}>
+              <button type="button" onClick={() => { if (current.state !== "idle") { setError(ui.changeBlocked); return; } setSelectedId(video.id); setExpandedCuratedId(previous => previous === video.id ? null : video.id); setError(""); }} aria-expanded={expandedCuratedId === video.id} aria-label={`${ui.selectCurated} ${video.youtubeVideoId}`}>
                 <img src={`https://img.youtube.com/vi/${video.youtubeVideoId}/mqdefault.jpg`} alt="" loading="lazy" />
+                <span>{video.youtubeVideoId}</span>
+              </button>
+              {expandedCuratedId === video.id && <div className="youtube-shadowing-personal-actions">
+                <button type="button" className={favoriteIds.has(video.youtubeVideoId) ? "youtube-shadowing-star active" : "youtube-shadowing-star"} aria-pressed={favoriteIds.has(video.youtubeVideoId)} title={starLabel(favoriteIds.has(video.youtubeVideoId))} aria-label={favoriteIds.has(video.youtubeVideoId) ? "Remove favorite" : "Add favorite"} onClick={() => toggleCuratedFavorite(video.youtubeVideoId)}>
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill={favoriteIds.has(video.youtubeVideoId) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.3 7 .9-5 4.9 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5-4.9 7-.9Z" /></svg>
+                </button>
+              </div>}
+            </div>)}
+          </div>}
+        </div>
+        {favoriteVideos.length > 0 && <div className="youtube-shadowing-accordion">
+          <button type="button" aria-expanded={favoritesOpen} onClick={() => setFavoritesOpen(open => !open)} className="youtube-shadowing-accordion-toggle">
+            <strong>{favoriteLabel} ({favoriteVideos.length})</strong><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={favoritesOpen ? "m18 15-6-6-6 6" : "m6 9 6 6 6-6"} /></svg>
+          </button>
+          {favoritesOpen && <div className="youtube-shadowing-accordion-content">
+            {favoriteVideos.map(video => <div key={video.id} className={"youtube-shadowing-item" + (selected?.id === video.id ? " selected" : "")}>
+              <button type="button" onClick={() => { if (current.state !== "idle") { setError(ui.changeBlocked); return; } setSelectedId(video.id); setExpandedCuratedId(video.id); setError(""); }} aria-label={ui.selectCurated + " " + video.youtubeVideoId}>
+                <img src={"https://img.youtube.com/vi/" + video.youtubeVideoId + "/mqdefault.jpg"} alt="" loading="lazy" />
                 <span>{video.youtubeVideoId}</span>
               </button>
             </div>)}
           </div>}
-        </div>
+        </div>}
         <div className="youtube-shadowing-accordion">
           <button type="button" aria-expanded={personalOpen} onClick={() => setPersonalOpen(open => !open)} className="youtube-shadowing-accordion-toggle">
             <strong>{ui.personal} ({videos.length}/{MAX_YOUTUBE_SHADOWING_VIDEOS_PER_LANGUAGE})</strong><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={personalOpen ? "m18 15-6-6-6 6" : "m6 9 6 6 6-6"} /></svg>
