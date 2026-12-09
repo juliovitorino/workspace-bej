@@ -42,3 +42,26 @@ assert.ok(merged.videos[0].deletedAt, "deleted video must not be resurrected by 
 const restored = addYouTubeShadowingVideo(removed, `https://www.youtube.com/shorts/${id}`, "en-US");
 assert.equal(restored.videos[0].deletedAt, undefined, "explicit re-add must restore video");
 console.log("PASS: YouTube Shadowing URL parsing, deduplication, tombstones and merging.");
+
+
+const spanish = addYouTubeShadowingVideo(first, `https://www.youtube.com/shorts/${id}`, "es-ES");
+assert.equal(spanish.videos.length, 2, "same YouTube video may exist for two languages");
+assert.equal(spanish.videos.filter(v => v.language === "en-US").length, 1);
+assert.equal(spanish.videos.filter(v => v.language === "es-ES").length, 1);
+const spanishRemoved = deleteYouTubeShadowingVideo(spanish, spanish.videos.find(v => v.language === "es-ES").id);
+assert.ok(spanishRemoved.videos.find(v => v.language === "es-ES").deletedAt);
+assert.equal(spanishRemoved.videos.find(v => v.language === "en-US").deletedAt, undefined, "deletion must not affect other languages");
+const mergedLanguages = mergeYouTubeShadowingLibraries(first, spanishRemoved);
+assert.equal(mergedLanguages.videos.length, 2, "merge preserves per-language video records");
+assert.ok(mergedLanguages.videos.find(v => v.language === "es-ES").deletedAt);
+let capped = empty;
+for (let i = 0; i < 10; i++) {
+  capped = addYouTubeShadowingVideo(capped, `https://www.youtube.com/shorts/${String(i).padStart(11, "0")}`, "en-US");
+}
+assert.throws(() => addYouTubeShadowingVideo(capped, "https://www.youtube.com/shorts/AAAAAAAAAAA", "en-US"), /Limite de 10/);
+const differentLanguage = addYouTubeShadowingVideo(capped, "https://www.youtube.com/shorts/AAAAAAAAAAA", "fr-FR");
+assert.equal(differentLanguage.videos.filter(v => !v.deletedAt && v.language === "fr-FR").length, 1);
+const withSpace = deleteYouTubeShadowingVideo(capped, capped.videos[0].id);
+const afterDelete = addYouTubeShadowingVideo(withSpace, "https://www.youtube.com/shorts/AAAAAAAAAAA", "en-US");
+assert.equal(afterDelete.videos.filter(v => !v.deletedAt && v.language === "en-US").length, 10);
+console.log("PASS: per-language video isolation and 10-video limit.");
