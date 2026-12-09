@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ControlIcon } from "../../components/ControlIcon";
 import type { StudentLanguage } from "../../config/languages";
 import { newStudyId, updateStudyStore } from "../study/studyStorage";
 import { localDay } from "../study/studyTrackingService";
@@ -43,7 +44,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
     writeYouTubeShadowingLibrary(next);
     setLibrary(next);
   }
-  function addVideo(event: React.FormEvent) {
+  function addVideo(event: FormEvent) {
     event.preventDefault(); setError(""); setMessage("");
     try {
       const next = addYouTubeShadowingVideo(library, input, language);
@@ -135,10 +136,10 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
           <a href={selected.url} target="_blank" rel="noopener noreferrer">Abrir no YouTube (caso a incorporação não funcione)</a>
           <div className="youtube-shadowing-clock" role="timer" aria-label="Tempo efetivo de prática">{format(seconds)}</div>
           <div className="youtube-shadowing-actions" role="group" aria-label="Controles do cronômetro">
-            <button type="button" onClick={start} disabled={timer !== "idle"} title="Iniciar" aria-label="Play">▶</button>
-            <button type="button" onClick={pause} disabled={timer !== "running"} title="Pausar" aria-label="Pause">⏸</button>
-            <button type="button" onClick={resume} disabled={timer !== "paused"} title="Continuar" aria-label="Continue">⏵</button>
-            <button type="button" onClick={() => void stop()} disabled={timer === "idle" || timer === "saving"} title="Parar e registrar automaticamente" aria-label="Stop">⏹</button>
+            <button type="button" onClick={start} disabled={timer !== "idle"} title="Iniciar" aria-label="Play"><ControlIcon lucide name="play" /></button>
+            <button type="button" onClick={pause} disabled={timer !== "running"} title="Pausar" aria-label="Pause"><ControlIcon lucide name="pause" /></button>
+            <button type="button" onClick={resume} disabled={timer !== "paused"} title="Continuar" aria-label="Continue"><ControlIcon lucide name="play" /></button>
+            <button type="button" onClick={() => void stop()} disabled={timer === "idle" || timer === "saving"} title="Parar e registrar automaticamente" aria-label="Stop"><ControlIcon lucide name="stop" /></button>
           </div>
           <p>Ao clicar em Stop, o tempo é salvo automaticamente no histórico do BEJ. Pausas não são contabilizadas.</p>
         </> : <p>Selecione um vídeo para começar.</p>}
