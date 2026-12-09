@@ -1,3 +1,4 @@
+import { getSourceLanguage } from "../../config/languages";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ControlIcon } from "../../components/ControlIcon";
 import type { StudentLanguage } from "../../config/languages";
@@ -138,7 +139,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
     try {
       await updateStudyStore(store => ({
         ...store, studyData: { ...store.studyData, sessions: [...store.studyData.sessions, {
-          id, language, module: "youtube-shadowing", mode: "manual", startedAt, endedAt, activeSeconds: duration,
+          id, language, ...(getSourceLanguage() !== language ? { sourceLanguage: getSourceLanguage() } : {}), module: "youtube-shadowing", mode: "manual", startedAt, endedAt, activeSeconds: duration,
           dailySeconds: { [localDay(new Date(endedAt))]: duration }, note: `YouTube: ${youtubeVideoId}`,
         }] }
       }), "youtube-shadowing");
