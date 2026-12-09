@@ -3217,3 +3217,18 @@ button { color: inherit; }
 .youtube-shadowing-accordion-content .youtube-shadowing-item img { flex: 0 0 72px; width: 72px; aspect-ratio: 16 / 9; border-radius: 6px; object-fit: cover; }
 .youtube-shadowing-accordion-content .youtube-shadowing-item span { min-width: 0; font-size: .86rem; line-height: 1.4; overflow-wrap: anywhere; }
 @media (max-width: 750px) { .youtube-shadowing-library { max-height: none; } }
+
+/* YouTube Shadowing: icon actions match compact Small Talk card controls. */
+.youtube-shadowing-accordion-content .youtube-shadowing-item { gap: .4rem; }
+.youtube-shadowing-accordion-content .youtube-shadowing-item > button:not(:first-child) {
+  flex: 0 0 32px; width: 32px; height: 32px; min-width: 32px;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0; border: 1px solid var(--border-color, #aaa5);
+  border-radius: 8px; background: transparent; color: inherit;
+  cursor: pointer; transition: background-color .15s ease, border-color .15s ease;
+}
+.youtube-shadowing-accordion-content .youtube-shadowing-item > button:not(:first-child):hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.youtube-shadowing-accordion-content .youtube-shadowing-item > button:not(:first-child):focus-visible { outline: 2px solid var(--primary-color, #678cbd); outline-offset: 2px; }
+.youtube-shadowing-accordion-content .youtube-shadowing-item > button:not(:first-child) svg { display: block; flex: 0 0 auto; }
+.youtube-shadowing-accordion-content .youtube-shadowing-item > button:first-child { overflow: hidden; }
+.youtube-shadowing-accordion-content .youtube-shadowing-item span { overflow-wrap: anywhere; word-break: normal; }
