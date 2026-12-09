@@ -3263,3 +3263,12 @@ button { color: inherit; }
 .youtube-shadowing-accordion-content .youtube-shadowing-personal-actions > button:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
 .youtube-shadowing-accordion-content .youtube-shadowing-personal-actions > button:focus-visible { outline: 2px solid var(--primary-color, #678cbd); outline-offset: 2px; }
 .youtube-shadowing-accordion-content .youtube-shadowing-personal-actions svg { display: block; }
+
+/* Curated Shorts: contextual favorite star shares the card action style. */
+.youtube-shadowing-accordion-content .youtube-shadowing-item:has(> .youtube-shadowing-personal-actions) {
+  display: flex; flex-direction: column; align-items: stretch; gap: .3rem;
+}
+.youtube-shadowing-accordion-content .youtube-shadowing-item:has(> .youtube-shadowing-personal-actions) > button:first-child {
+  width: 100%; flex: none;
+}
+.youtube-shadowing-accordion-content .youtube-shadowing-star.active { color: #e9ad27; }
