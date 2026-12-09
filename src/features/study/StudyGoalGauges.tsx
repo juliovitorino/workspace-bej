@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LANGUAGES, type StudentLanguage } from "../../config/languages";
+import { LANGUAGES, DEFAULT_SOURCE_LANGUAGE, type StudentLanguage } from "../../config/languages";
 import { languageName } from "../../i18n";
 import type { StudyData } from "./studyStorage";
 import { studyEntries } from "./studyStats";
@@ -36,11 +36,12 @@ const cruiseProgress = (elapsedMs: number) => {
 };
 
 /** SVG historical goal visualization. Display only; no persistence changes. */
-export function StudyGoalGauges({ data, goals, monthlyGoals, language, now, hideZeroData = false, explanationVisible, onToggleExplanation }: {
+export function StudyGoalGauges({ data, goals, monthlyGoals, language, sourceLanguage, now, hideZeroData = false, explanationVisible, onToggleExplanation }: {
   data: StudyData;
   goals: StudyData["goals"];
   monthlyGoals: StudyData["monthlyGoals"];
   language: StudentLanguage | "all";
+  sourceLanguage: StudentLanguage;
   now: Date;
   hideZeroData?: boolean;
   explanationVisible: boolean;
@@ -110,13 +111,14 @@ export function StudyGoalGauges({ data, goals, monthlyGoals, language, now, hide
     const result: Record<string, { all: number; month: number }> = {};
     const month = localDay(now).slice(0, 7);
     for (const entry of studyEntries(data)) {
+      if ((entry.sourceLanguage ?? DEFAULT_SOURCE_LANGUAGE) !== sourceLanguage) continue;
       const current = result[entry.language] ?? { all: 0, month: 0 };
       current.all += entry.seconds;
       if (entry.date.startsWith(month)) current.month += entry.seconds;
       result[entry.language] = current;
     }
     return result;
-  }, [data, now]);
+  }, [data, now, sourceLanguage]);
   const languages = (Object.keys(LANGUAGES) as StudentLanguage[]).filter(code => (language === "all" || code === language) && (!hideZeroData || (totals[code]?.all ?? 0) > 0));
   return <section ref={journeyRef} className="study-panel bej-goal-gauges" aria-labelledby="bej-goals-title">
     <div className="study-goal-heading"><h3 id="bej-goals-title">{t("study.journey")}</h3>
