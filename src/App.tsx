@@ -258,7 +258,7 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
       .then(() => changeExtraActivity(draft.id, "pause"))
       .catch(error => console.warn("[Interpretation] Could not pause paper study:", error));
   }, [currentView, language, extraActivity.draft?.id, extraActivity.draft?.state]);
-  const studyWarning = useStudyTracking(studyView, language, trainingMode ? trainingSignal : studySignal,
+  const studyWarning = useStudyTracking(studyView, language, sourceLanguage, trainingMode ? trainingSignal : studySignal,
     backupReminderOpen || !!settingsDialog || (studyView === "interpretation" && extraActivity.draft?.module === "interpretation") || (!["shadowing", "would-you-rather", "small-talk"].includes(studyView) && (loading || !data)));
 
   // Mesma verificacao de modo autor usada pelas ferramentas existentes.
@@ -614,7 +614,7 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
               onOpenStudy={() => setCurrentView("chunk-flashcards")}
               onOpenData={section => { setDashboardSection(section); setCurrentView("study-dashboard"); }}
             />}
-            {currentView === "study-dashboard" && <StudyDashboard language={language} initialSection={dashboardSection}
+            {currentView === "study-dashboard" && <StudyDashboard language={language} sourceLanguage={sourceLanguage} initialSection={dashboardSection}
               onOpenNotificationSettings={() => { setNotificationSettingsRequest(value => value + 1); commitView("settings"); }}
               onOpenMobileMenu={() => {
               window.scrollTo({ top: 0, left: 0, behavior: "instant" });
