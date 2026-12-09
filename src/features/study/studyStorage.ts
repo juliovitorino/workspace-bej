@@ -25,7 +25,7 @@ export interface StudySession {
 }
 // Unconfirmed external time is deliberately separate from automatic checkpoints.
 export interface ExtraActivityDraft {
-  id: string; owner: string; language: StudentLanguage; category: ExtraCategory; module?: "interpretation"; subcategory?: OtherStudySubcategory; note?: string;
+  id: string; owner: string; language: StudentLanguage; sourceLanguage?: StudentLanguage; category: ExtraCategory; module?: "interpretation"; subcategory?: OtherStudySubcategory; note?: string;
   startedAt: string; updatedAt: string; state: "running" | "paused";
   accumulatedMs: number; dailyMs: Record<string, number>; runningSince: string | null;
   recoveryAt?: string;
@@ -88,6 +88,7 @@ function extraDraft(v: unknown): ExtraActivityDraft {
     (v.note !== undefined && (typeof v.note !== "string" || v.note.length > 1000)) ||
     (v.subcategory !== undefined && (v.category !== "other" || !OTHER_STUDY_SUBCATEGORIES.includes(v.subcategory as OtherStudySubcategory))) || !instant(v.startedAt) || !instant(v.updatedAt) ||
     !["running", "paused"].includes(v.state as string) || !seconds(v.accumulatedMs) || !object(v.dailyMs)) return invalid();
+  if (v.sourceLanguage !== undefined && (!isStudentLanguage(v.sourceLanguage) || v.sourceLanguage === v.language)) return invalid();
   const start = Date.parse(v.startedAt), updated = Date.parse(v.updatedAt);
   if (updated < start || v.accumulatedMs > updated - start ||
     (v.state === "running" ? v.runningSince !== v.updatedAt : v.runningSince !== null) ||
@@ -98,7 +99,7 @@ function extraDraft(v: unknown): ExtraActivityDraft {
     dailyMs[day] = ms;
   }
   if (Object.values(dailyMs).reduce((a, b) => a + b, 0) !== v.accumulatedMs) return invalid();
-  return { id: v.id, owner: v.owner, language: v.language, category: v.category as ExtraCategory,
+  return { id: v.id, owner: v.owner, language: v.language, ...(v.sourceLanguage ? { sourceLanguage: v.sourceLanguage as StudentLanguage } : {}), category: v.category as ExtraCategory,
     ...(v.module === "interpretation" ? { module: "interpretation" as const } : {}),
     ...(v.subcategory !== undefined ? { subcategory: v.subcategory as OtherStudySubcategory } : {}),
     ...(v.note !== undefined ? { note: v.note as string } : {}), startedAt: v.startedAt, updatedAt: v.updatedAt,
