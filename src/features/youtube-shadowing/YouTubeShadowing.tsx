@@ -75,6 +75,15 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
       updateLibrary(next); setSelectedId(added?.id ?? null); setInput("");
     } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível adicionar o vídeo."); }
   }
+  function renameVideo(video: YouTubeShadowingVideo) {
+    const title = window.prompt("Título do vídeo (opcional)", video.title);
+    if (title === null) return;
+    if (title.trim().length > 200) { setError("O título deve ter no máximo 200 caracteres."); return; }
+    try {
+      updateLibrary({ ...library, videos: library.videos.map(v => v.id === video.id ? { ...v, title: title.trim(), updatedAt: new Date().toISOString() } : v) });
+      setError("");
+    } catch { setError("Não foi possível alterar o título."); }
+  }
   function removeVideo(video: YouTubeShadowingVideo) {
     if (current.state !== "idle" && current.videoId === video.youtubeVideoId) { setError("Encerre a sessão antes de remover este vídeo."); return; }
     if (!window.confirm("Remover este vídeo da biblioteca? O histórico de estudo será preservado.")) return;
@@ -150,6 +159,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
             <img src={`https://img.youtube.com/vi/${video.youtubeVideoId}/mqdefault.jpg`} alt="" loading="lazy" />
             <span>{video.title || video.youtubeVideoId}</span>
           </button>
+          <button type="button" title="Editar título" aria-label={`Editar título do vídeo ${video.youtubeVideoId}`} onClick={() => renameVideo(video)}>✎</button>
           <button type="button" title="Excluir vídeo" aria-label={`Excluir vídeo ${video.youtubeVideoId}`} onClick={() => removeVideo(video)}>🗑</button>
         </div>)}
       </div>
