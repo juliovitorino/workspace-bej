@@ -215,13 +215,15 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
     </form>
 
             {!videos.length && <p>{ui.emptyPersonal}</p>}
-            {videos.map(video => <div key={video.id} className={`youtube-shadowing-item${selected?.id === video.id ? " selected" : ""}`}>
+            {videos.map(video => <div key={video.id} className={`youtube-shadowing-item youtube-shadowing-personal-item${selected?.id === video.id ? " selected" : ""}`}>
               <button type="button" onClick={() => { if (current.state !== "idle") { setError(ui.changeBlocked); return; } setSelectedId(video.id); setError(""); }} aria-label={`${ui.select} ${video.youtubeVideoId}`}>
                 <img src={`https://img.youtube.com/vi/${video.youtubeVideoId}/mqdefault.jpg`} alt="" loading="lazy" />
                 <span>{video.title || video.youtubeVideoId}</span>
               </button>
+              <div className="youtube-shadowing-personal-actions">
               <button type="button" title={ui.edit} aria-label={`${ui.edit} ${video.youtubeVideoId}`} onClick={() => renameVideo(video)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z" /></svg></button>
               <button type="button" title={ui.remove} aria-label={`${ui.remove} ${video.youtubeVideoId}`} onClick={() => removeVideo(video)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 10v7M14 10v7" /></svg></button>
+              </div>
             </div>)}
           </div>}
         </div>
