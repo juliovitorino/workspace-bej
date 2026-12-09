@@ -32,7 +32,7 @@ import { moduleDurationParts, modulePercentageBarWidth, nextModuleValueMode, typ
 const languages = Object.keys(LANGUAGES) as StudentLanguage[];
 const HISTORY_PAGE_SIZE = 20;
 const moduleKeys: Record<string, string> = { hashmap: "Hashmap", "memory-flashcards": "memory.title", "daily-phrases": "Frases do Dia a Dia", "chunk-flashcards": "common.chunkFlashcards", "chunk-favorites": "favorites.title", shadowing: "common.shadowing", "youtube-shadowing": "YouTube Shadowing", "basic-training": "study.basicTraining", "advanced-training": "study.advancedTraining", "review-training": "study.reviewTraining", "speaking-game": "common.speakingGame", "would-you-rather": "wyr.moduleTitle", interpretation: "common.interpretation", "extra-activities": "extras.title", "small-talk": "Small Talk", previous: "study.previousHours" };
-export function StudyDashboard({ language, initialSection, onOpenMobileMenu, onOpenNotificationSettings }: { language: StudentLanguage; initialSection?: "settings" | "history"; onOpenMobileMenu?: () => void; onOpenNotificationSettings?: () => void }) {
+export function StudyDashboard({ language, sourceLanguage, initialSection, onOpenMobileMenu, onOpenNotificationSettings }: { language: StudentLanguage; sourceLanguage: StudentLanguage; initialSection?: "settings" | "history"; onOpenMobileMenu?: () => void; onOpenNotificationSettings?: () => void }) {
   const { t, i18n } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const [calendarAnchor, setCalendarAnchor] = useState<HTMLElement | null>(null);
@@ -255,7 +255,7 @@ export function StudyDashboard({ language, initialSection, onOpenMobileMenu, onO
     void action(async () => {
       const h = Number(hours), m = Number(minutes);
       if (!Number.isSafeInteger(h) || h < 0 || !Number.isInteger(m) || m < 0 || m > 59 || !validDay(date) || date > localDay(new Date()) || h * 3600 + m * 60 <= 0) throw new StudyError("invalid");
-      const item: ManualAdjustment = { id: editing ?? newStudyId(), language: adjustLanguage, seconds: h * 3600 + m * 60, date, description: description.trim() };
+      const item: ManualAdjustment = { id: editing ?? newStudyId(), language: adjustLanguage, sourceLanguage, seconds: h * 3600 + m * 60, date, description: description.trim() };
       await changeData(data => {
         if (editing && !data.manualAdjustments.some(a => a.id === editing)) throw new StudyError("stale");
         if (data.manualAdjustments.some(a => a.id !== editing && a.language === item.language && a.seconds === item.seconds && a.date === item.date && a.description === item.description)) throw new StudyError("duplicate");
@@ -338,7 +338,7 @@ export function StudyDashboard({ language, initialSection, onOpenMobileMenu, onO
       {chart(`${t("study.byLanguage")} · ${t(`study.periods.${filters.period}`)}`, stats.byLanguage, code => languageName(code as StudentLanguage), stats.total)}
       <StudyHourlyHeatmap allSectionsExpanded={allSectionsExpanded} data={displayData!} language={filters.language} now={now} />
       <StudyMonthlyOverview allSectionsExpanded={allSectionsExpanded} data={displayData!} now={now} language={filters.language} />
-      <StudyGoalGauges data={displayData!} hideZeroData={hideZeroData} goals={store.studyData.goals} monthlyGoals={store.studyData.monthlyGoals} language={filters.language} now={now}
+      <StudyGoalGauges data={displayData!} hideZeroData={hideZeroData} goals={store.studyData.goals} monthlyGoals={store.studyData.monthlyGoals} language={filters.language} sourceLanguage={sourceLanguage} now={now}
         explanationVisible={goalExplanationVisible} onToggleExplanation={() => setGoalExplanationVisible(current => !current)} />
       <StudyAverageOverview allSectionsExpanded={allSectionsExpanded} data={displayData!} now={now} language={filters.language} hideZeroData={hideZeroData} />
       {chart(t("extras.byOtherSubcategory"), Object.fromEntries(OTHER_STUDY_SUBCATEGORIES.map(key => [key, stats.byOtherSubcategory[key] ?? 0])), key => t(`extras.subcategories.${key}`), stats.byExtraCategory.other ?? 0, true, undefined, "otherStudies")}
