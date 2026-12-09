@@ -65,7 +65,8 @@ export function mergeYouTubeShadowingLibraries(...libraries: YouTubeShadowingLib
     // Last-write-wins with deterministic tie breaking; deletion tombstones prevent resurrection.
     const revision = (v: YouTubeShadowingVideo) => v.deletedAt && v.deletedAt > v.updatedAt ? v.deletedAt : v.updatedAt;
     if (!existing || revision(video) > revision(existing) ||
-      (revision(video) === revision(existing) && JSON.stringify(video) > JSON.stringify(existing))) merged.set(video.youtubeVideoId, video);
+      (revision(video) === revision(existing) && (Boolean(video.deletedAt) !== Boolean(existing.deletedAt)
+        ? Boolean(video.deletedAt) : JSON.stringify(video) > JSON.stringify(existing)))) merged.set(video.youtubeVideoId, video);
   }
   return validateYouTubeShadowingLibrary({ schemaVersion: 1, videos: [...merged.values()].sort((a,b) => a.youtubeVideoId.localeCompare(b.youtubeVideoId)) });
 }
