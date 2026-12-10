@@ -188,6 +188,19 @@ export function DailyPhrases({ intentions, language, sourceLanguage, onStudyStat
       onToggleFavorite={(item, id) => setDailyPhraseFavorite(item.id, id, !hasDailyPhraseFavorite(readDailyPhrases(), item.id, id))}
     />}
     <header className="memory-heading" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}><h2 id="daily-phrases-title">💬 Frases do Dia a Dia</h2><div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}><button type="button" className="daily-shuffle-button" onClick={() => setCaptureOpen(value => !value)} title="Capturar frase" aria-label="Adicionar frase encontrada" aria-expanded={captureOpen}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" className={`daily-shuffle-button ${favoritesOnly ? "is-active" : ""}`} aria-label={favoritesOnly ? "Mostrar todas as frases" : "Mostrar somente frases favoritas"} aria-pressed={favoritesOnly} title={favoritesOnly ? "Filtro de favoritos ligado" : "Filtrar frases favoritas"} onClick={() => { cancelStudyAudio(); setPosition(0); setFavoritesOnly(value => !value); }}><span aria-hidden="true" style={{ fontSize: "1.4rem" }}>{favoritesOnly ? "★" : "☆"}</span></button><button type="button" className={`daily-shuffle-button ${shuffle ? "is-active" : ""}`} aria-label={shuffle ? "Desativar modo aleatório" : "Ativar modo aleatório"} aria-pressed={shuffle} title={shuffle ? "Modo aleatório ligado" : "Modo aleatório desligado"} onClick={toggleShuffle}><ShuffleIcon /></button></div></header>
+    {captureOpen && <form className="memory-card" style={{ marginBottom: "1rem", display: "grid", gap: "0.75rem" }} onSubmit={event => {
+      event.preventDefault();
+      try { addCapturedDailyPhrase(sourceLanguage, language, captureSource, captureTarget, captureLevel); setCaptureSource(""); setCaptureTarget(""); setCaptureError(""); setCaptureOpen(false); }
+      catch (error) { setCaptureError(error instanceof Error ? error.message : "Não foi possível salvar a frase."); }
+    }}>
+      <strong>Capturar frase · aguardando curadoria</strong>
+      <label>Frase no idioma de origem ({sourceLanguage})<textarea required value={captureSource} onChange={event => setCaptureSource(event.target.value)} rows={2}/></label>
+      <label>Frase no idioma estudado ({language})<textarea required value={captureTarget} onChange={event => setCaptureTarget(event.target.value)} rows={2}/></label>
+      <label>Nível <select value={captureLevel} onChange={event => setCaptureLevel(event.target.value as typeof captureLevel)}>{levels.map(level => <option key={level} value={level}>{level}</option>)}</select></label>
+      {captureError && <span role="alert">{captureError}</span>}
+      <div className="memory-actions"><button type="submit" className="primary-button">Salvar captura</button><button type="button" className="secondary-button" onClick={() => setCaptureOpen(false)}>Cancelar</button></div>
+    </form>}
+    {pendingCaptures.length > 0 && <p style={{ fontSize: "0.85rem", opacity: 0.8 }}>◌ {pendingCaptures.length} {pendingCaptures.length === 1 ? "frase capturada aguardando curadoria" : "frases capturadas aguardando curadoria"}</p>}
     <div className="memory-actions" style={{ marginBottom: "1rem" }}>
       <label htmlFor="daily-phrases-level-filter">Nível</label>
       <select id="daily-phrases-level-filter" value={selectedLevel}
