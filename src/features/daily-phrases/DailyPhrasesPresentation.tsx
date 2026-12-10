@@ -11,6 +11,8 @@ import { ShuffleIcon } from "./ShuffleIcon";
 import { AUTHOR_MODE_CHANGED, isAuthorMode } from "../../utils/authorMode";
 
 const iconPaths = {
+  details: <><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></>,
+  star: <path d="m12 2 3.1 6.3 7 .99-5.05 4.93 1.2 6.97L12 17.9l-6.25 3.29 1.2-6.97L1.9 9.29l7-.99L12 2Z"/>,
   presentation: <><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4M8 8l3 3 5-5"/></>,
   previous: <><path d="M5 5v14M19 6l-10 6 10 6V6Z"/></>,
   next: <><path d="M19 5v14M5 6l10 6-10 6V6Z"/></>,
@@ -67,6 +69,7 @@ type Props = {
   onToggleShuffle: () => void;
   onShowDetails: (item: MentalIntention, position: number) => void;
   onToggleFavorite: (item: MentalIntention, id: string) => void;
+  presentationKind?: "daily-phrases" | "chunks";
 };
 
 const SLIDE_SECONDS = 10;
@@ -129,7 +132,7 @@ function readProgress(key: string, allowed: Set<string>): StudyProgress {
 
 
 
-export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, language, sourceLanguage, onClose, shuffle, onToggleShuffle, onShowDetails, onToggleFavorite }: Props) {
+export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, language, sourceLanguage, onClose, shuffle, onToggleShuffle, onShowDetails, onToggleFavorite, presentationKind = "daily-phrases" }: Props) {
   const [index, setIndex] = useState(initialIndex % cards.length);
   const [paused, setPaused] = useState(false);
   const [slideLocked, setSlideLocked] = useState(false);
@@ -191,14 +194,14 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
   });
   // Stable per-filter key: leaving the screen, changing levels or reshuffling
   // must not create a fresh study session. Keep the legacy signature only for migration.
-  const storageKey = `bej-daily-phrases-presented-ids:v2:${language}:${progressScope}`;
-  const legacyKey = historyKey(language, cards.map(card => card.id));
+  const storageKey = `bej-${presentationKind}-presented-ids:v2:${language}:${progressScope}`;
+  const legacyKey = presentationKind === "daily-phrases" ? historyKey(language, cards.map(card => card.id)) : "";
   const historyRef = useRef<{ key: string; progress: StudyProgress } | null>(null);
   if (historyRef.current?.key !== storageKey) {
     const allowed = new Set(cards.map(card => card.id));
     let progress = readProgress(storageKey, allowed);
     try {
-      if (localStorage.getItem(storageKey) === null) {
+      if (presentationKind === "daily-phrases" && localStorage.getItem(storageKey) === null) {
         progress = readProgress(legacyKey, allowed);
         localStorage.setItem(storageKey, JSON.stringify({ count: progress.count, seen: [...progress.seen] }));
       }
@@ -504,7 +507,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
       </div>
       {paused && !celebrating && (
         <div className="daily-presentation-paused-actions" aria-label="Ações de estudo durante a pausa">
-          <DailyPhraseCardActions
+          {presentationKind === "daily-phrases" ? <DailyPhraseCardActions
             key={card.id}
             item={card.item}
             captured={card.captured}
@@ -517,7 +520,11 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
             onSpeak={() => { stopAudio(); void playNeuralExampleAudio({ example: card.audioExample, language }); }}
             favorite={card.favorite}
             onToggleFavorite={() => onToggleFavorite(card.item, card.id)}
-          />
+          /> : <div className="daily-presentation-chunk-actions" aria-label="Ações do chunk durante a pausa">
+            <button type="button" onClick={() => { stopAudio(); onShowDetails(card.item, indexRef.current); }} aria-label="Ver detalhes do chunk" title="Detalhes"><PresentationIcon name="details" /></button>
+            <button type="button" onClick={() => { stopAudio(); void playNeuralExampleAudio({ example: card.audioExample, language }); }} aria-label="Reproduzir áudio do chunk" title="Ouvir"><PresentationIcon name="volume" /></button>
+            <button type="button" onClick={() => onToggleFavorite(card.item, card.id)} aria-label={card.favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"} aria-pressed={card.favorite} title="Favorito"><PresentationIcon name="star" /></button>
+          </div>}
         </div>
       )}
       {celebrating && celebrationMessage && (

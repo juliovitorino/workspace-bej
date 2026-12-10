@@ -216,7 +216,7 @@ function MemoryRound({ eligible, level, onLevelChange, ...props }: Props & {
     <div className="memory-stats">
       <div><strong>{studied.size} / {total}</strong><span>{t("memory.studied")}</span></div>
       <div><strong>{progress.toLocaleString(sourceLanguage, { maximumFractionDigits: 1 })}%</strong><span>{t("memory.progress")}</span></div>
-      <div><strong>{formatMemoryTime(trackedSeconds === null ? elapsed : trackedSeconds * 1000)}</strong><span>{t("common.studyTime")}</span></div>
+      <div><strong>{formatMemoryTime(Math.max(elapsed, (trackedSeconds ?? 0) * 1000))}</strong><span>{t("common.studyTime")}</span></div>
     </div>
     <div className="memory-progress" role="progressbar" aria-label={t("memory.chunksStudied")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
       <div style={{ width: `${progress}%` }} />

@@ -1,3 +1,5 @@
+import { DailyPhrasesPresentation, type PresentationCard } from "../features/daily-phrases/DailyPhrasesPresentation";
+import type { HashmapExampleV4 } from "../types/hashmap";
 import { DailyPhraseButton } from "../features/daily-phrases/DailyPhraseButton";
 import { useExampleAudio } from "../features/study/useExampleAudio";
 import { studyTracker } from "../features/study/studyTrackingService";
@@ -71,6 +73,8 @@ export function ChunkFlashcards({
   const authorMode = isAuthorMode();
   const { playback, play } = useExampleAudio();
   const [walking, setWalking] = useState(false);
+  const [presenting, setPresenting] = useState(false);
+  const [presentationShuffle, setPresentationShuffle] = useState(false);
   const [walkingContentType, setWalkingContentType] = useState<WalkingContentType>(() => {
     const saved = localStorage.getItem("bej-walking-content-type");
     return saved === "chunk" || saved === "example" ? saved : "both";
@@ -97,6 +101,18 @@ export function ChunkFlashcards({
     [intentions, level, mode, favorites, language]
   );
 
+  const presentationCards = useMemo<PresentationCard[]>(() => chunks.map(chunk => {
+    const favorite = chunk as FavoriteStudyItem;
+    const origin = favorite.origin ?? chunk;
+    const favoriteId = favorite.favoriteId ?? chunk.id;
+    const favoriteType = favorite.favoriteType;
+    const target = chunk.targetIntention || chunk.english;
+    const audioExample = chunk.examples?.find(example => (example.exampleItem || example.en).trim() === target.trim()) ??
+      { id: chunk.id, exampleItem: target, intent: "" } as HashmapExampleV4;
+    return { id: chunk.id, intentionId: origin.id, isExample: favoriteType === "example", source: chunk.intention,
+      target, level: chunk.level ?? chunk.englishLevel, audioExample, item: origin,
+      favorite: favorites.some(entry => entry.id === favoriteId && entry.type === favoriteType && entry.language === language) };
+  }), [chunks, favorites, language]);
   const walkingPoolFor = (type: WalkingContentType, nextLevel: ChunkLevel) =>
     walkingStudyItems(intentions, favorites, language, mode, nextLevel, type);
   const walkingChunks = useMemo(() => walkingPoolFor(walkingContentType, level),
@@ -661,6 +677,22 @@ export function ChunkFlashcards({
 
   return (
     <section className="chunk-flashcards" aria-labelledby="chunk-flashcards-title">
+      {presenting && presentationCards.length > 0 && <DailyPhrasesPresentation
+        presentationKind="chunks"
+        cards={presentationCards}
+        initialIndex={0}
+        progressScope={`${mode}:${level}:${sourceLanguage}`}
+        language={language}
+        sourceLanguage={sourceLanguage}
+        onClose={() => { cancelStudyAudio(); setPresenting(false); }}
+        shuffle={presentationShuffle}
+        onToggleShuffle={() => setPresentationShuffle(value => !value)}
+        onShowDetails={item => { cancelStudyAudio(); setPresenting(false); onShowDetails(item); }}
+        onToggleFavorite={(_, id) => {
+          const selected = chunks.find(chunk => chunk.id === id) as FavoriteStudyItem | undefined;
+          if (selected && onToggleFavorite) onToggleFavorite(selected.favoriteId ?? selected.id, selected.favoriteType);
+        }}
+      />}
       <div className="chunk-flashcards-heading">
         <div>
           <p className="eyebrow">{t("flashcards.completeExpressionPractice")}</p>
@@ -797,11 +829,12 @@ export function ChunkFlashcards({
           )}
           <div
             className="chunk-flashcards-actions"
-            style={mobile ? { display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem" } : undefined}
+            style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem" }}
           >
             <button type="button" className="primary-button" onClick={() => nextChunk()}>
               {currentChunk === null ? t("flashcards.start") : completed ? t("flashcards.newRound") : t("common.next") + " →"}
             </button>
+            <button type="button" className="primary-button" disabled={!presentationCards.length} onClick={() => { cancelStudyAudio(); setPresenting(true); }} aria-label="Iniciar modo apresentação dos chunks">▣ Modo Apresentação</button>
             {mobile && <button type="button" className="primary-button walking-entry" onClick={() => {
               if (!isMobileDevice()) return;
               cancelStudyAudio();
