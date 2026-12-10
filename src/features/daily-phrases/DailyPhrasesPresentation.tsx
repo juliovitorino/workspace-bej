@@ -70,6 +70,7 @@ type Props = {
   onShowDetails: (item: MentalIntention, position: number) => void;
   onToggleFavorite: (item: MentalIntention, id: string) => void;
   presentationKind?: "daily-phrases" | "chunks";
+  onPresentationStudyState?: (active: boolean) => void;
 };
 
 const SLIDE_SECONDS = 10;
@@ -132,7 +133,7 @@ function readProgress(key: string, allowed: Set<string>): StudyProgress {
 
 
 
-export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, language, sourceLanguage, onClose, shuffle, onToggleShuffle, onShowDetails, onToggleFavorite, presentationKind = "daily-phrases" }: Props) {
+export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, language, sourceLanguage, onClose, shuffle, onToggleShuffle, onShowDetails, onToggleFavorite, presentationKind = "daily-phrases", onPresentationStudyState }: Props) {
   const [index, setIndex] = useState(initialIndex % cards.length);
   const [paused, setPaused] = useState(false);
   const [slideLocked, setSlideLocked] = useState(false);
@@ -386,6 +387,13 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
       if (curationFeedbackTimerRef.current) clearTimeout(curationFeedbackTimerRef.current);
     };
   }, [stopAudio]);
+
+  // Report only effective presentation time; pauses and celebration do not count.
+  // Cleanup stops the tracking interval when presentation closes or unmounts.
+  useEffect(() => {
+    onPresentationStudyState?.(!paused && !celebrating);
+    return () => onPresentationStudyState?.(false);
+  }, [paused, celebrating, onPresentationStudyState]);
 
   useEffect(() => {
     if (!paused && !celebrating && audioEnabled) {
