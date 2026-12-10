@@ -65,6 +65,7 @@ type Props = {
   onToggleShuffle: () => void;
   onShowDetails: (item: MentalIntention, position: number) => void;
   onToggleFavorite: (item: MentalIntention, id: string) => void;
+  presentationKind?: "daily-phrases" | "chunks";
 };
 
 const SLIDE_SECONDS = 10;
@@ -127,7 +128,7 @@ function readProgress(key: string, allowed: Set<string>): StudyProgress {
 
 
 
-export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, language, sourceLanguage, onClose, shuffle, onToggleShuffle, onShowDetails, onToggleFavorite }: Props) {
+export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, language, sourceLanguage, onClose, shuffle, onToggleShuffle, onShowDetails, onToggleFavorite, presentationKind = "daily-phrases" }: Props) {
   const [index, setIndex] = useState(initialIndex % cards.length);
   const [paused, setPaused] = useState(false);
   const [slideLocked, setSlideLocked] = useState(false);
@@ -189,14 +190,14 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
   });
   // Stable per-filter key: leaving the screen, changing levels or reshuffling
   // must not create a fresh study session. Keep the legacy signature only for migration.
-  const storageKey = `bej-daily-phrases-presented-ids:v2:${language}:${progressScope}`;
-  const legacyKey = historyKey(language, cards.map(card => card.id));
+  const storageKey = `bej-${presentationKind}-presented-ids:v2:${language}:${progressScope}`;
+  const legacyKey = presentationKind === "daily-phrases" ? historyKey(language, cards.map(card => card.id)) : "";
   const historyRef = useRef<{ key: string; progress: StudyProgress } | null>(null);
   if (historyRef.current?.key !== storageKey) {
     const allowed = new Set(cards.map(card => card.id));
     let progress = readProgress(storageKey, allowed);
     try {
-      if (localStorage.getItem(storageKey) === null) {
+      if (presentationKind === "daily-phrases" && localStorage.getItem(storageKey) === null) {
         progress = readProgress(legacyKey, allowed);
         localStorage.setItem(storageKey, JSON.stringify({ count: progress.count, seen: [...progress.seen] }));
       }
@@ -502,7 +503,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
       </div>
       {paused && !celebrating && (
         <div className="daily-presentation-paused-actions" aria-label="Ações de estudo durante a pausa">
-          <DailyPhraseCardActions
+          {presentationKind === "daily-phrases" ? <DailyPhraseCardActions
             key={card.id}
             item={card.item}
             id={card.id}
@@ -514,7 +515,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
             onSpeak={() => { stopAudio(); void playNeuralExampleAudio({ example: card.audioExample, language }); }}
             favorite={card.favorite}
             onToggleFavorite={() => onToggleFavorite(card.item, card.id)}
-          />
+          /> : <div className="daily-presentation-chunk-actions" style={{ display: "flex", gap: "0.75rem", justifyContent: "center" }}><button type="button" onClick={() => { stopAudio(); onShowDetails(card.item, indexRef.current); }} aria-label="Ver detalhes do chunk" title="Detalhes">ⓘ</button><button type="button" onClick={() => { stopAudio(); void playNeuralExampleAudio({ example: card.audioExample, language }); }} aria-label="Reproduzir áudio do chunk" title="Ouvir">🔊</button><button type="button" onClick={() => onToggleFavorite(card.item, card.id)} aria-label={card.favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"} title="Favorito">{card.favorite ? "★" : "☆"}</button></div>}
         </div>
       )}
       {celebrating && celebrationMessage && (
