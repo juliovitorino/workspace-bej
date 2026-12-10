@@ -314,7 +314,7 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
   return createPortal(
     <div ref={dialogRef} className="small-talk-presentation" role="dialog" aria-modal="true" aria-labelledby="small-talk-presentation-title">
       <header className="small-talk-presentation-header">
-        <strong id="small-talk-presentation-title">Small Talk · Apresentação</strong><PresentationStudyClock />
+        <strong id="small-talk-presentation-title">Small Talk · Apresentação</strong>
         <div className="small-talk-presentation-toolbar" role="group" aria-label="Controles da apresentação">
           {onLoadPendingReport && <button type="button" onClick={() => void openPendingReport()} aria-label="Relatório de respostas pendentes por tópico" title="Pendências por tópico"><SmallTalkIcon name="clipboard-report"/></button>}
           <button type="button" onClick={toggleAnsweredOnly} aria-pressed={answeredOnly} aria-label="Somente perguntas respondidas" title={answeredOnly ? 'Filtro ativado: somente respondidas' : 'Filtro desativado: todas as perguntas'} className={answeredOnly ? 'small-talk-presentation-filter-active' : undefined}><SmallTalkIcon name={answeredOnly ? 'answered-only' : 'all-questions'}/></button>
@@ -327,6 +327,7 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
       </header>
       <main ref={scrollRef} className="small-talk-presentation-scroll" tabIndex={0} aria-label="Pergunta e resposta; role para ler todo o conteúdo">
         <div className="small-talk-presentation-content" style={{ '--small-talk-presentation-font': `${fontSize}px` } as CSSProperties}>
+          <div className="bej-presentation-clock-position"><PresentationStudyClock /></div>
           <p className="small-talk-presentation-topic">{current.topic}</p>
           {noAnsweredQuestions && <p className="small-talk-presentation-empty" role="status">Nenhuma pergunta com resposta neste tópico. Desative o filtro para visualizar todas as perguntas.</p>}
           {!noAnsweredQuestions && <>
