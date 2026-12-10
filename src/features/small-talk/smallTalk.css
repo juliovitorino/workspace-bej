@@ -599,3 +599,12 @@
 .small-talk-global-search-header .small-talk-exact-search-toggle { display: inline-flex !important; align-items: center; gap: .6rem; min-width: 0; width: auto; color: var(--text, #f1f5f9); font-size: .9rem; font-weight: 600; }
 .small-talk-global-search-header .small-talk-exact-search-toggle input[role="switch"] { display: inline-block !important; visibility: visible; opacity: 1; margin: 0; }
 .small-talk-search-highlight { background: #f6d365; color: #111827; border-radius: 2px; padding: 0 1px; }
+
+/* Shared visual study timer for presentation mode; no Dashboard writes. */
+.bej-presentation-study-clock { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; border: 1px solid #5475a2; border-radius: 999px; padding: 5px 10px; color: #e2e8f0; background: #17263d; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.bej-presentation-study-clock svg { flex-shrink: 0; color: #93c5fd; }
+.bej-presentation-study-clock strong { font-size: inherit; font-weight: 750; letter-spacing: .03em; }
+@media (max-width: 600px) { .bej-presentation-study-clock { padding: 4px 7px; gap: 4px; font-size: .75rem; } .bej-presentation-study-clock-label { display: none; } }
+
+/* Reading card timer: centered above the topic, not in the modal toolbar. */
+.small-talk-presentation-content > .bej-presentation-clock-position { display: flex; justify-content: center; align-items: center; margin: 0 auto 18px; }

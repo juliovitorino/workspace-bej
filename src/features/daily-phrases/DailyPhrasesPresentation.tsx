@@ -6,6 +6,7 @@ import type { HashmapExampleV4, MentalIntention } from "../../types/hashmap";
 import { DailyPhraseCardActions } from "./DailyPhraseCardActions";
 import { cancelStudyAudio } from "../study/studyAudio";
 import { playNeuralExampleAudio } from "../study/neuralExampleAudio";
+import { PresentationStudyClock } from "../../components/PresentationStudyClock";
 import "./dailyPhrasesPresentation.css";
 import { ShuffleIcon } from "./ShuffleIcon";
 import { AUTHOR_MODE_CHANGED, isAuthorMode } from "../../utils/authorMode";
@@ -494,6 +495,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
         </div>
       </div>
       <div className="daily-presentation-slide">
+        <div className="bej-presentation-clock-position"><PresentationStudyClock /></div>
         {authorMode && (
           <div className="daily-presentation-curation" aria-label="Fila de curadoria do Author">
             <button type="button" className={curationIds.includes(card.intentionId) ? "is-marked" : ""} onClick={() => toggleCuration(card.intentionId)} aria-pressed={curationIds.includes(card.intentionId)} aria-label={curationIds.includes(card.intentionId) ? "Remover intenção da fila de curadoria" : "Adicionar intenção à fila de curadoria"} title="Marcar ou desmarcar intenção para curadoria">
