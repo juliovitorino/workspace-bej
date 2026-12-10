@@ -1,6 +1,8 @@
+import { isAuthorMode } from "../../utils/authorMode";
 import type { MentalIntention } from "../../types/hashmap";
 
 export const DAILY_PHRASES_KEY = "bej:daily-phrases:v1";
+export const MAX_CAPTURED_DAILY_PHRASES = 10;
 export const DAILY_PHRASES_CHANGED = "bej:daily-phrases-changed";
 export type CapturedDailyPhrase = { sourceLanguage: string; language: string; source: string; target: string; level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2"; createdAt: string };
 export type DailyPhraseEntry = { capture?: CapturedDailyPhrase; intentionId: string; exampleId: string; updatedAt: string; deleted?: boolean; favorite?: boolean; favoriteUpdatedAt?: string };
@@ -20,8 +22,10 @@ function isCapturedDailyPhrase(value: unknown): value is CapturedDailyPhrase {
 }
 
 export function addCapturedDailyPhrase(sourceLanguage: string, language: string, source: string, target: string, level: CapturedDailyPhrase["level"]): void {
+  if (!isAuthorMode()) throw new Error("Captura disponível somente no Modo Autor.");
   if (!source.trim() || !target.trim()) throw new Error("Informe as duas frases.");
   const data = readDailyPhrases();
+  if (countCapturedDailyPhrases(data) >= MAX_CAPTURED_DAILY_PHRASES) throw new Error("Limite de 10 capturas atingido. Atualize o acervo para liberar novas capturas.");
   const normalize = (text: string) => text.trim().toLocaleLowerCase().replace(/[.!?…]+$/g, "").trim();
   if (Object.values(data).some(entry => !entry.deleted && entry.capture?.language === language && entry.capture?.sourceLanguage === sourceLanguage && normalize(entry.capture.target) === normalize(target))) throw new Error("Esta frase já foi capturada.");
   const id = "capture-" + crypto.randomUUID();
@@ -31,11 +35,16 @@ export function addCapturedDailyPhrase(sourceLanguage: string, language: string,
 }
 
 export function removeCapturedDailyPhrase(id: string): void {
+  if (!isAuthorMode()) throw new Error("Gerenciamento de capturas disponível somente no Modo Autor.");
   const data = readDailyPhrases();
   const key = dailyPhraseKey(id, id);
   if (!data[key]?.capture) return;
   data[key] = { ...data[key], deleted: true, updatedAt: new Date().toISOString() };
   writeDailyPhrases(data);
+}
+
+export function countCapturedDailyPhrases(data: DailyPhraseData): number {
+  return Object.values(data).filter(entry => !entry.deleted && !!entry.capture).length;
 }
 
 export function capturedDailyPhrases(data: DailyPhraseData, sourceLanguage: string, language: string): Array<{ id: string; capture: CapturedDailyPhrase }> {
