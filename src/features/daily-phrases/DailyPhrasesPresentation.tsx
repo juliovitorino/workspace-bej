@@ -507,6 +507,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
           <DailyPhraseCardActions
             key={card.id}
             item={card.item}
+            captured={card.captured}
             id={card.id}
             target={card.target}
             source={card.source}
