@@ -11,6 +11,8 @@ import { ShuffleIcon } from "./ShuffleIcon";
 import { AUTHOR_MODE_CHANGED, isAuthorMode } from "../../utils/authorMode";
 
 const iconPaths = {
+  details: <><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></>,
+  star: <path d="m12 2 3.1 6.3 7 .99-5.05 4.93 1.2 6.97L12 17.9l-6.25 3.29 1.2-6.97L1.9 9.29l7-.99L12 2Z"/>,
   presentation: <><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4M8 8l3 3 5-5"/></>,
   previous: <><path d="M5 5v14M19 6l-10 6 10 6V6Z"/></>,
   next: <><path d="M19 5v14M5 6l10 6-10 6V6Z"/></>,
@@ -515,7 +517,11 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
             onSpeak={() => { stopAudio(); void playNeuralExampleAudio({ example: card.audioExample, language }); }}
             favorite={card.favorite}
             onToggleFavorite={() => onToggleFavorite(card.item, card.id)}
-          /> : <div className="daily-presentation-chunk-actions" style={{ display: "flex", gap: "0.75rem", justifyContent: "center" }}><button type="button" onClick={() => { stopAudio(); onShowDetails(card.item, indexRef.current); }} aria-label="Ver detalhes do chunk" title="Detalhes">ⓘ</button><button type="button" onClick={() => { stopAudio(); void playNeuralExampleAudio({ example: card.audioExample, language }); }} aria-label="Reproduzir áudio do chunk" title="Ouvir">🔊</button><button type="button" onClick={() => onToggleFavorite(card.item, card.id)} aria-label={card.favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"} title="Favorito">{card.favorite ? "★" : "☆"}</button></div>}
+          /> : <div className="daily-presentation-chunk-actions" aria-label="Ações do chunk durante a pausa">
+            <button type="button" onClick={() => { stopAudio(); onShowDetails(card.item, indexRef.current); }} aria-label="Ver detalhes do chunk" title="Detalhes"><PresentationIcon name="details" /></button>
+            <button type="button" onClick={() => { stopAudio(); void playNeuralExampleAudio({ example: card.audioExample, language }); }} aria-label="Reproduzir áudio do chunk" title="Ouvir"><PresentationIcon name="volume" /></button>
+            <button type="button" onClick={() => onToggleFavorite(card.item, card.id)} aria-label={card.favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"} aria-pressed={card.favorite} title="Favorito"><PresentationIcon name="star" /></button>
+          </div>}}
         </div>
       )}
       {celebrating && celebrationMessage && (
