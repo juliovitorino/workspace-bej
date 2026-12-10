@@ -1,5 +1,5 @@
 import { StudyCollapseToggle } from "./StudyCollapseToggle";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StudentLanguage } from "../../config/languages";
 import type { StudyData } from "./studyStorage";
@@ -19,8 +19,14 @@ export function StudyMonthlyOverview({ data, now, language, allSectionsExpanded 
   const { t, i18n } = useTranslation();
   const currentYear = now.getFullYear();
   const [selectedYear, setSelectedYear] = useState(currentYear);
-  const [open, setOpen] = useState(false);
-  useEffect(() => { if (allSectionsExpanded !== undefined) setOpen(allSectionsExpanded); }, [allSectionsExpanded]);
+  const [open, setOpen] = useState(true);
+  const previousAllSectionsExpanded = useRef(allSectionsExpanded);
+  useEffect(() => {
+    if (allSectionsExpanded !== undefined && allSectionsExpanded !== previousAllSectionsExpanded.current) {
+      setOpen(allSectionsExpanded);
+    }
+    previousAllSectionsExpanded.current = allSectionsExpanded;
+  }, [allSectionsExpanded]);
   const entries = useMemo(() => studyEntries(data).filter(entry => language === "all" || entry.language === language), [data, language]);
   const years = useMemo(() => {
     const available = new Set(entries.map(entry => Number(entry.date.slice(0, 4))));
