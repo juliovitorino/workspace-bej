@@ -829,7 +829,7 @@ export function ChunkFlashcards({
           )}
           <div
             className="chunk-flashcards-actions"
-            style={mobile ? { display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem" } : undefined}
+            style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem" }}
           >
             <button type="button" className="primary-button" onClick={() => nextChunk()}>
               {currentChunk === null ? t("flashcards.start") : completed ? t("flashcards.newRound") : t("common.next") + " →"}
