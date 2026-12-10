@@ -20,7 +20,7 @@ function load(file) {
   return module.exports;
 }
 const { parseYouTubeVideoId, validateYouTubeShadowingLibrary, mergeYouTubeShadowingLibraries,
-  addYouTubeShadowingVideo, deleteYouTubeShadowingVideo } = load("src/features/youtube-shadowing/youtubeShadowingStorage.ts");
+  addYouTubeShadowingVideo, deleteYouTubeShadowingVideo, setYouTubeShadowingFavorite } = load("src/features/youtube-shadowing/youtubeShadowingStorage.ts");
 const id = "6o4869HA3Aw";
 assert.equal(parseYouTubeVideoId(`https://www.youtube.com/shorts/${id}`), id);
 assert.equal(parseYouTubeVideoId(`https://youtu.be/${id}`), id);
@@ -65,3 +65,13 @@ const withSpace = deleteYouTubeShadowingVideo(capped, capped.videos[0].id);
 const afterDelete = addYouTubeShadowingVideo(withSpace, "https://www.youtube.com/shorts/AAAAAAAAAAA", "en-US");
 assert.equal(afterDelete.videos.filter(v => !v.deletedAt && v.language === "en-US").length, 10);
 console.log("PASS: per-language video isolation and 10-video limit.");
+
+const favoritedPersonal = setYouTubeShadowingFavorite(first, "en-US", id, true);
+assert.equal(favoritedPersonal.favorites.find(entry => entry.youtubeVideoId === id && entry.language === "en-US")?.favorite, true);
+const favoritedOtherLanguage = setYouTubeShadowingFavorite(favoritedPersonal, "es-ES", id, true);
+const unfavoritedPersonal = setYouTubeShadowingFavorite(favoritedOtherLanguage, "en-US", id, false);
+assert.equal(unfavoritedPersonal.favorites.find(entry => entry.youtubeVideoId === id && entry.language === "en-US")?.favorite, false);
+assert.equal(unfavoritedPersonal.favorites.find(entry => entry.youtubeVideoId === id && entry.language === "es-ES")?.favorite, true);
+const mergedFavorites = mergeYouTubeShadowingLibraries(favoritedPersonal, unfavoritedPersonal);
+assert.equal(mergedFavorites.favorites.find(entry => entry.youtubeVideoId === id && entry.language === "en-US")?.favorite, false, "newer unfavorite must survive synchronization");
+console.log("PASS: personal Shorts favorites, per-language isolation and synchronization.");
