@@ -757,10 +757,7 @@ export function ChunkFlashcards({
         </div>
       </div>
 
-      <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "center" }}>
-        <button type="button" className="primary-button" disabled={!presentationCards.length} onClick={() => { cancelStudyAudio(); setPresenting(true); }} aria-label="Iniciar modo apresentação dos chunks">▣ Modo Apresentação</button>
-        <ChunkLevelSelect value={level} onChange={changeLevel} />
-      </div>
+      <ChunkLevelSelect value={level} onChange={changeLevel} />
       {mode === "favorites" && <button type="button" className="secondary-button" onClick={onBackToAll}>{t("favorites.backToAll")}</button>}
       {audioError && <p role="alert">{audioError}</p>}
       {walkingSummary && <WalkingSessionSummary summary={walkingSummary} ended />}
@@ -837,6 +834,7 @@ export function ChunkFlashcards({
             <button type="button" className="primary-button" onClick={() => nextChunk()}>
               {currentChunk === null ? t("flashcards.start") : completed ? t("flashcards.newRound") : t("common.next") + " →"}
             </button>
+            <button type="button" className="primary-button" disabled={!presentationCards.length} onClick={() => { cancelStudyAudio(); setPresenting(true); }} aria-label="Iniciar modo apresentação dos chunks">▣ Modo Apresentação</button>
             {mobile && <button type="button" className="primary-button walking-entry" onClick={() => {
               if (!isMobileDevice()) return;
               cancelStudyAudio();
