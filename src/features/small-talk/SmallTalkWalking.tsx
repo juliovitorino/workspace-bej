@@ -55,6 +55,7 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
   const [copyMessage, setCopyMessage] = useState('');
   const [pasteMessage, setPasteMessage] = useState('');
   const [pendingHelpVisible, setPendingHelpVisible] = useState(false);
+  const [answerReveal, setAnswerReveal] = useState<{ id: string; visible: boolean }>({ id: '', visible: false });
   const pendingHelpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const generation = useRef(0);
   const [thinkingRemainingMs, setThinkingRemainingMs] = useState<number | null>(null);
@@ -341,6 +342,11 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
   const remainingSeconds = Math.ceil((thinkingRemainingMs ?? 0) / 1000);
   const remainingLabel = `${String(Math.floor(remainingSeconds / 60)).padStart(2, '0')}:${String(remainingSeconds % 60).padStart(2, '0')}`;
   const previous = readLocalJson<Progress | null>(SMALL_TALK_WALKING_PROGRESS_KEY, null);
+  const answerVisible = !!current && answerReveal.id === current.id && answerReveal.visible;
+  let revealedAnswer = '';
+  if (answerVisible) {
+    try { revealedAnswer = activeAnswer().trim(); } catch { /* Storage unavailable: do not disrupt walking. */ }
+  }
 
   return <section className="small-talk-walk" aria-label="Small Talk — modo caminhada">
     <header><h2>🚶 Small Talk — Modo Caminhada</h2><p>Responda em voz alta. Nenhum áudio da sua voz é gravado.</p></header>
@@ -366,7 +372,9 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
       {paused && <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={openAnswerEditor} disabled={editing} aria-label="Editar resposta atual" title="Editar resposta atual"><SmallTalkIcon name="edit"/></button>}
       <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={openPresentation} disabled={editing} aria-label="Apresentar pergunta e resposta em tela ampliada" title="Apresentar pergunta e resposta"><SmallTalkIcon name="presentation"/></button>
       <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={openGoogleTranslate} aria-label="Traduzir pergunta e resposta no Google Tradutor" title="Abrir Google Tradutor"><SmallTalkIcon name="translate"/></button>
+      <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={() => { if (!current || !hasOriginal) return; setAnswerReveal(previous => ({ id: current.id, visible: !(previous.id === current.id && previous.visible) })); }} disabled={!hasOriginal} aria-pressed={answerVisible} aria-controls="small-talk-walk-revealed-answer" aria-label={answerVisible ? "Ocultar resposta cadastrada" : "Mostrar resposta cadastrada"} title={!hasOriginal ? "Sem resposta cadastrada" : answerVisible ? "Ocultar resposta" : "Mostrar resposta"}><SmallTalkIcon name={answerVisible ? "eye-off" : "eye"}/></button>
     </div>}
+    {answerVisible && revealedAnswer && <div id="small-talk-walk-revealed-answer" className="small-talk-walk-revealed-answer" aria-label="Minha resposta cadastrada"><strong>Minha resposta</strong><p>{revealedAnswer}</p></div>}
     {copyMessage && <p role="status" className="small-talk-walk-feedback">{copyMessage}</p>}
     {editing && paused && <div className="small-talk-walk-editor">
       <label htmlFor="small-talk-walk-answer">Editar resposta da pergunta atual</label>
