@@ -521,7 +521,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
             <button type="button" onClick={() => { stopAudio(); onShowDetails(card.item, indexRef.current); }} aria-label="Ver detalhes do chunk" title="Detalhes"><PresentationIcon name="details" /></button>
             <button type="button" onClick={() => { stopAudio(); void playNeuralExampleAudio({ example: card.audioExample, language }); }} aria-label="Reproduzir áudio do chunk" title="Ouvir"><PresentationIcon name="volume" /></button>
             <button type="button" onClick={() => onToggleFavorite(card.item, card.id)} aria-label={card.favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"} aria-pressed={card.favorite} title="Favorito"><PresentationIcon name="star" /></button>
-          </div>}}
+          </div>}
         </div>
       )}
       {celebrating && celebrationMessage && (
