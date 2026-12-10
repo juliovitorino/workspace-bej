@@ -10,7 +10,7 @@ import { favoriteStudyItems, type FavoriteStudyItem } from "../utils/favoriteStu
 import { walkingStudyItems, type WalkingContentType } from "../utils/walkingStudyItems";
 import { t, languageName as localizedLanguageName } from "../i18n";
 import { useTranslation } from "react-i18next";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MentalIntention } from "../types/hashmap";
 import { isAuthorMode } from "../utils/authorMode";
 import { LANGUAGES, type SourceLanguage, type StudentLanguage } from "../config/languages";
@@ -75,6 +75,9 @@ export function ChunkFlashcards({
   const [walking, setWalking] = useState(false);
   const [presenting, setPresenting] = useState(false);
   const [presentationShuffle, setPresentationShuffle] = useState(false);
+  const reportPresentationStudyState = useCallback((active: boolean) => {
+    onStudyState?.(active, "manual");
+  }, [onStudyState]);
   const [walkingContentType, setWalkingContentType] = useState<WalkingContentType>(() => {
     const saved = localStorage.getItem("bej-walking-content-type");
     return saved === "chunk" || saved === "example" ? saved : "both";
@@ -679,7 +682,7 @@ export function ChunkFlashcards({
     <section className="chunk-flashcards" aria-labelledby="chunk-flashcards-title">
       {presenting && presentationCards.length > 0 && <DailyPhrasesPresentation
         presentationKind="chunks"
-        onPresentationStudyState={active => onStudyState?.(active, "manual")}
+        onPresentationStudyState={reportPresentationStudyState}
         cards={presentationCards}
         initialIndex={0}
         progressScope={`${mode}:${level}:${sourceLanguage}`}
