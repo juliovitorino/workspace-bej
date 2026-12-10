@@ -113,7 +113,7 @@ export class StudyTracker {
   requireExtraControl() { if (!this.hasExtraControl()) throw new StudyError(this.failed ? "storage" : "otherTab"); }
   readSession(context: StudyContext): StudyReading {
     if (!this.hasControl()) return { seconds: 0, state: "unavailable" };
-    if (!this.context || this.context.module !== context.module || this.context.language !== context.language || this.context.sourceLanguage !== context.sourceLanguage || this.context.mode !== context.mode) return { seconds: 0, state: "waiting" };
+    if (!this.context || this.context.module !== context.module || this.context.language !== context.language || (context.sourceLanguage !== undefined && this.context.sourceLanguage !== context.sourceLanguage) || this.context.mode !== context.mode) return { seconds: 0, state: "waiting" };
     const now = Date.now(), current = this.clock.snapshot(now);
     return { seconds: current?.activeSeconds ?? 0, state: this.blocked ? "unavailable" : !current ? "waiting" : !this.clock.isIdle(now) && (this.active || this.mediaTokens.size > 0) ? "active" : this.clock.isIdle(now) ? "idle" : "unavailable" };
   }
