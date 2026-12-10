@@ -605,3 +605,6 @@
 .bej-presentation-study-clock svg { flex-shrink: 0; color: #93c5fd; }
 .bej-presentation-study-clock strong { font-size: inherit; font-weight: 750; letter-spacing: .03em; }
 @media (max-width: 600px) { .bej-presentation-study-clock { padding: 4px 7px; gap: 4px; font-size: .75rem; } .bej-presentation-study-clock-label { display: none; } }
+
+/* Reading card timer: centered above the topic, not in the modal toolbar. */
+.small-talk-presentation-content > .bej-presentation-clock-position { display: flex; justify-content: center; align-items: center; margin: 0 auto 18px; }
