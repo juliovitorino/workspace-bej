@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { PresentationStudyClock } from '../../components/PresentationStudyClock';
 import { createPortal } from 'react-dom';
 import { SmallTalkIcon } from './SmallTalkIcon';
 import { speakStudyAudio, cancelStudyAudio } from '../study/studyAudio';
@@ -313,7 +314,7 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
   return createPortal(
     <div ref={dialogRef} className="small-talk-presentation" role="dialog" aria-modal="true" aria-labelledby="small-talk-presentation-title">
       <header className="small-talk-presentation-header">
-        <strong id="small-talk-presentation-title">Small Talk · Apresentação</strong>
+        <strong id="small-talk-presentation-title">Small Talk · Apresentação</strong><PresentationStudyClock />
         <div className="small-talk-presentation-toolbar" role="group" aria-label="Controles da apresentação">
           {onLoadPendingReport && <button type="button" onClick={() => void openPendingReport()} aria-label="Relatório de respostas pendentes por tópico" title="Pendências por tópico"><SmallTalkIcon name="clipboard-report"/></button>}
           <button type="button" onClick={toggleAnsweredOnly} aria-pressed={answeredOnly} aria-label="Somente perguntas respondidas" title={answeredOnly ? 'Filtro ativado: somente respondidas' : 'Filtro desativado: todas as perguntas'} className={answeredOnly ? 'small-talk-presentation-filter-active' : undefined}><SmallTalkIcon name={answeredOnly ? 'answered-only' : 'all-questions'}/></button>
