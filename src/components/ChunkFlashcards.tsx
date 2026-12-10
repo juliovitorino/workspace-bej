@@ -281,10 +281,10 @@ export function ChunkFlashcards({
   const favoriteType = studyItem?.favoriteType;
   const origin = studyItem?.origin ?? currentChunk;
   useEffect(() => {
-    if (studyChunk || walking) return;
+    if (studyChunk || walking || presenting) return;
     onStudyState?.(studyStartedAt !== null && pausedAt === null && chunks.length > 0, "manual");
     return () => onStudyState?.(false, "manual");
-  }, [studyChunk, walking, studyStartedAt, pausedAt, chunks.length > 0, onStudyState]);
+  }, [studyChunk, walking, presenting, studyStartedAt, pausedAt, chunks.length > 0, onStudyState]);
   const activePool = walking ? walkingChunks : chunks;
   const activeDrawnIds = walking ? walkingDrawnIds : drawnIds;
   const activeEligible = walking ? walkingAllEligible : allEligible;
@@ -679,6 +679,7 @@ export function ChunkFlashcards({
     <section className="chunk-flashcards" aria-labelledby="chunk-flashcards-title">
       {presenting && presentationCards.length > 0 && <DailyPhrasesPresentation
         presentationKind="chunks"
+        onPresentationStudyState={active => onStudyState?.(active, "manual")}
         cards={presentationCards}
         initialIndex={0}
         progressScope={`${mode}:${level}:${sourceLanguage}`}
