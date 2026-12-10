@@ -25,6 +25,7 @@ const iconPaths = {
   close: <path d="M18 6 6 18M6 6l12 12"/>,
   lockOpen: <><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M9 10V6a4 4 0 0 1 7.5-2"/></>,
   lockClosed: <><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></>,
+  captured: <><path d="M12 3v12M8 11l4 4 4-4M5 17v3h14v-3"/></>,
   trash: <><path d="M3 6h18M8 6V4h8v2M5 6l1 15h12l1-15M10 10v7M14 10v7"/></>,
   copy: <><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></>,
   check: <path d="m4 12 5 5L20 6"/>,
@@ -47,6 +48,7 @@ export type PresentationCard = {
   audioExample: HashmapExampleV4;
   item: MentalIntention;
   favorite: boolean;
+  captured?: boolean;
 };
 
 type WakeLockSentinelLike = { release: () => Promise<void> };
@@ -479,7 +481,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
         <div className="daily-presentation-badges">
           <span className="daily-presentation-shown-count" aria-label={"Cartões apresentados neste filtro: " + shownCount} title={"Cartões apresentados neste filtro: " + shownCount}><PresentationIcon name="noRepeat" />{shownCount}</span>
           {card.level && <span className="daily-presentation-level">{card.level}</span>}
-          {card.isExample && <span className="daily-presentation-level" title="Exemplo" aria-label="Exemplo">E</span>}
+          {card.isExample && <span className="daily-presentation-level" title="Exemplo" aria-label="Exemplo">E</span>}{card.captured && <span title="Frase capturada · aguardando curadoria" aria-label="Frase capturada, ainda não catalogada" style={{ opacity: 0.65, display: "inline-flex" }}><PresentationIcon name="captured"/></span>}
         </div>
       </div>
       <div className="daily-presentation-slide">
