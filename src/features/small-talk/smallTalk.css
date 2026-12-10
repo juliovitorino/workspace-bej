@@ -608,3 +608,9 @@
 
 /* Reading card timer: centered above the topic, not in the modal toolbar. */
 .small-talk-presentation-content > .bej-presentation-clock-position { display: flex; justify-content: center; align-items: center; margin: 0 auto 18px; }
+
+/* Read-only answer reveal during walking: no overlay, focus trap or timer changes. */
+.small-talk-walk-revealed-answer { margin: 12px 0 18px; padding: 16px 18px; border: 1px solid #5475a2; border-radius: 16px; background: #1b2a43; color: #e2e8f0; }
+.small-talk-walk-revealed-answer > strong { display: block; margin-bottom: 10px; color: #a5bfff; font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; }
+.small-talk-walk-revealed-answer > p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.small-talk-walk-controls button[aria-pressed="true"] { border-color: #8aaaff; color: #a5bfff; }
