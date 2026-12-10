@@ -213,3 +213,10 @@
   .daily-presentation-curation { top: 8px; right: 8px; gap: 4px; }
   .daily-presentation-curation button { min-width: 36px; min-height: 36px; padding: 5px; }
 }
+
+/* Chunk presentation: same touch-friendly SVG toolbar as daily phrases. */
+.daily-presentation-chunk-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 12px; }
+.daily-presentation-chunk-actions button { display: inline-flex; justify-content: center; align-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #64748b; border-radius: 12px; background: #334155; color: #e2e8f0; cursor: pointer; }
+.daily-presentation-chunk-actions button svg { width: 22px; height: 22px; }
+.daily-presentation-chunk-actions button[aria-pressed="true"] { color: #facc15; border-color: #facc15; }
+.daily-presentation-chunk-actions button:hover, .daily-presentation-chunk-actions button:focus-visible { background: #475569; outline-offset: 2px; }
