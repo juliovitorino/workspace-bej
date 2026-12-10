@@ -119,18 +119,34 @@ function readProgress(key: string, allowed: Set<string>): StudyProgress {
     // v2 stored an array of unique IDs. Migrate without discarding its count.
     if (Array.isArray(value)) {
       const seen = new Set(value.filter((id): id is string => typeof id === "string" && allowed.has(id)));
-      return { count: seen.size, seen };
+      return seen.size >= allowed.size && allowed.size > 0 ? { count: 0, seen: new Set() } : { count: seen.size, seen };
     }
     if (value && typeof value === "object" && "count" in value && "seen" in value) {
       const saved = value as { count: unknown; seen: unknown };
       const seen = new Set(Array.isArray(saved.seen) ? saved.seen.filter((id): id is string => typeof id === "string" && allowed.has(id)) : []);
-      return { count: typeof saved.count === "number" && Number.isSafeInteger(saved.count) && saved.count >= 0 ? saved.count : seen.size, seen };
+      // Legacy count could exceed the eligible deck; the unique IDs are authoritative.
+      return seen.size >= allowed.size && allowed.size > 0 ? { count: 0, seen: new Set() } : { count: seen.size, seen };
     }
   } catch { /* Invalid or unavailable storage */ }
   return { count: 0, seen: new Set() };
 }
 
 
+
+function nextUnseenIndex(cards: PresentationCard[], seen: Set<string>, currentIndex: number): number {
+  for (let step = 1; step <= cards.length; step++) {
+    const position = (currentIndex + step) % cards.length;
+    if (!seen.has(cards[position].id)) return position;
+  }
+  return currentIndex;
+}
+function previousUnseenIndex(cards: PresentationCard[], seen: Set<string>, currentIndex: number): number {
+  for (let step = 1; step <= cards.length; step++) {
+    const position = (currentIndex - step + cards.length) % cards.length;
+    if (!seen.has(cards[position].id)) return position;
+  }
+  return currentIndex;
+}
 
 export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, language, sourceLanguage, onClose, shuffle, onToggleShuffle, onShowDetails, onToggleFavorite, presentationKind = "daily-phrases", onPresentationStudyState }: Props) {
   const [index, setIndex] = useState(initialIndex % cards.length);
@@ -209,7 +225,14 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
     historyRef.current = { key: storageKey, progress };
   }
   const [shownCount, setShownCount] = useState(() => historyRef.current?.progress.count ?? 0);
-  useEffect(() => { setShownCount(historyRef.current?.progress.count ?? 0); }, [storageKey]);
+  useEffect(() => {
+    setShownCount(historyRef.current?.progress.count ?? 0);
+    // A resumed level must start on a card that has not been presented this cycle.
+    if (!noRepeat || !cards.length) return;
+    const seen = historyRef.current?.progress.seen ?? new Set<string>();
+    const firstAvailable = cards.findIndex(card => !seen.has(card.id));
+    if (firstAvailable >= 0 && seen.has(cards[indexRef.current]?.id)) setIndex(firstAvailable);
+  }, [storageKey]);
   const persistProgress = (progress: StudyProgress) => {
     setShownCount(progress.count);
     historyRef.current = { key: storageKey, progress };
@@ -288,14 +311,14 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
     const previousProgress = historyRef.current?.progress ?? { count: 0, seen: new Set<string>() };
     const seen = new Set(previousProgress.seen);
     seen.add(current.id);
-    const count = previousProgress.count + 1;
+    const count = seen.size;
     persistProgress({ count, seen });
-    const finalCard = shuffle && noRepeat
+    const finalCard = noRepeat
       ? seen.size >= new Set(cards.map(card => card.id)).size
       : !shuffle && indexRef.current === cards.length - 1;
     const milestone = count > 0 && count % MILESTONE_INTERVAL === 0;
     if (!finalCard && !milestone) {
-      resetSlide(shuffle ? pickNext() : indexRef.current + 1);
+      resetSlide(shuffle ? pickNext() : noRepeat ? nextUnseenIndex(cards, seen, indexRef.current) : (indexRef.current + 1) % cards.length);
       return;
     }
     stopAudio();
@@ -339,11 +362,8 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
       remainingRef.current = SLIDE_SECONDS * 1000;
       setRemaining(remainingRef.current);
       deadlineRef.current = null;
-      if (finalCard && shuffle && noRepeat) {
-        const progress = historyRef.current?.progress;
-        if (progress) persistProgress({ count: progress.count, seen: new Set() });
-      }
-      setIndex(shuffle ? pickNext() : finalCard ? 0 : indexRef.current + 1);
+      if (finalCard) persistProgress({ count: 0, seen: new Set() });
+      setIndex(shuffle ? pickNext() : finalCard ? 0 : noRepeat ? nextUnseenIndex(cards, historyRef.current?.progress.seen ?? new Set(), indexRef.current) : (indexRef.current + 1) % cards.length);
       celebrationRef.current = false;
       setCelebrating(false);
       setCelebrationMessage(null);
@@ -352,7 +372,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
 
   const previous = useCallback(() => {
     if (celebrationRef.current || !cards.length) return;
-    resetSlide(shuffle ? pickNext() : (indexRef.current - 1 + cards.length) % cards.length);
+    resetSlide(shuffle ? pickNext() : noRepeat ? previousUnseenIndex(cards, historyRef.current?.progress.seen ?? new Set(), indexRef.current) : (indexRef.current - 1 + cards.length) % cards.length);
   }, [cards.length, resetSlide, shuffle, pickNext]);
 
   const toggleShuffle = useCallback(() => {
