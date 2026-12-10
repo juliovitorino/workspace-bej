@@ -226,3 +226,7 @@
 .bej-presentation-study-clock svg { flex-shrink: 0; color: #93c5fd; }
 .bej-presentation-study-clock strong { font-size: inherit; font-weight: 750; letter-spacing: .03em; }
 @media (max-width: 600px) { .bej-presentation-study-clock { padding: 4px 7px; gap: 4px; font-size: .75rem; } .bej-presentation-study-clock-label { display: none; } }
+
+/* Timer occupies a dedicated top-center layer without shifting slide text. */
+.daily-presentation-slide > .bej-presentation-clock-position { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; justify-content: center; max-width: calc(100% - 32px); }
+@media (max-width: 600px) { .daily-presentation-slide > .bej-presentation-clock-position { top: 12px; } }
