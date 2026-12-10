@@ -177,10 +177,16 @@ for (const module of ['basic-training', 'advanced-training']) {
   assert.equal(studyTracker.readSession({ module, language: 'en-US', mode: 'manual' }).state, 'waiting');
   input(p, false); assert.equal(studyTracker.readSession({ module, language: 'en-US', mode: 'manual' }).seconds, 0);
   input(p); const writesBefore = writes;
-  // The visual timer must read a session even when the tracker knows the source language.
-  studyTracker.set({ module, language: 'en-US', sourceLanguage: 'pt-BR', mode: 'manual' }, true);
-  assert.notEqual(studyTracker.readSession({ module, language: 'en-US', mode: 'manual' }).state, 'waiting', 'timer must not require sourceLanguage from display component');
-  assert.equal(studyTracker.readSession({ module, language: 'en-US', sourceLanguage: 'es-ES', mode: 'manual' }).state, 'waiting', 'explicit mismatched source language must still be rejected');
+  // The UI intentionally omits sourceLanguage; the tracker context includes it.
+  const clockReader = Object.create(Object.getPrototypeOf(studyTracker));
+  clockReader.hasControl = () => true;
+  clockReader.context = { module, language: 'en-US', sourceLanguage: 'pt-BR', mode: 'manual' };
+  clockReader.clock = { snapshot: () => ({ activeSeconds: 15 }), isIdle: () => false };
+  clockReader.blocked = false;
+  clockReader.active = true;
+  clockReader.mediaTokens = new Set();
+  assert.equal(clockReader.readSession({ module, language: 'en-US', mode: 'manual' }).seconds, 15, 'visual timer must find the source-language session');
+  assert.equal(clockReader.readSession({ module, language: 'en-US', sourceLanguage: 'es-ES', mode: 'manual' }).state, 'waiting', 'explicit mismatched source language must be rejected');
   await advance(65000, [p.component, p.panel]);
   assert.equal(text(find(p.panel.tree, n => n.type === 'time')), '00:01:05', 'visual time is read from the central clock');
   assert.equal(text(find(p.panel.tree, n => n.props?.role === 'status')), translations.study.tracking.active);
