@@ -6,6 +6,7 @@ import type { HashmapExampleV4, MentalIntention } from "../../types/hashmap";
 import { DailyPhraseCardActions } from "./DailyPhraseCardActions";
 import { cancelStudyAudio } from "../study/studyAudio";
 import { playNeuralExampleAudio } from "../study/neuralExampleAudio";
+import { PresentationStudyClock } from "../../components/PresentationStudyClock";
 import "./dailyPhrasesPresentation.css";
 import { ShuffleIcon } from "./ShuffleIcon";
 import { AUTHOR_MODE_CHANGED, isAuthorMode } from "../../utils/authorMode";
@@ -487,7 +488,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
     <div className="daily-presentation" role="dialog" aria-modal="true" aria-label="BEJ Modo Apresentação">
       <div className="daily-presentation-top">
         <span className="daily-presentation-brand"><PresentationIcon name="presentation" /> BEJ · Apresentação</span>
-        <div className="daily-presentation-badges">
+        <div className="daily-presentation-badges"><PresentationStudyClock />
           <span className="daily-presentation-shown-count" aria-label={"Cartões apresentados neste filtro: " + shownCount} title={"Cartões apresentados neste filtro: " + shownCount}><PresentationIcon name="noRepeat" />{shownCount}</span>
           {card.level && <span className="daily-presentation-level">{card.level}</span>}
           {card.isExample && <span className="daily-presentation-level" title="Exemplo" aria-label="Exemplo">E</span>}
