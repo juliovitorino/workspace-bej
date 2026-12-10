@@ -56,6 +56,7 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
   const [pasteMessage, setPasteMessage] = useState('');
   const [pendingHelpVisible, setPendingHelpVisible] = useState(false);
   const [answerReveal, setAnswerReveal] = useState<{ id: string; visible: boolean }>({ id: '', visible: false });
+  const [answerFontSize, setAnswerFontSize] = useState(20);
   const pendingHelpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const generation = useRef(0);
   const [thinkingRemainingMs, setThinkingRemainingMs] = useState<number | null>(null);
@@ -365,6 +366,7 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
     {error && <p role="alert">{error}</p>}
     {!started && phase !== 'complete' && <button className="primary-button" type="button" onClick={() => { setStarted(true); setPhase('question'); }}><SmallTalkIcon name="play"/> Iniciar</button>}
     {started && phase !== 'complete' && <div className="small-talk-actions small-talk-walk-controls" role="group" aria-label="Controles do modo caminhada">
+      {!answerVisible && <>
       <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={togglePause} disabled={editing} aria-label={paused ? 'Continuar' : 'Pausar'} title={paused ? 'Continuar' : 'Pausar'}><SmallTalkIcon name={paused ? 'play' : 'pause'}/></button>
       <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={skip} disabled={editing} aria-label="Pular pergunta" title="Pular pergunta"><SmallTalkIcon name="skip"/></button>
       <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={restart} disabled={editing} aria-label="Recomeçar" title="Recomeçar"><SmallTalkIcon name="restart"/></button>
@@ -372,9 +374,14 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
       {paused && <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={openAnswerEditor} disabled={editing} aria-label="Editar resposta atual" title="Editar resposta atual"><SmallTalkIcon name="edit"/></button>}
       <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={openPresentation} disabled={editing} aria-label="Apresentar pergunta e resposta em tela ampliada" title="Apresentar pergunta e resposta"><SmallTalkIcon name="presentation"/></button>
       <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={openGoogleTranslate} aria-label="Traduzir pergunta e resposta no Google Tradutor" title="Abrir Google Tradutor"><SmallTalkIcon name="translate"/></button>
+      </>}
+      {answerVisible && <>
+        <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={() => setAnswerFontSize(value => Math.max(14, value - 2))} disabled={answerFontSize <= 14} aria-label="Diminuir fonte da resposta" title="Diminuir fonte da resposta"><SmallTalkIcon name="font-decrease"/></button>
+        <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={() => setAnswerFontSize(value => Math.min(42, value + 2))} disabled={answerFontSize >= 42} aria-label="Aumentar fonte da resposta" title="Aumentar fonte da resposta"><SmallTalkIcon name="font-increase"/></button>
+      </>}
       <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={() => { if (!current || !hasOriginal) return; setAnswerReveal(previous => ({ id: current.id, visible: !(previous.id === current.id && previous.visible) })); }} disabled={!hasOriginal} aria-pressed={answerVisible} aria-controls="small-talk-walk-revealed-answer" aria-label={answerVisible ? "Ocultar resposta cadastrada" : "Mostrar resposta cadastrada"} title={!hasOriginal ? "Sem resposta cadastrada" : answerVisible ? "Ocultar resposta" : "Mostrar resposta"}><SmallTalkIcon name={answerVisible ? "eye-off" : "eye"}/></button>
     </div>}
-    {answerVisible && revealedAnswer && <div id="small-talk-walk-revealed-answer" className="small-talk-walk-revealed-answer" aria-label="Minha resposta cadastrada"><strong>Minha resposta</strong><p>{revealedAnswer}</p></div>}
+    {answerVisible && revealedAnswer && <div id="small-talk-walk-revealed-answer" className="small-talk-walk-revealed-answer" aria-label="Minha resposta cadastrada"><strong>Minha resposta</strong><p style={{ fontSize: `${answerFontSize}px` }}>{revealedAnswer}</p></div>}
     {copyMessage && <p role="status" className="small-talk-walk-feedback">{copyMessage}</p>}
     {editing && paused && <div className="small-talk-walk-editor">
       <label htmlFor="small-talk-walk-answer">Editar resposta da pergunta atual</label>

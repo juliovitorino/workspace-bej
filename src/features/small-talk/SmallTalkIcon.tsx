@@ -1,7 +1,7 @@
 /** Consistent 24px stroke icons for Small Talk actions. Button labels remain on the buttons. */
 export type SmallTalkIconName =
   | 'duplicate' | 'star' | 'eye' | 'eye-off' | 'edit' | 'trash' | 'printer'
-  | 'clipboard' | 'globe' | 'settings' | 'arrow-up' | 'arrow-down'
+  | 'font-increase' | 'font-decrease' | 'clipboard' | 'globe' | 'settings' | 'arrow-up' | 'arrow-down'
   | 'arrow-left' | 'arrow-right' | 'plus' | 'minus' | 'play' | 'pause' | 'skip' | 'restart'
   | 'sort' | 'copy' | 'paste' | 'check' | 'close' | 'translate' | 'presentation' | 'volume' | 'stop' | 'answered-only' | 'all-questions' | 'clipboard-report';
 
@@ -10,6 +10,8 @@ export function SmallTalkIcon({ name, filled = false }: { name: SmallTalkIconNam
     fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
     {name === 'duplicate' && <><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/><path d="M14 11v6m-3-3h6"/></>}
     {name === 'star' && <path fill={filled ? 'currentColor' : 'none'} d="m12 2 3.1 6.4 7.1 1-5.1 5 .9 7.1L12 18.2l-6 3.3.9-7.1-5.1-5 7.1-1L12 2Z"/>}
+    {name === 'font-increase' && <><path d="M3 19 9 5l6 14M5.2 14h7.6M19 5v8m-4-4h8"/></>}
+    {name === 'font-decrease' && <><path d="M3 19 9 5l6 14M5.2 14h7.6M16 9h7"/></>}
     {name === 'eye' && <><path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></>}
     {name === 'eye-off' && <><path d="M10.6 5.1A11.6 11.6 0 0 1 12 5c6.3 0 10 7 10 7a14 14 0 0 1-3.1 3.7M6.5 6.5C3.7 8.4 2 12 2 12s3.7 7 10 7c1.5 0 2.9-.4 4.1-1"/><path d="m3 3 18 18"/></>}
     {name === 'edit' && <><path d="M12 20h9M4 20l4.5-1 11-11a2 2 0 0 0-3-3l-11 11L4 20Z"/><path d="m14.5 7.5 3 3"/></>}
