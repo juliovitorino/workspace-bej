@@ -202,7 +202,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
       setError(ui.clipboardError);
     }
   }
-  const canCopyCurationJson = (youtubeVideoId: string) => authorMode && !curatedIds.includes(youtubeVideoId);
+  const canCopyCurationJson = (youtubeVideoId: string) => authorMode && selected?.youtubeVideoId === youtubeVideoId && !curatedIds.includes(youtubeVideoId);
   const copyJsonButton = (youtubeVideoId: string) => canCopyCurationJson(youtubeVideoId) ? <button type="button" title={copyJsonLabel} aria-label={copyJsonLabel + " " + youtubeVideoId} onClick={() => void copyCurationJson(youtubeVideoId)}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5 4 12l5 7M15 5l5 7-5 7" /><path d="M13 4 11 20" /></svg></button> : null;
   return <section className="youtube-shadowing">
     <h2 className="youtube-shadowing-title"><img src="/images/youtube-video.png" alt="" aria-hidden="true" width="28" height="28" />YouTube Shadowing</h2>
@@ -242,7 +242,10 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
                 <img src={"https://img.youtube.com/vi/" + video.youtubeVideoId + "/mqdefault.jpg"} alt="" loading="lazy" />
                 <span>{video.title || video.youtubeVideoId}</span>
               </button>
-              {canCopyCurationJson(video.youtubeVideoId) && <div className="youtube-shadowing-personal-actions">{copyJsonButton(video.youtubeVideoId)}</div>}
+              {selected?.youtubeVideoId === video.youtubeVideoId && <div className="youtube-shadowing-personal-actions">
+                <button type="button" className="youtube-shadowing-star active" aria-pressed={true} title={starLabel(true)} aria-label="Remove favorite" onClick={() => toggleFavorite(video.youtubeVideoId)}><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.3 7 .9-5 4.9 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5-4.9 7-.9Z" /></svg></button>
+                {copyJsonButton(video.youtubeVideoId)}
+              </div>}
             </div>)}
           </div>}
         </div>}
