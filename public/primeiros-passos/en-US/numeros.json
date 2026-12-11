@@ -52,6 +52,60 @@
       "spokenForm": "ten"
     },
     {
+      "id": "number-11",
+      "value": 11,
+      "writtenForm": "eleven",
+      "spokenForm": "eleven"
+    },
+    {
+      "id": "number-12",
+      "value": 12,
+      "writtenForm": "twelve",
+      "spokenForm": "twelve"
+    },
+    {
+      "id": "number-13",
+      "value": 13,
+      "writtenForm": "thirteen",
+      "spokenForm": "thirteen"
+    },
+    {
+      "id": "number-14",
+      "value": 14,
+      "writtenForm": "fourteen",
+      "spokenForm": "fourteen"
+    },
+    {
+      "id": "number-15",
+      "value": 15,
+      "writtenForm": "fifteen",
+      "spokenForm": "fifteen"
+    },
+    {
+      "id": "number-16",
+      "value": 16,
+      "writtenForm": "sixteen",
+      "spokenForm": "sixteen"
+    },
+    {
+      "id": "number-17",
+      "value": 17,
+      "writtenForm": "seventeen",
+      "spokenForm": "seventeen"
+    },
+    {
+      "id": "number-18",
+      "value": 18,
+      "writtenForm": "eighteen",
+      "spokenForm": "eighteen"
+    },
+    {
+      "id": "number-19",
+      "value": 19,
+      "writtenForm": "nineteen",
+      "spokenForm": "nineteen"
+    },
+    {
       "id": "number-20",
       "value": 20,
       "writtenForm": "twenty",
