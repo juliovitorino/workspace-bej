@@ -721,20 +721,20 @@
                 {
                   "id": "work-present-interrogative-il",
                   "person": "il",
-                  "text": "Est-ce que il travaille tous les jours ?",
-                  "spokenForm": "Est-ce que il travaille tous les jours ?"
+                  "text": "Est-ce qu'il travaille tous les jours ?",
+                  "spokenForm": "Est-ce qu'il travaille tous les jours ?"
                 },
                 {
                   "id": "work-present-interrogative-elle",
                   "person": "elle",
-                  "text": "Est-ce que elle travaille tous les jours ?",
-                  "spokenForm": "Est-ce que elle travaille tous les jours ?"
+                  "text": "Est-ce qu'elle travaille tous les jours ?",
+                  "spokenForm": "Est-ce qu'elle travaille tous les jours ?"
                 },
                 {
                   "id": "work-present-interrogative-on",
                   "person": "on",
-                  "text": "Est-ce que on travaille tous les jours ?",
-                  "spokenForm": "Est-ce que on travaille tous les jours ?"
+                  "text": "Est-ce qu'on travaille tous les jours ?",
+                  "spokenForm": "Est-ce qu'on travaille tous les jours ?"
                 },
                 {
                   "id": "work-present-interrogative-nous",
@@ -751,14 +751,14 @@
                 {
                   "id": "work-present-interrogative-ils",
                   "person": "ils",
-                  "text": "Est-ce que ils travaillent tous les jours ?",
-                  "spokenForm": "Est-ce que ils travaillent tous les jours ?"
+                  "text": "Est-ce qu'ils travaillent tous les jours ?",
+                  "spokenForm": "Est-ce qu'ils travaillent tous les jours ?"
                 },
                 {
                   "id": "work-present-interrogative-elles",
                   "person": "elles",
-                  "text": "Est-ce que elles travaillent tous les jours ?",
-                  "spokenForm": "Est-ce que elles travaillent tous les jours ?"
+                  "text": "Est-ce qu'elles travaillent tous les jours ?",
+                  "spokenForm": "Est-ce qu'elles travaillent tous les jours ?"
                 }
               ]
             }
@@ -908,20 +908,20 @@
                 {
                   "id": "work-past-interrogative-il",
                   "person": "il",
-                  "text": "Est-ce que il a travaillé hier ?",
-                  "spokenForm": "Est-ce que il a travaillé hier ?"
+                  "text": "Est-ce qu'il a travaillé hier ?",
+                  "spokenForm": "Est-ce qu'il a travaillé hier ?"
                 },
                 {
                   "id": "work-past-interrogative-elle",
                   "person": "elle",
-                  "text": "Est-ce que elle a travaillé hier ?",
-                  "spokenForm": "Est-ce que elle a travaillé hier ?"
+                  "text": "Est-ce qu'elle a travaillé hier ?",
+                  "spokenForm": "Est-ce qu'elle a travaillé hier ?"
                 },
                 {
                   "id": "work-past-interrogative-on",
                   "person": "on",
-                  "text": "Est-ce que on a travaillé hier ?",
-                  "spokenForm": "Est-ce que on a travaillé hier ?"
+                  "text": "Est-ce qu'on a travaillé hier ?",
+                  "spokenForm": "Est-ce qu'on a travaillé hier ?"
                 },
                 {
                   "id": "work-past-interrogative-nous",
@@ -938,14 +938,14 @@
                 {
                   "id": "work-past-interrogative-ils",
                   "person": "ils",
-                  "text": "Est-ce que ils ont travaillé hier ?",
-                  "spokenForm": "Est-ce que ils ont travaillé hier ?"
+                  "text": "Est-ce qu'ils ont travaillé hier ?",
+                  "spokenForm": "Est-ce qu'ils ont travaillé hier ?"
                 },
                 {
                   "id": "work-past-interrogative-elles",
                   "person": "elles",
-                  "text": "Est-ce que elles ont travaillé hier ?",
-                  "spokenForm": "Est-ce que elles ont travaillé hier ?"
+                  "text": "Est-ce qu'elles ont travaillé hier ?",
+                  "spokenForm": "Est-ce qu'elles ont travaillé hier ?"
                 }
               ]
             }
@@ -1053,14 +1053,14 @@
                 {
                   "id": "work-future-negative-nous",
                   "person": "nous",
-                  "text": "Nous ne allons pas travailler demain.",
-                  "spokenForm": "Nous ne allons pas travailler demain."
+                  "text": "Nous n'allons pas travailler demain.",
+                  "spokenForm": "Nous n'allons pas travailler demain."
                 },
                 {
                   "id": "work-future-negative-vous",
                   "person": "vous",
-                  "text": "Vous ne allez pas travailler demain.",
-                  "spokenForm": "Vous ne allez pas travailler demain."
+                  "text": "Vous n'allez pas travailler demain.",
+                  "spokenForm": "Vous n'allez pas travailler demain."
                 },
                 {
                   "id": "work-future-negative-ils",
@@ -1095,20 +1095,20 @@
                 {
                   "id": "work-future-interrogative-il",
                   "person": "il",
-                  "text": "Est-ce que il va travailler demain ?",
-                  "spokenForm": "Est-ce que il va travailler demain ?"
+                  "text": "Est-ce qu'il va travailler demain ?",
+                  "spokenForm": "Est-ce qu'il va travailler demain ?"
                 },
                 {
                   "id": "work-future-interrogative-elle",
                   "person": "elle",
-                  "text": "Est-ce que elle va travailler demain ?",
-                  "spokenForm": "Est-ce que elle va travailler demain ?"
+                  "text": "Est-ce qu'elle va travailler demain ?",
+                  "spokenForm": "Est-ce qu'elle va travailler demain ?"
                 },
                 {
                   "id": "work-future-interrogative-on",
                   "person": "on",
-                  "text": "Est-ce que on va travailler demain ?",
-                  "spokenForm": "Est-ce que on va travailler demain ?"
+                  "text": "Est-ce qu'on va travailler demain ?",
+                  "spokenForm": "Est-ce qu'on va travailler demain ?"
                 },
                 {
                   "id": "work-future-interrogative-nous",
@@ -1125,14 +1125,14 @@
                 {
                   "id": "work-future-interrogative-ils",
                   "person": "ils",
-                  "text": "Est-ce que ils vont travailler demain ?",
-                  "spokenForm": "Est-ce que ils vont travailler demain ?"
+                  "text": "Est-ce qu'ils vont travailler demain ?",
+                  "spokenForm": "Est-ce qu'ils vont travailler demain ?"
                 },
                 {
                   "id": "work-future-interrogative-elles",
                   "person": "elles",
-                  "text": "Est-ce que elles vont travailler demain ?",
-                  "spokenForm": "Est-ce que elles vont travailler demain ?"
+                  "text": "Est-ce qu'elles vont travailler demain ?",
+                  "spokenForm": "Est-ce qu'elles vont travailler demain ?"
                 }
               ]
             }
@@ -1223,50 +1223,50 @@
                 {
                   "id": "study-present-negative-1",
                   "person": "tu",
-                  "text": "Tu ne étudies pas le portugais tous les jours.",
-                  "spokenForm": "Tu ne étudies pas le portugais tous les jours."
+                  "text": "Tu n'étudies pas le portugais tous les jours.",
+                  "spokenForm": "Tu n'étudies pas le portugais tous les jours."
                 },
                 {
                   "id": "study-present-negative-2",
                   "person": "il",
-                  "text": "Il ne étudie pas le portugais tous les jours.",
-                  "spokenForm": "Il ne étudie pas le portugais tous les jours."
+                  "text": "Il n'étudie pas le portugais tous les jours.",
+                  "spokenForm": "Il n'étudie pas le portugais tous les jours."
                 },
                 {
                   "id": "study-present-negative-3",
                   "person": "elle",
-                  "text": "Elle ne étudie pas le portugais tous les jours.",
-                  "spokenForm": "Elle ne étudie pas le portugais tous les jours."
+                  "text": "Elle n'étudie pas le portugais tous les jours.",
+                  "spokenForm": "Elle n'étudie pas le portugais tous les jours."
                 },
                 {
                   "id": "study-present-negative-4",
                   "person": "on",
-                  "text": "On ne étudie pas le portugais tous les jours.",
-                  "spokenForm": "On ne étudie pas le portugais tous les jours."
+                  "text": "On n'étudie pas le portugais tous les jours.",
+                  "spokenForm": "On n'étudie pas le portugais tous les jours."
                 },
                 {
                   "id": "study-present-negative-5",
                   "person": "nous",
-                  "text": "Nous ne étudions pas le portugais tous les jours.",
-                  "spokenForm": "Nous ne étudions pas le portugais tous les jours."
+                  "text": "Nous n'étudions pas le portugais tous les jours.",
+                  "spokenForm": "Nous n'étudions pas le portugais tous les jours."
                 },
                 {
                   "id": "study-present-negative-6",
                   "person": "vous",
-                  "text": "Vous ne étudiez pas le portugais tous les jours.",
-                  "spokenForm": "Vous ne étudiez pas le portugais tous les jours."
+                  "text": "Vous n'étudiez pas le portugais tous les jours.",
+                  "spokenForm": "Vous n'étudiez pas le portugais tous les jours."
                 },
                 {
                   "id": "study-present-negative-7",
                   "person": "ils",
-                  "text": "Ils ne étudient pas le portugais tous les jours.",
-                  "spokenForm": "Ils ne étudient pas le portugais tous les jours."
+                  "text": "Ils n'étudient pas le portugais tous les jours.",
+                  "spokenForm": "Ils n'étudient pas le portugais tous les jours."
                 },
                 {
                   "id": "study-present-negative-8",
                   "person": "elles",
-                  "text": "Elles ne étudient pas le portugais tous les jours.",
-                  "spokenForm": "Elles ne étudient pas le portugais tous les jours."
+                  "text": "Elles n'étudient pas le portugais tous les jours.",
+                  "spokenForm": "Elles n'étudient pas le portugais tous les jours."
                 }
               ]
             },
@@ -1410,50 +1410,50 @@
                 {
                   "id": "study-past-negative-1",
                   "person": "tu",
-                  "text": "Tu ne as pas étudié le portugais hier.",
-                  "spokenForm": "Tu ne as pas étudié le portugais hier."
+                  "text": "Tu n'as pas étudié le portugais hier.",
+                  "spokenForm": "Tu n'as pas étudié le portugais hier."
                 },
                 {
                   "id": "study-past-negative-2",
                   "person": "il",
-                  "text": "Il ne a pas étudié le portugais hier.",
-                  "spokenForm": "Il ne a pas étudié le portugais hier."
+                  "text": "Il n'a pas étudié le portugais hier.",
+                  "spokenForm": "Il n'a pas étudié le portugais hier."
                 },
                 {
                   "id": "study-past-negative-3",
                   "person": "elle",
-                  "text": "Elle ne a pas étudié le portugais hier.",
-                  "spokenForm": "Elle ne a pas étudié le portugais hier."
+                  "text": "Elle n'a pas étudié le portugais hier.",
+                  "spokenForm": "Elle n'a pas étudié le portugais hier."
                 },
                 {
                   "id": "study-past-negative-4",
                   "person": "on",
-                  "text": "On ne a pas étudié le portugais hier.",
-                  "spokenForm": "On ne a pas étudié le portugais hier."
+                  "text": "On n'a pas étudié le portugais hier.",
+                  "spokenForm": "On n'a pas étudié le portugais hier."
                 },
                 {
                   "id": "study-past-negative-5",
                   "person": "nous",
-                  "text": "Nous ne avons pas étudié le portugais hier.",
-                  "spokenForm": "Nous ne avons pas étudié le portugais hier."
+                  "text": "Nous n'avons pas étudié le portugais hier.",
+                  "spokenForm": "Nous n'avons pas étudié le portugais hier."
                 },
                 {
                   "id": "study-past-negative-6",
                   "person": "vous",
-                  "text": "Vous ne avez pas étudié le portugais hier.",
-                  "spokenForm": "Vous ne avez pas étudié le portugais hier."
+                  "text": "Vous n'avez pas étudié le portugais hier.",
+                  "spokenForm": "Vous n'avez pas étudié le portugais hier."
                 },
                 {
                   "id": "study-past-negative-7",
                   "person": "ils",
-                  "text": "Ils ne ont pas étudié le portugais hier.",
-                  "spokenForm": "Ils ne ont pas étudié le portugais hier."
+                  "text": "Ils n'ont pas étudié le portugais hier.",
+                  "spokenForm": "Ils n'ont pas étudié le portugais hier."
                 },
                 {
                   "id": "study-past-negative-8",
                   "person": "elles",
-                  "text": "Elles ne ont pas étudié le portugais hier.",
-                  "spokenForm": "Elles ne ont pas étudié le portugais hier."
+                  "text": "Elles n'ont pas étudié le portugais hier.",
+                  "spokenForm": "Elles n'ont pas étudié le portugais hier."
                 }
               ]
             },
@@ -1621,14 +1621,14 @@
                 {
                   "id": "study-future-negative-5",
                   "person": "nous",
-                  "text": "Nous ne allons étudier pas le portugais demain.",
-                  "spokenForm": "Nous ne allons étudier pas le portugais demain."
+                  "text": "Nous n'allons étudier pas le portugais demain.",
+                  "spokenForm": "Nous n'allons étudier pas le portugais demain."
                 },
                 {
                   "id": "study-future-negative-6",
                   "person": "vous",
-                  "text": "Vous ne allez étudier pas le portugais demain.",
-                  "spokenForm": "Vous ne allez étudier pas le portugais demain."
+                  "text": "Vous n'allez étudier pas le portugais demain.",
+                  "spokenForm": "Vous n'allez étudier pas le portugais demain."
                 },
                 {
                   "id": "study-future-negative-7",
@@ -1978,50 +1978,50 @@
                 {
                   "id": "eat-past-negative-1",
                   "person": "tu",
-                  "text": "Tu ne as pas mangé à la maison hier.",
-                  "spokenForm": "Tu ne as pas mangé à la maison hier."
+                  "text": "Tu n'as pas mangé à la maison hier.",
+                  "spokenForm": "Tu n'as pas mangé à la maison hier."
                 },
                 {
                   "id": "eat-past-negative-2",
                   "person": "il",
-                  "text": "Il ne a pas mangé à la maison hier.",
-                  "spokenForm": "Il ne a pas mangé à la maison hier."
+                  "text": "Il n'a pas mangé à la maison hier.",
+                  "spokenForm": "Il n'a pas mangé à la maison hier."
                 },
                 {
                   "id": "eat-past-negative-3",
                   "person": "elle",
-                  "text": "Elle ne a pas mangé à la maison hier.",
-                  "spokenForm": "Elle ne a pas mangé à la maison hier."
+                  "text": "Elle n'a pas mangé à la maison hier.",
+                  "spokenForm": "Elle n'a pas mangé à la maison hier."
                 },
                 {
                   "id": "eat-past-negative-4",
                   "person": "on",
-                  "text": "On ne a pas mangé à la maison hier.",
-                  "spokenForm": "On ne a pas mangé à la maison hier."
+                  "text": "On n'a pas mangé à la maison hier.",
+                  "spokenForm": "On n'a pas mangé à la maison hier."
                 },
                 {
                   "id": "eat-past-negative-5",
                   "person": "nous",
-                  "text": "Nous ne avons pas mangé à la maison hier.",
-                  "spokenForm": "Nous ne avons pas mangé à la maison hier."
+                  "text": "Nous n'avons pas mangé à la maison hier.",
+                  "spokenForm": "Nous n'avons pas mangé à la maison hier."
                 },
                 {
                   "id": "eat-past-negative-6",
                   "person": "vous",
-                  "text": "Vous ne avez pas mangé à la maison hier.",
-                  "spokenForm": "Vous ne avez pas mangé à la maison hier."
+                  "text": "Vous n'avez pas mangé à la maison hier.",
+                  "spokenForm": "Vous n'avez pas mangé à la maison hier."
                 },
                 {
                   "id": "eat-past-negative-7",
                   "person": "ils",
-                  "text": "Ils ne ont pas mangé à la maison hier.",
-                  "spokenForm": "Ils ne ont pas mangé à la maison hier."
+                  "text": "Ils n'ont pas mangé à la maison hier.",
+                  "spokenForm": "Ils n'ont pas mangé à la maison hier."
                 },
                 {
                   "id": "eat-past-negative-8",
                   "person": "elles",
-                  "text": "Elles ne ont pas mangé à la maison hier.",
-                  "spokenForm": "Elles ne ont pas mangé à la maison hier."
+                  "text": "Elles n'ont pas mangé à la maison hier.",
+                  "spokenForm": "Elles n'ont pas mangé à la maison hier."
                 }
               ]
             },
@@ -2189,14 +2189,14 @@
                 {
                   "id": "eat-future-negative-5",
                   "person": "nous",
-                  "text": "Nous ne allons manger pas à la maison demain.",
-                  "spokenForm": "Nous ne allons manger pas à la maison demain."
+                  "text": "Nous n'allons manger pas à la maison demain.",
+                  "spokenForm": "Nous n'allons manger pas à la maison demain."
                 },
                 {
                   "id": "eat-future-negative-6",
                   "person": "vous",
-                  "text": "Vous ne allez manger pas à la maison demain.",
-                  "spokenForm": "Vous ne allez manger pas à la maison demain."
+                  "text": "Vous n'allez manger pas à la maison demain.",
+                  "spokenForm": "Vous n'allez manger pas à la maison demain."
                 },
                 {
                   "id": "eat-future-negative-7",
@@ -2546,50 +2546,50 @@
                 {
                   "id": "drink-past-negative-1",
                   "person": "tu",
-                  "text": "Tu ne as pas bu de l'eau hier.",
-                  "spokenForm": "Tu ne as pas bu de l'eau hier."
+                  "text": "Tu n'as pas bu de l'eau hier.",
+                  "spokenForm": "Tu n'as pas bu de l'eau hier."
                 },
                 {
                   "id": "drink-past-negative-2",
                   "person": "il",
-                  "text": "Il ne a pas bu de l'eau hier.",
-                  "spokenForm": "Il ne a pas bu de l'eau hier."
+                  "text": "Il n'a pas bu de l'eau hier.",
+                  "spokenForm": "Il n'a pas bu de l'eau hier."
                 },
                 {
                   "id": "drink-past-negative-3",
                   "person": "elle",
-                  "text": "Elle ne a pas bu de l'eau hier.",
-                  "spokenForm": "Elle ne a pas bu de l'eau hier."
+                  "text": "Elle n'a pas bu de l'eau hier.",
+                  "spokenForm": "Elle n'a pas bu de l'eau hier."
                 },
                 {
                   "id": "drink-past-negative-4",
                   "person": "on",
-                  "text": "On ne a pas bu de l'eau hier.",
-                  "spokenForm": "On ne a pas bu de l'eau hier."
+                  "text": "On n'a pas bu de l'eau hier.",
+                  "spokenForm": "On n'a pas bu de l'eau hier."
                 },
                 {
                   "id": "drink-past-negative-5",
                   "person": "nous",
-                  "text": "Nous ne avons pas bu de l'eau hier.",
-                  "spokenForm": "Nous ne avons pas bu de l'eau hier."
+                  "text": "Nous n'avons pas bu de l'eau hier.",
+                  "spokenForm": "Nous n'avons pas bu de l'eau hier."
                 },
                 {
                   "id": "drink-past-negative-6",
                   "person": "vous",
-                  "text": "Vous ne avez pas bu de l'eau hier.",
-                  "spokenForm": "Vous ne avez pas bu de l'eau hier."
+                  "text": "Vous n'avez pas bu de l'eau hier.",
+                  "spokenForm": "Vous n'avez pas bu de l'eau hier."
                 },
                 {
                   "id": "drink-past-negative-7",
                   "person": "ils",
-                  "text": "Ils ne ont pas bu de l'eau hier.",
-                  "spokenForm": "Ils ne ont pas bu de l'eau hier."
+                  "text": "Ils n'ont pas bu de l'eau hier.",
+                  "spokenForm": "Ils n'ont pas bu de l'eau hier."
                 },
                 {
                   "id": "drink-past-negative-8",
                   "person": "elles",
-                  "text": "Elles ne ont pas bu de l'eau hier.",
-                  "spokenForm": "Elles ne ont pas bu de l'eau hier."
+                  "text": "Elles n'ont pas bu de l'eau hier.",
+                  "spokenForm": "Elles n'ont pas bu de l'eau hier."
                 }
               ]
             },
@@ -2757,14 +2757,14 @@
                 {
                   "id": "drink-future-negative-5",
                   "person": "nous",
-                  "text": "Nous ne allons boire pas de l'eau demain.",
-                  "spokenForm": "Nous ne allons boire pas de l'eau demain."
+                  "text": "Nous n'allons boire pas de l'eau demain.",
+                  "spokenForm": "Nous n'allons boire pas de l'eau demain."
                 },
                 {
                   "id": "drink-future-negative-6",
                   "person": "vous",
-                  "text": "Vous ne allez boire pas de l'eau demain.",
-                  "spokenForm": "Vous ne allez boire pas de l'eau demain."
+                  "text": "Vous n'allez boire pas de l'eau demain.",
+                  "spokenForm": "Vous n'allez boire pas de l'eau demain."
                 },
                 {
                   "id": "drink-future-negative-7",
@@ -2951,14 +2951,14 @@
                 {
                   "id": "go-present-negative-5",
                   "person": "nous",
-                  "text": "Nous ne allons pas à l'école tous les jours.",
-                  "spokenForm": "Nous ne allons pas à l'école tous les jours."
+                  "text": "Nous n'allons pas à l'école tous les jours.",
+                  "spokenForm": "Nous n'allons pas à l'école tous les jours."
                 },
                 {
                   "id": "go-present-negative-6",
                   "person": "vous",
-                  "text": "Vous ne allez pas à l'école tous les jours.",
-                  "spokenForm": "Vous ne allez pas à l'école tous les jours."
+                  "text": "Vous n'allez pas à l'école tous les jours.",
+                  "spokenForm": "Vous n'allez pas à l'école tous les jours."
                 },
                 {
                   "id": "go-present-negative-7",
@@ -3066,8 +3066,8 @@
                 {
                   "id": "go-past-affirmative-3",
                   "person": "elle",
-                  "text": "Elle est allée à l'école hier.",
-                  "spokenForm": "Elle est allée à l'école hier."
+                  "text": "Elle est alléee à l'école hier.",
+                  "spokenForm": "Elle est alléee à l'école hier."
                 },
                 {
                   "id": "go-past-affirmative-4",
@@ -3096,8 +3096,8 @@
                 {
                   "id": "go-past-affirmative-8",
                   "person": "elles",
-                  "text": "Elles sont allées à l'école hier.",
-                  "spokenForm": "Elles sont allées à l'école hier."
+                  "text": "Elles sont alléees à l'école hier.",
+                  "spokenForm": "Elles sont alléees à l'école hier."
                 }
               ]
             },
@@ -3114,26 +3114,26 @@
                 {
                   "id": "go-past-negative-1",
                   "person": "tu",
-                  "text": "Tu ne es pas allé à l'école hier.",
-                  "spokenForm": "Tu ne es pas allé à l'école hier."
+                  "text": "Tu n'es pas allé à l'école hier.",
+                  "spokenForm": "Tu n'es pas allé à l'école hier."
                 },
                 {
                   "id": "go-past-negative-2",
                   "person": "il",
-                  "text": "Il ne est pas allé à l'école hier.",
-                  "spokenForm": "Il ne est pas allé à l'école hier."
+                  "text": "Il n'est pas allé à l'école hier.",
+                  "spokenForm": "Il n'est pas allé à l'école hier."
                 },
                 {
                   "id": "go-past-negative-3",
                   "person": "elle",
-                  "text": "Elle ne est pas allée à l'école hier.",
-                  "spokenForm": "Elle ne est pas allée à l'école hier."
+                  "text": "Elle n'est pas alléee à l'école hier.",
+                  "spokenForm": "Elle n'est pas alléee à l'école hier."
                 },
                 {
                   "id": "go-past-negative-4",
                   "person": "on",
-                  "text": "On ne est pas allé à l'école hier.",
-                  "spokenForm": "On ne est pas allé à l'école hier."
+                  "text": "On n'est pas allé à l'école hier.",
+                  "spokenForm": "On n'est pas allé à l'école hier."
                 },
                 {
                   "id": "go-past-negative-5",
@@ -3144,8 +3144,8 @@
                 {
                   "id": "go-past-negative-6",
                   "person": "vous",
-                  "text": "Vous ne êtes pas allés à l'école hier.",
-                  "spokenForm": "Vous ne êtes pas allés à l'école hier."
+                  "text": "Vous n'êtes pas allés à l'école hier.",
+                  "spokenForm": "Vous n'êtes pas allés à l'école hier."
                 },
                 {
                   "id": "go-past-negative-7",
@@ -3156,8 +3156,8 @@
                 {
                   "id": "go-past-negative-8",
                   "person": "elles",
-                  "text": "Elles ne sont pas allées à l'école hier.",
-                  "spokenForm": "Elles ne sont pas allées à l'école hier."
+                  "text": "Elles ne sont pas alléees à l'école hier.",
+                  "spokenForm": "Elles ne sont pas alléees à l'école hier."
                 }
               ]
             },
@@ -3186,8 +3186,8 @@
                 {
                   "id": "go-past-interrogative-3",
                   "person": "elle",
-                  "text": "Est-ce qu'elle est allée à l'école hier ?",
-                  "spokenForm": "Est-ce qu'elle est allée à l'école hier ?"
+                  "text": "Est-ce qu'elle est alléee à l'école hier ?",
+                  "spokenForm": "Est-ce qu'elle est alléee à l'école hier ?"
                 },
                 {
                   "id": "go-past-interrogative-4",
@@ -3216,8 +3216,8 @@
                 {
                   "id": "go-past-interrogative-8",
                   "person": "elles",
-                  "text": "Est-ce qu'elles sont allées à l'école hier ?",
-                  "spokenForm": "Est-ce qu'elles sont allées à l'école hier ?"
+                  "text": "Est-ce qu'elles sont alléees à l'école hier ?",
+                  "spokenForm": "Est-ce qu'elles sont alléees à l'école hier ?"
                 }
               ]
             }
@@ -3325,14 +3325,14 @@
                 {
                   "id": "go-future-negative-5",
                   "person": "nous",
-                  "text": "Nous ne allons aller pas à l'école demain.",
-                  "spokenForm": "Nous ne allons aller pas à l'école demain."
+                  "text": "Nous n'allons aller pas à l'école demain.",
+                  "spokenForm": "Nous n'allons aller pas à l'école demain."
                 },
                 {
                   "id": "go-future-negative-6",
                   "person": "vous",
-                  "text": "Vous ne allez aller pas à l'école demain.",
-                  "spokenForm": "Vous ne allez aller pas à l'école demain."
+                  "text": "Vous n'allez aller pas à l'école demain.",
+                  "spokenForm": "Vous n'allez aller pas à l'école demain."
                 },
                 {
                   "id": "go-future-negative-7",
@@ -3682,50 +3682,50 @@
                 {
                   "id": "do-past-negative-1",
                   "person": "tu",
-                  "text": "Tu ne as pas fait des exercices hier.",
-                  "spokenForm": "Tu ne as pas fait des exercices hier."
+                  "text": "Tu n'as pas fait des exercices hier.",
+                  "spokenForm": "Tu n'as pas fait des exercices hier."
                 },
                 {
                   "id": "do-past-negative-2",
                   "person": "il",
-                  "text": "Il ne a pas fait des exercices hier.",
-                  "spokenForm": "Il ne a pas fait des exercices hier."
+                  "text": "Il n'a pas fait des exercices hier.",
+                  "spokenForm": "Il n'a pas fait des exercices hier."
                 },
                 {
                   "id": "do-past-negative-3",
                   "person": "elle",
-                  "text": "Elle ne a pas fait des exercices hier.",
-                  "spokenForm": "Elle ne a pas fait des exercices hier."
+                  "text": "Elle n'a pas fait des exercices hier.",
+                  "spokenForm": "Elle n'a pas fait des exercices hier."
                 },
                 {
                   "id": "do-past-negative-4",
                   "person": "on",
-                  "text": "On ne a pas fait des exercices hier.",
-                  "spokenForm": "On ne a pas fait des exercices hier."
+                  "text": "On n'a pas fait des exercices hier.",
+                  "spokenForm": "On n'a pas fait des exercices hier."
                 },
                 {
                   "id": "do-past-negative-5",
                   "person": "nous",
-                  "text": "Nous ne avons pas fait des exercices hier.",
-                  "spokenForm": "Nous ne avons pas fait des exercices hier."
+                  "text": "Nous n'avons pas fait des exercices hier.",
+                  "spokenForm": "Nous n'avons pas fait des exercices hier."
                 },
                 {
                   "id": "do-past-negative-6",
                   "person": "vous",
-                  "text": "Vous ne avez pas fait des exercices hier.",
-                  "spokenForm": "Vous ne avez pas fait des exercices hier."
+                  "text": "Vous n'avez pas fait des exercices hier.",
+                  "spokenForm": "Vous n'avez pas fait des exercices hier."
                 },
                 {
                   "id": "do-past-negative-7",
                   "person": "ils",
-                  "text": "Ils ne ont pas fait des exercices hier.",
-                  "spokenForm": "Ils ne ont pas fait des exercices hier."
+                  "text": "Ils n'ont pas fait des exercices hier.",
+                  "spokenForm": "Ils n'ont pas fait des exercices hier."
                 },
                 {
                   "id": "do-past-negative-8",
                   "person": "elles",
-                  "text": "Elles ne ont pas fait des exercices hier.",
-                  "spokenForm": "Elles ne ont pas fait des exercices hier."
+                  "text": "Elles n'ont pas fait des exercices hier.",
+                  "spokenForm": "Elles n'ont pas fait des exercices hier."
                 }
               ]
             },
@@ -3893,14 +3893,14 @@
                 {
                   "id": "do-future-negative-5",
                   "person": "nous",
-                  "text": "Nous ne allons faire pas des exercices demain.",
-                  "spokenForm": "Nous ne allons faire pas des exercices demain."
+                  "text": "Nous n'allons faire pas des exercices demain.",
+                  "spokenForm": "Nous n'allons faire pas des exercices demain."
                 },
                 {
                   "id": "do-future-negative-6",
                   "person": "vous",
-                  "text": "Vous ne allez faire pas des exercices demain.",
-                  "spokenForm": "Vous ne allez faire pas des exercices demain."
+                  "text": "Vous n'allez faire pas des exercices demain.",
+                  "spokenForm": "Vous n'allez faire pas des exercices demain."
                 },
                 {
                   "id": "do-future-negative-7",
@@ -4063,50 +4063,50 @@
                 {
                   "id": "have-present-negative-1",
                   "person": "tu",
-                  "text": "Tu ne as pas du temps tous les jours.",
-                  "spokenForm": "Tu ne as pas du temps tous les jours."
+                  "text": "Tu n'as pas du temps tous les jours.",
+                  "spokenForm": "Tu n'as pas du temps tous les jours."
                 },
                 {
                   "id": "have-present-negative-2",
                   "person": "il",
-                  "text": "Il ne a pas du temps tous les jours.",
-                  "spokenForm": "Il ne a pas du temps tous les jours."
+                  "text": "Il n'a pas du temps tous les jours.",
+                  "spokenForm": "Il n'a pas du temps tous les jours."
                 },
                 {
                   "id": "have-present-negative-3",
                   "person": "elle",
-                  "text": "Elle ne a pas du temps tous les jours.",
-                  "spokenForm": "Elle ne a pas du temps tous les jours."
+                  "text": "Elle n'a pas du temps tous les jours.",
+                  "spokenForm": "Elle n'a pas du temps tous les jours."
                 },
                 {
                   "id": "have-present-negative-4",
                   "person": "on",
-                  "text": "On ne a pas du temps tous les jours.",
-                  "spokenForm": "On ne a pas du temps tous les jours."
+                  "text": "On n'a pas du temps tous les jours.",
+                  "spokenForm": "On n'a pas du temps tous les jours."
                 },
                 {
                   "id": "have-present-negative-5",
                   "person": "nous",
-                  "text": "Nous ne avons pas du temps tous les jours.",
-                  "spokenForm": "Nous ne avons pas du temps tous les jours."
+                  "text": "Nous n'avons pas du temps tous les jours.",
+                  "spokenForm": "Nous n'avons pas du temps tous les jours."
                 },
                 {
                   "id": "have-present-negative-6",
                   "person": "vous",
-                  "text": "Vous ne avez pas du temps tous les jours.",
-                  "spokenForm": "Vous ne avez pas du temps tous les jours."
+                  "text": "Vous n'avez pas du temps tous les jours.",
+                  "spokenForm": "Vous n'avez pas du temps tous les jours."
                 },
                 {
                   "id": "have-present-negative-7",
                   "person": "ils",
-                  "text": "Ils ne ont pas du temps tous les jours.",
-                  "spokenForm": "Ils ne ont pas du temps tous les jours."
+                  "text": "Ils n'ont pas du temps tous les jours.",
+                  "spokenForm": "Ils n'ont pas du temps tous les jours."
                 },
                 {
                   "id": "have-present-negative-8",
                   "person": "elles",
-                  "text": "Elles ne ont pas du temps tous les jours.",
-                  "spokenForm": "Elles ne ont pas du temps tous les jours."
+                  "text": "Elles n'ont pas du temps tous les jours.",
+                  "spokenForm": "Elles n'ont pas du temps tous les jours."
                 }
               ]
             },
@@ -4250,50 +4250,50 @@
                 {
                   "id": "have-past-negative-1",
                   "person": "tu",
-                  "text": "Tu ne as pas eu du temps hier.",
-                  "spokenForm": "Tu ne as pas eu du temps hier."
+                  "text": "Tu n'as pas eu du temps hier.",
+                  "spokenForm": "Tu n'as pas eu du temps hier."
                 },
                 {
                   "id": "have-past-negative-2",
                   "person": "il",
-                  "text": "Il ne a pas eu du temps hier.",
-                  "spokenForm": "Il ne a pas eu du temps hier."
+                  "text": "Il n'a pas eu du temps hier.",
+                  "spokenForm": "Il n'a pas eu du temps hier."
                 },
                 {
                   "id": "have-past-negative-3",
                   "person": "elle",
-                  "text": "Elle ne a pas eu du temps hier.",
-                  "spokenForm": "Elle ne a pas eu du temps hier."
+                  "text": "Elle n'a pas eu du temps hier.",
+                  "spokenForm": "Elle n'a pas eu du temps hier."
                 },
                 {
                   "id": "have-past-negative-4",
                   "person": "on",
-                  "text": "On ne a pas eu du temps hier.",
-                  "spokenForm": "On ne a pas eu du temps hier."
+                  "text": "On n'a pas eu du temps hier.",
+                  "spokenForm": "On n'a pas eu du temps hier."
                 },
                 {
                   "id": "have-past-negative-5",
                   "person": "nous",
-                  "text": "Nous ne avons pas eu du temps hier.",
-                  "spokenForm": "Nous ne avons pas eu du temps hier."
+                  "text": "Nous n'avons pas eu du temps hier.",
+                  "spokenForm": "Nous n'avons pas eu du temps hier."
                 },
                 {
                   "id": "have-past-negative-6",
                   "person": "vous",
-                  "text": "Vous ne avez pas eu du temps hier.",
-                  "spokenForm": "Vous ne avez pas eu du temps hier."
+                  "text": "Vous n'avez pas eu du temps hier.",
+                  "spokenForm": "Vous n'avez pas eu du temps hier."
                 },
                 {
                   "id": "have-past-negative-7",
                   "person": "ils",
-                  "text": "Ils ne ont pas eu du temps hier.",
-                  "spokenForm": "Ils ne ont pas eu du temps hier."
+                  "text": "Ils n'ont pas eu du temps hier.",
+                  "spokenForm": "Ils n'ont pas eu du temps hier."
                 },
                 {
                   "id": "have-past-negative-8",
                   "person": "elles",
-                  "text": "Elles ne ont pas eu du temps hier.",
-                  "spokenForm": "Elles ne ont pas eu du temps hier."
+                  "text": "Elles n'ont pas eu du temps hier.",
+                  "spokenForm": "Elles n'ont pas eu du temps hier."
                 }
               ]
             },
@@ -4461,14 +4461,14 @@
                 {
                   "id": "have-future-negative-5",
                   "person": "nous",
-                  "text": "Nous ne allons avoir pas du temps demain.",
-                  "spokenForm": "Nous ne allons avoir pas du temps demain."
+                  "text": "Nous n'allons avoir pas du temps demain.",
+                  "spokenForm": "Nous n'allons avoir pas du temps demain."
                 },
                 {
                   "id": "have-future-negative-6",
                   "person": "vous",
-                  "text": "Vous ne allez avoir pas du temps demain.",
-                  "spokenForm": "Vous ne allez avoir pas du temps demain."
+                  "text": "Vous n'allez avoir pas du temps demain.",
+                  "spokenForm": "Vous n'allez avoir pas du temps demain."
                 },
                 {
                   "id": "have-future-negative-7",
@@ -4631,26 +4631,26 @@
                 {
                   "id": "be-present-negative-1",
                   "person": "tu",
-                  "text": "Tu ne es pas à l'heure tous les jours.",
-                  "spokenForm": "Tu ne es pas à l'heure tous les jours."
+                  "text": "Tu n'es pas à l'heure tous les jours.",
+                  "spokenForm": "Tu n'es pas à l'heure tous les jours."
                 },
                 {
                   "id": "be-present-negative-2",
                   "person": "il",
-                  "text": "Il ne est pas à l'heure tous les jours.",
-                  "spokenForm": "Il ne est pas à l'heure tous les jours."
+                  "text": "Il n'est pas à l'heure tous les jours.",
+                  "spokenForm": "Il n'est pas à l'heure tous les jours."
                 },
                 {
                   "id": "be-present-negative-3",
                   "person": "elle",
-                  "text": "Elle ne est pas à l'heure tous les jours.",
-                  "spokenForm": "Elle ne est pas à l'heure tous les jours."
+                  "text": "Elle n'est pas à l'heure tous les jours.",
+                  "spokenForm": "Elle n'est pas à l'heure tous les jours."
                 },
                 {
                   "id": "be-present-negative-4",
                   "person": "on",
-                  "text": "On ne est pas à l'heure tous les jours.",
-                  "spokenForm": "On ne est pas à l'heure tous les jours."
+                  "text": "On n'est pas à l'heure tous les jours.",
+                  "spokenForm": "On n'est pas à l'heure tous les jours."
                 },
                 {
                   "id": "be-present-negative-5",
@@ -4661,8 +4661,8 @@
                 {
                   "id": "be-present-negative-6",
                   "person": "vous",
-                  "text": "Vous ne êtes pas à l'heure tous les jours.",
-                  "spokenForm": "Vous ne êtes pas à l'heure tous les jours."
+                  "text": "Vous n'êtes pas à l'heure tous les jours.",
+                  "spokenForm": "Vous n'êtes pas à l'heure tous les jours."
                 },
                 {
                   "id": "be-present-negative-7",
@@ -4818,50 +4818,50 @@
                 {
                   "id": "be-past-negative-1",
                   "person": "tu",
-                  "text": "Tu ne as pas été à l'heure hier.",
-                  "spokenForm": "Tu ne as pas été à l'heure hier."
+                  "text": "Tu n'as pas été à l'heure hier.",
+                  "spokenForm": "Tu n'as pas été à l'heure hier."
                 },
                 {
                   "id": "be-past-negative-2",
                   "person": "il",
-                  "text": "Il ne a pas été à l'heure hier.",
-                  "spokenForm": "Il ne a pas été à l'heure hier."
+                  "text": "Il n'a pas été à l'heure hier.",
+                  "spokenForm": "Il n'a pas été à l'heure hier."
                 },
                 {
                   "id": "be-past-negative-3",
                   "person": "elle",
-                  "text": "Elle ne a pas été à l'heure hier.",
-                  "spokenForm": "Elle ne a pas été à l'heure hier."
+                  "text": "Elle n'a pas été à l'heure hier.",
+                  "spokenForm": "Elle n'a pas été à l'heure hier."
                 },
                 {
                   "id": "be-past-negative-4",
                   "person": "on",
-                  "text": "On ne a pas été à l'heure hier.",
-                  "spokenForm": "On ne a pas été à l'heure hier."
+                  "text": "On n'a pas été à l'heure hier.",
+                  "spokenForm": "On n'a pas été à l'heure hier."
                 },
                 {
                   "id": "be-past-negative-5",
                   "person": "nous",
-                  "text": "Nous ne avons pas été à l'heure hier.",
-                  "spokenForm": "Nous ne avons pas été à l'heure hier."
+                  "text": "Nous n'avons pas été à l'heure hier.",
+                  "spokenForm": "Nous n'avons pas été à l'heure hier."
                 },
                 {
                   "id": "be-past-negative-6",
                   "person": "vous",
-                  "text": "Vous ne avez pas été à l'heure hier.",
-                  "spokenForm": "Vous ne avez pas été à l'heure hier."
+                  "text": "Vous n'avez pas été à l'heure hier.",
+                  "spokenForm": "Vous n'avez pas été à l'heure hier."
                 },
                 {
                   "id": "be-past-negative-7",
                   "person": "ils",
-                  "text": "Ils ne ont pas été à l'heure hier.",
-                  "spokenForm": "Ils ne ont pas été à l'heure hier."
+                  "text": "Ils n'ont pas été à l'heure hier.",
+                  "spokenForm": "Ils n'ont pas été à l'heure hier."
                 },
                 {
                   "id": "be-past-negative-8",
                   "person": "elles",
-                  "text": "Elles ne ont pas été à l'heure hier.",
-                  "spokenForm": "Elles ne ont pas été à l'heure hier."
+                  "text": "Elles n'ont pas été à l'heure hier.",
+                  "spokenForm": "Elles n'ont pas été à l'heure hier."
                 }
               ]
             },
@@ -5029,14 +5029,14 @@
                 {
                   "id": "be-future-negative-5",
                   "person": "nous",
-                  "text": "Nous ne allons être pas à l'heure demain.",
-                  "spokenForm": "Nous ne allons être pas à l'heure demain."
+                  "text": "Nous n'allons être pas à l'heure demain.",
+                  "spokenForm": "Nous n'allons être pas à l'heure demain."
                 },
                 {
                   "id": "be-future-negative-6",
                   "person": "vous",
-                  "text": "Vous ne allez être pas à l'heure demain.",
-                  "spokenForm": "Vous ne allez être pas à l'heure demain."
+                  "text": "Vous n'allez être pas à l'heure demain.",
+                  "spokenForm": "Vous n'allez être pas à l'heure demain."
                 },
                 {
                   "id": "be-future-negative-7",
@@ -5386,50 +5386,50 @@
                 {
                   "id": "speak-past-negative-1",
                   "person": "tu",
-                  "text": "Tu ne as pas parlé portugais hier.",
-                  "spokenForm": "Tu ne as pas parlé portugais hier."
+                  "text": "Tu n'as pas parlé portugais hier.",
+                  "spokenForm": "Tu n'as pas parlé portugais hier."
                 },
                 {
                   "id": "speak-past-negative-2",
                   "person": "il",
-                  "text": "Il ne a pas parlé portugais hier.",
-                  "spokenForm": "Il ne a pas parlé portugais hier."
+                  "text": "Il n'a pas parlé portugais hier.",
+                  "spokenForm": "Il n'a pas parlé portugais hier."
                 },
                 {
                   "id": "speak-past-negative-3",
                   "person": "elle",
-                  "text": "Elle ne a pas parlé portugais hier.",
-                  "spokenForm": "Elle ne a pas parlé portugais hier."
+                  "text": "Elle n'a pas parlé portugais hier.",
+                  "spokenForm": "Elle n'a pas parlé portugais hier."
                 },
                 {
                   "id": "speak-past-negative-4",
                   "person": "on",
-                  "text": "On ne a pas parlé portugais hier.",
-                  "spokenForm": "On ne a pas parlé portugais hier."
+                  "text": "On n'a pas parlé portugais hier.",
+                  "spokenForm": "On n'a pas parlé portugais hier."
                 },
                 {
                   "id": "speak-past-negative-5",
                   "person": "nous",
-                  "text": "Nous ne avons pas parlé portugais hier.",
-                  "spokenForm": "Nous ne avons pas parlé portugais hier."
+                  "text": "Nous n'avons pas parlé portugais hier.",
+                  "spokenForm": "Nous n'avons pas parlé portugais hier."
                 },
                 {
                   "id": "speak-past-negative-6",
                   "person": "vous",
-                  "text": "Vous ne avez pas parlé portugais hier.",
-                  "spokenForm": "Vous ne avez pas parlé portugais hier."
+                  "text": "Vous n'avez pas parlé portugais hier.",
+                  "spokenForm": "Vous n'avez pas parlé portugais hier."
                 },
                 {
                   "id": "speak-past-negative-7",
                   "person": "ils",
-                  "text": "Ils ne ont pas parlé portugais hier.",
-                  "spokenForm": "Ils ne ont pas parlé portugais hier."
+                  "text": "Ils n'ont pas parlé portugais hier.",
+                  "spokenForm": "Ils n'ont pas parlé portugais hier."
                 },
                 {
                   "id": "speak-past-negative-8",
                   "person": "elles",
-                  "text": "Elles ne ont pas parlé portugais hier.",
-                  "spokenForm": "Elles ne ont pas parlé portugais hier."
+                  "text": "Elles n'ont pas parlé portugais hier.",
+                  "spokenForm": "Elles n'ont pas parlé portugais hier."
                 }
               ]
             },
@@ -5597,14 +5597,14 @@
                 {
                   "id": "speak-future-negative-5",
                   "person": "nous",
-                  "text": "Nous ne allons parler pas portugais demain.",
-                  "spokenForm": "Nous ne allons parler pas portugais demain."
+                  "text": "Nous n'allons parler pas portugais demain.",
+                  "spokenForm": "Nous n'allons parler pas portugais demain."
                 },
                 {
                   "id": "speak-future-negative-6",
                   "person": "vous",
-                  "text": "Vous ne allez parler pas portugais demain.",
-                  "spokenForm": "Vous ne allez parler pas portugais demain."
+                  "text": "Vous n'allez parler pas portugais demain.",
+                  "spokenForm": "Vous n'allez parler pas portugais demain."
                 },
                 {
                   "id": "speak-future-negative-7",
@@ -5767,50 +5767,50 @@
                 {
                   "id": "live-present-negative-1",
                   "person": "tu",
-                  "text": "Tu ne habites pas ici tous les jours.",
-                  "spokenForm": "Tu ne habites pas ici tous les jours."
+                  "text": "Tu n'habites pas ici tous les jours.",
+                  "spokenForm": "Tu n'habites pas ici tous les jours."
                 },
                 {
                   "id": "live-present-negative-2",
                   "person": "il",
-                  "text": "Il ne habite pas ici tous les jours.",
-                  "spokenForm": "Il ne habite pas ici tous les jours."
+                  "text": "Il n'habite pas ici tous les jours.",
+                  "spokenForm": "Il n'habite pas ici tous les jours."
                 },
                 {
                   "id": "live-present-negative-3",
                   "person": "elle",
-                  "text": "Elle ne habite pas ici tous les jours.",
-                  "spokenForm": "Elle ne habite pas ici tous les jours."
+                  "text": "Elle n'habite pas ici tous les jours.",
+                  "spokenForm": "Elle n'habite pas ici tous les jours."
                 },
                 {
                   "id": "live-present-negative-4",
                   "person": "on",
-                  "text": "On ne habite pas ici tous les jours.",
-                  "spokenForm": "On ne habite pas ici tous les jours."
+                  "text": "On n'habite pas ici tous les jours.",
+                  "spokenForm": "On n'habite pas ici tous les jours."
                 },
                 {
                   "id": "live-present-negative-5",
                   "person": "nous",
-                  "text": "Nous ne habitons pas ici tous les jours.",
-                  "spokenForm": "Nous ne habitons pas ici tous les jours."
+                  "text": "Nous n'habitons pas ici tous les jours.",
+                  "spokenForm": "Nous n'habitons pas ici tous les jours."
                 },
                 {
                   "id": "live-present-negative-6",
                   "person": "vous",
-                  "text": "Vous ne habitez pas ici tous les jours.",
-                  "spokenForm": "Vous ne habitez pas ici tous les jours."
+                  "text": "Vous n'habitez pas ici tous les jours.",
+                  "spokenForm": "Vous n'habitez pas ici tous les jours."
                 },
                 {
                   "id": "live-present-negative-7",
                   "person": "ils",
-                  "text": "Ils ne habitent pas ici tous les jours.",
-                  "spokenForm": "Ils ne habitent pas ici tous les jours."
+                  "text": "Ils n'habitent pas ici tous les jours.",
+                  "spokenForm": "Ils n'habitent pas ici tous les jours."
                 },
                 {
                   "id": "live-present-negative-8",
                   "person": "elles",
-                  "text": "Elles ne habitent pas ici tous les jours.",
-                  "spokenForm": "Elles ne habitent pas ici tous les jours."
+                  "text": "Elles n'habitent pas ici tous les jours.",
+                  "spokenForm": "Elles n'habitent pas ici tous les jours."
                 }
               ]
             },
@@ -5954,50 +5954,50 @@
                 {
                   "id": "live-past-negative-1",
                   "person": "tu",
-                  "text": "Tu ne as pas habité ici hier.",
-                  "spokenForm": "Tu ne as pas habité ici hier."
+                  "text": "Tu n'as pas habité ici hier.",
+                  "spokenForm": "Tu n'as pas habité ici hier."
                 },
                 {
                   "id": "live-past-negative-2",
                   "person": "il",
-                  "text": "Il ne a pas habité ici hier.",
-                  "spokenForm": "Il ne a pas habité ici hier."
+                  "text": "Il n'a pas habité ici hier.",
+                  "spokenForm": "Il n'a pas habité ici hier."
                 },
                 {
                   "id": "live-past-negative-3",
                   "person": "elle",
-                  "text": "Elle ne a pas habité ici hier.",
-                  "spokenForm": "Elle ne a pas habité ici hier."
+                  "text": "Elle n'a pas habité ici hier.",
+                  "spokenForm": "Elle n'a pas habité ici hier."
                 },
                 {
                   "id": "live-past-negative-4",
                   "person": "on",
-                  "text": "On ne a pas habité ici hier.",
-                  "spokenForm": "On ne a pas habité ici hier."
+                  "text": "On n'a pas habité ici hier.",
+                  "spokenForm": "On n'a pas habité ici hier."
                 },
                 {
                   "id": "live-past-negative-5",
                   "person": "nous",
-                  "text": "Nous ne avons pas habité ici hier.",
-                  "spokenForm": "Nous ne avons pas habité ici hier."
+                  "text": "Nous n'avons pas habité ici hier.",
+                  "spokenForm": "Nous n'avons pas habité ici hier."
                 },
                 {
                   "id": "live-past-negative-6",
                   "person": "vous",
-                  "text": "Vous ne avez pas habité ici hier.",
-                  "spokenForm": "Vous ne avez pas habité ici hier."
+                  "text": "Vous n'avez pas habité ici hier.",
+                  "spokenForm": "Vous n'avez pas habité ici hier."
                 },
                 {
                   "id": "live-past-negative-7",
                   "person": "ils",
-                  "text": "Ils ne ont pas habité ici hier.",
-                  "spokenForm": "Ils ne ont pas habité ici hier."
+                  "text": "Ils n'ont pas habité ici hier.",
+                  "spokenForm": "Ils n'ont pas habité ici hier."
                 },
                 {
                   "id": "live-past-negative-8",
                   "person": "elles",
-                  "text": "Elles ne ont pas habité ici hier.",
-                  "spokenForm": "Elles ne ont pas habité ici hier."
+                  "text": "Elles n'ont pas habité ici hier.",
+                  "spokenForm": "Elles n'ont pas habité ici hier."
                 }
               ]
             },
@@ -6165,14 +6165,14 @@
                 {
                   "id": "live-future-negative-5",
                   "person": "nous",
-                  "text": "Nous ne allons habiter pas ici demain.",
-                  "spokenForm": "Nous ne allons habiter pas ici demain."
+                  "text": "Nous n'allons habiter pas ici demain.",
+                  "spokenForm": "Nous n'allons habiter pas ici demain."
                 },
                 {
                   "id": "live-future-negative-6",
                   "person": "vous",
-                  "text": "Vous ne allez habiter pas ici demain.",
-                  "spokenForm": "Vous ne allez habiter pas ici demain."
+                  "text": "Vous n'allez habiter pas ici demain.",
+                  "spokenForm": "Vous n'allez habiter pas ici demain."
                 },
                 {
                   "id": "live-future-negative-7",
