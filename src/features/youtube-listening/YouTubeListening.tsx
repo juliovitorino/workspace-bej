@@ -271,12 +271,12 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
     }
   }
   const canCopyCurationJson = (youtubeVideoId: string) => authorMode && selected?.youtubeVideoId === youtubeVideoId && !curatedIds.includes(youtubeVideoId);
-  const copyUrlLabel = t("youtubeListening.copyVideoUrl", { defaultValue: "Copiar URL do vídeo" });
+  const copyUrlLabel = t("youtubeVideoUrl.copyVideoUrl", { defaultValue: "Copiar URL do vídeo" });
   async function copyVideoUrl(youtubeVideoId: string) {
     try {
       await navigator.clipboard.writeText(`https://www.youtube.com/watch?v=${youtubeVideoId}`);
-      setError(""); setMessage(t("youtubeListening.videoUrlCopied", { defaultValue: "URL copiada!" }));
-    } catch { setError(t("youtubeListening.videoUrlCopyFailed", { defaultValue: "Não foi possível copiar a URL." })); }
+      setError(""); setMessage(t("youtubeVideoUrl.videoUrlCopied", { defaultValue: "URL copiada!" }));
+    } catch { setError(t("youtubeVideoUrl.videoUrlCopyFailed", { defaultValue: "Não foi possível copiar a URL." })); }
   }
   const copyUrlButton = (youtubeVideoId: string) => selected?.youtubeVideoId === youtubeVideoId ? <button type="button" title={copyUrlLabel} aria-label={copyUrlLabel + " " + youtubeVideoId} onClick={() => void copyVideoUrl(youtubeVideoId)}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg></button> : null;
   const copyJsonButton = (youtubeVideoId: string) => canCopyCurationJson(youtubeVideoId) ? <button type="button" title={copyJsonLabel} aria-label={copyJsonLabel + " " + youtubeVideoId} onClick={() => void copyCurationJson(youtubeVideoId)}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5 4 12l5 7M15 5l5 7-5 7" /><path d="M13 4 11 20" /></svg></button> : null;
