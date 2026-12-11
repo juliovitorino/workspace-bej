@@ -3,12 +3,12 @@ import type { SourceLanguage, StudentLanguage } from "../../config/languages";
 import { LANGUAGES } from "../../config/languages";
 import { celebrateCompletedSession } from "../../utils/achievements";
 import type { HashmapExampleV4, MentalIntention } from "../../types/hashmap";
-import { DailyPhraseCardActions } from "./DailyPhraseCardActions";
+import { DailyPhraseCardActions } from "../daily-phrases/DailyPhraseCardActions";
 import { cancelStudyAudio } from "../study/studyAudio";
 import { playNeuralExampleAudio } from "../study/neuralExampleAudio";
 import { PresentationStudyClock } from "../../components/PresentationStudyClock";
 import "../daily-phrases/dailyPhrasesPresentation.css";
-import { ShuffleIcon } from "./ShuffleIcon";
+import { ShuffleIcon } from "../daily-phrases/ShuffleIcon";
 import { AUTHOR_MODE_CHANGED, isAuthorMode } from "../../utils/authorMode";
 
 const iconPaths = {
