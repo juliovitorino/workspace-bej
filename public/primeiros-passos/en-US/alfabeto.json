@@ -34,6 +34,111 @@
       "id": "letter-e",
       "symbol": "E",
       "spokenForm": "ee"
+    },
+    {
+      "id": "letter-f",
+      "symbol": "F",
+      "spokenForm": "ef"
+    },
+    {
+      "id": "letter-g",
+      "symbol": "G",
+      "spokenForm": "gee"
+    },
+    {
+      "id": "letter-h",
+      "symbol": "H",
+      "spokenForm": "aitch"
+    },
+    {
+      "id": "letter-i",
+      "symbol": "I",
+      "spokenForm": "eye"
+    },
+    {
+      "id": "letter-j",
+      "symbol": "J",
+      "spokenForm": "jay"
+    },
+    {
+      "id": "letter-k",
+      "symbol": "K",
+      "spokenForm": "kay"
+    },
+    {
+      "id": "letter-l",
+      "symbol": "L",
+      "spokenForm": "el"
+    },
+    {
+      "id": "letter-m",
+      "symbol": "M",
+      "spokenForm": "em"
+    },
+    {
+      "id": "letter-n",
+      "symbol": "N",
+      "spokenForm": "en"
+    },
+    {
+      "id": "letter-o",
+      "symbol": "O",
+      "spokenForm": "oh"
+    },
+    {
+      "id": "letter-p",
+      "symbol": "P",
+      "spokenForm": "pee"
+    },
+    {
+      "id": "letter-q",
+      "symbol": "Q",
+      "spokenForm": "cue"
+    },
+    {
+      "id": "letter-r",
+      "symbol": "R",
+      "spokenForm": "ar"
+    },
+    {
+      "id": "letter-s",
+      "symbol": "S",
+      "spokenForm": "ess"
+    },
+    {
+      "id": "letter-t",
+      "symbol": "T",
+      "spokenForm": "tee"
+    },
+    {
+      "id": "letter-u",
+      "symbol": "U",
+      "spokenForm": "you"
+    },
+    {
+      "id": "letter-v",
+      "symbol": "V",
+      "spokenForm": "vee"
+    },
+    {
+      "id": "letter-w",
+      "symbol": "W",
+      "spokenForm": "double-u"
+    },
+    {
+      "id": "letter-x",
+      "symbol": "X",
+      "spokenForm": "ex"
+    },
+    {
+      "id": "letter-y",
+      "symbol": "Y",
+      "spokenForm": "why"
+    },
+    {
+      "id": "letter-z",
+      "symbol": "Z",
+      "spokenForm": "zee"
     }
   ]
 }
