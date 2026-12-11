@@ -18,22 +18,127 @@
     {
       "id": "letter-b",
       "symbol": "B",
-      "spokenForm": "b"
+      "spokenForm": "bê"
     },
     {
       "id": "letter-c",
       "symbol": "C",
-      "spokenForm": "c"
+      "spokenForm": "cê"
     },
     {
       "id": "letter-d",
       "symbol": "D",
-      "spokenForm": "d"
+      "spokenForm": "dê"
     },
     {
       "id": "letter-e",
       "symbol": "E",
-      "spokenForm": "e"
+      "spokenForm": "ê"
+    },
+    {
+      "id": "letter-f",
+      "symbol": "F",
+      "spokenForm": "efe"
+    },
+    {
+      "id": "letter-g",
+      "symbol": "G",
+      "spokenForm": "gê"
+    },
+    {
+      "id": "letter-h",
+      "symbol": "H",
+      "spokenForm": "agá"
+    },
+    {
+      "id": "letter-i",
+      "symbol": "I",
+      "spokenForm": "i"
+    },
+    {
+      "id": "letter-j",
+      "symbol": "J",
+      "spokenForm": "jota"
+    },
+    {
+      "id": "letter-k",
+      "symbol": "K",
+      "spokenForm": "cá"
+    },
+    {
+      "id": "letter-l",
+      "symbol": "L",
+      "spokenForm": "ele"
+    },
+    {
+      "id": "letter-m",
+      "symbol": "M",
+      "spokenForm": "eme"
+    },
+    {
+      "id": "letter-n",
+      "symbol": "N",
+      "spokenForm": "ene"
+    },
+    {
+      "id": "letter-o",
+      "symbol": "O",
+      "spokenForm": "ó"
+    },
+    {
+      "id": "letter-p",
+      "symbol": "P",
+      "spokenForm": "pê"
+    },
+    {
+      "id": "letter-q",
+      "symbol": "Q",
+      "spokenForm": "quê"
+    },
+    {
+      "id": "letter-r",
+      "symbol": "R",
+      "spokenForm": "erre"
+    },
+    {
+      "id": "letter-s",
+      "symbol": "S",
+      "spokenForm": "esse"
+    },
+    {
+      "id": "letter-t",
+      "symbol": "T",
+      "spokenForm": "tê"
+    },
+    {
+      "id": "letter-u",
+      "symbol": "U",
+      "spokenForm": "u"
+    },
+    {
+      "id": "letter-v",
+      "symbol": "V",
+      "spokenForm": "vê"
+    },
+    {
+      "id": "letter-w",
+      "symbol": "W",
+      "spokenForm": "dáblio"
+    },
+    {
+      "id": "letter-x",
+      "symbol": "X",
+      "spokenForm": "xis"
+    },
+    {
+      "id": "letter-y",
+      "symbol": "Y",
+      "spokenForm": "ípsilon"
+    },
+    {
+      "id": "letter-z",
+      "symbol": "Z",
+      "spokenForm": "zê"
     }
   ]
 }
