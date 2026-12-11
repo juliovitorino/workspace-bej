@@ -19,7 +19,7 @@ export function moduleLastActivity(
       ? session.category === "other"
         ? session.subcategory === "shadowing" ? "shadowing" : `${OTHER_SUBCATEGORY_MODULE_PREFIX}${session.subcategory ?? "misc"}`
         : session.category && `${EXTRA_MODULE_PREFIX}${session.category}`
-      : session.module === "youtube-shadowing" ? "shadowing" : session.module;
+      : session.module === "youtube-shadowing" ? "shadowing" : session.module === "youtube-listening" ? "extra:active-listening" : session.module;
     if (key) add(key, Date.parse(session.endedAt));
   }
   // Prior-hours adjustments have a date, not a precise completion timestamp.
