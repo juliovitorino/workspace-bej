@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SmallTalkItem, SmallTalkWalkingSettings } from '../../types/smallTalk';
 import { SmallTalkIcon } from './SmallTalkIcon';
+import { PresentationStudyClock } from '../../components/PresentationStudyClock';
 import { SmallTalkPresentation, type SmallTalkPresentationData, type SmallTalkPendingTopic } from './SmallTalkPresentation';
 import { getSmallTalkActiveAnswer, readAnswerOverrides, saveAnswerOverride } from './smallTalkAnswerOverrides';
 import { readQuestionOverrides, saveQuestionOverride } from './smallTalkQuestionOverrides';
@@ -352,6 +353,7 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
   return <section className="small-talk-walk" aria-label="Small Talk — modo caminhada">
     <header><h2>🚶 Small Talk — Modo Caminhada</h2><p>Responda em voz alta. Nenhum áudio da sua voz é gravado.</p></header>
     <p><strong>{completed} / {items.length}</strong> perguntas · Repetição <strong>{Math.min(repetition + 1, settings.repeatCount)} / {settings.repeatCount}</strong></p>
+    {started && <div className="small-talk-walk-study-clock"><PresentationStudyClock active={!paused && phase !== "complete" && phase !== "error"} context="caminhada" /></div>}
     {current && <h2 ref={topicHeadingRef} className="small-talk-walk-topic">{topicTitles[current.id] || current.source?.section || "Small Talk"}</h2>}
     <h3>{current ? <><span className="small-talk-print-number" aria-label={`Pergunta ${questionNumbers[current.id] ?? '?'} no material impresso`}>{questionNumbers[current.id] ?? '?'}. </span>{current.question?.text}{!hasOriginal && <button type="button" className="small-talk-answer-indicator is-pending small-talk-walk-answer-indicator" onClick={showPendingHelp} aria-label="Esta pergunta está sem resposta. Toque para saber mais" aria-expanded={pendingHelpVisible} aria-controls="small-talk-walk-pending-help" title="Sem resposta">!</button>}</> : 'Treino concluído!'}</h3>
     {pendingHelpVisible && !hasOriginal && current && <p id="small-talk-walk-pending-help" className="small-talk-walk-pending-help" role="status">Esta pergunta ainda não tem uma resposta definida.</p>}
