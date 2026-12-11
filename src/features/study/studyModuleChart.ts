@@ -19,7 +19,7 @@ export function moduleChartValues(
   if (showInternal) {
     for (const module of filters.module === "all" ? STUDY_MODULES : [filters.module]) {
       if (module !== "extra-activities") {
-        const key = module === "youtube-shadowing" ? "shadowing" : module === "youtube-listening" ? "extra:active-listening" : module;
+        const key = module === "youtube-shadowing" ? "shadowing" : module === "youtube-listening" ? `${EXTRA_MODULE_PREFIX}active-listening` : module;
         values[key] = (values[key] ?? 0) + (stats.byModule[module] ?? 0);
       }
     }
