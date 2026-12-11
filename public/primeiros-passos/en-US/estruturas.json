@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "unitId": "sentence-structures",
   "language": "en-US",
   "title": "Sentence structures",
@@ -457,6 +457,4608 @@
               "person": "they",
               "text": "Will they work tomorrow?",
               "spokenForm": "Will they work tomorrow?"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "verbs": [
+    {
+      "id": "work",
+      "title": "work",
+      "order": 1,
+      "groups": [
+        {
+          "id": "present",
+          "title": "Simple Present",
+          "order": 1,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "work-present-affirmative-i",
+                  "person": "I",
+                  "text": "I work every day.",
+                  "spokenForm": "I work every day."
+                },
+                {
+                  "id": "work-present-affirmative-you",
+                  "person": "you",
+                  "text": "you work every day.",
+                  "spokenForm": "you work every day."
+                },
+                {
+                  "id": "work-present-affirmative-he",
+                  "person": "he",
+                  "text": "he works every day.",
+                  "spokenForm": "he works every day."
+                },
+                {
+                  "id": "work-present-affirmative-she",
+                  "person": "she",
+                  "text": "she works every day.",
+                  "spokenForm": "she works every day."
+                },
+                {
+                  "id": "work-present-affirmative-it",
+                  "person": "it",
+                  "text": "it works every day.",
+                  "spokenForm": "it works every day."
+                },
+                {
+                  "id": "work-present-affirmative-we",
+                  "person": "we",
+                  "text": "we work every day.",
+                  "spokenForm": "we work every day."
+                },
+                {
+                  "id": "work-present-affirmative-they",
+                  "person": "they",
+                  "text": "they work every day.",
+                  "spokenForm": "they work every day."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "work-present-negative-i",
+                  "person": "I",
+                  "text": "I don't work every day.",
+                  "spokenForm": "I don't work every day."
+                },
+                {
+                  "id": "work-present-negative-you",
+                  "person": "you",
+                  "text": "you don't work every day.",
+                  "spokenForm": "you don't work every day."
+                },
+                {
+                  "id": "work-present-negative-he",
+                  "person": "he",
+                  "text": "he doesn't work every day.",
+                  "spokenForm": "he doesn't work every day."
+                },
+                {
+                  "id": "work-present-negative-she",
+                  "person": "she",
+                  "text": "she doesn't work every day.",
+                  "spokenForm": "she doesn't work every day."
+                },
+                {
+                  "id": "work-present-negative-it",
+                  "person": "it",
+                  "text": "it doesn't work every day.",
+                  "spokenForm": "it doesn't work every day."
+                },
+                {
+                  "id": "work-present-negative-we",
+                  "person": "we",
+                  "text": "we don't work every day.",
+                  "spokenForm": "we don't work every day."
+                },
+                {
+                  "id": "work-present-negative-they",
+                  "person": "they",
+                  "text": "they don't work every day.",
+                  "spokenForm": "they don't work every day."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "work-present-interrogative-i",
+                  "person": "I",
+                  "text": "Do I work every day?",
+                  "spokenForm": "Do I work every day?"
+                },
+                {
+                  "id": "work-present-interrogative-you",
+                  "person": "you",
+                  "text": "Do you work every day?",
+                  "spokenForm": "Do you work every day?"
+                },
+                {
+                  "id": "work-present-interrogative-he",
+                  "person": "he",
+                  "text": "Does he work every day?",
+                  "spokenForm": "Does he work every day?"
+                },
+                {
+                  "id": "work-present-interrogative-she",
+                  "person": "she",
+                  "text": "Does she work every day?",
+                  "spokenForm": "Does she work every day?"
+                },
+                {
+                  "id": "work-present-interrogative-it",
+                  "person": "it",
+                  "text": "Does it work every day?",
+                  "spokenForm": "Does it work every day?"
+                },
+                {
+                  "id": "work-present-interrogative-we",
+                  "person": "we",
+                  "text": "Do we work every day?",
+                  "spokenForm": "Do we work every day?"
+                },
+                {
+                  "id": "work-present-interrogative-they",
+                  "person": "they",
+                  "text": "Do they work every day?",
+                  "spokenForm": "Do they work every day?"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "past",
+          "title": "Simple Past",
+          "order": 2,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "work-past-affirmative-i",
+                  "person": "I",
+                  "text": "I worked yesterday.",
+                  "spokenForm": "I worked yesterday."
+                },
+                {
+                  "id": "work-past-affirmative-you",
+                  "person": "you",
+                  "text": "you worked yesterday.",
+                  "spokenForm": "you worked yesterday."
+                },
+                {
+                  "id": "work-past-affirmative-he",
+                  "person": "he",
+                  "text": "he worked yesterday.",
+                  "spokenForm": "he worked yesterday."
+                },
+                {
+                  "id": "work-past-affirmative-she",
+                  "person": "she",
+                  "text": "she worked yesterday.",
+                  "spokenForm": "she worked yesterday."
+                },
+                {
+                  "id": "work-past-affirmative-it",
+                  "person": "it",
+                  "text": "it worked yesterday.",
+                  "spokenForm": "it worked yesterday."
+                },
+                {
+                  "id": "work-past-affirmative-we",
+                  "person": "we",
+                  "text": "we worked yesterday.",
+                  "spokenForm": "we worked yesterday."
+                },
+                {
+                  "id": "work-past-affirmative-they",
+                  "person": "they",
+                  "text": "they worked yesterday.",
+                  "spokenForm": "they worked yesterday."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "work-past-negative-i",
+                  "person": "I",
+                  "text": "I didn't work yesterday.",
+                  "spokenForm": "I didn't work yesterday."
+                },
+                {
+                  "id": "work-past-negative-you",
+                  "person": "you",
+                  "text": "you didn't work yesterday.",
+                  "spokenForm": "you didn't work yesterday."
+                },
+                {
+                  "id": "work-past-negative-he",
+                  "person": "he",
+                  "text": "he didn't work yesterday.",
+                  "spokenForm": "he didn't work yesterday."
+                },
+                {
+                  "id": "work-past-negative-she",
+                  "person": "she",
+                  "text": "she didn't work yesterday.",
+                  "spokenForm": "she didn't work yesterday."
+                },
+                {
+                  "id": "work-past-negative-it",
+                  "person": "it",
+                  "text": "it didn't work yesterday.",
+                  "spokenForm": "it didn't work yesterday."
+                },
+                {
+                  "id": "work-past-negative-we",
+                  "person": "we",
+                  "text": "we didn't work yesterday.",
+                  "spokenForm": "we didn't work yesterday."
+                },
+                {
+                  "id": "work-past-negative-they",
+                  "person": "they",
+                  "text": "they didn't work yesterday.",
+                  "spokenForm": "they didn't work yesterday."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "work-past-interrogative-i",
+                  "person": "I",
+                  "text": "Did I work yesterday?",
+                  "spokenForm": "Did I work yesterday?"
+                },
+                {
+                  "id": "work-past-interrogative-you",
+                  "person": "you",
+                  "text": "Did you work yesterday?",
+                  "spokenForm": "Did you work yesterday?"
+                },
+                {
+                  "id": "work-past-interrogative-he",
+                  "person": "he",
+                  "text": "Did he work yesterday?",
+                  "spokenForm": "Did he work yesterday?"
+                },
+                {
+                  "id": "work-past-interrogative-she",
+                  "person": "she",
+                  "text": "Did she work yesterday?",
+                  "spokenForm": "Did she work yesterday?"
+                },
+                {
+                  "id": "work-past-interrogative-it",
+                  "person": "it",
+                  "text": "Did it work yesterday?",
+                  "spokenForm": "Did it work yesterday?"
+                },
+                {
+                  "id": "work-past-interrogative-we",
+                  "person": "we",
+                  "text": "Did we work yesterday?",
+                  "spokenForm": "Did we work yesterday?"
+                },
+                {
+                  "id": "work-past-interrogative-they",
+                  "person": "they",
+                  "text": "Did they work yesterday?",
+                  "spokenForm": "Did they work yesterday?"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "future",
+          "title": "Future with will",
+          "order": 3,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "work-future-affirmative-i",
+                  "person": "I",
+                  "text": "I will work tomorrow.",
+                  "spokenForm": "I will work tomorrow."
+                },
+                {
+                  "id": "work-future-affirmative-you",
+                  "person": "you",
+                  "text": "you will work tomorrow.",
+                  "spokenForm": "you will work tomorrow."
+                },
+                {
+                  "id": "work-future-affirmative-he",
+                  "person": "he",
+                  "text": "he will work tomorrow.",
+                  "spokenForm": "he will work tomorrow."
+                },
+                {
+                  "id": "work-future-affirmative-she",
+                  "person": "she",
+                  "text": "she will work tomorrow.",
+                  "spokenForm": "she will work tomorrow."
+                },
+                {
+                  "id": "work-future-affirmative-it",
+                  "person": "it",
+                  "text": "it will work tomorrow.",
+                  "spokenForm": "it will work tomorrow."
+                },
+                {
+                  "id": "work-future-affirmative-we",
+                  "person": "we",
+                  "text": "we will work tomorrow.",
+                  "spokenForm": "we will work tomorrow."
+                },
+                {
+                  "id": "work-future-affirmative-they",
+                  "person": "they",
+                  "text": "they will work tomorrow.",
+                  "spokenForm": "they will work tomorrow."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "work-future-negative-i",
+                  "person": "I",
+                  "text": "I won't work tomorrow.",
+                  "spokenForm": "I won't work tomorrow."
+                },
+                {
+                  "id": "work-future-negative-you",
+                  "person": "you",
+                  "text": "you won't work tomorrow.",
+                  "spokenForm": "you won't work tomorrow."
+                },
+                {
+                  "id": "work-future-negative-he",
+                  "person": "he",
+                  "text": "he won't work tomorrow.",
+                  "spokenForm": "he won't work tomorrow."
+                },
+                {
+                  "id": "work-future-negative-she",
+                  "person": "she",
+                  "text": "she won't work tomorrow.",
+                  "spokenForm": "she won't work tomorrow."
+                },
+                {
+                  "id": "work-future-negative-it",
+                  "person": "it",
+                  "text": "it won't work tomorrow.",
+                  "spokenForm": "it won't work tomorrow."
+                },
+                {
+                  "id": "work-future-negative-we",
+                  "person": "we",
+                  "text": "we won't work tomorrow.",
+                  "spokenForm": "we won't work tomorrow."
+                },
+                {
+                  "id": "work-future-negative-they",
+                  "person": "they",
+                  "text": "they won't work tomorrow.",
+                  "spokenForm": "they won't work tomorrow."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "work-future-interrogative-i",
+                  "person": "I",
+                  "text": "Will I work tomorrow?",
+                  "spokenForm": "Will I work tomorrow?"
+                },
+                {
+                  "id": "work-future-interrogative-you",
+                  "person": "you",
+                  "text": "Will you work tomorrow?",
+                  "spokenForm": "Will you work tomorrow?"
+                },
+                {
+                  "id": "work-future-interrogative-he",
+                  "person": "he",
+                  "text": "Will he work tomorrow?",
+                  "spokenForm": "Will he work tomorrow?"
+                },
+                {
+                  "id": "work-future-interrogative-she",
+                  "person": "she",
+                  "text": "Will she work tomorrow?",
+                  "spokenForm": "Will she work tomorrow?"
+                },
+                {
+                  "id": "work-future-interrogative-it",
+                  "person": "it",
+                  "text": "Will it work tomorrow?",
+                  "spokenForm": "Will it work tomorrow?"
+                },
+                {
+                  "id": "work-future-interrogative-we",
+                  "person": "we",
+                  "text": "Will we work tomorrow?",
+                  "spokenForm": "Will we work tomorrow?"
+                },
+                {
+                  "id": "work-future-interrogative-they",
+                  "person": "they",
+                  "text": "Will they work tomorrow?",
+                  "spokenForm": "Will they work tomorrow?"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "study",
+      "title": "study",
+      "order": 2,
+      "groups": [
+        {
+          "id": "present",
+          "title": "Simple Present",
+          "order": 1,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "study-present-affirmative-0",
+                  "person": "i",
+                  "text": "I study Portuguese every day.",
+                  "spokenForm": "I study Portuguese every day."
+                },
+                {
+                  "id": "study-present-affirmative-1",
+                  "person": "you",
+                  "text": "You study Portuguese every day.",
+                  "spokenForm": "You study Portuguese every day."
+                },
+                {
+                  "id": "study-present-affirmative-2",
+                  "person": "he",
+                  "text": "He studies Portuguese every day.",
+                  "spokenForm": "He studies Portuguese every day."
+                },
+                {
+                  "id": "study-present-affirmative-3",
+                  "person": "she",
+                  "text": "She studies Portuguese every day.",
+                  "spokenForm": "She studies Portuguese every day."
+                },
+                {
+                  "id": "study-present-affirmative-4",
+                  "person": "it",
+                  "text": "It studies Portuguese every day.",
+                  "spokenForm": "It studies Portuguese every day."
+                },
+                {
+                  "id": "study-present-affirmative-5",
+                  "person": "we",
+                  "text": "We study Portuguese every day.",
+                  "spokenForm": "We study Portuguese every day."
+                },
+                {
+                  "id": "study-present-affirmative-6",
+                  "person": "they",
+                  "text": "They study Portuguese every day.",
+                  "spokenForm": "They study Portuguese every day."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "study-present-negative-0",
+                  "person": "i",
+                  "text": "I do not study Portuguese every day.",
+                  "spokenForm": "I do not study Portuguese every day."
+                },
+                {
+                  "id": "study-present-negative-1",
+                  "person": "you",
+                  "text": "You do not study Portuguese every day.",
+                  "spokenForm": "You do not study Portuguese every day."
+                },
+                {
+                  "id": "study-present-negative-2",
+                  "person": "he",
+                  "text": "He does not study Portuguese every day.",
+                  "spokenForm": "He does not study Portuguese every day."
+                },
+                {
+                  "id": "study-present-negative-3",
+                  "person": "she",
+                  "text": "She does not study Portuguese every day.",
+                  "spokenForm": "She does not study Portuguese every day."
+                },
+                {
+                  "id": "study-present-negative-4",
+                  "person": "it",
+                  "text": "It does not study Portuguese every day.",
+                  "spokenForm": "It does not study Portuguese every day."
+                },
+                {
+                  "id": "study-present-negative-5",
+                  "person": "we",
+                  "text": "We do not study Portuguese every day.",
+                  "spokenForm": "We do not study Portuguese every day."
+                },
+                {
+                  "id": "study-present-negative-6",
+                  "person": "they",
+                  "text": "They do not study Portuguese every day.",
+                  "spokenForm": "They do not study Portuguese every day."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "study-present-interrogative-0",
+                  "person": "i",
+                  "text": "do i study Portuguese every day?",
+                  "spokenForm": "do i study Portuguese every day?"
+                },
+                {
+                  "id": "study-present-interrogative-1",
+                  "person": "you",
+                  "text": "do you study Portuguese every day?",
+                  "spokenForm": "do you study Portuguese every day?"
+                },
+                {
+                  "id": "study-present-interrogative-2",
+                  "person": "he",
+                  "text": "does he study Portuguese every day?",
+                  "spokenForm": "does he study Portuguese every day?"
+                },
+                {
+                  "id": "study-present-interrogative-3",
+                  "person": "she",
+                  "text": "does she study Portuguese every day?",
+                  "spokenForm": "does she study Portuguese every day?"
+                },
+                {
+                  "id": "study-present-interrogative-4",
+                  "person": "it",
+                  "text": "does it study Portuguese every day?",
+                  "spokenForm": "does it study Portuguese every day?"
+                },
+                {
+                  "id": "study-present-interrogative-5",
+                  "person": "we",
+                  "text": "do we study Portuguese every day?",
+                  "spokenForm": "do we study Portuguese every day?"
+                },
+                {
+                  "id": "study-present-interrogative-6",
+                  "person": "they",
+                  "text": "do they study Portuguese every day?",
+                  "spokenForm": "do they study Portuguese every day?"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "past",
+          "title": "Simple Past",
+          "order": 2,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "study-past-affirmative-0",
+                  "person": "i",
+                  "text": "I studied Portuguese yesterday.",
+                  "spokenForm": "I studied Portuguese yesterday."
+                },
+                {
+                  "id": "study-past-affirmative-1",
+                  "person": "you",
+                  "text": "You studied Portuguese yesterday.",
+                  "spokenForm": "You studied Portuguese yesterday."
+                },
+                {
+                  "id": "study-past-affirmative-2",
+                  "person": "he",
+                  "text": "He studied Portuguese yesterday.",
+                  "spokenForm": "He studied Portuguese yesterday."
+                },
+                {
+                  "id": "study-past-affirmative-3",
+                  "person": "she",
+                  "text": "She studied Portuguese yesterday.",
+                  "spokenForm": "She studied Portuguese yesterday."
+                },
+                {
+                  "id": "study-past-affirmative-4",
+                  "person": "it",
+                  "text": "It studied Portuguese yesterday.",
+                  "spokenForm": "It studied Portuguese yesterday."
+                },
+                {
+                  "id": "study-past-affirmative-5",
+                  "person": "we",
+                  "text": "We studied Portuguese yesterday.",
+                  "spokenForm": "We studied Portuguese yesterday."
+                },
+                {
+                  "id": "study-past-affirmative-6",
+                  "person": "they",
+                  "text": "They studied Portuguese yesterday.",
+                  "spokenForm": "They studied Portuguese yesterday."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "study-past-negative-0",
+                  "person": "i",
+                  "text": "I did not study Portuguese yesterday.",
+                  "spokenForm": "I did not study Portuguese yesterday."
+                },
+                {
+                  "id": "study-past-negative-1",
+                  "person": "you",
+                  "text": "You did not study Portuguese yesterday.",
+                  "spokenForm": "You did not study Portuguese yesterday."
+                },
+                {
+                  "id": "study-past-negative-2",
+                  "person": "he",
+                  "text": "He did not study Portuguese yesterday.",
+                  "spokenForm": "He did not study Portuguese yesterday."
+                },
+                {
+                  "id": "study-past-negative-3",
+                  "person": "she",
+                  "text": "She did not study Portuguese yesterday.",
+                  "spokenForm": "She did not study Portuguese yesterday."
+                },
+                {
+                  "id": "study-past-negative-4",
+                  "person": "it",
+                  "text": "It did not study Portuguese yesterday.",
+                  "spokenForm": "It did not study Portuguese yesterday."
+                },
+                {
+                  "id": "study-past-negative-5",
+                  "person": "we",
+                  "text": "We did not study Portuguese yesterday.",
+                  "spokenForm": "We did not study Portuguese yesterday."
+                },
+                {
+                  "id": "study-past-negative-6",
+                  "person": "they",
+                  "text": "They did not study Portuguese yesterday.",
+                  "spokenForm": "They did not study Portuguese yesterday."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "study-past-interrogative-0",
+                  "person": "i",
+                  "text": "did i study Portuguese yesterday?",
+                  "spokenForm": "did i study Portuguese yesterday?"
+                },
+                {
+                  "id": "study-past-interrogative-1",
+                  "person": "you",
+                  "text": "did you study Portuguese yesterday?",
+                  "spokenForm": "did you study Portuguese yesterday?"
+                },
+                {
+                  "id": "study-past-interrogative-2",
+                  "person": "he",
+                  "text": "did he study Portuguese yesterday?",
+                  "spokenForm": "did he study Portuguese yesterday?"
+                },
+                {
+                  "id": "study-past-interrogative-3",
+                  "person": "she",
+                  "text": "did she study Portuguese yesterday?",
+                  "spokenForm": "did she study Portuguese yesterday?"
+                },
+                {
+                  "id": "study-past-interrogative-4",
+                  "person": "it",
+                  "text": "did it study Portuguese yesterday?",
+                  "spokenForm": "did it study Portuguese yesterday?"
+                },
+                {
+                  "id": "study-past-interrogative-5",
+                  "person": "we",
+                  "text": "did we study Portuguese yesterday?",
+                  "spokenForm": "did we study Portuguese yesterday?"
+                },
+                {
+                  "id": "study-past-interrogative-6",
+                  "person": "they",
+                  "text": "did they study Portuguese yesterday?",
+                  "spokenForm": "did they study Portuguese yesterday?"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "future",
+          "title": "Future with will",
+          "order": 3,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "study-future-affirmative-0",
+                  "person": "i",
+                  "text": "I will study Portuguese tomorrow.",
+                  "spokenForm": "I will study Portuguese tomorrow."
+                },
+                {
+                  "id": "study-future-affirmative-1",
+                  "person": "you",
+                  "text": "You will study Portuguese tomorrow.",
+                  "spokenForm": "You will study Portuguese tomorrow."
+                },
+                {
+                  "id": "study-future-affirmative-2",
+                  "person": "he",
+                  "text": "He will study Portuguese tomorrow.",
+                  "spokenForm": "He will study Portuguese tomorrow."
+                },
+                {
+                  "id": "study-future-affirmative-3",
+                  "person": "she",
+                  "text": "She will study Portuguese tomorrow.",
+                  "spokenForm": "She will study Portuguese tomorrow."
+                },
+                {
+                  "id": "study-future-affirmative-4",
+                  "person": "it",
+                  "text": "It will study Portuguese tomorrow.",
+                  "spokenForm": "It will study Portuguese tomorrow."
+                },
+                {
+                  "id": "study-future-affirmative-5",
+                  "person": "we",
+                  "text": "We will study Portuguese tomorrow.",
+                  "spokenForm": "We will study Portuguese tomorrow."
+                },
+                {
+                  "id": "study-future-affirmative-6",
+                  "person": "they",
+                  "text": "They will study Portuguese tomorrow.",
+                  "spokenForm": "They will study Portuguese tomorrow."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "study-future-negative-0",
+                  "person": "i",
+                  "text": "I will not study Portuguese tomorrow.",
+                  "spokenForm": "I will not study Portuguese tomorrow."
+                },
+                {
+                  "id": "study-future-negative-1",
+                  "person": "you",
+                  "text": "You will not study Portuguese tomorrow.",
+                  "spokenForm": "You will not study Portuguese tomorrow."
+                },
+                {
+                  "id": "study-future-negative-2",
+                  "person": "he",
+                  "text": "He will not study Portuguese tomorrow.",
+                  "spokenForm": "He will not study Portuguese tomorrow."
+                },
+                {
+                  "id": "study-future-negative-3",
+                  "person": "she",
+                  "text": "She will not study Portuguese tomorrow.",
+                  "spokenForm": "She will not study Portuguese tomorrow."
+                },
+                {
+                  "id": "study-future-negative-4",
+                  "person": "it",
+                  "text": "It will not study Portuguese tomorrow.",
+                  "spokenForm": "It will not study Portuguese tomorrow."
+                },
+                {
+                  "id": "study-future-negative-5",
+                  "person": "we",
+                  "text": "We will not study Portuguese tomorrow.",
+                  "spokenForm": "We will not study Portuguese tomorrow."
+                },
+                {
+                  "id": "study-future-negative-6",
+                  "person": "they",
+                  "text": "They will not study Portuguese tomorrow.",
+                  "spokenForm": "They will not study Portuguese tomorrow."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "study-future-interrogative-0",
+                  "person": "i",
+                  "text": "will i study Portuguese tomorrow?",
+                  "spokenForm": "will i study Portuguese tomorrow?"
+                },
+                {
+                  "id": "study-future-interrogative-1",
+                  "person": "you",
+                  "text": "will you study Portuguese tomorrow?",
+                  "spokenForm": "will you study Portuguese tomorrow?"
+                },
+                {
+                  "id": "study-future-interrogative-2",
+                  "person": "he",
+                  "text": "will he study Portuguese tomorrow?",
+                  "spokenForm": "will he study Portuguese tomorrow?"
+                },
+                {
+                  "id": "study-future-interrogative-3",
+                  "person": "she",
+                  "text": "will she study Portuguese tomorrow?",
+                  "spokenForm": "will she study Portuguese tomorrow?"
+                },
+                {
+                  "id": "study-future-interrogative-4",
+                  "person": "it",
+                  "text": "will it study Portuguese tomorrow?",
+                  "spokenForm": "will it study Portuguese tomorrow?"
+                },
+                {
+                  "id": "study-future-interrogative-5",
+                  "person": "we",
+                  "text": "will we study Portuguese tomorrow?",
+                  "spokenForm": "will we study Portuguese tomorrow?"
+                },
+                {
+                  "id": "study-future-interrogative-6",
+                  "person": "they",
+                  "text": "will they study Portuguese tomorrow?",
+                  "spokenForm": "will they study Portuguese tomorrow?"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eat",
+      "title": "eat",
+      "order": 3,
+      "groups": [
+        {
+          "id": "present",
+          "title": "Simple Present",
+          "order": 1,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "eat-present-affirmative-0",
+                  "person": "i",
+                  "text": "I eat at home every day.",
+                  "spokenForm": "I eat at home every day."
+                },
+                {
+                  "id": "eat-present-affirmative-1",
+                  "person": "you",
+                  "text": "You eat at home every day.",
+                  "spokenForm": "You eat at home every day."
+                },
+                {
+                  "id": "eat-present-affirmative-2",
+                  "person": "he",
+                  "text": "He eats at home every day.",
+                  "spokenForm": "He eats at home every day."
+                },
+                {
+                  "id": "eat-present-affirmative-3",
+                  "person": "she",
+                  "text": "She eats at home every day.",
+                  "spokenForm": "She eats at home every day."
+                },
+                {
+                  "id": "eat-present-affirmative-4",
+                  "person": "it",
+                  "text": "It eats at home every day.",
+                  "spokenForm": "It eats at home every day."
+                },
+                {
+                  "id": "eat-present-affirmative-5",
+                  "person": "we",
+                  "text": "We eat at home every day.",
+                  "spokenForm": "We eat at home every day."
+                },
+                {
+                  "id": "eat-present-affirmative-6",
+                  "person": "they",
+                  "text": "They eat at home every day.",
+                  "spokenForm": "They eat at home every day."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "eat-present-negative-0",
+                  "person": "i",
+                  "text": "I do not eat at home every day.",
+                  "spokenForm": "I do not eat at home every day."
+                },
+                {
+                  "id": "eat-present-negative-1",
+                  "person": "you",
+                  "text": "You do not eat at home every day.",
+                  "spokenForm": "You do not eat at home every day."
+                },
+                {
+                  "id": "eat-present-negative-2",
+                  "person": "he",
+                  "text": "He does not eat at home every day.",
+                  "spokenForm": "He does not eat at home every day."
+                },
+                {
+                  "id": "eat-present-negative-3",
+                  "person": "she",
+                  "text": "She does not eat at home every day.",
+                  "spokenForm": "She does not eat at home every day."
+                },
+                {
+                  "id": "eat-present-negative-4",
+                  "person": "it",
+                  "text": "It does not eat at home every day.",
+                  "spokenForm": "It does not eat at home every day."
+                },
+                {
+                  "id": "eat-present-negative-5",
+                  "person": "we",
+                  "text": "We do not eat at home every day.",
+                  "spokenForm": "We do not eat at home every day."
+                },
+                {
+                  "id": "eat-present-negative-6",
+                  "person": "they",
+                  "text": "They do not eat at home every day.",
+                  "spokenForm": "They do not eat at home every day."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "eat-present-interrogative-0",
+                  "person": "i",
+                  "text": "do i eat at home every day?",
+                  "spokenForm": "do i eat at home every day?"
+                },
+                {
+                  "id": "eat-present-interrogative-1",
+                  "person": "you",
+                  "text": "do you eat at home every day?",
+                  "spokenForm": "do you eat at home every day?"
+                },
+                {
+                  "id": "eat-present-interrogative-2",
+                  "person": "he",
+                  "text": "does he eat at home every day?",
+                  "spokenForm": "does he eat at home every day?"
+                },
+                {
+                  "id": "eat-present-interrogative-3",
+                  "person": "she",
+                  "text": "does she eat at home every day?",
+                  "spokenForm": "does she eat at home every day?"
+                },
+                {
+                  "id": "eat-present-interrogative-4",
+                  "person": "it",
+                  "text": "does it eat at home every day?",
+                  "spokenForm": "does it eat at home every day?"
+                },
+                {
+                  "id": "eat-present-interrogative-5",
+                  "person": "we",
+                  "text": "do we eat at home every day?",
+                  "spokenForm": "do we eat at home every day?"
+                },
+                {
+                  "id": "eat-present-interrogative-6",
+                  "person": "they",
+                  "text": "do they eat at home every day?",
+                  "spokenForm": "do they eat at home every day?"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "past",
+          "title": "Simple Past",
+          "order": 2,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "eat-past-affirmative-0",
+                  "person": "i",
+                  "text": "I ate at home yesterday.",
+                  "spokenForm": "I ate at home yesterday."
+                },
+                {
+                  "id": "eat-past-affirmative-1",
+                  "person": "you",
+                  "text": "You ate at home yesterday.",
+                  "spokenForm": "You ate at home yesterday."
+                },
+                {
+                  "id": "eat-past-affirmative-2",
+                  "person": "he",
+                  "text": "He ate at home yesterday.",
+                  "spokenForm": "He ate at home yesterday."
+                },
+                {
+                  "id": "eat-past-affirmative-3",
+                  "person": "she",
+                  "text": "She ate at home yesterday.",
+                  "spokenForm": "She ate at home yesterday."
+                },
+                {
+                  "id": "eat-past-affirmative-4",
+                  "person": "it",
+                  "text": "It ate at home yesterday.",
+                  "spokenForm": "It ate at home yesterday."
+                },
+                {
+                  "id": "eat-past-affirmative-5",
+                  "person": "we",
+                  "text": "We ate at home yesterday.",
+                  "spokenForm": "We ate at home yesterday."
+                },
+                {
+                  "id": "eat-past-affirmative-6",
+                  "person": "they",
+                  "text": "They ate at home yesterday.",
+                  "spokenForm": "They ate at home yesterday."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "eat-past-negative-0",
+                  "person": "i",
+                  "text": "I did not eat at home yesterday.",
+                  "spokenForm": "I did not eat at home yesterday."
+                },
+                {
+                  "id": "eat-past-negative-1",
+                  "person": "you",
+                  "text": "You did not eat at home yesterday.",
+                  "spokenForm": "You did not eat at home yesterday."
+                },
+                {
+                  "id": "eat-past-negative-2",
+                  "person": "he",
+                  "text": "He did not eat at home yesterday.",
+                  "spokenForm": "He did not eat at home yesterday."
+                },
+                {
+                  "id": "eat-past-negative-3",
+                  "person": "she",
+                  "text": "She did not eat at home yesterday.",
+                  "spokenForm": "She did not eat at home yesterday."
+                },
+                {
+                  "id": "eat-past-negative-4",
+                  "person": "it",
+                  "text": "It did not eat at home yesterday.",
+                  "spokenForm": "It did not eat at home yesterday."
+                },
+                {
+                  "id": "eat-past-negative-5",
+                  "person": "we",
+                  "text": "We did not eat at home yesterday.",
+                  "spokenForm": "We did not eat at home yesterday."
+                },
+                {
+                  "id": "eat-past-negative-6",
+                  "person": "they",
+                  "text": "They did not eat at home yesterday.",
+                  "spokenForm": "They did not eat at home yesterday."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "eat-past-interrogative-0",
+                  "person": "i",
+                  "text": "did i eat at home yesterday?",
+                  "spokenForm": "did i eat at home yesterday?"
+                },
+                {
+                  "id": "eat-past-interrogative-1",
+                  "person": "you",
+                  "text": "did you eat at home yesterday?",
+                  "spokenForm": "did you eat at home yesterday?"
+                },
+                {
+                  "id": "eat-past-interrogative-2",
+                  "person": "he",
+                  "text": "did he eat at home yesterday?",
+                  "spokenForm": "did he eat at home yesterday?"
+                },
+                {
+                  "id": "eat-past-interrogative-3",
+                  "person": "she",
+                  "text": "did she eat at home yesterday?",
+                  "spokenForm": "did she eat at home yesterday?"
+                },
+                {
+                  "id": "eat-past-interrogative-4",
+                  "person": "it",
+                  "text": "did it eat at home yesterday?",
+                  "spokenForm": "did it eat at home yesterday?"
+                },
+                {
+                  "id": "eat-past-interrogative-5",
+                  "person": "we",
+                  "text": "did we eat at home yesterday?",
+                  "spokenForm": "did we eat at home yesterday?"
+                },
+                {
+                  "id": "eat-past-interrogative-6",
+                  "person": "they",
+                  "text": "did they eat at home yesterday?",
+                  "spokenForm": "did they eat at home yesterday?"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "future",
+          "title": "Future with will",
+          "order": 3,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "eat-future-affirmative-0",
+                  "person": "i",
+                  "text": "I will eat at home tomorrow.",
+                  "spokenForm": "I will eat at home tomorrow."
+                },
+                {
+                  "id": "eat-future-affirmative-1",
+                  "person": "you",
+                  "text": "You will eat at home tomorrow.",
+                  "spokenForm": "You will eat at home tomorrow."
+                },
+                {
+                  "id": "eat-future-affirmative-2",
+                  "person": "he",
+                  "text": "He will eat at home tomorrow.",
+                  "spokenForm": "He will eat at home tomorrow."
+                },
+                {
+                  "id": "eat-future-affirmative-3",
+                  "person": "she",
+                  "text": "She will eat at home tomorrow.",
+                  "spokenForm": "She will eat at home tomorrow."
+                },
+                {
+                  "id": "eat-future-affirmative-4",
+                  "person": "it",
+                  "text": "It will eat at home tomorrow.",
+                  "spokenForm": "It will eat at home tomorrow."
+                },
+                {
+                  "id": "eat-future-affirmative-5",
+                  "person": "we",
+                  "text": "We will eat at home tomorrow.",
+                  "spokenForm": "We will eat at home tomorrow."
+                },
+                {
+                  "id": "eat-future-affirmative-6",
+                  "person": "they",
+                  "text": "They will eat at home tomorrow.",
+                  "spokenForm": "They will eat at home tomorrow."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "eat-future-negative-0",
+                  "person": "i",
+                  "text": "I will not eat at home tomorrow.",
+                  "spokenForm": "I will not eat at home tomorrow."
+                },
+                {
+                  "id": "eat-future-negative-1",
+                  "person": "you",
+                  "text": "You will not eat at home tomorrow.",
+                  "spokenForm": "You will not eat at home tomorrow."
+                },
+                {
+                  "id": "eat-future-negative-2",
+                  "person": "he",
+                  "text": "He will not eat at home tomorrow.",
+                  "spokenForm": "He will not eat at home tomorrow."
+                },
+                {
+                  "id": "eat-future-negative-3",
+                  "person": "she",
+                  "text": "She will not eat at home tomorrow.",
+                  "spokenForm": "She will not eat at home tomorrow."
+                },
+                {
+                  "id": "eat-future-negative-4",
+                  "person": "it",
+                  "text": "It will not eat at home tomorrow.",
+                  "spokenForm": "It will not eat at home tomorrow."
+                },
+                {
+                  "id": "eat-future-negative-5",
+                  "person": "we",
+                  "text": "We will not eat at home tomorrow.",
+                  "spokenForm": "We will not eat at home tomorrow."
+                },
+                {
+                  "id": "eat-future-negative-6",
+                  "person": "they",
+                  "text": "They will not eat at home tomorrow.",
+                  "spokenForm": "They will not eat at home tomorrow."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "eat-future-interrogative-0",
+                  "person": "i",
+                  "text": "will i eat at home tomorrow?",
+                  "spokenForm": "will i eat at home tomorrow?"
+                },
+                {
+                  "id": "eat-future-interrogative-1",
+                  "person": "you",
+                  "text": "will you eat at home tomorrow?",
+                  "spokenForm": "will you eat at home tomorrow?"
+                },
+                {
+                  "id": "eat-future-interrogative-2",
+                  "person": "he",
+                  "text": "will he eat at home tomorrow?",
+                  "spokenForm": "will he eat at home tomorrow?"
+                },
+                {
+                  "id": "eat-future-interrogative-3",
+                  "person": "she",
+                  "text": "will she eat at home tomorrow?",
+                  "spokenForm": "will she eat at home tomorrow?"
+                },
+                {
+                  "id": "eat-future-interrogative-4",
+                  "person": "it",
+                  "text": "will it eat at home tomorrow?",
+                  "spokenForm": "will it eat at home tomorrow?"
+                },
+                {
+                  "id": "eat-future-interrogative-5",
+                  "person": "we",
+                  "text": "will we eat at home tomorrow?",
+                  "spokenForm": "will we eat at home tomorrow?"
+                },
+                {
+                  "id": "eat-future-interrogative-6",
+                  "person": "they",
+                  "text": "will they eat at home tomorrow?",
+                  "spokenForm": "will they eat at home tomorrow?"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drink",
+      "title": "drink",
+      "order": 4,
+      "groups": [
+        {
+          "id": "present",
+          "title": "Simple Present",
+          "order": 1,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "drink-present-affirmative-0",
+                  "person": "i",
+                  "text": "I drink water every day.",
+                  "spokenForm": "I drink water every day."
+                },
+                {
+                  "id": "drink-present-affirmative-1",
+                  "person": "you",
+                  "text": "You drink water every day.",
+                  "spokenForm": "You drink water every day."
+                },
+                {
+                  "id": "drink-present-affirmative-2",
+                  "person": "he",
+                  "text": "He drinks water every day.",
+                  "spokenForm": "He drinks water every day."
+                },
+                {
+                  "id": "drink-present-affirmative-3",
+                  "person": "she",
+                  "text": "She drinks water every day.",
+                  "spokenForm": "She drinks water every day."
+                },
+                {
+                  "id": "drink-present-affirmative-4",
+                  "person": "it",
+                  "text": "It drinks water every day.",
+                  "spokenForm": "It drinks water every day."
+                },
+                {
+                  "id": "drink-present-affirmative-5",
+                  "person": "we",
+                  "text": "We drink water every day.",
+                  "spokenForm": "We drink water every day."
+                },
+                {
+                  "id": "drink-present-affirmative-6",
+                  "person": "they",
+                  "text": "They drink water every day.",
+                  "spokenForm": "They drink water every day."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "drink-present-negative-0",
+                  "person": "i",
+                  "text": "I do not drink water every day.",
+                  "spokenForm": "I do not drink water every day."
+                },
+                {
+                  "id": "drink-present-negative-1",
+                  "person": "you",
+                  "text": "You do not drink water every day.",
+                  "spokenForm": "You do not drink water every day."
+                },
+                {
+                  "id": "drink-present-negative-2",
+                  "person": "he",
+                  "text": "He does not drink water every day.",
+                  "spokenForm": "He does not drink water every day."
+                },
+                {
+                  "id": "drink-present-negative-3",
+                  "person": "she",
+                  "text": "She does not drink water every day.",
+                  "spokenForm": "She does not drink water every day."
+                },
+                {
+                  "id": "drink-present-negative-4",
+                  "person": "it",
+                  "text": "It does not drink water every day.",
+                  "spokenForm": "It does not drink water every day."
+                },
+                {
+                  "id": "drink-present-negative-5",
+                  "person": "we",
+                  "text": "We do not drink water every day.",
+                  "spokenForm": "We do not drink water every day."
+                },
+                {
+                  "id": "drink-present-negative-6",
+                  "person": "they",
+                  "text": "They do not drink water every day.",
+                  "spokenForm": "They do not drink water every day."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "drink-present-interrogative-0",
+                  "person": "i",
+                  "text": "do i drink water every day?",
+                  "spokenForm": "do i drink water every day?"
+                },
+                {
+                  "id": "drink-present-interrogative-1",
+                  "person": "you",
+                  "text": "do you drink water every day?",
+                  "spokenForm": "do you drink water every day?"
+                },
+                {
+                  "id": "drink-present-interrogative-2",
+                  "person": "he",
+                  "text": "does he drink water every day?",
+                  "spokenForm": "does he drink water every day?"
+                },
+                {
+                  "id": "drink-present-interrogative-3",
+                  "person": "she",
+                  "text": "does she drink water every day?",
+                  "spokenForm": "does she drink water every day?"
+                },
+                {
+                  "id": "drink-present-interrogative-4",
+                  "person": "it",
+                  "text": "does it drink water every day?",
+                  "spokenForm": "does it drink water every day?"
+                },
+                {
+                  "id": "drink-present-interrogative-5",
+                  "person": "we",
+                  "text": "do we drink water every day?",
+                  "spokenForm": "do we drink water every day?"
+                },
+                {
+                  "id": "drink-present-interrogative-6",
+                  "person": "they",
+                  "text": "do they drink water every day?",
+                  "spokenForm": "do they drink water every day?"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "past",
+          "title": "Simple Past",
+          "order": 2,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "drink-past-affirmative-0",
+                  "person": "i",
+                  "text": "I drank water yesterday.",
+                  "spokenForm": "I drank water yesterday."
+                },
+                {
+                  "id": "drink-past-affirmative-1",
+                  "person": "you",
+                  "text": "You drank water yesterday.",
+                  "spokenForm": "You drank water yesterday."
+                },
+                {
+                  "id": "drink-past-affirmative-2",
+                  "person": "he",
+                  "text": "He drank water yesterday.",
+                  "spokenForm": "He drank water yesterday."
+                },
+                {
+                  "id": "drink-past-affirmative-3",
+                  "person": "she",
+                  "text": "She drank water yesterday.",
+                  "spokenForm": "She drank water yesterday."
+                },
+                {
+                  "id": "drink-past-affirmative-4",
+                  "person": "it",
+                  "text": "It drank water yesterday.",
+                  "spokenForm": "It drank water yesterday."
+                },
+                {
+                  "id": "drink-past-affirmative-5",
+                  "person": "we",
+                  "text": "We drank water yesterday.",
+                  "spokenForm": "We drank water yesterday."
+                },
+                {
+                  "id": "drink-past-affirmative-6",
+                  "person": "they",
+                  "text": "They drank water yesterday.",
+                  "spokenForm": "They drank water yesterday."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "drink-past-negative-0",
+                  "person": "i",
+                  "text": "I did not drink water yesterday.",
+                  "spokenForm": "I did not drink water yesterday."
+                },
+                {
+                  "id": "drink-past-negative-1",
+                  "person": "you",
+                  "text": "You did not drink water yesterday.",
+                  "spokenForm": "You did not drink water yesterday."
+                },
+                {
+                  "id": "drink-past-negative-2",
+                  "person": "he",
+                  "text": "He did not drink water yesterday.",
+                  "spokenForm": "He did not drink water yesterday."
+                },
+                {
+                  "id": "drink-past-negative-3",
+                  "person": "she",
+                  "text": "She did not drink water yesterday.",
+                  "spokenForm": "She did not drink water yesterday."
+                },
+                {
+                  "id": "drink-past-negative-4",
+                  "person": "it",
+                  "text": "It did not drink water yesterday.",
+                  "spokenForm": "It did not drink water yesterday."
+                },
+                {
+                  "id": "drink-past-negative-5",
+                  "person": "we",
+                  "text": "We did not drink water yesterday.",
+                  "spokenForm": "We did not drink water yesterday."
+                },
+                {
+                  "id": "drink-past-negative-6",
+                  "person": "they",
+                  "text": "They did not drink water yesterday.",
+                  "spokenForm": "They did not drink water yesterday."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "drink-past-interrogative-0",
+                  "person": "i",
+                  "text": "did i drink water yesterday?",
+                  "spokenForm": "did i drink water yesterday?"
+                },
+                {
+                  "id": "drink-past-interrogative-1",
+                  "person": "you",
+                  "text": "did you drink water yesterday?",
+                  "spokenForm": "did you drink water yesterday?"
+                },
+                {
+                  "id": "drink-past-interrogative-2",
+                  "person": "he",
+                  "text": "did he drink water yesterday?",
+                  "spokenForm": "did he drink water yesterday?"
+                },
+                {
+                  "id": "drink-past-interrogative-3",
+                  "person": "she",
+                  "text": "did she drink water yesterday?",
+                  "spokenForm": "did she drink water yesterday?"
+                },
+                {
+                  "id": "drink-past-interrogative-4",
+                  "person": "it",
+                  "text": "did it drink water yesterday?",
+                  "spokenForm": "did it drink water yesterday?"
+                },
+                {
+                  "id": "drink-past-interrogative-5",
+                  "person": "we",
+                  "text": "did we drink water yesterday?",
+                  "spokenForm": "did we drink water yesterday?"
+                },
+                {
+                  "id": "drink-past-interrogative-6",
+                  "person": "they",
+                  "text": "did they drink water yesterday?",
+                  "spokenForm": "did they drink water yesterday?"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "future",
+          "title": "Future with will",
+          "order": 3,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "drink-future-affirmative-0",
+                  "person": "i",
+                  "text": "I will drink water tomorrow.",
+                  "spokenForm": "I will drink water tomorrow."
+                },
+                {
+                  "id": "drink-future-affirmative-1",
+                  "person": "you",
+                  "text": "You will drink water tomorrow.",
+                  "spokenForm": "You will drink water tomorrow."
+                },
+                {
+                  "id": "drink-future-affirmative-2",
+                  "person": "he",
+                  "text": "He will drink water tomorrow.",
+                  "spokenForm": "He will drink water tomorrow."
+                },
+                {
+                  "id": "drink-future-affirmative-3",
+                  "person": "she",
+                  "text": "She will drink water tomorrow.",
+                  "spokenForm": "She will drink water tomorrow."
+                },
+                {
+                  "id": "drink-future-affirmative-4",
+                  "person": "it",
+                  "text": "It will drink water tomorrow.",
+                  "spokenForm": "It will drink water tomorrow."
+                },
+                {
+                  "id": "drink-future-affirmative-5",
+                  "person": "we",
+                  "text": "We will drink water tomorrow.",
+                  "spokenForm": "We will drink water tomorrow."
+                },
+                {
+                  "id": "drink-future-affirmative-6",
+                  "person": "they",
+                  "text": "They will drink water tomorrow.",
+                  "spokenForm": "They will drink water tomorrow."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "drink-future-negative-0",
+                  "person": "i",
+                  "text": "I will not drink water tomorrow.",
+                  "spokenForm": "I will not drink water tomorrow."
+                },
+                {
+                  "id": "drink-future-negative-1",
+                  "person": "you",
+                  "text": "You will not drink water tomorrow.",
+                  "spokenForm": "You will not drink water tomorrow."
+                },
+                {
+                  "id": "drink-future-negative-2",
+                  "person": "he",
+                  "text": "He will not drink water tomorrow.",
+                  "spokenForm": "He will not drink water tomorrow."
+                },
+                {
+                  "id": "drink-future-negative-3",
+                  "person": "she",
+                  "text": "She will not drink water tomorrow.",
+                  "spokenForm": "She will not drink water tomorrow."
+                },
+                {
+                  "id": "drink-future-negative-4",
+                  "person": "it",
+                  "text": "It will not drink water tomorrow.",
+                  "spokenForm": "It will not drink water tomorrow."
+                },
+                {
+                  "id": "drink-future-negative-5",
+                  "person": "we",
+                  "text": "We will not drink water tomorrow.",
+                  "spokenForm": "We will not drink water tomorrow."
+                },
+                {
+                  "id": "drink-future-negative-6",
+                  "person": "they",
+                  "text": "They will not drink water tomorrow.",
+                  "spokenForm": "They will not drink water tomorrow."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "drink-future-interrogative-0",
+                  "person": "i",
+                  "text": "will i drink water tomorrow?",
+                  "spokenForm": "will i drink water tomorrow?"
+                },
+                {
+                  "id": "drink-future-interrogative-1",
+                  "person": "you",
+                  "text": "will you drink water tomorrow?",
+                  "spokenForm": "will you drink water tomorrow?"
+                },
+                {
+                  "id": "drink-future-interrogative-2",
+                  "person": "he",
+                  "text": "will he drink water tomorrow?",
+                  "spokenForm": "will he drink water tomorrow?"
+                },
+                {
+                  "id": "drink-future-interrogative-3",
+                  "person": "she",
+                  "text": "will she drink water tomorrow?",
+                  "spokenForm": "will she drink water tomorrow?"
+                },
+                {
+                  "id": "drink-future-interrogative-4",
+                  "person": "it",
+                  "text": "will it drink water tomorrow?",
+                  "spokenForm": "will it drink water tomorrow?"
+                },
+                {
+                  "id": "drink-future-interrogative-5",
+                  "person": "we",
+                  "text": "will we drink water tomorrow?",
+                  "spokenForm": "will we drink water tomorrow?"
+                },
+                {
+                  "id": "drink-future-interrogative-6",
+                  "person": "they",
+                  "text": "will they drink water tomorrow?",
+                  "spokenForm": "will they drink water tomorrow?"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "go",
+      "title": "go",
+      "order": 5,
+      "groups": [
+        {
+          "id": "present",
+          "title": "Simple Present",
+          "order": 1,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "go-present-affirmative-0",
+                  "person": "i",
+                  "text": "I go to school every day.",
+                  "spokenForm": "I go to school every day."
+                },
+                {
+                  "id": "go-present-affirmative-1",
+                  "person": "you",
+                  "text": "You go to school every day.",
+                  "spokenForm": "You go to school every day."
+                },
+                {
+                  "id": "go-present-affirmative-2",
+                  "person": "he",
+                  "text": "He goes to school every day.",
+                  "spokenForm": "He goes to school every day."
+                },
+                {
+                  "id": "go-present-affirmative-3",
+                  "person": "she",
+                  "text": "She goes to school every day.",
+                  "spokenForm": "She goes to school every day."
+                },
+                {
+                  "id": "go-present-affirmative-4",
+                  "person": "it",
+                  "text": "It goes to school every day.",
+                  "spokenForm": "It goes to school every day."
+                },
+                {
+                  "id": "go-present-affirmative-5",
+                  "person": "we",
+                  "text": "We go to school every day.",
+                  "spokenForm": "We go to school every day."
+                },
+                {
+                  "id": "go-present-affirmative-6",
+                  "person": "they",
+                  "text": "They go to school every day.",
+                  "spokenForm": "They go to school every day."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "go-present-negative-0",
+                  "person": "i",
+                  "text": "I do not go to school every day.",
+                  "spokenForm": "I do not go to school every day."
+                },
+                {
+                  "id": "go-present-negative-1",
+                  "person": "you",
+                  "text": "You do not go to school every day.",
+                  "spokenForm": "You do not go to school every day."
+                },
+                {
+                  "id": "go-present-negative-2",
+                  "person": "he",
+                  "text": "He does not go to school every day.",
+                  "spokenForm": "He does not go to school every day."
+                },
+                {
+                  "id": "go-present-negative-3",
+                  "person": "she",
+                  "text": "She does not go to school every day.",
+                  "spokenForm": "She does not go to school every day."
+                },
+                {
+                  "id": "go-present-negative-4",
+                  "person": "it",
+                  "text": "It does not go to school every day.",
+                  "spokenForm": "It does not go to school every day."
+                },
+                {
+                  "id": "go-present-negative-5",
+                  "person": "we",
+                  "text": "We do not go to school every day.",
+                  "spokenForm": "We do not go to school every day."
+                },
+                {
+                  "id": "go-present-negative-6",
+                  "person": "they",
+                  "text": "They do not go to school every day.",
+                  "spokenForm": "They do not go to school every day."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "go-present-interrogative-0",
+                  "person": "i",
+                  "text": "do i go to school every day?",
+                  "spokenForm": "do i go to school every day?"
+                },
+                {
+                  "id": "go-present-interrogative-1",
+                  "person": "you",
+                  "text": "do you go to school every day?",
+                  "spokenForm": "do you go to school every day?"
+                },
+                {
+                  "id": "go-present-interrogative-2",
+                  "person": "he",
+                  "text": "does he go to school every day?",
+                  "spokenForm": "does he go to school every day?"
+                },
+                {
+                  "id": "go-present-interrogative-3",
+                  "person": "she",
+                  "text": "does she go to school every day?",
+                  "spokenForm": "does she go to school every day?"
+                },
+                {
+                  "id": "go-present-interrogative-4",
+                  "person": "it",
+                  "text": "does it go to school every day?",
+                  "spokenForm": "does it go to school every day?"
+                },
+                {
+                  "id": "go-present-interrogative-5",
+                  "person": "we",
+                  "text": "do we go to school every day?",
+                  "spokenForm": "do we go to school every day?"
+                },
+                {
+                  "id": "go-present-interrogative-6",
+                  "person": "they",
+                  "text": "do they go to school every day?",
+                  "spokenForm": "do they go to school every day?"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "past",
+          "title": "Simple Past",
+          "order": 2,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "go-past-affirmative-0",
+                  "person": "i",
+                  "text": "I went to school yesterday.",
+                  "spokenForm": "I went to school yesterday."
+                },
+                {
+                  "id": "go-past-affirmative-1",
+                  "person": "you",
+                  "text": "You went to school yesterday.",
+                  "spokenForm": "You went to school yesterday."
+                },
+                {
+                  "id": "go-past-affirmative-2",
+                  "person": "he",
+                  "text": "He went to school yesterday.",
+                  "spokenForm": "He went to school yesterday."
+                },
+                {
+                  "id": "go-past-affirmative-3",
+                  "person": "she",
+                  "text": "She went to school yesterday.",
+                  "spokenForm": "She went to school yesterday."
+                },
+                {
+                  "id": "go-past-affirmative-4",
+                  "person": "it",
+                  "text": "It went to school yesterday.",
+                  "spokenForm": "It went to school yesterday."
+                },
+                {
+                  "id": "go-past-affirmative-5",
+                  "person": "we",
+                  "text": "We went to school yesterday.",
+                  "spokenForm": "We went to school yesterday."
+                },
+                {
+                  "id": "go-past-affirmative-6",
+                  "person": "they",
+                  "text": "They went to school yesterday.",
+                  "spokenForm": "They went to school yesterday."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "go-past-negative-0",
+                  "person": "i",
+                  "text": "I did not go to school yesterday.",
+                  "spokenForm": "I did not go to school yesterday."
+                },
+                {
+                  "id": "go-past-negative-1",
+                  "person": "you",
+                  "text": "You did not go to school yesterday.",
+                  "spokenForm": "You did not go to school yesterday."
+                },
+                {
+                  "id": "go-past-negative-2",
+                  "person": "he",
+                  "text": "He did not go to school yesterday.",
+                  "spokenForm": "He did not go to school yesterday."
+                },
+                {
+                  "id": "go-past-negative-3",
+                  "person": "she",
+                  "text": "She did not go to school yesterday.",
+                  "spokenForm": "She did not go to school yesterday."
+                },
+                {
+                  "id": "go-past-negative-4",
+                  "person": "it",
+                  "text": "It did not go to school yesterday.",
+                  "spokenForm": "It did not go to school yesterday."
+                },
+                {
+                  "id": "go-past-negative-5",
+                  "person": "we",
+                  "text": "We did not go to school yesterday.",
+                  "spokenForm": "We did not go to school yesterday."
+                },
+                {
+                  "id": "go-past-negative-6",
+                  "person": "they",
+                  "text": "They did not go to school yesterday.",
+                  "spokenForm": "They did not go to school yesterday."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "go-past-interrogative-0",
+                  "person": "i",
+                  "text": "did i go to school yesterday?",
+                  "spokenForm": "did i go to school yesterday?"
+                },
+                {
+                  "id": "go-past-interrogative-1",
+                  "person": "you",
+                  "text": "did you go to school yesterday?",
+                  "spokenForm": "did you go to school yesterday?"
+                },
+                {
+                  "id": "go-past-interrogative-2",
+                  "person": "he",
+                  "text": "did he go to school yesterday?",
+                  "spokenForm": "did he go to school yesterday?"
+                },
+                {
+                  "id": "go-past-interrogative-3",
+                  "person": "she",
+                  "text": "did she go to school yesterday?",
+                  "spokenForm": "did she go to school yesterday?"
+                },
+                {
+                  "id": "go-past-interrogative-4",
+                  "person": "it",
+                  "text": "did it go to school yesterday?",
+                  "spokenForm": "did it go to school yesterday?"
+                },
+                {
+                  "id": "go-past-interrogative-5",
+                  "person": "we",
+                  "text": "did we go to school yesterday?",
+                  "spokenForm": "did we go to school yesterday?"
+                },
+                {
+                  "id": "go-past-interrogative-6",
+                  "person": "they",
+                  "text": "did they go to school yesterday?",
+                  "spokenForm": "did they go to school yesterday?"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "future",
+          "title": "Future with will",
+          "order": 3,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "go-future-affirmative-0",
+                  "person": "i",
+                  "text": "I will go to school tomorrow.",
+                  "spokenForm": "I will go to school tomorrow."
+                },
+                {
+                  "id": "go-future-affirmative-1",
+                  "person": "you",
+                  "text": "You will go to school tomorrow.",
+                  "spokenForm": "You will go to school tomorrow."
+                },
+                {
+                  "id": "go-future-affirmative-2",
+                  "person": "he",
+                  "text": "He will go to school tomorrow.",
+                  "spokenForm": "He will go to school tomorrow."
+                },
+                {
+                  "id": "go-future-affirmative-3",
+                  "person": "she",
+                  "text": "She will go to school tomorrow.",
+                  "spokenForm": "She will go to school tomorrow."
+                },
+                {
+                  "id": "go-future-affirmative-4",
+                  "person": "it",
+                  "text": "It will go to school tomorrow.",
+                  "spokenForm": "It will go to school tomorrow."
+                },
+                {
+                  "id": "go-future-affirmative-5",
+                  "person": "we",
+                  "text": "We will go to school tomorrow.",
+                  "spokenForm": "We will go to school tomorrow."
+                },
+                {
+                  "id": "go-future-affirmative-6",
+                  "person": "they",
+                  "text": "They will go to school tomorrow.",
+                  "spokenForm": "They will go to school tomorrow."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "go-future-negative-0",
+                  "person": "i",
+                  "text": "I will not go to school tomorrow.",
+                  "spokenForm": "I will not go to school tomorrow."
+                },
+                {
+                  "id": "go-future-negative-1",
+                  "person": "you",
+                  "text": "You will not go to school tomorrow.",
+                  "spokenForm": "You will not go to school tomorrow."
+                },
+                {
+                  "id": "go-future-negative-2",
+                  "person": "he",
+                  "text": "He will not go to school tomorrow.",
+                  "spokenForm": "He will not go to school tomorrow."
+                },
+                {
+                  "id": "go-future-negative-3",
+                  "person": "she",
+                  "text": "She will not go to school tomorrow.",
+                  "spokenForm": "She will not go to school tomorrow."
+                },
+                {
+                  "id": "go-future-negative-4",
+                  "person": "it",
+                  "text": "It will not go to school tomorrow.",
+                  "spokenForm": "It will not go to school tomorrow."
+                },
+                {
+                  "id": "go-future-negative-5",
+                  "person": "we",
+                  "text": "We will not go to school tomorrow.",
+                  "spokenForm": "We will not go to school tomorrow."
+                },
+                {
+                  "id": "go-future-negative-6",
+                  "person": "they",
+                  "text": "They will not go to school tomorrow.",
+                  "spokenForm": "They will not go to school tomorrow."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "go-future-interrogative-0",
+                  "person": "i",
+                  "text": "will i go to school tomorrow?",
+                  "spokenForm": "will i go to school tomorrow?"
+                },
+                {
+                  "id": "go-future-interrogative-1",
+                  "person": "you",
+                  "text": "will you go to school tomorrow?",
+                  "spokenForm": "will you go to school tomorrow?"
+                },
+                {
+                  "id": "go-future-interrogative-2",
+                  "person": "he",
+                  "text": "will he go to school tomorrow?",
+                  "spokenForm": "will he go to school tomorrow?"
+                },
+                {
+                  "id": "go-future-interrogative-3",
+                  "person": "she",
+                  "text": "will she go to school tomorrow?",
+                  "spokenForm": "will she go to school tomorrow?"
+                },
+                {
+                  "id": "go-future-interrogative-4",
+                  "person": "it",
+                  "text": "will it go to school tomorrow?",
+                  "spokenForm": "will it go to school tomorrow?"
+                },
+                {
+                  "id": "go-future-interrogative-5",
+                  "person": "we",
+                  "text": "will we go to school tomorrow?",
+                  "spokenForm": "will we go to school tomorrow?"
+                },
+                {
+                  "id": "go-future-interrogative-6",
+                  "person": "they",
+                  "text": "will they go to school tomorrow?",
+                  "spokenForm": "will they go to school tomorrow?"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "do",
+      "title": "do",
+      "order": 6,
+      "groups": [
+        {
+          "id": "present",
+          "title": "Simple Present",
+          "order": 1,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "do-present-affirmative-0",
+                  "person": "i",
+                  "text": "I do exercises every day.",
+                  "spokenForm": "I do exercises every day."
+                },
+                {
+                  "id": "do-present-affirmative-1",
+                  "person": "you",
+                  "text": "You do exercises every day.",
+                  "spokenForm": "You do exercises every day."
+                },
+                {
+                  "id": "do-present-affirmative-2",
+                  "person": "he",
+                  "text": "He does exercises every day.",
+                  "spokenForm": "He does exercises every day."
+                },
+                {
+                  "id": "do-present-affirmative-3",
+                  "person": "she",
+                  "text": "She does exercises every day.",
+                  "spokenForm": "She does exercises every day."
+                },
+                {
+                  "id": "do-present-affirmative-4",
+                  "person": "it",
+                  "text": "It does exercises every day.",
+                  "spokenForm": "It does exercises every day."
+                },
+                {
+                  "id": "do-present-affirmative-5",
+                  "person": "we",
+                  "text": "We do exercises every day.",
+                  "spokenForm": "We do exercises every day."
+                },
+                {
+                  "id": "do-present-affirmative-6",
+                  "person": "they",
+                  "text": "They do exercises every day.",
+                  "spokenForm": "They do exercises every day."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "do-present-negative-0",
+                  "person": "i",
+                  "text": "I do not do exercises every day.",
+                  "spokenForm": "I do not do exercises every day."
+                },
+                {
+                  "id": "do-present-negative-1",
+                  "person": "you",
+                  "text": "You do not do exercises every day.",
+                  "spokenForm": "You do not do exercises every day."
+                },
+                {
+                  "id": "do-present-negative-2",
+                  "person": "he",
+                  "text": "He does not do exercises every day.",
+                  "spokenForm": "He does not do exercises every day."
+                },
+                {
+                  "id": "do-present-negative-3",
+                  "person": "she",
+                  "text": "She does not do exercises every day.",
+                  "spokenForm": "She does not do exercises every day."
+                },
+                {
+                  "id": "do-present-negative-4",
+                  "person": "it",
+                  "text": "It does not do exercises every day.",
+                  "spokenForm": "It does not do exercises every day."
+                },
+                {
+                  "id": "do-present-negative-5",
+                  "person": "we",
+                  "text": "We do not do exercises every day.",
+                  "spokenForm": "We do not do exercises every day."
+                },
+                {
+                  "id": "do-present-negative-6",
+                  "person": "they",
+                  "text": "They do not do exercises every day.",
+                  "spokenForm": "They do not do exercises every day."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "do-present-interrogative-0",
+                  "person": "i",
+                  "text": "do i do exercises every day?",
+                  "spokenForm": "do i do exercises every day?"
+                },
+                {
+                  "id": "do-present-interrogative-1",
+                  "person": "you",
+                  "text": "do you do exercises every day?",
+                  "spokenForm": "do you do exercises every day?"
+                },
+                {
+                  "id": "do-present-interrogative-2",
+                  "person": "he",
+                  "text": "does he do exercises every day?",
+                  "spokenForm": "does he do exercises every day?"
+                },
+                {
+                  "id": "do-present-interrogative-3",
+                  "person": "she",
+                  "text": "does she do exercises every day?",
+                  "spokenForm": "does she do exercises every day?"
+                },
+                {
+                  "id": "do-present-interrogative-4",
+                  "person": "it",
+                  "text": "does it do exercises every day?",
+                  "spokenForm": "does it do exercises every day?"
+                },
+                {
+                  "id": "do-present-interrogative-5",
+                  "person": "we",
+                  "text": "do we do exercises every day?",
+                  "spokenForm": "do we do exercises every day?"
+                },
+                {
+                  "id": "do-present-interrogative-6",
+                  "person": "they",
+                  "text": "do they do exercises every day?",
+                  "spokenForm": "do they do exercises every day?"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "past",
+          "title": "Simple Past",
+          "order": 2,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "do-past-affirmative-0",
+                  "person": "i",
+                  "text": "I did exercises yesterday.",
+                  "spokenForm": "I did exercises yesterday."
+                },
+                {
+                  "id": "do-past-affirmative-1",
+                  "person": "you",
+                  "text": "You did exercises yesterday.",
+                  "spokenForm": "You did exercises yesterday."
+                },
+                {
+                  "id": "do-past-affirmative-2",
+                  "person": "he",
+                  "text": "He did exercises yesterday.",
+                  "spokenForm": "He did exercises yesterday."
+                },
+                {
+                  "id": "do-past-affirmative-3",
+                  "person": "she",
+                  "text": "She did exercises yesterday.",
+                  "spokenForm": "She did exercises yesterday."
+                },
+                {
+                  "id": "do-past-affirmative-4",
+                  "person": "it",
+                  "text": "It did exercises yesterday.",
+                  "spokenForm": "It did exercises yesterday."
+                },
+                {
+                  "id": "do-past-affirmative-5",
+                  "person": "we",
+                  "text": "We did exercises yesterday.",
+                  "spokenForm": "We did exercises yesterday."
+                },
+                {
+                  "id": "do-past-affirmative-6",
+                  "person": "they",
+                  "text": "They did exercises yesterday.",
+                  "spokenForm": "They did exercises yesterday."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "do-past-negative-0",
+                  "person": "i",
+                  "text": "I did not do exercises yesterday.",
+                  "spokenForm": "I did not do exercises yesterday."
+                },
+                {
+                  "id": "do-past-negative-1",
+                  "person": "you",
+                  "text": "You did not do exercises yesterday.",
+                  "spokenForm": "You did not do exercises yesterday."
+                },
+                {
+                  "id": "do-past-negative-2",
+                  "person": "he",
+                  "text": "He did not do exercises yesterday.",
+                  "spokenForm": "He did not do exercises yesterday."
+                },
+                {
+                  "id": "do-past-negative-3",
+                  "person": "she",
+                  "text": "She did not do exercises yesterday.",
+                  "spokenForm": "She did not do exercises yesterday."
+                },
+                {
+                  "id": "do-past-negative-4",
+                  "person": "it",
+                  "text": "It did not do exercises yesterday.",
+                  "spokenForm": "It did not do exercises yesterday."
+                },
+                {
+                  "id": "do-past-negative-5",
+                  "person": "we",
+                  "text": "We did not do exercises yesterday.",
+                  "spokenForm": "We did not do exercises yesterday."
+                },
+                {
+                  "id": "do-past-negative-6",
+                  "person": "they",
+                  "text": "They did not do exercises yesterday.",
+                  "spokenForm": "They did not do exercises yesterday."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "do-past-interrogative-0",
+                  "person": "i",
+                  "text": "did i do exercises yesterday?",
+                  "spokenForm": "did i do exercises yesterday?"
+                },
+                {
+                  "id": "do-past-interrogative-1",
+                  "person": "you",
+                  "text": "did you do exercises yesterday?",
+                  "spokenForm": "did you do exercises yesterday?"
+                },
+                {
+                  "id": "do-past-interrogative-2",
+                  "person": "he",
+                  "text": "did he do exercises yesterday?",
+                  "spokenForm": "did he do exercises yesterday?"
+                },
+                {
+                  "id": "do-past-interrogative-3",
+                  "person": "she",
+                  "text": "did she do exercises yesterday?",
+                  "spokenForm": "did she do exercises yesterday?"
+                },
+                {
+                  "id": "do-past-interrogative-4",
+                  "person": "it",
+                  "text": "did it do exercises yesterday?",
+                  "spokenForm": "did it do exercises yesterday?"
+                },
+                {
+                  "id": "do-past-interrogative-5",
+                  "person": "we",
+                  "text": "did we do exercises yesterday?",
+                  "spokenForm": "did we do exercises yesterday?"
+                },
+                {
+                  "id": "do-past-interrogative-6",
+                  "person": "they",
+                  "text": "did they do exercises yesterday?",
+                  "spokenForm": "did they do exercises yesterday?"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "future",
+          "title": "Future with will",
+          "order": 3,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "do-future-affirmative-0",
+                  "person": "i",
+                  "text": "I will do exercises tomorrow.",
+                  "spokenForm": "I will do exercises tomorrow."
+                },
+                {
+                  "id": "do-future-affirmative-1",
+                  "person": "you",
+                  "text": "You will do exercises tomorrow.",
+                  "spokenForm": "You will do exercises tomorrow."
+                },
+                {
+                  "id": "do-future-affirmative-2",
+                  "person": "he",
+                  "text": "He will do exercises tomorrow.",
+                  "spokenForm": "He will do exercises tomorrow."
+                },
+                {
+                  "id": "do-future-affirmative-3",
+                  "person": "she",
+                  "text": "She will do exercises tomorrow.",
+                  "spokenForm": "She will do exercises tomorrow."
+                },
+                {
+                  "id": "do-future-affirmative-4",
+                  "person": "it",
+                  "text": "It will do exercises tomorrow.",
+                  "spokenForm": "It will do exercises tomorrow."
+                },
+                {
+                  "id": "do-future-affirmative-5",
+                  "person": "we",
+                  "text": "We will do exercises tomorrow.",
+                  "spokenForm": "We will do exercises tomorrow."
+                },
+                {
+                  "id": "do-future-affirmative-6",
+                  "person": "they",
+                  "text": "They will do exercises tomorrow.",
+                  "spokenForm": "They will do exercises tomorrow."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "do-future-negative-0",
+                  "person": "i",
+                  "text": "I will not do exercises tomorrow.",
+                  "spokenForm": "I will not do exercises tomorrow."
+                },
+                {
+                  "id": "do-future-negative-1",
+                  "person": "you",
+                  "text": "You will not do exercises tomorrow.",
+                  "spokenForm": "You will not do exercises tomorrow."
+                },
+                {
+                  "id": "do-future-negative-2",
+                  "person": "he",
+                  "text": "He will not do exercises tomorrow.",
+                  "spokenForm": "He will not do exercises tomorrow."
+                },
+                {
+                  "id": "do-future-negative-3",
+                  "person": "she",
+                  "text": "She will not do exercises tomorrow.",
+                  "spokenForm": "She will not do exercises tomorrow."
+                },
+                {
+                  "id": "do-future-negative-4",
+                  "person": "it",
+                  "text": "It will not do exercises tomorrow.",
+                  "spokenForm": "It will not do exercises tomorrow."
+                },
+                {
+                  "id": "do-future-negative-5",
+                  "person": "we",
+                  "text": "We will not do exercises tomorrow.",
+                  "spokenForm": "We will not do exercises tomorrow."
+                },
+                {
+                  "id": "do-future-negative-6",
+                  "person": "they",
+                  "text": "They will not do exercises tomorrow.",
+                  "spokenForm": "They will not do exercises tomorrow."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "do-future-interrogative-0",
+                  "person": "i",
+                  "text": "will i do exercises tomorrow?",
+                  "spokenForm": "will i do exercises tomorrow?"
+                },
+                {
+                  "id": "do-future-interrogative-1",
+                  "person": "you",
+                  "text": "will you do exercises tomorrow?",
+                  "spokenForm": "will you do exercises tomorrow?"
+                },
+                {
+                  "id": "do-future-interrogative-2",
+                  "person": "he",
+                  "text": "will he do exercises tomorrow?",
+                  "spokenForm": "will he do exercises tomorrow?"
+                },
+                {
+                  "id": "do-future-interrogative-3",
+                  "person": "she",
+                  "text": "will she do exercises tomorrow?",
+                  "spokenForm": "will she do exercises tomorrow?"
+                },
+                {
+                  "id": "do-future-interrogative-4",
+                  "person": "it",
+                  "text": "will it do exercises tomorrow?",
+                  "spokenForm": "will it do exercises tomorrow?"
+                },
+                {
+                  "id": "do-future-interrogative-5",
+                  "person": "we",
+                  "text": "will we do exercises tomorrow?",
+                  "spokenForm": "will we do exercises tomorrow?"
+                },
+                {
+                  "id": "do-future-interrogative-6",
+                  "person": "they",
+                  "text": "will they do exercises tomorrow?",
+                  "spokenForm": "will they do exercises tomorrow?"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "have",
+      "title": "have",
+      "order": 7,
+      "groups": [
+        {
+          "id": "present",
+          "title": "Simple Present",
+          "order": 1,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "have-present-affirmative-0",
+                  "person": "i",
+                  "text": "I have time every day.",
+                  "spokenForm": "I have time every day."
+                },
+                {
+                  "id": "have-present-affirmative-1",
+                  "person": "you",
+                  "text": "You have time every day.",
+                  "spokenForm": "You have time every day."
+                },
+                {
+                  "id": "have-present-affirmative-2",
+                  "person": "he",
+                  "text": "He has time every day.",
+                  "spokenForm": "He has time every day."
+                },
+                {
+                  "id": "have-present-affirmative-3",
+                  "person": "she",
+                  "text": "She has time every day.",
+                  "spokenForm": "She has time every day."
+                },
+                {
+                  "id": "have-present-affirmative-4",
+                  "person": "it",
+                  "text": "It has time every day.",
+                  "spokenForm": "It has time every day."
+                },
+                {
+                  "id": "have-present-affirmative-5",
+                  "person": "we",
+                  "text": "We have time every day.",
+                  "spokenForm": "We have time every day."
+                },
+                {
+                  "id": "have-present-affirmative-6",
+                  "person": "they",
+                  "text": "They have time every day.",
+                  "spokenForm": "They have time every day."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "have-present-negative-0",
+                  "person": "i",
+                  "text": "I do not have time every day.",
+                  "spokenForm": "I do not have time every day."
+                },
+                {
+                  "id": "have-present-negative-1",
+                  "person": "you",
+                  "text": "You do not have time every day.",
+                  "spokenForm": "You do not have time every day."
+                },
+                {
+                  "id": "have-present-negative-2",
+                  "person": "he",
+                  "text": "He does not have time every day.",
+                  "spokenForm": "He does not have time every day."
+                },
+                {
+                  "id": "have-present-negative-3",
+                  "person": "she",
+                  "text": "She does not have time every day.",
+                  "spokenForm": "She does not have time every day."
+                },
+                {
+                  "id": "have-present-negative-4",
+                  "person": "it",
+                  "text": "It does not have time every day.",
+                  "spokenForm": "It does not have time every day."
+                },
+                {
+                  "id": "have-present-negative-5",
+                  "person": "we",
+                  "text": "We do not have time every day.",
+                  "spokenForm": "We do not have time every day."
+                },
+                {
+                  "id": "have-present-negative-6",
+                  "person": "they",
+                  "text": "They do not have time every day.",
+                  "spokenForm": "They do not have time every day."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "have-present-interrogative-0",
+                  "person": "i",
+                  "text": "do i have time every day?",
+                  "spokenForm": "do i have time every day?"
+                },
+                {
+                  "id": "have-present-interrogative-1",
+                  "person": "you",
+                  "text": "do you have time every day?",
+                  "spokenForm": "do you have time every day?"
+                },
+                {
+                  "id": "have-present-interrogative-2",
+                  "person": "he",
+                  "text": "does he have time every day?",
+                  "spokenForm": "does he have time every day?"
+                },
+                {
+                  "id": "have-present-interrogative-3",
+                  "person": "she",
+                  "text": "does she have time every day?",
+                  "spokenForm": "does she have time every day?"
+                },
+                {
+                  "id": "have-present-interrogative-4",
+                  "person": "it",
+                  "text": "does it have time every day?",
+                  "spokenForm": "does it have time every day?"
+                },
+                {
+                  "id": "have-present-interrogative-5",
+                  "person": "we",
+                  "text": "do we have time every day?",
+                  "spokenForm": "do we have time every day?"
+                },
+                {
+                  "id": "have-present-interrogative-6",
+                  "person": "they",
+                  "text": "do they have time every day?",
+                  "spokenForm": "do they have time every day?"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "past",
+          "title": "Simple Past",
+          "order": 2,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "have-past-affirmative-0",
+                  "person": "i",
+                  "text": "I had time yesterday.",
+                  "spokenForm": "I had time yesterday."
+                },
+                {
+                  "id": "have-past-affirmative-1",
+                  "person": "you",
+                  "text": "You had time yesterday.",
+                  "spokenForm": "You had time yesterday."
+                },
+                {
+                  "id": "have-past-affirmative-2",
+                  "person": "he",
+                  "text": "He had time yesterday.",
+                  "spokenForm": "He had time yesterday."
+                },
+                {
+                  "id": "have-past-affirmative-3",
+                  "person": "she",
+                  "text": "She had time yesterday.",
+                  "spokenForm": "She had time yesterday."
+                },
+                {
+                  "id": "have-past-affirmative-4",
+                  "person": "it",
+                  "text": "It had time yesterday.",
+                  "spokenForm": "It had time yesterday."
+                },
+                {
+                  "id": "have-past-affirmative-5",
+                  "person": "we",
+                  "text": "We had time yesterday.",
+                  "spokenForm": "We had time yesterday."
+                },
+                {
+                  "id": "have-past-affirmative-6",
+                  "person": "they",
+                  "text": "They had time yesterday.",
+                  "spokenForm": "They had time yesterday."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "have-past-negative-0",
+                  "person": "i",
+                  "text": "I did not have time yesterday.",
+                  "spokenForm": "I did not have time yesterday."
+                },
+                {
+                  "id": "have-past-negative-1",
+                  "person": "you",
+                  "text": "You did not have time yesterday.",
+                  "spokenForm": "You did not have time yesterday."
+                },
+                {
+                  "id": "have-past-negative-2",
+                  "person": "he",
+                  "text": "He did not have time yesterday.",
+                  "spokenForm": "He did not have time yesterday."
+                },
+                {
+                  "id": "have-past-negative-3",
+                  "person": "she",
+                  "text": "She did not have time yesterday.",
+                  "spokenForm": "She did not have time yesterday."
+                },
+                {
+                  "id": "have-past-negative-4",
+                  "person": "it",
+                  "text": "It did not have time yesterday.",
+                  "spokenForm": "It did not have time yesterday."
+                },
+                {
+                  "id": "have-past-negative-5",
+                  "person": "we",
+                  "text": "We did not have time yesterday.",
+                  "spokenForm": "We did not have time yesterday."
+                },
+                {
+                  "id": "have-past-negative-6",
+                  "person": "they",
+                  "text": "They did not have time yesterday.",
+                  "spokenForm": "They did not have time yesterday."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "have-past-interrogative-0",
+                  "person": "i",
+                  "text": "did i have time yesterday?",
+                  "spokenForm": "did i have time yesterday?"
+                },
+                {
+                  "id": "have-past-interrogative-1",
+                  "person": "you",
+                  "text": "did you have time yesterday?",
+                  "spokenForm": "did you have time yesterday?"
+                },
+                {
+                  "id": "have-past-interrogative-2",
+                  "person": "he",
+                  "text": "did he have time yesterday?",
+                  "spokenForm": "did he have time yesterday?"
+                },
+                {
+                  "id": "have-past-interrogative-3",
+                  "person": "she",
+                  "text": "did she have time yesterday?",
+                  "spokenForm": "did she have time yesterday?"
+                },
+                {
+                  "id": "have-past-interrogative-4",
+                  "person": "it",
+                  "text": "did it have time yesterday?",
+                  "spokenForm": "did it have time yesterday?"
+                },
+                {
+                  "id": "have-past-interrogative-5",
+                  "person": "we",
+                  "text": "did we have time yesterday?",
+                  "spokenForm": "did we have time yesterday?"
+                },
+                {
+                  "id": "have-past-interrogative-6",
+                  "person": "they",
+                  "text": "did they have time yesterday?",
+                  "spokenForm": "did they have time yesterday?"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "future",
+          "title": "Future with will",
+          "order": 3,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "have-future-affirmative-0",
+                  "person": "i",
+                  "text": "I will have time tomorrow.",
+                  "spokenForm": "I will have time tomorrow."
+                },
+                {
+                  "id": "have-future-affirmative-1",
+                  "person": "you",
+                  "text": "You will have time tomorrow.",
+                  "spokenForm": "You will have time tomorrow."
+                },
+                {
+                  "id": "have-future-affirmative-2",
+                  "person": "he",
+                  "text": "He will have time tomorrow.",
+                  "spokenForm": "He will have time tomorrow."
+                },
+                {
+                  "id": "have-future-affirmative-3",
+                  "person": "she",
+                  "text": "She will have time tomorrow.",
+                  "spokenForm": "She will have time tomorrow."
+                },
+                {
+                  "id": "have-future-affirmative-4",
+                  "person": "it",
+                  "text": "It will have time tomorrow.",
+                  "spokenForm": "It will have time tomorrow."
+                },
+                {
+                  "id": "have-future-affirmative-5",
+                  "person": "we",
+                  "text": "We will have time tomorrow.",
+                  "spokenForm": "We will have time tomorrow."
+                },
+                {
+                  "id": "have-future-affirmative-6",
+                  "person": "they",
+                  "text": "They will have time tomorrow.",
+                  "spokenForm": "They will have time tomorrow."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "have-future-negative-0",
+                  "person": "i",
+                  "text": "I will not have time tomorrow.",
+                  "spokenForm": "I will not have time tomorrow."
+                },
+                {
+                  "id": "have-future-negative-1",
+                  "person": "you",
+                  "text": "You will not have time tomorrow.",
+                  "spokenForm": "You will not have time tomorrow."
+                },
+                {
+                  "id": "have-future-negative-2",
+                  "person": "he",
+                  "text": "He will not have time tomorrow.",
+                  "spokenForm": "He will not have time tomorrow."
+                },
+                {
+                  "id": "have-future-negative-3",
+                  "person": "she",
+                  "text": "She will not have time tomorrow.",
+                  "spokenForm": "She will not have time tomorrow."
+                },
+                {
+                  "id": "have-future-negative-4",
+                  "person": "it",
+                  "text": "It will not have time tomorrow.",
+                  "spokenForm": "It will not have time tomorrow."
+                },
+                {
+                  "id": "have-future-negative-5",
+                  "person": "we",
+                  "text": "We will not have time tomorrow.",
+                  "spokenForm": "We will not have time tomorrow."
+                },
+                {
+                  "id": "have-future-negative-6",
+                  "person": "they",
+                  "text": "They will not have time tomorrow.",
+                  "spokenForm": "They will not have time tomorrow."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "have-future-interrogative-0",
+                  "person": "i",
+                  "text": "will i have time tomorrow?",
+                  "spokenForm": "will i have time tomorrow?"
+                },
+                {
+                  "id": "have-future-interrogative-1",
+                  "person": "you",
+                  "text": "will you have time tomorrow?",
+                  "spokenForm": "will you have time tomorrow?"
+                },
+                {
+                  "id": "have-future-interrogative-2",
+                  "person": "he",
+                  "text": "will he have time tomorrow?",
+                  "spokenForm": "will he have time tomorrow?"
+                },
+                {
+                  "id": "have-future-interrogative-3",
+                  "person": "she",
+                  "text": "will she have time tomorrow?",
+                  "spokenForm": "will she have time tomorrow?"
+                },
+                {
+                  "id": "have-future-interrogative-4",
+                  "person": "it",
+                  "text": "will it have time tomorrow?",
+                  "spokenForm": "will it have time tomorrow?"
+                },
+                {
+                  "id": "have-future-interrogative-5",
+                  "person": "we",
+                  "text": "will we have time tomorrow?",
+                  "spokenForm": "will we have time tomorrow?"
+                },
+                {
+                  "id": "have-future-interrogative-6",
+                  "person": "they",
+                  "text": "will they have time tomorrow?",
+                  "spokenForm": "will they have time tomorrow?"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "be",
+      "title": "be",
+      "order": 8,
+      "groups": [
+        {
+          "id": "present",
+          "title": "Simple Present",
+          "order": 1,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "be-present-affirmative-0",
+                  "person": "i",
+                  "text": "I am on time every day.",
+                  "spokenForm": "I am on time every day."
+                },
+                {
+                  "id": "be-present-affirmative-1",
+                  "person": "you",
+                  "text": "You are on time every day.",
+                  "spokenForm": "You are on time every day."
+                },
+                {
+                  "id": "be-present-affirmative-2",
+                  "person": "he",
+                  "text": "He is on time every day.",
+                  "spokenForm": "He is on time every day."
+                },
+                {
+                  "id": "be-present-affirmative-3",
+                  "person": "she",
+                  "text": "She is on time every day.",
+                  "spokenForm": "She is on time every day."
+                },
+                {
+                  "id": "be-present-affirmative-4",
+                  "person": "it",
+                  "text": "It is on time every day.",
+                  "spokenForm": "It is on time every day."
+                },
+                {
+                  "id": "be-present-affirmative-5",
+                  "person": "we",
+                  "text": "We are on time every day.",
+                  "spokenForm": "We are on time every day."
+                },
+                {
+                  "id": "be-present-affirmative-6",
+                  "person": "they",
+                  "text": "They are on time every day.",
+                  "spokenForm": "They are on time every day."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "be-present-negative-0",
+                  "person": "i",
+                  "text": "I am not on time every day.",
+                  "spokenForm": "I am not on time every day."
+                },
+                {
+                  "id": "be-present-negative-1",
+                  "person": "you",
+                  "text": "You are not on time every day.",
+                  "spokenForm": "You are not on time every day."
+                },
+                {
+                  "id": "be-present-negative-2",
+                  "person": "he",
+                  "text": "He is not on time every day.",
+                  "spokenForm": "He is not on time every day."
+                },
+                {
+                  "id": "be-present-negative-3",
+                  "person": "she",
+                  "text": "She is not on time every day.",
+                  "spokenForm": "She is not on time every day."
+                },
+                {
+                  "id": "be-present-negative-4",
+                  "person": "it",
+                  "text": "It is not on time every day.",
+                  "spokenForm": "It is not on time every day."
+                },
+                {
+                  "id": "be-present-negative-5",
+                  "person": "we",
+                  "text": "We are not on time every day.",
+                  "spokenForm": "We are not on time every day."
+                },
+                {
+                  "id": "be-present-negative-6",
+                  "person": "they",
+                  "text": "They are not on time every day.",
+                  "spokenForm": "They are not on time every day."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "be-present-interrogative-0",
+                  "person": "i",
+                  "text": "am i on time every day?",
+                  "spokenForm": "am i on time every day?"
+                },
+                {
+                  "id": "be-present-interrogative-1",
+                  "person": "you",
+                  "text": "are you on time every day?",
+                  "spokenForm": "are you on time every day?"
+                },
+                {
+                  "id": "be-present-interrogative-2",
+                  "person": "he",
+                  "text": "is he on time every day?",
+                  "spokenForm": "is he on time every day?"
+                },
+                {
+                  "id": "be-present-interrogative-3",
+                  "person": "she",
+                  "text": "is she on time every day?",
+                  "spokenForm": "is she on time every day?"
+                },
+                {
+                  "id": "be-present-interrogative-4",
+                  "person": "it",
+                  "text": "is it on time every day?",
+                  "spokenForm": "is it on time every day?"
+                },
+                {
+                  "id": "be-present-interrogative-5",
+                  "person": "we",
+                  "text": "are we on time every day?",
+                  "spokenForm": "are we on time every day?"
+                },
+                {
+                  "id": "be-present-interrogative-6",
+                  "person": "they",
+                  "text": "are they on time every day?",
+                  "spokenForm": "are they on time every day?"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "past",
+          "title": "Simple Past",
+          "order": 2,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "be-past-affirmative-0",
+                  "person": "i",
+                  "text": "I was on time yesterday.",
+                  "spokenForm": "I was on time yesterday."
+                },
+                {
+                  "id": "be-past-affirmative-1",
+                  "person": "you",
+                  "text": "You were on time yesterday.",
+                  "spokenForm": "You were on time yesterday."
+                },
+                {
+                  "id": "be-past-affirmative-2",
+                  "person": "he",
+                  "text": "He was on time yesterday.",
+                  "spokenForm": "He was on time yesterday."
+                },
+                {
+                  "id": "be-past-affirmative-3",
+                  "person": "she",
+                  "text": "She was on time yesterday.",
+                  "spokenForm": "She was on time yesterday."
+                },
+                {
+                  "id": "be-past-affirmative-4",
+                  "person": "it",
+                  "text": "It was on time yesterday.",
+                  "spokenForm": "It was on time yesterday."
+                },
+                {
+                  "id": "be-past-affirmative-5",
+                  "person": "we",
+                  "text": "We were on time yesterday.",
+                  "spokenForm": "We were on time yesterday."
+                },
+                {
+                  "id": "be-past-affirmative-6",
+                  "person": "they",
+                  "text": "They were on time yesterday.",
+                  "spokenForm": "They were on time yesterday."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "be-past-negative-0",
+                  "person": "i",
+                  "text": "I was not on time yesterday.",
+                  "spokenForm": "I was not on time yesterday."
+                },
+                {
+                  "id": "be-past-negative-1",
+                  "person": "you",
+                  "text": "You were not on time yesterday.",
+                  "spokenForm": "You were not on time yesterday."
+                },
+                {
+                  "id": "be-past-negative-2",
+                  "person": "he",
+                  "text": "He was not on time yesterday.",
+                  "spokenForm": "He was not on time yesterday."
+                },
+                {
+                  "id": "be-past-negative-3",
+                  "person": "she",
+                  "text": "She was not on time yesterday.",
+                  "spokenForm": "She was not on time yesterday."
+                },
+                {
+                  "id": "be-past-negative-4",
+                  "person": "it",
+                  "text": "It was not on time yesterday.",
+                  "spokenForm": "It was not on time yesterday."
+                },
+                {
+                  "id": "be-past-negative-5",
+                  "person": "we",
+                  "text": "We were not on time yesterday.",
+                  "spokenForm": "We were not on time yesterday."
+                },
+                {
+                  "id": "be-past-negative-6",
+                  "person": "they",
+                  "text": "They were not on time yesterday.",
+                  "spokenForm": "They were not on time yesterday."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "be-past-interrogative-0",
+                  "person": "i",
+                  "text": "was i on time yesterday?",
+                  "spokenForm": "was i on time yesterday?"
+                },
+                {
+                  "id": "be-past-interrogative-1",
+                  "person": "you",
+                  "text": "were you on time yesterday?",
+                  "spokenForm": "were you on time yesterday?"
+                },
+                {
+                  "id": "be-past-interrogative-2",
+                  "person": "he",
+                  "text": "was he on time yesterday?",
+                  "spokenForm": "was he on time yesterday?"
+                },
+                {
+                  "id": "be-past-interrogative-3",
+                  "person": "she",
+                  "text": "was she on time yesterday?",
+                  "spokenForm": "was she on time yesterday?"
+                },
+                {
+                  "id": "be-past-interrogative-4",
+                  "person": "it",
+                  "text": "was it on time yesterday?",
+                  "spokenForm": "was it on time yesterday?"
+                },
+                {
+                  "id": "be-past-interrogative-5",
+                  "person": "we",
+                  "text": "were we on time yesterday?",
+                  "spokenForm": "were we on time yesterday?"
+                },
+                {
+                  "id": "be-past-interrogative-6",
+                  "person": "they",
+                  "text": "were they on time yesterday?",
+                  "spokenForm": "were they on time yesterday?"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "future",
+          "title": "Future with will",
+          "order": 3,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "be-future-affirmative-0",
+                  "person": "i",
+                  "text": "I will be on time tomorrow.",
+                  "spokenForm": "I will be on time tomorrow."
+                },
+                {
+                  "id": "be-future-affirmative-1",
+                  "person": "you",
+                  "text": "You will be on time tomorrow.",
+                  "spokenForm": "You will be on time tomorrow."
+                },
+                {
+                  "id": "be-future-affirmative-2",
+                  "person": "he",
+                  "text": "He will be on time tomorrow.",
+                  "spokenForm": "He will be on time tomorrow."
+                },
+                {
+                  "id": "be-future-affirmative-3",
+                  "person": "she",
+                  "text": "She will be on time tomorrow.",
+                  "spokenForm": "She will be on time tomorrow."
+                },
+                {
+                  "id": "be-future-affirmative-4",
+                  "person": "it",
+                  "text": "It will be on time tomorrow.",
+                  "spokenForm": "It will be on time tomorrow."
+                },
+                {
+                  "id": "be-future-affirmative-5",
+                  "person": "we",
+                  "text": "We will be on time tomorrow.",
+                  "spokenForm": "We will be on time tomorrow."
+                },
+                {
+                  "id": "be-future-affirmative-6",
+                  "person": "they",
+                  "text": "They will be on time tomorrow.",
+                  "spokenForm": "They will be on time tomorrow."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "be-future-negative-0",
+                  "person": "i",
+                  "text": "I will not be on time tomorrow.",
+                  "spokenForm": "I will not be on time tomorrow."
+                },
+                {
+                  "id": "be-future-negative-1",
+                  "person": "you",
+                  "text": "You will not be on time tomorrow.",
+                  "spokenForm": "You will not be on time tomorrow."
+                },
+                {
+                  "id": "be-future-negative-2",
+                  "person": "he",
+                  "text": "He will not be on time tomorrow.",
+                  "spokenForm": "He will not be on time tomorrow."
+                },
+                {
+                  "id": "be-future-negative-3",
+                  "person": "she",
+                  "text": "She will not be on time tomorrow.",
+                  "spokenForm": "She will not be on time tomorrow."
+                },
+                {
+                  "id": "be-future-negative-4",
+                  "person": "it",
+                  "text": "It will not be on time tomorrow.",
+                  "spokenForm": "It will not be on time tomorrow."
+                },
+                {
+                  "id": "be-future-negative-5",
+                  "person": "we",
+                  "text": "We will not be on time tomorrow.",
+                  "spokenForm": "We will not be on time tomorrow."
+                },
+                {
+                  "id": "be-future-negative-6",
+                  "person": "they",
+                  "text": "They will not be on time tomorrow.",
+                  "spokenForm": "They will not be on time tomorrow."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "be-future-interrogative-0",
+                  "person": "i",
+                  "text": "will i be on time tomorrow?",
+                  "spokenForm": "will i be on time tomorrow?"
+                },
+                {
+                  "id": "be-future-interrogative-1",
+                  "person": "you",
+                  "text": "will you be on time tomorrow?",
+                  "spokenForm": "will you be on time tomorrow?"
+                },
+                {
+                  "id": "be-future-interrogative-2",
+                  "person": "he",
+                  "text": "will he be on time tomorrow?",
+                  "spokenForm": "will he be on time tomorrow?"
+                },
+                {
+                  "id": "be-future-interrogative-3",
+                  "person": "she",
+                  "text": "will she be on time tomorrow?",
+                  "spokenForm": "will she be on time tomorrow?"
+                },
+                {
+                  "id": "be-future-interrogative-4",
+                  "person": "it",
+                  "text": "will it be on time tomorrow?",
+                  "spokenForm": "will it be on time tomorrow?"
+                },
+                {
+                  "id": "be-future-interrogative-5",
+                  "person": "we",
+                  "text": "will we be on time tomorrow?",
+                  "spokenForm": "will we be on time tomorrow?"
+                },
+                {
+                  "id": "be-future-interrogative-6",
+                  "person": "they",
+                  "text": "will they be on time tomorrow?",
+                  "spokenForm": "will they be on time tomorrow?"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speak",
+      "title": "speak",
+      "order": 9,
+      "groups": [
+        {
+          "id": "present",
+          "title": "Simple Present",
+          "order": 1,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "speak-present-affirmative-0",
+                  "person": "i",
+                  "text": "I speak Portuguese every day.",
+                  "spokenForm": "I speak Portuguese every day."
+                },
+                {
+                  "id": "speak-present-affirmative-1",
+                  "person": "you",
+                  "text": "You speak Portuguese every day.",
+                  "spokenForm": "You speak Portuguese every day."
+                },
+                {
+                  "id": "speak-present-affirmative-2",
+                  "person": "he",
+                  "text": "He speaks Portuguese every day.",
+                  "spokenForm": "He speaks Portuguese every day."
+                },
+                {
+                  "id": "speak-present-affirmative-3",
+                  "person": "she",
+                  "text": "She speaks Portuguese every day.",
+                  "spokenForm": "She speaks Portuguese every day."
+                },
+                {
+                  "id": "speak-present-affirmative-4",
+                  "person": "it",
+                  "text": "It speaks Portuguese every day.",
+                  "spokenForm": "It speaks Portuguese every day."
+                },
+                {
+                  "id": "speak-present-affirmative-5",
+                  "person": "we",
+                  "text": "We speak Portuguese every day.",
+                  "spokenForm": "We speak Portuguese every day."
+                },
+                {
+                  "id": "speak-present-affirmative-6",
+                  "person": "they",
+                  "text": "They speak Portuguese every day.",
+                  "spokenForm": "They speak Portuguese every day."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "speak-present-negative-0",
+                  "person": "i",
+                  "text": "I do not speak Portuguese every day.",
+                  "spokenForm": "I do not speak Portuguese every day."
+                },
+                {
+                  "id": "speak-present-negative-1",
+                  "person": "you",
+                  "text": "You do not speak Portuguese every day.",
+                  "spokenForm": "You do not speak Portuguese every day."
+                },
+                {
+                  "id": "speak-present-negative-2",
+                  "person": "he",
+                  "text": "He does not speak Portuguese every day.",
+                  "spokenForm": "He does not speak Portuguese every day."
+                },
+                {
+                  "id": "speak-present-negative-3",
+                  "person": "she",
+                  "text": "She does not speak Portuguese every day.",
+                  "spokenForm": "She does not speak Portuguese every day."
+                },
+                {
+                  "id": "speak-present-negative-4",
+                  "person": "it",
+                  "text": "It does not speak Portuguese every day.",
+                  "spokenForm": "It does not speak Portuguese every day."
+                },
+                {
+                  "id": "speak-present-negative-5",
+                  "person": "we",
+                  "text": "We do not speak Portuguese every day.",
+                  "spokenForm": "We do not speak Portuguese every day."
+                },
+                {
+                  "id": "speak-present-negative-6",
+                  "person": "they",
+                  "text": "They do not speak Portuguese every day.",
+                  "spokenForm": "They do not speak Portuguese every day."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "speak-present-interrogative-0",
+                  "person": "i",
+                  "text": "do i speak Portuguese every day?",
+                  "spokenForm": "do i speak Portuguese every day?"
+                },
+                {
+                  "id": "speak-present-interrogative-1",
+                  "person": "you",
+                  "text": "do you speak Portuguese every day?",
+                  "spokenForm": "do you speak Portuguese every day?"
+                },
+                {
+                  "id": "speak-present-interrogative-2",
+                  "person": "he",
+                  "text": "does he speak Portuguese every day?",
+                  "spokenForm": "does he speak Portuguese every day?"
+                },
+                {
+                  "id": "speak-present-interrogative-3",
+                  "person": "she",
+                  "text": "does she speak Portuguese every day?",
+                  "spokenForm": "does she speak Portuguese every day?"
+                },
+                {
+                  "id": "speak-present-interrogative-4",
+                  "person": "it",
+                  "text": "does it speak Portuguese every day?",
+                  "spokenForm": "does it speak Portuguese every day?"
+                },
+                {
+                  "id": "speak-present-interrogative-5",
+                  "person": "we",
+                  "text": "do we speak Portuguese every day?",
+                  "spokenForm": "do we speak Portuguese every day?"
+                },
+                {
+                  "id": "speak-present-interrogative-6",
+                  "person": "they",
+                  "text": "do they speak Portuguese every day?",
+                  "spokenForm": "do they speak Portuguese every day?"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "past",
+          "title": "Simple Past",
+          "order": 2,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "speak-past-affirmative-0",
+                  "person": "i",
+                  "text": "I spoke Portuguese yesterday.",
+                  "spokenForm": "I spoke Portuguese yesterday."
+                },
+                {
+                  "id": "speak-past-affirmative-1",
+                  "person": "you",
+                  "text": "You spoke Portuguese yesterday.",
+                  "spokenForm": "You spoke Portuguese yesterday."
+                },
+                {
+                  "id": "speak-past-affirmative-2",
+                  "person": "he",
+                  "text": "He spoke Portuguese yesterday.",
+                  "spokenForm": "He spoke Portuguese yesterday."
+                },
+                {
+                  "id": "speak-past-affirmative-3",
+                  "person": "she",
+                  "text": "She spoke Portuguese yesterday.",
+                  "spokenForm": "She spoke Portuguese yesterday."
+                },
+                {
+                  "id": "speak-past-affirmative-4",
+                  "person": "it",
+                  "text": "It spoke Portuguese yesterday.",
+                  "spokenForm": "It spoke Portuguese yesterday."
+                },
+                {
+                  "id": "speak-past-affirmative-5",
+                  "person": "we",
+                  "text": "We spoke Portuguese yesterday.",
+                  "spokenForm": "We spoke Portuguese yesterday."
+                },
+                {
+                  "id": "speak-past-affirmative-6",
+                  "person": "they",
+                  "text": "They spoke Portuguese yesterday.",
+                  "spokenForm": "They spoke Portuguese yesterday."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "speak-past-negative-0",
+                  "person": "i",
+                  "text": "I did not speak Portuguese yesterday.",
+                  "spokenForm": "I did not speak Portuguese yesterday."
+                },
+                {
+                  "id": "speak-past-negative-1",
+                  "person": "you",
+                  "text": "You did not speak Portuguese yesterday.",
+                  "spokenForm": "You did not speak Portuguese yesterday."
+                },
+                {
+                  "id": "speak-past-negative-2",
+                  "person": "he",
+                  "text": "He did not speak Portuguese yesterday.",
+                  "spokenForm": "He did not speak Portuguese yesterday."
+                },
+                {
+                  "id": "speak-past-negative-3",
+                  "person": "she",
+                  "text": "She did not speak Portuguese yesterday.",
+                  "spokenForm": "She did not speak Portuguese yesterday."
+                },
+                {
+                  "id": "speak-past-negative-4",
+                  "person": "it",
+                  "text": "It did not speak Portuguese yesterday.",
+                  "spokenForm": "It did not speak Portuguese yesterday."
+                },
+                {
+                  "id": "speak-past-negative-5",
+                  "person": "we",
+                  "text": "We did not speak Portuguese yesterday.",
+                  "spokenForm": "We did not speak Portuguese yesterday."
+                },
+                {
+                  "id": "speak-past-negative-6",
+                  "person": "they",
+                  "text": "They did not speak Portuguese yesterday.",
+                  "spokenForm": "They did not speak Portuguese yesterday."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "speak-past-interrogative-0",
+                  "person": "i",
+                  "text": "did i speak Portuguese yesterday?",
+                  "spokenForm": "did i speak Portuguese yesterday?"
+                },
+                {
+                  "id": "speak-past-interrogative-1",
+                  "person": "you",
+                  "text": "did you speak Portuguese yesterday?",
+                  "spokenForm": "did you speak Portuguese yesterday?"
+                },
+                {
+                  "id": "speak-past-interrogative-2",
+                  "person": "he",
+                  "text": "did he speak Portuguese yesterday?",
+                  "spokenForm": "did he speak Portuguese yesterday?"
+                },
+                {
+                  "id": "speak-past-interrogative-3",
+                  "person": "she",
+                  "text": "did she speak Portuguese yesterday?",
+                  "spokenForm": "did she speak Portuguese yesterday?"
+                },
+                {
+                  "id": "speak-past-interrogative-4",
+                  "person": "it",
+                  "text": "did it speak Portuguese yesterday?",
+                  "spokenForm": "did it speak Portuguese yesterday?"
+                },
+                {
+                  "id": "speak-past-interrogative-5",
+                  "person": "we",
+                  "text": "did we speak Portuguese yesterday?",
+                  "spokenForm": "did we speak Portuguese yesterday?"
+                },
+                {
+                  "id": "speak-past-interrogative-6",
+                  "person": "they",
+                  "text": "did they speak Portuguese yesterday?",
+                  "spokenForm": "did they speak Portuguese yesterday?"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "future",
+          "title": "Future with will",
+          "order": 3,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "speak-future-affirmative-0",
+                  "person": "i",
+                  "text": "I will speak Portuguese tomorrow.",
+                  "spokenForm": "I will speak Portuguese tomorrow."
+                },
+                {
+                  "id": "speak-future-affirmative-1",
+                  "person": "you",
+                  "text": "You will speak Portuguese tomorrow.",
+                  "spokenForm": "You will speak Portuguese tomorrow."
+                },
+                {
+                  "id": "speak-future-affirmative-2",
+                  "person": "he",
+                  "text": "He will speak Portuguese tomorrow.",
+                  "spokenForm": "He will speak Portuguese tomorrow."
+                },
+                {
+                  "id": "speak-future-affirmative-3",
+                  "person": "she",
+                  "text": "She will speak Portuguese tomorrow.",
+                  "spokenForm": "She will speak Portuguese tomorrow."
+                },
+                {
+                  "id": "speak-future-affirmative-4",
+                  "person": "it",
+                  "text": "It will speak Portuguese tomorrow.",
+                  "spokenForm": "It will speak Portuguese tomorrow."
+                },
+                {
+                  "id": "speak-future-affirmative-5",
+                  "person": "we",
+                  "text": "We will speak Portuguese tomorrow.",
+                  "spokenForm": "We will speak Portuguese tomorrow."
+                },
+                {
+                  "id": "speak-future-affirmative-6",
+                  "person": "they",
+                  "text": "They will speak Portuguese tomorrow.",
+                  "spokenForm": "They will speak Portuguese tomorrow."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "speak-future-negative-0",
+                  "person": "i",
+                  "text": "I will not speak Portuguese tomorrow.",
+                  "spokenForm": "I will not speak Portuguese tomorrow."
+                },
+                {
+                  "id": "speak-future-negative-1",
+                  "person": "you",
+                  "text": "You will not speak Portuguese tomorrow.",
+                  "spokenForm": "You will not speak Portuguese tomorrow."
+                },
+                {
+                  "id": "speak-future-negative-2",
+                  "person": "he",
+                  "text": "He will not speak Portuguese tomorrow.",
+                  "spokenForm": "He will not speak Portuguese tomorrow."
+                },
+                {
+                  "id": "speak-future-negative-3",
+                  "person": "she",
+                  "text": "She will not speak Portuguese tomorrow.",
+                  "spokenForm": "She will not speak Portuguese tomorrow."
+                },
+                {
+                  "id": "speak-future-negative-4",
+                  "person": "it",
+                  "text": "It will not speak Portuguese tomorrow.",
+                  "spokenForm": "It will not speak Portuguese tomorrow."
+                },
+                {
+                  "id": "speak-future-negative-5",
+                  "person": "we",
+                  "text": "We will not speak Portuguese tomorrow.",
+                  "spokenForm": "We will not speak Portuguese tomorrow."
+                },
+                {
+                  "id": "speak-future-negative-6",
+                  "person": "they",
+                  "text": "They will not speak Portuguese tomorrow.",
+                  "spokenForm": "They will not speak Portuguese tomorrow."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "speak-future-interrogative-0",
+                  "person": "i",
+                  "text": "will i speak Portuguese tomorrow?",
+                  "spokenForm": "will i speak Portuguese tomorrow?"
+                },
+                {
+                  "id": "speak-future-interrogative-1",
+                  "person": "you",
+                  "text": "will you speak Portuguese tomorrow?",
+                  "spokenForm": "will you speak Portuguese tomorrow?"
+                },
+                {
+                  "id": "speak-future-interrogative-2",
+                  "person": "he",
+                  "text": "will he speak Portuguese tomorrow?",
+                  "spokenForm": "will he speak Portuguese tomorrow?"
+                },
+                {
+                  "id": "speak-future-interrogative-3",
+                  "person": "she",
+                  "text": "will she speak Portuguese tomorrow?",
+                  "spokenForm": "will she speak Portuguese tomorrow?"
+                },
+                {
+                  "id": "speak-future-interrogative-4",
+                  "person": "it",
+                  "text": "will it speak Portuguese tomorrow?",
+                  "spokenForm": "will it speak Portuguese tomorrow?"
+                },
+                {
+                  "id": "speak-future-interrogative-5",
+                  "person": "we",
+                  "text": "will we speak Portuguese tomorrow?",
+                  "spokenForm": "will we speak Portuguese tomorrow?"
+                },
+                {
+                  "id": "speak-future-interrogative-6",
+                  "person": "they",
+                  "text": "will they speak Portuguese tomorrow?",
+                  "spokenForm": "will they speak Portuguese tomorrow?"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "title": "live",
+      "order": 10,
+      "groups": [
+        {
+          "id": "present",
+          "title": "Simple Present",
+          "order": 1,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "live-present-affirmative-0",
+                  "person": "i",
+                  "text": "I live here every day.",
+                  "spokenForm": "I live here every day."
+                },
+                {
+                  "id": "live-present-affirmative-1",
+                  "person": "you",
+                  "text": "You live here every day.",
+                  "spokenForm": "You live here every day."
+                },
+                {
+                  "id": "live-present-affirmative-2",
+                  "person": "he",
+                  "text": "He lives here every day.",
+                  "spokenForm": "He lives here every day."
+                },
+                {
+                  "id": "live-present-affirmative-3",
+                  "person": "she",
+                  "text": "She lives here every day.",
+                  "spokenForm": "She lives here every day."
+                },
+                {
+                  "id": "live-present-affirmative-4",
+                  "person": "it",
+                  "text": "It lives here every day.",
+                  "spokenForm": "It lives here every day."
+                },
+                {
+                  "id": "live-present-affirmative-5",
+                  "person": "we",
+                  "text": "We live here every day.",
+                  "spokenForm": "We live here every day."
+                },
+                {
+                  "id": "live-present-affirmative-6",
+                  "person": "they",
+                  "text": "They live here every day.",
+                  "spokenForm": "They live here every day."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "live-present-negative-0",
+                  "person": "i",
+                  "text": "I do not live here every day.",
+                  "spokenForm": "I do not live here every day."
+                },
+                {
+                  "id": "live-present-negative-1",
+                  "person": "you",
+                  "text": "You do not live here every day.",
+                  "spokenForm": "You do not live here every day."
+                },
+                {
+                  "id": "live-present-negative-2",
+                  "person": "he",
+                  "text": "He does not live here every day.",
+                  "spokenForm": "He does not live here every day."
+                },
+                {
+                  "id": "live-present-negative-3",
+                  "person": "she",
+                  "text": "She does not live here every day.",
+                  "spokenForm": "She does not live here every day."
+                },
+                {
+                  "id": "live-present-negative-4",
+                  "person": "it",
+                  "text": "It does not live here every day.",
+                  "spokenForm": "It does not live here every day."
+                },
+                {
+                  "id": "live-present-negative-5",
+                  "person": "we",
+                  "text": "We do not live here every day.",
+                  "spokenForm": "We do not live here every day."
+                },
+                {
+                  "id": "live-present-negative-6",
+                  "person": "they",
+                  "text": "They do not live here every day.",
+                  "spokenForm": "They do not live here every day."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "live-present-interrogative-0",
+                  "person": "i",
+                  "text": "do i live here every day?",
+                  "spokenForm": "do i live here every day?"
+                },
+                {
+                  "id": "live-present-interrogative-1",
+                  "person": "you",
+                  "text": "do you live here every day?",
+                  "spokenForm": "do you live here every day?"
+                },
+                {
+                  "id": "live-present-interrogative-2",
+                  "person": "he",
+                  "text": "does he live here every day?",
+                  "spokenForm": "does he live here every day?"
+                },
+                {
+                  "id": "live-present-interrogative-3",
+                  "person": "she",
+                  "text": "does she live here every day?",
+                  "spokenForm": "does she live here every day?"
+                },
+                {
+                  "id": "live-present-interrogative-4",
+                  "person": "it",
+                  "text": "does it live here every day?",
+                  "spokenForm": "does it live here every day?"
+                },
+                {
+                  "id": "live-present-interrogative-5",
+                  "person": "we",
+                  "text": "do we live here every day?",
+                  "spokenForm": "do we live here every day?"
+                },
+                {
+                  "id": "live-present-interrogative-6",
+                  "person": "they",
+                  "text": "do they live here every day?",
+                  "spokenForm": "do they live here every day?"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "past",
+          "title": "Simple Past",
+          "order": 2,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "live-past-affirmative-0",
+                  "person": "i",
+                  "text": "I lived here yesterday.",
+                  "spokenForm": "I lived here yesterday."
+                },
+                {
+                  "id": "live-past-affirmative-1",
+                  "person": "you",
+                  "text": "You lived here yesterday.",
+                  "spokenForm": "You lived here yesterday."
+                },
+                {
+                  "id": "live-past-affirmative-2",
+                  "person": "he",
+                  "text": "He lived here yesterday.",
+                  "spokenForm": "He lived here yesterday."
+                },
+                {
+                  "id": "live-past-affirmative-3",
+                  "person": "she",
+                  "text": "She lived here yesterday.",
+                  "spokenForm": "She lived here yesterday."
+                },
+                {
+                  "id": "live-past-affirmative-4",
+                  "person": "it",
+                  "text": "It lived here yesterday.",
+                  "spokenForm": "It lived here yesterday."
+                },
+                {
+                  "id": "live-past-affirmative-5",
+                  "person": "we",
+                  "text": "We lived here yesterday.",
+                  "spokenForm": "We lived here yesterday."
+                },
+                {
+                  "id": "live-past-affirmative-6",
+                  "person": "they",
+                  "text": "They lived here yesterday.",
+                  "spokenForm": "They lived here yesterday."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "live-past-negative-0",
+                  "person": "i",
+                  "text": "I did not live here yesterday.",
+                  "spokenForm": "I did not live here yesterday."
+                },
+                {
+                  "id": "live-past-negative-1",
+                  "person": "you",
+                  "text": "You did not live here yesterday.",
+                  "spokenForm": "You did not live here yesterday."
+                },
+                {
+                  "id": "live-past-negative-2",
+                  "person": "he",
+                  "text": "He did not live here yesterday.",
+                  "spokenForm": "He did not live here yesterday."
+                },
+                {
+                  "id": "live-past-negative-3",
+                  "person": "she",
+                  "text": "She did not live here yesterday.",
+                  "spokenForm": "She did not live here yesterday."
+                },
+                {
+                  "id": "live-past-negative-4",
+                  "person": "it",
+                  "text": "It did not live here yesterday.",
+                  "spokenForm": "It did not live here yesterday."
+                },
+                {
+                  "id": "live-past-negative-5",
+                  "person": "we",
+                  "text": "We did not live here yesterday.",
+                  "spokenForm": "We did not live here yesterday."
+                },
+                {
+                  "id": "live-past-negative-6",
+                  "person": "they",
+                  "text": "They did not live here yesterday.",
+                  "spokenForm": "They did not live here yesterday."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "live-past-interrogative-0",
+                  "person": "i",
+                  "text": "did i live here yesterday?",
+                  "spokenForm": "did i live here yesterday?"
+                },
+                {
+                  "id": "live-past-interrogative-1",
+                  "person": "you",
+                  "text": "did you live here yesterday?",
+                  "spokenForm": "did you live here yesterday?"
+                },
+                {
+                  "id": "live-past-interrogative-2",
+                  "person": "he",
+                  "text": "did he live here yesterday?",
+                  "spokenForm": "did he live here yesterday?"
+                },
+                {
+                  "id": "live-past-interrogative-3",
+                  "person": "she",
+                  "text": "did she live here yesterday?",
+                  "spokenForm": "did she live here yesterday?"
+                },
+                {
+                  "id": "live-past-interrogative-4",
+                  "person": "it",
+                  "text": "did it live here yesterday?",
+                  "spokenForm": "did it live here yesterday?"
+                },
+                {
+                  "id": "live-past-interrogative-5",
+                  "person": "we",
+                  "text": "did we live here yesterday?",
+                  "spokenForm": "did we live here yesterday?"
+                },
+                {
+                  "id": "live-past-interrogative-6",
+                  "person": "they",
+                  "text": "did they live here yesterday?",
+                  "spokenForm": "did they live here yesterday?"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "future",
+          "title": "Future with will",
+          "order": 3,
+          "variations": [
+            {
+              "id": "affirmative",
+              "label": "affirmative",
+              "examples": [
+                {
+                  "id": "live-future-affirmative-0",
+                  "person": "i",
+                  "text": "I will live here tomorrow.",
+                  "spokenForm": "I will live here tomorrow."
+                },
+                {
+                  "id": "live-future-affirmative-1",
+                  "person": "you",
+                  "text": "You will live here tomorrow.",
+                  "spokenForm": "You will live here tomorrow."
+                },
+                {
+                  "id": "live-future-affirmative-2",
+                  "person": "he",
+                  "text": "He will live here tomorrow.",
+                  "spokenForm": "He will live here tomorrow."
+                },
+                {
+                  "id": "live-future-affirmative-3",
+                  "person": "she",
+                  "text": "She will live here tomorrow.",
+                  "spokenForm": "She will live here tomorrow."
+                },
+                {
+                  "id": "live-future-affirmative-4",
+                  "person": "it",
+                  "text": "It will live here tomorrow.",
+                  "spokenForm": "It will live here tomorrow."
+                },
+                {
+                  "id": "live-future-affirmative-5",
+                  "person": "we",
+                  "text": "We will live here tomorrow.",
+                  "spokenForm": "We will live here tomorrow."
+                },
+                {
+                  "id": "live-future-affirmative-6",
+                  "person": "they",
+                  "text": "They will live here tomorrow.",
+                  "spokenForm": "They will live here tomorrow."
+                }
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "negative",
+              "examples": [
+                {
+                  "id": "live-future-negative-0",
+                  "person": "i",
+                  "text": "I will not live here tomorrow.",
+                  "spokenForm": "I will not live here tomorrow."
+                },
+                {
+                  "id": "live-future-negative-1",
+                  "person": "you",
+                  "text": "You will not live here tomorrow.",
+                  "spokenForm": "You will not live here tomorrow."
+                },
+                {
+                  "id": "live-future-negative-2",
+                  "person": "he",
+                  "text": "He will not live here tomorrow.",
+                  "spokenForm": "He will not live here tomorrow."
+                },
+                {
+                  "id": "live-future-negative-3",
+                  "person": "she",
+                  "text": "She will not live here tomorrow.",
+                  "spokenForm": "She will not live here tomorrow."
+                },
+                {
+                  "id": "live-future-negative-4",
+                  "person": "it",
+                  "text": "It will not live here tomorrow.",
+                  "spokenForm": "It will not live here tomorrow."
+                },
+                {
+                  "id": "live-future-negative-5",
+                  "person": "we",
+                  "text": "We will not live here tomorrow.",
+                  "spokenForm": "We will not live here tomorrow."
+                },
+                {
+                  "id": "live-future-negative-6",
+                  "person": "they",
+                  "text": "They will not live here tomorrow.",
+                  "spokenForm": "They will not live here tomorrow."
+                }
+              ]
+            },
+            {
+              "id": "interrogative",
+              "label": "interrogative",
+              "examples": [
+                {
+                  "id": "live-future-interrogative-0",
+                  "person": "i",
+                  "text": "will i live here tomorrow?",
+                  "spokenForm": "will i live here tomorrow?"
+                },
+                {
+                  "id": "live-future-interrogative-1",
+                  "person": "you",
+                  "text": "will you live here tomorrow?",
+                  "spokenForm": "will you live here tomorrow?"
+                },
+                {
+                  "id": "live-future-interrogative-2",
+                  "person": "he",
+                  "text": "will he live here tomorrow?",
+                  "spokenForm": "will he live here tomorrow?"
+                },
+                {
+                  "id": "live-future-interrogative-3",
+                  "person": "she",
+                  "text": "will she live here tomorrow?",
+                  "spokenForm": "will she live here tomorrow?"
+                },
+                {
+                  "id": "live-future-interrogative-4",
+                  "person": "it",
+                  "text": "will it live here tomorrow?",
+                  "spokenForm": "will it live here tomorrow?"
+                },
+                {
+                  "id": "live-future-interrogative-5",
+                  "person": "we",
+                  "text": "will we live here tomorrow?",
+                  "spokenForm": "will we live here tomorrow?"
+                },
+                {
+                  "id": "live-future-interrogative-6",
+                  "person": "they",
+                  "text": "will they live here tomorrow?",
+                  "spokenForm": "will they live here tomorrow?"
+                }
+              ]
             }
           ]
         }

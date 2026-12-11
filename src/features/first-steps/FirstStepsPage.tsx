@@ -5,7 +5,8 @@ type Unit = { id: string; file: string; title: string; order: number; enabled: b
 type Manifest = { language: string; title: string; units: Unit[] };
 type Entry = { id: string; symbol?: string; form?: string; text?: string; writtenForm?: string; spokenForm?: string; person?: string; value?: number; level?: string; type?: string };
 type Group = { id: string; title: string; order?: number; items?: Entry[]; variations?: { id: string; label: string; examples: Entry[] }[] };
-type UnitData = { title: string; items?: Entry[]; groups?: Group[] };
+type Verb = { id: string; title: string; order: number; groups: Group[] };
+type UnitData = { title: string; items?: Entry[]; groups?: Group[]; verbs?: Verb[] };
 type GlobalManifest = { defaultLanguage: string; languages: { language: string; manifest: string; enabled: boolean }[] };
 
 const BASE = "/primeiros-passos/";
@@ -67,6 +68,7 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
   const [content, setContent] = useState<UnitData | null>(null);
   const [sourceContent, setSourceContent] = useState<UnitData | null>(null);
   const [groupId, setGroupId] = useState<string>("all");
+  const [verbId, setVerbId] = useState<string>("work");
   const [variationId, setVariationId] = useState<string>("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -91,7 +93,7 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
   useEffect(() => {
     if (!selected || !manifest) return;
     const controller = new AbortController();
-    setContent(null); setSourceContent(null); setError(""); setLoading(true); setGroupId("all"); setVariationId("all");
+    setContent(null); setSourceContent(null); setError(""); setLoading(true); setGroupId("all"); setVariationId("all"); setVerbId("work");
     Promise.all([readJson<UnitData>(manifest.language + "/" + selected.file, controller.signal),
       readJson<UnitData>(sourceLanguage + "/" + selected.file, controller.signal)])
       .then(([target, origin]) => { if (!controller.signal.aborted) { setContent(target); setSourceContent(origin); } })
@@ -100,11 +102,14 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
     return () => controller.abort();
   }, [selected, manifest, sourceLanguage, reload]);
 
-  const groups = useMemo(() => [...(content?.groups ?? [])].sort((a,b) => (a.order ?? 0) - (b.order ?? 0)), [content]);
+  const verbs = content?.verbs ?? [];
+  const activeVerb = verbs.find(verb => verb.id === verbId) ?? verbs[0];
+  const groups = useMemo(() => [...(activeVerb?.groups ?? content?.groups ?? [])].sort((a,b) => (a.order ?? 0) - (b.order ?? 0)), [content, activeVerb]);
   const currentGroups = groupId === "all" ? groups : groups.filter(group => group.id === groupId);
   const entries = content?.items ?? currentGroups.flatMap(group => group.items ?? group.variations?.filter(v => variationId === "all" || variationId === v.id).flatMap(v => v.examples) ?? []);
   const variations = groups.find(group => group.id === groupId)?.variations ?? [];
-  const originGroups = sourceContent?.groups ?? [];
+  const originGroups = sourceContent?.verbs?.find(verb => verb.id === verbId)?.groups ?? sourceContent?.groups ?? [];
+  const originVerbTitle = (id: string) => sourceContent?.verbs?.find(verb => verb.id === id)?.title ?? verbs.find(verb => verb.id === id)?.title ?? id;
   const originTitle = (id: string) => sourceManifest?.units.find(unit => unit.id === id)?.title ?? manifest?.units.find(unit => unit.id === id)?.title ?? id;
   const originGroupTitle = (id: string) => originGroups.find(group => group.id === id)?.title ?? groups.find(group => group.id === id)?.title ?? id;
   const originVariationLabel = (id: string) => originGroups.flatMap(group => group.variations ?? []).find(v => v.id === id)?.label ?? id;
@@ -136,6 +141,8 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
     </div>}
     {selected && content && sourceContent && <>
       {groups.length > 0 && <div className="first-steps-filters">
+        {selected.id === "sentence-structures" && verbs.length > 0 && <><label htmlFor="first-steps-verb">{({ "pt-BR": "Verbo", "en-US": "Verb", "es-ES": "Verbo", "fr-FR": "Verbe" } as Record<string,string>)[sourceLanguage] ?? "Verbo"}</label><select id="first-steps-verb" value={verbId} onChange={e => { setVerbId(e.target.value); setGroupId("all"); setVariationId("all"); }}>{verbs.map(verb => <option key={verb.id} value={verb.id}>{originVerbTitle(verb.id)}</option>)}</select></>}
+
         <label htmlFor="first-steps-group">{ui.groups}</label>
         <select id="first-steps-group" value={groupId} onChange={e => { setGroupId(e.target.value); setVariationId("all"); }}>
           <option value="all">{ui.all}</option>
@@ -150,7 +157,7 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
       <div className="first-steps-entries">
         {entries.map((entry,index) => {
           const primary = display(entry);
-          const corresponding = originFor(entry, selected.id, content, sourceContent, language, sourceLanguage);
+          const corresponding = originFor(entry, selected.id, activeVerb ? { ...content, groups } : content, sourceContent.verbs?.length ? { ...sourceContent, groups: originGroups } : sourceContent, language, sourceLanguage);
           return <article key={entry.id + "-" + index} className="first-steps-entry">
             <div className="first-steps-entry-text">
               <span className="first-steps-origin" lang={sourceLanguage}><small>{sourceLanguage}</small>{corresponding ? display(corresponding) : "—"}</span>
