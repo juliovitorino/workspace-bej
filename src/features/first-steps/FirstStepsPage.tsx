@@ -105,7 +105,8 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
   function speak(entry: Entry) {
     if (!("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
-    const text = display(entry) || entry.spokenForm || "";
+    // Alphabet cards display the symbol, but must synthesize the letter name.
+    const text = selected?.id === "alphabet" ? (entry.spokenForm || display(entry)) : (display(entry) || entry.spokenForm || "");
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = language;
     window.speechSynthesis.speak(utterance);
