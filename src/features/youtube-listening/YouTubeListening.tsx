@@ -17,6 +17,15 @@ const copy = {
 
 type TimerState = "idle" | "running" | "paused" | "saving";
 const DRAFT_KEY = "bej-youtube-listening-draft-v1";
+const SLEEP_SETTINGS_KEY = "bej-youtube-listening-sleep-protection-v1";
+const SLEEP_LIMITS = [15, 30, 45, 60] as const;
+type SleepSettings = { enabled: boolean; minutes: number };
+function readSleepSettings(): SleepSettings {
+  try {
+    const value = JSON.parse(localStorage.getItem(SLEEP_SETTINGS_KEY) ?? "null") as Partial<SleepSettings> | null;
+    return { enabled: value?.enabled === true, minutes: SLEEP_LIMITS.includes(value?.minutes as typeof SLEEP_LIMITS[number]) ? value!.minutes! : 30 };
+  } catch { return { enabled: false, minutes: 30 }; }
+}
 const format = (seconds: number) => [Math.floor(seconds / 3600), Math.floor(seconds % 3600 / 60), seconds % 60].map(n => String(n).padStart(2, "0")).join(":");
 export function YouTubeListening({ language }: { language: StudentLanguage }) {
   const { i18n } = useTranslation();
@@ -35,28 +44,51 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
   const [expandedPersonalId, setExpandedPersonalId] = useState<string | null>(null);
   const [timer, setTimer] = useState<TimerState>("idle");
   const [seconds, setSeconds] = useState(0);
+  const [sleepSettings, setSleepSettings] = useState<SleepSettings>(readSleepSettings);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const timerRef = useRef({ state: "idle" as TimerState, elapsedMs: 0, runningSince: 0, startedAt: "", videoId: "" });
+  const timerRef = useRef({ state: "idle" as TimerState, elapsedMs: 0, runningSince: 0, startedAt: "", videoId: "", sleepEnabled: false, sleepLimitMs: 0 });
   const current = timerRef.current;
+  function activeElapsed(t = timerRef.current) {
+    return t.elapsedMs + (t.state === "running" ? Math.max(0, Date.now() - t.runningSince) : 0);
+  }
+  function discardExpired() {
+    const t = timerRef.current;
+    if (t.state === "idle" || t.state === "saving" || !t.sleepEnabled || activeElapsed(t) < t.sleepLimitMs) return false;
+    Object.assign(t, { state: "idle", elapsedMs: 0, runningSince: 0, startedAt: "", videoId: "", sleepEnabled: false, sleepLimitMs: 0 });
+    sessionStorage.removeItem(DRAFT_KEY);
+    setTimer("idle"); setSeconds(0); setError(""); setMessage(sleepCopy.expired);
+    return true;
+  }
+  function updateSleepSettings(next: SleepSettings) {
+    setSleepSettings(next);
+    localStorage.setItem(SLEEP_SETTINGS_KEY, JSON.stringify(next));
+  }
   function saveDraft() {
     const t = timerRef.current;
     if (t.state === "idle") { sessionStorage.removeItem(DRAFT_KEY); return; }
-    if (t.state === "running") {
+    if (t.state === "running" && !t.sleepEnabled) {
       t.elapsedMs += Math.max(0, Date.now() - t.runningSince);
       t.runningSince = 0; t.state = "paused";
     }
-    sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ elapsedMs: t.elapsedMs, startedAt: t.startedAt, videoId: t.videoId, language }));
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ elapsedMs: t.elapsedMs, runningSince: t.runningSince, state: t.state, sleepEnabled: t.sleepEnabled, sleepLimitMs: t.sleepLimitMs, startedAt: t.startedAt, videoId: t.videoId, language }));
   }
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem(DRAFT_KEY);
       if (!raw) return;
-      const draft = JSON.parse(raw) as { elapsedMs: number; startedAt: string; videoId: string; language: string };
+      const draft = JSON.parse(raw) as { elapsedMs: number; runningSince?: number; state?: string; sleepEnabled?: boolean; sleepLimitMs?: number; startedAt: string; videoId: string; language: string };
       if (draft.language !== language || !Number.isSafeInteger(draft.elapsedMs) || draft.elapsedMs < 0 ||
         !Number.isFinite(Date.parse(draft.startedAt)) || !/^[a-zA-Z0-9_-]{11}$/.test(draft.videoId)) return;
-      Object.assign(timerRef.current, { state: "paused", elapsedMs: draft.elapsedMs, runningSince: 0, startedAt: draft.startedAt, videoId: draft.videoId });
-      setTimer("paused"); setSeconds(Math.floor(draft.elapsedMs / 1000));
+      const protectedSession = draft.sleepEnabled === true;
+      const limit = protectedSession && Number.isFinite(draft.sleepLimitMs) && (draft.sleepLimitMs ?? 0) > 0 ? draft.sleepLimitMs! : 0;
+      // A protected session keeps accruing real elapsed time across page suspension/reload.
+      const elapsed = draft.elapsedMs + (protectedSession && draft.state === "running" && Number.isFinite(draft.runningSince) && (draft.runningSince ?? 0) > 0 ? Math.max(0, Date.now() - draft.runningSince!) : 0);
+      if (protectedSession && (!limit || elapsed >= limit)) {
+        sessionStorage.removeItem(DRAFT_KEY); setMessage(sleepCopy.expired); return;
+      }
+      Object.assign(timerRef.current, { state: "paused", elapsedMs: elapsed, runningSince: 0, startedAt: draft.startedAt, videoId: draft.videoId, sleepEnabled: protectedSession, sleepLimitMs: limit });
+      setTimer("paused"); setSeconds(Math.floor(elapsed / 1000));
       setSelectedId(readYouTubeListeningLibrary().videos.find(v => v.youtubeVideoId === draft.videoId && v.language === language && !v.deletedAt)?.id ?? `curadoria:${draft.videoId}`);
       setMessage(ui.recovered);
     } catch { /* A malformed draft must not block the library. */ }
@@ -85,10 +117,12 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
   useEffect(() => {
     const interval = window.setInterval(() => {
       const t = timerRef.current;
-      setSeconds(Math.floor((t.elapsedMs + (t.state === "running" ? Math.max(0, Date.now() - t.runningSince) : 0)) / 1000));
+      if (discardExpired()) return;
+      setSeconds(Math.floor(activeElapsed(t) / 1000));
     }, 250);
     const onVisibility = () => {
-      if (document.hidden && timerRef.current.state === "running") pause();
+      if (document.hidden && timerRef.current.state === "running" && !timerRef.current.sleepEnabled) pause();
+      if (!document.hidden) discardExpired();
     };
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       if (timerRef.current.state !== "idle") { event.preventDefault(); event.returnValue = ""; }
@@ -143,29 +177,33 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
   function start() {
     if (!selected || current.state !== "idle") return;
     const now = Date.now();
-    Object.assign(current, { state: "running", elapsedMs: 0, runningSince: now, startedAt: new Date(now).toISOString(), videoId: selected.youtubeVideoId });
+    Object.assign(current, { state: "running", elapsedMs: 0, runningSince: now, startedAt: new Date(now).toISOString(), videoId: selected.youtubeVideoId, sleepEnabled: sleepSettings.enabled, sleepLimitMs: sleepSettings.enabled ? sleepSettings.minutes * 60_000 : 0 });
     setSeconds(0); setTimer("running"); setError(""); setMessage("");
-    sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ elapsedMs: 0, startedAt: current.startedAt, videoId: current.videoId, language }));
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ elapsedMs: 0, runningSince: now, state: "running", sleepEnabled: current.sleepEnabled, sleepLimitMs: current.sleepLimitMs, startedAt: current.startedAt, videoId: current.videoId, language }));
   }
   function pause() {
     const t = timerRef.current;
-    if (t.state !== "running") return;
+    if (t.state !== "running" || discardExpired()) return;
     t.elapsedMs += Math.max(0, Date.now() - t.runningSince);
     t.runningSince = 0; t.state = "paused"; setTimer("paused"); setSeconds(Math.floor(t.elapsedMs / 1000));
     saveDraft();
   }
   function resume() {
-    if (current.state !== "paused") return;
+    if (current.state !== "paused" || discardExpired()) return;
     current.runningSince = Date.now(); current.state = "running"; setTimer("running");
+    if (current.sleepEnabled) saveDraft();
   }
   async function stop() {
     const t = timerRef.current;
-    if (t.state === "idle" || t.state === "saving") return;
-    if (t.state === "running") pause();
+    if (t.state === "idle" || t.state === "saving" || discardExpired()) return;
+    if (t.state === "running") {
+      if (discardExpired()) return;
+      pause();
+    }
     t.state = "saving"; setTimer("saving"); setError("");
     const duration = Math.floor(t.elapsedMs / 1000);
     if (duration < 1) {
-      Object.assign(t, { state: "idle", elapsedMs: 0, runningSince: 0, startedAt: "", videoId: "" });
+      Object.assign(t, { state: "idle", elapsedMs: 0, runningSince: 0, startedAt: "", videoId: "", sleepEnabled: false, sleepLimitMs: 0 });
       sessionStorage.removeItem(DRAFT_KEY); setTimer("idle"); setSeconds(0); setMessage(ui.tooShort);
       return;
     }
@@ -180,7 +218,7 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
           dailySeconds: { [localDay(new Date(endedAt))]: duration }, note: `YouTube: ${youtubeVideoId}`,
         }] }
       }), "youtube-listening");
-      Object.assign(t, { state: "idle", elapsedMs: 0, runningSince: 0, startedAt: "", videoId: "" });
+      Object.assign(t, { state: "idle", elapsedMs: 0, runningSince: 0, startedAt: "", videoId: "", sleepEnabled: false, sleepLimitMs: 0 });
       sessionStorage.removeItem(DRAFT_KEY); setTimer("idle"); setSeconds(0); setMessage(ui.saved.replace("{time}", format(duration)));
     } catch (e) {
       t.state = "paused"; setTimer("paused");
@@ -188,6 +226,12 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
       setError(e instanceof Error ? e.message : ui.saveError);
     }
   }
+  const sleepCopy = ({
+    "pt-BR": { label: "Proteção contra sono", enable: "Ativar proteção", limit: "Tempo máximo da sessão", description: "Com a proteção ligada, pressione Stop antes do limite. Caso contrário, 100% da sessão será descartada.", locked: "A configuração fica bloqueada durante a sessão.", expired: "Sessão invalidada — proteção contra sono. O limite foi atingido sem Stop. Nenhum tempo foi registrado." },
+    "en-US": { label: "Sleep protection", enable: "Enable protection", limit: "Maximum session time", description: "With protection enabled, press Stop before the limit or the entire session will be discarded.", locked: "Settings are locked during a session.", expired: "Session discarded — sleep protection. The limit was reached without Stop. No study time was recorded." },
+    "es-ES": { label: "Protección contra el sueño", enable: "Activar protección", limit: "Tiempo máximo de sesión", description: "Con la protección activada, pulsa Detener antes del límite o se descartará toda la sesión.", locked: "La configuración se bloquea durante la sesión.", expired: "Sesión descartada: se alcanzó el límite sin pulsar Detener. No se registró tiempo." },
+    "fr-FR": { label: "Protection contre le sommeil", enable: "Activer la protection", limit: "Durée maximale de session", description: "Avec la protection activée, appuyez sur Arrêter avant la limite, sinon toute la session sera annulée.", locked: "Les réglages sont verrouillés pendant la session.", expired: "Session annulée : délai atteint sans appuyer sur Arrêter. Aucun temps enregistré." },
+  })[ui.personal === "My Videos" ? "en-US" : ui.personal === "Mis vídeos" ? "es-ES" : ui.personal === "Mes vidéos" ? "fr-FR" : "pt-BR"];
   const favoriteLabel = ui.personal === "My Videos" ? "Favorites" : ui.personal === "Mes vidéos" ? "Favoris" : "Favoritos";
   const starLabel = (active: boolean) => active ? "★" : "☆";
   return <section className="youtube-listening">
@@ -268,6 +312,21 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
             <iframe key={selected.youtubeVideoId} title="YouTube Listening" src={`https://www.youtube-nocookie.com/embed/${selected.youtubeVideoId}?playsinline=1&fs=1`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
           </div>
           <a href={selected.url} target="_blank" rel="noopener noreferrer">{ui.open}</a>
+          <fieldset className="youtube-listening-sleep" disabled={timer !== "idle"}>
+            <legend>{sleepCopy.label}</legend>
+            <label className="youtube-listening-sleep-toggle">
+              <input type="checkbox" role="switch" checked={sleepSettings.enabled} onChange={event => updateSleepSettings({ ...sleepSettings, enabled: event.target.checked })} />
+              <span>{sleepCopy.enable}</span>
+            </label>
+            {sleepSettings.enabled && <>
+              <label htmlFor="youtube-listening-sleep-limit">{sleepCopy.limit}</label>
+              <select id="youtube-listening-sleep-limit" value={sleepSettings.minutes} onChange={event => updateSleepSettings({ ...sleepSettings, minutes: Number(event.target.value) })}>
+                {SLEEP_LIMITS.map(minutes => <option key={minutes} value={minutes}>{minutes} min</option>)}
+              </select>
+              <p>{sleepCopy.description}</p>
+            </>}
+            {timer !== "idle" && <small>{sleepCopy.locked}</small>}
+          </fieldset>
           <div className="youtube-listening-clock" role="timer" aria-label={ui.clock}>{format(seconds)}</div>
           <div className="youtube-listening-actions" role="group" aria-label={ui.controls}>
             <button type="button" onClick={playOrContinue} disabled={timer === "running" || timer === "saving"} title={timer === "paused" ? ui.resume : ui.start} aria-label={timer === "paused" ? ui.resume : ui.start}><ControlIcon lucide name="play" /></button>

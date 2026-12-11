@@ -3428,3 +3428,12 @@ button { color: inherit; }
 }
 
 .youtube-listening-player { width: 100%; max-width: 900px; aspect-ratio: 16 / 9; }
+
+/* YouTube Listening: optional sleep-protection settings. */
+.youtube-listening-sleep { display: grid; gap: .55rem; margin: 1rem 0; padding: .85rem; border: 1px solid var(--border-color, #aaa5); border-radius: 10px; min-width: 0; }
+.youtube-listening-sleep legend { font-weight: 650; padding: 0 .35rem; }
+.youtube-listening-sleep-toggle { display: flex; align-items: center; gap: .6rem; cursor: pointer; }
+.youtube-listening-sleep-toggle input { width: 19px; height: 19px; accent-color: var(--primary-color, #678cbd); }
+.youtube-listening-sleep select { max-width: 160px; padding: .45rem; border-radius: 7px; }
+.youtube-listening-sleep p { margin: .2rem 0; font-size: .9rem; }
+.youtube-listening-sleep:disabled { opacity: .75; }
