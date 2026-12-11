@@ -62,6 +62,54 @@
       "value": 100,
       "writtenForm": "one hundred",
       "spokenForm": "one hundred"
+    },
+    {
+      "id": "number-1000",
+      "value": 1000,
+      "writtenForm": "one thousand",
+      "spokenForm": "one thousand"
+    },
+    {
+      "id": "number-2000",
+      "value": 2000,
+      "writtenForm": "two thousand",
+      "spokenForm": "two thousand"
+    },
+    {
+      "id": "number-10000",
+      "value": 10000,
+      "writtenForm": "ten thousand",
+      "spokenForm": "ten thousand"
+    },
+    {
+      "id": "number-100000",
+      "value": 100000,
+      "writtenForm": "one hundred thousand",
+      "spokenForm": "one hundred thousand"
+    },
+    {
+      "id": "number-1000000",
+      "value": 1000000,
+      "writtenForm": "one million",
+      "spokenForm": "one million"
+    },
+    {
+      "id": "number-2000000",
+      "value": 2000000,
+      "writtenForm": "two million",
+      "spokenForm": "two million"
+    },
+    {
+      "id": "number-1000000000",
+      "value": 1000000000,
+      "writtenForm": "one billion",
+      "spokenForm": "one billion"
+    },
+    {
+      "id": "number-1000000000000",
+      "value": 1000000000000,
+      "writtenForm": "one trillion",
+      "spokenForm": "one trillion"
     }
   ]
 }
