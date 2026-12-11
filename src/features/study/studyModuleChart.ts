@@ -37,7 +37,10 @@ export function moduleChartValues(
             }
           }
         } else {
-          values[`${EXTRA_MODULE_PREFIX}${category}`] = stats.byExtraCategory[category] ?? 0;
+          const key = `${EXTRA_MODULE_PREFIX}${category}`;
+          // YouTube Listening is an internal module shown alongside the external active-listening category.
+          // Add instead of overwriting the internal duration when the same visual row is present.
+          values[key] = (values[key] ?? 0) + (stats.byExtraCategory[category] ?? 0);
         }
       }
     }
