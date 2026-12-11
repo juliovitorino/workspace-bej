@@ -614,3 +614,6 @@
 .small-talk-walk-revealed-answer > strong { display: block; margin-bottom: 10px; color: #a5bfff; font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; }
 .small-talk-walk-revealed-answer > p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
 .small-talk-walk-controls button[aria-pressed="true"] { border-color: #8aaaff; color: #a5bfff; }
+
+/* Session clock is independent of the per-question countdown. */
+.small-talk-walk-study-clock { display: flex; align-items: center; justify-content: center; margin: 12px auto 18px; }
