@@ -68,7 +68,7 @@ export function StudyDriveSync({ allSectionsExpanded }: { allSectionsExpanded?: 
     try {
       const value = (await navigator.clipboard.readText()).trim();
       // Match the existing saveFolder contract, without modifying storage before confirmation.
-      const match = value.match(/(?:drive\\.google\\.com\\/drive\\/(?:u\\/\\d+\\/)?folders\\/)([A-Za-z0-9_-]+)/);
+      const match = value.match(/(?:drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/)([A-Za-z0-9_-]+)/);
       const id = match?.[1] ?? (/^[A-Za-z0-9_-]{15,}$/.test(value) ? value : "");
       if (!id) { setError(t("driveSync.invalidFolder")); return; }
       if (id === folder) { setError(""); setMessage(t("driveSync.folderUnchanged", { defaultValue: "Esta pasta já está configurada." })); return; }
