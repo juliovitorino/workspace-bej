@@ -3437,3 +3437,15 @@ button { color: inherit; }
 .youtube-listening-sleep select { max-width: 160px; padding: .45rem; border-radius: 7px; }
 .youtube-listening-sleep p { margin: .2rem 0; font-size: .9rem; }
 .youtube-listening-sleep:disabled { opacity: .75; }
+
+/* Persistent discarded-session notice: visually prominent on mobile and desktop. */
+.youtube-listening-sleep-alert { display: grid; gap: .65rem; border: 2px solid #c0392b; border-radius: 14px; padding: 1rem; background: color-mix(in srgb, #c0392b 9%, transparent); }
+.youtube-listening-sleep-alert-heading { display: flex; align-items: center; gap: .65rem; }
+.youtube-listening-sleep-alert-heading span { font-size: 1.6rem; }
+.youtube-listening-sleep-alert-heading h3 { margin: 0; font-size: clamp(1.25rem, 4vw, 1.6rem); }
+.youtube-listening-sleep-alert p { margin: 0; }
+.youtube-listening-sleep-alert-total { display: grid; justify-items: center; gap: .3rem; padding: .9rem; border-radius: 10px; background: color-mix(in srgb, currentColor 5%, transparent); text-align: center; }
+.youtube-listening-sleep-alert-total span { font-size: .8rem; font-weight: 650; letter-spacing: .04em; }
+.youtube-listening-sleep-alert-total strong { font-size: clamp(2rem, 7vw, 2.8rem); font-variant-numeric: tabular-nums; color: #c0392b; }
+.youtube-listening-sleep-alert-total small { font-size: .85rem; }
+.youtube-listening-sleep-alert > button { min-height: 44px; justify-self: stretch; }

@@ -18,7 +18,8 @@ const copy = {
 type TimerState = "idle" | "running" | "paused" | "saving";
 const DRAFT_KEY = "bej-youtube-listening-draft-v1";
 const SLEEP_SETTINGS_KEY = "bej-youtube-listening-sleep-protection-v1";
-const SLEEP_LIMITS = [15, 30, 45, 60] as const;
+const SLEEP_ALERT_KEY = "bej-youtube-listening-sleep-discard-alert-v1";
+const SLEEP_LIMITS = [5, 15, 30, 45, 60] as const;
 type SleepSettings = { enabled: boolean; minutes: number };
 function readSleepSettings(): SleepSettings {
   try {
@@ -47,6 +48,17 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
   const [sleepSettings, setSleepSettings] = useState<SleepSettings>(readSleepSettings);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [sleepDiscardAlert, setSleepDiscardAlert] = useState(() => {
+    try { return localStorage.getItem(SLEEP_ALERT_KEY) === "pending"; } catch { return false; }
+  });
+  function showSleepDiscardAlert() {
+    try { localStorage.setItem(SLEEP_ALERT_KEY, "pending"); } catch { /* Still show the alert in this tab. */ }
+    setSleepDiscardAlert(true);
+  }
+  function acknowledgeSleepDiscardAlert() {
+    try { localStorage.removeItem(SLEEP_ALERT_KEY); } catch { /* State still clears in this tab. */ }
+    setSleepDiscardAlert(false);
+  }
   const timerRef = useRef({ state: "idle" as TimerState, elapsedMs: 0, runningSince: 0, startedAt: "", videoId: "", sleepEnabled: false, sleepLimitMs: 0 });
   const current = timerRef.current;
   function activeElapsed(t = timerRef.current) {
@@ -57,7 +69,7 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
     if (t.state === "idle" || t.state === "saving" || !t.sleepEnabled || activeElapsed(t) < t.sleepLimitMs) return false;
     Object.assign(t, { state: "idle", elapsedMs: 0, runningSince: 0, startedAt: "", videoId: "", sleepEnabled: false, sleepLimitMs: 0 });
     sessionStorage.removeItem(DRAFT_KEY);
-    setTimer("idle"); setSeconds(0); setError(""); setMessage(sleepCopy.expired);
+    setTimer("idle"); setSeconds(0); setError(""); showSleepDiscardAlert();
     return true;
   }
   function updateSleepSettings(next: SleepSettings) {
@@ -85,7 +97,7 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
       // A protected session keeps accruing real elapsed time across page suspension/reload.
       const elapsed = draft.elapsedMs + (protectedSession && draft.state === "running" && Number.isFinite(draft.runningSince) && (draft.runningSince ?? 0) > 0 ? Math.max(0, Date.now() - draft.runningSince!) : 0);
       if (protectedSession && (!limit || elapsed >= limit)) {
-        sessionStorage.removeItem(DRAFT_KEY); setMessage(sleepCopy.expired); return;
+        sessionStorage.removeItem(DRAFT_KEY); showSleepDiscardAlert(); return;
       }
       Object.assign(timerRef.current, { state: "paused", elapsedMs: elapsed, runningSince: 0, startedAt: draft.startedAt, videoId: draft.videoId, sleepEnabled: protectedSession, sleepLimitMs: limit });
       setTimer("paused"); setSeconds(Math.floor(elapsed / 1000));
@@ -232,12 +244,29 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
     "es-ES": { label: "Protección contra el sueño", enable: "Activar protección", limit: "Tiempo máximo de sesión", description: "Con la protección activada, pulsa Detener antes del límite o se descartará toda la sesión.", locked: "La configuración se bloquea durante la sesión.", expired: "Sesión descartada: se alcanzó el límite sin pulsar Detener. No se registró tiempo." },
     "fr-FR": { label: "Protection contre le sommeil", enable: "Activer la protection", limit: "Durée maximale de session", description: "Avec la protection activée, appuyez sur Arrêter avant la limite, sinon toute la session sera annulée.", locked: "Les réglages sont verrouillés pendant la session.", expired: "Session annulée : délai atteint sans appuyer sur Arrêter. Aucun temps enregistré." },
   })[ui.personal === "My Videos" ? "en-US" : ui.personal === "Mis vídeos" ? "es-ES" : ui.personal === "Mes vidéos" ? "fr-FR" : "pt-BR"];
+  const alertCopy = ({
+    "pt-BR": { title: "Sessão descartada!", subtitle: "A proteção contra sono foi acionada.", detail: "O tempo máximo foi atingido sem pressionar Stop.", counted: "TEMPO CONTABILIZADO", dashboard: "Nenhum tempo foi registrado no Dashboard.", acknowledge: "Entendi, fechar aviso" },
+    "en-US": { title: "Session discarded!", subtitle: "Sleep protection was triggered.", detail: "The time limit was reached without pressing Stop.", counted: "TIME RECORDED", dashboard: "No time was added to the Dashboard.", acknowledge: "Got it, close alert" },
+    "es-ES": { title: "¡Sesión descartada!", subtitle: "Se activó la protección contra el sueño.", detail: "Se alcanzó el límite sin pulsar Detener.", counted: "TIEMPO REGISTRADO", dashboard: "No se registró tiempo en el Dashboard.", acknowledge: "Entendido, cerrar aviso" },
+    "fr-FR": { title: "Session annulée !", subtitle: "La protection contre le sommeil s'est déclenchée.", detail: "La limite a été atteinte sans appuyer sur Arrêter.", counted: "TEMPS ENREGISTRÉ", dashboard: "Aucun temps ajouté au tableau de bord.", acknowledge: "Compris, fermer l'alerte" },
+  })[ui.personal === "My Videos" ? "en-US" : ui.personal === "Mis vídeos" ? "es-ES" : ui.personal === "Mes vidéos" ? "fr-FR" : "pt-BR"];
   const favoriteLabel = ui.personal === "My Videos" ? "Favorites" : ui.personal === "Mes vidéos" ? "Favoris" : "Favoritos";
   const starLabel = (active: boolean) => active ? "★" : "☆";
   return <section className="youtube-listening">
     <h2 className="youtube-listening-title"><img src="/images/youtube-video.png" alt="" aria-hidden="true" width="28" height="28" />YouTube Listening</h2>
     <p>{ui.intro}</p>
     {error && <p role="alert" className="warning-banner">{error}</p>}
+    {sleepDiscardAlert && <div className="youtube-listening-sleep-alert" role="alert" aria-labelledby="youtube-listening-sleep-alert-title">
+      <div className="youtube-listening-sleep-alert-heading"><span aria-hidden="true">⚠️</span><h3 id="youtube-listening-sleep-alert-title">{alertCopy.title}</h3></div>
+      <p><strong>{alertCopy.subtitle}</strong></p>
+      <p>{alertCopy.detail}</p>
+      <div className="youtube-listening-sleep-alert-total">
+        <span>{alertCopy.counted}</span>
+        <strong>00:00:00</strong>
+        <small>{alertCopy.dashboard}</small>
+      </div>
+      <button type="button" className="primary-button" onClick={acknowledgeSleepDiscardAlert}>{alertCopy.acknowledge}</button>
+    </div>}
     {message && <p role="status">{message}</p>}
     <div className="youtube-listening-layout">
       <div className="youtube-listening-library">
