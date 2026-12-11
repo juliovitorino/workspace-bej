@@ -196,8 +196,10 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
   async function stop() {
     const t = timerRef.current;
     if (t.state === "idle" || t.state === "saving" || discardExpired()) return;
-    if (t.state === "running") pause();
-    if (t.state === "idle") return;
+    if (t.state === "running") {
+      if (discardExpired()) return;
+      pause();
+    }
     t.state = "saving"; setTimer("saving"); setError("");
     const duration = Math.floor(t.elapsedMs / 1000);
     if (duration < 1) {
