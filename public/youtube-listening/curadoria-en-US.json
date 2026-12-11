@@ -1,5 +1,18 @@
 {
   "schemaVersion": 1,
   "language": "en-US",
-  "videos": []
+  "videos": [
+    {
+      "video": "md3HfH0SWOI",
+      "visible": true
+    },
+    {
+      "video": "ECmfddW8mWg",
+      "visible": true
+    },
+    {
+      "video": "brgAh-6YHdY",
+      "visible": true
+    }
+  ]
 }
