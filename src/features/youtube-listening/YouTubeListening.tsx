@@ -68,8 +68,7 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
     const t = timerRef.current;
     if (t.state === "idle") { sessionStorage.removeItem(DRAFT_KEY); return; }
     if (t.state === "running" && !t.sleepEnabled) {
-      if (discardExpired()) return;
-    t.elapsedMs += Math.max(0, Date.now() - t.runningSince);
+      t.elapsedMs += Math.max(0, Date.now() - t.runningSince);
       t.runningSince = 0; t.state = "paused";
     }
     sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ elapsedMs: t.elapsedMs, runningSince: t.runningSince, state: t.state, sleepEnabled: t.sleepEnabled, sleepLimitMs: t.sleepLimitMs, startedAt: t.startedAt, videoId: t.videoId, language }));
@@ -86,7 +85,7 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
       // A protected session keeps accruing real elapsed time across page suspension/reload.
       const elapsed = draft.elapsedMs + (protectedSession && draft.state === "running" && Number.isFinite(draft.runningSince) && (draft.runningSince ?? 0) > 0 ? Math.max(0, Date.now() - draft.runningSince!) : 0);
       if (protectedSession && (!limit || elapsed >= limit)) {
-        sessionStorage.removeItem(DRAFT_KEY); setMessage(ui.sleepExpired); return;
+        sessionStorage.removeItem(DRAFT_KEY); setMessage(sleepCopy.expired); return;
       }
       Object.assign(timerRef.current, { state: "paused", elapsedMs: elapsed, runningSince: 0, startedAt: draft.startedAt, videoId: draft.videoId, sleepEnabled: protectedSession, sleepLimitMs: limit });
       setTimer("paused"); setSeconds(Math.floor(elapsed / 1000));
@@ -184,7 +183,7 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
   }
   function pause() {
     const t = timerRef.current;
-    if (t.state !== "running") return;
+    if (t.state !== "running" || discardExpired()) return;
     t.elapsedMs += Math.max(0, Date.now() - t.runningSince);
     t.runningSince = 0; t.state = "paused"; setTimer("paused"); setSeconds(Math.floor(t.elapsedMs / 1000));
     saveDraft();
