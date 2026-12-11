@@ -52,6 +52,60 @@
       "spokenForm": "diez"
     },
     {
+      "id": "number-11",
+      "value": 11,
+      "writtenForm": "once",
+      "spokenForm": "once"
+    },
+    {
+      "id": "number-12",
+      "value": 12,
+      "writtenForm": "doce",
+      "spokenForm": "doce"
+    },
+    {
+      "id": "number-13",
+      "value": 13,
+      "writtenForm": "trece",
+      "spokenForm": "trece"
+    },
+    {
+      "id": "number-14",
+      "value": 14,
+      "writtenForm": "catorce",
+      "spokenForm": "catorce"
+    },
+    {
+      "id": "number-15",
+      "value": 15,
+      "writtenForm": "quince",
+      "spokenForm": "quince"
+    },
+    {
+      "id": "number-16",
+      "value": 16,
+      "writtenForm": "dieciséis",
+      "spokenForm": "dieciséis"
+    },
+    {
+      "id": "number-17",
+      "value": 17,
+      "writtenForm": "diecisiete",
+      "spokenForm": "diecisiete"
+    },
+    {
+      "id": "number-18",
+      "value": 18,
+      "writtenForm": "dieciocho",
+      "spokenForm": "dieciocho"
+    },
+    {
+      "id": "number-19",
+      "value": 19,
+      "writtenForm": "diecinueve",
+      "spokenForm": "diecinueve"
+    },
+    {
       "id": "number-20",
       "value": 20,
       "writtenForm": "veinte",
