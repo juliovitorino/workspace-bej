@@ -263,7 +263,7 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
   const copyJsonLabel = ui.personal === "My Videos" ? "Copy curation JSON" : ui.personal === "Mes vidéos" ? "Copier le JSON de sélection" : ui.personal === "Mis vídeos" ? "Copiar JSON de selección" : "Copiar JSON da curadoria";
   async function copyCurationJson(youtubeVideoId: string) {
     try {
-      await navigator.clipboard.writeText(JSON.stringify({ short: youtubeVideoId, visible: true }, null, 2));
+      await navigator.clipboard.writeText(JSON.stringify({ video: youtubeVideoId, visible: true }, null, 2));
       setError("");
       setMessage(copyJsonLabel + ": " + youtubeVideoId);
     } catch {
