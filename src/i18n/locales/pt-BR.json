@@ -1237,6 +1237,16 @@
     "note": "Média por dia corrido, incluindo dias sem estudo. Semana iniciada na segunda-feira. Considera o idioma selecionado no filtro (ou todos, quando essa opção estiver selecionada) e todos os módulos."
   },
   "driveSync": {
+    "copyFolder": "Copiar ID da pasta",
+    "pasteFolder": "Colar novo ID ou link da pasta",
+    "folderCopied": "ID da pasta copiado.",
+    "clipboardError": "Não foi possível acessar a área de transferência.",
+    "folderUnchanged": "Esta pasta já está configurada.",
+    "confirmFolderTitle": "Alterar pasta do Google Drive?",
+    "confirmFolderDescription": "Confirme a substituição da pasta configurada. Esta ação não inicia uma sincronização.",
+    "currentFolder": "Pasta atual",
+    "newFolder": "Nova pasta",
+    "confirmFolderChange": "Confirmar alteração",
     "progressAuthorize": "Conectando ao Google Drive",
     "progressSnapshot": "Preparando dados locais",
     "progressValidate": "Verificando consistência dos dados",
