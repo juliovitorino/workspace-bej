@@ -189,7 +189,7 @@ export function StudyDashboard({ language, sourceLanguage, initialSection, onOpe
     ? t(`extras.subcategories.${key.slice(OTHER_SUBCATEGORY_MODULE_PREFIX.length)}`)
     : key.startsWith(EXTRA_MODULE_PREFIX)
     ? t(`extras.categories.${key.slice(EXTRA_MODULE_PREFIX.length)}`)
-    : key === "hashmap" ? "Mental Hashmap" : key === "small-talk" ? "Small Talk" : key === "youtube-shadowing" ? "YouTube Shadowing" : t(moduleKeys[key]);
+    : key === "hashmap" ? "Mental Hashmap" : key === "small-talk" ? "Small Talk" : key === "youtube-shadowing" ? "YouTube Shadowing" : key === "youtube-listening" ? "YouTube Listening" : t(moduleKeys[key]);
   // Extra activities are shown by category; "other" is split into subcategories without double-counting.
   const moduleValues = stats ? moduleChartValues(stats, filters) : {};
   // Compare exactly the same ranking categories and filters in the preceding period.
