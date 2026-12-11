@@ -1,4 +1,9 @@
 {
+  "youtubeVideoUrl": {
+    "copyVideoUrl": "Copier l’URL de la vidéo",
+    "videoUrlCopied": "URL copiée !",
+    "videoUrlCopyFailed": "Impossible de copier l’URL."
+  },
   "backupReminder": {
     "title": "Protégez vos études !",
     "message": "Plus de 7 jours se sont écoulés depuis votre dernière sauvegarde ou le début du suivi. Exportez votre historique d’étude pour conserver une copie hors du navigateur.",
