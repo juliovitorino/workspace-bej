@@ -1,0 +1,23 @@
+.first-steps{max-width:1050px;margin:0 auto;padding:12px 0 36px;color:var(--text-color,inherit)}
+.first-steps-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.first-steps-header h1{font-size:clamp(1.6rem,3vw,2.2rem);margin:0 0 6px}
+.first-steps-header p{margin:0;opacity:.75}
+.first-steps-language{border:1px solid var(--border-color,#aaa5);border-radius:999px;padding:7px 12px;font-size:.85rem}
+.first-steps-units{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.first-steps-unit,.first-steps-entry{background:var(--card-background,var(--surface-color,transparent));border:1px solid var(--border-color,#9995);border-radius:14px}
+.first-steps-unit{padding:24px 16px;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;color:inherit;min-height:96px}
+.first-steps-unit strong{flex:1}
+.first-steps-unit:hover,.first-steps-unit:focus-visible{outline:2px solid var(--primary-color,#4687ca);outline-offset:1px}
+.first-steps-unit-icon{font-size:1.9rem}
+.first-steps-back{margin:0 0 20px;padding:10px 14px;border:1px solid var(--border-color,#9995);border-radius:9px;background:transparent;color:inherit;cursor:pointer}
+.first-steps-back:before{content:"← ";font-weight:bold}
+.first-steps-filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.first-steps-filters select{padding:10px;border:1px solid var(--border-color,#9995);border-radius:8px;background:var(--card-background,var(--surface-color,#fff));color:inherit;max-width:100%}
+.first-steps-count{font-size:.85rem;opacity:.7;margin:10px 0}
+.first-steps-entries{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.first-steps-entry{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;min-height:72px}
+.first-steps-entry div{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
+.first-steps-entry small{opacity:.7}
+.first-steps-entry button{border:1px solid var(--border-color,#9995);background:transparent;color:inherit;border-radius:9px;min-width:42px;min-height:42px;cursor:pointer}
+.first-steps-error{padding:12px;border:1px solid #c44;border-radius:9px;margin-bottom:12px}
+@media(max-width:600px){.first-steps-units{grid-template-columns:1fr}.first-steps-entries{grid-template-columns:1fr}.first-steps-header{flex-direction:column}}
