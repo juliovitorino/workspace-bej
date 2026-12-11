@@ -44,6 +44,7 @@ import { PERSONAL_CARDS_CHANGED, countPersonalFlashcards } from "./features/pers
 import { ChunkFlashcards } from "./components/ChunkFlashcards";
 import { StoryShadowing } from "./components/StoryShadowing";
 import { YouTubeShadowing } from "./features/youtube-shadowing/YouTubeShadowing";
+import { YouTubeListening } from "./features/youtube-listening/YouTubeListening";
 import { SmallTalkPage } from "./features/small-talk/SmallTalkPage";
 import { BrainLearningPage } from "./features/brain-learning/BrainLearningPage";
 import "./features/small-talk/smallTalk.css";
@@ -576,7 +577,7 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
             } else {
               setFilterScrollRequest(0);
             }
-            if (view === "video-studio" || view === "settings" || view === "shadowing" || view === "youtube-shadowing" || view === "small-talk" || view === "brain-learning" || view === "would-you-rather" || view === "favorite-chunks" || view === "study-dashboard" || view === "extra-activities" || view === "donation") {
+            if (view === "video-studio" || view === "settings" || view === "shadowing" || view === "youtube-shadowing" || view === "youtube-listening" || view === "small-talk" || view === "brain-learning" || view === "would-you-rather" || view === "favorite-chunks" || view === "study-dashboard" || view === "extra-activities" || view === "donation") {
               closeTraining();
               setSelected(null);
               window.speechSynthesis?.cancel();
@@ -627,9 +628,10 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
             {currentView === "video-studio" && authorMode && <IndependentVideoStudio />}
             {currentView === "small-talk" && <SmallTalkPage onStudyState={reportStudy} onWalkingChange={setWalkingActive} language={language} sourceLanguage={sourceLanguage} deepLink={incomingDeepLink.current?.module === "small-talk" ? incomingDeepLink.current : undefined} />}
             {currentView === "youtube-shadowing" && <YouTubeShadowing language={language} />}
+            {currentView === "youtube-listening" && <YouTubeListening language={language} />}
             {currentView === "shadowing" && <StoryShadowing key={`${sourceLanguage}-${language}`} language={language} onStudyState={reportStudy} onMenu={() => setCurrentView("hashmap")} />}
 
-        {loading && currentView !== "shadowing" && currentView !== "youtube-shadowing" && currentView !== "small-talk" && currentView !== "brain-learning" && currentView !== "video-studio" && currentView !== "would-you-rather" && currentView !== "study-dashboard" && currentView !== "extra-activities" && currentView !== "settings" && currentView !== "donation" && (
+        {loading && currentView !== "shadowing" && currentView !== "youtube-shadowing" && currentView !== "youtube-listening" && currentView !== "small-talk" && currentView !== "brain-learning" && currentView !== "video-studio" && currentView !== "would-you-rather" && currentView !== "study-dashboard" && currentView !== "extra-activities" && currentView !== "settings" && currentView !== "donation" && (
           <div className="status-card">
             <div className="spinner" />
             <p>{t("app.loadingMentalHashmap")}</p>

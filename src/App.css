@@ -3296,3 +3296,135 @@ button { color: inherit; }
 @media (max-width: 750px) {
   .youtube-shadowing-accordion-content { max-height: min(42vh, 320px); }
 }
+
+/* YouTube Listening reuses the proven Shadowing library layout with a widescreen player. */
+.youtube-listening .youtube-listening-player { width: 100%; max-width: 900px; aspect-ratio: 16 / 9; }
+.youtube-listening .youtube-listening-player iframe { width: 100%; height: 100%; }
+
+/* YouTube Listening styles (isolated from YouTube Shadowing). */
+.youtube-listening { display: grid; gap: 1rem; }
+.youtube-listening-title { display: flex; align-items: center; gap: .55rem; }
+.youtube-listening-title img { display: block; width: 28px; height: 28px; flex: 0 0 28px; object-fit: contain; }
+.youtube-listening-add { display: grid; gap: .4rem; }
+.youtube-listening-add-row { display: flex; flex-wrap: wrap; gap: .65rem; }
+.youtube-listening-add-row input { flex: 1 1 280px; min-width: 0; padding: .65rem; }
+.youtube-listening-layout { display: grid; grid-template-columns: minmax(210px, 1fr) minmax(0, 2fr); gap: 1rem; align-items: start; }
+.youtube-listening-library, .youtube-listening-practice { border: 1px solid var(--border-color, #aaa5); border-radius: 12px; padding: 1rem; min-width: 0; }
+.youtube-listening-library { max-height: 640px; overflow-y: auto; }
+.youtube-listening-item { display: flex; gap: .4rem; align-items: center; padding: .4rem; border-radius: 8px; }
+.youtube-listening-item.selected { outline: 2px solid var(--primary-color, #678cbd); }
+.youtube-listening-item > button:first-child { display: flex; align-items: center; gap: .65rem; flex: 1; min-width: 0; text-align: left; }
+.youtube-listening-item img { width: 70px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 5px; }
+.youtube-listening-item span { overflow-wrap: anywhere; }
+.youtube-listening-player { width: min(100%, 330px); aspect-ratio: 9 / 16; margin: 1rem auto; background: #111; border-radius: 10px; overflow: hidden; }
+.youtube-listening-player iframe { width: 100%; height: 100%; border: 0; }
+.youtube-listening-clock { text-align: center; font-variant-numeric: tabular-nums; font-size: clamp(2rem, 7vw, 3.25rem); font-weight: 700; margin: 1rem 0; }
+.youtube-listening-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: .75rem; }
+.youtube-listening-actions button { border: 1px solid var(--border-color, #aaa5); border-radius: 10px; min-width: 52px; min-height: 48px; font-size: 1.35rem; }
+.youtube-listening-actions button:disabled { opacity: .35; cursor: not-allowed; }
+@media (max-width: 750px) { .youtube-listening-layout { grid-template-columns: 1fr; } .youtube-listening-library { max-height: 260px; } }
+
+.youtube-listening-add-row .youtube-listening-paste {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 36px; width: 36px; height: 36px; min-width: 36px; min-height: 36px;
+  padding: 0; border: 1px solid var(--border-color, #aaa5); border-radius: 8px;
+  background: transparent; color: inherit; box-shadow: none; cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.youtube-listening-add-row .youtube-listening-paste:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.youtube-listening-add-row .youtube-listening-paste:focus-visible { outline: 2px solid var(--primary-color, #678cbd); outline-offset: 2px; }
+.youtube-listening-add-row .youtube-listening-paste svg { display: block; width: 18px; height: 18px; flex: 0 0 auto; stroke: currentColor; }
+
+/* YouTube Shadowing: compact, theme-aware accordion and video list. */
+.youtube-listening-library { display: flex; flex-direction: column; gap: .85rem; }
+.youtube-listening-accordion { border: 1px solid var(--border-color, #aaa5); border-radius: 12px; overflow: hidden; background: transparent; }
+.youtube-listening-accordion-toggle { display: flex; align-items: center; justify-content: space-between; gap: .75rem; width: 100%; min-height: 48px; padding: .8rem .9rem; margin: 0; border: 0; border-radius: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; transition: background-color .15s ease; }
+.youtube-listening-accordion-toggle:hover { background: color-mix(in srgb, currentColor 6%, transparent); }
+.youtube-listening-accordion-toggle:focus-visible { outline: 2px solid var(--primary-color, #678cbd); outline-offset: -3px; }
+.youtube-listening-accordion-toggle strong { font-size: .94rem; font-weight: 650; line-height: 1.35; }
+.youtube-listening-accordion-toggle svg { flex: 0 0 auto; opacity: .7; }
+.youtube-listening-accordion-toggle[aria-expanded="true"] { border-bottom: 1px solid var(--border-color, #aaa5); }
+.youtube-listening-accordion-content { display: grid; gap: .55rem; padding: .7rem; min-width: 0; }
+.youtube-listening-accordion-content > p { margin: .35rem 0; }
+.youtube-listening-accordion-content .youtube-listening-add { margin-bottom: .45rem; }
+.youtube-listening-accordion-content .youtube-listening-item { gap: .35rem; padding: .25rem; border: 1px solid transparent; border-radius: 9px; min-width: 0; transition: background-color .15s ease, border-color .15s ease; }
+.youtube-listening-accordion-content .youtube-listening-item:hover { background: color-mix(in srgb, currentColor 5%, transparent); }
+.youtube-listening-accordion-content .youtube-listening-item.selected { outline: none; border-color: var(--primary-color, #678cbd); background: color-mix(in srgb, var(--primary-color, #678cbd) 10%, transparent); }
+.youtube-listening-accordion-content .youtube-listening-item > button:first-child { min-width: 0; padding: .25rem; border: 0; background: transparent; color: inherit; border-radius: 7px; }
+.youtube-listening-accordion-content .youtube-listening-item > button:first-child:focus-visible { outline: 2px solid var(--primary-color, #678cbd); outline-offset: -2px; }
+.youtube-listening-accordion-content .youtube-listening-item img { flex: 0 0 72px; width: 72px; aspect-ratio: 16 / 9; border-radius: 6px; object-fit: cover; }
+.youtube-listening-accordion-content .youtube-listening-item span { min-width: 0; font-size: .86rem; line-height: 1.4; overflow-wrap: anywhere; }
+@media (max-width: 750px) { .youtube-listening-library { max-height: none; } }
+
+/* YouTube Shadowing: icon actions match compact Small Talk card controls. */
+.youtube-listening-accordion-content .youtube-listening-item { gap: .4rem; }
+.youtube-listening-accordion-content .youtube-listening-item > button:not(:first-child) {
+  flex: 0 0 32px; width: 32px; height: 32px; min-width: 32px;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0; border: 1px solid var(--border-color, #aaa5);
+  border-radius: 8px; background: transparent; color: inherit;
+  cursor: pointer; transition: background-color .15s ease, border-color .15s ease;
+}
+.youtube-listening-accordion-content .youtube-listening-item > button:not(:first-child):hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.youtube-listening-accordion-content .youtube-listening-item > button:not(:first-child):focus-visible { outline: 2px solid var(--primary-color, #678cbd); outline-offset: 2px; }
+.youtube-listening-accordion-content .youtube-listening-item > button:not(:first-child) svg { display: block; flex: 0 0 auto; }
+.youtube-listening-accordion-content .youtube-listening-item > button:first-child { overflow: hidden; }
+.youtube-listening-accordion-content .youtube-listening-item span { overflow-wrap: anywhere; word-break: normal; }
+
+/* Personal Shorts: thumbnail and title on the first row; action icons on the second. */
+.youtube-listening-accordion-content .youtube-listening-personal-item {
+  display: flex; flex-direction: column; align-items: stretch; gap: .35rem;
+}
+.youtube-listening-accordion-content .youtube-listening-personal-item > button:first-child {
+  display: flex; width: 100%; flex: none; align-items: center; gap: .65rem; text-align: left;
+}
+.youtube-listening-accordion-content .youtube-listening-personal-item > button:first-child span {
+  flex: 1; min-width: 0; overflow-wrap: anywhere;
+}
+.youtube-listening-personal-actions {
+  display: flex; align-items: center; justify-content: flex-end; gap: .5rem; padding: 0 .25rem .2rem;
+}
+.youtube-listening-accordion-content .youtube-listening-personal-actions > button {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; min-width: 32px; padding: 0;
+  border: 1px solid var(--border-color, #aaa5); border-radius: 8px;
+  background: transparent; color: inherit; cursor: pointer;
+}
+.youtube-listening-accordion-content .youtube-listening-personal-actions > button:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.youtube-listening-accordion-content .youtube-listening-personal-actions > button:focus-visible { outline: 2px solid var(--primary-color, #678cbd); outline-offset: 2px; }
+.youtube-listening-accordion-content .youtube-listening-personal-actions svg { display: block; }
+
+/* Curated Shorts: contextual favorite star shares the card action style. */
+.youtube-listening-accordion-content .youtube-listening-item:has(> .youtube-listening-personal-actions) {
+  display: flex; flex-direction: column; align-items: stretch; gap: .3rem;
+}
+.youtube-listening-accordion-content .youtube-listening-item:has(> .youtube-listening-personal-actions) > button:first-child {
+  width: 100%; flex: none;
+}
+.youtube-listening-accordion-content .youtube-listening-star.active { color: #e9ad27; }
+
+/* Independent accordion scrolling: headers remain visible while video lists scroll. */
+.youtube-listening-library {
+  max-height: none;
+  overflow: visible;
+}
+.youtube-listening-accordion {
+  flex: 0 0 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.youtube-listening-accordion-content {
+  display: grid;
+  max-height: min(48vh, 360px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  align-content: start;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 750px) {
+  .youtube-listening-accordion-content { max-height: min(42vh, 320px); }
+}
+
+.youtube-listening-player { width: 100%; max-width: 900px; aspect-ratio: 16 / 9; }
