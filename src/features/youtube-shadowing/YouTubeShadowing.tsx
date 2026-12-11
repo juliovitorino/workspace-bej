@@ -20,7 +20,7 @@ type TimerState = "idle" | "running" | "paused" | "saving";
 const DRAFT_KEY = "bej-youtube-shadowing-draft-v1";
 const format = (seconds: number) => [Math.floor(seconds / 3600), Math.floor(seconds % 3600 / 60), seconds % 60].map(n => String(n).padStart(2, "0")).join(":");
 export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const ui = copy[(i18n.resolvedLanguage ?? i18n.language).slice(0, 2) === "en" ? "en-US" : (i18n.resolvedLanguage ?? i18n.language).slice(0, 2) === "es" ? "es-ES" : (i18n.resolvedLanguage ?? i18n.language).slice(0, 2) === "fr" ? "fr-FR" : "pt-BR"];
   const [library, setLibrary] = useState<YouTubeShadowingLibrary>(() => readYouTubeShadowingLibrary());
   const [input, setInput] = useState("");
