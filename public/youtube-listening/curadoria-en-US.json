@@ -3,7 +3,15 @@
   "language": "en-US",
   "videos": [
     {
-      "short": "md3HfH0SWOI",
+      "video": "md3HfH0SWOI",
+      "visible": true
+    },
+    {
+      "video": "ECmfddW8mWg",
+      "visible": true
+    },
+    {
+      "video": "brgAh-6YHdY",
       "visible": true
     }
   ]
