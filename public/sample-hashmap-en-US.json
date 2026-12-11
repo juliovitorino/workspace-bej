@@ -6,7 +6,7 @@
     "language": "en-US",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1338,
+    "totalIntentions": 1341,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -81625,6 +81625,450 @@
           "id": "3e12a8b5-9f64-4e30-8b72-6e1596d2f432",
           "exampleItem": "We have some concerns with regard to information security.",
           "intent": "with regard to information security"
+        }
+      ]
+    },
+    {
+      "id": "devo-e-para-eu-vamos-shall-i-we-7b42e9a1-6c83-4f20-9d15-8a73c0e62954",
+      "intention": "Shall I...? / Shall we...? / Should I...? / Do you want me to...?",
+      "pattern": "shall + I/we + base verb? / should + I + base verb? / do you want me to + base verb?",
+      "description": "Asks for guidance about an action, offers to do something, or proposes a shared activity. SHALL I + base verb can introduce an offer or ask what the next step should be. SHALL WE + base verb proposes doing something together. In contemporary American English, SHALL is less common in everyday conversation than SHOULD, DO YOU WANT ME TO, and LET'S, but remains understandable and is used in expressions such as 'Shall we begin?'. SHALL I and SHALL WE share a grammatical form but serve different communicative purposes. The legal meaning of SHALL in contracts and regulations is outside this intention.",
+      "searchTerms": [
+        "shall I",
+        "shall we",
+        "should I",
+        "should I start",
+        "am I supposed to",
+        "do you want me to",
+        "do you want me to help",
+        "shall we begin",
+        "shall we continue",
+        "how about we",
+        "ask for guidance",
+        "offer help",
+        "propose an activity"
+      ],
+      "validationPatterns": [
+        "\\bshall\\s+(?:I|we)\\s+[^?!\\n]{1,120}\\?",
+        "\\bshould\\s+I\\s+[^?!\\n]{1,120}\\?",
+        "\\bam\\s+I\\s+supposed\\s+to\\s+[^?!\\n]{1,120}\\?",
+        "\\bdo\\s+you\\s+want\\s+me\\s+to\\s+[^?!\\n]{1,120}\\?",
+        "\\bhow\\s+about\\s+we\\s+[^?!\\n]{1,120}\\?"
+      ],
+      "tags": [
+        "sentence-generator",
+        "spoken-English",
+        "American-English",
+        "questions",
+        "asking-for-guidance",
+        "offering-help",
+        "volunteering",
+        "making-suggestions",
+        "proposing-activities",
+        "decision-making",
+        "shared-actions",
+        "small-talk",
+        "daily-conversation",
+        "professional-communication",
+        "shall-I",
+        "shall-we"
+      ],
+      "structure": "COMMUNICATIVE PURPOSE: ask whether the speaker should perform an action, offer to do it, or propose a shared activity. MAIN FORM: SHALL + I/WE + BASE VERB + COMPLEMENT? The verb after SHALL takes its base form, without TO or conjugation. FUNCTION 1 — SHALL I + BASE VERB?: offer help, volunteer, or ask what the next step should be: 'Shall I start now?', 'Shall I open the window?', 'Shall I send the report?'. FUNCTION 2 — SHALL WE + BASE VERB?: propose an activity or a next step together: 'Shall we begin?', 'Shall we take a break?', 'Shall we talk about it tomorrow?'. AMERICAN ENGLISH DISTINCTIONS: 'Should I send the report?' usually asks for advice about the appropriate action. 'Am I supposed to send the report?' asks about an expectation or instruction. 'Do you want me to send the report?' asks what the listener wants. 'Shall I send the report?' can offer to act or ask for guidance. These constructions are not automatically interchangeable. For shared proposals, 'Shall we start?' is correct; 'Should we get started?' and 'Let's get started' are also natural American alternatives. QUESTION FORM: SHALL + I/WE + BASE VERB? POSSIBLE ANSWERS: 'Yes, please', 'Sure', 'Let's do it', 'Not yet', or 'No, thanks', depending on context. CAUTION: SHALL HE, SHALL SHE, and SHALL THEY are not the main everyday American forms for this purpose; SHOULD or BE SUPPOSED TO is generally more natural, depending on meaning. Do not confuse interrogative SHALL used for offers and proposals with mandatory SHALL in legal documents. Choose a translation by communicative function rather than mechanically using SHALL for every request or proposal. Pattern matches identify candidates and still require semantic interpretation.",
+      "category": "expressions",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a183f6c2-7d49-4b20-8e51-3f92a0d76418",
+          "exampleItem": "Shall I start now?",
+          "intent": "Shall I start now?"
+        },
+        {
+          "id": "b294e7d3-8c50-4a31-9f62-4a03b1e87529",
+          "exampleItem": "Shall I open the door?",
+          "intent": "Shall I open the door?"
+        },
+        {
+          "id": "c3a5d8e4-9b61-4c42-8073-5b14c2f98630",
+          "exampleItem": "Am I supposed to send the report?",
+          "intent": "Am I supposed to send the report?"
+        },
+        {
+          "id": "d4b6c9f5-0a72-4d53-9184-6c25d3a09741",
+          "exampleItem": "Am I supposed to wait here?",
+          "intent": "Am I supposed to wait here?"
+        },
+        {
+          "id": "e5c7b0a6-1b83-4e64-a295-7d36e4b10852",
+          "exampleItem": "Do you want me to help you?",
+          "intent": "Do you want me to help you?"
+        },
+        {
+          "id": "f6d8a1b7-2c94-4f75-b3a6-8e47f5c21963",
+          "exampleItem": "Shall I open the window?",
+          "intent": "Shall I open the window?"
+        },
+        {
+          "id": "07e9b2c8-3da5-4086-84b7-9f5806d32a74",
+          "exampleItem": "Do you want me to check that?",
+          "intent": "Do you want me to check that?"
+        },
+        {
+          "id": "18f0c3d9-4eb6-4197-95c8-a06917e43b85",
+          "exampleItem": "Shall I continue?",
+          "intent": "Shall I continue?"
+        },
+        {
+          "id": "2901d4e0-5fc7-42a8-a6d9-b17a28f54c96",
+          "exampleItem": "Am I supposed to call him?",
+          "intent": "Am I supposed to call him?"
+        },
+        {
+          "id": "3a12e5f1-60d8-43b9-b7e0-c28b39065da7",
+          "exampleItem": "Shall I share my screen?",
+          "intent": "Shall I share my screen?"
+        },
+        {
+          "id": "4b23f6a2-71e9-44ca-88f1-d39c4a176eb8",
+          "exampleItem": "Shall we begin?",
+          "intent": "Shall we begin?"
+        },
+        {
+          "id": "5c34a7b3-82f0-45db-9902-e4ad5b287fc9",
+          "exampleItem": "Shall we take a break?",
+          "intent": "Shall we take a break?"
+        },
+        {
+          "id": "6d45b8c4-9301-46ec-aa13-f5be6c3980da",
+          "exampleItem": "Shall we talk about it tomorrow?",
+          "intent": "Shall we talk about it tomorrow?"
+        },
+        {
+          "id": "7e56c9d5-a412-47fd-8b24-06cf7d4a91eb",
+          "exampleItem": "How about we review the code?",
+          "intent": "How about we review the code?"
+        },
+        {
+          "id": "8f67d0e6-b523-480e-9c35-17d08e5ba2fc",
+          "exampleItem": "Shall we test it again?",
+          "intent": "Shall we test it again?"
+        },
+        {
+          "id": "9078e1f7-c634-491f-ad46-28e19f6cb30d",
+          "exampleItem": "Shall we leave now?",
+          "intent": "Shall we leave now?"
+        },
+        {
+          "id": "a189f2a8-d745-4a20-8e57-39f2a07dc41e",
+          "exampleItem": "Shall we order something to eat?",
+          "intent": "Shall we order something to eat?"
+        },
+        {
+          "id": "b29a03b9-e856-4b31-9f68-4a03b18ed52f",
+          "exampleItem": "Shall we go for a motorcycle ride?",
+          "intent": "Shall we go for a motorcycle ride?"
+        },
+        {
+          "id": "c3ab14c0-f967-4c42-8079-5b14c29fe630",
+          "exampleItem": "How about we start with the simplest part?",
+          "intent": "How about we start with the simplest part?"
+        },
+        {
+          "id": "d4bc25d1-0a78-4d53-918a-6c25d3a0f741",
+          "exampleItem": "Shall we call it a day?",
+          "intent": "Shall we call it a day?"
+        }
+      ]
+    },
+    {
+      "id": "se-serve-de-alguma-coisa-for-what-its-worth-8f2a6c91-3d74-4b50-9e18-a5c720d4f683",
+      "intention": "For what it's worth...",
+      "pattern": "for what it's worth + opinion / suggestion / information / experience",
+      "description": "Introduces an opinion, suggestion, piece of information, or personal experience while acknowledging that its relevance or usefulness may be limited. It contributes to a conversation modestly without imposing the speaker's viewpoint. In American English, FOR WHAT IT'S WORTH is a ready-to-use chunk often used before opinions, recommendations, polite disagreement, and personal accounts. It does not necessarily signal uncertainty; it leaves the value of the contribution for the listener to judge. In informal messages, it is also abbreviated FWIW.",
+      "searchTerms": [
+        "for what it's worth",
+        "for what it is worth",
+        "fwiw",
+        "if my opinion helps",
+        "if that helps",
+        "sharing an opinion",
+        "softening disagreement",
+        "personal experience"
+      ],
+      "validationPatterns": [
+        "\\bfor\\s+what\\s+it(?:['’]s|\\s+is)\\s+worth\\b",
+        "\\bfwiw\\b"
+      ],
+      "tags": [
+        "sentence-generator",
+        "language-chunk",
+        "ready-to-use",
+        "spoken-English",
+        "American-English",
+        "expressing-opinions",
+        "personal-opinion",
+        "modesty",
+        "softening-opinions",
+        "suggestions",
+        "polite-disagreement",
+        "sharing-experiences",
+        "daily-conversation",
+        "small-talk",
+        "professional-communication",
+        "idioms"
+      ],
+      "structure": "COMMUNICATIVE PURPOSE: offer an opinion, suggestion, information, or personal experience while acknowledging that it may have limited value for the listener. MAIN FORM: FOR WHAT IT'S WORTH, + SUBJECT + VERB + COMPLEMENT. Example: 'For what it's worth, I think you're making the right decision'. This discourse marker usually appears at the beginning of a sentence, followed by a comma. IT IS NOT A QUESTION STRUCTURE: the expression stays fixed; affirmative, negative, and interrogative variations occur in the clause that follows. AFFIRMATIVE: 'For what it's worth, I think this approach is better'. NEGATIVE: 'For what it's worth, I don't think that's a good idea'. QUESTION: 'For what it's worth, don't you think we should wait?'. PERSONAL EXPERIENCE: 'For what it's worth, I had the same problem last year'. SUGGESTION: 'For what it's worth, I'd recommend trying a different approach'. NUANCE: the expression may soften an opinion or disagreement, but does not automatically make a direct statement polite; tone and context matter. COMPARED WITH IN MY OPINION: 'In my opinion' simply marks a personal view; 'For what it's worth' also acknowledges that the contribution may have limited relevance. COMPARED WITH IF THAT HELPS: 'If that helps' usually comments on the usefulness of information, whereas 'For what it's worth' introduces a contribution whose value the listener can assess. ABBREVIATION: FWIW is common in informal messages, forums, and written conversations. Translate by communicative meaning rather than word for word.",
+      "category": "expressions",
+      "related": [],
+      "level": "B2",
+      "examples": [
+        {
+          "id": "a142e8d3-6c75-4b90-8f21-3d7a9e5c1062",
+          "exampleItem": "For what it's worth, I think you're making the right decision.",
+          "intent": "For what it's worth"
+        },
+        {
+          "id": "b253f9e4-7d86-4ca1-9032-4e8b0f6d2173",
+          "exampleItem": "For what it's worth, I think we should try a different approach.",
+          "intent": "For what it's worth"
+        },
+        {
+          "id": "c364a0f5-8e97-4db2-a143-5f9c1a7e3284",
+          "exampleItem": "For what it's worth, I've been through the same situation.",
+          "intent": "For what it's worth"
+        },
+        {
+          "id": "d475b1a6-9fa8-4ec3-b254-6a0d2b8f4395",
+          "exampleItem": "For what it's worth, I had the same problem last year.",
+          "intent": "For what it's worth"
+        },
+        {
+          "id": "e586c2b7-a0b9-4fd4-8365-7b1e3c9054a6",
+          "exampleItem": "For what it's worth, I believe consistency matters more than intensity.",
+          "intent": "For what it's worth"
+        },
+        {
+          "id": "f697d3c8-b1ca-40e5-9476-8c2f4da165b7",
+          "exampleItem": "For what it's worth, practicing English every day made a big difference for me.",
+          "intent": "For what it's worth"
+        },
+        {
+          "id": "07a8e4d9-c2db-41f6-a587-9d305eb276c8",
+          "exampleItem": "For what it's worth, I think we need to simplify this process.",
+          "intent": "For what it's worth"
+        },
+        {
+          "id": "18b9f5ea-d3ec-4207-b698-ae416fc387d9",
+          "exampleItem": "For what it's worth, our team has already solved a similar problem.",
+          "intent": "For what it's worth"
+        },
+        {
+          "id": "29ca06fb-e4fd-4318-87a9-bf5270d498ea",
+          "exampleItem": "For what it's worth, I'd recommend reviewing the code before publishing it.",
+          "intent": "For what it's worth"
+        },
+        {
+          "id": "3adb170c-f50e-4429-98ba-c06381e5a9fb",
+          "exampleItem": "For what it's worth, this architecture looks easier to maintain.",
+          "intent": "For what it's worth"
+        },
+        {
+          "id": "4bec281d-061f-453a-89cb-d17492f6ba0c",
+          "exampleItem": "For what it's worth, I don't think that's a good idea.",
+          "intent": "For what it's worth"
+        },
+        {
+          "id": "5cfd392e-1720-464b-9adc-e285a307cb1d",
+          "exampleItem": "For what it's worth, we shouldn't make this decision so quickly.",
+          "intent": "For what it's worth"
+        },
+        {
+          "id": "6d0e4a3f-2831-475c-8bed-f396b418dc2e",
+          "exampleItem": "For what it's worth, I didn't have a good experience with that tool.",
+          "intent": "For what it's worth"
+        },
+        {
+          "id": "7e1f5b40-3942-486d-9cfe-04a7c529ed3f",
+          "exampleItem": "For what it's worth, we didn't find any problems during testing.",
+          "intent": "For what it's worth"
+        },
+        {
+          "id": "8f206c51-4a53-497e-8d0f-15b8d63afe40",
+          "exampleItem": "For what it's worth, I don't believe we need to rewrite the entire system.",
+          "intent": "For what it's worth"
+        },
+        {
+          "id": "90317d62-5b64-4a8f-9e10-26c9e74b0f51",
+          "exampleItem": "For what it's worth, don't you think we should wait a little longer?",
+          "intent": "For what it's worth"
+        },
+        {
+          "id": "a1428e73-6c75-4b90-8f21-37daf85c1062",
+          "exampleItem": "For what it's worth, wouldn't it be better to talk to the team first?",
+          "intent": "For what it's worth"
+        },
+        {
+          "id": "b2539f84-7d86-4ca1-9032-48eb096d2173",
+          "exampleItem": "For what it's worth, have you tried restarting the service?",
+          "intent": "For what it's worth"
+        },
+        {
+          "id": "c364a095-8e97-4db2-a143-59fc1a7e3284",
+          "exampleItem": "For what it's worth, don't you think this solution is simpler?",
+          "intent": "For what it's worth"
+        },
+        {
+          "id": "d475b1a6-9fa8-4ec3-b254-6a0d2b8f4396",
+          "exampleItem": "For what it's worth, you shouldn't give up practicing English.",
+          "intent": "For what it's worth"
+        }
+      ]
+    },
+    {
+      "id": "um-atras-do-outro-back-to-back-7c92e5a1-4d38-4f60-9b27-6a83d0e41952",
+      "intention": "Back-to-back / One after another / Consecutive",
+      "pattern": "back-to-back + events or activities / verb + back-to-back",
+      "description": "Expresses that two or more events, activities, or occurrences happen consecutively, usually without a significant break. In American English, BACK-TO-BACK is common when discussing meetings, interviews, tasks, recordings, presentations, games, wins, and other successive events. It can function as an adjective before a noun or as an adverbial expression after a verb. Unlike IN A ROW, it typically suggests little or no time between events. Its literal spatial meaning, 'with their backs facing each other', is a separate intention.",
+      "searchTerms": [
+        "back-to-back",
+        "back to back",
+        "one after another",
+        "in succession",
+        "consecutive",
+        "without a break",
+        "without interruption",
+        "back-to-back meetings",
+        "successive events",
+        "consecutive activities"
+      ],
+      "validationPatterns": [
+        "\\bback(?:-|\\s+)to(?:-|\\s+)back\\b",
+        "\\bone\\s+after\\s+another\\b",
+        "\\bin\\s+succession\\b",
+        "\\bconsecutive(?:ly)?\\b",
+        "\\bwithout\\s+(?:a\\s+break|interruption)\\b"
+      ],
+      "tags": [
+        "sentence-generator",
+        "language-chunk",
+        "spoken-English",
+        "American-English",
+        "sequence",
+        "consecutive-events",
+        "successive-events",
+        "without-a-break",
+        "routine",
+        "work",
+        "meetings",
+        "productivity",
+        "sports",
+        "daily-conversation",
+        "professional-communication"
+      ],
+      "structure": "CORE PURPOSE: describe events or activities happening one after another, usually without a significant break. FORM 1 — ADJECTIVE: BACK-TO-BACK + NOUN: 'I have back-to-back meetings today'. The phrase precedes and modifies the noun. FORM 2 — ADVERBIAL EXPRESSION: VERB + BACK-TO-BACK: 'We recorded three videos back-to-back'. AFFIRMATIVE: 'I had two back-to-back interviews'. NEGATIVE: 'I don't like having back-to-back meetings'. QUESTION: 'Do you have back-to-back meetings today?'. COMPARED WITH IN A ROW: 'In a row' emphasizes consecutive occurrences, even when there are breaks between them; 'I worked five days in a row' is more natural for consecutive workdays. COMPARED WITH ONE AFTER ANOTHER: this phrase describes sequence without necessarily highlighting the lack of breaks. BACK-TO-BACK is especially natural for meetings, interviews, presentations, games, and consecutive scheduled events. SEPARATE LITERAL MEANING: 'They were standing back-to-back' describes people with their backs facing each other. That spatial use is outside this temporal intention. Translate according to context, since not every occurrence of 'consecutive' naturally calls for BACK-TO-BACK.",
+      "category": "expressions",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a142e8d3-6c75-4b90-8f21-3d7a9e5c1062",
+          "exampleItem": "I have back-to-back meetings today.",
+          "intent": "back-to-back"
+        },
+        {
+          "id": "b253f9e4-7d86-4ca1-9032-4e8b0f6d2173",
+          "exampleItem": "I had three back-to-back interviews this morning.",
+          "intent": "back-to-back"
+        },
+        {
+          "id": "c364a0f5-8e97-4db2-a143-5f9c1a7e3284",
+          "exampleItem": "We recorded five videos back-to-back.",
+          "intent": "back-to-back"
+        },
+        {
+          "id": "d475b1a6-9fa8-4ec3-b254-6a0d2b8f4395",
+          "exampleItem": "The presentations took place back-to-back.",
+          "intent": "back-to-back"
+        },
+        {
+          "id": "e586c2b7-a0b9-4fd4-8365-7b1e3c9054a6",
+          "exampleItem": "Our team had two back-to-back meetings.",
+          "intent": "back-to-back"
+        },
+        {
+          "id": "f697d3c8-b1ca-40e5-9476-8c2f4da165b7",
+          "exampleItem": "We had four back-to-back calls with clients.",
+          "intent": "back-to-back"
+        },
+        {
+          "id": "07a8e4d9-c2db-41f6-a587-9d305eb276c8",
+          "exampleItem": "The two games took place back-to-back.",
+          "intent": "back-to-back"
+        },
+        {
+          "id": "18b9f5ea-d3ec-4207-b698-ae416fc387d9",
+          "exampleItem": "She won back-to-back titles.",
+          "intent": "back-to-back"
+        },
+        {
+          "id": "29ca06fb-e4fd-4318-87a9-bf5270d498ea",
+          "exampleItem": "We had two back-to-back training sessions.",
+          "intent": "back-to-back"
+        },
+        {
+          "id": "3adb170c-f50e-4429-98ba-c06381e5a9fb",
+          "exampleItem": "I spent the whole morning in back-to-back meetings.",
+          "intent": "back-to-back"
+        },
+        {
+          "id": "4bec281d-061f-453a-89cb-d17492f6ba0c",
+          "exampleItem": "I don't like having back-to-back meetings.",
+          "intent": "back-to-back"
+        },
+        {
+          "id": "5cfd392e-1720-464b-9adc-e285a307cb1d",
+          "exampleItem": "We couldn't give three presentations back-to-back.",
+          "intent": "back-to-back"
+        },
+        {
+          "id": "6d0e4a3f-2831-475c-8bed-f396b418dc2e",
+          "exampleItem": "I'd rather not schedule back-to-back interviews.",
+          "intent": "back-to-back"
+        },
+        {
+          "id": "7e1f5b40-3942-486d-9cfe-04a7c529ed3f",
+          "exampleItem": "I don't want to record all the videos back-to-back.",
+          "intent": "back-to-back"
+        },
+        {
+          "id": "8f206c51-4a53-497e-8d0f-15b8d63afe40",
+          "exampleItem": "Do you have back-to-back meetings today?",
+          "intent": "back-to-back"
+        },
+        {
+          "id": "90317d62-5b64-4a8f-9e10-26c9e74b0f51",
+          "exampleItem": "Have you ever had three back-to-back interviews?",
+          "intent": "back-to-back"
+        },
+        {
+          "id": "a1428e73-6c75-4b90-8f21-37daf85c1062",
+          "exampleItem": "Can we record two videos back-to-back?",
+          "intent": "back-to-back"
+        },
+        {
+          "id": "b2539f84-7d86-4ca1-9032-48eb096d2173",
+          "exampleItem": "Can you give two back-to-back presentations?",
+          "intent": "back-to-back"
+        },
+        {
+          "id": "c364a095-8e97-4db2-a143-59fc1a7e3284",
+          "exampleItem": "Why did they schedule four back-to-back meetings?",
+          "intent": "back-to-back"
+        },
+        {
+          "id": "d475b1a6-9fa8-4ec3-b254-6a0d2b8f4396",
+          "exampleItem": "Do you think we can hold three training sessions back-to-back?",
+          "intent": "back-to-back"
         }
       ]
     }

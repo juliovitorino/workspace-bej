@@ -6,7 +6,7 @@
     "language": "es-ES",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1338,
+    "totalIntentions": 1341,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -57711,6 +57711,468 @@
           "id": "3e12a8b5-9f64-4e30-8b72-6e1596d2f432",
           "exampleItem": "Tenemos algunas inquietudes en lo que se refiere a la protección de la información.",
           "intent": "en lo que se refiere a la protección de la información"
+        }
+      ]
+    },
+    {
+      "id": "devo-e-para-eu-vamos-shall-i-we-7b42e9a1-6c83-4f20-9d15-8a73c0e62954",
+      "intention": "¿Debo...? / ¿Tengo que...? / ¿Quieres que...? / ¿Empezamos...? / ¿Qué tal si...?",
+      "pattern": "¿debo + infinitivo? / ¿tengo que + infinitivo? / ¿quieres que + subjuntivo? / ¿primera persona del plural? / ¿qué tal si + presente?",
+      "description": "Expresa la intención de pedir orientación sobre una acción, ofrecerse a hacer algo o proponer una actividad conjunta. En inglés, SHALL I + verbo en forma base introduce una oferta o pregunta cuál debe ser el siguiente paso. SHALL WE + verbo en forma base propone una acción conjunta. En el inglés estadounidense actual, SHALL es menos frecuente en la conversación cotidiana que SHOULD, DO YOU WANT ME TO y LET'S, pero se entiende y se utiliza en determinados contextos, especialmente en propuestas como «Shall we begin?». SHALL I y SHALL WE comparten la forma gramatical, pero cumplen funciones comunicativas distintas. El uso de SHALL en contratos y documentos jurídicos queda fuera de esta intención.",
+      "category": "expressions",
+      "searchTerms": [
+        "debo",
+        "debo empezar",
+        "debo hacer",
+        "debo esperar",
+        "tengo que",
+        "tengo que hacerlo",
+        "tengo que empezar",
+        "quieres que",
+        "quieres que lo haga",
+        "quieres que te ayude",
+        "empezamos",
+        "seguimos",
+        "lo hacemos",
+        "qué tal si",
+        "qué tal si empezamos",
+        "shall i",
+        "shall we",
+        "pedir orientación",
+        "ofrecer ayuda",
+        "proponer una acción"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:debo|tengo\\s+que)\\s+[^?!\\n]{1,120}\\?",
+        "(?<![\\p{L}\\p{N}_])quieres\\s+que\\s+[^?!\\n]{1,120}\\?",
+        "(?<![\\p{L}\\p{N}_])(?:empezamos|hacemos|hablamos|probamos|salimos|damos|terminamos)\\b[^?!\\n]{0,120}\\?",
+        "(?<![\\p{L}\\p{N}_])qué\\s+tal\\s+si\\s+[^?!\\n]{1,120}\\?"
+      ],
+      "tags": [
+        "generador-de-frases",
+        "inglés-hablado",
+        "inglés-estadounidense",
+        "preguntas",
+        "pedir-orientación",
+        "ofrecer-ayuda",
+        "ofrecerse",
+        "hacer-sugerencias",
+        "proponer-actividades",
+        "toma-de-decisiones",
+        "acciones-conjuntas",
+        "charla-informal",
+        "conversación-cotidiana",
+        "comunicación-profesional",
+        "shall-i",
+        "shall-we"
+      ],
+      "related": [],
+      "structure": "INTENCIÓN COMUNICATIVA: preguntar si el hablante debe realizar una acción, ofrecerse a hacerla o proponer una acción conjunta. ESTRUCTURA PRINCIPAL EN INGLÉS: SHALL + I/WE + VERBO EN FORMA BASE + COMPLEMENTO? Tras SHALL, el verbo permanece en forma base, sin TO ni conjugación. FUNCIÓN 1 — SHALL I + VERBO?: ofrecer ayuda, ofrecerse a actuar o preguntar cuál debe ser el siguiente paso. «Shall I start now?» equivale a «¿Debo empezar ahora?»; «Shall I open the window?» a «¿Quieres que abra la ventana?»; «Shall I send the report?» a «¿Tengo que enviar el informe?». FUNCIÓN 2 — SHALL WE + VERBO?: proponer una actividad conjunta o sugerir el siguiente paso: «Shall we begin?» («¿Empezamos?»), «Shall we take a break?» («¿Hacemos una pausa?») y «Shall we talk about it tomorrow?» («¿Hablamos de ello mañana?»). EQUIVALENCIAS EN ESPAÑOL: ¿DEBO + INFINITIVO? pide orientación; ¿TENGO QUE + INFINITIVO? puede preguntar por una instrucción o expectativa; ¿QUIERES QUE + SUBJUNTIVO? ofrece una acción al interlocutor; la primera persona del plural interrogativa y ¿QUÉ TAL SI + PRESENTE? proponen una actividad conjunta. MATICES EN INGLÉS ESTADOUNIDENSE: «Should I send the report?» suele pedir consejo; «Am I supposed to send the report?» pregunta por una expectativa o instrucción; «Do you want me to send the report?» pregunta por el deseo del interlocutor; «Shall I send the report?» ofrece hacerlo o pide orientación sobre el siguiente paso. No son automáticamente intercambiables. «Shall we start?» es correcto; «Should we get started?» y «Let's get started» también son alternativas naturales. INTERROGATIVA: SHALL + I/WE + VERBO EN FORMA BASE? RESPUESTAS POSIBLES: «Yes, please», «Sure», «Let's do it», «Not yet» o «No, thanks», según el contexto. ATENCIÓN: SHALL HE, SHALL SHE y SHALL THEY no son las formas prioritarias para esta intención en el inglés estadounidense cotidiano; suelen resultar más naturales SHOULD o BE SUPPOSED TO. No debe confundirse este SHALL interrogativo con el SHALL normativo de los documentos jurídicos. La traducción debe priorizar la función comunicativa, sin convertir mecánicamente cada pregunta con DEBO en SHALL I ni cada propuesta conjunta en SHALL WE. Los patrones en español reconocen candidatos, pero sigue siendo necesaria la interpretación semántica.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a183f6c2-7d49-4b20-8e51-3f92a0d76418",
+          "exampleItem": "¿Debo empezar ahora?",
+          "intent": "¿Debo empezar ahora?"
+        },
+        {
+          "id": "b294e7d3-8c50-4a31-9f62-4a03b1e87529",
+          "exampleItem": "¿Debo abrir la puerta?",
+          "intent": "¿Debo abrir la puerta?"
+        },
+        {
+          "id": "c3a5d8e4-9b61-4c42-8073-5b14c2f98630",
+          "exampleItem": "¿Tengo que enviar el informe?",
+          "intent": "¿Tengo que enviar el informe?"
+        },
+        {
+          "id": "d4b6c9f5-0a72-4d53-9184-6c25d3a09741",
+          "exampleItem": "¿Tengo que esperar aquí?",
+          "intent": "¿Tengo que esperar aquí?"
+        },
+        {
+          "id": "e5c7b0a6-1b83-4e64-a295-7d36e4b10852",
+          "exampleItem": "¿Quieres que te ayude?",
+          "intent": "¿Quieres que te ayude?"
+        },
+        {
+          "id": "f6d8a1b7-2c94-4f75-b3a6-8e47f5c21963",
+          "exampleItem": "¿Quieres que abra la ventana?",
+          "intent": "¿Quieres que abra la ventana?"
+        },
+        {
+          "id": "07e9b2c8-3da5-4086-84b7-9f5806d32a74",
+          "exampleItem": "¿Quieres que compruebe eso?",
+          "intent": "¿Quieres que compruebe eso?"
+        },
+        {
+          "id": "18f0c3d9-4eb6-4197-95c8-a06917e43b85",
+          "exampleItem": "¿Debo continuar?",
+          "intent": "¿Debo continuar?"
+        },
+        {
+          "id": "2901d4e0-5fc7-42a8-a6d9-b17a28f54c96",
+          "exampleItem": "¿Tengo que llamarle?",
+          "intent": "¿Tengo que llamarle?"
+        },
+        {
+          "id": "3a12e5f1-60d8-43b9-b7e0-c28b39065da7",
+          "exampleItem": "¿Debo compartir mi pantalla?",
+          "intent": "¿Debo compartir mi pantalla?"
+        },
+        {
+          "id": "4b23f6a2-71e9-44ca-88f1-d39c4a176eb8",
+          "exampleItem": "¿Empezamos?",
+          "intent": "¿Empezamos?"
+        },
+        {
+          "id": "5c34a7b3-82f0-45db-9902-e4ad5b287fc9",
+          "exampleItem": "¿Hacemos una pausa?",
+          "intent": "¿Hacemos una pausa?"
+        },
+        {
+          "id": "6d45b8c4-9301-46ec-aa13-f5be6c3980da",
+          "exampleItem": "¿Hablamos de ello mañana?",
+          "intent": "¿Hablamos de ello mañana?"
+        },
+        {
+          "id": "7e56c9d5-a412-47fd-8b24-06cf7d4a91eb",
+          "exampleItem": "¿Qué tal si revisamos el código?",
+          "intent": "¿Qué tal si revisamos el código?"
+        },
+        {
+          "id": "8f67d0e6-b523-480e-9c35-17d08e5ba2fc",
+          "exampleItem": "¿Probamos de nuevo?",
+          "intent": "¿Probamos de nuevo?"
+        },
+        {
+          "id": "9078e1f7-c634-491f-ad46-28e19f6cb30d",
+          "exampleItem": "¿Salimos ahora?",
+          "intent": "¿Salimos ahora?"
+        },
+        {
+          "id": "a189f2a8-d745-4a20-8e57-39f2a07dc41e",
+          "exampleItem": "¿Qué tal si pedimos algo de comer?",
+          "intent": "¿Qué tal si pedimos algo de comer?"
+        },
+        {
+          "id": "b29a03b9-e856-4b31-9f68-4a03b18ed52f",
+          "exampleItem": "¿Damos una vuelta en moto?",
+          "intent": "¿Damos una vuelta en moto?"
+        },
+        {
+          "id": "c3ab14c0-f967-4c42-8079-5b14c29fe630",
+          "exampleItem": "¿Qué tal si empezamos por la parte más sencilla?",
+          "intent": "¿Qué tal si empezamos por la parte más sencilla?"
+        },
+        {
+          "id": "d4bc25d1-0a78-4d53-918a-6c25d3a0f741",
+          "exampleItem": "¿Terminamos por hoy?",
+          "intent": "¿Terminamos por hoy?"
+        }
+      ]
+    },
+    {
+      "id": "se-serve-de-alguma-coisa-for-what-its-worth-8f2a6c91-3d74-4b50-9e18-a5c720d4f683",
+      "intention": "Por si sirve de algo... / No sé si mi opinión ayuda, pero... / Si vale de algo...",
+      "pattern": "expresión que relativiza la importancia de la aportación + opinión / sugerencia / información / experiencia",
+      "description": "Introduce una opinión, sugerencia, información o experiencia personal reconociendo que su relevancia o utilidad puede ser limitada. Permite contribuir a una conversación con modestia, sin imponer el propio punto de vista. En inglés estadounidense, FOR WHAT IT'S WORTH es una expresión fija habitual antes de opiniones, recomendaciones, discrepancias educadas y experiencias personales. No implica necesariamente inseguridad: señala que la aportación puede resultar útil o no al interlocutor. En mensajes informales también se abrevia como FWIW.",
+      "category": "expressions",
+      "searchTerms": [
+        "por si sirve de algo",
+        "si vale de algo",
+        "no sé si mi opinión ayuda",
+        "no sé si mi experiencia ayuda",
+        "no sé si eso ayuda",
+        "no sé si eso cambia algo",
+        "si mi opinión vale de algo",
+        "si mi experiencia sirve de algo",
+        "for what it's worth",
+        "fwiw",
+        "dar una opinión",
+        "atenuar una opinión",
+        "aportación modesta"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:por\\s+si\\s+sirve|si\\s+vale)\\s+de\\s+algo(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])no\\s+sé\\s+si\\s+(?:mi\\s+opinión|mi\\s+experiencia|eso)\\s+(?:ayuda|cambia\\s+algo)(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])si\\s+mi\\s+(?:opinión\\s+vale|experiencia\\s+sirve)\\s+de\\s+algo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "generador-de-frases",
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "inglés-estadounidense",
+        "expresar-opiniones",
+        "opinión-personal",
+        "modestia",
+        "atenuar-opiniones",
+        "sugerencias",
+        "discrepancia-educada",
+        "compartir-experiencias",
+        "conversación-cotidiana",
+        "charla-informal",
+        "comunicación-profesional",
+        "expresiones-idiomáticas"
+      ],
+      "related": [],
+      "structure": "INTENCIÓN COMUNICATIVA: presentar una opinión, sugerencia, información o experiencia personal reconociendo su posible utilidad limitada para el interlocutor. ESTRUCTURA PRINCIPAL EN INGLÉS: FOR WHAT IT'S WORTH, + SUJETO + VERBO + COMPLEMENTO. «For what it's worth, I think you're making the right decision» equivale a «Por si sirve de algo, creo que estás tomando la decisión correcta». Es un marcador discursivo que suele aparecer al inicio, separado por una coma. NO ES UNA ESTRUCTURA INTERROGATIVA: la expresión permanece fija; la afirmación, negación o pregunta aparece en la oración posterior. AFIRMATIVA: «For what it's worth, I think this approach is better» («Por si sirve de algo, creo que este enfoque es mejor»). NEGATIVA: «For what it's worth, I don't think that's a good idea» («No sé si mi opinión ayuda, pero no creo que sea una buena idea»). INTERROGATIVA: «For what it's worth, don't you think we should wait?» («No sé si mi opinión ayuda, pero ¿no crees que deberíamos esperar?»). EXPERIENCIA PERSONAL: «For what it's worth, I had the same problem last year» («Por si sirve de algo, tuve el mismo problema el año pasado»). SUGERENCIA: «For what it's worth, I'd recommend trying a different approach» («Si vale de algo, recomendaría probar otro enfoque»). MATIZ: puede suavizar una opinión o una discrepancia, pero no vuelve automáticamente educada una afirmación directa; el tono y el contexto siguen siendo importantes. DIFERENCIA CON IN MY OPINION: esta última solo identifica una opinión personal; FOR WHAT IT'S WORTH añade que su valor o relevancia puede ser limitado. DIFERENCIA CON IF THAT HELPS: esta suele comentar la utilidad de una información, mientras que FOR WHAT IT'S WORTH introduce una aportación cuyo valor se deja a juicio del interlocutor. ABREVIATURA: FWIW es habitual en mensajes, foros y conversaciones escritas informales. TRADUCCIÓN: evitar calcos como «por lo que vale» y utilizar equivalentes comunicativos naturales en español.",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "a142e8d3-6c75-4b90-8f21-3d7a9e5c1062",
+          "exampleItem": "Por si sirve de algo, creo que estás tomando la decisión correcta.",
+          "intent": "Por si sirve de algo"
+        },
+        {
+          "id": "b253f9e4-7d86-4ca1-9032-4e8b0f6d2173",
+          "exampleItem": "No sé si mi opinión ayuda, pero creo que deberíamos probar otro enfoque.",
+          "intent": "No sé si mi opinión ayuda"
+        },
+        {
+          "id": "c364a0f5-8e97-4db2-a143-5f9c1a7e3284",
+          "exampleItem": "Si vale de algo, ya he pasado por la misma situación.",
+          "intent": "Si vale de algo"
+        },
+        {
+          "id": "d475b1a6-9fa8-4ec3-b254-6a0d2b8f4395",
+          "exampleItem": "No sé si eso ayuda, pero tuve el mismo problema el año pasado.",
+          "intent": "No sé si eso ayuda"
+        },
+        {
+          "id": "e586c2b7-a0b9-4fd4-8365-7b1e3c9054a6",
+          "exampleItem": "Por si sirve de algo, creo que la constancia es más importante que la intensidad.",
+          "intent": "Por si sirve de algo"
+        },
+        {
+          "id": "f697d3c8-b1ca-40e5-9476-8c2f4da165b7",
+          "exampleItem": "No sé si mi experiencia ayuda, pero practicar inglés todos los días supuso una gran diferencia para mí.",
+          "intent": "No sé si mi experiencia ayuda"
+        },
+        {
+          "id": "07a8e4d9-c2db-41f6-a587-9d305eb276c8",
+          "exampleItem": "Si mi opinión vale de algo, creo que necesitamos simplificar este proceso.",
+          "intent": "Si mi opinión vale de algo"
+        },
+        {
+          "id": "18b9f5ea-d3ec-4207-b698-ae416fc387d9",
+          "exampleItem": "No sé si eso cambia algo, pero nuestro equipo ya ha resuelto un problema parecido.",
+          "intent": "No sé si eso cambia algo"
+        },
+        {
+          "id": "29ca06fb-e4fd-4318-87a9-bf5270d498ea",
+          "exampleItem": "Por si sirve de algo, recomendaría revisar el código antes de publicarlo.",
+          "intent": "Por si sirve de algo"
+        },
+        {
+          "id": "3adb170c-f50e-4429-98ba-c06381e5a9fb",
+          "exampleItem": "No sé si mi opinión ayuda, pero esta arquitectura parece más fácil de mantener.",
+          "intent": "No sé si mi opinión ayuda"
+        },
+        {
+          "id": "4bec281d-061f-453a-89cb-d17492f6ba0c",
+          "exampleItem": "Por si sirve de algo, no creo que sea una buena idea.",
+          "intent": "Por si sirve de algo"
+        },
+        {
+          "id": "5cfd392e-1720-464b-9adc-e285a307cb1d",
+          "exampleItem": "No sé si mi opinión ayuda, pero no deberíamos tomar esta decisión tan deprisa.",
+          "intent": "No sé si mi opinión ayuda"
+        },
+        {
+          "id": "6d0e4a3f-2831-475c-8bed-f396b418dc2e",
+          "exampleItem": "Si vale de algo, no tuve una buena experiencia con esta herramienta.",
+          "intent": "Si vale de algo"
+        },
+        {
+          "id": "7e1f5b40-3942-486d-9cfe-04a7c529ed3f",
+          "exampleItem": "No sé si eso ayuda, pero no encontramos ningún problema durante las pruebas.",
+          "intent": "No sé si eso ayuda"
+        },
+        {
+          "id": "8f206c51-4a53-497e-8d0f-15b8d63afe40",
+          "exampleItem": "Por si sirve de algo, no creo que necesitemos reescribir todo el sistema.",
+          "intent": "Por si sirve de algo"
+        },
+        {
+          "id": "90317d62-5b64-4a8f-9e10-26c9e74b0f51",
+          "exampleItem": "No sé si mi opinión ayuda, pero ¿no crees que deberíamos esperar un poco más?",
+          "intent": "No sé si mi opinión ayuda"
+        },
+        {
+          "id": "a1428e73-6c75-4b90-8f21-37daf85c1062",
+          "exampleItem": "Por si sirve de algo, ¿no sería mejor hablar primero con el equipo?",
+          "intent": "Por si sirve de algo"
+        },
+        {
+          "id": "b2539f84-7d86-4ca1-9032-48eb096d2173",
+          "exampleItem": "No sé si eso ayuda, pero ¿has probado a reiniciar el servicio?",
+          "intent": "No sé si eso ayuda"
+        },
+        {
+          "id": "c364a095-8e97-4db2-a143-59fc1a7e3284",
+          "exampleItem": "Si vale de algo, ¿no crees que esta solución es más sencilla?",
+          "intent": "Si vale de algo"
+        },
+        {
+          "id": "d475b1a6-9fa8-4ec3-b254-6a0d2b8f4396",
+          "exampleItem": "Si mi experiencia sirve de algo, no deberías dejar de practicar inglés.",
+          "intent": "Si mi experiencia sirve de algo"
+        }
+      ]
+    },
+    {
+      "id": "um-atras-do-outro-back-to-back-7c92e5a1-4d38-4f60-9b27-6a83d0e41952",
+      "intention": "Uno detrás de otro / En secuencia / Seguidos / Consecutivos / Sin pausa",
+      "pattern": "acontecimientos o actividades + uno detrás de otro / en secuencia / seguidos / consecutivos",
+      "description": "Expresa que dos o más acontecimientos o actividades suceden consecutivamente, normalmente sin un intervalo significativo. En inglés estadounidense, BACK-TO-BACK se utiliza mucho para reuniones, entrevistas, tareas, grabaciones, presentaciones, partidos, victorias y otros sucesos consecutivos. Puede funcionar como adjetivo delante de un sustantivo o como expresión adverbial después de un verbo. Se distingue de IN A ROW, que destaca la consecutividad sin implicar necesariamente ausencia de intervalos. También tiene el sentido literal de «espalda contra espalda», que corresponde a otra intención comunicativa.",
+      "category": "expressions",
+      "searchTerms": [
+        "uno detrás de otro",
+        "una detrás de otra",
+        "unos detrás de otros",
+        "unas detrás de otras",
+        "en secuencia",
+        "seguidos",
+        "seguidas",
+        "consecutivos",
+        "consecutivas",
+        "sin intervalo",
+        "sin pausa",
+        "sin interrupción",
+        "reuniones seguidas",
+        "acontecimientos consecutivos",
+        "actividades en secuencia",
+        "back-to-back"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])un[oa]s?\\s+detrás\\s+de\\s+otr[oa]s?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])en\\s+secuencia(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])seguid[oa]s?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])consecutiv[oa]s?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])sin\\s+(?:intervalo|pausa|interrupción)(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "generador-de-frases",
+        "bloque-de-lenguaje",
+        "inglés-hablado",
+        "inglés-estadounidense",
+        "secuencia",
+        "consecutividad",
+        "acontecimientos-sucesivos",
+        "sin-intervalo",
+        "rutina",
+        "trabajo",
+        "reuniones",
+        "productividad",
+        "deportes",
+        "conversación-cotidiana",
+        "comunicación-profesional"
+      ],
+      "related": [],
+      "structure": "INTENCIÓN CENTRAL: expresar que acontecimientos o actividades suceden uno detrás de otro, normalmente sin un intervalo significativo. ESTRUCTURA 1 — ADJETIVO EN INGLÉS: BACK-TO-BACK + SUSTANTIVO. «I have back-to-back meetings today» equivale a «Hoy tengo reuniones una detrás de otra». La expresión precede al sustantivo y actúa como modificador. ESTRUCTURA 2 — EXPRESIÓN ADVERBIAL: VERBO + BACK-TO-BACK. «We recorded three videos back-to-back» significa «Grabamos tres vídeos uno detrás de otro». AFIRMATIVA: «I had two back-to-back interviews» («Tuve dos entrevistas seguidas»). NEGATIVA: «I don't like having back-to-back meetings» («No me gusta tener reuniones una detrás de otra»). INTERROGATIVA: «Do you have back-to-back meetings today?» («¿Tienes reuniones una detrás de otra hoy?»). CONTRASTE CON IN A ROW: destaca sucesos consecutivos, aunque haya intervalos; «I worked five days in a row» («Trabajé cinco días seguidos») es más natural para días consecutivos de trabajo. CONTRASTE CON ONE AFTER ANOTHER: significa uno después de otro, sin destacar necesariamente la ausencia de intervalos. BACK-TO-BACK resulta especialmente natural con reuniones, entrevistas, presentaciones, partidos y acontecimientos programados consecutivamente. SENTIDO LITERAL DISTINTO: «They were standing back-to-back» significa «Estaban de pie espalda contra espalda». Este uso espacial queda fuera de la intención temporal aquí recogida. OBSERVACIÓN: hay que considerar el contexto, pues no todos los usos de «seguidos» o «consecutivos» se traducen de forma natural como BACK-TO-BACK.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a142e8d3-6c75-4b90-8f21-3d7a9e5c1062",
+          "exampleItem": "Hoy tengo reuniones una detrás de otra.",
+          "intent": "una detrás de otra"
+        },
+        {
+          "id": "b253f9e4-7d86-4ca1-9032-4e8b0f6d2173",
+          "exampleItem": "Tuve tres entrevistas seguidas esta mañana.",
+          "intent": "seguidas"
+        },
+        {
+          "id": "c364a0f5-8e97-4db2-a143-5f9c1a7e3284",
+          "exampleItem": "Grabamos cinco vídeos uno detrás de otro.",
+          "intent": "uno detrás de otro"
+        },
+        {
+          "id": "d475b1a6-9fa8-4ec3-b254-6a0d2b8f4395",
+          "exampleItem": "Las presentaciones tuvieron lugar en secuencia.",
+          "intent": "en secuencia"
+        },
+        {
+          "id": "e586c2b7-a0b9-4fd4-8365-7b1e3c9054a6",
+          "exampleItem": "Nuestro equipo tuvo dos reuniones consecutivas.",
+          "intent": "consecutivas"
+        },
+        {
+          "id": "f697d3c8-b1ca-40e5-9476-8c2f4da165b7",
+          "exampleItem": "Tuvimos cuatro llamadas seguidas con los clientes.",
+          "intent": "seguidas"
+        },
+        {
+          "id": "07a8e4d9-c2db-41f6-a587-9d305eb276c8",
+          "exampleItem": "Los dos partidos se disputaron uno detrás de otro.",
+          "intent": "uno detrás de otro"
+        },
+        {
+          "id": "18b9f5ea-d3ec-4207-b698-ae416fc387d9",
+          "exampleItem": "Ella ganó dos títulos consecutivos.",
+          "intent": "consecutivos"
+        },
+        {
+          "id": "29ca06fb-e4fd-4318-87a9-bf5270d498ea",
+          "exampleItem": "Tuvimos dos sesiones de formación sin intervalo.",
+          "intent": "sin intervalo"
+        },
+        {
+          "id": "3adb170c-f50e-4429-98ba-c06381e5a9fb",
+          "exampleItem": "Pasé toda la mañana en reuniones seguidas.",
+          "intent": "reuniones seguidas"
+        },
+        {
+          "id": "4bec281d-061f-453a-89cb-d17492f6ba0c",
+          "exampleItem": "No me gusta tener reuniones una detrás de otra.",
+          "intent": "una detrás de otra"
+        },
+        {
+          "id": "5cfd392e-1720-464b-9adc-e285a307cb1d",
+          "exampleItem": "No pudimos hacer tres presentaciones seguidas.",
+          "intent": "seguidas"
+        },
+        {
+          "id": "6d0e4a3f-2831-475c-8bed-f396b418dc2e",
+          "exampleItem": "Prefiero no programar entrevistas consecutivas.",
+          "intent": "consecutivas"
+        },
+        {
+          "id": "7e1f5b40-3942-486d-9cfe-04a7c529ed3f",
+          "exampleItem": "No quiero grabar todos los vídeos uno detrás de otro.",
+          "intent": "uno detrás de otro"
+        },
+        {
+          "id": "8f206c51-4a53-497e-8d0f-15b8d63afe40",
+          "exampleItem": "¿Tienes reuniones una detrás de otra hoy?",
+          "intent": "una detrás de otra"
+        },
+        {
+          "id": "90317d62-5b64-4a8f-9e10-26c9e74b0f51",
+          "exampleItem": "¿Has participado alguna vez en tres entrevistas seguidas?",
+          "intent": "seguidas"
+        },
+        {
+          "id": "a1428e73-6c75-4b90-8f21-37daf85c1062",
+          "exampleItem": "¿Podemos grabar dos vídeos en secuencia?",
+          "intent": "en secuencia"
+        },
+        {
+          "id": "b2539f84-7d86-4ca1-9032-48eb096d2173",
+          "exampleItem": "¿Puedes hacer dos presentaciones consecutivas?",
+          "intent": "consecutivas"
+        },
+        {
+          "id": "c364a095-8e97-4db2-a143-59fc1a7e3284",
+          "exampleItem": "¿Por qué programaron cuatro reuniones seguidas?",
+          "intent": "seguidas"
+        },
+        {
+          "id": "d475b1a6-9fa8-4ec3-b254-6a0d2b8f4396",
+          "exampleItem": "¿Podremos realizar tres sesiones de formación sin pausa?",
+          "intent": "sin pausa"
         }
       ]
     }

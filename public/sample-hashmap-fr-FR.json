@@ -6,7 +6,7 @@
     "language": "fr-FR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1338,
+    "totalIntentions": 1341,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -58267,6 +58267,473 @@
           "exampleItem": "Nous avons quelques inquiétudes en ce qui concerne la protection des informations.",
           "intent": "en ce qui concerne la protection des informations"
         }
+      ]
+    },
+    {
+      "id": "devo-e-para-eu-vamos-shall-i-we-7b42e9a1-6c83-4f20-9d15-8a73c0e62954",
+      "intention": "Dois-je… ? / Est-ce à moi de… ? / Veux-tu que je… ? / Et si on… ?",
+      "pattern": "dois-je + infinitif ? / est-ce à moi de + infinitif ? / veux-tu que je + subjonctif ? / et si on + imparfait ?",
+      "description": "Permet de demander quelle action entreprendre, de proposer son aide ou de suggérer une activité commune. En anglais, SHALL I + verbe à la base sert à offrir de faire quelque chose ou à demander la marche à suivre ; SHALL WE + verbe à la base propose une action collective. Dans la conversation américaine actuelle, SHALL est moins fréquent que SHOULD, DO YOU WANT ME TO et LET’S, mais reste compris, notamment dans « Shall we begin? ». Ces deux constructions ont des fonctions distinctes. Le SHALL prescriptif des contrats ne relève pas de cette intention.",
+      "category": "expressions",
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "dois-je",
+        "dois-je commencer",
+        "est-ce à moi de",
+        "veux-tu que je",
+        "voulez-vous que je",
+        "et si on",
+        "on commence",
+        "demander conseil",
+        "proposer son aide",
+        "proposer une activité",
+        "shall i",
+        "shall we"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "anglais-parlé",
+        "anglais-américain",
+        "questions",
+        "demander-des-consignes",
+        "proposer-son-aide",
+        "se-porter-volontaire",
+        "faire-des-suggestions",
+        "proposer-des-activités",
+        "prise-de-décision",
+        "actions-communes",
+        "conversation-informelle",
+        "conversation-quotidienne",
+        "communication-professionnelle",
+        "shall-i",
+        "shall-we"
+      ],
+      "structure": "INTENTION : demander s’il faut agir, se proposer pour une tâche ou suggérer une action commune. EN ANGLAIS : SHALL + I/WE + VERBE À LA BASE + COMPLÉMENT ? Le verbe ne prend ni TO ni conjugaison. SHALL I demande la prochaine étape ou propose une action : « Shall I start now? » (Dois-je commencer maintenant ?), « Shall I open the window? » (Veux-tu que j’ouvre la fenêtre ?). SHALL WE propose une activité commune : « Shall we begin? » (On commence ?), « Shall we take a break? » (Et si on faisait une pause ?). EN FRANÇAIS : DOIS-JE + INFINITIF demande une orientation ; EST-CE À MOI DE + INFINITIF porte sur une attente ou une consigne ; VEUX-TU QUE JE + SUBJONCTIF offre une action ; ET SI ON + IMPARFAIT propose une activité. NUANCES AMÉRICAINES : « Should I send the report? » demande un conseil ; « Am I supposed to send the report? » demande s’il existe une consigne ; « Do you want me to send the report? » interroge le souhait de l’interlocuteur ; « Shall I send the report? » peut proposer de le faire ou demander la prochaine étape. Ces formes ne sont pas automatiquement interchangeables. Pour une proposition commune, « Should we get started? » et « Let’s get started » sont aussi naturels. RÉPONSES : « Yes, please », « Sure », « Let’s do it », « Not yet », « No, thanks », selon le contexte. SHALL HE/SHE/THEY n’est pas prioritaire dans cet usage courant : préférer SHOULD ou BE SUPPOSED TO selon le sens. Ne pas confondre ces questions avec le SHALL juridique. Traduire selon la fonction communicative, sans substitution mécanique. Les motifs repèrent des candidats ; l’interprétation du sens reste nécessaire.",
+      "examples": [
+        {
+          "id": "a183f6c2-7d49-4b20-8e51-3f92a0d76418",
+          "exampleItem": "Dois-je commencer maintenant ?",
+          "intent": "Dois-je commencer maintenant ?"
+        },
+        {
+          "id": "b294e7d3-8c50-4a31-9f62-4a03b1e87529",
+          "exampleItem": "Dois-je ouvrir la porte ?",
+          "intent": "Dois-je ouvrir la porte ?"
+        },
+        {
+          "id": "c3a5d8e4-9b61-4c42-8073-5b14c2f98630",
+          "exampleItem": "Est-ce à moi d’envoyer le rapport ?",
+          "intent": "Est-ce à moi d’envoyer le rapport ?"
+        },
+        {
+          "id": "d4b6c9f5-0a72-4d53-9184-6c25d3a09741",
+          "exampleItem": "Est-ce que je dois attendre ici ?",
+          "intent": "Est-ce que je dois attendre ici ?"
+        },
+        {
+          "id": "e5c7b0a6-1b83-4e64-a295-7d36e4b10852",
+          "exampleItem": "Veux-tu que je t’aide ?",
+          "intent": "Veux-tu que je t’aide ?"
+        },
+        {
+          "id": "f6d8a1b7-2c94-4f75-b3a6-8e47f5c21963",
+          "exampleItem": "Veux-tu que j’ouvre la fenêtre ?",
+          "intent": "Veux-tu que j’ouvre la fenêtre ?"
+        },
+        {
+          "id": "07e9b2c8-3da5-4086-84b7-9f5806d32a74",
+          "exampleItem": "Veux-tu que je vérifie ça ?",
+          "intent": "Veux-tu que je vérifie ça ?"
+        },
+        {
+          "id": "18f0c3d9-4eb6-4197-95c8-a06917e43b85",
+          "exampleItem": "Dois-je continuer ?",
+          "intent": "Dois-je continuer ?"
+        },
+        {
+          "id": "2901d4e0-5fc7-42a8-a6d9-b17a28f54c96",
+          "exampleItem": "Est-ce que je dois l’appeler ?",
+          "intent": "Est-ce que je dois l’appeler ?"
+        },
+        {
+          "id": "3a12e5f1-60d8-43b9-b7e0-c28b39065da7",
+          "exampleItem": "Dois-je partager mon écran ?",
+          "intent": "Dois-je partager mon écran ?"
+        },
+        {
+          "id": "4b23f6a2-71e9-44ca-88f1-d39c4a176eb8",
+          "exampleItem": "On commence ?",
+          "intent": "On commence ?"
+        },
+        {
+          "id": "5c34a7b3-82f0-45db-9902-e4ad5b287fc9",
+          "exampleItem": "Et si on faisait une pause ?",
+          "intent": "Et si on faisait une pause ?"
+        },
+        {
+          "id": "6d45b8c4-9301-46ec-aa13-f5be6c3980da",
+          "exampleItem": "Et si on en parlait demain ?",
+          "intent": "Et si on en parlait demain ?"
+        },
+        {
+          "id": "7e56c9d5-a412-47fd-8b24-06cf7d4a91eb",
+          "exampleItem": "Et si on revoyait le code ?",
+          "intent": "Et si on revoyait le code ?"
+        },
+        {
+          "id": "8f67d0e6-b523-480e-9c35-17d08e5ba2fc",
+          "exampleItem": "On refait un essai ?",
+          "intent": "On refait un essai ?"
+        },
+        {
+          "id": "9078e1f7-c634-491f-ad46-28e19f6cb30d",
+          "exampleItem": "On part maintenant ?",
+          "intent": "On part maintenant ?"
+        },
+        {
+          "id": "a189f2a8-d745-4a20-8e57-39f2a07dc41e",
+          "exampleItem": "Et si on commandait quelque chose à manger ?",
+          "intent": "Et si on commandait quelque chose à manger ?"
+        },
+        {
+          "id": "b29a03b9-e856-4b31-9f68-4a03b18ed52f",
+          "exampleItem": "Et si on faisait un tour à moto ?",
+          "intent": "Et si on faisait un tour à moto ?"
+        },
+        {
+          "id": "c3ab14c0-f967-4c42-8079-5b14c29fe630",
+          "exampleItem": "Et si on commençait par la partie la plus simple ?",
+          "intent": "Et si on commençait par la partie la plus simple ?"
+        },
+        {
+          "id": "d4bc25d1-0a78-4d53-918a-6c25d3a0f741",
+          "exampleItem": "On s’arrête là pour aujourd’hui ?",
+          "intent": "On s’arrête là pour aujourd’hui ?"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Dois-je\\s+commencer\\s+maintenant\\s+\\?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Dois-je\\s+ouvrir\\s+la\\s+porte\\s+\\?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Est-ce\\s+à\\s+moi\\s+d’envoyer\\s+le\\s+rapport\\s+\\?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Est-ce\\s+que\\s+je\\s+dois\\s+attendre\\s+ici\\s+\\?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Veux-tu\\s+que\\s+je\\s+t’aide\\s+\\?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Veux-tu\\s+que\\s+j’ouvre\\s+la\\s+fenêtre\\s+\\?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Veux-tu\\s+que\\s+je\\s+vérifie\\s+ça\\s+\\?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Dois-je\\s+continuer\\s+\\?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Est-ce\\s+que\\s+je\\s+dois\\s+l’appeler\\s+\\?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Dois-je\\s+partager\\s+mon\\s+écran\\s+\\?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])On\\s+commence\\s+\\?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Et\\s+si\\s+on\\s+faisait\\s+une\\s+pause\\s+\\?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Et\\s+si\\s+on\\s+en\\s+parlait\\s+demain\\s+\\?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Et\\s+si\\s+on\\s+revoyait\\s+le\\s+code\\s+\\?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])On\\s+refait\\s+un\\s+essai\\s+\\?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])On\\s+part\\s+maintenant\\s+\\?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Et\\s+si\\s+on\\s+commandait\\s+quelque\\s+chose\\s+à\\s+manger\\s+\\?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Et\\s+si\\s+on\\s+faisait\\s+un\\s+tour\\s+à\\s+moto\\s+\\?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Et\\s+si\\s+on\\s+commençait\\s+par\\s+la\\s+partie\\s+la\\s+plus\\s+simple\\s+\\?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])On\\s+s’arrête\\s+là\\s+pour\\s+aujourd’hui\\s+\\?(?![\\p{L}\\p{N}_])"
+      ]
+    },
+    {
+      "id": "se-serve-de-alguma-coisa-for-what-its-worth-8f2a6c91-3d74-4b50-9e18-a5c720d4f683",
+      "intention": "Si ça peut être utile… / Je ne sais pas si mon avis peut aider, mais… / Si mon avis compte…",
+      "pattern": "si ça peut être utile, + proposition / je ne sais pas si mon avis peut aider, mais + proposition",
+      "description": "Introduit un avis, une suggestion, une information ou une expérience personnelle en reconnaissant que sa pertinence peut être limitée. Permet de contribuer modestement à la conversation sans imposer son point de vue. En anglais américain, FOR WHAT IT’S WORTH est une expression prête à l’emploi qui précède souvent un avis, une recommandation, un désaccord courtois ou un récit personnel. Elle ne traduit pas nécessairement un manque d’assurance : l’interlocuteur reste libre de juger l’utilité de la contribution. Dans les messages informels, elle s’abrège en FWIW.",
+      "category": "expressions",
+      "related": [],
+      "level": "B2",
+      "searchTerms": [
+        "si ça peut être utile",
+        "si cela peut aider",
+        "si mon avis compte",
+        "je ne sais pas si mon avis peut aider",
+        "je ne sais pas si ça aide",
+        "si mon expérience peut servir",
+        "for what it’s worth",
+        "fwiw"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "bloc-de-langage",
+        "prêt-à-l’emploi",
+        "anglais-parlé",
+        "anglais-américain",
+        "exprimer-une-opinion",
+        "avis-personnel",
+        "modestie",
+        "nuancer-un-avis",
+        "suggestions",
+        "désaccord-courtois",
+        "partager-des-expériences",
+        "conversation-quotidienne",
+        "conversation-informelle",
+        "communication-professionnelle",
+        "expressions-idiomatiques"
+      ],
+      "structure": "INTENTION : présenter un avis, une suggestion, une information ou une expérience dont l’utilité est laissée à l’appréciation de l’interlocuteur. EN ANGLAIS : FOR WHAT IT’S WORTH, + SUJET + VERBE + COMPLÉMENT. Exemple : « For what it’s worth, I think you’re making the right decision » (Si ça peut être utile, je pense que tu prends la bonne décision). Ce marqueur discursif est généralement placé en tête de phrase, suivi d’une virgule. Il reste fixe ; l’affirmation, la négation ou la question se trouve dans la proposition suivante. AFFIRMATION : « For what it’s worth, I think this approach is better ». NÉGATION : « For what it’s worth, I don’t think that’s a good idea ». QUESTION : « For what it’s worth, don’t you think we should wait? ». EXPÉRIENCE : « For what it’s worth, I had the same problem last year ». SUGGESTION : « For what it’s worth, I’d recommend trying a different approach ». En français, employer notamment « Si ça peut être utile », « Je ne sais pas si mon avis peut aider, mais… » ou « Si mon expérience peut servir… ». NUANCE : l’expression atténue parfois un désaccord, mais la politesse dépend aussi du ton et du contexte. IN MY OPINION indique simplement un avis personnel ; FOR WHAT IT’S WORTH laisse entendre que sa valeur peut être limitée. IF THAT HELPS commente surtout l’utilité d’une information. FWIW est fréquent à l’écrit informel. Éviter une traduction littérale de la valeur marchande : privilégier l’équivalent communicatif naturel.",
+      "examples": [
+        {
+          "id": "a142e8d3-6c75-4b90-8f21-3d7a9e5c1062",
+          "exampleItem": "Si ça peut être utile, je pense que tu prends la bonne décision.",
+          "intent": "Si ça peut être utile"
+        },
+        {
+          "id": "b253f9e4-7d86-4ca1-9032-4e8b0f6d2173",
+          "exampleItem": "Je ne sais pas si mon avis peut aider, mais je pense que nous devrions essayer une autre approche.",
+          "intent": "Je ne sais pas si mon avis peut aider"
+        },
+        {
+          "id": "c364a0f5-8e97-4db2-a143-5f9c1a7e3284",
+          "exampleItem": "Si mon avis compte, j’ai déjà vécu la même situation.",
+          "intent": "Si mon avis compte"
+        },
+        {
+          "id": "d475b1a6-9fa8-4ec3-b254-6a0d2b8f4395",
+          "exampleItem": "Je ne sais pas si ça aide, mais j’ai eu le même problème l’année dernière.",
+          "intent": "Je ne sais pas si ça aide"
+        },
+        {
+          "id": "e586c2b7-a0b9-4fd4-8365-7b1e3c9054a6",
+          "exampleItem": "Si ça peut être utile, je crois que la régularité est plus importante que l’intensité.",
+          "intent": "Si ça peut être utile"
+        },
+        {
+          "id": "f697d3c8-b1ca-40e5-9476-8c2f4da165b7",
+          "exampleItem": "Je ne sais pas si mon expérience peut aider, mais pratiquer l’anglais tous les jours a changé beaucoup de choses pour moi.",
+          "intent": "Je ne sais pas si mon expérience peut aider"
+        },
+        {
+          "id": "07a8e4d9-c2db-41f6-a587-9d305eb276c8",
+          "exampleItem": "Si mon avis compte, je pense que nous devons simplifier ce processus.",
+          "intent": "Si mon avis compte"
+        },
+        {
+          "id": "18b9f5ea-d3ec-4207-b698-ae416fc387d9",
+          "exampleItem": "Je ne sais pas si ça change quelque chose, mais notre équipe a déjà résolu un problème similaire.",
+          "intent": "Je ne sais pas si ça change quelque chose"
+        },
+        {
+          "id": "29ca06fb-e4fd-4318-87a9-bf5270d498ea",
+          "exampleItem": "Si ça peut être utile, je recommanderais de revoir le code avant la mise en ligne.",
+          "intent": "Si ça peut être utile"
+        },
+        {
+          "id": "3adb170c-f50e-4429-98ba-c06381e5a9fb",
+          "exampleItem": "Je ne sais pas si mon avis peut aider, mais cette architecture semble plus facile à maintenir.",
+          "intent": "Je ne sais pas si mon avis peut aider"
+        },
+        {
+          "id": "4bec281d-061f-453a-89cb-d17492f6ba0c",
+          "exampleItem": "Si ça peut être utile, je ne pense pas que ce soit une bonne idée.",
+          "intent": "Si ça peut être utile"
+        },
+        {
+          "id": "5cfd392e-1720-464b-9adc-e285a307cb1d",
+          "exampleItem": "Je ne sais pas si mon avis peut aider, mais nous ne devrions pas prendre cette décision aussi vite.",
+          "intent": "Je ne sais pas si mon avis peut aider"
+        },
+        {
+          "id": "6d0e4a3f-2831-475c-8bed-f396b418dc2e",
+          "exampleItem": "Si mon avis compte, je n’ai pas eu une bonne expérience avec cet outil.",
+          "intent": "Si mon avis compte"
+        },
+        {
+          "id": "7e1f5b40-3942-486d-9cfe-04a7c529ed3f",
+          "exampleItem": "Je ne sais pas si ça aide, mais nous n’avons trouvé aucun problème pendant les tests.",
+          "intent": "Je ne sais pas si ça aide"
+        },
+        {
+          "id": "8f206c51-4a53-497e-8d0f-15b8d63afe40",
+          "exampleItem": "Si ça peut être utile, je ne crois pas que nous ayons besoin de réécrire tout le système.",
+          "intent": "Si ça peut être utile"
+        },
+        {
+          "id": "90317d62-5b64-4a8f-9e10-26c9e74b0f51",
+          "exampleItem": "Je ne sais pas si mon avis peut aider, mais ne penses-tu pas que nous devrions attendre encore un peu ?",
+          "intent": "Je ne sais pas si mon avis peut aider"
+        },
+        {
+          "id": "a1428e73-6c75-4b90-8f21-37daf85c1062",
+          "exampleItem": "Si ça peut être utile, ne vaudrait-il pas mieux parler d’abord à l’équipe ?",
+          "intent": "Si ça peut être utile"
+        },
+        {
+          "id": "b2539f84-7d86-4ca1-9032-48eb096d2173",
+          "exampleItem": "Je ne sais pas si ça aide, mais as-tu déjà essayé de redémarrer le service ?",
+          "intent": "Je ne sais pas si ça aide"
+        },
+        {
+          "id": "c364a095-8e97-4db2-a143-59fc1a7e3284",
+          "exampleItem": "Si mon avis compte, ne trouves-tu pas cette solution plus simple ?",
+          "intent": "Si mon avis compte"
+        },
+        {
+          "id": "d475b1a6-9fa8-4ec3-b254-6a0d2b8f4396",
+          "exampleItem": "Si mon expérience peut servir, tu ne devrais pas abandonner la pratique de l’anglais.",
+          "intent": "Si mon expérience peut servir"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Si\\s+ça\\s+peut\\s+être\\s+utile(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Je\\s+ne\\s+sais\\s+pas\\s+si\\s+mon\\s+avis\\s+peut\\s+aider(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Si\\s+mon\\s+avis\\s+compte(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Je\\s+ne\\s+sais\\s+pas\\s+si\\s+ça\\s+aide(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Je\\s+ne\\s+sais\\s+pas\\s+si\\s+mon\\s+expérience\\s+peut\\s+aider(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Je\\s+ne\\s+sais\\s+pas\\s+si\\s+ça\\s+change\\s+quelque\\s+chose(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Si\\s+mon\\s+expérience\\s+peut\\s+servir(?![\\p{L}\\p{N}_])"
+      ]
+    },
+    {
+      "id": "um-atras-do-outro-back-to-back-7c92e5a1-4d38-4f60-9b27-6a83d0e41952",
+      "intention": "Les uns à la suite des autres / À la suite / Consécutifs / Sans pause",
+      "pattern": "événements ou activités + à la suite / consécutifs / sans pause",
+      "description": "Indique que plusieurs événements, activités ou faits se succèdent, généralement sans intervalle significatif. En anglais américain, BACK-TO-BACK s’emploie couramment pour des réunions, entretiens, tâches, enregistrements, présentations, matchs ou victoires successifs. L’expression peut être adjectivale devant un nom ou adverbiale après un verbe. IN A ROW souligne la succession sans nécessairement exclure des intervalles. Le sens spatial « dos à dos » correspond à une autre intention.",
+      "category": "expressions",
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "à la suite",
+        "les uns à la suite des autres",
+        "les unes à la suite des autres",
+        "consécutifs",
+        "consécutives",
+        "sans pause",
+        "sans interruption",
+        "réunions successives",
+        "événements consécutifs",
+        "enchaîner",
+        "back-to-back"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "bloc-de-langage",
+        "anglais-parlé",
+        "anglais-américain",
+        "succession",
+        "consécutivité",
+        "événements-successifs",
+        "sans-intervalle",
+        "routine",
+        "travail",
+        "réunions",
+        "productivité",
+        "sport",
+        "conversation-quotidienne",
+        "communication-professionnelle"
+      ],
+      "structure": "INTENTION : indiquer que des événements ou activités se succèdent, généralement sans intervalle significatif. EN ANGLAIS, ADJECTIF : BACK-TO-BACK + NOM, comme « I have back-to-back meetings today » (Aujourd’hui, j’ai des réunions les unes à la suite des autres). EMPLOI ADVERBIAL : VERBE + BACK-TO-BACK, comme « We recorded three videos back-to-back » (Nous avons enregistré trois vidéos à la suite). AFFIRMATION : « I had two back-to-back interviews ». NÉGATION : « I don’t like having back-to-back meetings ». QUESTION : « Do you have back-to-back meetings today? ». EN FRANÇAIS : à la suite, consécutif/consécutive, sans pause ou les uns/unes à la suite des autres, selon le nom et le contexte. CONTRASTE : IN A ROW insiste sur la répétition consécutive même avec des intervalles ; « I worked five days in a row » convient à cinq jours de travail consécutifs. ONE AFTER ANOTHER exprime la succession sans insister sur l’absence de pause. BACK-TO-BACK convient particulièrement aux réunions, entretiens, présentations, matchs et événements programmés à la suite. AUTRE SENS : « They were standing back-to-back » signifie qu’ils étaient debout dos à dos ; cet emploi spatial n’appartient pas à l’intention temporelle. Traduire selon le contexte : tout emploi de « consécutif » ne correspond pas automatiquement à BACK-TO-BACK.",
+      "examples": [
+        {
+          "id": "a142e8d3-6c75-4b90-8f21-3d7a9e5c1062",
+          "exampleItem": "Aujourd’hui, j’ai des réunions les unes à la suite des autres.",
+          "intent": "les unes à la suite des autres"
+        },
+        {
+          "id": "b253f9e4-7d86-4ca1-9032-4e8b0f6d2173",
+          "exampleItem": "J’ai passé trois entretiens à la suite ce matin.",
+          "intent": "à la suite"
+        },
+        {
+          "id": "c364a0f5-8e97-4db2-a143-5f9c1a7e3284",
+          "exampleItem": "Nous avons enregistré cinq vidéos à la suite.",
+          "intent": "à la suite"
+        },
+        {
+          "id": "d475b1a6-9fa8-4ec3-b254-6a0d2b8f4395",
+          "exampleItem": "Les présentations se sont succédé sans interruption.",
+          "intent": "sans interruption"
+        },
+        {
+          "id": "e586c2b7-a0b9-4fd4-8365-7b1e3c9054a6",
+          "exampleItem": "Notre équipe a eu deux réunions consécutives.",
+          "intent": "consécutives"
+        },
+        {
+          "id": "f697d3c8-b1ca-40e5-9476-8c2f4da165b7",
+          "exampleItem": "Nous avons eu quatre appels à la suite avec les clients.",
+          "intent": "à la suite"
+        },
+        {
+          "id": "07a8e4d9-c2db-41f6-a587-9d305eb276c8",
+          "exampleItem": "Les deux matchs ont eu lieu l’un à la suite de l’autre.",
+          "intent": "l’un à la suite de l’autre"
+        },
+        {
+          "id": "18b9f5ea-d3ec-4207-b698-ae416fc387d9",
+          "exampleItem": "Elle a remporté deux titres consécutifs.",
+          "intent": "consécutifs"
+        },
+        {
+          "id": "29ca06fb-e4fd-4318-87a9-bf5270d498ea",
+          "exampleItem": "Nous avons eu deux séances de formation sans pause.",
+          "intent": "sans pause"
+        },
+        {
+          "id": "3adb170c-f50e-4429-98ba-c06381e5a9fb",
+          "exampleItem": "J’ai passé toute la matinée à enchaîner les réunions.",
+          "intent": "enchaîner les réunions"
+        },
+        {
+          "id": "4bec281d-061f-453a-89cb-d17492f6ba0c",
+          "exampleItem": "Je n’aime pas avoir des réunions les unes à la suite des autres.",
+          "intent": "les unes à la suite des autres"
+        },
+        {
+          "id": "5cfd392e-1720-464b-9adc-e285a307cb1d",
+          "exampleItem": "Nous n’arrivons pas à faire trois présentations à la suite.",
+          "intent": "à la suite"
+        },
+        {
+          "id": "6d0e4a3f-2831-475c-8bed-f396b418dc2e",
+          "exampleItem": "Je préfère ne pas programmer d’entretiens consécutifs.",
+          "intent": "consécutifs"
+        },
+        {
+          "id": "7e1f5b40-3942-486d-9cfe-04a7c529ed3f",
+          "exampleItem": "Je ne veux pas enregistrer toutes les vidéos à la suite.",
+          "intent": "à la suite"
+        },
+        {
+          "id": "8f206c51-4a53-497e-8d0f-15b8d63afe40",
+          "exampleItem": "As-tu des réunions les unes à la suite des autres aujourd’hui ?",
+          "intent": "les unes à la suite des autres"
+        },
+        {
+          "id": "90317d62-5b64-4a8f-9e10-26c9e74b0f51",
+          "exampleItem": "As-tu déjà passé trois entretiens à la suite ?",
+          "intent": "à la suite"
+        },
+        {
+          "id": "a1428e73-6c75-4b90-8f21-37daf85c1062",
+          "exampleItem": "Pouvons-nous enregistrer deux vidéos à la suite ?",
+          "intent": "à la suite"
+        },
+        {
+          "id": "b2539f84-7d86-4ca1-9032-48eb096d2173",
+          "exampleItem": "Peux-tu faire deux présentations consécutives ?",
+          "intent": "consécutives"
+        },
+        {
+          "id": "c364a095-8e97-4db2-a143-59fc1a7e3284",
+          "exampleItem": "Pourquoi ont-ils programmé quatre réunions à la suite ?",
+          "intent": "à la suite"
+        },
+        {
+          "id": "d475b1a6-9fa8-4ec3-b254-6a0d2b8f4396",
+          "exampleItem": "Pouvons-nous organiser trois séances de formation sans pause ?",
+          "intent": "sans pause"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])les\\s+unes\\s+à\\s+la\\s+suite\\s+des\\s+autres(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])à\\s+la\\s+suite(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])sans\\s+interruption(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])consécutives(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])l’un\\s+à\\s+la\\s+suite\\s+de\\s+l’autre(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])consécutifs(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])sans\\s+pause(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])enchaîner\\s+les\\s+réunions(?![\\p{L}\\p{N}_])"
       ]
     }
   ]
