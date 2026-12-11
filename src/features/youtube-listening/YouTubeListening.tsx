@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ControlIcon } from "../../components/ControlIcon";
 import type { StudentLanguage } from "../../config/languages";
-import { newStudyId, updateStudyStore } from "../study/studyStorage";
+import { newStudyId, updateStudyStore, STUDY_CHANGED } from "../study/studyStorage";
 import { localDay } from "../study/studyTrackingService";
 import { addYouTubeListeningVideo, deleteYouTubeListeningVideo, setYouTubeListeningFavorite, readYouTubeListeningLibrary, writeYouTubeListeningLibrary, MAX_YOUTUBE_LISTENING_VIDEOS_PER_LANGUAGE, type YouTubeListeningLibrary, type YouTubeListeningVideo } from "./youtubeListeningStorage";
 
@@ -123,8 +123,14 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
 
   useEffect(() => {
     const refresh = () => { try { setLibrary(readYouTubeListeningLibrary()); } catch { setError(ui.libraryError); } };
+    // Drive imports write to localStorage in this same tab: the browser "storage"
+    // event only fires in OTHER tabs. Listen to the BEJ sync notification too.
     window.addEventListener("storage", refresh);
-    return () => window.removeEventListener("storage", refresh);
+    window.addEventListener(STUDY_CHANGED, refresh);
+    return () => {
+      window.removeEventListener("storage", refresh);
+      window.removeEventListener(STUDY_CHANGED, refresh);
+    };
   }, []);
   useEffect(() => {
     const interval = window.setInterval(() => {
