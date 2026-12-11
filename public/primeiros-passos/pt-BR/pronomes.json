@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "unitId": "pronouns",
+  "language": "pt-BR",
+  "title": "Pronomes pessoais",
+  "presentation": {
+    "mode": "flashcards",
+    "audio": true,
+    "repeat": 3
+  },
+  "items": [
+    {
+      "id": "first-singular",
+      "form": "eu",
+      "spokenForm": "eu"
+    },
+    {
+      "id": "second-singular",
+      "form": "você",
+      "spokenForm": "você"
+    },
+    {
+      "id": "third-singular-masculine",
+      "form": "ele",
+      "spokenForm": "ele"
+    },
+    {
+      "id": "third-singular-feminine",
+      "form": "ela",
+      "spokenForm": "ela"
+    },
+    {
+      "id": "first-plural",
+      "form": "nós",
+      "spokenForm": "nós"
+    },
+    {
+      "id": "second-plural",
+      "form": "vocês",
+      "spokenForm": "vocês"
+    },
+    {
+      "id": "third-plural-masculine",
+      "form": "eles",
+      "spokenForm": "eles"
+    }
+  ]
+}

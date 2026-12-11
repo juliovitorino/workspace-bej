@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "unitId": "vocabulary",
+  "language": "en-US",
+  "title": "Basic vocabulary",
+  "presentation": {
+    "mode": "flashcards",
+    "audio": true,
+    "repeat": 3
+  },
+  "items": [
+    {
+      "id": "hello",
+      "text": "Hello",
+      "spokenForm": "Hello"
+    },
+    {
+      "id": "goodbye",
+      "text": "Goodbye",
+      "spokenForm": "Goodbye"
+    },
+    {
+      "id": "please",
+      "text": "Please",
+      "spokenForm": "Please"
+    },
+    {
+      "id": "thanks",
+      "text": "Thank you",
+      "spokenForm": "Thank you"
+    },
+    {
+      "id": "yes",
+      "text": "Yes",
+      "spokenForm": "Yes"
+    },
+    {
+      "id": "no",
+      "text": "No",
+      "spokenForm": "No"
+    }
+  ]
+}

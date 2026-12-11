@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "unitId": "pronouns",
+  "language": "en-US",
+  "title": "Personal pronouns",
+  "presentation": {
+    "mode": "flashcards",
+    "audio": true,
+    "repeat": 3
+  },
+  "items": [
+    {
+      "id": "first-singular",
+      "form": "I",
+      "spokenForm": "I"
+    },
+    {
+      "id": "second-singular",
+      "form": "you",
+      "spokenForm": "you"
+    },
+    {
+      "id": "third-singular-masculine",
+      "form": "he",
+      "spokenForm": "he"
+    },
+    {
+      "id": "third-singular-feminine",
+      "form": "she",
+      "spokenForm": "she"
+    },
+    {
+      "id": "first-plural",
+      "form": "we",
+      "spokenForm": "we"
+    },
+    {
+      "id": "second-plural",
+      "form": "you",
+      "spokenForm": "you"
+    },
+    {
+      "id": "third-plural-masculine",
+      "form": "they",
+      "spokenForm": "they"
+    }
+  ]
+}

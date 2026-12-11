@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "unitId": "pronouns",
+  "language": "fr-FR",
+  "title": "Pronoms personnels",
+  "presentation": {
+    "mode": "flashcards",
+    "audio": true,
+    "repeat": 3
+  },
+  "items": [
+    {
+      "id": "first-singular",
+      "form": "je",
+      "spokenForm": "je"
+    },
+    {
+      "id": "second-singular",
+      "form": "tu",
+      "spokenForm": "tu"
+    },
+    {
+      "id": "third-singular-masculine",
+      "form": "il",
+      "spokenForm": "il"
+    },
+    {
+      "id": "third-singular-feminine",
+      "form": "elle",
+      "spokenForm": "elle"
+    },
+    {
+      "id": "first-plural",
+      "form": "nous",
+      "spokenForm": "nous"
+    },
+    {
+      "id": "second-plural",
+      "form": "vous",
+      "spokenForm": "vous"
+    },
+    {
+      "id": "third-plural-masculine",
+      "form": "ils",
+      "spokenForm": "ils"
+    }
+  ]
+}

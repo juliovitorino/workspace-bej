@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "module": "first-steps",
+  "defaultLanguage": "pt-BR",
+  "languages": [
+    {
+      "language": "pt-BR",
+      "manifest": "pt-BR/manifest.json",
+      "enabled": true
+    },
+    {
+      "language": "en-US",
+      "manifest": "en-US/manifest.json",
+      "enabled": true
+    },
+    {
+      "language": "es-ES",
+      "manifest": "es-ES/manifest.json",
+      "enabled": true
+    },
+    {
+      "language": "fr-FR",
+      "manifest": "fr-FR/manifest.json",
+      "enabled": true
+    }
+  ]
+}

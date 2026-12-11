@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "unitId": "numbers",
+  "language": "pt-BR",
+  "title": "Números",
+  "presentation": {
+    "mode": "flashcards",
+    "audio": true,
+    "repeat": 3
+  },
+  "items": [
+    {
+      "id": "number-0",
+      "value": 0,
+      "writtenForm": "zero",
+      "spokenForm": "zero"
+    },
+    {
+      "id": "number-1",
+      "value": 1,
+      "writtenForm": "um",
+      "spokenForm": "um"
+    },
+    {
+      "id": "number-2",
+      "value": 2,
+      "writtenForm": "dois",
+      "spokenForm": "dois"
+    },
+    {
+      "id": "number-3",
+      "value": 3,
+      "writtenForm": "três",
+      "spokenForm": "três"
+    },
+    {
+      "id": "number-4",
+      "value": 4,
+      "writtenForm": "quatro",
+      "spokenForm": "quatro"
+    },
+    {
+      "id": "number-5",
+      "value": 5,
+      "writtenForm": "cinco",
+      "spokenForm": "cinco"
+    },
+    {
+      "id": "number-10",
+      "value": 10,
+      "writtenForm": "dez",
+      "spokenForm": "dez"
+    },
+    {
+      "id": "number-20",
+      "value": 20,
+      "writtenForm": "vinte",
+      "spokenForm": "vinte"
+    },
+    {
+      "id": "number-100",
+      "value": 100,
+      "writtenForm": "cem",
+      "spokenForm": "cem"
+    }
+  ]
+}

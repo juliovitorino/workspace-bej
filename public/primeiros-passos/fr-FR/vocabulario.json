@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "unitId": "vocabulary",
+  "language": "fr-FR",
+  "title": "Vocabulaire de base",
+  "presentation": {
+    "mode": "flashcards",
+    "audio": true,
+    "repeat": 3
+  },
+  "items": [
+    {
+      "id": "hello",
+      "text": "Bonjour",
+      "spokenForm": "Bonjour"
+    },
+    {
+      "id": "goodbye",
+      "text": "Au revoir",
+      "spokenForm": "Au revoir"
+    },
+    {
+      "id": "please",
+      "text": "S'il vous plaît",
+      "spokenForm": "S'il vous plaît"
+    },
+    {
+      "id": "thanks",
+      "text": "Merci",
+      "spokenForm": "Merci"
+    },
+    {
+      "id": "yes",
+      "text": "Oui",
+      "spokenForm": "Oui"
+    },
+    {
+      "id": "no",
+      "text": "Non",
+      "spokenForm": "Non"
+    }
+  ]
+}

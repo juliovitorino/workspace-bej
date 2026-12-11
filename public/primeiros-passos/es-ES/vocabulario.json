@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "unitId": "vocabulary",
+  "language": "es-ES",
+  "title": "Vocabulario básico",
+  "presentation": {
+    "mode": "flashcards",
+    "audio": true,
+    "repeat": 3
+  },
+  "items": [
+    {
+      "id": "hello",
+      "text": "Hola",
+      "spokenForm": "Hola"
+    },
+    {
+      "id": "goodbye",
+      "text": "Adiós",
+      "spokenForm": "Adiós"
+    },
+    {
+      "id": "please",
+      "text": "Por favor",
+      "spokenForm": "Por favor"
+    },
+    {
+      "id": "thanks",
+      "text": "Gracias",
+      "spokenForm": "Gracias"
+    },
+    {
+      "id": "yes",
+      "text": "Sí",
+      "spokenForm": "Sí"
+    },
+    {
+      "id": "no",
+      "text": "No",
+      "spokenForm": "No"
+    }
+  ]
+}

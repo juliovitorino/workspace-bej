@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "unitId": "sentence-structures",
+  "language": "es-ES",
+  "title": "Estructuras de oraciones",
+  "presentation": {
+    "mode": "structure-cards",
+    "audio": true,
+    "repeat": 3
+  },
+  "groups": [
+    {
+      "id": "present",
+      "title": "Presente",
+      "order": 1,
+      "variations": [
+        {
+          "id": "affirmative",
+          "label": "affirmative",
+          "examples": [
+            {
+              "id": "present-affirmative-1",
+              "text": "Trabajo todos los días.",
+              "spokenForm": "Trabajo todos los días."
+            }
+          ]
+        },
+        {
+          "id": "negative",
+          "label": "negative",
+          "examples": [
+            {
+              "id": "present-negative-1",
+              "text": "No trabajo todos los días.",
+              "spokenForm": "No trabajo todos los días."
+            }
+          ]
+        },
+        {
+          "id": "interrogative",
+          "label": "interrogative",
+          "examples": [
+            {
+              "id": "present-interrogative-1",
+              "text": "¿Trabajas todos los días?",
+              "spokenForm": "¿Trabajas todos los días?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "past",
+      "title": "Pretérito indefinido",
+      "order": 2,
+      "variations": [
+        {
+          "id": "affirmative",
+          "label": "affirmative",
+          "examples": [
+            {
+              "id": "past-affirmative-1",
+              "text": "Trabajé ayer.",
+              "spokenForm": "Trabajé ayer."
+            }
+          ]
+        },
+        {
+          "id": "negative",
+          "label": "negative",
+          "examples": [
+            {
+              "id": "past-negative-1",
+              "text": "No trabajé ayer.",
+              "spokenForm": "No trabajé ayer."
+            }
+          ]
+        },
+        {
+          "id": "interrogative",
+          "label": "interrogative",
+          "examples": [
+            {
+              "id": "past-interrogative-1",
+              "text": "¿Trabajaste ayer?",
+              "spokenForm": "¿Trabajaste ayer?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "future",
+      "title": "Futuro próximo",
+      "order": 3,
+      "variations": [
+        {
+          "id": "affirmative",
+          "label": "affirmative",
+          "examples": [
+            {
+              "id": "future-affirmative-1",
+              "text": "Voy a trabajar mañana.",
+              "spokenForm": "Voy a trabajar mañana."
+            }
+          ]
+        },
+        {
+          "id": "negative",
+          "label": "negative",
+          "examples": [
+            {
+              "id": "future-negative-1",
+              "text": "No voy a trabajar mañana.",
+              "spokenForm": "No voy a trabajar mañana."
+            }
+          ]
+        },
+        {
+          "id": "interrogative",
+          "label": "interrogative",
+          "examples": [
+            {
+              "id": "future-interrogative-1",
+              "text": "¿Vas a trabajar mañana?",
+              "spokenForm": "¿Vas a trabajar mañana?"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

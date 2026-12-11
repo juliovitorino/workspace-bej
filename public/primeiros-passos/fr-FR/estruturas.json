@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "unitId": "sentence-structures",
+  "language": "fr-FR",
+  "title": "Structures de phrases",
+  "presentation": {
+    "mode": "structure-cards",
+    "audio": true,
+    "repeat": 3
+  },
+  "groups": [
+    {
+      "id": "present",
+      "title": "Présent",
+      "order": 1,
+      "variations": [
+        {
+          "id": "affirmative",
+          "label": "affirmative",
+          "examples": [
+            {
+              "id": "present-affirmative-1",
+              "text": "Je travaille tous les jours.",
+              "spokenForm": "Je travaille tous les jours."
+            }
+          ]
+        },
+        {
+          "id": "negative",
+          "label": "negative",
+          "examples": [
+            {
+              "id": "present-negative-1",
+              "text": "Je ne travaille pas tous les jours.",
+              "spokenForm": "Je ne travaille pas tous les jours."
+            }
+          ]
+        },
+        {
+          "id": "interrogative",
+          "label": "interrogative",
+          "examples": [
+            {
+              "id": "present-interrogative-1",
+              "text": "Est-ce que tu travailles tous les jours ?",
+              "spokenForm": "Est-ce que tu travailles tous les jours ?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "past",
+      "title": "Passé composé",
+      "order": 2,
+      "variations": [
+        {
+          "id": "affirmative",
+          "label": "affirmative",
+          "examples": [
+            {
+              "id": "past-affirmative-1",
+              "text": "J'ai travaillé hier.",
+              "spokenForm": "J'ai travaillé hier."
+            }
+          ]
+        },
+        {
+          "id": "negative",
+          "label": "negative",
+          "examples": [
+            {
+              "id": "past-negative-1",
+              "text": "Je n'ai pas travaillé hier.",
+              "spokenForm": "Je n'ai pas travaillé hier."
+            }
+          ]
+        },
+        {
+          "id": "interrogative",
+          "label": "interrogative",
+          "examples": [
+            {
+              "id": "past-interrogative-1",
+              "text": "Est-ce que tu as travaillé hier ?",
+              "spokenForm": "Est-ce que tu as travaillé hier ?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "future",
+      "title": "Futur proche",
+      "order": 3,
+      "variations": [
+        {
+          "id": "affirmative",
+          "label": "affirmative",
+          "examples": [
+            {
+              "id": "future-affirmative-1",
+              "text": "Je vais travailler demain.",
+              "spokenForm": "Je vais travailler demain."
+            }
+          ]
+        },
+        {
+          "id": "negative",
+          "label": "negative",
+          "examples": [
+            {
+              "id": "future-negative-1",
+              "text": "Je ne vais pas travailler demain.",
+              "spokenForm": "Je ne vais pas travailler demain."
+            }
+          ]
+        },
+        {
+          "id": "interrogative",
+          "label": "interrogative",
+          "examples": [
+            {
+              "id": "future-interrogative-1",
+              "text": "Est-ce que tu vas travailler demain ?",
+              "spokenForm": "Est-ce que tu vas travailler demain ?"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

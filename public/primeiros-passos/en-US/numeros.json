@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "unitId": "numbers",
+  "language": "en-US",
+  "title": "Numbers",
+  "presentation": {
+    "mode": "flashcards",
+    "audio": true,
+    "repeat": 3
+  },
+  "items": [
+    {
+      "id": "number-0",
+      "value": 0,
+      "writtenForm": "zero",
+      "spokenForm": "zero"
+    },
+    {
+      "id": "number-1",
+      "value": 1,
+      "writtenForm": "one",
+      "spokenForm": "one"
+    },
+    {
+      "id": "number-2",
+      "value": 2,
+      "writtenForm": "two",
+      "spokenForm": "two"
+    },
+    {
+      "id": "number-3",
+      "value": 3,
+      "writtenForm": "three",
+      "spokenForm": "three"
+    },
+    {
+      "id": "number-4",
+      "value": 4,
+      "writtenForm": "four",
+      "spokenForm": "four"
+    },
+    {
+      "id": "number-5",
+      "value": 5,
+      "writtenForm": "five",
+      "spokenForm": "five"
+    },
+    {
+      "id": "number-10",
+      "value": 10,
+      "writtenForm": "ten",
+      "spokenForm": "ten"
+    },
+    {
+      "id": "number-20",
+      "value": 20,
+      "writtenForm": "twenty",
+      "spokenForm": "twenty"
+    },
+    {
+      "id": "number-100",
+      "value": 100,
+      "writtenForm": "one hundred",
+      "spokenForm": "one hundred"
+    }
+  ]
+}

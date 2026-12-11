@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "unitId": "sentence-structures",
+  "language": "pt-BR",
+  "title": "Estruturas de frases",
+  "presentation": {
+    "mode": "structure-cards",
+    "audio": true,
+    "repeat": 3
+  },
+  "groups": [
+    {
+      "id": "present",
+      "title": "Presente",
+      "order": 1,
+      "variations": [
+        {
+          "id": "affirmative",
+          "label": "affirmative",
+          "examples": [
+            {
+              "id": "present-affirmative-1",
+              "text": "Eu trabalho todos os dias.",
+              "spokenForm": "Eu trabalho todos os dias."
+            }
+          ]
+        },
+        {
+          "id": "negative",
+          "label": "negative",
+          "examples": [
+            {
+              "id": "present-negative-1",
+              "text": "Eu não trabalho todos os dias.",
+              "spokenForm": "Eu não trabalho todos os dias."
+            }
+          ]
+        },
+        {
+          "id": "interrogative",
+          "label": "interrogative",
+          "examples": [
+            {
+              "id": "present-interrogative-1",
+              "text": "Você trabalha todos os dias?",
+              "spokenForm": "Você trabalha todos os dias?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "past",
+      "title": "Passado",
+      "order": 2,
+      "variations": [
+        {
+          "id": "affirmative",
+          "label": "affirmative",
+          "examples": [
+            {
+              "id": "past-affirmative-1",
+              "text": "Eu trabalhei ontem.",
+              "spokenForm": "Eu trabalhei ontem."
+            }
+          ]
+        },
+        {
+          "id": "negative",
+          "label": "negative",
+          "examples": [
+            {
+              "id": "past-negative-1",
+              "text": "Eu não trabalhei ontem.",
+              "spokenForm": "Eu não trabalhei ontem."
+            }
+          ]
+        },
+        {
+          "id": "interrogative",
+          "label": "interrogative",
+          "examples": [
+            {
+              "id": "past-interrogative-1",
+              "text": "Você trabalhou ontem?",
+              "spokenForm": "Você trabalhou ontem?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "future",
+      "title": "Futuro",
+      "order": 3,
+      "variations": [
+        {
+          "id": "affirmative",
+          "label": "affirmative",
+          "examples": [
+            {
+              "id": "future-affirmative-1",
+              "text": "Eu vou trabalhar amanhã.",
+              "spokenForm": "Eu vou trabalhar amanhã."
+            }
+          ]
+        },
+        {
+          "id": "negative",
+          "label": "negative",
+          "examples": [
+            {
+              "id": "future-negative-1",
+              "text": "Eu não vou trabalhar amanhã.",
+              "spokenForm": "Eu não vou trabalhar amanhã."
+            }
+          ]
+        },
+        {
+          "id": "interrogative",
+          "label": "interrogative",
+          "examples": [
+            {
+              "id": "future-interrogative-1",
+              "text": "Você vai trabalhar amanhã?",
+              "spokenForm": "Você vai trabalhar amanhã?"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

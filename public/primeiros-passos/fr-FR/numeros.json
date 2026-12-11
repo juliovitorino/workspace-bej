@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "unitId": "numbers",
+  "language": "fr-FR",
+  "title": "Nombres",
+  "presentation": {
+    "mode": "flashcards",
+    "audio": true,
+    "repeat": 3
+  },
+  "items": [
+    {
+      "id": "number-0",
+      "value": 0,
+      "writtenForm": "zéro",
+      "spokenForm": "zéro"
+    },
+    {
+      "id": "number-1",
+      "value": 1,
+      "writtenForm": "un",
+      "spokenForm": "un"
+    },
+    {
+      "id": "number-2",
+      "value": 2,
+      "writtenForm": "deux",
+      "spokenForm": "deux"
+    },
+    {
+      "id": "number-3",
+      "value": 3,
+      "writtenForm": "trois",
+      "spokenForm": "trois"
+    },
+    {
+      "id": "number-4",
+      "value": 4,
+      "writtenForm": "quatre",
+      "spokenForm": "quatre"
+    },
+    {
+      "id": "number-5",
+      "value": 5,
+      "writtenForm": "cinq",
+      "spokenForm": "cinq"
+    },
+    {
+      "id": "number-10",
+      "value": 10,
+      "writtenForm": "dix",
+      "spokenForm": "dix"
+    },
+    {
+      "id": "number-20",
+      "value": 20,
+      "writtenForm": "vingt",
+      "spokenForm": "vingt"
+    },
+    {
+      "id": "number-100",
+      "value": 100,
+      "writtenForm": "cent",
+      "spokenForm": "cent"
+    }
+  ]
+}

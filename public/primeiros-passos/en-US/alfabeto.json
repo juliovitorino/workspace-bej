@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "unitId": "alphabet",
+  "language": "en-US",
+  "title": "Alphabet",
+  "writingSystem": "latin",
+  "presentation": {
+    "mode": "flashcards",
+    "audio": true,
+    "repeat": 3
+  },
+  "items": [
+    {
+      "id": "letter-a",
+      "symbol": "A",
+      "spokenForm": "ay"
+    },
+    {
+      "id": "letter-b",
+      "symbol": "B",
+      "spokenForm": "bee"
+    },
+    {
+      "id": "letter-c",
+      "symbol": "C",
+      "spokenForm": "cee"
+    },
+    {
+      "id": "letter-d",
+      "symbol": "D",
+      "spokenForm": "dee"
+    },
+    {
+      "id": "letter-e",
+      "symbol": "E",
+      "spokenForm": "ee"
+    }
+  ]
+}

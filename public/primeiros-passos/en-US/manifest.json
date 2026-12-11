@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "module": "first-steps",
+  "language": "en-US",
+  "title": "First Steps",
+  "units": [
+    {
+      "id": "alphabet",
+      "file": "alfabeto.json",
+      "title": "Alphabet",
+      "order": 1,
+      "enabled": true
+    },
+    {
+      "id": "numbers",
+      "file": "numeros.json",
+      "title": "Numbers",
+      "order": 2,
+      "enabled": true
+    },
+    {
+      "id": "pronouns",
+      "file": "pronomes.json",
+      "title": "Personal pronouns",
+      "order": 3,
+      "enabled": true
+    },
+    {
+      "id": "sentence-structures",
+      "file": "estruturas.json",
+      "title": "Sentence structures",
+      "order": 4,
+      "enabled": true
+    },
+    {
+      "id": "vocabulary",
+      "file": "vocabulario.json",
+      "title": "Basic vocabulary",
+      "order": 5,
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "unitId": "pronouns",
+  "language": "es-ES",
+  "title": "Pronombres personales",
+  "presentation": {
+    "mode": "flashcards",
+    "audio": true,
+    "repeat": 3
+  },
+  "items": [
+    {
+      "id": "first-singular",
+      "form": "yo",
+      "spokenForm": "yo"
+    },
+    {
+      "id": "second-singular",
+      "form": "tú",
+      "spokenForm": "tú"
+    },
+    {
+      "id": "third-singular-masculine",
+      "form": "él",
+      "spokenForm": "él"
+    },
+    {
+      "id": "third-singular-feminine",
+      "form": "ella",
+      "spokenForm": "ella"
+    },
+    {
+      "id": "first-plural",
+      "form": "nosotros",
+      "spokenForm": "nosotros"
+    },
+    {
+      "id": "second-plural",
+      "form": "vosotros",
+      "spokenForm": "vosotros"
+    },
+    {
+      "id": "third-plural-masculine",
+      "form": "ellos",
+      "spokenForm": "ellos"
+    }
+  ]
+}

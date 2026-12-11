@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "unitId": "sentence-structures",
+  "language": "en-US",
+  "title": "Sentence structures",
+  "presentation": {
+    "mode": "structure-cards",
+    "audio": true,
+    "repeat": 3
+  },
+  "groups": [
+    {
+      "id": "present",
+      "title": "Simple Present",
+      "order": 1,
+      "variations": [
+        {
+          "id": "affirmative",
+          "label": "affirmative",
+          "examples": [
+            {
+              "id": "present-affirmative-1",
+              "text": "I work every day.",
+              "spokenForm": "I work every day."
+            }
+          ]
+        },
+        {
+          "id": "negative",
+          "label": "negative",
+          "examples": [
+            {
+              "id": "present-negative-1",
+              "text": "I don't work every day.",
+              "spokenForm": "I don't work every day."
+            }
+          ]
+        },
+        {
+          "id": "interrogative",
+          "label": "interrogative",
+          "examples": [
+            {
+              "id": "present-interrogative-1",
+              "text": "Do you work every day?",
+              "spokenForm": "Do you work every day?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "past",
+      "title": "Simple Past",
+      "order": 2,
+      "variations": [
+        {
+          "id": "affirmative",
+          "label": "affirmative",
+          "examples": [
+            {
+              "id": "past-affirmative-1",
+              "text": "I worked yesterday.",
+              "spokenForm": "I worked yesterday."
+            }
+          ]
+        },
+        {
+          "id": "negative",
+          "label": "negative",
+          "examples": [
+            {
+              "id": "past-negative-1",
+              "text": "I didn't work yesterday.",
+              "spokenForm": "I didn't work yesterday."
+            }
+          ]
+        },
+        {
+          "id": "interrogative",
+          "label": "interrogative",
+          "examples": [
+            {
+              "id": "past-interrogative-1",
+              "text": "Did you work yesterday?",
+              "spokenForm": "Did you work yesterday?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "future",
+      "title": "Future with will",
+      "order": 3,
+      "variations": [
+        {
+          "id": "affirmative",
+          "label": "affirmative",
+          "examples": [
+            {
+              "id": "future-affirmative-1",
+              "text": "I will work tomorrow.",
+              "spokenForm": "I will work tomorrow."
+            }
+          ]
+        },
+        {
+          "id": "negative",
+          "label": "negative",
+          "examples": [
+            {
+              "id": "future-negative-1",
+              "text": "I won't work tomorrow.",
+              "spokenForm": "I won't work tomorrow."
+            }
+          ]
+        },
+        {
+          "id": "interrogative",
+          "label": "interrogative",
+          "examples": [
+            {
+              "id": "future-interrogative-1",
+              "text": "Will you work tomorrow?",
+              "spokenForm": "Will you work tomorrow?"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
