@@ -17,6 +17,42 @@ const labels: Record<string, Record<string, string>> = {
   "fr-FR": { home: "Vue d'ensemble", back: "Retour aux unités", choose: "Choisissez une unité pour commencer", all: "Tous", empty: "Aucun contenu disponible", retry: "Réessayer", speak: "Écouter", groups: "Catégories" }
 };
 
+
+// Pronouns do not have identical cardinality across languages. Align grammatical
+// roles explicitly instead of assuming example IDs or array positions match.
+const roleByPerson: Record<string, Record<string, string>> = {
+  "pt-BR": { eu:"first", tu:"second", ele:"third-m", ela:"third-f", "nós":"first-pl", "vós":"second-pl", eles:"third-pl-m", elas:"third-pl-f", "você":"formal", "vocês":"formal-pl" },
+  "en-US": { I:"first", you:"second", he:"third-m", she:"third-f", it:"third-neutral", we:"first-pl", they:"third-pl-m" },
+  "es-ES": { yo:"first", "tú":"second", "él":"third-m", ella:"third-f", nosotros:"first-pl", nosotras:"first-pl", vosotros:"second-pl", vosotras:"second-pl", ellos:"third-pl-m", ellas:"third-pl-f", usted:"formal", ustedes:"formal-pl" },
+  "fr-FR": { je:"first", tu:"second", il:"third-m", elle:"third-f", on:"collective", nous:"first-pl", vous:"formal", ils:"third-pl-m", elles:"third-pl-f" }
+};
+const roleFallbacks: Record<string, string[]> = {
+  first:["first"], second:["second","formal"], "third-m":["third-m","third-neutral"], "third-f":["third-f","third-m"],
+  "third-neutral":["third-neutral","third-m"], "first-pl":["first-pl","collective"], "second-pl":["second-pl","formal-pl","formal"],
+  "third-pl-m":["third-pl-m","third-pl-f"], "third-pl-f":["third-pl-f","third-pl-m"],
+  formal:["formal","second","second-pl"], "formal-pl":["formal-pl","second-pl","formal"],
+  collective:["collective","first-pl"]
+};
+function originFor(entry: Entry, unitId: string, target: UnitData, origin: UnitData, targetLanguage: string, originLanguage: string): Entry | undefined {
+  if (unitId !== "sentence-structures") {
+    const originItems = origin.items ?? origin.groups?.flatMap(group => group.items ?? []) ?? [];
+    return originItems.find(item => item.id === entry.id);
+  }
+  const group = target.groups?.find(group => group.variations?.some(v => v.examples.includes(entry)));
+  const variation = group?.variations?.find(v => v.examples.includes(entry));
+  const sourceExamples = origin.groups?.find(g => g.id === group?.id)?.variations?.find(v => v.id === variation?.id)?.examples ?? [];
+  const role = roleByPerson[targetLanguage]?.[entry.person ?? ""];
+  const sourceRoles = roleByPerson[originLanguage] ?? {};
+  for (const candidate of roleFallbacks[role ?? ""] ?? [role]) {
+    const match = sourceExamples.find(item => sourceRoles[item.person ?? ""] === candidate);
+    if (match) return match;
+  }
+  return sourceExamples.find(item => item.id === entry.id);
+}
+function display(entry: Entry) {
+  return entry.text ?? entry.writtenForm ?? entry.form ?? entry.symbol ?? "";
+}
+
 async function readJson<T>(path: string, signal: AbortSignal): Promise<T> {
   const response = await fetch(BASE + path, { signal });
   if (!response.ok) throw new Error("HTTP " + response.status);
@@ -28,6 +64,7 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
   const [manifest, setManifest] = useState<Manifest | null>(null);
   const [selected, setSelected] = useState<Unit | null>(null);
   const [content, setContent] = useState<UnitData | null>(null);
+  const [sourceContent, setSourceContent] = useState<UnitData | null>(null);
   const [groupId, setGroupId] = useState<string>("all");
   const [variationId, setVariationId] = useState<string>("all");
   const [loading, setLoading] = useState(true);
@@ -36,7 +73,7 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
 
   useEffect(() => {
     const controller = new AbortController();
-    setManifest(null); setSelected(null); setContent(null); setError(""); setLoading(true);
+    setManifest(null); setSelected(null); setContent(null); setSourceContent(null); setError(""); setLoading(true);
     (async () => {
       const global = await readJson<GlobalManifest>("manifest.json", controller.signal);
       const available = global.languages.find(item => item.language === language && item.enabled);
@@ -51,13 +88,14 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
   useEffect(() => {
     if (!selected || !manifest) return;
     const controller = new AbortController();
-    setContent(null); setError(""); setLoading(true); setGroupId("all"); setVariationId("all");
-    readJson<UnitData>(manifest.language + "/" + selected.file, controller.signal)
-      .then(data => { if (!controller.signal.aborted) setContent(data); })
+    setContent(null); setSourceContent(null); setError(""); setLoading(true); setGroupId("all"); setVariationId("all");
+    Promise.all([readJson<UnitData>(manifest.language + "/" + selected.file, controller.signal),
+      readJson<UnitData>(sourceLanguage + "/" + selected.file, controller.signal)])
+      .then(([target, origin]) => { if (!controller.signal.aborted) { setContent(target); setSourceContent(origin); } })
       .catch(e => { if (!controller.signal.aborted) setError(String(e)); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [selected, manifest, reload]);
+  }, [selected, manifest, sourceLanguage, reload]);
 
   const groups = useMemo(() => [...(content?.groups ?? [])].sort((a,b) => (a.order ?? 0) - (b.order ?? 0)), [content]);
   const currentGroups = groupId === "all" ? groups : groups.filter(group => group.id === groupId);
@@ -67,7 +105,7 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
   function speak(entry: Entry) {
     if (!("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
-    const text = entry.text ?? entry.writtenForm ?? entry.form ?? entry.symbol ?? entry.spokenForm ?? "";
+    const text = display(entry) || entry.spokenForm || "";
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = language;
     window.speechSynthesis.speak(utterance);
@@ -89,7 +127,7 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
         </button>
       )}
     </div>}
-    {selected && content && <>
+    {selected && content && sourceContent && <>
       {groups.length > 0 && <div className="first-steps-filters">
         <label htmlFor="first-steps-group">{ui.groups}</label>
         <select id="first-steps-group" value={groupId} onChange={e => { setGroupId(e.target.value); setVariationId("all"); }}>
@@ -104,12 +142,14 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
       <p className="first-steps-count">{entries.length} itens</p>
       <div className="first-steps-entries">
         {entries.map((entry,index) => {
-          const primary = entry.text ?? entry.writtenForm ?? entry.form ?? entry.symbol ?? "";
+          const primary = display(entry);
+          const corresponding = originFor(entry, selected.id, content, sourceContent, language, sourceLanguage);
           return <article key={entry.id + "-" + index} className="first-steps-entry">
-            <div><strong>{primary}</strong>{entry.value !== undefined && <small>{entry.value.toLocaleString(language)}</small>}
-              {entry.person && <small>{entry.person}</small>}
+            <div className="first-steps-entry-text">
+              <span className="first-steps-origin" lang={sourceLanguage}><small>{sourceLanguage}</small>{corresponding ? display(corresponding) : "—"}</span>
+              <strong lang={language}>{primary}</strong>
+              {entry.value !== undefined && <small>{entry.value.toLocaleString(language)}</small>}
               {entry.level && <small>{entry.level} · {entry.type ?? "word"}</small>}
-              {entry.spokenForm && entry.spokenForm !== primary && <small>{entry.spokenForm}</small>}
             </div>
             <button type="button" aria-label={ui.speak + ": " + primary} title={ui.speak} onClick={() => speak(entry)}>🔊</button>
           </article>;
