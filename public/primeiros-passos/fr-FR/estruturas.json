@@ -19,9 +19,58 @@
           "label": "affirmative",
           "examples": [
             {
-              "id": "present-affirmative-1",
+              "id": "present-affirmative-je",
+              "person": "je",
               "text": "Je travaille tous les jours.",
               "spokenForm": "Je travaille tous les jours."
+            },
+            {
+              "id": "present-affirmative-tu",
+              "person": "tu",
+              "text": "Tu travailles tous les jours.",
+              "spokenForm": "Tu travailles tous les jours."
+            },
+            {
+              "id": "present-affirmative-il",
+              "person": "il",
+              "text": "Il travaille tous les jours.",
+              "spokenForm": "Il travaille tous les jours."
+            },
+            {
+              "id": "present-affirmative-elle",
+              "person": "elle",
+              "text": "Elle travaille tous les jours.",
+              "spokenForm": "Elle travaille tous les jours."
+            },
+            {
+              "id": "present-affirmative-on",
+              "person": "on",
+              "text": "On travaille tous les jours.",
+              "spokenForm": "On travaille tous les jours."
+            },
+            {
+              "id": "present-affirmative-nous",
+              "person": "nous",
+              "text": "Nous travaillons tous les jours.",
+              "spokenForm": "Nous travaillons tous les jours."
+            },
+            {
+              "id": "present-affirmative-vous",
+              "person": "vous",
+              "text": "Vous travaillez tous les jours.",
+              "spokenForm": "Vous travaillez tous les jours."
+            },
+            {
+              "id": "present-affirmative-ils",
+              "person": "ils",
+              "text": "Ils travaillent tous les jours.",
+              "spokenForm": "Ils travaillent tous les jours."
+            },
+            {
+              "id": "present-affirmative-elles",
+              "person": "elles",
+              "text": "Elles travaillent tous les jours.",
+              "spokenForm": "Elles travaillent tous les jours."
             }
           ]
         },
@@ -30,9 +79,58 @@
           "label": "negative",
           "examples": [
             {
-              "id": "present-negative-1",
+              "id": "present-negative-je",
+              "person": "je",
               "text": "Je ne travaille pas tous les jours.",
               "spokenForm": "Je ne travaille pas tous les jours."
+            },
+            {
+              "id": "present-negative-tu",
+              "person": "tu",
+              "text": "Tu ne travailles pas tous les jours.",
+              "spokenForm": "Tu ne travailles pas tous les jours."
+            },
+            {
+              "id": "present-negative-il",
+              "person": "il",
+              "text": "Il ne travaille pas tous les jours.",
+              "spokenForm": "Il ne travaille pas tous les jours."
+            },
+            {
+              "id": "present-negative-elle",
+              "person": "elle",
+              "text": "Elle ne travaille pas tous les jours.",
+              "spokenForm": "Elle ne travaille pas tous les jours."
+            },
+            {
+              "id": "present-negative-on",
+              "person": "on",
+              "text": "On ne travaille pas tous les jours.",
+              "spokenForm": "On ne travaille pas tous les jours."
+            },
+            {
+              "id": "present-negative-nous",
+              "person": "nous",
+              "text": "Nous ne travaillons pas tous les jours.",
+              "spokenForm": "Nous ne travaillons pas tous les jours."
+            },
+            {
+              "id": "present-negative-vous",
+              "person": "vous",
+              "text": "Vous ne travaillez pas tous les jours.",
+              "spokenForm": "Vous ne travaillez pas tous les jours."
+            },
+            {
+              "id": "present-negative-ils",
+              "person": "ils",
+              "text": "Ils ne travaillent pas tous les jours.",
+              "spokenForm": "Ils ne travaillent pas tous les jours."
+            },
+            {
+              "id": "present-negative-elles",
+              "person": "elles",
+              "text": "Elles ne travaillent pas tous les jours.",
+              "spokenForm": "Elles ne travaillent pas tous les jours."
             }
           ]
         },
@@ -41,9 +139,58 @@
           "label": "interrogative",
           "examples": [
             {
-              "id": "present-interrogative-1",
+              "id": "present-interrogative-je",
+              "person": "je",
+              "text": "Est-ce que je travaille tous les jours ?",
+              "spokenForm": "Est-ce que je travaille tous les jours ?"
+            },
+            {
+              "id": "present-interrogative-tu",
+              "person": "tu",
               "text": "Est-ce que tu travailles tous les jours ?",
               "spokenForm": "Est-ce que tu travailles tous les jours ?"
+            },
+            {
+              "id": "present-interrogative-il",
+              "person": "il",
+              "text": "Est-ce que il travaille tous les jours ?",
+              "spokenForm": "Est-ce que il travaille tous les jours ?"
+            },
+            {
+              "id": "present-interrogative-elle",
+              "person": "elle",
+              "text": "Est-ce que elle travaille tous les jours ?",
+              "spokenForm": "Est-ce que elle travaille tous les jours ?"
+            },
+            {
+              "id": "present-interrogative-on",
+              "person": "on",
+              "text": "Est-ce que on travaille tous les jours ?",
+              "spokenForm": "Est-ce que on travaille tous les jours ?"
+            },
+            {
+              "id": "present-interrogative-nous",
+              "person": "nous",
+              "text": "Est-ce que nous travaillons tous les jours ?",
+              "spokenForm": "Est-ce que nous travaillons tous les jours ?"
+            },
+            {
+              "id": "present-interrogative-vous",
+              "person": "vous",
+              "text": "Est-ce que vous travaillez tous les jours ?",
+              "spokenForm": "Est-ce que vous travaillez tous les jours ?"
+            },
+            {
+              "id": "present-interrogative-ils",
+              "person": "ils",
+              "text": "Est-ce que ils travaillent tous les jours ?",
+              "spokenForm": "Est-ce que ils travaillent tous les jours ?"
+            },
+            {
+              "id": "present-interrogative-elles",
+              "person": "elles",
+              "text": "Est-ce que elles travaillent tous les jours ?",
+              "spokenForm": "Est-ce que elles travaillent tous les jours ?"
             }
           ]
         }
@@ -59,9 +206,58 @@
           "label": "affirmative",
           "examples": [
             {
-              "id": "past-affirmative-1",
+              "id": "past-affirmative-je",
+              "person": "je",
               "text": "J'ai travaillé hier.",
               "spokenForm": "J'ai travaillé hier."
+            },
+            {
+              "id": "past-affirmative-tu",
+              "person": "tu",
+              "text": "Tu as travaillé hier.",
+              "spokenForm": "Tu as travaillé hier."
+            },
+            {
+              "id": "past-affirmative-il",
+              "person": "il",
+              "text": "Il a travaillé hier.",
+              "spokenForm": "Il a travaillé hier."
+            },
+            {
+              "id": "past-affirmative-elle",
+              "person": "elle",
+              "text": "Elle a travaillé hier.",
+              "spokenForm": "Elle a travaillé hier."
+            },
+            {
+              "id": "past-affirmative-on",
+              "person": "on",
+              "text": "On a travaillé hier.",
+              "spokenForm": "On a travaillé hier."
+            },
+            {
+              "id": "past-affirmative-nous",
+              "person": "nous",
+              "text": "Nous avons travaillé hier.",
+              "spokenForm": "Nous avons travaillé hier."
+            },
+            {
+              "id": "past-affirmative-vous",
+              "person": "vous",
+              "text": "Vous avez travaillé hier.",
+              "spokenForm": "Vous avez travaillé hier."
+            },
+            {
+              "id": "past-affirmative-ils",
+              "person": "ils",
+              "text": "Ils ont travaillé hier.",
+              "spokenForm": "Ils ont travaillé hier."
+            },
+            {
+              "id": "past-affirmative-elles",
+              "person": "elles",
+              "text": "Elles ont travaillé hier.",
+              "spokenForm": "Elles ont travaillé hier."
             }
           ]
         },
@@ -70,9 +266,58 @@
           "label": "negative",
           "examples": [
             {
-              "id": "past-negative-1",
+              "id": "past-negative-je",
+              "person": "je",
               "text": "Je n'ai pas travaillé hier.",
               "spokenForm": "Je n'ai pas travaillé hier."
+            },
+            {
+              "id": "past-negative-tu",
+              "person": "tu",
+              "text": "Tu n'as pas travaillé hier.",
+              "spokenForm": "Tu n'as pas travaillé hier."
+            },
+            {
+              "id": "past-negative-il",
+              "person": "il",
+              "text": "Il n'a pas travaillé hier.",
+              "spokenForm": "Il n'a pas travaillé hier."
+            },
+            {
+              "id": "past-negative-elle",
+              "person": "elle",
+              "text": "Elle n'a pas travaillé hier.",
+              "spokenForm": "Elle n'a pas travaillé hier."
+            },
+            {
+              "id": "past-negative-on",
+              "person": "on",
+              "text": "On n'a pas travaillé hier.",
+              "spokenForm": "On n'a pas travaillé hier."
+            },
+            {
+              "id": "past-negative-nous",
+              "person": "nous",
+              "text": "Nous n'avons pas travaillé hier.",
+              "spokenForm": "Nous n'avons pas travaillé hier."
+            },
+            {
+              "id": "past-negative-vous",
+              "person": "vous",
+              "text": "Vous n'avez pas travaillé hier.",
+              "spokenForm": "Vous n'avez pas travaillé hier."
+            },
+            {
+              "id": "past-negative-ils",
+              "person": "ils",
+              "text": "Ils n'ont pas travaillé hier.",
+              "spokenForm": "Ils n'ont pas travaillé hier."
+            },
+            {
+              "id": "past-negative-elles",
+              "person": "elles",
+              "text": "Elles n'ont pas travaillé hier.",
+              "spokenForm": "Elles n'ont pas travaillé hier."
             }
           ]
         },
@@ -81,9 +326,58 @@
           "label": "interrogative",
           "examples": [
             {
-              "id": "past-interrogative-1",
+              "id": "past-interrogative-je",
+              "person": "je",
+              "text": "Est-ce que j'ai travaillé hier ?",
+              "spokenForm": "Est-ce que j'ai travaillé hier ?"
+            },
+            {
+              "id": "past-interrogative-tu",
+              "person": "tu",
               "text": "Est-ce que tu as travaillé hier ?",
               "spokenForm": "Est-ce que tu as travaillé hier ?"
+            },
+            {
+              "id": "past-interrogative-il",
+              "person": "il",
+              "text": "Est-ce que il a travaillé hier ?",
+              "spokenForm": "Est-ce que il a travaillé hier ?"
+            },
+            {
+              "id": "past-interrogative-elle",
+              "person": "elle",
+              "text": "Est-ce que elle a travaillé hier ?",
+              "spokenForm": "Est-ce que elle a travaillé hier ?"
+            },
+            {
+              "id": "past-interrogative-on",
+              "person": "on",
+              "text": "Est-ce que on a travaillé hier ?",
+              "spokenForm": "Est-ce que on a travaillé hier ?"
+            },
+            {
+              "id": "past-interrogative-nous",
+              "person": "nous",
+              "text": "Est-ce que nous avons travaillé hier ?",
+              "spokenForm": "Est-ce que nous avons travaillé hier ?"
+            },
+            {
+              "id": "past-interrogative-vous",
+              "person": "vous",
+              "text": "Est-ce que vous avez travaillé hier ?",
+              "spokenForm": "Est-ce que vous avez travaillé hier ?"
+            },
+            {
+              "id": "past-interrogative-ils",
+              "person": "ils",
+              "text": "Est-ce que ils ont travaillé hier ?",
+              "spokenForm": "Est-ce que ils ont travaillé hier ?"
+            },
+            {
+              "id": "past-interrogative-elles",
+              "person": "elles",
+              "text": "Est-ce que elles ont travaillé hier ?",
+              "spokenForm": "Est-ce que elles ont travaillé hier ?"
             }
           ]
         }
@@ -99,9 +393,58 @@
           "label": "affirmative",
           "examples": [
             {
-              "id": "future-affirmative-1",
-              "text": "Je vais travailler demain.",
-              "spokenForm": "Je vais travailler demain."
+              "id": "future-affirmative-je",
+              "person": "je",
+              "text": "J'vais travailler demain.",
+              "spokenForm": "J'vais travailler demain."
+            },
+            {
+              "id": "future-affirmative-tu",
+              "person": "tu",
+              "text": "Tu vas travailler demain.",
+              "spokenForm": "Tu vas travailler demain."
+            },
+            {
+              "id": "future-affirmative-il",
+              "person": "il",
+              "text": "Il va travailler demain.",
+              "spokenForm": "Il va travailler demain."
+            },
+            {
+              "id": "future-affirmative-elle",
+              "person": "elle",
+              "text": "Elle va travailler demain.",
+              "spokenForm": "Elle va travailler demain."
+            },
+            {
+              "id": "future-affirmative-on",
+              "person": "on",
+              "text": "On va travailler demain.",
+              "spokenForm": "On va travailler demain."
+            },
+            {
+              "id": "future-affirmative-nous",
+              "person": "nous",
+              "text": "Nous allons travailler demain.",
+              "spokenForm": "Nous allons travailler demain."
+            },
+            {
+              "id": "future-affirmative-vous",
+              "person": "vous",
+              "text": "Vous allez travailler demain.",
+              "spokenForm": "Vous allez travailler demain."
+            },
+            {
+              "id": "future-affirmative-ils",
+              "person": "ils",
+              "text": "Ils vont travailler demain.",
+              "spokenForm": "Ils vont travailler demain."
+            },
+            {
+              "id": "future-affirmative-elles",
+              "person": "elles",
+              "text": "Elles vont travailler demain.",
+              "spokenForm": "Elles vont travailler demain."
             }
           ]
         },
@@ -110,9 +453,58 @@
           "label": "negative",
           "examples": [
             {
-              "id": "future-negative-1",
+              "id": "future-negative-je",
+              "person": "je",
               "text": "Je ne vais pas travailler demain.",
               "spokenForm": "Je ne vais pas travailler demain."
+            },
+            {
+              "id": "future-negative-tu",
+              "person": "tu",
+              "text": "Tu ne vas pas travailler demain.",
+              "spokenForm": "Tu ne vas pas travailler demain."
+            },
+            {
+              "id": "future-negative-il",
+              "person": "il",
+              "text": "Il ne va pas travailler demain.",
+              "spokenForm": "Il ne va pas travailler demain."
+            },
+            {
+              "id": "future-negative-elle",
+              "person": "elle",
+              "text": "Elle ne va pas travailler demain.",
+              "spokenForm": "Elle ne va pas travailler demain."
+            },
+            {
+              "id": "future-negative-on",
+              "person": "on",
+              "text": "On ne va pas travailler demain.",
+              "spokenForm": "On ne va pas travailler demain."
+            },
+            {
+              "id": "future-negative-nous",
+              "person": "nous",
+              "text": "Nous ne allons pas travailler demain.",
+              "spokenForm": "Nous ne allons pas travailler demain."
+            },
+            {
+              "id": "future-negative-vous",
+              "person": "vous",
+              "text": "Vous ne allez pas travailler demain.",
+              "spokenForm": "Vous ne allez pas travailler demain."
+            },
+            {
+              "id": "future-negative-ils",
+              "person": "ils",
+              "text": "Ils ne vont pas travailler demain.",
+              "spokenForm": "Ils ne vont pas travailler demain."
+            },
+            {
+              "id": "future-negative-elles",
+              "person": "elles",
+              "text": "Elles ne vont pas travailler demain.",
+              "spokenForm": "Elles ne vont pas travailler demain."
             }
           ]
         },
@@ -121,9 +513,58 @@
           "label": "interrogative",
           "examples": [
             {
-              "id": "future-interrogative-1",
+              "id": "future-interrogative-je",
+              "person": "je",
+              "text": "Est-ce que j'vais travailler demain ?",
+              "spokenForm": "Est-ce que j'vais travailler demain ?"
+            },
+            {
+              "id": "future-interrogative-tu",
+              "person": "tu",
               "text": "Est-ce que tu vas travailler demain ?",
               "spokenForm": "Est-ce que tu vas travailler demain ?"
+            },
+            {
+              "id": "future-interrogative-il",
+              "person": "il",
+              "text": "Est-ce que il va travailler demain ?",
+              "spokenForm": "Est-ce que il va travailler demain ?"
+            },
+            {
+              "id": "future-interrogative-elle",
+              "person": "elle",
+              "text": "Est-ce que elle va travailler demain ?",
+              "spokenForm": "Est-ce que elle va travailler demain ?"
+            },
+            {
+              "id": "future-interrogative-on",
+              "person": "on",
+              "text": "Est-ce que on va travailler demain ?",
+              "spokenForm": "Est-ce que on va travailler demain ?"
+            },
+            {
+              "id": "future-interrogative-nous",
+              "person": "nous",
+              "text": "Est-ce que nous allons travailler demain ?",
+              "spokenForm": "Est-ce que nous allons travailler demain ?"
+            },
+            {
+              "id": "future-interrogative-vous",
+              "person": "vous",
+              "text": "Est-ce que vous allez travailler demain ?",
+              "spokenForm": "Est-ce que vous allez travailler demain ?"
+            },
+            {
+              "id": "future-interrogative-ils",
+              "person": "ils",
+              "text": "Est-ce que ils vont travailler demain ?",
+              "spokenForm": "Est-ce que ils vont travailler demain ?"
+            },
+            {
+              "id": "future-interrogative-elles",
+              "person": "elles",
+              "text": "Est-ce que elles vont travailler demain ?",
+              "spokenForm": "Est-ce que elles vont travailler demain ?"
             }
           ]
         }
