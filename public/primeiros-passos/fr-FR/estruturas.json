@@ -515,8 +515,8 @@
             {
               "id": "future-interrogative-je",
               "person": "je",
-              "text": "Est-ce que j'vais travailler demain ?",
-              "spokenForm": "Est-ce que j'vais travailler demain ?"
+              "text": "Est-ce que je vais travailler demain ?",
+              "spokenForm": "Est-ce que je vais travailler demain ?"
             },
             {
               "id": "future-interrogative-tu",
