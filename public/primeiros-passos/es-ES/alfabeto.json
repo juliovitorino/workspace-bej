@@ -34,6 +34,116 @@
       "id": "letter-e",
       "symbol": "E",
       "spokenForm": "e"
+    },
+    {
+      "id": "letter-f",
+      "symbol": "F",
+      "spokenForm": "efe"
+    },
+    {
+      "id": "letter-g",
+      "symbol": "G",
+      "spokenForm": "ge"
+    },
+    {
+      "id": "letter-h",
+      "symbol": "H",
+      "spokenForm": "hache"
+    },
+    {
+      "id": "letter-i",
+      "symbol": "I",
+      "spokenForm": "i"
+    },
+    {
+      "id": "letter-j",
+      "symbol": "J",
+      "spokenForm": "jota"
+    },
+    {
+      "id": "letter-k",
+      "symbol": "K",
+      "spokenForm": "ka"
+    },
+    {
+      "id": "letter-l",
+      "symbol": "L",
+      "spokenForm": "ele"
+    },
+    {
+      "id": "letter-m",
+      "symbol": "M",
+      "spokenForm": "eme"
+    },
+    {
+      "id": "letter-n",
+      "symbol": "N",
+      "spokenForm": "ene"
+    },
+    {
+      "id": "letter-ñ",
+      "symbol": "Ñ",
+      "spokenForm": "eñe"
+    },
+    {
+      "id": "letter-o",
+      "symbol": "O",
+      "spokenForm": "o"
+    },
+    {
+      "id": "letter-p",
+      "symbol": "P",
+      "spokenForm": "pe"
+    },
+    {
+      "id": "letter-q",
+      "symbol": "Q",
+      "spokenForm": "cu"
+    },
+    {
+      "id": "letter-r",
+      "symbol": "R",
+      "spokenForm": "erre"
+    },
+    {
+      "id": "letter-s",
+      "symbol": "S",
+      "spokenForm": "ese"
+    },
+    {
+      "id": "letter-t",
+      "symbol": "T",
+      "spokenForm": "te"
+    },
+    {
+      "id": "letter-u",
+      "symbol": "U",
+      "spokenForm": "u"
+    },
+    {
+      "id": "letter-v",
+      "symbol": "V",
+      "spokenForm": "uve"
+    },
+    {
+      "id": "letter-w",
+      "symbol": "W",
+      "spokenForm": "uve doble"
+    },
+    {
+      "id": "letter-x",
+      "symbol": "X",
+      "spokenForm": "equis"
+    },
+    {
+      "id": "letter-y",
+      "symbol": "Y",
+      "spokenForm": "ye"
+    },
+    {
+      "id": "letter-z",
+      "symbol": "Z",
+      "spokenForm": "zeta"
     }
   ]
 }
