@@ -127,9 +127,9 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
       const targetText = display(entry);
       const id = entry.id + "-" + index;
       const item = { id, intention: source, targetIntention: targetText, examples: [] } as unknown as MentalIntention;
-      const audioExample = { id, exampleItem: targetText, intent: "" } as HashmapExampleV4;
-      return { id, intentionId: id, isExample: true, source, target: targetText, audioExample, item, favorite: false, level: "A1" };
-    }));;
+      const audioExample = { id, exampleItem: entry.spokenForm || targetText, intent: "" } as HashmapExampleV4;
+      return { id, intentionId: id, isExample: true, source, target: targetText, audioExample, item, favorite: false, level: entry.level ?? "A1" };
+    }));
   }
 
   function speak(entry: Entry) {
@@ -171,7 +171,7 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
           {variations.map(variation => <option key={variation.id} value={variation.id}>{originVariationLabel(variation.id)}</option>)}
         </select>}
       </div>}
-      {selected.id === "sentence-structures" && entries.length > 0 && <button type="button" className="first-steps-start-presentation" onClick={startPresentation}>{({ "pt-BR": "Iniciar apresentação", "en-US": "Start presentation", "es-ES": "Iniciar presentación", "fr-FR": "Démarrer la présentation" } as Record<string,string>)[sourceLanguage] ?? "Iniciar apresentação"} · {entries.length}</button>}
+      {entries.length > 0 && <button type="button" className="first-steps-start-presentation" onClick={startPresentation}>{({ "pt-BR": "Iniciar apresentação", "en-US": "Start presentation", "es-ES": "Iniciar presentación", "fr-FR": "Démarrer la présentation" } as Record<string,string>)[sourceLanguage] ?? "Iniciar apresentação"} · {entries.length}</button>}
       <p className="first-steps-count">{entries.length} itens</p>
       <div className="first-steps-entries">
         {entries.map((entry,index) => {
@@ -190,6 +190,6 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
       </div>
       {entries.length === 0 && <p>{ui.empty}</p>}
     </>}
-    {presentationCards && <FirstStepsPresentation cards={presentationCards} initialIndex={0} progressScope={"first-steps:"+verbId+":"+groupId+":"+variationId} language={language as import("../../config/languages").StudentLanguage} sourceLanguage={sourceLanguage as import("../../config/languages").SourceLanguage} onClose={() => setPresentationCards(null)} shuffle={false} onToggleShuffle={() => undefined} onShowDetails={() => undefined} onToggleFavorite={() => undefined} presentationKind="chunks" />}
+    {presentationCards && <FirstStepsPresentation cards={presentationCards} initialIndex={0} progressScope={"first-steps:"+selected?.id+":"+(selected?.id === "sentence-structures" ? verbId : "all")+":"+groupId+":"+variationId} language={language as import("../../config/languages").StudentLanguage} sourceLanguage={sourceLanguage as import("../../config/languages").SourceLanguage} onClose={() => setPresentationCards(null)} shuffle={false} onToggleShuffle={() => undefined} onShowDetails={() => undefined} onToggleFavorite={() => undefined} presentationKind="chunks" />}
   </section>;
 }
