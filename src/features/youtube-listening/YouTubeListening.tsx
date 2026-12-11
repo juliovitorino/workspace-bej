@@ -3,6 +3,7 @@ import { loadYouTubeListeningCuration } from "./youtubeListeningCuration";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ControlIcon } from "../../components/ControlIcon";
+import { isAuthorMode } from "../../utils/authorMode";
 import type { StudentLanguage } from "../../config/languages";
 import { newStudyId, updateStudyStore, STUDY_CHANGED } from "../study/studyStorage";
 import { localDay } from "../study/studyTrackingService";
@@ -258,6 +259,19 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
   })[ui.personal === "My Videos" ? "en-US" : ui.personal === "Mis vídeos" ? "es-ES" : ui.personal === "Mes vidéos" ? "fr-FR" : "pt-BR"];
   const favoriteLabel = ui.personal === "My Videos" ? "Favorites" : ui.personal === "Mes vidéos" ? "Favoris" : "Favoritos";
   const starLabel = (active: boolean) => active ? "★" : "☆";
+  const authorMode = isAuthorMode();
+  const copyJsonLabel = ui.personal === "My Videos" ? "Copy curation JSON" : ui.personal === "Mes vidéos" ? "Copier le JSON de sélection" : ui.personal === "Mis vídeos" ? "Copiar JSON de selección" : "Copiar JSON da curadoria";
+  async function copyCurationJson(youtubeVideoId: string) {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify({ video: youtubeVideoId, visible: true }, null, 2));
+      setError("");
+      setMessage(copyJsonLabel + ": " + youtubeVideoId);
+    } catch {
+      setError(ui.clipboardError);
+    }
+  }
+  const canCopyCurationJson = (youtubeVideoId: string) => authorMode && !curatedIds.includes(youtubeVideoId);
+  const copyJsonButton = (youtubeVideoId: string) => canCopyCurationJson(youtubeVideoId) ? <button type="button" title={copyJsonLabel} aria-label={copyJsonLabel + " " + youtubeVideoId} onClick={() => void copyCurationJson(youtubeVideoId)}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5 4 12l5 7M15 5l5 7-5 7" /><path d="M13 4 11 20" /></svg></button> : null;
   return <section className="youtube-listening">
     <h2 className="youtube-listening-title"><img src="/images/youtube-video.png" alt="" aria-hidden="true" width="28" height="28" />YouTube Listening</h2>
     <p>{ui.intro}</p>
@@ -292,6 +306,7 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
                 <button type="button" className={favoriteIds.has(video.youtubeVideoId) ? "youtube-listening-star active" : "youtube-listening-star"} aria-pressed={favoriteIds.has(video.youtubeVideoId)} title={starLabel(favoriteIds.has(video.youtubeVideoId))} aria-label={favoriteIds.has(video.youtubeVideoId) ? "Remove favorite" : "Add favorite"} onClick={() => toggleFavorite(video.youtubeVideoId)}>
                   <svg viewBox="0 0 24 24" width="19" height="19" fill={favoriteIds.has(video.youtubeVideoId) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.3 7 .9-5 4.9 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5-4.9 7-.9Z" /></svg>
                 </button>
+                {copyJsonButton(video.youtubeVideoId)}
               </div>}
             </div>)}
           </div>}
@@ -306,6 +321,7 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
                 <img src={"https://img.youtube.com/vi/" + video.youtubeVideoId + "/mqdefault.jpg"} alt="" loading="lazy" />
                 <span>{video.title || video.youtubeVideoId}</span>
               </button>
+              {canCopyCurationJson(video.youtubeVideoId) && <div className="youtube-listening-personal-actions">{copyJsonButton(video.youtubeVideoId)}</div>}
             </div>)}
           </div>}
         </div>}
@@ -334,6 +350,7 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
               {expandedPersonalId === video.id && <div className="youtube-listening-personal-actions">
               <button type="button" className={favoriteIds.has(video.youtubeVideoId) ? "youtube-listening-star active" : "youtube-listening-star"} aria-pressed={favoriteIds.has(video.youtubeVideoId)} title={starLabel(favoriteIds.has(video.youtubeVideoId))} aria-label={favoriteIds.has(video.youtubeVideoId) ? "Remove favorite" : "Add favorite"} onClick={() => toggleFavorite(video.youtubeVideoId)}><svg viewBox="0 0 24 24" width="19" height="19" fill={favoriteIds.has(video.youtubeVideoId) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.3 7 .9-5 4.9 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5-4.9 7-.9Z" /></svg></button>
               <button type="button" title={ui.edit} aria-label={`${ui.edit} ${video.youtubeVideoId}`} onClick={() => renameVideo(video)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z" /></svg></button>
+              {copyJsonButton(video.youtubeVideoId)}
               <button type="button" title={ui.remove} aria-label={`${ui.remove} ${video.youtubeVideoId}`} onClick={() => removeVideo(video)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 10v7M14 10v7" /></svg></button>
               </div>}
             </div>)}
