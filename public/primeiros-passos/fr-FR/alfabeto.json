@@ -34,6 +34,111 @@
       "id": "letter-e",
       "symbol": "E",
       "spokenForm": "e"
+    },
+    {
+      "id": "letter-f",
+      "symbol": "F",
+      "spokenForm": "effe"
+    },
+    {
+      "id": "letter-g",
+      "symbol": "G",
+      "spokenForm": "gé"
+    },
+    {
+      "id": "letter-h",
+      "symbol": "H",
+      "spokenForm": "ache"
+    },
+    {
+      "id": "letter-i",
+      "symbol": "I",
+      "spokenForm": "i"
+    },
+    {
+      "id": "letter-j",
+      "symbol": "J",
+      "spokenForm": "ji"
+    },
+    {
+      "id": "letter-k",
+      "symbol": "K",
+      "spokenForm": "ka"
+    },
+    {
+      "id": "letter-l",
+      "symbol": "L",
+      "spokenForm": "elle"
+    },
+    {
+      "id": "letter-m",
+      "symbol": "M",
+      "spokenForm": "emme"
+    },
+    {
+      "id": "letter-n",
+      "symbol": "N",
+      "spokenForm": "enne"
+    },
+    {
+      "id": "letter-o",
+      "symbol": "O",
+      "spokenForm": "o"
+    },
+    {
+      "id": "letter-p",
+      "symbol": "P",
+      "spokenForm": "pé"
+    },
+    {
+      "id": "letter-q",
+      "symbol": "Q",
+      "spokenForm": "ku"
+    },
+    {
+      "id": "letter-r",
+      "symbol": "R",
+      "spokenForm": "erre"
+    },
+    {
+      "id": "letter-s",
+      "symbol": "S",
+      "spokenForm": "esse"
+    },
+    {
+      "id": "letter-t",
+      "symbol": "T",
+      "spokenForm": "té"
+    },
+    {
+      "id": "letter-u",
+      "symbol": "U",
+      "spokenForm": "u"
+    },
+    {
+      "id": "letter-v",
+      "symbol": "V",
+      "spokenForm": "vé"
+    },
+    {
+      "id": "letter-w",
+      "symbol": "W",
+      "spokenForm": "double vé"
+    },
+    {
+      "id": "letter-x",
+      "symbol": "X",
+      "spokenForm": "ixe"
+    },
+    {
+      "id": "letter-y",
+      "symbol": "Y",
+      "spokenForm": "i grec"
+    },
+    {
+      "id": "letter-z",
+      "symbol": "Z",
+      "spokenForm": "zède"
     }
   ]
 }
