@@ -72,6 +72,7 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
   const [groupId, setGroupId] = useState<string>("all");
   const [verbId, setVerbId] = useState<string>("work");
   const [presentationCards, setPresentationCards] = useState<PresentationCard[] | null>(null);
+  const [presentationShuffle, setPresentationShuffle] = useState(false);
   const [variationId, setVariationId] = useState<string>("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -190,6 +191,6 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
       </div>
       {entries.length === 0 && <p>{ui.empty}</p>}
     </>}
-    {presentationCards && <FirstStepsPresentation cards={presentationCards} initialIndex={0} progressScope={"first-steps:"+selected?.id+":"+(selected?.id === "sentence-structures" ? verbId : "all")+":"+groupId+":"+variationId} language={language as import("../../config/languages").StudentLanguage} sourceLanguage={sourceLanguage as import("../../config/languages").SourceLanguage} onClose={() => setPresentationCards(null)} shuffle={false} onToggleShuffle={() => undefined} onShowDetails={() => undefined} onToggleFavorite={() => undefined} presentationKind="chunks" />}
+    {presentationCards && <FirstStepsPresentation cards={presentationCards} initialIndex={0} progressScope={"first-steps:"+selected?.id+":"+(selected?.id === "sentence-structures" ? verbId : "all")+":"+groupId+":"+variationId} language={language as import("../../config/languages").StudentLanguage} sourceLanguage={sourceLanguage as import("../../config/languages").SourceLanguage} onClose={() => setPresentationCards(null)} shuffle={presentationShuffle} onToggleShuffle={() => setPresentationShuffle(value => !value)} onShowDetails={() => undefined} onToggleFavorite={() => undefined} presentationKind="chunks" />}
   </section>;
 }
