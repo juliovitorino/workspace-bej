@@ -62,6 +62,54 @@
       "value": 100,
       "writtenForm": "cem",
       "spokenForm": "cem"
+    },
+    {
+      "id": "number-1000",
+      "value": 1000,
+      "writtenForm": "mil",
+      "spokenForm": "mil"
+    },
+    {
+      "id": "number-2000",
+      "value": 2000,
+      "writtenForm": "dois mil",
+      "spokenForm": "dois mil"
+    },
+    {
+      "id": "number-10000",
+      "value": 10000,
+      "writtenForm": "dez mil",
+      "spokenForm": "dez mil"
+    },
+    {
+      "id": "number-100000",
+      "value": 100000,
+      "writtenForm": "cem mil",
+      "spokenForm": "cem mil"
+    },
+    {
+      "id": "number-1000000",
+      "value": 1000000,
+      "writtenForm": "um milhão",
+      "spokenForm": "um milhão"
+    },
+    {
+      "id": "number-2000000",
+      "value": 2000000,
+      "writtenForm": "dois milhões",
+      "spokenForm": "dois milhões"
+    },
+    {
+      "id": "number-1000000000",
+      "value": 1000000000,
+      "writtenForm": "um bilhão",
+      "spokenForm": "um bilhão"
+    },
+    {
+      "id": "number-1000000000000",
+      "value": 1000000000000,
+      "writtenForm": "um trilhão",
+      "spokenForm": "um trilhão"
     }
   ]
 }
