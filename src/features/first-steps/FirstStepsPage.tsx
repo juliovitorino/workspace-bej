@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "./firstSteps.css";
-import { FirstStepsPresentation, type FirstStepsPresentationCard } from "./FirstStepsPresentation";
+import { FirstStepsPresentation, type PresentationCard } from "./FirstStepsPresentation";
+import type { MentalIntention, HashmapExampleV4 } from "../../types/hashmap";
 
 type Unit = { id: string; file: string; title: string; order: number; enabled: boolean };
 type Manifest = { language: string; title: string; units: Unit[] };
@@ -70,7 +71,7 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
   const [sourceContent, setSourceContent] = useState<UnitData | null>(null);
   const [groupId, setGroupId] = useState<string>("all");
   const [verbId, setVerbId] = useState<string>("work");
-  const [presentationCards, setPresentationCards] = useState<FirstStepsPresentationCard[] | null>(null);
+  const [presentationCards, setPresentationCards] = useState<PresentationCard[] | null>(null);
   const [variationId, setVariationId] = useState<string>("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -120,11 +121,15 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
     if (!selected || !content || !sourceContent || entries.length === 0) return;
     const target = activeVerb ? { ...content, groups } : content;
     const origin = sourceContent.verbs?.length ? { ...sourceContent, groups: originGroups } : sourceContent;
-    setPresentationCards(entries.map((entry, index) => ({
-      id: entry.id + "-" + index,
-      source: display(originFor(entry, selected.id, target, origin, language, sourceLanguage) ?? entry),
-      target: display(entry)
-    })));
+    setPresentationCards(entries.map((entry, index) => {
+      const originEntry = originFor(entry, selected.id, target, origin, language, sourceLanguage);
+      const source = originEntry ? display(originEntry) : "";
+      const targetText = display(entry);
+      const id = entry.id + "-" + index;
+      const item = { id, intention: source, targetIntention: targetText, examples: [] } as unknown as MentalIntention;
+      const audioExample = { id, exampleItem: targetText, intent: "" } as HashmapExampleV4;
+      return { id, intentionId: id, isExample: true, source, target: targetText, audioExample, item, favorite: false, level: "A1" };
+    }));;
   }
 
   function speak(entry: Entry) {
@@ -185,6 +190,6 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
       </div>
       {entries.length === 0 && <p>{ui.empty}</p>}
     </>}
-    {presentationCards && <FirstStepsPresentation cards={presentationCards} sourceLanguage={sourceLanguage} targetLanguage={language} onClose={() => setPresentationCards(null)} />}
+    {presentationCards && <FirstStepsPresentation cards={presentationCards} initialIndex={0} progressScope={"first-steps:"+verbId+":"+groupId+":"+variationId} language={language as import("../../config/languages").StudentLanguage} sourceLanguage={sourceLanguage as import("../../config/languages").SourceLanguage} onClose={() => setPresentationCards(null)} shuffle={false} onToggleShuffle={() => undefined} onShowDetails={() => undefined} onToggleFavorite={() => undefined} presentationKind="chunks" />}
   </section>;
 }
