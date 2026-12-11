@@ -29,3 +29,19 @@
 .first-steps-entry button{border:1px solid var(--border-color,#9995);background:transparent;color:inherit;border-radius:9px;min-width:42px;min-height:42px;cursor:pointer}
 .first-steps-error{padding:12px;border:1px solid #c44;border-radius:9px;margin-bottom:12px}
 @media(max-width:600px){.first-steps-units{grid-template-columns:1fr}.first-steps-entries{grid-template-columns:1fr}.first-steps-header{flex-direction:column}}
+
+.first-steps-start-presentation{border:0;background:#2563eb;color:#fff;border-radius:10px;padding:12px 18px;min-height:44px;font-weight:700;cursor:pointer}
+.first-steps-presentation{position:fixed;inset:0;z-index:10000;background:#0b1323;color:#f8fafc;overflow-y:auto;display:flex;justify-content:center;align-items:center;padding:18px}
+.first-steps-presentation-inner{width:min(900px,100%);display:flex;flex-direction:column;gap:18px}
+.first-steps-presentation-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.first-steps-presentation button{background:#1e293b;color:#fff;border:1px solid #64748b;border-radius:10px;min-height:44px;padding:10px 16px;cursor:pointer}
+.first-steps-presentation button:disabled{opacity:.35;cursor:default}
+.first-steps-presentation-timer{height:9px;background:#334155;border-radius:999px;overflow:hidden}
+.first-steps-presentation-timer div{height:100%;background:#60a5fa;transition:width .2s}
+.first-steps-presentation-card{border:1px solid #475569;border-radius:20px;padding:clamp(20px,5vw,50px);display:flex;flex-direction:column;justify-content:center;gap:28px;min-height:300px;text-align:center}
+.first-steps-presentation-part span{color:#94a3b8;font-size:.85rem}
+.first-steps-presentation-part p{font-size:clamp(1.3rem,4vw,2.3rem);line-height:1.4;margin:12px 0;overflow-wrap:anywhere}
+.first-steps-presentation-separator{height:1px;background:#475569}
+.first-steps-presentation-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.first-steps-presentation-complete{text-align:center;padding:55px 10px}
+@media(max-width:600px){.first-steps-presentation{align-items:flex-start;padding:14px}.first-steps-presentation-card{min-height:260px}}

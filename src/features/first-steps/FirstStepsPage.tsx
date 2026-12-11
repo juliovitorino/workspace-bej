@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import "./firstSteps.css";
+import { FirstStepsPresentation, type FirstStepsPresentationCard } from "./FirstStepsPresentation";
 
 type Unit = { id: string; file: string; title: string; order: number; enabled: boolean };
 type Manifest = { language: string; title: string; units: Unit[] };
@@ -69,6 +70,7 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
   const [sourceContent, setSourceContent] = useState<UnitData | null>(null);
   const [groupId, setGroupId] = useState<string>("all");
   const [verbId, setVerbId] = useState<string>("work");
+  const [presentationCards, setPresentationCards] = useState<FirstStepsPresentationCard[] | null>(null);
   const [variationId, setVariationId] = useState<string>("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -76,7 +78,7 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
 
   useEffect(() => {
     const controller = new AbortController();
-    setManifest(null); setSourceManifest(null); setSelected(null); setContent(null); setSourceContent(null); setError(""); setLoading(true);
+    setManifest(null); setSourceManifest(null); setSelected(null); setPresentationCards(null); setContent(null); setSourceContent(null); setError(""); setLoading(true);
     (async () => {
       const global = await readJson<GlobalManifest>("manifest.json", controller.signal);
       const available = global.languages.find(item => item.language === language && item.enabled);
@@ -93,7 +95,7 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
   useEffect(() => {
     if (!selected || !manifest) return;
     const controller = new AbortController();
-    setContent(null); setSourceContent(null); setError(""); setLoading(true); setGroupId("all"); setVariationId("all"); setVerbId("work");
+    setContent(null); setSourceContent(null); setPresentationCards(null); setError(""); setLoading(true); setGroupId("all"); setVariationId("all"); setVerbId("work");
     Promise.all([readJson<UnitData>(manifest.language + "/" + selected.file, controller.signal),
       readJson<UnitData>(sourceLanguage + "/" + selected.file, controller.signal)])
       .then(([target, origin]) => { if (!controller.signal.aborted) { setContent(target); setSourceContent(origin); } })
@@ -113,6 +115,17 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
   const originTitle = (id: string) => sourceManifest?.units.find(unit => unit.id === id)?.title ?? manifest?.units.find(unit => unit.id === id)?.title ?? id;
   const originGroupTitle = (id: string) => originGroups.find(group => group.id === id)?.title ?? groups.find(group => group.id === id)?.title ?? id;
   const originVariationLabel = (id: string) => originGroups.flatMap(group => group.variations ?? []).find(v => v.id === id)?.label ?? id;
+
+  function startPresentation() {
+    if (!selected || !content || !sourceContent || entries.length === 0) return;
+    const target = activeVerb ? { ...content, groups } : content;
+    const origin = sourceContent.verbs?.length ? { ...sourceContent, groups: originGroups } : sourceContent;
+    setPresentationCards(entries.map((entry, index) => ({
+      id: entry.id + "-" + index,
+      source: display(originFor(entry, selected.id, target, origin, language, sourceLanguage) ?? entry),
+      target: display(entry)
+    })));
+  }
 
   function speak(entry: Entry) {
     if (!("speechSynthesis" in window)) return;
@@ -153,6 +166,7 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
           {variations.map(variation => <option key={variation.id} value={variation.id}>{originVariationLabel(variation.id)}</option>)}
         </select>}
       </div>}
+      {selected.id === "sentence-structures" && entries.length > 0 && <button type="button" className="first-steps-start-presentation" onClick={startPresentation}>{({ "pt-BR": "Iniciar apresentação", "en-US": "Start presentation", "es-ES": "Iniciar presentación", "fr-FR": "Démarrer la présentation" } as Record<string,string>)[sourceLanguage] ?? "Iniciar apresentação"} · {entries.length}</button>}
       <p className="first-steps-count">{entries.length} itens</p>
       <div className="first-steps-entries">
         {entries.map((entry,index) => {
@@ -171,5 +185,6 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
       </div>
       {entries.length === 0 && <p>{ui.empty}</p>}
     </>}
+    {presentationCards && <FirstStepsPresentation cards={presentationCards} sourceLanguage={sourceLanguage} targetLanguage={language} onClose={() => setPresentationCards(null)} />}
   </section>;
 }
