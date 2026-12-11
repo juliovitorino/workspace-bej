@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 const SIDEBAR_COLLAPSED_KEY = "bej-sidebar-collapsed";
 import type { ThemePreference } from "../theme";
-export type AppView = "settings" | "study-dashboard" | "extra-activities" | "personal-flashcards" | "memory-flashcards" | "daily-phrases" | "hashmap" | "exercises" | "speaking-game" | "would-you-rather" | "chunk-flashcards" | "favorite-chunks" | "interpretation" | "shadowing" | "youtube-shadowing" | "small-talk" | "brain-learning" | "donation" | "video-studio";
+export type AppView = "settings" | "study-dashboard" | "extra-activities" | "personal-flashcards" | "memory-flashcards" | "daily-phrases" | "hashmap" | "exercises" | "speaking-game" | "would-you-rather" | "chunk-flashcards" | "favorite-chunks" | "interpretation" | "shadowing" | "youtube-shadowing" | "youtube-listening" | "small-talk" | "brain-learning" | "donation" | "video-studio";
 interface SidebarProps {
   theme: ThemePreference;
   onThemeChange: (theme: ThemePreference) => void;
@@ -53,6 +53,7 @@ const menuItems: Array<{
       icon: "🎧" 
     },
     { id: "youtube-shadowing", label: "YouTube Shadowing", icon: "/images/youtube-video.png" },
+     { id: "youtube-listening", label: "YouTube Listening", icon: "/images/youtube-video.png" },
     {
       id: "exercises",
       label: t("common.exercises"),
@@ -162,7 +163,7 @@ const menuItems: Array<{
               aria-label={item.label}
               title={collapsed ? item.label : undefined}
             >
-              <span className="sidebar-menu-icon" aria-hidden="true">{item.id === "youtube-shadowing" ? <img src={item.icon} alt="" width="24" height="24" style={{ objectFit: "contain" }} /> : item.icon}</span>
+              <span className="sidebar-menu-icon" aria-hidden="true">{(item.id === "youtube-shadowing" || item.id === "youtube-listening") ? <img src={item.icon} alt="" width="24" height="24" style={{ objectFit: "contain" }} /> : item.icon}</span>
               <span className="sidebar-menu-label">{item.label}</span>
             </button>
           );
