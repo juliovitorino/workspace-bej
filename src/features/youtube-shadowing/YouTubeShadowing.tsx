@@ -203,20 +203,20 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
     }
   }
   const canCopyCurationJson = (youtubeVideoId: string) => authorMode && selected?.youtubeVideoId === youtubeVideoId && !curatedIds.includes(youtubeVideoId);
-  const urlCopiedMessage = t("youtubeVideoUrl.videoUrlCopied", { defaultValue: "URL copiada!" });
+  const [copiedUrlVideoId, setCopiedUrlVideoId] = useState<string | null>(null);
   useEffect(() => {
-    if (message !== urlCopiedMessage) return;
-    const timeout = window.setTimeout(() => setMessage(previous => previous === urlCopiedMessage ? "" : previous), 3000);
+    if (copiedUrlVideoId === null) return;
+    const timeout = window.setTimeout(() => setCopiedUrlVideoId(null), 2500);
     return () => window.clearTimeout(timeout);
-  }, [message, urlCopiedMessage]);
+  }, [copiedUrlVideoId]);
   const copyUrlLabel = t("youtubeVideoUrl.copyVideoUrl", { defaultValue: "Copiar URL do vídeo" });
   async function copyVideoUrl(youtubeVideoId: string) {
     try {
       await navigator.clipboard.writeText(`https://www.youtube.com/shorts/${youtubeVideoId}`);
-      setError(""); setMessage(urlCopiedMessage);
+      setError(""); setCopiedUrlVideoId(youtubeVideoId);
     } catch { setError(t("youtubeVideoUrl.videoUrlCopyFailed", { defaultValue: "Não foi possível copiar a URL." })); }
   }
-  const copyUrlButton = (youtubeVideoId: string) => selected?.youtubeVideoId === youtubeVideoId ? <button type="button" title={copyUrlLabel} aria-label={copyUrlLabel + " " + youtubeVideoId} onClick={() => void copyVideoUrl(youtubeVideoId)}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg></button> : null;
+  const copyUrlButton = (youtubeVideoId: string) => selected?.youtubeVideoId === youtubeVideoId ? <button type="button" title={copyUrlLabel} aria-label={copyUrlLabel + " " + youtubeVideoId} onClick={() => void copyVideoUrl(youtubeVideoId)}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{copiedUrlVideoId === youtubeVideoId ? <path d="M5 12l4 4L19 6" /> : <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></>}</svg></button> : null;
   const copyJsonButton = (youtubeVideoId: string) => canCopyCurationJson(youtubeVideoId) ? <button type="button" title={copyJsonLabel} aria-label={copyJsonLabel + " " + youtubeVideoId} onClick={() => void copyCurationJson(youtubeVideoId)}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5 4 12l5 7M15 5l5 7-5 7" /><path d="M13 4 11 20" /></svg></button> : null;
   return <section className="youtube-shadowing">
     <h2 className="youtube-shadowing-title"><img src="/images/youtube-video.png" alt="" aria-hidden="true" width="28" height="28" />YouTube Shadowing</h2>
