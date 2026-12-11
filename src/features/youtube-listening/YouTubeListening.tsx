@@ -19,7 +19,7 @@ type TimerState = "idle" | "running" | "paused" | "saving";
 const DRAFT_KEY = "bej-youtube-listening-draft-v1";
 const SLEEP_SETTINGS_KEY = "bej-youtube-listening-sleep-protection-v1";
 const SLEEP_ALERT_KEY = "bej-youtube-listening-sleep-discard-alert-v1";
-const SLEEP_LIMITS = [15, 30, 45, 60] as const;
+const SLEEP_LIMITS = [5, 15, 30, 45, 60] as const;
 type SleepSettings = { enabled: boolean; minutes: number };
 function readSleepSettings(): SleepSettings {
   try {
