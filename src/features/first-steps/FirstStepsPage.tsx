@@ -42,7 +42,7 @@ function originFor(entry: Entry, unitId: string, target: UnitData, origin: UnitD
   const group = target.groups?.find(group => group.variations?.some(v => v.examples.includes(entry)));
   const variation = group?.variations?.find(v => v.examples.includes(entry));
   const sourceExamples = origin.groups?.find(g => g.id === group?.id)?.variations?.find(v => v.id === variation?.id)?.examples ?? [];
-  const role = roleByPerson[targetLanguage]?.[entry.person ?? ""];
+  const role = roleByPerson[targetLanguage]?.[entry.person ?? ""] ?? roleByPerson[targetLanguage]?.[(entry.person ?? "").toUpperCase() === "I" ? "I" : entry.person ?? ""];
   const sourceRoles = roleByPerson[originLanguage] ?? {};
   for (const candidate of roleFallbacks[role ?? ""] ?? [role]) {
     const match = sourceExamples.find(item => sourceRoles[item.person ?? ""] === candidate);
