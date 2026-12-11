@@ -62,6 +62,7 @@ async function readJson<T>(path: string, signal: AbortSignal): Promise<T> {
 export function FirstStepsPage({ language, sourceLanguage }: { language: string; sourceLanguage: string }) {
   const ui = labels[sourceLanguage] ?? labels["pt-BR"];
   const [manifest, setManifest] = useState<Manifest | null>(null);
+  const [sourceManifest, setSourceManifest] = useState<Manifest | null>(null);
   const [selected, setSelected] = useState<Unit | null>(null);
   const [content, setContent] = useState<UnitData | null>(null);
   const [sourceContent, setSourceContent] = useState<UnitData | null>(null);
@@ -73,17 +74,19 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
 
   useEffect(() => {
     const controller = new AbortController();
-    setManifest(null); setSelected(null); setContent(null); setSourceContent(null); setError(""); setLoading(true);
+    setManifest(null); setSourceManifest(null); setSelected(null); setContent(null); setSourceContent(null); setError(""); setLoading(true);
     (async () => {
       const global = await readJson<GlobalManifest>("manifest.json", controller.signal);
       const available = global.languages.find(item => item.language === language && item.enabled);
       if (!available) throw new Error("Idioma não disponível neste módulo: " + language);
-      const next = await readJson<Manifest>(available.manifest, controller.signal);
-      if (!controller.signal.aborted) setManifest(next);
+      const source = global.languages.find(item => item.language === sourceLanguage && item.enabled);
+      if (!source) throw new Error("Idioma de origem não disponível: " + sourceLanguage);
+      const [next, origin] = await Promise.all([readJson<Manifest>(available.manifest, controller.signal), readJson<Manifest>(source.manifest, controller.signal)]);
+      if (!controller.signal.aborted) { setManifest(next); setSourceManifest(origin); }
     })().catch(e => { if (!controller.signal.aborted) setError(String(e)); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [language, reload]);
+  }, [language, sourceLanguage, reload]);
 
   useEffect(() => {
     if (!selected || !manifest) return;
@@ -101,6 +104,10 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
   const currentGroups = groupId === "all" ? groups : groups.filter(group => group.id === groupId);
   const entries = content?.items ?? currentGroups.flatMap(group => group.items ?? group.variations?.filter(v => variationId === "all" || variationId === v.id).flatMap(v => v.examples) ?? []);
   const variations = groups.find(group => group.id === groupId)?.variations ?? [];
+  const originGroups = sourceContent?.groups ?? [];
+  const originTitle = (id: string) => sourceManifest?.units.find(unit => unit.id === id)?.title ?? manifest?.units.find(unit => unit.id === id)?.title ?? id;
+  const originGroupTitle = (id: string) => originGroups.find(group => group.id === id)?.title ?? groups.find(group => group.id === id)?.title ?? id;
+  const originVariationLabel = (id: string) => originGroups.flatMap(group => group.variations ?? []).find(v => v.id === id)?.label ?? id;
 
   function speak(entry: Entry) {
     if (!("speechSynthesis" in window)) return;
@@ -112,19 +119,18 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
     window.speechSynthesis.speak(utterance);
   }
 
-  return <section className="first-steps" aria-label={manifest?.title ?? "Primeiros Passos"}>
+  return <section className="first-steps" aria-label={sourceManifest?.title ?? "Primeiros Passos"}>
     <header className="first-steps-header">
-      <div><h1>{manifest?.title ?? "Primeiros Passos"}</h1><p>{selected ? selected.title : ui.choose}</p></div>
-      <span className="first-steps-language">{sourceLanguage} → {language}</span>
+      <div><h1>{sourceManifest?.title ?? "Primeiros Passos"}</h1><p>{selected ? originTitle(selected.id) : ui.choose}</p></div>
     </header>
     {selected && <button className="first-steps-back" type="button" onClick={() => { window.speechSynthesis?.cancel(); setSelected(null); setContent(null); setError(""); }}>{ui.back}</button>}
     {error && <div role="alert" className="first-steps-error"><p>{error}</p><button type="button" onClick={() => setReload(v => v + 1)}>{ui.retry}</button></div>}
     {loading && <p role="status" className="first-steps-status">Carregando...</p>}
-    {!selected && manifest && <div className="first-steps-units">
+    {!selected && manifest && sourceManifest && <div className="first-steps-units">
       {manifest.units.filter(unit => unit.enabled).sort((a,b) => a.order-b.order).map(unit =>
         <button key={unit.id} type="button" className="first-steps-unit" onClick={() => setSelected(unit)}>
           <span className="first-steps-unit-icon" aria-hidden="true">{icons[unit.id] ?? "📖"}</span>
-          <strong>{unit.title}</strong><span aria-hidden="true">›</span>
+          <strong>{originTitle(unit.id)}</strong><span aria-hidden="true">›</span>
         </button>
       )}
     </div>}
@@ -133,11 +139,11 @@ export function FirstStepsPage({ language, sourceLanguage }: { language: string;
         <label htmlFor="first-steps-group">{ui.groups}</label>
         <select id="first-steps-group" value={groupId} onChange={e => { setGroupId(e.target.value); setVariationId("all"); }}>
           <option value="all">{ui.all}</option>
-          {groups.map(group => <option key={group.id} value={group.id}>{group.title}</option>)}
+          {groups.map(group => <option key={group.id} value={group.id}>{originGroupTitle(group.id)}</option>)}
         </select>
-        {variations.length > 0 && <select aria-label="Tipo de frase" value={variationId} onChange={e => setVariationId(e.target.value)}>
+        {variations.length > 0 && <select aria-label={sourceLanguage === "pt-BR" ? "Tipo de frase" : ui.groups} value={variationId} onChange={e => setVariationId(e.target.value)}>
           <option value="all">{ui.all}</option>
-          {variations.map(variation => <option key={variation.id} value={variation.id}>{variation.label}</option>)}
+          {variations.map(variation => <option key={variation.id} value={variation.id}>{originVariationLabel(variation.id)}</option>)}
         </select>}
       </div>}
       <p className="first-steps-count">{entries.length} itens</p>
