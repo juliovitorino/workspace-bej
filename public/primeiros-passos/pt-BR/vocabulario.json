@@ -8,36 +8,1546 @@
     "audio": true,
     "repeat": 3
   },
-  "items": [
+  "groups": [
     {
-      "id": "hello",
-      "text": "Olá",
-      "spokenForm": "Olá"
+      "id": "greetings",
+      "title": "Saudações",
+      "order": 1,
+      "items": [
+        {
+          "id": "hello",
+          "text": "Olá",
+          "spokenForm": "Olá",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "goodbye",
+          "text": "Tchau",
+          "spokenForm": "Tchau",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "please",
+          "text": "Por favor",
+          "spokenForm": "Por favor",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "thanks",
+          "text": "Obrigado",
+          "spokenForm": "Obrigado",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "yes",
+          "text": "Sim",
+          "spokenForm": "Sim",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "no",
+          "text": "Não",
+          "spokenForm": "Não",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "good-morning",
+          "text": "Bom dia",
+          "spokenForm": "Bom dia",
+          "level": "A1",
+          "type": "expression"
+        },
+        {
+          "id": "good-evening",
+          "text": "Boa noite",
+          "spokenForm": "Boa noite",
+          "level": "A1",
+          "type": "expression"
+        },
+        {
+          "id": "see-you-later",
+          "text": "Até mais",
+          "spokenForm": "Até mais",
+          "level": "A1",
+          "type": "expression"
+        },
+        {
+          "id": "excuse-me",
+          "text": "Com licença",
+          "spokenForm": "Com licença",
+          "level": "A1",
+          "type": "expression"
+        }
+      ]
     },
     {
-      "id": "goodbye",
-      "text": "Tchau",
-      "spokenForm": "Tchau"
+      "id": "people",
+      "title": "Pessoas",
+      "order": 2,
+      "items": [
+        {
+          "id": "person",
+          "text": "Pessoa",
+          "spokenForm": "Pessoa",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "man",
+          "text": "Homem",
+          "spokenForm": "Homem",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "woman",
+          "text": "Mulher",
+          "spokenForm": "Mulher",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "child",
+          "text": "Criança",
+          "spokenForm": "Criança",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "friend",
+          "text": "Amigo",
+          "spokenForm": "Amigo",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "neighbor",
+          "text": "Vizinho",
+          "spokenForm": "Vizinho",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "teacher",
+          "text": "Professor",
+          "spokenForm": "Professor",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "student",
+          "text": "Estudante",
+          "spokenForm": "Estudante",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "doctor",
+          "text": "Médico",
+          "spokenForm": "Médico",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "worker",
+          "text": "Trabalhador",
+          "spokenForm": "Trabalhador",
+          "level": "A1",
+          "type": "word"
+        }
+      ]
     },
     {
-      "id": "please",
-      "text": "Por favor",
-      "spokenForm": "Por favor"
+      "id": "family",
+      "title": "Família",
+      "order": 3,
+      "items": [
+        {
+          "id": "mother",
+          "text": "Mãe",
+          "spokenForm": "Mãe",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "father",
+          "text": "Pai",
+          "spokenForm": "Pai",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "brother",
+          "text": "Irmão",
+          "spokenForm": "Irmão",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "sister",
+          "text": "Irmã",
+          "spokenForm": "Irmã",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "son",
+          "text": "Filho",
+          "spokenForm": "Filho",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "daughter",
+          "text": "Filha",
+          "spokenForm": "Filha",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "grandmother",
+          "text": "Avó",
+          "spokenForm": "Avó",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "grandfather",
+          "text": "Avô",
+          "spokenForm": "Avô",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "husband",
+          "text": "Marido",
+          "spokenForm": "Marido",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "wife",
+          "text": "Esposa",
+          "spokenForm": "Esposa",
+          "level": "A1",
+          "type": "word"
+        }
+      ]
     },
     {
-      "id": "thanks",
-      "text": "Obrigado",
-      "spokenForm": "Obrigado"
+      "id": "home",
+      "title": "Casa",
+      "order": 4,
+      "items": [
+        {
+          "id": "house",
+          "text": "Casa",
+          "spokenForm": "Casa",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "apartment",
+          "text": "Apartamento",
+          "spokenForm": "Apartamento",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "room",
+          "text": "Quarto",
+          "spokenForm": "Quarto",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "kitchen",
+          "text": "Cozinha",
+          "spokenForm": "Cozinha",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "bathroom",
+          "text": "Banheiro",
+          "spokenForm": "Banheiro",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "door",
+          "text": "Porta",
+          "spokenForm": "Porta",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "window",
+          "text": "Janela",
+          "spokenForm": "Janela",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "table",
+          "text": "Mesa",
+          "spokenForm": "Mesa",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "chair",
+          "text": "Cadeira",
+          "spokenForm": "Cadeira",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "bed",
+          "text": "Cama",
+          "spokenForm": "Cama",
+          "level": "A1",
+          "type": "word"
+        }
+      ]
     },
     {
-      "id": "yes",
-      "text": "Sim",
-      "spokenForm": "Sim"
+      "id": "food",
+      "title": "Alimentos e bebidas",
+      "order": 5,
+      "items": [
+        {
+          "id": "water",
+          "text": "Água",
+          "spokenForm": "Água",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "coffee",
+          "text": "Café",
+          "spokenForm": "Café",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "tea",
+          "text": "Chá",
+          "spokenForm": "Chá",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "milk",
+          "text": "Leite",
+          "spokenForm": "Leite",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "bread",
+          "text": "Pão",
+          "spokenForm": "Pão",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "rice",
+          "text": "Arroz",
+          "spokenForm": "Arroz",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "egg",
+          "text": "Ovo",
+          "spokenForm": "Ovo",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "cheese",
+          "text": "Queijo",
+          "spokenForm": "Queijo",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "apple",
+          "text": "Maçã",
+          "spokenForm": "Maçã",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "banana",
+          "text": "Banana",
+          "spokenForm": "Banana",
+          "level": "A1",
+          "type": "word"
+        }
+      ]
     },
     {
-      "id": "no",
-      "text": "Não",
-      "spokenForm": "Não"
+      "id": "meals",
+      "title": "Refeições e alimentos",
+      "order": 6,
+      "items": [
+        {
+          "id": "breakfast",
+          "text": "Café da manhã",
+          "spokenForm": "Café da manhã",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "lunch",
+          "text": "Almoço",
+          "spokenForm": "Almoço",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "dinner",
+          "text": "Jantar",
+          "spokenForm": "Jantar",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "meat",
+          "text": "Carne",
+          "spokenForm": "Carne",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "fish",
+          "text": "Peixe",
+          "spokenForm": "Peixe",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "chicken",
+          "text": "Frango",
+          "spokenForm": "Frango",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "vegetable",
+          "text": "Legume",
+          "spokenForm": "Legume",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "fruit",
+          "text": "Fruta",
+          "spokenForm": "Fruta",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "salt",
+          "text": "Sal",
+          "spokenForm": "Sal",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "sugar",
+          "text": "Açúcar",
+          "spokenForm": "Açúcar",
+          "level": "A1",
+          "type": "word"
+        }
+      ]
+    },
+    {
+      "id": "colors",
+      "title": "Cores",
+      "order": 7,
+      "items": [
+        {
+          "id": "red",
+          "text": "Vermelho",
+          "spokenForm": "Vermelho",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "blue",
+          "text": "Azul",
+          "spokenForm": "Azul",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "green",
+          "text": "Verde",
+          "spokenForm": "Verde",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "yellow",
+          "text": "Amarelo",
+          "spokenForm": "Amarelo",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "black",
+          "text": "Preto",
+          "spokenForm": "Preto",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "white",
+          "text": "Branco",
+          "spokenForm": "Branco",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "orange-color",
+          "text": "Laranja",
+          "spokenForm": "Laranja",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "pink",
+          "text": "Rosa",
+          "spokenForm": "Rosa",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "purple",
+          "text": "Roxo",
+          "spokenForm": "Roxo",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "gray",
+          "text": "Cinza",
+          "spokenForm": "Cinza",
+          "level": "A1",
+          "type": "word"
+        }
+      ]
+    },
+    {
+      "id": "time",
+      "title": "Tempo",
+      "order": 8,
+      "items": [
+        {
+          "id": "today",
+          "text": "Hoje",
+          "spokenForm": "Hoje",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "tomorrow",
+          "text": "Amanhã",
+          "spokenForm": "Amanhã",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "yesterday",
+          "text": "Ontem",
+          "spokenForm": "Ontem",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "morning",
+          "text": "Manhã",
+          "spokenForm": "Manhã",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "afternoon",
+          "text": "Tarde",
+          "spokenForm": "Tarde",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "night",
+          "text": "Noite",
+          "spokenForm": "Noite",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "week",
+          "text": "Semana",
+          "spokenForm": "Semana",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "month",
+          "text": "Mês",
+          "spokenForm": "Mês",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "year",
+          "text": "Ano",
+          "spokenForm": "Ano",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "hour",
+          "text": "Hora",
+          "spokenForm": "Hora",
+          "level": "A1",
+          "type": "word"
+        }
+      ]
+    },
+    {
+      "id": "days",
+      "title": "Dias da semana",
+      "order": 9,
+      "items": [
+        {
+          "id": "monday",
+          "text": "Segunda-feira",
+          "spokenForm": "Segunda-feira",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "tuesday",
+          "text": "Terça-feira",
+          "spokenForm": "Terça-feira",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "wednesday",
+          "text": "Quarta-feira",
+          "spokenForm": "Quarta-feira",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "thursday",
+          "text": "Quinta-feira",
+          "spokenForm": "Quinta-feira",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "friday",
+          "text": "Sexta-feira",
+          "spokenForm": "Sexta-feira",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "saturday",
+          "text": "Sábado",
+          "spokenForm": "Sábado",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "sunday",
+          "text": "Domingo",
+          "spokenForm": "Domingo",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "weekend",
+          "text": "Fim de semana",
+          "spokenForm": "Fim de semana",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "now",
+          "text": "Agora",
+          "spokenForm": "Agora",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "later",
+          "text": "Mais tarde",
+          "spokenForm": "Mais tarde",
+          "level": "A1",
+          "type": "word"
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "title": "Corpo humano",
+      "order": 10,
+      "items": [
+        {
+          "id": "head",
+          "text": "Cabeça",
+          "spokenForm": "Cabeça",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "hair",
+          "text": "Cabelo",
+          "spokenForm": "Cabelo",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "eye",
+          "text": "Olho",
+          "spokenForm": "Olho",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "ear",
+          "text": "Orelha",
+          "spokenForm": "Orelha",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "nose",
+          "text": "Nariz",
+          "spokenForm": "Nariz",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "mouth",
+          "text": "Boca",
+          "spokenForm": "Boca",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "hand",
+          "text": "Mão",
+          "spokenForm": "Mão",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "arm",
+          "text": "Braço",
+          "spokenForm": "Braço",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "leg",
+          "text": "Perna",
+          "spokenForm": "Perna",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "foot",
+          "text": "Pé",
+          "spokenForm": "Pé",
+          "level": "A1",
+          "type": "word"
+        }
+      ]
+    },
+    {
+      "id": "clothing",
+      "title": "Roupas",
+      "order": 11,
+      "items": [
+        {
+          "id": "shirt",
+          "text": "Camisa",
+          "spokenForm": "Camisa",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "pants",
+          "text": "Calça",
+          "spokenForm": "Calça",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "dress",
+          "text": "Vestido",
+          "spokenForm": "Vestido",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "skirt",
+          "text": "Saia",
+          "spokenForm": "Saia",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "shoe",
+          "text": "Sapato",
+          "spokenForm": "Sapato",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "sock",
+          "text": "Meia",
+          "spokenForm": "Meia",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "coat",
+          "text": "Casaco",
+          "spokenForm": "Casaco",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "hat",
+          "text": "Chapéu",
+          "spokenForm": "Chapéu",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "jacket",
+          "text": "Jaqueta",
+          "spokenForm": "Jaqueta",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "belt",
+          "text": "Cinto",
+          "spokenForm": "Cinto",
+          "level": "A1",
+          "type": "word"
+        }
+      ]
+    },
+    {
+      "id": "places",
+      "title": "Lugares",
+      "order": 12,
+      "items": [
+        {
+          "id": "school",
+          "text": "Escola",
+          "spokenForm": "Escola",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "hospital",
+          "text": "Hospital",
+          "spokenForm": "Hospital",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "bank",
+          "text": "Banco",
+          "spokenForm": "Banco",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "market",
+          "text": "Mercado",
+          "spokenForm": "Mercado",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "restaurant",
+          "text": "Restaurante",
+          "spokenForm": "Restaurante",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "park",
+          "text": "Parque",
+          "spokenForm": "Parque",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "street",
+          "text": "Rua",
+          "spokenForm": "Rua",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "city",
+          "text": "Cidade",
+          "spokenForm": "Cidade",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "airport",
+          "text": "Aeroporto",
+          "spokenForm": "Aeroporto",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "station",
+          "text": "Estação",
+          "spokenForm": "Estação",
+          "level": "A1",
+          "type": "word"
+        }
+      ]
+    },
+    {
+      "id": "transport",
+      "title": "Transporte",
+      "order": 13,
+      "items": [
+        {
+          "id": "car",
+          "text": "Carro",
+          "spokenForm": "Carro",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "bus",
+          "text": "Ônibus",
+          "spokenForm": "Ônibus",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "train",
+          "text": "Trem",
+          "spokenForm": "Trem",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "plane",
+          "text": "Avião",
+          "spokenForm": "Avião",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "bicycle",
+          "text": "Bicicleta",
+          "spokenForm": "Bicicleta",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "motorcycle",
+          "text": "Motocicleta",
+          "spokenForm": "Motocicleta",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "taxi",
+          "text": "Táxi",
+          "spokenForm": "Táxi",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "ticket",
+          "text": "Passagem",
+          "spokenForm": "Passagem",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "road",
+          "text": "Estrada",
+          "spokenForm": "Estrada",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "trip",
+          "text": "Viagem",
+          "spokenForm": "Viagem",
+          "level": "A1",
+          "type": "word"
+        }
+      ]
+    },
+    {
+      "id": "nature",
+      "title": "Natureza",
+      "order": 14,
+      "items": [
+        {
+          "id": "sun",
+          "text": "Sol",
+          "spokenForm": "Sol",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "moon",
+          "text": "Lua",
+          "spokenForm": "Lua",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "star",
+          "text": "Estrela",
+          "spokenForm": "Estrela",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "rain",
+          "text": "Chuva",
+          "spokenForm": "Chuva",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "wind",
+          "text": "Vento",
+          "spokenForm": "Vento",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "tree",
+          "text": "Árvore",
+          "spokenForm": "Árvore",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "flower",
+          "text": "Flor",
+          "spokenForm": "Flor",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "river",
+          "text": "Rio",
+          "spokenForm": "Rio",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "mountain",
+          "text": "Montanha",
+          "spokenForm": "Montanha",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "beach",
+          "text": "Praia",
+          "spokenForm": "Praia",
+          "level": "A1",
+          "type": "word"
+        }
+      ]
+    },
+    {
+      "id": "animals",
+      "title": "Animais",
+      "order": 15,
+      "items": [
+        {
+          "id": "dog",
+          "text": "Cachorro",
+          "spokenForm": "Cachorro",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "cat",
+          "text": "Gato",
+          "spokenForm": "Gato",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "bird",
+          "text": "Pássaro",
+          "spokenForm": "Pássaro",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "horse",
+          "text": "Cavalo",
+          "spokenForm": "Cavalo",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "cow",
+          "text": "Vaca",
+          "spokenForm": "Vaca",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "pig",
+          "text": "Porco",
+          "spokenForm": "Porco",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "sheep",
+          "text": "Ovelha",
+          "spokenForm": "Ovelha",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "duck",
+          "text": "Pato",
+          "spokenForm": "Pato",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "rabbit",
+          "text": "Coelho",
+          "spokenForm": "Coelho",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "chicken-animal",
+          "text": "Galinha",
+          "spokenForm": "Galinha",
+          "level": "A1",
+          "type": "word"
+        }
+      ]
+    },
+    {
+      "id": "verbs",
+      "title": "Verbos essenciais",
+      "order": 16,
+      "items": [
+        {
+          "id": "eat",
+          "text": "Comer",
+          "spokenForm": "Comer",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "drink",
+          "text": "Beber",
+          "spokenForm": "Beber",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "sleep",
+          "text": "Dormir",
+          "spokenForm": "Dormir",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "walk",
+          "text": "Caminhar",
+          "spokenForm": "Caminhar",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "run",
+          "text": "Correr",
+          "spokenForm": "Correr",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "read",
+          "text": "Ler",
+          "spokenForm": "Ler",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "write",
+          "text": "Escrever",
+          "spokenForm": "Escrever",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "speak",
+          "text": "Falar",
+          "spokenForm": "Falar",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "listen",
+          "text": "Ouvir",
+          "spokenForm": "Ouvir",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "learn",
+          "text": "Aprender",
+          "spokenForm": "Aprender",
+          "level": "A1",
+          "type": "word"
+        }
+      ]
+    },
+    {
+      "id": "adjectives",
+      "title": "Adjetivos",
+      "order": 17,
+      "items": [
+        {
+          "id": "big",
+          "text": "Grande",
+          "spokenForm": "Grande",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "small",
+          "text": "Pequeno",
+          "spokenForm": "Pequeno",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "good",
+          "text": "Bom",
+          "spokenForm": "Bom",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "bad",
+          "text": "Ruim",
+          "spokenForm": "Ruim",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "happy",
+          "text": "Feliz",
+          "spokenForm": "Feliz",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "sad",
+          "text": "Triste",
+          "spokenForm": "Triste",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "easy",
+          "text": "Fácil",
+          "spokenForm": "Fácil",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "difficult",
+          "text": "Difícil",
+          "spokenForm": "Difícil",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "hot",
+          "text": "Quente",
+          "spokenForm": "Quente",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "cold",
+          "text": "Frio",
+          "spokenForm": "Frio",
+          "level": "A1",
+          "type": "word"
+        }
+      ]
+    },
+    {
+      "id": "questions",
+      "title": "Palavras interrogativas",
+      "order": 18,
+      "items": [
+        {
+          "id": "who",
+          "text": "Quem",
+          "spokenForm": "Quem",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "what",
+          "text": "O quê",
+          "spokenForm": "O quê",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "where",
+          "text": "Onde",
+          "spokenForm": "Onde",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "when",
+          "text": "Quando",
+          "spokenForm": "Quando",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "why",
+          "text": "Por quê",
+          "spokenForm": "Por quê",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "how",
+          "text": "Como",
+          "spokenForm": "Como",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "which",
+          "text": "Qual",
+          "spokenForm": "Qual",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "how-much",
+          "text": "Quanto custa?",
+          "spokenForm": "Quanto custa?",
+          "level": "A1",
+          "type": "expression"
+        },
+        {
+          "id": "how-many",
+          "text": "Quantos?",
+          "spokenForm": "Quantos?",
+          "level": "A1",
+          "type": "expression"
+        },
+        {
+          "id": "whose",
+          "text": "De quem?",
+          "spokenForm": "De quem?",
+          "level": "A1",
+          "type": "expression"
+        }
+      ]
+    },
+    {
+      "id": "daily-expressions",
+      "title": "Expressões do cotidiano",
+      "order": 19,
+      "items": [
+        {
+          "id": "how-are-you",
+          "text": "Como você está?",
+          "spokenForm": "Como você está?",
+          "level": "A1",
+          "type": "expression"
+        },
+        {
+          "id": "im-fine",
+          "text": "Estou bem",
+          "spokenForm": "Estou bem",
+          "level": "A1",
+          "type": "expression"
+        },
+        {
+          "id": "nice-to-meet-you",
+          "text": "Prazer em conhecer você",
+          "spokenForm": "Prazer em conhecer você",
+          "level": "A1",
+          "type": "expression"
+        },
+        {
+          "id": "i-dont-know",
+          "text": "Eu não sei",
+          "spokenForm": "Eu não sei",
+          "level": "A1",
+          "type": "expression"
+        },
+        {
+          "id": "i-understand",
+          "text": "Eu entendo",
+          "spokenForm": "Eu entendo",
+          "level": "A1",
+          "type": "expression"
+        },
+        {
+          "id": "i-dont-understand",
+          "text": "Eu não entendo",
+          "spokenForm": "Eu não entendo",
+          "level": "A1",
+          "type": "expression"
+        },
+        {
+          "id": "one-moment",
+          "text": "Um momento",
+          "spokenForm": "Um momento",
+          "level": "A1",
+          "type": "expression"
+        },
+        {
+          "id": "no-problem",
+          "text": "Sem problema",
+          "spokenForm": "Sem problema",
+          "level": "A1",
+          "type": "expression"
+        },
+        {
+          "id": "of-course",
+          "text": "Claro",
+          "spokenForm": "Claro",
+          "level": "A1",
+          "type": "expression"
+        },
+        {
+          "id": "im-sorry",
+          "text": "Desculpe",
+          "spokenForm": "Desculpe",
+          "level": "A1",
+          "type": "expression"
+        }
+      ]
+    },
+    {
+      "id": "technology",
+      "title": "Tecnologia",
+      "order": 20,
+      "items": [
+        {
+          "id": "phone",
+          "text": "Telefone",
+          "spokenForm": "Telefone",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "computer",
+          "text": "Computador",
+          "spokenForm": "Computador",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "internet",
+          "text": "Internet",
+          "spokenForm": "Internet",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "email",
+          "text": "E-mail",
+          "spokenForm": "E-mail",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "message",
+          "text": "Mensagem",
+          "spokenForm": "Mensagem",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "screen",
+          "text": "Tela",
+          "spokenForm": "Tela",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "keyboard",
+          "text": "Teclado",
+          "spokenForm": "Teclado",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "mouse-device",
+          "text": "Mouse",
+          "spokenForm": "Mouse",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "password",
+          "text": "Senha",
+          "spokenForm": "Senha",
+          "level": "A1",
+          "type": "word"
+        },
+        {
+          "id": "application",
+          "text": "Aplicativo",
+          "spokenForm": "Aplicativo",
+          "level": "A1",
+          "type": "word"
+        }
+      ]
     }
   ]
 }
