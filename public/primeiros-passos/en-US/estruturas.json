@@ -19,9 +19,46 @@
           "label": "affirmative",
           "examples": [
             {
-              "id": "present-affirmative-1",
+              "id": "present-affirmative-i",
+              "person": "I",
               "text": "I work every day.",
               "spokenForm": "I work every day."
+            },
+            {
+              "id": "present-affirmative-you",
+              "person": "you",
+              "text": "you work every day.",
+              "spokenForm": "you work every day."
+            },
+            {
+              "id": "present-affirmative-he",
+              "person": "he",
+              "text": "he works every day.",
+              "spokenForm": "he works every day."
+            },
+            {
+              "id": "present-affirmative-she",
+              "person": "she",
+              "text": "she works every day.",
+              "spokenForm": "she works every day."
+            },
+            {
+              "id": "present-affirmative-it",
+              "person": "it",
+              "text": "it works every day.",
+              "spokenForm": "it works every day."
+            },
+            {
+              "id": "present-affirmative-we",
+              "person": "we",
+              "text": "we work every day.",
+              "spokenForm": "we work every day."
+            },
+            {
+              "id": "present-affirmative-they",
+              "person": "they",
+              "text": "they work every day.",
+              "spokenForm": "they work every day."
             }
           ]
         },
@@ -30,9 +67,46 @@
           "label": "negative",
           "examples": [
             {
-              "id": "present-negative-1",
+              "id": "present-negative-i",
+              "person": "I",
               "text": "I don't work every day.",
               "spokenForm": "I don't work every day."
+            },
+            {
+              "id": "present-negative-you",
+              "person": "you",
+              "text": "you don't work every day.",
+              "spokenForm": "you don't work every day."
+            },
+            {
+              "id": "present-negative-he",
+              "person": "he",
+              "text": "he doesn't work every day.",
+              "spokenForm": "he doesn't work every day."
+            },
+            {
+              "id": "present-negative-she",
+              "person": "she",
+              "text": "she doesn't work every day.",
+              "spokenForm": "she doesn't work every day."
+            },
+            {
+              "id": "present-negative-it",
+              "person": "it",
+              "text": "it doesn't work every day.",
+              "spokenForm": "it doesn't work every day."
+            },
+            {
+              "id": "present-negative-we",
+              "person": "we",
+              "text": "we don't work every day.",
+              "spokenForm": "we don't work every day."
+            },
+            {
+              "id": "present-negative-they",
+              "person": "they",
+              "text": "they don't work every day.",
+              "spokenForm": "they don't work every day."
             }
           ]
         },
@@ -41,9 +115,46 @@
           "label": "interrogative",
           "examples": [
             {
-              "id": "present-interrogative-1",
+              "id": "present-interrogative-i",
+              "person": "I",
+              "text": "Do I work every day?",
+              "spokenForm": "Do I work every day?"
+            },
+            {
+              "id": "present-interrogative-you",
+              "person": "you",
               "text": "Do you work every day?",
               "spokenForm": "Do you work every day?"
+            },
+            {
+              "id": "present-interrogative-he",
+              "person": "he",
+              "text": "Does he work every day?",
+              "spokenForm": "Does he work every day?"
+            },
+            {
+              "id": "present-interrogative-she",
+              "person": "she",
+              "text": "Does she work every day?",
+              "spokenForm": "Does she work every day?"
+            },
+            {
+              "id": "present-interrogative-it",
+              "person": "it",
+              "text": "Does it work every day?",
+              "spokenForm": "Does it work every day?"
+            },
+            {
+              "id": "present-interrogative-we",
+              "person": "we",
+              "text": "Do we work every day?",
+              "spokenForm": "Do we work every day?"
+            },
+            {
+              "id": "present-interrogative-they",
+              "person": "they",
+              "text": "Do they work every day?",
+              "spokenForm": "Do they work every day?"
             }
           ]
         }
@@ -59,9 +170,46 @@
           "label": "affirmative",
           "examples": [
             {
-              "id": "past-affirmative-1",
+              "id": "past-affirmative-i",
+              "person": "I",
               "text": "I worked yesterday.",
               "spokenForm": "I worked yesterday."
+            },
+            {
+              "id": "past-affirmative-you",
+              "person": "you",
+              "text": "you worked yesterday.",
+              "spokenForm": "you worked yesterday."
+            },
+            {
+              "id": "past-affirmative-he",
+              "person": "he",
+              "text": "he worked yesterday.",
+              "spokenForm": "he worked yesterday."
+            },
+            {
+              "id": "past-affirmative-she",
+              "person": "she",
+              "text": "she worked yesterday.",
+              "spokenForm": "she worked yesterday."
+            },
+            {
+              "id": "past-affirmative-it",
+              "person": "it",
+              "text": "it worked yesterday.",
+              "spokenForm": "it worked yesterday."
+            },
+            {
+              "id": "past-affirmative-we",
+              "person": "we",
+              "text": "we worked yesterday.",
+              "spokenForm": "we worked yesterday."
+            },
+            {
+              "id": "past-affirmative-they",
+              "person": "they",
+              "text": "they worked yesterday.",
+              "spokenForm": "they worked yesterday."
             }
           ]
         },
@@ -70,9 +218,46 @@
           "label": "negative",
           "examples": [
             {
-              "id": "past-negative-1",
+              "id": "past-negative-i",
+              "person": "I",
               "text": "I didn't work yesterday.",
               "spokenForm": "I didn't work yesterday."
+            },
+            {
+              "id": "past-negative-you",
+              "person": "you",
+              "text": "you didn't work yesterday.",
+              "spokenForm": "you didn't work yesterday."
+            },
+            {
+              "id": "past-negative-he",
+              "person": "he",
+              "text": "he didn't work yesterday.",
+              "spokenForm": "he didn't work yesterday."
+            },
+            {
+              "id": "past-negative-she",
+              "person": "she",
+              "text": "she didn't work yesterday.",
+              "spokenForm": "she didn't work yesterday."
+            },
+            {
+              "id": "past-negative-it",
+              "person": "it",
+              "text": "it didn't work yesterday.",
+              "spokenForm": "it didn't work yesterday."
+            },
+            {
+              "id": "past-negative-we",
+              "person": "we",
+              "text": "we didn't work yesterday.",
+              "spokenForm": "we didn't work yesterday."
+            },
+            {
+              "id": "past-negative-they",
+              "person": "they",
+              "text": "they didn't work yesterday.",
+              "spokenForm": "they didn't work yesterday."
             }
           ]
         },
@@ -81,9 +266,46 @@
           "label": "interrogative",
           "examples": [
             {
-              "id": "past-interrogative-1",
+              "id": "past-interrogative-i",
+              "person": "I",
+              "text": "Did I work yesterday?",
+              "spokenForm": "Did I work yesterday?"
+            },
+            {
+              "id": "past-interrogative-you",
+              "person": "you",
               "text": "Did you work yesterday?",
               "spokenForm": "Did you work yesterday?"
+            },
+            {
+              "id": "past-interrogative-he",
+              "person": "he",
+              "text": "Did he work yesterday?",
+              "spokenForm": "Did he work yesterday?"
+            },
+            {
+              "id": "past-interrogative-she",
+              "person": "she",
+              "text": "Did she work yesterday?",
+              "spokenForm": "Did she work yesterday?"
+            },
+            {
+              "id": "past-interrogative-it",
+              "person": "it",
+              "text": "Did it work yesterday?",
+              "spokenForm": "Did it work yesterday?"
+            },
+            {
+              "id": "past-interrogative-we",
+              "person": "we",
+              "text": "Did we work yesterday?",
+              "spokenForm": "Did we work yesterday?"
+            },
+            {
+              "id": "past-interrogative-they",
+              "person": "they",
+              "text": "Did they work yesterday?",
+              "spokenForm": "Did they work yesterday?"
             }
           ]
         }
@@ -99,9 +321,46 @@
           "label": "affirmative",
           "examples": [
             {
-              "id": "future-affirmative-1",
+              "id": "future-affirmative-i",
+              "person": "I",
               "text": "I will work tomorrow.",
               "spokenForm": "I will work tomorrow."
+            },
+            {
+              "id": "future-affirmative-you",
+              "person": "you",
+              "text": "you will work tomorrow.",
+              "spokenForm": "you will work tomorrow."
+            },
+            {
+              "id": "future-affirmative-he",
+              "person": "he",
+              "text": "he will work tomorrow.",
+              "spokenForm": "he will work tomorrow."
+            },
+            {
+              "id": "future-affirmative-she",
+              "person": "she",
+              "text": "she will work tomorrow.",
+              "spokenForm": "she will work tomorrow."
+            },
+            {
+              "id": "future-affirmative-it",
+              "person": "it",
+              "text": "it will work tomorrow.",
+              "spokenForm": "it will work tomorrow."
+            },
+            {
+              "id": "future-affirmative-we",
+              "person": "we",
+              "text": "we will work tomorrow.",
+              "spokenForm": "we will work tomorrow."
+            },
+            {
+              "id": "future-affirmative-they",
+              "person": "they",
+              "text": "they will work tomorrow.",
+              "spokenForm": "they will work tomorrow."
             }
           ]
         },
@@ -110,9 +369,46 @@
           "label": "negative",
           "examples": [
             {
-              "id": "future-negative-1",
+              "id": "future-negative-i",
+              "person": "I",
               "text": "I won't work tomorrow.",
               "spokenForm": "I won't work tomorrow."
+            },
+            {
+              "id": "future-negative-you",
+              "person": "you",
+              "text": "you won't work tomorrow.",
+              "spokenForm": "you won't work tomorrow."
+            },
+            {
+              "id": "future-negative-he",
+              "person": "he",
+              "text": "he won't work tomorrow.",
+              "spokenForm": "he won't work tomorrow."
+            },
+            {
+              "id": "future-negative-she",
+              "person": "she",
+              "text": "she won't work tomorrow.",
+              "spokenForm": "she won't work tomorrow."
+            },
+            {
+              "id": "future-negative-it",
+              "person": "it",
+              "text": "it won't work tomorrow.",
+              "spokenForm": "it won't work tomorrow."
+            },
+            {
+              "id": "future-negative-we",
+              "person": "we",
+              "text": "we won't work tomorrow.",
+              "spokenForm": "we won't work tomorrow."
+            },
+            {
+              "id": "future-negative-they",
+              "person": "they",
+              "text": "they won't work tomorrow.",
+              "spokenForm": "they won't work tomorrow."
             }
           ]
         },
@@ -121,9 +417,46 @@
           "label": "interrogative",
           "examples": [
             {
-              "id": "future-interrogative-1",
+              "id": "future-interrogative-i",
+              "person": "I",
+              "text": "Will I work tomorrow?",
+              "spokenForm": "Will I work tomorrow?"
+            },
+            {
+              "id": "future-interrogative-you",
+              "person": "you",
               "text": "Will you work tomorrow?",
               "spokenForm": "Will you work tomorrow?"
+            },
+            {
+              "id": "future-interrogative-he",
+              "person": "he",
+              "text": "Will he work tomorrow?",
+              "spokenForm": "Will he work tomorrow?"
+            },
+            {
+              "id": "future-interrogative-she",
+              "person": "she",
+              "text": "Will she work tomorrow?",
+              "spokenForm": "Will she work tomorrow?"
+            },
+            {
+              "id": "future-interrogative-it",
+              "person": "it",
+              "text": "Will it work tomorrow?",
+              "spokenForm": "Will it work tomorrow?"
+            },
+            {
+              "id": "future-interrogative-we",
+              "person": "we",
+              "text": "Will we work tomorrow?",
+              "spokenForm": "Will we work tomorrow?"
+            },
+            {
+              "id": "future-interrogative-they",
+              "person": "they",
+              "text": "Will they work tomorrow?",
+              "spokenForm": "Will they work tomorrow?"
             }
           ]
         }
