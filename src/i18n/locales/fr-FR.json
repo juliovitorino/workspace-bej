@@ -1237,6 +1237,16 @@
     "note": "Moyenne par jour calendaire, y compris les jours sans étude. La semaine commence le lundi. Tient compte de la langue sélectionnée dans le filtre (ou de toutes les langues si cette option est choisie) et de tous les modules."
   },
   "driveSync": {
+    "copyFolder": "Copier l’identifiant du dossier",
+    "pasteFolder": "Coller un nouvel identifiant ou lien de dossier",
+    "folderCopied": "Identifiant du dossier copié.",
+    "clipboardError": "Impossible d’accéder au presse-papiers.",
+    "folderUnchanged": "Ce dossier est déjà configuré.",
+    "confirmFolderTitle": "Changer le dossier Google Drive ?",
+    "confirmFolderDescription": "Confirmez le remplacement du dossier configuré. Cette action ne lance pas de synchronisation.",
+    "currentFolder": "Dossier actuel",
+    "newFolder": "Nouveau dossier",
+    "confirmFolderChange": "Confirmer le changement",
     "progressAuthorize": "Connexion à Google Drive",
     "progressSnapshot": "Préparation des données locales",
     "progressValidate": "Vérification de la cohérence des données",

@@ -1237,6 +1237,16 @@
     "note": "Average per calendar day, including days without study. Weeks start on Monday. Uses the selected language filter (or all languages when selected) and all modules."
   },
   "driveSync": {
+    "copyFolder": "Copy folder ID",
+    "pasteFolder": "Paste a new folder ID or link",
+    "folderCopied": "Folder ID copied.",
+    "clipboardError": "Could not access the clipboard.",
+    "folderUnchanged": "This folder is already configured.",
+    "confirmFolderTitle": "Change Google Drive folder?",
+    "confirmFolderDescription": "Confirm replacing the configured folder. This action does not start synchronization.",
+    "currentFolder": "Current folder",
+    "newFolder": "New folder",
+    "confirmFolderChange": "Confirm change",
     "progressAuthorize": "Connecting to Google Drive",
     "progressSnapshot": "Preparing local data",
     "progressValidate": "Checking data consistency",

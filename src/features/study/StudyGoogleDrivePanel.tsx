@@ -20,7 +20,7 @@ export function StudyDriveSync({ allSectionsExpanded }: { allSectionsExpanded?: 
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   useEffect(() => { if (allSectionsExpanded !== undefined) setOpen(allSectionsExpanded); }, [allSectionsExpanded]);
-  const [folderInput, setFolderInput] = useState(() => folderId());
+  const [pendingFolderInput, setPendingFolderInput] = useState<string | null>(null);
   const [folder, setFolder] = useState(() => folderId());
   const [busy, setBusy] = useState(false);
   type ProgressMode = "inspect" | "confirm" | "export" | "retry";
@@ -55,9 +55,33 @@ export function StudyDriveSync({ allSectionsExpanded }: { allSectionsExpanded?: 
     try { await work(); finishProgress(); } catch (e) { const detail = e instanceof StudyError ? t("study.errors." + e.code) : e instanceof Error ? e.message : String(e); setError(detail); setProgress(p => p ? { ...p, failed: true, detail } : p); }
     finally { setBusy(false); }
   }
-  function registerFolder() {
-    try { const id = saveFolder(folderInput); setFolder(id); setPreview(null); setError(""); setMessage(t("driveSync.folderSaved")); }
-    catch { setError(t("driveSync.invalidFolder")); }
+  const folderCopyLabel = t("driveSync.copyFolder", { defaultValue: "Copiar ID da pasta" });
+  const folderPasteLabel = t("driveSync.pasteFolder", { defaultValue: "Colar novo ID ou link da pasta" });
+  async function copyFolder() {
+    try {
+      await navigator.clipboard.writeText(folder);
+      setError(""); setMessage(t("driveSync.folderCopied", { defaultValue: "ID da pasta copiado." }));
+    } catch { setError(t("driveSync.clipboardError", { defaultValue: "Não foi possível acessar a área de transferência." })); }
+  }
+  async function pasteFolder() {
+    if (busy) return;
+    try {
+      const value = (await navigator.clipboard.readText()).trim();
+      // Match the existing saveFolder contract, without modifying storage before confirmation.
+      const match = value.match(/(?:drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/)([A-Za-z0-9_-]+)/);
+      const id = match?.[1] ?? (/^[A-Za-z0-9_-]{15,}$/.test(value) ? value : "");
+      if (!id) { setError(t("driveSync.invalidFolder")); return; }
+      if (id === folder) { setError(""); setMessage(t("driveSync.folderUnchanged", { defaultValue: "Esta pasta já está configurada." })); return; }
+      setPendingFolderInput(id); setError(""); setMessage("");
+    } catch { setError(t("driveSync.clipboardError", { defaultValue: "Não foi possível acessar a área de transferência." })); }
+  }
+  function confirmFolderChange() {
+    if (pendingFolderInput === null || busy) return;
+    try {
+      const id = saveFolder(pendingFolderInput);
+      setFolder(id); setPreview(null); setPendingFolderInput(null);
+      setError(""); setMessage(t("driveSync.folderSaved"));
+    } catch { setError(t("driveSync.invalidFolder")); }
   }
   async function exportDrive() {
     const token = await authorizeDrive();
@@ -122,12 +146,22 @@ export function StudyDriveSync({ allSectionsExpanded }: { allSectionsExpanded?: 
     {open && <>
     <p>{t("driveSync.description")}</p>
     {!GOOGLE_CLIENT_ID && <p className="study-note" role="note">{t("driveSync.notConfigured")}</p>}
-    <label>{t("driveSync.folderLabel")}
-      <input type="text" value={folderInput} disabled={busy} onChange={e => setFolderInput(e.target.value)} placeholder="https://drive.google.com/drive/folders/..." />
-    </label>
-    <div className="study-actions">
-      <button className="secondary-button" type="button" disabled={busy} onClick={registerFolder}>{t("driveSync.saveFolder")}</button>
+    <label htmlFor="bej-drive-folder-id">{t("driveSync.folderLabel")}</label>
+    <div className="bej-drive-folder-controls" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+      <input id="bej-drive-folder-id" type="text" value={folder} readOnly aria-readonly="true" style={{ flex: 1, minWidth: 0 }} placeholder="https://drive.google.com/drive/folders/..." />
+      <button type="button" className="secondary-button" disabled={busy || !folder} onClick={() => void copyFolder()} title={folderCopyLabel} aria-label={folderCopyLabel} style={{ flexShrink: 0, padding: "0.6rem" }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg></button>
+      <button type="button" className="secondary-button" disabled={busy} onClick={() => void pasteFolder()} title={folderPasteLabel} aria-label={folderPasteLabel} style={{ flexShrink: 0, padding: "0.6rem" }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2" /><path d="M9 5V3h6v2M9 12h6M9 16h4" /></svg></button>
     </div>
+    {pendingFolderInput !== null && <div className="status-card" role="dialog" aria-modal="true" aria-labelledby="bej-drive-folder-confirm-title">
+      <h3 id="bej-drive-folder-confirm-title">{t("driveSync.confirmFolderTitle", { defaultValue: "Alterar pasta do Google Drive?" })}</h3>
+      <p>{t("driveSync.confirmFolderDescription", { defaultValue: "Confirme a substituição da pasta configurada. Esta ação não inicia uma sincronização." })}</p>
+      <p><strong>{t("driveSync.currentFolder", { defaultValue: "Pasta atual" })}:</strong> <code style={{ overflowWrap: "anywhere" }}>{folder || "—"}</code></p>
+      <p><strong>{t("driveSync.newFolder", { defaultValue: "Nova pasta" })}:</strong> <code style={{ overflowWrap: "anywhere" }}>{pendingFolderInput}</code></p>
+      <div className="study-actions">
+        <button type="button" className="secondary-button" onClick={() => setPendingFolderInput(null)}>{t("study.cancel")}</button>
+        <button type="button" className="primary-button" disabled={busy} onClick={confirmFolderChange}>{t("driveSync.confirmFolderChange", { defaultValue: "Confirmar alteração" })}</button>
+      </div>
+    </div>}
     {folder && <p className="study-note">{t("driveSync.device")}: <code>{deviceId()}</code></p>}
     {pending?.folder === folder && <div className="status-card" role="status">
       <p>{t("driveSync.localSavedPending")}</p>
