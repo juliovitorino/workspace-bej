@@ -202,7 +202,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
       setError(ui.clipboardError);
     }
   }
-  const canCopyCurationJson = (youtubeVideoId: string) => authorMode && !curatedIds.includes(youtubeVideoId);
+  const canCopyCurationJson = (youtubeVideoId: string) => authorMode && selected?.youtubeVideoId === youtubeVideoId && !curatedIds.includes(youtubeVideoId);
   const copyJsonButton = (youtubeVideoId: string) => canCopyCurationJson(youtubeVideoId) ? <button type="button" title={copyJsonLabel} aria-label={copyJsonLabel + " " + youtubeVideoId} onClick={() => void copyCurationJson(youtubeVideoId)}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5 4 12l5 7M15 5l5 7-5 7" /><path d="M13 4 11 20" /></svg></button> : null;
   return <section className="youtube-shadowing">
     <h2 className="youtube-shadowing-title"><img src="/images/youtube-video.png" alt="" aria-hidden="true" width="28" height="28" />YouTube Shadowing</h2>
