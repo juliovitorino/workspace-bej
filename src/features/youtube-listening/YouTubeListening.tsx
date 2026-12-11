@@ -180,7 +180,7 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
     const now = Date.now();
     Object.assign(current, { state: "running", elapsedMs: 0, runningSince: now, startedAt: new Date(now).toISOString(), videoId: selected.youtubeVideoId, sleepEnabled: sleepSettings.enabled, sleepLimitMs: sleepSettings.enabled ? sleepSettings.minutes * 60_000 : 0 });
     setSeconds(0); setTimer("running"); setError(""); setMessage("");
-    saveDraft();
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ elapsedMs: 0, runningSince: now, state: "running", sleepEnabled: current.sleepEnabled, sleepLimitMs: current.sleepLimitMs, startedAt: current.startedAt, videoId: current.videoId, language }));
   }
   function pause() {
     const t = timerRef.current;
@@ -192,11 +192,13 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
   function resume() {
     if (current.state !== "paused" || discardExpired()) return;
     current.runningSince = Date.now(); current.state = "running"; setTimer("running");
+    if (current.sleepEnabled) saveDraft();
   }
   async function stop() {
     const t = timerRef.current;
     if (t.state === "idle" || t.state === "saving" || discardExpired()) return;
     if (t.state === "running") pause();
+    if (t.state === "idle") return;
     t.state = "saving"; setTimer("saving"); setError("");
     const duration = Math.floor(t.elapsedMs / 1000);
     if (duration < 1) {
