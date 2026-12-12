@@ -1239,7 +1239,7 @@
     "thisMonth": "Neste mês",
     "last90Days": "Últimos 90 dias",
     "allTime": "Todo período",
-    "note": "Média por dia corrido, incluindo dias sem estudo. Semana iniciada na segunda-feira. Considera o idioma selecionado no filtro (ou todos, quando essa opção estiver selecionada) e todos os módulos."
+    "note": "Média por dia com atividade de estudo, excluindo dias sem estudo. Semana iniciada na segunda-feira. Considera o idioma selecionado no filtro (ou todos, quando essa opção estiver selecionada) e todos os módulos."
   },
   "driveSync": {
     "copyFolder": "Copiar ID da pasta",
