@@ -355,9 +355,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
   }
   async function copyCardText() {
     if (!exportCard) return;
-    const text = [questionFor(exportCard.item).trim(), answerFor(exportCard.item).trim()].filter(Boolean).join('
-
-');
+    const text = [questionFor(exportCard.item).trim(), answerFor(exportCard.item).trim()].filter(Boolean).join('\n\n');
     if (navigator.clipboard?.writeText) {
       try { await navigator.clipboard.writeText(text); setExportMessage('Pergunta e resposta copiadas!'); return; } catch { /* fallback */ }
     }
@@ -529,8 +527,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
   }
   function downloadCardJson() {
     if (!authorMode || !exportCard || !exportApproved) return;
-    const blob = new Blob([exportCard.json + '
-'], { type: 'application/json;charset=utf-8' });
+    const blob = new Blob([exportCard.json + '\n'], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -782,9 +779,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
 
   function answerFor(item: SmallTalkItem) {
     if (Object.prototype.hasOwnProperty.call(answerOverrides, item.id)) return answerOverrides[item.id].text ?? '';
-    return item.answer?.text || personalAnswers?.answersByItemId[item.id]?.original?.segments.map(s => s.text).join('
-
-') || '';
+    return item.answer?.text || personalAnswers?.answersByItemId[item.id]?.original?.segments.map(s => s.text).join('\n\n') || '';
   }
   function openEditor(item: SmallTalkItem) {
     activeAnswerEditorRef.current = item.id;
@@ -1311,9 +1306,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
        const hasAnswer = Boolean(original.trim());
       const shown = answerVisible.includes(item.id);
       const modified = Object.prototype.hasOwnProperty.call(answerOverrides, item.id);
-      const baseOriginal = personalAnswers?.answersByItemId[item.id]?.original?.segments.map(s => s.text).join('
-
-') ?? '';
+      const baseOriginal = personalAnswers?.answersByItemId[item.id]?.original?.segments.map(s => s.text).join('\n\n') ?? '';
       const expanded = expandedCardId === item.id;
       return <article className={'small-talk-question-card' + (expanded ? ' small-talk-card-expanded' : '') + (!hasAnswer ? ' small-talk-card-pending' : '')} id={'small-talk-card-' + item.id} key={item.id}>
         <button type="button" className="small-talk-card-toggle" aria-expanded={expanded}
@@ -1425,9 +1418,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
             onClick={() => openAIAnalysis(item)}>
             <img src={aiAssetPath(aiProvider)} width="22" height="22" alt="" aria-hidden="true" />
           </button>
-          <button type="button" className="small-talk-icon-button" aria-label="Abrir pergunta e resposta no Google Tradutor" title="Google Tradutor (pergunta + resposta)" disabled={!questionFor(item).trim() && !original.trim()} onClick={() => googleTranslate([questionFor(item).trim(), original.trim()].filter(Boolean).join('
-
-'))}><GoogleTranslateIcon size={21}/></button>
+          <button type="button" className="small-talk-icon-button" aria-label="Abrir pergunta e resposta no Google Tradutor" title="Google Tradutor (pergunta + resposta)" disabled={!questionFor(item).trim() && !original.trim()} onClick={() => googleTranslate([questionFor(item).trim(), original.trim()].filter(Boolean).join('\n\n'))}><GoogleTranslateIcon size={21}/></button>
           {modified && <button type="button" className="small-talk-restore-button" title="Recuperar o original importado" aria-expanded={restorePromptId === item.id} onClick={() => setRestorePromptId(current => current === item.id ? null : item.id)}>Restaurar original</button>}
           {!original && !modified && <span className="settings-dialog-help">Sem resposta importada — use o lápis para incluir</span>}
           {modified && <span className="settings-dialog-help">Resposta editada localmente</span>}
