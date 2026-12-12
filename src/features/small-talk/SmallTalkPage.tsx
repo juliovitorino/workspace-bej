@@ -1084,7 +1084,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     return numbers;
   })();
   // Keep the selected session in printed order until the optional shuffle starts.
-  const walkItems = filtered.filter(item => item.enabled && !!questionFor(item).trim());
+  const walkItems = filtered.filter(item => item.enabled && !!questionFor(item).trim() && (!settings.answeredOnly || !!answerFor(item).trim()));
   const [sessionItems, setSessionItems] = useState<SmallTalkItem[]>([]);
   function startWalking() {
     if (loading || !walkItems.length) return;
@@ -1234,7 +1234,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     <div className="small-talk-configuration-toggle">
       <button type="button" className="small-talk-icon-button" aria-label="Configurar Modo Caminhada" title="Configurar Modo Caminhada" aria-expanded={settingsOpen} aria-controls="small-talk-settings-panel" onClick={() => setSettingsOpen(v => !v)}><SmallTalkIcon name="settings"/></button>
       <span>Configurar Modo Caminhada</span>
-      <button type="button" className="primary-button" disabled={loading || !filtered.length} onClick={startWalking}><SmallTalkIcon name="play"/> Iniciar Modo Caminhada ({filtered.length} perguntas)</button>
+      <button type="button" className="primary-button" disabled={loading || !walkItems.length} onClick={startWalking}><SmallTalkIcon name="play"/> Iniciar Modo Caminhada ({walkItems.length} perguntas)</button>
     </div>
     {settingsOpen && <section id="small-talk-settings-panel" className="small-talk-settings" aria-labelledby="small-talk-settings-title">
       <h3 id="small-talk-settings-title">🚶 Configurar Modo Caminhada</h3>
@@ -1243,10 +1243,12 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       <label>Repetições <input type="number" min="1" max="10" value={settings.repeatCount} onChange={e => updateWalking('repeatCount', Math.max(1, Math.min(10, Number(e.target.value) || 5)))} /></label>
       <label>Pausa para responder (segundos) <input type="number" min="1" max="90" value={settings.pauseAfterQuestionSeconds} onChange={e => updateWalking('pauseAfterQuestionSeconds', Math.max(1, Math.min(90, Number(e.target.value) || 10)))} /></label>
       <label>Intervalo entre repetições (segundos) <input type="number" min="0" max="10" value={settings.pauseBetweenRepetitionsSeconds} onChange={e => updateWalking('pauseBetweenRepetitionsSeconds', Math.max(0, Math.min(10, Number(e.target.value) || 0)))} /></label>
+      <label><input type="checkbox" checked={settings.answeredOnly === true} onChange={e => updateWalking('answeredOnly', e.target.checked)} /> Somente respostas preenchidas</label>
       <label><input type="checkbox" checked={settings.shuffle} onChange={e => updateWalking('shuffle', e.target.checked)} /> Embaralhar perguntas</label>
       <label><input type="checkbox" checked={settings.keepScreenAwake} onChange={e => updateWalking('keepScreenAwake', e.target.checked)} /> Manter tela ligada quando possível</label>
+      {settings.answeredOnly && !loading && walkItems.length === 0 && <p className="warning-banner" role="status">Nenhuma pergunta com resposta preenchida corresponde aos filtros selecionados.</p>}
       <p className="settings-dialog-help">Os filtros acima determinam quais perguntas entram na caminhada. Atualmente não há MP3s do Small Talk; o áudio usa a voz inglesa disponível no dispositivo.</p>
-      <button type="button" className="primary-button" disabled={loading || !filtered.length} onClick={startWalking}>▶ Iniciar Modo Caminhada ({filtered.length} perguntas)</button>
+      <button type="button" className="primary-button" disabled={loading || !walkItems.length} onClick={startWalking}>▶ Iniciar Modo Caminhada ({walkItems.length} perguntas)</button>
     </section>}
     {editError && <p className="warning-banner" role="alert">{editError}</p>}
     {aiMessage && <p role="status" className="settings-dialog-help">{aiMessage}</p>}
