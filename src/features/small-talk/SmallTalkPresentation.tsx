@@ -327,7 +327,7 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
       </header>
       <main ref={scrollRef} className="small-talk-presentation-scroll" tabIndex={0} aria-label="Pergunta e resposta; role para ler todo o conteúdo">
         <div className="small-talk-presentation-content" style={{ '--small-talk-presentation-font': `${fontSize}px` } as CSSProperties}>
-          <div className="bej-presentation-clock-position"><PresentationStudyClock /></div>
+          <div className="bej-presentation-clock-position"><PresentationStudyClock enlargeOnTap /></div>
           <p className="small-talk-presentation-topic">{current.topic}</p>
           {noAnsweredQuestions && <p className="small-talk-presentation-empty" role="status">Nenhuma pergunta com resposta neste tópico. Desative o filtro para visualizar todas as perguntas.</p>}
           {!noAnsweredQuestions && <>

@@ -606,6 +606,15 @@
 .bej-presentation-study-clock strong { font-size: inherit; font-weight: 750; letter-spacing: .03em; }
 @media (max-width: 600px) { .bej-presentation-study-clock { padding: 4px 7px; gap: 4px; font-size: .75rem; } .bej-presentation-study-clock-label { display: none; } }
 
+/* Only the Small Talk presentation clock is tappable; no extra controls. */
+.bej-presentation-study-clock-resizable { cursor: pointer; touch-action: manipulation; user-select: none; }
+.bej-presentation-study-clock-resizable:focus-visible { outline: 2px solid #93c5fd; outline-offset: 3px; }
+.bej-presentation-study-clock-resizable.bej-presentation-study-clock-size-1 { font-size: 1.15rem; }
+.bej-presentation-study-clock-resizable.bej-presentation-study-clock-size-2 { font-size: 1.5rem; }
+@media (max-width: 600px) {
+  .bej-presentation-study-clock-resizable.bej-presentation-study-clock-size-1 { font-size: 1.1rem; }
+  .bej-presentation-study-clock-resizable.bej-presentation-study-clock-size-2 { font-size: 1.4rem; }
+}
 /* Reading card timer: centered above the topic, not in the modal toolbar. */
 .small-talk-presentation-content > .bej-presentation-clock-position { display: flex; justify-content: center; align-items: center; margin: 0 auto 18px; }
 

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
 /** Visual-only study clock. Counts foreground time, including card review/editing. */
-export function PresentationStudyClock({ active = true, context = "apresentação" }: { active?: boolean; context?: string } = {}) {
+export function PresentationStudyClock({ active = true, context = "apresentação", enlargeOnTap = false }: { active?: boolean; context?: string; enlargeOnTap?: boolean } = {}) {
   const [seconds, setSeconds] = useState(0);
+  const [fontLevel, setFontLevel] = useState(0);
   const elapsedRef = useRef(0);
   const activeSinceRef = useRef<number | null>(null);
   useEffect(() => {
@@ -24,7 +25,20 @@ export function PresentationStudyClock({ active = true, context = "apresentaçã
   }, [active]);
   /* The previous timer effect is replaced by the pause-aware effect above. */
   const time = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map(value => String(value).padStart(2, "0")).join(":");
-  return <span className="bej-presentation-study-clock" role="timer" aria-label={`Tempo nesta ${context}: ${time}`} title={`Tempo nesta ${context}${active ? "" : " (pausado)"}`}>
+  return <span
+    className={`bej-presentation-study-clock${enlargeOnTap ? ` bej-presentation-study-clock-resizable bej-presentation-study-clock-size-${fontLevel}` : ""}`}
+    role={enlargeOnTap ? "button" : "timer"}
+    tabIndex={enlargeOnTap ? 0 : undefined}
+    aria-label={`Tempo nesta ${context}: ${time}${enlargeOnTap ? ". Toque para aumentar o tamanho do cronômetro; após o tamanho máximo, volta ao normal." : ""}`}
+    title={`Tempo nesta ${context}${active ? "" : " (pausado)"}`}
+    onClick={enlargeOnTap ? () => setFontLevel(level => (level + 1) % 3) : undefined}
+    onKeyDown={enlargeOnTap ? event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        setFontLevel(level => (level + 1) % 3);
+      }
+    } : undefined}
+  >
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 1.5M9 2h6M12 2v3M18 6l2-2" /></svg>
     <span className="bej-presentation-study-clock-label">Estudo</span>
     <strong>{time}</strong>
