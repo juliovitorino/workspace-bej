@@ -1207,6 +1207,7 @@
     "studyTime": "Study time",
     "dailyTime": "Daily study time",
     "monthlyStudyTime": "Monthly study time",
+    "allStudyTime": "Total study time",
     "monthlyDescription": "Time studied each month",
     "year": "Year",
     "yearTotal": "Year total",
