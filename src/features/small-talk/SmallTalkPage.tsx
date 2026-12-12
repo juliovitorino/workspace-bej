@@ -118,6 +118,15 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
   const [presentation, setPresentation] = useState<SmallTalkPresentationData | null>(null);
   const [presentationItemId, setPresentationItemId] = useState<string | null>(null);
+  // Presentation reading, speaking and editing are study activities.
+  // Reuse the central tracker; the walking mode owns its own study signal.
+  const presentationOpen = presentation !== null;
+  useEffect(() => {
+    if (!presentationOpen || walking) return;
+    onStudyState?.(true, 'manual');
+    return () => { onStudyState?.(false, 'manual'); };
+  }, [presentationOpen, walking, onStudyState]);
+
   const [orderingCardId, setOrderingCardId] = useState<string | null>(null);
   const [answerEditHistory, setAnswerEditHistory] = useState(() => beginAnswerEdit(''));
   const draft = answerEditHistory.present;
