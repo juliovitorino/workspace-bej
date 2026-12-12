@@ -211,6 +211,28 @@
 .bej-month-bar-fill { width:100%; background:linear-gradient(180deg,#5799ff,#3975eb); border-radius:6px 6px 0 0; }
 .bej-month-name { font-size:.82rem; font-weight:600; color:var(--muted); }
 .bej-monthly-empty { color:var(--muted); padding:35px 0; text-align:center; }
+/* Monthly module comparison: preserve the original single-bar chart for "all". */
+.bej-monthly-filters { display:flex; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+.study-dashboard .bej-monthly-module { width:min(230px,100%); margin:0; font-weight:600; }
+.bej-monthly-module-total { display:flex; flex-wrap:wrap; align-items:baseline; gap:10px; margin:-12px 0 16px; color:var(--muted); }
+.bej-monthly-module-total strong { color:var(--text); font-variant-numeric:tabular-nums; }
+.bej-monthly-legend { display:flex; flex-wrap:wrap; gap:12px; margin:0 0 12px; font-size:.8rem; color:var(--muted); }
+.bej-monthly-legend span { display:inline-flex; align-items:center; gap:6px; }
+.bej-monthly-legend i { display:inline-block; width:12px; height:12px; border-radius:3px; }
+.bej-monthly-legend-total { background:#4285f4; }
+.bej-monthly-legend-module { background:#f59e0b; }
+.bej-month-bars-comparison .bej-month-column { min-width:124px; max-width:190px; }
+.bej-month-paired-values { display:grid; grid-template-columns:1fr 1fr; gap:4px; width:100%; font-size:.73rem; font-weight:700; font-variant-numeric:tabular-nums; text-align:center; white-space:nowrap; }
+.bej-month-bar-pair { gap:5px; }
+.bej-month-bar-pair .bej-month-bar-fill { width:calc(50% - 2.5px); }
+.bej-month-bar-pair .bej-month-bar-module { background:linear-gradient(180deg,#fbbf24,#d97706); }
+@media(max-width:740px) {
+  .bej-monthly-filters { width:100%; }
+  .study-dashboard .bej-monthly-module { flex:1 1 155px; min-width:0; }
+  .study-dashboard .bej-monthly-year { flex:0 0 100px; width:100px; }
+  .bej-month-bars-comparison .bej-month-column { flex:0 0 124px; min-width:124px; }
+}
+
 .bej-gauge-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:18px; margin-top:22px; }
 .bej-gauge-item { min-width:0; text-align:center; padding:16px; border:1px solid var(--border); border-radius:15px; background:var(--surface-soft); }
 .study-dashboard .bej-gauge-item h4 { margin:0 0 4px; }
