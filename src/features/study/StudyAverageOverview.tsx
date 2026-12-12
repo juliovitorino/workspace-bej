@@ -3,24 +3,21 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StudyData } from "./studyStorage";
 import type { StudyFilters } from "./studyStats";
-import { studyEntries, previousDay } from "./studyStats";
+import { averageStudySecondsOnActiveDays, studyEntries, previousDay, currentWeekStart } from "./studyStats";
 import { localDay } from "./studyTrackingService";
 
-/** Read-only averages per calendar day, including days with no study. */
+/** Read-only averages per day with study activity. */
 export function StudyAverageOverview({ data, now, language, hideZeroData = false, allSectionsExpanded }: { data: StudyData; now: Date; language: StudyFilters["language"]; hideZeroData?: boolean; allSectionsExpanded?: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   useEffect(() => { if (allSectionsExpanded !== undefined) setOpen(allSectionsExpanded); }, [allSectionsExpanded]);
   const values = useMemo(() => {
     const today = localDay(now);
-    const weekday = (now.getDay() + 6) % 7; // Monday is the first day of the week.
-    const monday = previousDay(today, -weekday);
+    const monday = currentWeekStart(today);
     const month = `${today.slice(0, 7)}-01`;
-    const entries = studyEntries(data).filter(entry => entry.date <= today && entry.seconds > 0 && (language === "all" || entry.language === language));
+    const entries = studyEntries(data).filter(entry => entry.date <= today && (language === "all" || entry.language === language));
     const first = entries.reduce((earliest, entry) => entry.date < earliest ? entry.date : earliest, today);
-    const dayCount = (from: string) => Math.max(1, Math.round((Date.parse(today) - Date.parse(from)) / 86400000) + 1);
-    const average = (from: string) =>
-      Math.round(entries.reduce((total, entry) => total + (entry.date >= from ? entry.seconds : 0), 0) / dayCount(from));
+    const average = (from: string) => averageStudySecondsOnActiveDays(entries, from, today);
     return [
       ["thisWeek", average(monday)],
       ["last7Days", average(previousDay(today, -6))],
