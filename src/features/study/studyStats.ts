@@ -67,6 +67,16 @@ export function studyEntries(data: StudyData): StudyEntry[] {
     ...data.manualAdjustments.map(a => ({ id: a.id, date: a.date, language: a.language, ...(a.sourceLanguage ? { sourceLanguage: a.sourceLanguage } : {}), module: "previous" as const, mode: "previous" as const, seconds: a.seconds, description: a.description }))
   ];
 }
+/** Mean study time per active day in a date range (not per elapsed calendar day). */
+export function averageStudySecondsOnActiveDays(entries: readonly StudyEntry[], from: string, to: string): number {
+  const daily = new Map<string, number>();
+  for (const entry of entries) {
+    if (entry.date < from || entry.date > to) continue;
+    daily.set(entry.date, (daily.get(entry.date) ?? 0) + entry.seconds);
+  }
+  const activeDays = [...daily.values()].filter(seconds => seconds > 0);
+  return activeDays.length ? Math.round(activeDays.reduce((total, seconds) => total + seconds, 0) / activeDays.length) : 0;
+}
 /** Select entries for the active study language, preserving the explicit all-languages view. */
 export function studyEntriesForLanguage(data: StudyData, language: StudyFilters["language"]): StudyEntry[] {
   return studyEntries(data).filter(entry => language === "all" || entry.language === language);
@@ -111,7 +121,7 @@ export function studyStats(data: StudyData, filters: StudyFilters, now = new Dat
     byOtherSubcategory: Object.fromEntries(OTHER_STUDY_SUBCATEGORIES.map(subcategory => [subcategory, sum(entries.filter(e =>
       e.module === "extra-activities" && e.category === "other" && (e.subcategory ?? "misc") === subcategory))])),
     week: sum(entries.filter(e => e.date >= previousDay(today, -6) && e.date <= today)),
-    month: sum(entries.filter(e => e.date >= month && e.date <= today)), average: sum(entries) / days,
+    month: sum(entries.filter(e => e.date >= month && e.date <= today)), average: averageStudySecondsOnActiveDays(entries, from, to),
     studyDays: Object.values(daily).filter(seconds => seconds > 0).length, streak, longest,
     byModule: group(e => e.module), byLanguage: group(e => e.language), timeline };
 }
