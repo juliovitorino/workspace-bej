@@ -99,6 +99,7 @@ export interface SmallTalkWalkingSettings {
   repetitionUnit: 'full-answer' | 'segment';
   voice: SmallTalkVoice;
   shuffle: boolean;
+  answeredOnly?: boolean;
   keepScreenAwake: boolean;
   selectedLevels: SmallTalkLevel[];
   selectedTopicIds: string[];
