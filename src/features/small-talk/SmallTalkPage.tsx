@@ -355,7 +355,9 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
   }
   async function copyCardText() {
     if (!exportCard) return;
-    const text = [questionFor(exportCard.item).trim(), answerFor(exportCard.item).trim()].filter(Boolean).join('\n\n');
+    const text = [questionFor(exportCard.item).trim(), answerFor(exportCard.item).trim()].filter(Boolean).join('
+
+');
     if (navigator.clipboard?.writeText) {
       try { await navigator.clipboard.writeText(text); setExportMessage('Pergunta e resposta copiadas!'); return; } catch { /* fallback */ }
     }
@@ -527,7 +529,8 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
   }
   function downloadCardJson() {
     if (!authorMode || !exportCard || !exportApproved) return;
-    const blob = new Blob([exportCard.json + '\n'], { type: 'application/json;charset=utf-8' });
+    const blob = new Blob([exportCard.json + '
+'], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -779,7 +782,9 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
 
   function answerFor(item: SmallTalkItem) {
     if (Object.prototype.hasOwnProperty.call(answerOverrides, item.id)) return answerOverrides[item.id].text ?? '';
-    return item.answer?.text || personalAnswers?.answersByItemId[item.id]?.original?.segments.map(s => s.text).join('\n\n') || '';
+    return item.answer?.text || personalAnswers?.answersByItemId[item.id]?.original?.segments.map(s => s.text).join('
+
+') || '';
   }
   function openEditor(item: SmallTalkItem) {
     activeAnswerEditorRef.current = item.id;
@@ -1217,7 +1222,8 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
           </div>
         </>}
     </section>}
-    {!conversationBook && <>\n    <div className="small-talk-configuration-toggle">
+    {!conversationBook && <>
+    <div className="small-talk-configuration-toggle">
       <button type="button" className="small-talk-icon-button" aria-label="Configurar Modo Caminhada" title="Configurar Modo Caminhada" aria-expanded={settingsOpen} aria-controls="small-talk-settings-panel" onClick={() => setSettingsOpen(v => !v)}><SmallTalkIcon name="settings"/></button>
       <span>Configurar Modo Caminhada</span>
       <button type="button" className="primary-button" disabled={loading || !filtered.length} onClick={startWalking}><SmallTalkIcon name="play"/> Iniciar Modo Caminhada ({filtered.length} perguntas)</button>
@@ -1254,7 +1260,8 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       </section>
     </div>}
     {aiManualPrompt && <div className="small-talk-editor"><label htmlFor="small-talk-ai-manual-prompt">Copie manualmente o prompt completo para a IA:</label><textarea id="small-talk-ai-manual-prompt" readOnly value={aiManualPrompt} onFocus={event => event.currentTarget.select()} rows={6} /><button type="button" className="secondary-button" onClick={() => setAiManualPrompt('')}>Fechar prompt</button></div>}
-    </>}\n    {!conversationBook && <div className="small-talk-backup-actions">
+    </>}
+    {!conversationBook && <div className="small-talk-backup-actions">
       <button type="button" className="secondary-button" onClick={downloadEdits}>⬇ Backup privado (perguntas + respostas)</button>
       <label className="small-talk-import-label">⬆ Importar backup
         <input type="file" accept="application/json,.json" onChange={event => { const file = event.currentTarget.files?.[0]; if (file) void importEdits(file); event.currentTarget.value = ''; }} />
@@ -1304,7 +1311,9 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
        const hasAnswer = Boolean(original.trim());
       const shown = answerVisible.includes(item.id);
       const modified = Object.prototype.hasOwnProperty.call(answerOverrides, item.id);
-      const baseOriginal = personalAnswers?.answersByItemId[item.id]?.original?.segments.map(s => s.text).join('\n\n') ?? '';
+      const baseOriginal = personalAnswers?.answersByItemId[item.id]?.original?.segments.map(s => s.text).join('
+
+') ?? '';
       const expanded = expandedCardId === item.id;
       return <article className={'small-talk-question-card' + (expanded ? ' small-talk-card-expanded' : '') + (!hasAnswer ? ' small-talk-card-pending' : '')} id={'small-talk-card-' + item.id} key={item.id}>
         <button type="button" className="small-talk-card-toggle" aria-expanded={expanded}
@@ -1416,7 +1425,9 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
             onClick={() => openAIAnalysis(item)}>
             <img src={aiAssetPath(aiProvider)} width="22" height="22" alt="" aria-hidden="true" />
           </button>
-          <button type="button" className="small-talk-icon-button" aria-label="Abrir pergunta e resposta no Google Tradutor" title="Google Tradutor (pergunta + resposta)" disabled={!questionFor(item).trim() && !original.trim()} onClick={() => googleTranslate([questionFor(item).trim(), original.trim()].filter(Boolean).join('\n\n'))}><GoogleTranslateIcon size={21}/></button>
+          <button type="button" className="small-talk-icon-button" aria-label="Abrir pergunta e resposta no Google Tradutor" title="Google Tradutor (pergunta + resposta)" disabled={!questionFor(item).trim() && !original.trim()} onClick={() => googleTranslate([questionFor(item).trim(), original.trim()].filter(Boolean).join('
+
+'))}><GoogleTranslateIcon size={21}/></button>
           {modified && <button type="button" className="small-talk-restore-button" title="Recuperar o original importado" aria-expanded={restorePromptId === item.id} onClick={() => setRestorePromptId(current => current === item.id ? null : item.id)}>Restaurar original</button>}
           {!original && !modified && <span className="settings-dialog-help">Sem resposta importada — use o lápis para incluir</span>}
           {modified && <span className="settings-dialog-help">Resposta editada localmente</span>}
