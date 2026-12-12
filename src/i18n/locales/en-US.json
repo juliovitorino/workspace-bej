@@ -1239,7 +1239,7 @@
     "thisMonth": "This month",
     "last90Days": "Last 90 days",
     "allTime": "All time",
-    "note": "Average per calendar day, including days without study. Weeks start on Monday. Uses the selected language filter (or all languages when selected) and all modules."
+    "note": "Average per day with study activity, excluding days without study. Weeks start on Monday. Uses the selected language filter (or all languages when selected) and all modules."
   },
   "driveSync": {
     "copyFolder": "Copy folder ID",
