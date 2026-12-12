@@ -1183,10 +1183,14 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
         </nav>
       </div>
     </div>}
-    <label className="small-talk-conversation-book-toggle" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBlock: '1rem' }}>
-      <input type="checkbox" role="switch" checked={conversationBook} onChange={event => setConversationBook(event.target.checked)} />
-      <strong>Ativar Livro de Conversação</strong>
-    </label>
+    <div className="small-talk-conversation-book-toggle" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', marginBlock: '1rem' }}>
+      <strong id="small-talk-conversation-book-label">Abrir Livro de Conversação</strong>
+      <button type="button" role="switch" aria-checked={conversationBook} aria-labelledby="small-talk-conversation-book-label"
+        onClick={() => setConversationBook(value => !value)}
+        style={{ display: 'inline-flex', alignItems: 'center', justifyContent: conversationBook ? 'flex-end' : 'flex-start', width: '3.25rem', height: '1.875rem', padding: '0.1875rem', flexShrink: 0, border: 'none', borderRadius: '999px', backgroundColor: conversationBook ? '#16a34a' : '#64748b', cursor: 'pointer', transition: 'background-color 150ms ease' }}>
+        <span aria-hidden="true" style={{ display: 'block', width: '1.5rem', height: '1.5rem', borderRadius: '50%', backgroundColor: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,0.25)', transition: 'transform 150ms ease' }} />
+      </button>
+    </div>
     <div className="small-talk-filters">
       <label>Tópico <select value={topicId} onChange={e => selectTopic(e.target.value)}><option value={ALL_TOPICS}>{allTopicsLabel}</option>{topics.map(t => <option key={t.id} value={t.id}>{topicDisplayName(t.sourceTitle)}</option>)}</select></label>
       <label>Pesquisa global <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Digite termos, ex.: useful app" aria-controls="small-talk-global-search-results" /></label>
