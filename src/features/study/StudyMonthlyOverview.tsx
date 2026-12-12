@@ -58,7 +58,7 @@ export function StudyMonthlyOverview({ data, now, language, allSectionsExpanded,
     return totals.map((value, month) => ({ month, ...value })).filter(item => item.seconds > 0);
   }, [entries, selectedYear, selectedModule]);
   const comparing = selectedModule !== "all";
-  const selectedLabel = selectedModule.startsWith(EXTRA_MODULE_PREFIX) || selectedModule.startsWith(OTHER_SUBCATEGORY_MODULE_PREFIX) ? `Extras — ${selectedLabel}` : moduleLabel(selectedModule);
+  const selectedLabel = selectedModule.startsWith(EXTRA_MODULE_PREFIX) || selectedModule.startsWith(OTHER_SUBCATEGORY_MODULE_PREFIX) ? `Extras — ${moduleLabel(selectedModule)}` : moduleLabel(selectedModule);
   // Both bars use the same scale; the module bar is part of the total, not additional study time.
   const max = Math.max(1, ...months.map(item => item.seconds));
   const total = months.reduce((sum, item) => sum + item.seconds, 0);
