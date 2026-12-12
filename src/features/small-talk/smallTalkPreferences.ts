@@ -10,7 +10,7 @@ export const DEFAULT_WALKING_SETTINGS: SmallTalkWalkingSettings = {
   playDefaultAnswer: false, defaultAnswerSource: 'original',
   pauseAfterQuestionSeconds: 10, pauseBetweenRepetitionsSeconds: 1,
   repetitionUnit: 'full-answer', voice: 'cedar', shuffle: false,
-  keepScreenAwake: true, selectedLevels: ['a1', 'a2', 'b1', 'b2', 'c1'],
+  keepScreenAwake: true, answeredOnly: false, selectedLevels: ['a1', 'a2', 'b1', 'b2', 'c1'],
   selectedTopicIds: [], favoritesOnly: false
 };
 
