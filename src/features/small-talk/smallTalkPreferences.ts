@@ -38,6 +38,7 @@ export function readWalkingSettings(): SmallTalkWalkingSettings {
     selectedTopicIds: Array.isArray(saved.selectedTopicIds) ? saved.selectedTopicIds : [],
     favoritesOnly: saved.favoritesOnly === true,
     shuffle: saved.shuffle === true,
+    answeredOnly: saved.answeredOnly === true,
     keepScreenAwake: saved.keepScreenAwake !== false,
     voice: saved.voice === 'marin' ? 'marin' : 'cedar'
   };
