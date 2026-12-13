@@ -1,5 +1,6 @@
 import { DailyPhraseButton } from "../features/daily-phrases/DailyPhraseButton";
 import { GoogleTranslateIcon } from "./GoogleTranslateIcon";
+import { IntentionExamplesPresentation } from "./IntentionExamplesPresentation";
 import { speakStudyAudio, cancelStudyAudio } from "../features/study/studyAudio";
 import type { FavoriteChunk } from "../utils/favoriteChunks";
 import { t, languageName as localizedLanguageName } from "../i18n";
@@ -239,6 +240,7 @@ export function IntentionDetails({
 }: IntentionDetailsProps) {
   const { t } = useTranslation();
   const { playback, play } = useExampleAudio();
+  const [examplesPresentationOpen, setExamplesPresentationOpen] = useState(false);
 
   const [copiedExampleIndex, setCopiedExampleIndex] =
     useState<number | null>(null);
@@ -322,6 +324,7 @@ export function IntentionDetails({
     youtubePillScript.current = null;
     setShowYoutubePrintOption(false);
     setVideoPreparationOpen(false);
+    setExamplesPresentationOpen(false);
     setHqZoom(1);
   }, [item?.id, language]);
 
@@ -1324,6 +1327,8 @@ Mandatório:
     .filter((candidate): candidate is MentalIntention => Boolean(candidate));
 
   return (
+    <>
+    {examplesPresentationOpen && <IntentionExamplesPresentation examples={item.examples ?? []} language={language} sourceLanguage={sourceLanguage} onClose={() => setExamplesPresentationOpen(false)} />}
     <div className="modal-backdrop" onMouseDown={onClose}>
       <article
         ref={detailPanelRef}
@@ -1730,6 +1735,9 @@ Mandatório:
               >
                 <span aria-hidden="true">🖨️</span>
               </button>
+              <button type="button" className="secondary-button copy-section-button" onClick={() => { cancelStudyAudio(); setExamplesPresentationOpen(true); }} title="Apresentar todos os exemplos" aria-label="Abrir modo apresentação dos exemplos" style={{ width: "2.25rem", minWidth: "2.25rem", height: "2.25rem", minHeight: "2.25rem", padding: 0, borderRadius: "999px", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4M8 8l3 3 5-5"/></svg>
+              </button>
             </div>
             <div className="examples">
               {item.examples.map((example, index) => (
@@ -1795,7 +1803,7 @@ Mandatório:
                           justifyContent: "center"
                         }}
                       >
-                        <span aria-hidden="true">{playback?.id === example.id ? playback.state === "loading" ? "\u2026" : playback.state === "playing" ? "\u25a0" : "\u26a0" : "\ud83d\udd0a"}</span>
+                        <span aria-hidden="true">{playback?.id === example.id ? playback.state === "loading" ? "…" : playback.state === "playing" ? "■" : "⚠" : <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5ZM15 9a5 5 0 0 1 0 6M18 6a9 9 0 0 1 0 12"/></svg>}</span>
                       </button>
 
                       {language === "en-US" && <ConnectedSpeechButton
@@ -2582,5 +2590,6 @@ Mandatório:
         )}
       </article>
     </div>
+    </>
   );
 }
