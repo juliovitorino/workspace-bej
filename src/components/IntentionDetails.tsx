@@ -1757,7 +1757,7 @@ Mandatório:
                   justifyContent: "center"
                 }}
               >
-                <span aria-hidden="true">🖨️</span>
+                <svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="10" rx="2"/><path d="M6 16h12v5H6z"/><path d="M17 12h.01"/></svg>
               </button>
               <button type="button" className="secondary-button copy-section-button" onClick={() => { cancelStudyAudio(); setExamplesPresentationOpen(true); }} title="Apresentar todos os exemplos" aria-label="Abrir modo apresentação dos exemplos" style={{ width: "2.25rem", minWidth: "2.25rem", height: "2.25rem", minHeight: "2.25rem", padding: 0, borderRadius: "999px", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
                 <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4M8 8l3 3 5-5"/></svg>
