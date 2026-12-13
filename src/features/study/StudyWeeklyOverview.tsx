@@ -14,6 +14,7 @@ type WeekSelection = { kind: "category"; key: ExtraCategory } | { kind: "module"
 export function StudyWeeklyOverview({ data, language, now, hideZeroData = false, moduleLabel }: { data: StudyData; language: StudentLanguage | "all"; now: Date; hideZeroData?: boolean; moduleLabel: (module: StudyModule) => string }) {
   const { t, i18n } = useTranslation();
   const [selected, setSelected] = useState<WeekSelection | null>(null);
+  const [streakExpanded, setStreakExpanded] = useState(false);
   // Keep the exact clicked card as the return destination, without relying on fixed IDs.
   const selectedCardRef = useRef<HTMLButtonElement | null>(null);
   const scrollBehavior = (): ScrollBehavior => window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
@@ -117,7 +118,8 @@ export function StudyWeeklyOverview({ data, language, now, hideZeroData = false,
   const categoryIcons: Record<string, string> = { conversation: "💬", reading: "📖", writing: "✏️", "active-listening": "🎧", "private-class": "🎓", other: "✨" };
   return <div className="bej-overview-grid">
     <section className="study-panel bej-streak-card" aria-labelledby="bej-streak-title">
-      <div className="bej-card-heading"><div><h3 id="bej-streak-title"><span aria-hidden="true">🔥</span> Days Streak</h3><p>{t("bejOverview.currentWeek")} · {fmt(week.days[0], { day: "numeric", month: "short" })} – {fmt(week.days[6], { day: "numeric", month: "short", year: "numeric" })}</p></div><div className="bej-streak-value"><strong>{week.streak}</strong><span>{t("bejOverview.consecutiveDays")}</span></div></div>
+      <div className="bej-card-heading"><div><h3 id="bej-streak-title"><span aria-hidden="true">🔥</span> Days Streak</h3><p>{t("bejOverview.currentWeek")} · {fmt(week.days[0], { day: "numeric", month: "short" })} – {fmt(week.days[6], { day: "numeric", month: "short", year: "numeric" })}</p></div><div className="bej-streak-value"><strong>{week.streak}</strong><span>{t("bejOverview.consecutiveDays")}</span></div><button type="button" className="bej-streak-toggle" aria-expanded={streakExpanded} aria-controls="bej-streak-details" aria-label={streakExpanded ? "Recolher Days Streak" : "Expandir Days Streak"} title={streakExpanded ? "Recolher Days Streak" : "Expandir Days Streak"} onClick={() => setStreakExpanded(value => !value)}><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={streakExpanded ? "m6 15 6-6 6 6" : "m6 9 6 6 6-6"} /></svg></button></div>
+      <div id="bej-streak-details" hidden={!streakExpanded}>
       <div className="bej-week-days" role="list" aria-label={t("bejOverview.weeklyActivity")}>
         {week.days.map(day => { const seconds = week.byDay.get(day) ?? 0; const active = seconds >= 60; const future = day > week.today; const todayInProgress = day === week.today; return <div className="bej-week-day" key={day} role="listitem" aria-label={`${fmt(day, { weekday: "long", day: "numeric", month: "long" })}: ${future ? t("bejOverview.future") : todayInProgress ? `${t("bejOverview.inProgress")}${seconds > 0 ? ` · ${time(seconds)}` : ""}` : active ? time(seconds) : t("bejOverview.noStudy")}`}><span className="bej-week-day-name">{fmt(day, { weekday: "short" }).replace(".", "").slice(0, 3)}</span><span className="bej-week-day-number">{Number(day.slice(-2))}</span><span className={`bej-week-day-box${active && !todayInProgress ? " is-active" : ""}${todayInProgress ? " is-in-progress" : ""}`}>{todayInProgress ? "◷" : active ? "✓" : "—"}</span></div>; })}
       </div>
@@ -143,6 +145,7 @@ export function StudyWeeklyOverview({ data, language, now, hideZeroData = false,
             </button>;
           })}
         </div>
+      </div>
       </div>
     </section>
     <section className="study-panel bej-week-time" aria-labelledby="bej-week-time-title"><div className="bej-card-heading"><div><h3 id="bej-week-time-title"><span aria-hidden="true">◷</span> {t("bejOverview.studyTime")}</h3><p>{t("bejOverview.currentWeek")}{selected ? ` · ${selectedLabel}` : ""}</p></div>
