@@ -428,13 +428,18 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
     return () => onPresentationStudyState?.(false);
   }, [paused, celebrating, onPresentationStudyState]);
 
+  // A slide transition owns its playback lifecycle. Cancel the previous phrase
+  // before scheduling the next one, and never let an obsolete timer start audio.
   useEffect(() => {
-    if (!paused && !celebrating && audioEnabled) {
-      audioStartTimerRef.current = setTimeout(() => {
-        audioStartTimerRef.current = null;
-        speak();
-      }, AUDIO_START_DELAY_MS);
-    }
+    stopAudio();
+    setAudioPlaybackError(false);
+    if (paused || celebrating || !audioEnabled) return;
+    const slideIndex = index;
+    audioStartTimerRef.current = setTimeout(() => {
+      audioStartTimerRef.current = null;
+      if (indexRef.current !== slideIndex || pausedRef.current || celebrationRef.current) return;
+      speak();
+    }, AUDIO_START_DELAY_MS);
     return stopAudio;
   }, [index, paused, celebrating, audioEnabled, speak, stopAudio]);
 
