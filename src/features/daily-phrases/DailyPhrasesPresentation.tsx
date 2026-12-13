@@ -159,6 +159,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
   const messageQueueRef = useRef<number[]>([]);
   const lastMessageRef = useRef<number | null>(null);
   const [audioEnabled, setAudioEnabled] = useState(true);
+  const [audioPlaybackError, setAudioPlaybackError] = useState(false);
   const [authorMode, setAuthorMode] = useState(isAuthorMode);
   const [curationIds, setCurationIds] = useState<string[]>(readCurationIds);
   const [curationFeedback, setCurationFeedback] = useState<"marked" | "unmarked" | "copied" | "error" | "cleared" | null>(null);
@@ -241,6 +242,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
 
   const [largeOriginFont, setLargeOriginFont] = useState(false);
   const audioStartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const audioRequestRef = useRef(0);
   const deadlineRef = useRef<number | null>(null);
   const remainingRef = useRef(SLIDE_SECONDS * 1000);
   const pausedRef = useRef(false);
@@ -257,6 +259,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
   celebrationRef.current = celebrating;
 
   const stopAudio = useCallback(() => {
+    audioRequestRef.current += 1;
     if (audioStartTimerRef.current !== null) {
       clearTimeout(audioStartTimerRef.current);
       audioStartTimerRef.current = null;
@@ -272,11 +275,22 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
     if (!enabled) return;
     const current = currentCards[indexRef.current];
     if (!current) return;
-    void playNeuralExampleAudio({ example: current.audioExample, language: currentLanguage });
+    const request = ++audioRequestRef.current;
+    setAudioPlaybackError(false);
+    void playNeuralExampleAudio({
+      example: current.audioExample,
+      language: currentLanguage,
+      onError: () => {
+        // A browser may reject automatic playback after the first slide.
+        // Keep the audio preference ON and expose a user-initiated retry.
+        if (request === audioRequestRef.current) setAudioPlaybackError(true);
+      }
+    });
   }, []);
 
   const resetSlide = useCallback((nextIndex: number) => {
     stopAudio();
+    setAudioPlaybackError(false);
     remainingRef.current = SLIDE_SECONDS * 1000;
     setRemaining(remainingRef.current);
     deadlineRef.current = null;
@@ -568,13 +582,15 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
           <button type="button" onClick={togglePause} aria-label={paused ? "Continuar" : "Pausar"} title={paused ? "Continuar" : "Pausar"}><PresentationIcon name={paused ? "play" : "pause"} /></button>
           <button type="button" onClick={advance} aria-label="Próximo slide" title="Próximo"><PresentationIcon name="next" /></button>
           <button type="button" className={slideLocked ? "is-slide-locked" : ""} onClick={toggleSlideLock} aria-label={slideLocked ? "Destravar frase e retomar avanço automático" : "Travar frase atual"} aria-pressed={slideLocked} title={slideLocked ? "Frase travada · destravar" : "Travar frase"}><PresentationIcon name={slideLocked ? "lockClosed" : "lockOpen"} /></button>
-          <button type="button" onClick={() => { setAudioEnabled(v => !v); stopAudio(); }} aria-label={audioEnabled ? "Desativar áudio automático" : "Ativar áudio automático"} title="Áudio automático"><PresentationIcon name={audioEnabled ? "volume" : "muted"} /></button>
+          <button type="button" onClick={() => { setAudioEnabled(v => !v); stopAudio(); setAudioPlaybackError(false); }} aria-label={audioEnabled ? "Desativar áudio automático" : "Ativar áudio automático"} aria-pressed={audioEnabled} title="Áudio automático"><PresentationIcon name={audioEnabled ? "volume" : "muted"} /></button>
+          {audioEnabled && audioPlaybackError && <button type="button" onClick={speak} aria-label="Tentar reproduzir o áudio novamente" title="Reproduzir áudio novamente"><PresentationIcon name="volume" /></button>}
           <button type="button" className={noRepeat ? "is-shuffle-active" : ""} onClick={toggleNoRepeat} aria-label={noRepeat ? "Desativar não repetir" : "Ativar não repetir"} aria-pressed={noRepeat} title={noRepeat ? "Não repetir ligado" : "Permitir repetições"}><PresentationIcon name="noRepeat" /></button>
           <button type="button" className={shuffle ? "is-shuffle-active" : ""} onClick={toggleShuffle} aria-label={shuffle ? "Desativar modo aleatório" : "Ativar modo aleatório"} aria-pressed={shuffle} title={shuffle ? "Modo aleatório ligado" : "Modo aleatório desligado"}><ShuffleIcon /></button>
           <button type="button" className={`daily-font-toggle${largeOriginFont ? " is-font-active" : ""}`} onClick={() => setLargeOriginFont(value => !value)} aria-label={largeOriginFont ? "Restaurar tamanho das duas frases" : "Ampliar tamanho das duas frases"} aria-pressed={largeOriginFont} title={largeOriginFont ? "Restaurar fontes" : "Ampliar as duas frases"}><PresentationIcon name="fontSize" /></button>
           <button type="button" onClick={() => setControlsVisible(false)} aria-label="Ocultar controles" title="Ocultar controles"><PresentationIcon name="eyeOff" /></button>
           <button type="button" onClick={() => onClose(indexRef.current)} aria-label="Sair da apresentação" title="Sair da apresentação"><PresentationIcon name="exit" /></button>
         </div>
+        {audioEnabled && audioPlaybackError && <span role="status" className="daily-presentation-time">Áudio não iniciado · toque no alto-falante para tentar novamente</span>}
         <span className="daily-presentation-time">{paused ? "Pausado" : celebrating ? "Parabéns!" : `${Math.ceil(remaining / 1000)}s`}</span>
       </div>
       <div className="daily-presentation-progress" aria-hidden="true">
