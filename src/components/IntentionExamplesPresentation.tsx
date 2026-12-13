@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import type { Example } from "../types/hashmap";
 import { PresentationStudyClock } from "./PresentationStudyClock";
-import { speakStudyAudio, cancelStudyAudio } from "../features/study/studyAudio";
+import { cancelStudyAudio } from "../features/study/studyAudio";
+import { useExampleAudio } from "../features/study/useExampleAudio";
 import type { SourceLanguage, StudentLanguage } from "../config/languages";
 
 type Props = {
@@ -14,6 +15,7 @@ type Props = {
 const SLIDE_SECONDS = 10;
 
 export function IntentionExamplesPresentation({ examples, language, sourceLanguage, onClose }: Props) {
+  const { play } = useExampleAudio();
   const [index, setIndex] = useState(0);
   const [remaining, setRemaining] = useState(SLIDE_SECONDS);
   const [paused, setPaused] = useState(false);
@@ -75,7 +77,7 @@ export function IntentionExamplesPresentation({ examples, language, sourceLangua
           <button type="button" style={controlStyle} onClick={() => setPaused(value => !value)}>{paused ? "▶ Continuar" : "Ⅱ Pausar"}</button>
           <button type="button" style={controlStyle} onClick={() => move(1)} aria-label="Próximo exemplo">▶</button>
           <button type="button" style={controlStyle} onClick={() => setLarge(value => !value)} aria-label="Alternar tamanho da fonte">A+</button>
-          <button type="button" style={controlStyle} onClick={() => { void speakStudyAudio({ text: target, language }); }} aria-label="Ouvir exemplo">Ouvir</button>
+          <button type="button" style={controlStyle} onClick={() => { play(current, language); }} aria-label="Ouvir exemplo">Ouvir</button>
         </nav>
         <div aria-hidden="true" style={{ height: 4, background: "#344560", width: "min(100%, 550px)", borderRadius: 4 }}>
           <div style={{ height: "100%", background: "#91a9ff", width: `${(remaining / SLIDE_SECONDS) * 100}%`, transition: "width 1s linear" }} />
