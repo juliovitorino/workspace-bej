@@ -1,6 +1,6 @@
 import { DailyPhraseButton } from "../features/daily-phrases/DailyPhraseButton";
 import { GoogleTranslateIcon } from "./GoogleTranslateIcon";
-import { IntentionExamplesPresentation } from "./IntentionExamplesPresentation";
+import { DailyPhrasesPresentation, type PresentationCard } from "../features/daily-phrases/DailyPhrasesPresentation";
 import { speakStudyAudio, cancelStudyAudio } from "../features/study/studyAudio";
 import type { FavoriteChunk } from "../utils/favoriteChunks";
 import { t, languageName as localizedLanguageName } from "../i18n";
@@ -1322,13 +1322,37 @@ Mandatório:
   const youtubeVideoUrl = getYoutubeUrl(item.youtubeVideo);
   const youtubeShortUrl = getYoutubeUrl(item.youtubeShort);
 
+  const examplePresentationCards: PresentationCard[] = (item.examples ?? []).map(example => ({
+    id: example.id,
+    intentionId: item.id,
+    isExample: true,
+    target: targetSentence(example),
+    source: example.pt,
+    level: targetLevel,
+    audioExample: { ...example, exampleItem: targetSentence(example) },
+    item,
+    favorite: false
+  }));
+
   const relatedItems = (item.related ?? [])
     .map((id) => allItems.find((candidate) => candidate.id === id))
     .filter((candidate): candidate is MentalIntention => Boolean(candidate));
 
   return (
     <>
-    {examplesPresentationOpen && <IntentionExamplesPresentation examples={item.examples ?? []} language={language} sourceLanguage={sourceLanguage} onClose={() => setExamplesPresentationOpen(false)} />}
+    {examplesPresentationOpen && examplePresentationCards.length > 0 && <DailyPhrasesPresentation
+      cards={examplePresentationCards}
+      initialIndex={0}
+      progressScope={`intention-examples:${item.id}`}
+      language={language}
+      sourceLanguage={sourceLanguage}
+      onClose={() => setExamplesPresentationOpen(false)}
+      shuffle={false}
+      onToggleShuffle={() => {}}
+      onShowDetails={() => setExamplesPresentationOpen(false)}
+      onToggleFavorite={() => {}}
+      presentationKind="chunks"
+    />}
     <div className="modal-backdrop" onMouseDown={onClose}>
       <article
         ref={detailPanelRef}
@@ -1480,7 +1504,7 @@ Mandatório:
             title={t("details.printThisIntention")}
             aria-label={t("details.printThisIntention")}
           >
-            <span aria-hidden="true">🖨️</span>
+            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h.01"/></svg>
             <span>{t("common.print")}</span>
           </button>
           {language === "en-US" && <ConnectedSpeechButton
