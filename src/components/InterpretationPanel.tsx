@@ -2076,9 +2076,9 @@ export function InterpretationPanel({
                     <label htmlFor={`answer-${index}`} style={{ display: "block", fontWeight: 600, marginBottom: "0.4rem" }}>
                       Minha interpretação — parágrafo {index + 1} ({language})
                     </label>
-                    <textarea id={`answer-${index}`} lang={language} rows={4}
-                      value={answers[String(index)] ?? ""}
-                      onChange={event => saveAnswer(index, event.target.value)}
+                    <textarea key={`${answerKey}:${index}`} id={`answer-${index}`} lang={language} rows={4}
+                      defaultValue={answers[String(index)] ?? ""}
+                      onInput={event => saveAnswer(index, event.currentTarget.value)}
                       placeholder="Digite ou dite sua interpretação..."
                       style={{ width: "100%", boxSizing: "border-box", resize: "vertical", padding: "0.65rem", borderRadius: "8px" }} />
                     <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem", marginTop: "0.5rem" }}>
