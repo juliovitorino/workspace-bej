@@ -18,7 +18,8 @@ const presentationLabels: Record<PresentationDurationKey, string> = {
   "chunk-flashcards": "Chunk Flashcards",
   "chunk-favorites": "Chunk Favoritos",
   "daily-phrases": "Frases do Dia a Dia",
-  "small-talk": "Small Talk"
+  "small-talk": "Small Talk",
+  "interpretation": "Interpretação"
 };
 interface Props extends LanguageSettingsProps {
   notificationSettingsRequest?: number;

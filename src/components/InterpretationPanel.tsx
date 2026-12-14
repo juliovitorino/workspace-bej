@@ -16,6 +16,7 @@ import {
 import type { MentalIntention } from "../types/hashmap";
 import { ConnectedSpeechButton } from "./ConnectedSpeechStudio";
 import { GoogleTranslateIcon } from "./GoogleTranslateIcon";
+import { DailyPhrasesPresentation, type PresentationCard } from "../features/daily-phrases/DailyPhrasesPresentation";
 import { ShareStudyButton, studyShareText } from "./ShareStudyButton";
 import { createStudyDeepLink, type StudyDeepLink } from "../utils/studyDeepLink";
 import {
@@ -186,6 +187,18 @@ export function InterpretationPanel({
       }),
     };
   }, [storedStory, language, sourceLanguage]);
+  const storyPresentationCards: PresentationCard[] = useMemo(() => story?.paragraphs.map((paragraph, index) => ({
+    id: `${story.id}:paragraph:${index}`,
+    intentionId: `${story.id}:paragraph:${index}`,
+    isExample: false,
+    target: paragraph.text,
+    source: paragraph.sourceText,
+    audioExample: { id: `${story.id}:paragraph:${index}`, exampleItem: paragraph.text, intent: "" },
+    item: { id: `${story.id}:paragraph:${index}`, intention: "", english: "" },
+    favorite: false,
+    storyParagraph: true
+  })) ?? [], [story]);
+
   // HQ always follows the origin language (Source); no cross-language fallback.
   const hqImage = story?.source === "local" ? getStoryHqImage(story, sourceLanguage) : undefined;
   const [languageNotice, setLanguageNotice] = useState<string | null>(null);
@@ -195,6 +208,8 @@ export function InterpretationPanel({
     MentalIntention[]
   >([]);
   const [showTarget, setShowTarget] = useState(false);
+  const [storyPresentationOpen, setStoryPresentationOpen] = useState(false);
+  const [storyPresentationShuffle, setStoryPresentationShuffle] = useState(false);
   const [generating, setGenerating] = useState(false);
   const { recordActivity, studyPaused: _studyPaused, toggleStudyPause: _toggleStudyPause, ...studyEvents } =
     useTrainingStudy(`${language}:${sourceLanguage}:${story?.id ?? "library"}`, !!story && !generating, generating, false, onStudyState);
@@ -1696,6 +1711,22 @@ export function InterpretationPanel({
 
       {!generating && story && <InterpretationPaperTimer language={language} />}
 
+      {storyPresentationOpen && story && storyPresentationCards.length > 0 && (
+        <DailyPhrasesPresentation
+          cards={storyPresentationCards}
+          initialIndex={0}
+          progressScope={`interpretation:${story.id}`}
+          language={language}
+          sourceLanguage={sourceLanguage}
+          onClose={() => setStoryPresentationOpen(false)}
+          shuffle={storyPresentationShuffle}
+          onToggleShuffle={() => setStoryPresentationShuffle(value => !value)}
+          onShowDetails={() => {}}
+          onToggleFavorite={() => {}}
+          presentationKind="chunks"
+          durationKey="interpretation"
+        />
+      )}
       {!generating && story && (
         <article ref={studyContent} className="interpretation-story" {...studyEvents}>
           <div className="interpretation-story-header">
@@ -1794,6 +1825,14 @@ export function InterpretationPanel({
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                   </svg>
                 )}
+              </button>
+
+              <button type="button" className="secondary-button"
+                onClick={() => { cancelSpeech(); setStoryPresentationShuffle(false); setStoryPresentationOpen(true); }}
+                title="Modo Apresentação — história por parágrafos"
+                aria-label="Abrir modo apresentação da história"
+                style={{ borderRadius: "999px", width: "3.5rem", minWidth: "3.5rem", height: "3rem", minHeight: "3rem", padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4M8 8l3 3 5-5"/></svg>
               </button>
 
               <button type="button" className="secondary-button"
