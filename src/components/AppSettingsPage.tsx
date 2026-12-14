@@ -69,6 +69,7 @@ export function AppSettingsPage({ notificationSettingsRequest = 0, theme, onThem
         <button type="button" className="secondary-button" onClick={onOpenStudy}>{t("settingsPage.openStudy")}</button>
       </>}
       {!consolidationVisible && category === "presentation" && <div className="presentation-duration-settings">
+        <p>Tempo de apresentação (segundos)</p>
         {PRESENTATION_DURATION_KEYS.map(key => <label key={key} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", marginBottom: "12px" }}>
           <span>{presentationLabels[key]}</span>
           <input type="text" inputMode="numeric" pattern="[0-9]*" aria-label={`${presentationLabels[key]} — tempo em segundos`} value={presentationValues[key]}
