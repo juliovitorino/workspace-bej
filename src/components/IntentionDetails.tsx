@@ -1352,6 +1352,7 @@ Mandatório:
       onShowDetails={() => setExamplesPresentationOpen(false)}
       onToggleFavorite={() => {}}
       presentationKind="chunks"
+       durationKey="hashmap-examples"
     />}
     <div className="modal-backdrop" onMouseDown={onClose}>
       <article
