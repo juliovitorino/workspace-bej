@@ -193,7 +193,6 @@ export function InterpretationPanel({
     isExample: false,
     target: paragraph.text,
     source: paragraph.sourceText,
-    level: story.englishLevel,
     audioExample: { id: `${story.id}:paragraph:${index}`, exampleItem: paragraph.text, intent: "" },
     item: { id: `${story.id}:paragraph:${index}`, intention: "", english: "" },
     favorite: false,
