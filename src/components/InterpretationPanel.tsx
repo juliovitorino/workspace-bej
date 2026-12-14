@@ -226,7 +226,7 @@ export function InterpretationPanel({
       const saved = answerKey ? localStorage.getItem(answerKey) : null;
       const parsed: unknown = saved ? JSON.parse(saved) : {};
       setAnswers(parsed && typeof parsed === "object" && !Array.isArray(parsed)
-        ? Object.fromEntries(Object.entries(parsed).filter(([key, value]) => /^\\d+$/.test(key) && typeof value === "string"))
+        ? Object.fromEntries(Object.entries(parsed).filter(([key, value]) => /^\d+$/.test(key) && typeof value === "string"))
         : {});
     } catch { setAnswers({}); }
     return () => { recognitionRef.current?.stop(); recognitionRef.current = null; };
@@ -234,12 +234,10 @@ export function InterpretationPanel({
 
   function saveAnswer(index: number, value: string) {
     if (!answerKey) return;
-    setAnswers(previous => {
-      const next = { ...previous, [String(index)]: value };
-      try { localStorage.setItem(answerKey, JSON.stringify(next)); }
-      catch { setAnswerError("Não foi possível salvar no armazenamento local."); }
-      return next;
-    });
+    const next = { ...answers, [String(index)]: value };
+    setAnswers(next);
+    try { localStorage.setItem(answerKey, JSON.stringify(next)); }
+    catch { setAnswerError("Não foi possível salvar no armazenamento local."); }
   }
 
   function clearAnswers() {
