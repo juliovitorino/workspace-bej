@@ -6,7 +6,7 @@
     "language": "es-ES",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1344,
+    "totalIntentions": 1348,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -58518,6 +58518,431 @@
           "id": "8f2a3b56-4c67-497e-8d0f-14b8d5e9a0f2",
           "exampleItem": "Vamos a ver cómo será nuestra primera clase.",
           "intent": "Vamos a ver cómo"
+        }
+      ],
+      "category": "expressions",
+      "related": [],
+      "level": "B1"
+    },
+    {
+      "id": "cansei-nao-vou-mais-be-done-ing-0b6d24f5-7c93-4eb5-8a47-9d0f1b35c864",
+      "intention": "Se acabó, no voy a seguir... / Basta de... / No voy a seguir... / He dejado de...",
+      "pattern": "se acabó / basta de / no voy a seguir / he dejado de + acción",
+      "description": "Expresa la intención de dar por terminada una actividad, abandonar un comportamiento o comunicar la decisión de no seguir haciendo algo. En inglés americano, BE DONE + VERBO EN -ING es una construcción natural que indica que alguien ha terminado o ha decidido dejar una acción. Según el contexto, puede expresar tanto la conclusión normal de una actividad como una decisión firme motivada por la frustración o el agotamiento. Cuando se dice «Se acabó, no voy a seguir...», suele transmitirse una decisión definitiva. Conviene distinguir BE DONE de BE TIRED OF: estar cansado de algo no implica necesariamente haber decidido dejarlo.",
+      "structure": "ESTRUCTURA PRINCIPAL: SUJETO + BE + DONE + VERBO EN -ING. Comunica que una actividad ha terminado o que la persona ha decidido no continuar. AFIRMATIVA: 'I'm done waiting' (Se acabó, no voy a seguir esperando). DECISIÓN: 'I'm done trying to please everyone' (No voy a seguir intentando agradar a todo el mundo). CONCLUSIÓN: 'I'm done working for today' (He terminado de trabajar por hoy). NEGATIVA: 'I'm not done trying' (Todavía no he terminado de intentarlo / No me he rendido). INTERROGATIVA: 'Are you done working?' (¿Has terminado de trabajar?). PASADO: 'I was done waiting' (Ya había terminado de esperar / Ya no estaba dispuesto a esperar), según el contexto. VARIANTE: 'I'm done with this' (Para mí se acabó / No quiero seguir lidiando con esto). DIFERENCIAS: BE TIRED OF expresa cansancio o frustración sin implicar necesariamente una interrupción. BE SICK OF y BE FED UP WITH expresan irritación o hartazgo. BE DONE + VERBO EN -ING comunica conclusión o la decisión de parar. ATENCIÓN: 'I'm done studying' puede significar simplemente 'He terminado de estudiar', sin frustración. Para expresar una decisión definitiva, el contexto debe aclarar que no se pretende continuar. ALTERNATIVAS: 'I'm not doing this anymore' (No voy a seguir haciendo esto) e 'I quit' (Lo dejo / Me rindo) pueden expresar decisiones parecidas, pero no son equivalentes en todos los contextos. GRAMÁTICA: después de DONE se usa un verbo en -ING. CORRECTO: 'I'm done waiting'. INCORRECTO: 'I'm done to wait'.",
+      "searchTerms": [
+        "se acabó no voy a seguir",
+        "no voy a seguir",
+        "basta de",
+        "he dejado de",
+        "para mí se acabó",
+        "ya no quiero",
+        "he decidido dejar de",
+        "no voy a continuar",
+        "no voy a seguir intentándolo",
+        "no voy a seguir esperando",
+        "he terminado de esperar",
+        "he dejado de intentarlo",
+        "no voy a seguir lidiando con"
+      ],
+      "tags": [
+        "generador-de-frases",
+        "bloque-de-lenguaje",
+        "inglés-hablado",
+        "inglés-americano",
+        "decisión",
+        "terminar-una-actividad",
+        "dejar-de-hacer",
+        "abandono",
+        "establecer-límites",
+        "frustración",
+        "determinación",
+        "conversación-cotidiana",
+        "comunicación-profesional"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])no\\s+voy\\s+a\\s+(?:seguir|continuar)\\b",
+        "(?<![\\p{L}\\p{N}_])basta\\s+de\\b",
+        "(?<![\\p{L}\\p{N}_])he\\s+(?:decidido\\s+dejar|dejado)\\s+de\\b"
+      ],
+      "examples": [
+        {
+          "id": "4d4e4f01-5051-4c01-9d01-444444444401",
+          "exampleItem": "Se acabó, no voy a seguir esperando.",
+          "intent": "no voy a seguir"
+        },
+        {
+          "id": "4d4e4f02-5051-4c02-9d02-444444444402",
+          "exampleItem": "No voy a seguir intentando agradar a todo el mundo.",
+          "intent": "No voy a seguir"
+        },
+        {
+          "id": "4d4e4f03-5051-4c03-9d03-444444444403",
+          "exampleItem": "Basta de perder el tiempo con esto.",
+          "intent": "Basta de"
+        },
+        {
+          "id": "4d4e4f04-5051-4c04-9d04-444444444404",
+          "exampleItem": "He dejado de discutir sobre este asunto.",
+          "intent": "He dejado de"
+        },
+        {
+          "id": "4d4e4f05-5051-4c05-9d05-444444444405",
+          "exampleItem": "No voy a seguir aceptando este tipo de comportamiento.",
+          "intent": "No voy a seguir"
+        },
+        {
+          "id": "4d4e4f06-5051-4c06-9d06-444444444406",
+          "exampleItem": "Se acabó, no voy a seguir detrás de quien no se preocupa por mí.",
+          "intent": "no voy a seguir"
+        },
+        {
+          "id": "4d4e4f07-5051-4c07-9d07-444444444407",
+          "exampleItem": "Basta de cometer los mismos errores.",
+          "intent": "Basta de"
+        },
+        {
+          "id": "4d4e4f08-5051-4c08-9d08-444444444408",
+          "exampleItem": "He decidido dejar de quejarme y empezar a actuar.",
+          "intent": "He decidido dejar de"
+        },
+        {
+          "id": "4d4e4f09-5051-4c09-9d09-444444444409",
+          "exampleItem": "No voy a seguir discutiendo este problema hoy.",
+          "intent": "No voy a seguir"
+        },
+        {
+          "id": "4d4e4f0a-5051-4c0a-9d0a-44444444440a",
+          "exampleItem": "Se acabó, no voy a seguir intentando convencer a nadie.",
+          "intent": "no voy a seguir"
+        },
+        {
+          "id": "4d4e4f0b-5051-4c0b-9d0b-44444444440b",
+          "exampleItem": "No voy a seguir lidiando con esta situación.",
+          "intent": "No voy a seguir"
+        },
+        {
+          "id": "4d4e4f0c-5051-4c0c-9d0c-44444444440c",
+          "exampleItem": "No voy a seguir haciendo lo mismo esperando resultados diferentes.",
+          "intent": "No voy a seguir"
+        }
+      ],
+      "category": "expressions",
+      "related": [],
+      "level": "B2"
+    },
+    {
+      "id": "estou-farto-de-be-fed-up-with-9a5c13e4-6b82-4da4-9f36-7c8e0a24b953",
+      "intention": "Estoy harto de... / Estoy saturado de... / He llegado a mi límite con...",
+      "pattern": "sujeto + estar harto(a) de / estar saturado(a) de / haber llegado al límite con + acción o situación",
+      "description": "Expresa hartazgo acumulado, pérdida de paciencia o insatisfacción persistente ante una situación que ha superado el límite de tolerancia del hablante. En inglés americano, BE FED UP WITH + VERBO EN -ING / SUSTANTIVO comunica que alguien lleva demasiado tiempo soportando una situación y está profundamente insatisfecho. Se emplea en quejas personales, conflictos, problemas laborales y situaciones recurrentes. Es próximo a BE SICK OF, pero suele destacar la frustración acumulada y la sensación de haber llegado al límite. Puede sugerir que hace falta un cambio, aunque no implica automáticamente que la persona ya haya decidido parar.",
+      "structure": "ESTRUCTURA PRINCIPAL: SUJETO + BE + FED UP WITH + VERBO EN -ING / SUSTANTIVO. AFIRMATIVA: 'I'm fed up with waiting' (Estoy harto de esperar). INTENSIFICACIÓN: 'I'm completely fed up with this situation' (Estoy completamente saturado de esta situación). PASADO: 'I was fed up with the constant delays' (Estaba harto de los retrasos constantes). INTERROGATIVA: 'Are you fed up with dealing with the same problems?' (¿Estás harto de lidiar con los mismos problemas?). NEGATIVA: 'I'm not fed up with my job' (No estoy harto de mi trabajo). VARIANTE: 'I've had enough of this' (Ya he tenido bastante / He llegado a mi límite con esto) puede expresar un límite parecido mediante otra estructura. DIFERENCIAS: BE TIRED OF puede indicar insatisfacción moderada; BE SICK OF destaca una irritación intensa; BE FED UP WITH enfatiza el hartazgo y la pérdida de paciencia tras experiencias negativas repetidas. BE DONE + VERBO EN -ING comunica la decisión de terminar una actividad. GRAMÁTICA: después de WITH se usa un verbo en -ING o un sustantivo. CORRECTO: 'I'm fed up with dealing with this problem'. INCORRECTO: 'I'm fed up with to deal with this problem'. REGISTRO: expresión habitual en el lenguaje cotidiano, con una carga emocional considerable. CONTEXTO: se puede usar en el trabajo, aunque convienen formas más diplomáticas cuando no se quiere manifestar una insatisfacción fuerte.",
+      "searchTerms": [
+        "estoy harto de",
+        "estoy harta de",
+        "estoy saturado de",
+        "estoy saturada de",
+        "he llegado a mi límite",
+        "he llegado al límite con",
+        "se me ha acabado la paciencia",
+        "ya no tengo paciencia con",
+        "ya he tenido bastante",
+        "estoy completamente harto",
+        "harto de esperar",
+        "completamente saturado"
+      ],
+      "tags": [
+        "generador-de-frases",
+        "bloque-de-lenguaje",
+        "inglés-hablado",
+        "inglés-americano",
+        "hartazgo",
+        "límite-de-paciencia",
+        "frustración-acumulada",
+        "insatisfacción",
+        "quejas",
+        "desahogo",
+        "expresar-sentimientos",
+        "conversación-cotidiana",
+        "comunicación-profesional"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:estoy|estás|está|estaba|estamos|están)\\s+(?:(?:completamente|totalmente|realmente)\\s+)?(?:hart[oa]s?|saturad[oa]s?)\\s+de\\b",
+        "(?<![\\p{L}\\p{N}_])he\\s+llegado\\s+a(?:l|\\s+mi)\\s+límite\\b",
+        "(?<![\\p{L}\\p{N}_])se\\s+me\\s+ha\\s+acabado\\s+la\\s+paciencia\\b"
+      ],
+      "examples": [
+        {
+          "id": "3c3d3e01-4f40-4b01-8c01-333333333301",
+          "exampleItem": "Estoy harto de esperar una solución.",
+          "intent": "Estoy harto de"
+        },
+        {
+          "id": "3c3d3e02-4f40-4b02-8c02-333333333302",
+          "exampleItem": "Estoy saturado de lidiar con los mismos problemas.",
+          "intent": "Estoy saturado de"
+        },
+        {
+          "id": "3c3d3e03-4f40-4b03-8c03-333333333303",
+          "exampleItem": "He llegado a mi límite con esta situación.",
+          "intent": "He llegado a mi límite con"
+        },
+        {
+          "id": "3c3d3e04-4f40-4b04-8c04-333333333304",
+          "exampleItem": "Estoy harto de promesas que nunca se cumplen.",
+          "intent": "Estoy harto de"
+        },
+        {
+          "id": "3c3d3e05-4f40-4b05-8c05-333333333305",
+          "exampleItem": "Estoy saturado de trabajar sin recibir reconocimiento.",
+          "intent": "Estoy saturado de"
+        },
+        {
+          "id": "3c3d3e06-4f40-4b06-8c06-333333333306",
+          "exampleItem": "Estoy harto de los cambios de última hora.",
+          "intent": "Estoy harto de"
+        },
+        {
+          "id": "3c3d3e07-4f40-4b07-8c07-333333333307",
+          "exampleItem": "He llegado al límite con estos retrasos constantes.",
+          "intent": "He llegado al límite con"
+        },
+        {
+          "id": "3c3d3e08-4f40-4b08-8c08-333333333308",
+          "exampleItem": "Estoy completamente harto de resolver problemas que podrían evitarse.",
+          "intent": "harto de"
+        },
+        {
+          "id": "3c3d3e09-4f40-4b09-8c09-333333333309",
+          "exampleItem": "Se me ha acabado la paciencia con esta falta de organización.",
+          "intent": "Se me ha acabado la paciencia"
+        },
+        {
+          "id": "3c3d3e0a-4f40-4b0a-8c0a-33333333330a",
+          "exampleItem": "Estoy saturado de participar en reuniones en las que no se decide nada.",
+          "intent": "Estoy saturado de"
+        },
+        {
+          "id": "3c3d3e0b-4f40-4b0b-8c0b-33333333330b",
+          "exampleItem": "¿Tú también estás harto de oír las mismas justificaciones?",
+          "intent": "estás harto de"
+        },
+        {
+          "id": "3c3d3e0c-4f40-4b0c-8c0c-33333333330c",
+          "exampleItem": "Estoy harto de tener que explicar lo mismo todas las semanas.",
+          "intent": "Estoy harto de"
+        }
+      ],
+      "category": "expressions",
+      "related": [],
+      "level": "B2"
+    },
+    {
+      "id": "estou-de-saco-cheio-be-sick-of-8f4b02d3-5a71-4c93-8e25-6b7d9f13a842",
+      "intention": "Estoy hasta las narices de... / No aguanto más... / No soporto más...",
+      "pattern": "sujeto + estar hasta las narices de / no aguantar más / no soportar más + acción o situación",
+      "description": "Expresa irritación intensa, impaciencia o una fuerte insatisfacción ante una situación, comportamiento o actividad que se ha vuelto insoportable o muy desagradable. En inglés americano, BE SICK OF + VERBO EN -ING / SUSTANTIVO es una expresión muy natural en el lenguaje informal y suele transmitir una frustración más intensa que BE TIRED OF. Sirve para quejarse de situaciones repetitivas, actitudes ajenas, problemas persistentes y experiencias negativas. Según el contexto, puede resultar emocionalmente fuerte o confrontativa. No significa necesariamente estar físicamente enfermo.",
+      "structure": "ESTRUCTURA PRINCIPAL: SUJETO + BE + SICK OF + VERBO EN -ING / SUSTANTIVO. AFIRMATIVA: 'I'm sick of waiting' (Estoy hasta las narices de esperar). INTENSIFICACIÓN: 'I'm so sick of hearing excuses' (Estoy hartísimo de oír excusas). NEGATIVA: 'I'm not sick of this job' (No estoy harto de este trabajo). INTERROGATIVA: 'Are you sick of dealing with this problem?' (¿Estás hasta las narices de lidiar con este problema?). PASADO: 'I was sick of hearing the same excuses' (Estaba hasta las narices de oír las mismas excusas). DIFERENCIAS: BE TIRED OF expresa cansancio o frustración; BE SICK OF suele transmitir una irritación más intensa. BE FED UP WITH también expresa hartazgo, a menudo con la idea de haber agotado la paciencia. BE DONE indica conclusión o la decisión de parar. ATENCIÓN: después de OF, el verbo lleva -ING. CORRECTO: 'I'm sick of waiting'. INCORRECTO: 'I'm sick of to wait'. REGISTRO: expresión informal y potencialmente fuerte; en situaciones profesionales delicadas, BE TIRED OF puede resultar más diplomático. SIGNIFICADO: no hay que confundir SICK OF con BE SICK, que puede indicar enfermedad. 'I'm sick and tired of...' es una intensificación idiomática todavía más enfática.",
+      "searchTerms": [
+        "estoy hasta las narices",
+        "estoy hasta las narices de",
+        "hasta las narices de",
+        "no aguanto más",
+        "no soporto más",
+        "ya no tengo paciencia",
+        "estoy harto de esto",
+        "estoy harta de esto",
+        "basta de esta situación",
+        "estoy irritado con",
+        "hartazgo intenso",
+        "estoy hartísimo de"
+      ],
+      "tags": [
+        "generador-de-frases",
+        "bloque-de-lenguaje",
+        "inglés-hablado",
+        "inglés-americano",
+        "frustración-intensa",
+        "irritación",
+        "impaciencia",
+        "quejas",
+        "desahogo",
+        "expresiones-informales",
+        "sentimientos",
+        "conversación-cotidiana"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:estoy|estás|está|estaba|estamos|están)\\s+(?:(?:completamente|realmente)\\s+)?hasta\\s+las\\s+narices\\b",
+        "(?<![\\p{L}\\p{N}_])no\\s+(?:aguanto|soporto)\\s+más\\b",
+        "(?<![\\p{L}\\p{N}_])ya\\s+no\\s+tengo\\s+paciencia\\b"
+      ],
+      "examples": [
+        {
+          "id": "2b2c2d01-3e3f-4a01-9b01-222222222201",
+          "exampleItem": "Estoy hasta las narices de esperar.",
+          "intent": "Estoy hasta las narices de"
+        },
+        {
+          "id": "2b2c2d02-3e3f-4a02-9b02-222222222202",
+          "exampleItem": "No aguanto más oír esas excusas.",
+          "intent": "No aguanto más"
+        },
+        {
+          "id": "2b2c2d03-3e3f-4a03-9b03-222222222203",
+          "exampleItem": "Estoy hasta las narices de promesas que nunca se cumplen.",
+          "intent": "Estoy hasta las narices de"
+        },
+        {
+          "id": "2b2c2d04-3e3f-4a04-9b04-222222222204",
+          "exampleItem": "No soporto más este ruido.",
+          "intent": "No soporto más"
+        },
+        {
+          "id": "2b2c2d05-3e3f-4a05-9b05-222222222205",
+          "exampleItem": "Estoy hasta las narices de discutir lo mismo.",
+          "intent": "Estoy hasta las narices de"
+        },
+        {
+          "id": "2b2c2d06-3e3f-4a06-9b06-222222222206",
+          "exampleItem": "No aguanto más estas reuniones interminables.",
+          "intent": "No aguanto más"
+        },
+        {
+          "id": "2b2c2d07-3e3f-4a07-9b07-222222222207",
+          "exampleItem": "Estoy hasta las narices de la gente que no cumple su palabra.",
+          "intent": "Estoy hasta las narices de"
+        },
+        {
+          "id": "2b2c2d08-3e3f-4a08-9b08-222222222208",
+          "exampleItem": "Ya no tengo paciencia para este tipo de comportamiento.",
+          "intent": "Ya no tengo paciencia"
+        },
+        {
+          "id": "2b2c2d09-3e3f-4a09-9b09-222222222209",
+          "exampleItem": "Estoy hasta las narices de corregir los mismos errores.",
+          "intent": "Estoy hasta las narices de"
+        },
+        {
+          "id": "2b2c2d0a-3e3f-4a0a-9b0a-22222222220a",
+          "exampleItem": "No soporto más oír quejas todo el día.",
+          "intent": "No soporto más"
+        },
+        {
+          "id": "2b2c2d0b-3e3f-4a0b-9b0b-22222222220b",
+          "exampleItem": "¿Tú también estás hasta las narices de esta situación?",
+          "intent": "estás hasta las narices"
+        },
+        {
+          "id": "2b2c2d0c-3e3f-4a0c-9b0c-22222222220c",
+          "exampleItem": "Estoy completamente hasta las narices de perder el tiempo con esto.",
+          "intent": "hasta las narices de"
+        }
+      ],
+      "category": "expressions",
+      "related": [],
+      "level": "B1"
+    },
+    {
+      "id": "estou-cansado-de-be-tired-of-7e3a91c2-4f60-4b82-9d14-5a6c8e02f731",
+      "intention": "Estoy cansado de... / Me he cansado de... / Ya estoy cansado de...",
+      "pattern": "sujeto + estar cansado(a) de / haberse cansado de + infinitivo o sustantivo",
+      "description": "Expresa cansancio emocional, insatisfacción o frustración acumulada ante una actividad, comportamiento o situación recurrente. En inglés americano, BE TIRED OF + VERBO EN -ING o SUSTANTIVO es una estructura muy natural para comunicar que algo se ha vuelto desagradable, repetitivo o desgastante. Puede indicar desde una insatisfacción moderada hasta una frustración considerable, sin implicar necesariamente que la persona haya decidido parar. BE puede conjugarse en presente, pasado o futuro. GET TIRED OF destaca el proceso de cansarse de algo. No hay que confundir automáticamente esta expresión con el cansancio físico causado por una actividad.",
+      "structure": "ESTRUCTURA PRINCIPAL: SUJETO + BE + TIRED OF + VERBO EN -ING / SUSTANTIVO. AFIRMATIVA: 'I'm tired of waiting' (Estoy cansado de esperar). NEGATIVA: 'I'm not tired of studying English' (No estoy cansado de estudiar inglés). INTERROGATIVA: 'Are you tired of doing the same thing?' (¿Estás cansado de hacer lo mismo?). PASADO: 'I was tired of waiting' (Estaba cansado de esperar). CAMBIO DE ESTADO: 'I got tired of waiting' (Me cansé de esperar). INTENSIFICADORES: REALLY, SO, COMPLETELY y ABSOLUTELY aumentan la intensidad. EJEMPLO: 'I'm really tired of making the same mistakes' (Estoy realmente cansado de cometer los mismos errores). DIFERENCIA IMPORTANTE: BE TIRED OF indica frustración o hartazgo, pero no implica necesariamente haber dejado de hacer algo. BE SICK OF suele ser más intenso y expresa irritación. BE FED UP WITH destaca el hartazgo acumulado. BE DONE + VERBO EN -ING comunica que alguien ha terminado o ha decidido no continuar. ATENCIÓN AL GERUNDIO INGLÉS: después de OF se usa un verbo en -ING, nunca TO + INFINITIVO. CORRECTO: 'I'm tired of waiting'. INCORRECTO: 'I'm tired of to wait'. DISTINCIÓN FÍSICA: 'I'm tired from working all day' comunica fatiga causada por el trabajo; 'I'm tired of working all day' comunica insatisfacción con esa rutina. SOBRE «LITERALMENTE»: cuando el portugués informal utiliza «literalmente cansei de» como intensificación, REALLY o SO suelen transmitir mejor esa intención en inglés americano que LITERALLY.",
+      "searchTerms": [
+        "estoy cansado de",
+        "estoy cansada de",
+        "me he cansado de",
+        "ya me he cansado de",
+        "ya estoy cansado de",
+        "ya estoy cansada de",
+        "me cansé de",
+        "me he acabado cansando de",
+        "cansado de esperar",
+        "cansado de intentarlo",
+        "cansado de oír",
+        "cansado de repetir",
+        "cansado de lo mismo",
+        "cansancio emocional",
+        "empezar a cansarse de"
+      ],
+      "tags": [
+        "generador-de-frases",
+        "bloque-de-lenguaje",
+        "inglés-hablado",
+        "inglés-americano",
+        "expresar-frustración",
+        "expresar-cansancio",
+        "insatisfacción",
+        "repetición",
+        "sentimientos",
+        "conversación-cotidiana",
+        "charla-informal",
+        "comunicación-profesional"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:estoy|estás|está|estaba|estamos|están)\\s+(?:(?:muy|realmente|completamente)\\s+)?cansad[oa]s?\\s+de\\b",
+        "(?<![\\p{L}\\p{N}_])me\\s+(?:he\\s+cansado|cansé)\\s+de\\b"
+      ],
+      "examples": [
+        {
+          "id": "1a1b1c01-2d2e-4f01-8a01-111111111101",
+          "exampleItem": "Estoy cansado de esperar.",
+          "intent": "Estoy cansado de"
+        },
+        {
+          "id": "1a1b1c02-2d2e-4f02-8a02-111111111102",
+          "exampleItem": "Me he cansado de cometer los mismos errores.",
+          "intent": "Me he cansado de"
+        },
+        {
+          "id": "1a1b1c03-2d2e-4f03-8a03-111111111103",
+          "exampleItem": "Estoy cansado de oír las mismas excusas.",
+          "intent": "Estoy cansado de"
+        },
+        {
+          "id": "1a1b1c04-2d2e-4f04-8a04-111111111104",
+          "exampleItem": "Ya estoy cansado de repetir lo mismo.",
+          "intent": "Ya estoy cansado de"
+        },
+        {
+          "id": "1a1b1c05-2d2e-4f05-8a05-111111111105",
+          "exampleItem": "Estoy cansado de participar en reuniones improductivas.",
+          "intent": "Estoy cansado de"
+        },
+        {
+          "id": "1a1b1c06-2d2e-4f06-8a06-111111111106",
+          "exampleItem": "Me he cansado de intentar resolverlo todo yo solo.",
+          "intent": "Me he cansado de"
+        },
+        {
+          "id": "1a1b1c07-2d2e-4f07-8a07-111111111107",
+          "exampleItem": "Estoy cansado de lidiar con este problema.",
+          "intent": "Estoy cansado de"
+        },
+        {
+          "id": "1a1b1c08-2d2e-4f08-8a08-111111111108",
+          "exampleItem": "Estoy realmente cansado de perder el tiempo.",
+          "intent": "cansado de"
+        },
+        {
+          "id": "1a1b1c09-2d2e-4f09-8a09-111111111109",
+          "exampleItem": "De verdad, me he cansado de oír promesas vacías.",
+          "intent": "De verdad, me he cansado de"
+        },
+        {
+          "id": "1a1b1c0a-2d2e-4f0a-8a0a-11111111110a",
+          "exampleItem": "Estoy cansado de esta situación.",
+          "intent": "Estoy cansado de esta situación"
+        },
+        {
+          "id": "1a1b1c0b-2d2e-4f0b-8a0b-11111111110b",
+          "exampleItem": "¿Estás cansado de hacer siempre lo mismo?",
+          "intent": "cansado de"
+        },
+        {
+          "id": "1a1b1c0c-2d2e-4f0c-8a0c-11111111110c",
+          "exampleItem": "No estoy cansado de estudiar inglés, pero necesito variar los ejercicios.",
+          "intent": "No estoy cansado de"
         }
       ],
       "category": "expressions",

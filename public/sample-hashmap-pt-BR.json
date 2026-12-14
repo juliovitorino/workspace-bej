@@ -6,7 +6,7 @@
     "language": "pt-BR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1343,
+    "totalIntentions": 1347,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -58432,6 +58432,440 @@
           "id": "8f2a3b56-4c67-497e-8d0f-14b8d5e9a0f2",
           "exampleItem": "Vamos ver como será nossa primeira aula.",
           "intent": "Vamos ver como"
+        }
+      ]
+    },
+    {
+      "id": "cansei-nao-vou-mais-be-done-ing-0b6d24f5-7c93-4eb5-8a47-9d0f1b35c864",
+      "intention": "Cansei, não vou mais... / Chega de... / Não vou mais... / Parei de...",
+      "pattern": "cansei / chega de / não vou mais / parei de + ação",
+      "description": "Expressa a intenção de encerrar uma atividade, abandonar um comportamento ou comunicar a decisão de não continuar fazendo alguma coisa. Em inglês americano, BE DONE + VERB-ING é uma construção natural para indicar que alguém terminou ou decidiu parar determinada ação. Dependendo do contexto, pode representar tanto a conclusão normal de uma atividade quanto uma decisão firme motivada por frustração ou esgotamento. Quando o português utiliza 'Cansei, não vou mais...', a construção frequentemente transmite uma decisão definitiva. É importante distinguir BE DONE de BE TIRED OF: estar cansado de alguma coisa não significa necessariamente que a pessoa decidiu parar.",
+      "category": "expressions",
+      "searchTerms": [
+        "cansei não vou mais",
+        "não vou mais",
+        "chega de",
+        "parei de",
+        "acabou para mim",
+        "não quero mais",
+        "decidi parar de",
+        "não vou continuar",
+        "não vou mais tentar",
+        "não vou mais esperar",
+        "done waiting",
+        "done trying",
+        "done dealing with"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:eu\\s+)?cansei\\s*[,!;:]\\s*(?:eu\\s+)?não\\s+vou\\s+mais\\b",
+        "(?<![\\p{L}\\p{N}_])(?:eu\\s+)?não\\s+vou\\s+mais\\b",
+        "(?<![\\p{L}\\p{N}_])chega\\s+d(?:e|o|a|os|as)\\b",
+        "(?<![\\p{L}\\p{N}_])(?:eu\\s+)?parei\\s+d(?:e|o|a|os|as)\\b",
+        "(?<![\\p{L}\\p{N}_])(?:eu\\s+)?decidi\\s+parar\\s+d(?:e|o|a|os|as)\\b",
+        "(?<![\\p{L}\\p{N}_])(?:eu\\s+)?não\\s+vou\\s+continuar\\b"
+      ],
+      "tags": [
+        "gerador-de-frases",
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "inglês-americano",
+        "decisão",
+        "encerrar-atividade",
+        "parar-de-fazer",
+        "desistência",
+        "estabelecer-limites",
+        "frustração",
+        "determinação",
+        "conversação-cotidiana",
+        "comunicação-profissional"
+      ],
+      "related": [],
+      "structure": "ESTRUTURA PRINCIPAL: SUBJECT + BE + DONE + VERB-ING. A construção comunica que uma atividade terminou ou que a pessoa decidiu não continuar. AFIRMATIVA: 'I'm done waiting' (Cansei de esperar / Não vou mais esperar). DECISÃO: 'I'm done trying to please everyone' (Cansei de tentar agradar todo mundo / Não vou mais tentar agradar todo mundo). ENCERRAMENTO: 'I'm done working for today' (Terminei de trabalhar por hoje). NEGATIVA: 'I'm not done trying' (Ainda não terminei de tentar / Não desisti de tentar). INTERROGATIVA: 'Are you done working?' (Você terminou de trabalhar?). PASSADO: 'I was done waiting' (Eu já tinha terminado de esperar / Eu não estava mais disposto a esperar), conforme o contexto. VARIAÇÃO: 'I'm done with this' (Chega disso para mim / Não quero mais lidar com isso). DIFERENÇA: BE TIRED OF expressa cansaço ou frustração sem necessariamente indicar interrupção. BE SICK OF e BE FED UP WITH expressam irritação ou saturação. BE DONE + VERB-ING comunica conclusão ou decisão de parar. CUIDADO: 'I'm done studying' pode significar simplesmente 'Terminei de estudar', sem frustração. Para transmitir uma decisão definitiva, o contexto deve deixar claro que a pessoa não pretende continuar. FORMAS ALTERNATIVAS: 'I'm not doing this anymore' (Não vou mais fazer isso) e 'I quit' (Eu desisto / Eu parei) podem comunicar decisões semelhantes, mas não são equivalentes em todos os contextos. GRAMÁTICA: depois de DONE, utilizar VERB-ING. CORRETO: 'I'm done waiting'. INCORRETO: 'I'm done to wait'.",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "4d4e4f01-5051-4c01-9d01-444444444401",
+          "exampleItem": "Cansei, não vou mais esperar.",
+          "intent": "Cansei, não vou mais"
+        },
+        {
+          "id": "4d4e4f02-5051-4c02-9d02-444444444402",
+          "exampleItem": "Não vou mais tentar agradar todo mundo.",
+          "intent": "Não vou mais"
+        },
+        {
+          "id": "4d4e4f03-5051-4c03-9d03-444444444403",
+          "exampleItem": "Chega de perder tempo com isso.",
+          "intent": "Chega de"
+        },
+        {
+          "id": "4d4e4f04-5051-4c04-9d04-444444444404",
+          "exampleItem": "Parei de discutir sobre esse assunto.",
+          "intent": "Parei de"
+        },
+        {
+          "id": "4d4e4f05-5051-4c05-9d05-444444444405",
+          "exampleItem": "Não vou mais aceitar esse tipo de comportamento.",
+          "intent": "Não vou mais"
+        },
+        {
+          "id": "4d4e4f06-5051-4c06-9d06-444444444406",
+          "exampleItem": "Cansei, não vou mais correr atrás de quem não se importa.",
+          "intent": "Cansei, não vou mais"
+        },
+        {
+          "id": "4d4e4f07-5051-4c07-9d07-444444444407",
+          "exampleItem": "Chega de cometer os mesmos erros.",
+          "intent": "Chega de"
+        },
+        {
+          "id": "4d4e4f08-5051-4c08-9d08-444444444408",
+          "exampleItem": "Decidi parar de reclamar e começar a agir.",
+          "intent": "Decidi parar de"
+        },
+        {
+          "id": "4d4e4f09-5051-4c09-9d09-444444444409",
+          "exampleItem": "Não vou mais discutir esse problema hoje.",
+          "intent": "Não vou mais"
+        },
+        {
+          "id": "4d4e4f0a-5051-4c0a-9d0a-44444444440a",
+          "exampleItem": "Cansei, não vou mais tentar convencer ninguém.",
+          "intent": "Cansei, não vou mais"
+        },
+        {
+          "id": "4d4e4f0b-5051-4c0b-9d0b-44444444440b",
+          "exampleItem": "Não vou mais lidar com essa situação.",
+          "intent": "Não vou mais"
+        },
+        {
+          "id": "4d4e4f0c-5051-4c0c-9d0c-44444444440c",
+          "exampleItem": "Não vou continuar fazendo a mesma coisa esperando resultados diferentes.",
+          "intent": "Não vou continuar"
+        }
+      ]
+    },
+    {
+      "id": "estou-farto-de-be-fed-up-with-9a5c13e4-6b82-4da4-9f36-7c8e0a24b953",
+      "intention": "Estou farto de... / Estou saturado de... / Cheguei ao meu limite com...",
+      "pattern": "sujeito + estar farto(a) de / estar saturado(a) de / ter chegado ao limite com + ação ou situação",
+      "description": "Expressa saturação acumulada, perda de paciência ou insatisfação persistente com uma situação que ultrapassou o limite de tolerância do falante. Em inglês americano, BE FED UP WITH + VERB-ING / NOUN é utilizado para comunicar que alguém já suportou uma situação por tempo suficiente e está profundamente insatisfeito. Pode ser empregado em reclamações pessoais, conflitos, problemas profissionais e situações recorrentes. É próximo de BE SICK OF, mas frequentemente destaca o acúmulo de frustração e a sensação de ter atingido um limite. A expressão pode sugerir que uma mudança é necessária, embora não signifique automaticamente que a pessoa já decidiu parar.",
+      "category": "expressions",
+      "searchTerms": [
+        "estou farto de",
+        "estou farta de",
+        "estou saturado de",
+        "estou saturada de",
+        "cheguei ao meu limite",
+        "cheguei ao limite com",
+        "minha paciência acabou",
+        "não tenho mais paciência com",
+        "já deu para mim",
+        "estou completamente farto",
+        "fed up with",
+        "completely fed up"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:estou|tô|estava|ando)\\s+(?:completamente\\s+|totalmente\\s+|realmente\\s+)?fart[oa]s?\\s+d(?:e|o|a|os|as)\\b",
+        "(?<![\\p{L}\\p{N}_])(?:estou|tô|estava)\\s+(?:completamente\\s+|totalmente\\s+)?saturad[oa]s?\\s+d(?:e|o|a|os|as)\\b",
+        "(?<![\\p{L}\\p{N}_])(?:eu\\s+)?cheguei\\s+ao\\s+(?:meu\\s+)?limite\\b",
+        "(?<![\\p{L}\\p{N}_])(?:minha|a\\s+minha)\\s+paciência\\s+acabou\\b",
+        "(?<![\\p{L}\\p{N}_])(?:eu\\s+)?já\\s+deu\\s+para\\s+mim\\b"
+      ],
+      "tags": [
+        "gerador-de-frases",
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "inglês-americano",
+        "saturação",
+        "limite-de-paciência",
+        "frustração-acumulada",
+        "insatisfação",
+        "reclamações",
+        "desabafo",
+        "expressar-sentimentos",
+        "conversação-cotidiana",
+        "comunicação-profissional"
+      ],
+      "related": [],
+      "structure": "ESTRUTURA PRINCIPAL: SUBJECT + BE + FED UP WITH + VERB-ING / NOUN. AFIRMATIVA: 'I'm fed up with waiting' (Estou farto de esperar). INTENSIFICAÇÃO: 'I'm completely fed up with this situation' (Estou completamente saturado dessa situação). PASSADO: 'I was fed up with the constant delays' (Eu estava farto dos atrasos constantes). INTERROGATIVA: 'Are you fed up with dealing with the same problems?' (Você está farto de lidar com os mesmos problemas?). NEGATIVA: 'I'm not fed up with my job' (Não estou farto do meu trabalho). VARIAÇÃO: 'I've had enough of this' (Já tive o suficiente disso / Cheguei ao meu limite com isso) pode expressar um limite semelhante, mas utiliza outra estrutura. DIFERENÇA: BE TIRED OF pode indicar insatisfação moderada; BE SICK OF destaca irritação intensa; BE FED UP WITH enfatiza saturação e perda de paciência após repetidas experiências negativas. BE DONE + VERB-ING comunica uma decisão de encerrar uma atividade. GRAMÁTICA: depois de WITH, utilizar VERB-ING ou NOUN. CORRETO: 'I'm fed up with dealing with this problem'. INCORRETO: 'I'm fed up with to deal with this problem'. REGISTRO: expressão comum na linguagem cotidiana, mas com carga emocional significativa. CONTEXTO: pode ser usada no ambiente profissional, embora formas mais diplomáticas sejam preferíveis quando a intenção não for manifestar forte insatisfação.",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "3c3d3e01-4f40-4b01-8c01-333333333301",
+          "exampleItem": "Estou farto de esperar por uma solução.",
+          "intent": "Estou farto de"
+        },
+        {
+          "id": "3c3d3e02-4f40-4b02-8c02-333333333302",
+          "exampleItem": "Estou saturado de lidar com os mesmos problemas.",
+          "intent": "Estou saturado de"
+        },
+        {
+          "id": "3c3d3e03-4f40-4b03-8c03-333333333303",
+          "exampleItem": "Cheguei ao meu limite com essa situação.",
+          "intent": "Cheguei ao meu limite com"
+        },
+        {
+          "id": "3c3d3e04-4f40-4b04-8c04-333333333304",
+          "exampleItem": "Estou farto de promessas que nunca são cumpridas.",
+          "intent": "Estou farto de"
+        },
+        {
+          "id": "3c3d3e05-4f40-4b05-8c05-333333333305",
+          "exampleItem": "Estou saturado de trabalhar sem reconhecimento.",
+          "intent": "Estou saturado de"
+        },
+        {
+          "id": "3c3d3e06-4f40-4b06-8c06-333333333306",
+          "exampleItem": "Estou farto de mudanças de última hora.",
+          "intent": "Estou farto de"
+        },
+        {
+          "id": "3c3d3e07-4f40-4b07-8c07-333333333307",
+          "exampleItem": "Cheguei ao limite com esses atrasos constantes.",
+          "intent": "Cheguei ao limite com"
+        },
+        {
+          "id": "3c3d3e08-4f40-4b08-8c08-333333333308",
+          "exampleItem": "Estou completamente farto de resolver problemas que poderiam ser evitados.",
+          "intent": "farto de"
+        },
+        {
+          "id": "3c3d3e09-4f40-4b09-8c09-333333333309",
+          "exampleItem": "Minha paciência acabou com essa falta de organização.",
+          "intent": "Minha paciência acabou"
+        },
+        {
+          "id": "3c3d3e0a-4f40-4b0a-8c0a-33333333330a",
+          "exampleItem": "Estou saturado de participar de reuniões sem decisões.",
+          "intent": "Estou saturado de"
+        },
+        {
+          "id": "3c3d3e0b-4f40-4b0b-8c0b-33333333330b",
+          "exampleItem": "Você também está farto de ouvir as mesmas justificativas?",
+          "intent": "está farto de"
+        },
+        {
+          "id": "3c3d3e0c-4f40-4b0c-8c0c-33333333330c",
+          "exampleItem": "Estou farto de ter que explicar a mesma coisa toda semana.",
+          "intent": "Estou farto de"
+        }
+      ]
+    },
+    {
+      "id": "estou-de-saco-cheio-be-sick-of-8f4b02d3-5a71-4c93-8e25-6b7d9f13a842",
+      "intention": "Estou de saco cheio de... / Não aguento mais... / Não suporto mais...",
+      "pattern": "sujeito + estar de saco cheio de / não aguentar mais / não suportar mais + ação ou situação",
+      "description": "Expressa irritação intensa, impaciência ou forte insatisfação diante de uma situação, comportamento ou atividade que se tornou insuportável ou muito desagradável. Em inglês americano, BE SICK OF + VERB-ING / NOUN é uma expressão bastante natural na linguagem informal e transmite um nível de frustração geralmente mais intenso do que BE TIRED OF. Pode ser utilizada para reclamar de situações repetitivas, atitudes de outras pessoas, problemas persistentes e experiências negativas. Dependendo do contexto, pode soar emocionalmente forte ou confrontadora. A expressão não significa necessariamente estar fisicamente doente.",
+      "category": "expressions",
+      "searchTerms": [
+        "estou de saco cheio",
+        "tô de saco cheio",
+        "de saco cheio de",
+        "não aguento mais",
+        "não suporto mais",
+        "não tenho mais paciência",
+        "estou cheio disso",
+        "estou cheia disso",
+        "chega dessa situação",
+        "estou irritado com",
+        "sick of",
+        "so sick of"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:estou|tô|estava)\\s+(?:completamente\\s+|realmente\\s+|muito\\s+)?de\\s+saco\\s+cheio\\b",
+        "(?<![\\p{L}\\p{N}_])(?:eu\\s+)?não\\s+aguento\\s+mais\\b",
+        "(?<![\\p{L}\\p{N}_])(?:eu\\s+)?não\\s+suporto\\s+mais\\b",
+        "(?<![\\p{L}\\p{N}_])(?:eu\\s+)?não\\s+tenho\\s+mais\\s+paciência\\b",
+        "(?<![\\p{L}\\p{N}_])(?:estou|tô)\\s+chei[oa]\\s+diss[oa]\\b"
+      ],
+      "tags": [
+        "gerador-de-frases",
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "inglês-americano",
+        "frustração-intensa",
+        "irritação",
+        "impaciência",
+        "reclamações",
+        "desabafo",
+        "expressões-informais",
+        "sentimentos",
+        "conversação-cotidiana"
+      ],
+      "related": [],
+      "structure": "ESTRUTURA PRINCIPAL: SUBJECT + BE + SICK OF + VERB-ING / NOUN. AFIRMATIVA: 'I'm sick of waiting' (Estou de saco cheio de esperar). INTENSIFICAÇÃO: 'I'm so sick of hearing excuses' (Estou muito de saco cheio de ouvir desculpas). NEGATIVA: 'I'm not sick of this job' (Não estou de saco cheio desse trabalho). INTERROGATIVA: 'Are you sick of dealing with this problem?' (Você está de saco cheio de lidar com esse problema?). PASSADO: 'I was sick of hearing the same excuses' (Eu estava de saco cheio de ouvir as mesmas desculpas). DIFERENÇA: BE TIRED OF expressa cansaço ou frustração, enquanto BE SICK OF normalmente transmite irritação mais intensa. BE FED UP WITH também expressa saturação, frequentemente com a ideia de que a paciência chegou ao limite. BE DONE indica encerramento ou decisão de parar. CUIDADO: depois de OF, o verbo deve aparecer com ING. CORRETO: 'I'm sick of waiting'. INCORRETO: 'I'm sick of to wait'. REGISTRO: expressão informal e potencialmente forte; em situações profissionais delicadas, BE TIRED OF pode ser mais diplomático. SIGNIFICADO: SICK OF não deve ser confundido com BE SICK, que pode indicar doença. A forma 'I'm sick and tired of...' é uma intensificação idiomática ainda mais enfática.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "2b2c2d01-3e3f-4a01-9b01-222222222201",
+          "exampleItem": "Estou de saco cheio de esperar.",
+          "intent": "Estou de saco cheio de"
+        },
+        {
+          "id": "2b2c2d02-3e3f-4a02-9b02-222222222202",
+          "exampleItem": "Não aguento mais ouvir essas desculpas.",
+          "intent": "Não aguento mais"
+        },
+        {
+          "id": "2b2c2d03-3e3f-4a03-9b03-222222222203",
+          "exampleItem": "Estou de saco cheio de promessas que nunca são cumpridas.",
+          "intent": "Estou de saco cheio de"
+        },
+        {
+          "id": "2b2c2d04-3e3f-4a04-9b04-222222222204",
+          "exampleItem": "Não suporto mais esse barulho.",
+          "intent": "Não suporto mais"
+        },
+        {
+          "id": "2b2c2d05-3e3f-4a05-9b05-222222222205",
+          "exampleItem": "Estou de saco cheio de discutir a mesma coisa.",
+          "intent": "Estou de saco cheio de"
+        },
+        {
+          "id": "2b2c2d06-3e3f-4a06-9b06-222222222206",
+          "exampleItem": "Não aguento mais essas reuniões intermináveis.",
+          "intent": "Não aguento mais"
+        },
+        {
+          "id": "2b2c2d07-3e3f-4a07-9b07-222222222207",
+          "exampleItem": "Estou de saco cheio de pessoas que não cumprem a palavra.",
+          "intent": "Estou de saco cheio de"
+        },
+        {
+          "id": "2b2c2d08-3e3f-4a08-9b08-222222222208",
+          "exampleItem": "Não tenho mais paciência para esse tipo de comportamento.",
+          "intent": "Não tenho mais paciência"
+        },
+        {
+          "id": "2b2c2d09-3e3f-4a09-9b09-222222222209",
+          "exampleItem": "Estou de saco cheio de corrigir os mesmos erros.",
+          "intent": "Estou de saco cheio de"
+        },
+        {
+          "id": "2b2c2d0a-3e3f-4a0a-9b0a-22222222220a",
+          "exampleItem": "Não suporto mais ouvir reclamações o dia inteiro.",
+          "intent": "Não suporto mais"
+        },
+        {
+          "id": "2b2c2d0b-3e3f-4a0b-9b0b-22222222220b",
+          "exampleItem": "Você também está de saco cheio dessa situação?",
+          "intent": "está de saco cheio"
+        },
+        {
+          "id": "2b2c2d0c-3e3f-4a0c-9b0c-22222222220c",
+          "exampleItem": "Estou completamente de saco cheio de perder meu tempo com isso.",
+          "intent": "de saco cheio de"
+        }
+      ]
+    },
+    {
+      "id": "estou-cansado-de-be-tired-of-7e3a91c2-4f60-4b82-9d14-5a6c8e02f731",
+      "intention": "Estou cansado de... / Eu cansei de... / Já estou cansado de...",
+      "pattern": "sujeito + estar cansado(a) de / ter cansado de + verbo no infinitivo ou substantivo",
+      "description": "Expressa cansaço emocional, insatisfação ou frustração acumulada diante de uma atividade, comportamento ou situação recorrente. No inglês americano, BE TIRED OF + VERB-ING ou NOUN é uma estrutura muito natural para comunicar que algo se tornou desagradável, repetitivo ou desgastante. A expressão pode indicar desde uma insatisfação moderada até uma frustração significativa, sem necessariamente significar que a pessoa decidiu parar. O verbo BE pode ser conjugado no presente, passado ou futuro. A forma GET TIRED OF destaca o processo de ficar cansado de alguma coisa. A expressão não deve ser confundida automaticamente com cansaço físico provocado por uma atividade.",
+      "category": "expressions",
+      "searchTerms": [
+        "estou cansado de",
+        "estou cansada de",
+        "eu cansei de",
+        "já cansei de",
+        "já estou cansado de",
+        "já estou cansada de",
+        "fiquei cansado de",
+        "fiquei cansada de",
+        "cansado de esperar",
+        "cansado de tentar",
+        "cansado de ouvir",
+        "cansado de repetir",
+        "cansado da mesma coisa",
+        "tired of",
+        "getting tired of"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:estou|tô|estava|estive|ando|ficando)\\s+(?:muito\\s+|realmente\\s+|literalmente\\s+|completamente\\s+)?cansad[oa]s?\\s+d(?:e|o|a|os|as)\\b",
+        "(?<![\\p{L}\\p{N}_])(?:eu\\s+)?(?:já\\s+)?cansei\\s+d(?:e|o|a|os|as)\\b",
+        "(?<![\\p{L}\\p{N}_])(?:fiquei|ficamos|ficou)\\s+cansad[oa]s?\\s+d(?:e|o|a|os|as)\\b",
+        "(?<![\\p{L}\\p{N}_])(?:já\\s+)?(?:estou|tô)\\s+cansad[oa]s?\\s+d(?:e|o|a|os|as)\\b"
+      ],
+      "tags": [
+        "gerador-de-frases",
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "inglês-americano",
+        "expressar-frustração",
+        "expressar-cansaço",
+        "insatisfação",
+        "repetição",
+        "sentimentos",
+        "conversação-cotidiana",
+        "small-talk",
+        "comunicação-profissional"
+      ],
+      "related": [],
+      "structure": "ESTRUTURA PRINCIPAL: SUBJECT + BE + TIRED OF + VERB-ING / NOUN. AFIRMATIVA: 'I'm tired of waiting' (Estou cansado de esperar). NEGATIVA: 'I'm not tired of studying English' (Não estou cansado de estudar inglês). INTERROGATIVA: 'Are you tired of doing the same thing?' (Você está cansado de fazer a mesma coisa?). PASSADO: 'I was tired of waiting' (Eu estava cansado de esperar). MUDANÇA DE ESTADO: 'I got tired of waiting' (Eu me cansei de esperar). INTENSIFICADORES: REALLY, SO, COMPLETELY e ABSOLUTELY podem aumentar a intensidade. Exemplo: 'I'm really tired of making the same mistakes' (Estou realmente cansado de cometer os mesmos erros). DIFERENÇA IMPORTANTE: BE TIRED OF indica frustração ou saturação, mas não significa necessariamente que a pessoa parou de fazer alguma coisa. BE SICK OF é geralmente mais intenso e expressa irritação. BE FED UP WITH enfatiza saturação acumulada. BE DONE + VERB-ING comunica que a pessoa terminou ou decidiu não continuar. CUIDADO COM O GERÚNDIO: depois de OF, usar VERB-ING, nunca TO + INFINITIVE. CORRETO: 'I'm tired of waiting'. INCORRETO: 'I'm tired of to wait'. DISTINÇÃO FÍSICA: 'I'm tired from working all day' comunica fadiga provocada pelo trabalho, enquanto 'I'm tired of working all day' comunica insatisfação com a rotina. SOBRE LITERALMENTE: no português informal, 'literalmente cansei de' muitas vezes é apenas uma intensificação. No inglês americano, REALLY ou SO costuma transmitir melhor essa intenção do que LITERALLY.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "1a1b1c01-2d2e-4f01-8a01-111111111101",
+          "exampleItem": "Estou cansado de esperar.",
+          "intent": "Estou cansado de"
+        },
+        {
+          "id": "1a1b1c02-2d2e-4f02-8a02-111111111102",
+          "exampleItem": "Eu cansei de cometer os mesmos erros.",
+          "intent": "Eu cansei de"
+        },
+        {
+          "id": "1a1b1c03-2d2e-4f03-8a03-111111111103",
+          "exampleItem": "Estou cansado de ouvir as mesmas desculpas.",
+          "intent": "Estou cansado de"
+        },
+        {
+          "id": "1a1b1c04-2d2e-4f04-8a04-111111111104",
+          "exampleItem": "Já estou cansado de repetir a mesma coisa.",
+          "intent": "Já estou cansado de"
+        },
+        {
+          "id": "1a1b1c05-2d2e-4f05-8a05-111111111105",
+          "exampleItem": "Estou cansado de participar de reuniões improdutivas.",
+          "intent": "Estou cansado de"
+        },
+        {
+          "id": "1a1b1c06-2d2e-4f06-8a06-111111111106",
+          "exampleItem": "Eu cansei de tentar resolver tudo sozinho.",
+          "intent": "Eu cansei de"
+        },
+        {
+          "id": "1a1b1c07-2d2e-4f07-8a07-111111111107",
+          "exampleItem": "Estou cansado de lidar com esse problema.",
+          "intent": "Estou cansado de"
+        },
+        {
+          "id": "1a1b1c08-2d2e-4f08-8a08-111111111108",
+          "exampleItem": "Estou realmente cansado de perder tempo.",
+          "intent": "cansado de"
+        },
+        {
+          "id": "1a1b1c09-2d2e-4f09-8a09-111111111109",
+          "exampleItem": "Eu literalmente cansei de ouvir promessas vazias.",
+          "intent": "Eu literalmente cansei de"
+        },
+        {
+          "id": "1a1b1c0a-2d2e-4f0a-8a0a-11111111110a",
+          "exampleItem": "Estou cansado dessa situação.",
+          "intent": "Estou cansado dessa situação"
+        },
+        {
+          "id": "1a1b1c0b-2d2e-4f0b-8a0b-11111111110b",
+          "exampleItem": "Você está cansado de fazer sempre a mesma coisa?",
+          "intent": "cansado de"
+        },
+        {
+          "id": "1a1b1c0c-2d2e-4f0c-8a0c-11111111110c",
+          "exampleItem": "Não estou cansado de estudar inglês, mas preciso variar os exercícios.",
+          "intent": "Não estou cansado de"
         }
       ]
     }

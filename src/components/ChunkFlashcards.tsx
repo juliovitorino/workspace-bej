@@ -682,6 +682,7 @@ export function ChunkFlashcards({
     <section className="chunk-flashcards" aria-labelledby="chunk-flashcards-title">
       {presenting && presentationCards.length > 0 && <DailyPhrasesPresentation
         presentationKind="chunks"
+         durationKey={mode === "favorites" ? "chunk-favorites" : "chunk-flashcards"}
         onPresentationStudyState={reportPresentationStudyState}
         cards={presentationCards}
         initialIndex={0}

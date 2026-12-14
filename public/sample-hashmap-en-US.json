@@ -6,7 +6,7 @@
     "language": "en-US",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1344,
+    "totalIntentions": 1348,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -82415,6 +82415,412 @@
           "id": "8f2a3b56-4c67-497e-8d0f-14b8d5e9a0f2",
           "exampleItem": "Let's see how our first class goes.",
           "intent": "Let's see how"
+        }
+      ]
+    },
+    {
+      "id": "cansei-nao-vou-mais-be-done-ing-0b6d24f5-7c93-4eb5-8a47-9d0f1b35c864",
+      "intention": "I'm done... / I've had enough of... / I'm not going to... anymore / I've stopped...",
+      "pattern": "subject + be + done + verb-ing",
+      "description": "Expresses an intention to end an activity, give up a behavior, or announce a decision to stop doing something. In American English, BE DONE + VERB-ING naturally indicates that someone has finished an action or decided to stop it. Depending on context, it can describe an ordinary completion or a firm decision driven by frustration or exhaustion. When the speaker has had enough and refuses to continue, it often conveys a definitive decision. Distinguish BE DONE from BE TIRED OF: being tired of something does not necessarily mean deciding to stop.",
+      "category": "expressions",
+      "searchTerms": [
+        "I'm done",
+        "I've had enough",
+        "not going to anymore",
+        "I've stopped",
+        "I'm through",
+        "I don't want to anymore",
+        "decided to stop",
+        "not continuing",
+        "done trying",
+        "done waiting",
+        "done dealing with"
+      ],
+      "validationPatterns": [
+        "\\bdone\\s+[a-z]+ing\\b"
+      ],
+      "tags": [
+        "sentence-builder",
+        "language-chunk",
+        "spoken-English",
+        "American-English",
+        "decisions",
+        "ending-an-activity",
+        "stopping",
+        "giving-up",
+        "setting-boundaries",
+        "frustration",
+        "determination",
+        "everyday-conversation",
+        "workplace-communication"
+      ],
+      "related": [],
+      "structure": "MAIN STRUCTURE: SUBJECT + BE + DONE + VERB-ING. It communicates completion or a decision not to continue. AFFIRMATIVE: 'I'm done waiting'. DECISION: 'I'm done trying to please everyone'. COMPLETION: 'I'm done working for today'. NEGATIVE: 'I'm not done trying' means the effort has not ended. QUESTION: 'Are you done working?' PAST: 'I was done waiting' can mean the wait was over or the speaker was no longer willing to wait. VARIATION: 'I'm done with this'. DISTINCTION: BE TIRED OF expresses weariness or frustration without necessarily indicating an end. BE SICK OF and BE FED UP WITH express irritation or accumulated frustration. BE DONE + VERB-ING communicates completion or a decision to stop. 'I'm done studying' can simply mean the study session has finished, without frustration; context establishes whether the decision is final. ALTERNATIVES: 'I'm not doing this anymore' and 'I quit' can convey similar decisions but are not interchangeable in every context. GRAMMAR: use VERB-ING after DONE: 'I'm done waiting', not 'I'm done to wait'.",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "4d4e4f01-5051-4c01-9d01-444444444401",
+          "exampleItem": "I'm done waiting.",
+          "intent": "done"
+        },
+        {
+          "id": "4d4e4f02-5051-4c02-9d02-444444444402",
+          "exampleItem": "I'm done trying to please everyone.",
+          "intent": "done"
+        },
+        {
+          "id": "4d4e4f03-5051-4c03-9d03-444444444403",
+          "exampleItem": "I'm done wasting time on this.",
+          "intent": "done"
+        },
+        {
+          "id": "4d4e4f04-5051-4c04-9d04-444444444404",
+          "exampleItem": "I'm done arguing about this subject.",
+          "intent": "done"
+        },
+        {
+          "id": "4d4e4f05-5051-4c05-9d05-444444444405",
+          "exampleItem": "I'm done putting up with this kind of behavior.",
+          "intent": "done"
+        },
+        {
+          "id": "4d4e4f06-5051-4c06-9d06-444444444406",
+          "exampleItem": "I'm done chasing after people who don't care.",
+          "intent": "done"
+        },
+        {
+          "id": "4d4e4f07-5051-4c07-9d07-444444444407",
+          "exampleItem": "I'm done making the same mistakes.",
+          "intent": "done"
+        },
+        {
+          "id": "4d4e4f08-5051-4c08-9d08-444444444408",
+          "exampleItem": "I'm done complaining, and I'm going to start taking action.",
+          "intent": "done"
+        },
+        {
+          "id": "4d4e4f09-5051-4c09-9d09-444444444409",
+          "exampleItem": "I'm done discussing this problem for today.",
+          "intent": "done"
+        },
+        {
+          "id": "4d4e4f0a-5051-4c0a-9d0a-44444444440a",
+          "exampleItem": "I'm done trying to convince anyone.",
+          "intent": "done"
+        },
+        {
+          "id": "4d4e4f0b-5051-4c0b-9d0b-44444444440b",
+          "exampleItem": "I'm done dealing with this situation.",
+          "intent": "done"
+        },
+        {
+          "id": "4d4e4f0c-5051-4c0c-9d0c-44444444440c",
+          "exampleItem": "I'm done doing the same thing and expecting different results.",
+          "intent": "done"
+        }
+      ]
+    },
+    {
+      "id": "estou-farto-de-be-fed-up-with-9a5c13e4-6b82-4da4-9f36-7c8e0a24b953",
+      "intention": "I'm fed up with... / I've had enough of... / I've reached my limit with...",
+      "pattern": "subject + be + fed up with + verb-ing / noun",
+      "description": "Expresses accumulated frustration, a loss of patience, or persistent dissatisfaction with a situation that has exceeded the speaker's tolerance. In American English, BE FED UP WITH + VERB-ING / NOUN communicates that someone has put up with a situation long enough and is deeply dissatisfied. It fits personal complaints, conflict, workplace problems, and recurring situations. It is close to BE SICK OF, but often emphasizes frustration building up and patience reaching its limit. It can suggest a need for change without automatically meaning that a decision to stop has been made.",
+      "category": "expressions",
+      "searchTerms": [
+        "I'm fed up with",
+        "fed up with",
+        "I've had enough of",
+        "I've reached my limit",
+        "my patience has run out",
+        "I've lost patience with",
+        "I've had it",
+        "completely fed up",
+        "totally fed up"
+      ],
+      "validationPatterns": [
+        "\\bfed\\s+up\\s+with\\s+\\S+"
+      ],
+      "tags": [
+        "sentence-builder",
+        "language-chunk",
+        "spoken-English",
+        "American-English",
+        "having-had-enough",
+        "limits-of-patience",
+        "accumulated-frustration",
+        "dissatisfaction",
+        "complaints",
+        "venting",
+        "expressing-feelings",
+        "everyday-conversation",
+        "workplace-communication"
+      ],
+      "related": [],
+      "structure": "MAIN STRUCTURE: SUBJECT + BE + FED UP WITH + VERB-ING / NOUN. AFFIRMATIVE: 'I'm fed up with waiting'. INTENSIFICATION: 'I'm completely fed up with this situation'. PAST: 'I was fed up with the constant delays'. QUESTION: 'Are you fed up with dealing with the same problems?' NEGATIVE: 'I'm not fed up with my job'. VARIATION: 'I've had enough of this' can express a similar limit using a different structure. DISTINCTION: BE TIRED OF may express moderate dissatisfaction; BE SICK OF highlights intense irritation; BE FED UP WITH emphasizes accumulated frustration and lost patience after repeated negative experiences. BE DONE + VERB-ING communicates completion or a decision to stop. GRAMMAR: use VERB-ING or a noun after WITH: 'I'm fed up with dealing with this problem', not 'I'm fed up with to deal with this problem'. REGISTER: common in everyday speech but emotionally strong. It can be used at work, although a more diplomatic form may be preferable when strong dissatisfaction is not intended.",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "3c3d3e01-4f40-4b01-8c01-333333333301",
+          "exampleItem": "I'm fed up with waiting for a solution.",
+          "intent": "fed up with"
+        },
+        {
+          "id": "3c3d3e02-4f40-4b02-8c02-333333333302",
+          "exampleItem": "I'm fed up with dealing with the same problems.",
+          "intent": "fed up with"
+        },
+        {
+          "id": "3c3d3e03-4f40-4b03-8c03-333333333303",
+          "exampleItem": "I'm fed up with this situation.",
+          "intent": "fed up with"
+        },
+        {
+          "id": "3c3d3e04-4f40-4b04-8c04-333333333304",
+          "exampleItem": "I'm fed up with promises that are never kept.",
+          "intent": "fed up with"
+        },
+        {
+          "id": "3c3d3e05-4f40-4b05-8c05-333333333305",
+          "exampleItem": "I'm fed up with working without any recognition.",
+          "intent": "fed up with"
+        },
+        {
+          "id": "3c3d3e06-4f40-4b06-8c06-333333333306",
+          "exampleItem": "I'm fed up with last-minute changes.",
+          "intent": "fed up with"
+        },
+        {
+          "id": "3c3d3e07-4f40-4b07-8c07-333333333307",
+          "exampleItem": "I'm fed up with these constant delays.",
+          "intent": "fed up with"
+        },
+        {
+          "id": "3c3d3e08-4f40-4b08-8c08-333333333308",
+          "exampleItem": "I'm completely fed up with solving problems that could have been avoided.",
+          "intent": "fed up with"
+        },
+        {
+          "id": "3c3d3e09-4f40-4b09-8c09-333333333309",
+          "exampleItem": "I'm fed up with this lack of organization.",
+          "intent": "fed up with"
+        },
+        {
+          "id": "3c3d3e0a-4f40-4b0a-8c0a-33333333330a",
+          "exampleItem": "I'm fed up with attending meetings where no decisions are made.",
+          "intent": "fed up with"
+        },
+        {
+          "id": "3c3d3e0b-4f40-4b0b-8c0b-33333333330b",
+          "exampleItem": "Are you fed up with hearing the same justifications too?",
+          "intent": "fed up with"
+        },
+        {
+          "id": "3c3d3e0c-4f40-4b0c-8c0c-33333333330c",
+          "exampleItem": "I'm fed up with having to explain the same thing every week.",
+          "intent": "fed up with"
+        }
+      ]
+    },
+    {
+      "id": "estou-de-saco-cheio-be-sick-of-8f4b02d3-5a71-4c93-8e25-6b7d9f13a842",
+      "intention": "I'm sick of... / I can't take... anymore / I can't stand... anymore",
+      "pattern": "subject + be + sick of + verb-ing / noun",
+      "description": "Expresses intense irritation, impatience, or strong dissatisfaction with a situation, behavior, or activity that has become unbearable or very unpleasant. In informal American English, BE SICK OF + VERB-ING / NOUN naturally conveys frustration that is generally stronger than BE TIRED OF. Use it to complain about repetitive situations, other people's behavior, persistent problems, and negative experiences. Depending on context, it can sound emotionally strong or confrontational. It does not necessarily refer to physical illness.",
+      "category": "expressions",
+      "searchTerms": [
+        "I'm sick of",
+        "sick of",
+        "I can't take it anymore",
+        "I can't stand it anymore",
+        "I've lost patience",
+        "I've had enough of this",
+        "enough of this situation",
+        "I'm irritated by",
+        "so sick of",
+        "sick and tired of"
+      ],
+      "validationPatterns": [
+        "\\bsick(?:\\s+and\\s+tired)?\\s+of\\s+\\S+"
+      ],
+      "tags": [
+        "sentence-builder",
+        "language-chunk",
+        "spoken-English",
+        "American-English",
+        "intense-frustration",
+        "irritation",
+        "impatience",
+        "complaints",
+        "venting",
+        "informal-expressions",
+        "feelings",
+        "everyday-conversation"
+      ],
+      "related": [],
+      "structure": "MAIN STRUCTURE: SUBJECT + BE + SICK OF + VERB-ING / NOUN. AFFIRMATIVE: 'I'm sick of waiting'. INTENSIFICATION: 'I'm so sick of hearing excuses'. NEGATIVE: 'I'm not sick of this job'. QUESTION: 'Are you sick of dealing with this problem?' PAST: 'I was sick of hearing the same excuses'. DISTINCTION: BE TIRED OF conveys weariness or frustration; BE SICK OF usually expresses stronger irritation. BE FED UP WITH also expresses frustration, often suggesting that patience has reached its limit. BE DONE indicates completion or a decision to stop. GRAMMAR: use VERB-ING after OF: 'I'm sick of waiting', not 'I'm sick of to wait'. REGISTER: informal and potentially strong; BE TIRED OF may be more diplomatic in sensitive professional contexts. MEANING: distinguish SICK OF from BE SICK, which can refer to illness. 'I'm sick and tired of...' is an even more emphatic idiomatic form.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "2b2c2d01-3e3f-4a01-9b01-222222222201",
+          "exampleItem": "I'm sick of waiting.",
+          "intent": "sick of"
+        },
+        {
+          "id": "2b2c2d02-3e3f-4a02-9b02-222222222202",
+          "exampleItem": "I'm sick of hearing these excuses.",
+          "intent": "sick of"
+        },
+        {
+          "id": "2b2c2d03-3e3f-4a03-9b03-222222222203",
+          "exampleItem": "I'm sick of promises that are never kept.",
+          "intent": "sick of"
+        },
+        {
+          "id": "2b2c2d04-3e3f-4a04-9b04-222222222204",
+          "exampleItem": "I'm sick of this noise.",
+          "intent": "sick of"
+        },
+        {
+          "id": "2b2c2d05-3e3f-4a05-9b05-222222222205",
+          "exampleItem": "I'm sick of arguing about the same thing.",
+          "intent": "sick of"
+        },
+        {
+          "id": "2b2c2d06-3e3f-4a06-9b06-222222222206",
+          "exampleItem": "I'm sick of these endless meetings.",
+          "intent": "sick of"
+        },
+        {
+          "id": "2b2c2d07-3e3f-4a07-9b07-222222222207",
+          "exampleItem": "I'm sick of people who don't keep their word.",
+          "intent": "sick of"
+        },
+        {
+          "id": "2b2c2d08-3e3f-4a08-9b08-222222222208",
+          "exampleItem": "I'm sick of this kind of behavior.",
+          "intent": "sick of"
+        },
+        {
+          "id": "2b2c2d09-3e3f-4a09-9b09-222222222209",
+          "exampleItem": "I'm sick of correcting the same mistakes.",
+          "intent": "sick of"
+        },
+        {
+          "id": "2b2c2d0a-3e3f-4a0a-9b0a-22222222220a",
+          "exampleItem": "I'm sick of hearing complaints all day long.",
+          "intent": "sick of"
+        },
+        {
+          "id": "2b2c2d0b-3e3f-4a0b-9b0b-22222222220b",
+          "exampleItem": "Are you sick of this situation too?",
+          "intent": "sick of"
+        },
+        {
+          "id": "2b2c2d0c-3e3f-4a0c-9b0c-22222222220c",
+          "exampleItem": "I'm completely sick of wasting my time on this.",
+          "intent": "sick of"
+        }
+      ]
+    },
+    {
+      "id": "estou-cansado-de-be-tired-of-7e3a91c2-4f60-4b82-9d14-5a6c8e02f731",
+      "intention": "I'm tired of... / I've grown tired of... / I'm already tired of...",
+      "pattern": "subject + be / get / grow + tired of + verb-ing / noun",
+      "description": "Expresses emotional weariness, dissatisfaction, or accumulated frustration with a recurring activity, behavior, or situation. In American English, BE TIRED OF + VERB-ING / NOUN naturally communicates that something has become unpleasant, repetitive, or draining. It ranges from moderate dissatisfaction to substantial frustration without necessarily implying a decision to stop. BE can be used in the present, past, or future. GET TIRED OF emphasizes becoming weary of something. Do not automatically confuse this expression with physical fatigue caused by an activity.",
+      "category": "expressions",
+      "searchTerms": [
+        "I'm tired of",
+        "I've grown tired of",
+        "I've gotten tired of",
+        "I'm already tired of",
+        "getting tired of",
+        "tired of waiting",
+        "tired of trying",
+        "tired of hearing",
+        "tired of repeating",
+        "tired of the same thing"
+      ],
+      "validationPatterns": [
+        "\\btired\\s+of\\s+\\S+"
+      ],
+      "tags": [
+        "sentence-builder",
+        "language-chunk",
+        "spoken-English",
+        "American-English",
+        "expressing-frustration",
+        "expressing-weariness",
+        "dissatisfaction",
+        "repetition",
+        "feelings",
+        "everyday-conversation",
+        "small-talk",
+        "workplace-communication"
+      ],
+      "related": [],
+      "structure": "MAIN STRUCTURE: SUBJECT + BE + TIRED OF + VERB-ING / NOUN. AFFIRMATIVE: 'I'm tired of waiting'. NEGATIVE: 'I'm not tired of studying English'. QUESTION: 'Are you tired of doing the same thing?' PAST: 'I was tired of waiting'. CHANGE OF STATE: 'I got tired of waiting'. INTENSIFIERS: REALLY, SO, COMPLETELY, and ABSOLUTELY can increase the strength: 'I'm really tired of making the same mistakes'. DISTINCTION: BE TIRED OF expresses frustration or weariness without necessarily implying that the activity has stopped. BE SICK OF is generally stronger and expresses irritation. BE FED UP WITH emphasizes accumulated frustration. BE DONE + VERB-ING indicates completion or a decision not to continue. GRAMMAR: use VERB-ING after OF, never TO + INFINITIVE: 'I'm tired of waiting', not 'I'm tired of to wait'. PHYSICAL FATIGUE: 'I'm tired from working all day' describes fatigue caused by work, while 'I'm tired of working all day' expresses dissatisfaction with the routine. INTENSIFICATION: REALLY or SO is often more natural than LITERALLY when the intended meaning is emotional emphasis.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "1a1b1c01-2d2e-4f01-8a01-111111111101",
+          "exampleItem": "I'm tired of waiting.",
+          "intent": "tired of"
+        },
+        {
+          "id": "1a1b1c02-2d2e-4f02-8a02-111111111102",
+          "exampleItem": "I've grown tired of making the same mistakes.",
+          "intent": "tired of"
+        },
+        {
+          "id": "1a1b1c03-2d2e-4f03-8a03-111111111103",
+          "exampleItem": "I'm tired of hearing the same excuses.",
+          "intent": "tired of"
+        },
+        {
+          "id": "1a1b1c04-2d2e-4f04-8a04-111111111104",
+          "exampleItem": "I'm already tired of repeating the same thing.",
+          "intent": "tired of"
+        },
+        {
+          "id": "1a1b1c05-2d2e-4f05-8a05-111111111105",
+          "exampleItem": "I'm tired of attending unproductive meetings.",
+          "intent": "tired of"
+        },
+        {
+          "id": "1a1b1c06-2d2e-4f06-8a06-111111111106",
+          "exampleItem": "I've grown tired of trying to solve everything on my own.",
+          "intent": "tired of"
+        },
+        {
+          "id": "1a1b1c07-2d2e-4f07-8a07-111111111107",
+          "exampleItem": "I'm tired of dealing with this problem.",
+          "intent": "tired of"
+        },
+        {
+          "id": "1a1b1c08-2d2e-4f08-8a08-111111111108",
+          "exampleItem": "I'm really tired of wasting time.",
+          "intent": "tired of"
+        },
+        {
+          "id": "1a1b1c09-2d2e-4f09-8a09-111111111109",
+          "exampleItem": "I'm so tired of hearing empty promises.",
+          "intent": "tired of"
+        },
+        {
+          "id": "1a1b1c0a-2d2e-4f0a-8a0a-11111111110a",
+          "exampleItem": "I'm tired of this situation.",
+          "intent": "tired of"
+        },
+        {
+          "id": "1a1b1c0b-2d2e-4f0b-8a0b-11111111110b",
+          "exampleItem": "Are you tired of always doing the same thing?",
+          "intent": "tired of"
+        },
+        {
+          "id": "1a1b1c0c-2d2e-4f0c-8a0c-11111111110c",
+          "exampleItem": "I'm not tired of studying English, but I need to vary the exercises.",
+          "intent": "tired of"
         }
       ]
     }
