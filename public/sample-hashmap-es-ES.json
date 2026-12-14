@@ -6,7 +6,7 @@
     "language": "es-ES",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1349,
+    "totalIntentions": 1351,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -59099,6 +59099,275 @@
       "category": "expressions",
       "level": "B1",
       "related": []
+    },
+    {
+      "id": "em-cima-da-hora-at-the-last-minute-33d4d41c-e61e-4dfe-b494-5174c3611108",
+      "intention": "A última hora",
+      "pattern": "sujeto + verbo + complemento opcional + a última hora",
+      "description": "Indica que algo ocurrió cuando quedaba poquísimo tiempo. Puede transmitir sorpresa o molestia por la falta de antelación.",
+      "searchTerms": [
+        "a última hora",
+        "en el último momento",
+        "en el último minuto",
+        "tan a última hora",
+        "avisar a última hora",
+        "con poca antelación"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])a\\s+última\\s+hora(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "inglés-americano",
+        "tiempo",
+        "falta-de-antelación",
+        "conversación-cotidiana"
+      ],
+      "structure": "AT THE LAST MINUTE suele aparecer al final de la frase, como en 'She changed her mind at the last minute' (Cambió de opinión a última hora). Para decir que alguien dejó algo para el último momento, se usa UNTIL THE LAST MINUTE, como en 'I left it until the last minute' (Lo dejé para el último momento). Delante de un sustantivo se usa LAST-MINUTE con guion, como en 'a last-minute change' (un cambio de última hora).",
+      "examples": [
+        {
+          "id": "b140652a-85c8-4bf0-93ad-19432ca238a3",
+          "exampleItem": "Canceló la reunión a última hora.",
+          "intent": "a última hora"
+        },
+        {
+          "id": "c805b2d9-424f-4d2e-8125-88feb7de3b8b",
+          "exampleItem": "Cambió de opinión a última hora.",
+          "intent": "a última hora"
+        },
+        {
+          "id": "3b2515b3-18c9-4848-ae54-e1528b130959",
+          "exampleItem": "Siempre me avisas a última hora.",
+          "intent": "a última hora"
+        },
+        {
+          "id": "f0c0518b-6d6c-4877-929a-1a64964b1e11",
+          "exampleItem": "Decidimos viajar a última hora.",
+          "intent": "a última hora"
+        },
+        {
+          "id": "f8d7d8e4-f2ef-43d5-91b0-faf7e03bc21e",
+          "exampleItem": "Mi jefe me lo pidió a última hora.",
+          "intent": "a última hora"
+        },
+        {
+          "id": "1f90d738-7177-439d-9aef-6544877b5d99",
+          "exampleItem": "Tuve que cambiar todos mis planes a última hora.",
+          "intent": "a última hora"
+        },
+        {
+          "id": "aea501a0-c315-4509-98ae-87b8741032b8",
+          "exampleItem": "¿Por qué me lo has contado a última hora?",
+          "intent": "a última hora"
+        },
+        {
+          "id": "c11fd204-3bde-47ec-8279-0d5026521a5a",
+          "exampleItem": "No me gusta hacer las cosas a última hora.",
+          "intent": "a última hora"
+        },
+        {
+          "id": "3f3ae85b-b1d3-462c-b791-e3d939df27b1",
+          "exampleItem": "La compañía aérea cambió la puerta de embarque a última hora.",
+          "intent": "a última hora"
+        },
+        {
+          "id": "c44669fc-52e3-479b-b25c-def93164c13d",
+          "exampleItem": "Al final compré el regalo a última hora.",
+          "intent": "a última hora"
+        },
+        {
+          "id": "a9aac64f-3cba-4bb4-84df-15c6e78be717",
+          "exampleItem": "¿A quién se le ocurrió cambiar el itinerario a última hora?",
+          "intent": "a última hora"
+        },
+        {
+          "id": "5a1da55c-0ec1-4057-bad2-2adf9f4d6ea3",
+          "exampleItem": "Dos amigos se echaron atrás con el viaje a última hora.",
+          "intent": "a última hora"
+        },
+        {
+          "id": "9e45384a-c8bd-4917-89c7-fbd9df32c7d6",
+          "exampleItem": "¿Se podrá reservar una mesa así, tan a última hora?",
+          "intent": "a última hora"
+        },
+        {
+          "id": "d2285e1e-1601-4a1d-999f-18c7ecf02136",
+          "exampleItem": "Decidimos salir a cenar a última hora.",
+          "intent": "a última hora"
+        },
+        {
+          "id": "c549ddfe-79d7-4db0-9bb9-018e806353d5",
+          "exampleItem": "Perdona por avisarte tan a última hora.",
+          "intent": "a última hora"
+        },
+        {
+          "id": "5d52117b-e39e-4bbb-a650-b9f19b99a652",
+          "exampleItem": "El cliente pidió otro cambio a última hora.",
+          "intent": "a última hora"
+        },
+        {
+          "id": "72301d3d-7ee9-423c-be1b-9a59da83e489",
+          "exampleItem": "Tuve que encontrar a alguien para sustituirme a última hora.",
+          "intent": "a última hora"
+        },
+        {
+          "id": "1d187ac6-eb65-4c5a-bdad-a256ed679dab",
+          "exampleItem": "Anunciaron el cambio de horario a última hora.",
+          "intent": "a última hora"
+        },
+        {
+          "id": "3b1ae0be-c34b-4bff-9f0c-d622fbd1514f",
+          "exampleItem": "¿Alguna vez has tenido que preparar una presentación a última hora?",
+          "intent": "a última hora"
+        },
+        {
+          "id": "eb986379-ecf6-4419-b7c8-75f8ca586fd4",
+          "exampleItem": "Casi no fui a la fiesta porque me invitaron a última hora.",
+          "intent": "a última hora"
+        }
+      ],
+      "category": "chunk",
+      "level": "B1",
+      "related": [
+        "until-the-last-minute",
+        "na-ultima-hora-at-the-eleventh-hour-8f2c71a4-6d39-4e85-b120-93a7c54d8e16"
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "bem-a-tempo-just-in-time-6e17a460-911d-4162-a96c-f7e36927bc67",
+      "intention": "Justo a tiempo",
+      "pattern": "sujeto + verbo + justo a tiempo (de + infinitivo / para + evento)",
+      "description": "Indica que alguien consiguió hacer algo cuando casi era demasiado tarde. Destaca el resultado y el poco tiempo que quedaba.",
+      "searchTerms": [
+        "justo a tiempo",
+        "justo en el momento oportuno",
+        "a tiempo por los pelos",
+        "por poco lo pierdo",
+        "justo a tiempo de",
+        "justo a tiempo para"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])justo\\s+a\\s+tiempo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "inglés-americano",
+        "tiempo",
+        "plazo-ajustado",
+        "conversación-cotidiana"
+      ],
+      "structure": "JUST IN TIME significa 'justo a tiempo'. Se usa JUST IN TIME TO + VERBO para indicar lo que fue posible hacer, como en 'I got there just in time to catch the last bus' (Llegué justo a tiempo de coger el último autobús). Se usa JUST IN TIME FOR + SUSTANTIVO para mencionar un evento, como en 'We arrived just in time for the show' (Llegamos justo a tiempo para el espectáculo). Si el contexto ya está claro, basta con decir 'You got here just in time!' (¡Has llegado justo a tiempo!). ON TIME indica puntualidad.",
+      "examples": [
+        {
+          "id": "d452af89-51a6-4835-9521-f3fb09cca215",
+          "exampleItem": "Llegué justo a tiempo de coger el último autobús.",
+          "intent": "justo a tiempo"
+        },
+        {
+          "id": "da59676e-50a3-480c-ad48-71207b5b548b",
+          "exampleItem": "Me desperté justo a tiempo de conectarme a la reunión.",
+          "intent": "justo a tiempo"
+        },
+        {
+          "id": "f428b9d7-2026-4753-820a-881138d0117c",
+          "exampleItem": "¡Has llegado justo a tiempo de ver el gol!",
+          "intent": "justo a tiempo"
+        },
+        {
+          "id": "2baaed76-5bf7-4aa8-b686-152f4c8a9fbb",
+          "exampleItem": "Conseguí guardar el archivo justo a tiempo, segundos antes de que se bloqueara el ordenador.",
+          "intent": "justo a tiempo"
+        },
+        {
+          "id": "7f8df111-e1b0-45dc-96f9-d47c2b20df4c",
+          "exampleItem": "El taxi llegó justo a tiempo para que cogiéramos el vuelo.",
+          "intent": "justo a tiempo"
+        },
+        {
+          "id": "05a2d9bf-8e8d-459d-90c6-f72fc27afdb1",
+          "exampleItem": "Me avisó justo a tiempo de evitar la carretera cortada.",
+          "intent": "justo a tiempo"
+        },
+        {
+          "id": "bcea0b1c-a916-4667-a8b0-06b06c5f698f",
+          "exampleItem": "Volvimos justo a tiempo de ver la puesta de sol.",
+          "intent": "justo a tiempo"
+        },
+        {
+          "id": "b58843ee-cbe8-4f9a-93e9-9200844f9ad6",
+          "exampleItem": "El profesor entró en el aula justo a tiempo de oír la última pregunta.",
+          "intent": "justo a tiempo"
+        },
+        {
+          "id": "fdd8c92a-fd0e-4bfa-93c6-37ff0f1d6caf",
+          "exampleItem": "Volvió la conexión a internet justo a tiempo para que pudiera hacer la entrevista.",
+          "intent": "justo a tiempo"
+        },
+        {
+          "id": "18ab7e6a-17f4-4364-afd6-14544a694b2c",
+          "exampleItem": "Saqué el bizcocho del horno justo a tiempo. Un minuto más y se habría quemado.",
+          "intent": "justo a tiempo"
+        },
+        {
+          "id": "1ba95839-9a0a-4cc9-810e-35946fef18d5",
+          "exampleItem": "Llegamos justo a tiempo para el comienzo del concierto.",
+          "intent": "justo a tiempo"
+        },
+        {
+          "id": "7b782130-094f-44a8-96da-f4669314f43b",
+          "exampleItem": "Recibí el pago justo a tiempo de abonar la factura sin intereses.",
+          "intent": "justo a tiempo"
+        },
+        {
+          "id": "dd76ae58-ffa1-4b6a-b72f-2547b64d6714",
+          "exampleItem": "Agarré el vaso justo a tiempo de evitar que cayera al suelo.",
+          "intent": "justo a tiempo"
+        },
+        {
+          "id": "9055ff08-e800-4ec4-8602-bc8bdf44960d",
+          "exampleItem": "Has llamado justo a tiempo. Estaba a punto de salir.",
+          "intent": "justo a tiempo"
+        },
+        {
+          "id": "7e8af009-15e3-4e94-86e9-14bfa91d61c4",
+          "exampleItem": "Encontré mi pasaporte justo a tiempo de embarcar.",
+          "intent": "justo a tiempo"
+        },
+        {
+          "id": "8899b0aa-aaad-4f02-9dff-4acfa04ee429",
+          "exampleItem": "Dejó de llover justo a tiempo para la ceremonia al aire libre.",
+          "intent": "justo a tiempo"
+        },
+        {
+          "id": "5d770d8e-fd3e-4c6d-89b4-97462fb38bad",
+          "exampleItem": "Conseguí abrir la cámara justo a tiempo de grabar los primeros pasos de mi hijo.",
+          "intent": "justo a tiempo"
+        },
+        {
+          "id": "ecddb3fa-ce2e-41f7-bc65-c85e5c718dcb",
+          "exampleItem": "El mecánico terminó el trabajo justo a tiempo para el viaje en moto.",
+          "intent": "justo a tiempo"
+        },
+        {
+          "id": "fc3dfcb4-bce4-4225-9fee-b3d6119bf4af",
+          "exampleItem": "La ambulancia llegó justo a tiempo de salvarle la vida.",
+          "intent": "justo a tiempo"
+        },
+        {
+          "id": "6d55793e-4131-4118-bbaf-e50801062799",
+          "exampleItem": "Entré en la sala de HelloTalk justo a tiempo de participar en la última ronda.",
+          "intent": "justo a tiempo"
+        }
+      ],
+      "category": "chunk",
+      "level": "B1",
+      "related": [],
+      "allowLanguageChunkPractice": true
     }
   ]
 }

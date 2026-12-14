@@ -6,7 +6,7 @@
     "language": "en-US",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1349,
+    "totalIntentions": 1351,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -82972,6 +82972,275 @@
           "intent": "The best part is that"
         }
       ]
+    },
+    {
+      "id": "em-cima-da-hora-at-the-last-minute-33d4d41c-e61e-4dfe-b494-5174c3611108",
+      "intention": "At the last minute",
+      "pattern": "subject + verb + optional complement + at the last minute",
+      "description": "Indicates that something happened when very little time remained. It can convey surprise or annoyance at the lack of advance notice.",
+      "category": "chunk",
+      "searchTerms": [
+        "at the last minute",
+        "at the very last minute",
+        "at the last moment",
+        "so last-minute",
+        "letting someone know at the last minute",
+        "with little notice"
+      ],
+      "validationPatterns": [
+        "\\bat\\s+the\\s+last\\s+minute\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "spoken-English",
+        "American-English",
+        "time",
+        "lack-of-notice",
+        "everyday-conversation"
+      ],
+      "related": [
+        "until-the-last-minute",
+        "na-ultima-hora-at-the-eleventh-hour-8f2c71a4-6d39-4e85-b120-93a7c54d8e16"
+      ],
+      "structure": "AT THE LAST MINUTE often comes at the end of a sentence, as in 'She changed her mind at the last minute.' To say that someone postponed something until the final moment, use UNTIL THE LAST MINUTE: 'I left it until the last minute.' Before a noun, use the hyphenated adjective LAST-MINUTE, as in 'a last-minute change'.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "b140652a-85c8-4bf0-93ad-19432ca238a3",
+          "exampleItem": "He canceled the meeting at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "c805b2d9-424f-4d2e-8125-88feb7de3b8b",
+          "exampleItem": "She changed her mind at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "3b2515b3-18c9-4848-ae54-e1528b130959",
+          "exampleItem": "You always let me know at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "f0c0518b-6d6c-4877-929a-1a64964b1e11",
+          "exampleItem": "We decided to take the trip at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "f8d7d8e4-f2ef-43d5-91b0-faf7e03bc21e",
+          "exampleItem": "My boss asked me to do this at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "1f90d738-7177-439d-9aef-6544877b5d99",
+          "exampleItem": "I had to change all my plans at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "aea501a0-c315-4509-98ae-87b8741032b8",
+          "exampleItem": "Why did you only tell me about this at the last minute?",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "c11fd204-3bde-47ec-8279-0d5026521a5a",
+          "exampleItem": "I don't like doing things at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "3f3ae85b-b1d3-462c-b791-e3d939df27b1",
+          "exampleItem": "The airline changed the boarding gate at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "c44669fc-52e3-479b-b25c-def93164c13d",
+          "exampleItem": "I ended up buying the gift at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "a9aac64f-3cba-4bb4-84df-15c6e78be717",
+          "exampleItem": "Whose idea was it to change the itinerary at the last minute?",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "5a1da55c-0ec1-4057-bad2-2adf9f4d6ea3",
+          "exampleItem": "Two friends backed out of the trip at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "9e45384a-c8bd-4917-89c7-fbd9df32c7d6",
+          "exampleItem": "Do you think we can book a table at the last minute like this?",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "d2285e1e-1601-4a1d-999f-18c7ecf02136",
+          "exampleItem": "We decided to go out for dinner at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "c549ddfe-79d7-4db0-9bb9-018e806353d5",
+          "exampleItem": "Sorry for letting you know at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "5d52117b-e39e-4bbb-a650-b9f19b99a652",
+          "exampleItem": "The client requested one more change at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "72301d3d-7ee9-423c-be1b-9a59da83e489",
+          "exampleItem": "I had to find someone to cover for me at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "1d187ac6-eb65-4c5a-bdad-a256ed679dab",
+          "exampleItem": "They announced the schedule change at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "3b1ae0be-c34b-4bff-9f0c-d622fbd1514f",
+          "exampleItem": "Have you ever had to prepare a presentation at the last minute?",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "eb986379-ecf6-4419-b7c8-75f8ca586fd4",
+          "exampleItem": "I almost didn't go to the party because they invited me at the last minute.",
+          "intent": "at the last minute"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "bem-a-tempo-just-in-time-6e17a460-911d-4162-a96c-f7e36927bc67",
+      "intention": "Just in time",
+      "pattern": "subject + verb + just in time (to + verb / for + event)",
+      "description": "Indicates that someone managed to do something when it was almost too late. The focus is on the successful outcome and how little time was left.",
+      "category": "chunk",
+      "searchTerms": [
+        "just in time",
+        "just at the right moment",
+        "barely in time",
+        "almost missed it",
+        "just in time to",
+        "just in time for"
+      ],
+      "validationPatterns": [
+        "\\bjust\\s+in\\s+time\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "spoken-English",
+        "American-English",
+        "time",
+        "tight-deadline",
+        "everyday-conversation"
+      ],
+      "related": [],
+      "structure": "JUST IN TIME means that something happens before it is too late, with very little time to spare. Use JUST IN TIME TO + VERB to state what became possible: 'I got there just in time to catch the last bus.' Use JUST IN TIME FOR + NOUN to name an event: 'We arrived just in time for the show.' When the context is clear, the phrase can stand alone: 'You got here just in time!' ON TIME refers to punctuality.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "d452af89-51a6-4835-9521-f3fb09cca215",
+          "exampleItem": "I got there just in time to catch the last bus.",
+          "intent": "just in time"
+        },
+        {
+          "id": "da59676e-50a3-480c-ad48-71207b5b548b",
+          "exampleItem": "I woke up just in time to join the meeting.",
+          "intent": "just in time"
+        },
+        {
+          "id": "f428b9d7-2026-4753-820a-881138d0117c",
+          "exampleItem": "You got here just in time to see the goal!",
+          "intent": "just in time"
+        },
+        {
+          "id": "2baaed76-5bf7-4aa8-b686-152f4c8a9fbb",
+          "exampleItem": "I managed to save the file just in time, seconds before the computer froze.",
+          "intent": "just in time"
+        },
+        {
+          "id": "7f8df111-e1b0-45dc-96f9-d47c2b20df4c",
+          "exampleItem": "The taxi arrived just in time for us to catch the flight.",
+          "intent": "just in time"
+        },
+        {
+          "id": "05a2d9bf-8e8d-459d-90c6-f72fc27afdb1",
+          "exampleItem": "She warned me just in time to avoid the closed road.",
+          "intent": "just in time"
+        },
+        {
+          "id": "bcea0b1c-a916-4667-a8b0-06b06c5f698f",
+          "exampleItem": "We got back just in time to watch the sunset.",
+          "intent": "just in time"
+        },
+        {
+          "id": "b58843ee-cbe8-4f9a-93e9-9200844f9ad6",
+          "exampleItem": "The teacher came into the classroom just in time to hear the last question.",
+          "intent": "just in time"
+        },
+        {
+          "id": "fdd8c92a-fd0e-4bfa-93c6-37ff0f1d6caf",
+          "exampleItem": "The internet came back just in time for me to do the interview.",
+          "intent": "just in time"
+        },
+        {
+          "id": "18ab7e6a-17f4-4364-afd6-14544a694b2c",
+          "exampleItem": "I took the cake out of the oven just in time. Another minute and it would have burned.",
+          "intent": "just in time"
+        },
+        {
+          "id": "1ba95839-9a0a-4cc9-810e-35946fef18d5",
+          "exampleItem": "We arrived just in time for the start of the show.",
+          "intent": "just in time"
+        },
+        {
+          "id": "7b782130-094f-44a8-96da-f4669314f43b",
+          "exampleItem": "The payment came through just in time for me to pay the bill without incurring interest.",
+          "intent": "just in time"
+        },
+        {
+          "id": "dd76ae58-ffa1-4b6a-b72f-2547b64d6714",
+          "exampleItem": "I caught the glass just in time to keep it from hitting the floor.",
+          "intent": "just in time"
+        },
+        {
+          "id": "9055ff08-e800-4ec4-8602-bc8bdf44960d",
+          "exampleItem": "You called just in time. I was about to leave.",
+          "intent": "just in time"
+        },
+        {
+          "id": "7e8af009-15e3-4e94-86e9-14bfa91d61c4",
+          "exampleItem": "I found my passport just in time to board.",
+          "intent": "just in time"
+        },
+        {
+          "id": "8899b0aa-aaad-4f02-9dff-4acfa04ee429",
+          "exampleItem": "The rain stopped just in time for the outdoor ceremony.",
+          "intent": "just in time"
+        },
+        {
+          "id": "5d770d8e-fd3e-4c6d-89b4-97462fb38bad",
+          "exampleItem": "I managed to open the camera app just in time to record my son's first steps.",
+          "intent": "just in time"
+        },
+        {
+          "id": "ecddb3fa-ce2e-41f7-bc65-c85e5c718dcb",
+          "exampleItem": "The mechanic finished the work just in time for the motorcycle trip.",
+          "intent": "just in time"
+        },
+        {
+          "id": "fc3dfcb4-bce4-4225-9fee-b3d6119bf4af",
+          "exampleItem": "The ambulance arrived just in time to save his life.",
+          "intent": "just in time"
+        },
+        {
+          "id": "6d55793e-4131-4118-bbaf-e50801062799",
+          "exampleItem": "I joined the HelloTalk room just in time to take part in the last round.",
+          "intent": "just in time"
+        }
+      ],
+      "allowLanguageChunkPractice": true
     }
   ]
 }

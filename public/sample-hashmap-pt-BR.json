@@ -6,7 +6,7 @@
     "language": "pt-BR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1348,
+    "totalIntentions": 1350,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -59018,6 +59018,275 @@
           "id": "9fe58e58-3ef2-406c-ad36-e5745d3a4b59",
           "exampleItem": "O melhor de tudo é que não precisei abrir mão da qualidade para economizar.",
           "intent": "O melhor de tudo é que"
+        }
+      ]
+    },
+    {
+      "id": "em-cima-da-hora-at-the-last-minute-33d4d41c-e61e-4dfe-b494-5174c3611108",
+      "intention": "Em cima da hora",
+      "pattern": "sujeito + verbo + complemento opcional + em cima da hora",
+      "description": "Indica que algo aconteceu quando restava pouquíssimo tempo. Pode transmitir surpresa ou incômodo pela falta de antecedência.",
+      "category": "chunk",
+      "searchTerms": [
+        "em cima da hora",
+        "na última hora",
+        "no último momento",
+        "tão em cima da hora",
+        "avisar em cima da hora",
+        "com pouca antecedência"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])em\\s+cima\\s+da\\s+hora(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "inglês-americano",
+        "tempo",
+        "falta-de-antecedência",
+        "conversação-cotidiana"
+      ],
+      "related": [
+        "until-the-last-minute",
+        "na-ultima-hora-at-the-eleventh-hour-8f2c71a4-6d39-4e85-b120-93a7c54d8e16"
+      ],
+      "structure": "AT THE LAST MINUTE costuma aparecer no fim da frase, como em 'She changed her mind at the last minute.' Para dizer que alguém deixou algo para a última hora, use UNTIL THE LAST MINUTE, como em 'I left it until the last minute.' Antes de um substantivo, use LAST-MINUTE com hífen, como em 'a last-minute change'.",
+      "level": "B1",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "b140652a-85c8-4bf0-93ad-19432ca238a3",
+          "exampleItem": "Ele cancelou a reunião em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "c805b2d9-424f-4d2e-8125-88feb7de3b8b",
+          "exampleItem": "Ela mudou de ideia em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "3b2515b3-18c9-4848-ae54-e1528b130959",
+          "exampleItem": "Você sempre me avisa em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "f0c0518b-6d6c-4877-929a-1a64964b1e11",
+          "exampleItem": "Decidimos viajar em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "f8d7d8e4-f2ef-43d5-91b0-faf7e03bc21e",
+          "exampleItem": "Meu chefe me pediu isso em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "1f90d738-7177-439d-9aef-6544877b5d99",
+          "exampleItem": "Tive que mudar todos os meus planos em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "aea501a0-c315-4509-98ae-87b8741032b8",
+          "exampleItem": "Por que você só me contou isso em cima da hora?",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "c11fd204-3bde-47ec-8279-0d5026521a5a",
+          "exampleItem": "Não gosto de fazer as coisas em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "3f3ae85b-b1d3-462c-b791-e3d939df27b1",
+          "exampleItem": "A companhia aérea trocou o portão de embarque em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "c44669fc-52e3-479b-b25c-def93164c13d",
+          "exampleItem": "Acabei comprando o presente em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "a9aac64f-3cba-4bb4-84df-15c6e78be717",
+          "exampleItem": "Quem teve a ideia de mudar o roteiro em cima da hora?",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "5a1da55c-0ec1-4057-bad2-2adf9f4d6ea3",
+          "exampleItem": "Dois amigos desistiram da viagem em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "9e45384a-c8bd-4917-89c7-fbd9df32c7d6",
+          "exampleItem": "Será que dá pra reservar uma mesa assim, tão em cima da hora?",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "d2285e1e-1601-4a1d-999f-18c7ecf02136",
+          "exampleItem": "A gente resolveu sair pra jantar em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "c549ddfe-79d7-4db0-9bb9-018e806353d5",
+          "exampleItem": "Desculpa te avisar tão em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "5d52117b-e39e-4bbb-a650-b9f19b99a652",
+          "exampleItem": "O cliente pediu mais uma alteração em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "72301d3d-7ee9-423c-be1b-9a59da83e489",
+          "exampleItem": "Precisei encontrar alguém pra me substituir em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "1d187ac6-eb65-4c5a-bdad-a256ed679dab",
+          "exampleItem": "Eles anunciaram a mudança de horário em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "3b1ae0be-c34b-4bff-9f0c-d622fbd1514f",
+          "exampleItem": "Você já teve que preparar uma apresentação em cima da hora?",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "eb986379-ecf6-4419-b7c8-75f8ca586fd4",
+          "exampleItem": "Quase não fui à festa porque me convidaram em cima da hora.",
+          "intent": "em cima da hora"
+        }
+      ]
+    },
+    {
+      "id": "bem-a-tempo-just-in-time-6e17a460-911d-4162-a96c-f7e36927bc67",
+      "intention": "Bem a tempo",
+      "pattern": "sujeito + verbo + bem a tempo (de + infinitivo / para + evento)",
+      "description": "Indica que alguém conseguiu fazer algo quando quase já era tarde demais. O foco está no resultado e no pouco tempo que sobrou.",
+      "category": "chunk",
+      "searchTerms": [
+        "bem a tempo",
+        "bem na hora",
+        "a tempo por pouco",
+        "por pouco não perdi",
+        "bem a tempo de",
+        "bem a tempo para"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])bem\\s+a\\s+tempo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "inglês-americano",
+        "tempo",
+        "prazo-apertado",
+        "conversação-cotidiana"
+      ],
+      "related": [],
+      "structure": "JUST IN TIME significa 'bem a tempo'. Use JUST IN TIME TO + verbo para indicar o que foi possível fazer, como em 'I got there just in time to catch the last bus.' Use JUST IN TIME FOR + substantivo para mencionar um evento, como em 'We arrived just in time for the show.' Se o contexto já estiver claro, basta dizer 'You got here just in time!' ON TIME indica pontualidade.",
+      "level": "B1",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "d452af89-51a6-4835-9521-f3fb09cca215",
+          "exampleItem": "Cheguei bem a tempo de pegar o último ônibus.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "da59676e-50a3-480c-ad48-71207b5b548b",
+          "exampleItem": "Acordei bem a tempo de entrar na reunião.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "f428b9d7-2026-4753-820a-881138d0117c",
+          "exampleItem": "Você chegou bem a tempo de ver o gol!",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "2baaed76-5bf7-4aa8-b686-152f4c8a9fbb",
+          "exampleItem": "Consegui salvar o arquivo bem a tempo, segundos antes de o computador travar.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "7f8df111-e1b0-45dc-96f9-d47c2b20df4c",
+          "exampleItem": "O táxi chegou bem a tempo de a gente pegar o voo.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "05a2d9bf-8e8d-459d-90c6-f72fc27afdb1",
+          "exampleItem": "Ela me avisou bem a tempo de evitar a estrada interditada.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "bcea0b1c-a916-4667-a8b0-06b06c5f698f",
+          "exampleItem": "Voltamos bem a tempo de assistir ao pôr do sol.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "b58843ee-cbe8-4f9a-93e9-9200844f9ad6",
+          "exampleItem": "O professor entrou na sala bem a tempo de ouvir a última pergunta.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "fdd8c92a-fd0e-4bfa-93c6-37ff0f1d6caf",
+          "exampleItem": "A internet voltou bem a tempo de eu fazer a entrevista.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "18ab7e6a-17f4-4364-afd6-14544a694b2c",
+          "exampleItem": "Tirei o bolo do forno bem a tempo. Mais um minuto e ele teria queimado.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "1ba95839-9a0a-4cc9-810e-35946fef18d5",
+          "exampleItem": "Chegamos bem a tempo para o início do show.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "7b782130-094f-44a8-96da-f4669314f43b",
+          "exampleItem": "O pagamento caiu bem a tempo de eu quitar a fatura sem juros.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "dd76ae58-ffa1-4b6a-b72f-2547b64d6714",
+          "exampleItem": "Peguei o copo bem a tempo de evitar que ele caísse no chão.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "9055ff08-e800-4ec4-8602-bc8bdf44960d",
+          "exampleItem": "Você ligou bem a tempo. Eu já ia sair.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "7e8af009-15e3-4e94-86e9-14bfa91d61c4",
+          "exampleItem": "Encontrei meu passaporte bem a tempo de embarcar.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "8899b0aa-aaad-4f02-9dff-4acfa04ee429",
+          "exampleItem": "A chuva parou bem a tempo para a cerimônia ao ar livre.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "5d770d8e-fd3e-4c6d-89b4-97462fb38bad",
+          "exampleItem": "Consegui abrir a câmera bem a tempo de gravar os primeiros passos do meu filho.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "ecddb3fa-ce2e-41f7-bc65-c85e5c718dcb",
+          "exampleItem": "O mecânico terminou o serviço bem a tempo para a viagem de moto.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "fc3dfcb4-bce4-4225-9fee-b3d6119bf4af",
+          "exampleItem": "A ambulância chegou bem a tempo de salvar a vida dele.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "6d55793e-4131-4118-bbaf-e50801062799",
+          "exampleItem": "Entrei na sala do HelloTalk bem a tempo de participar da última rodada.",
+          "intent": "bem a tempo"
         }
       ]
     }
