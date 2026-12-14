@@ -1,3 +1,4 @@
+import { readPresentationDuration, type PresentationDurationKey } from "../../utils/presentationDuration";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SourceLanguage, StudentLanguage } from "../../config/languages";
 import { LANGUAGES } from "../../config/languages";
@@ -69,10 +70,10 @@ type Props = {
   onShowDetails: (item: MentalIntention, position: number) => void;
   onToggleFavorite: (item: MentalIntention, id: string) => void;
   presentationKind?: "daily-phrases" | "chunks";
+  durationKey?: PresentationDurationKey;
   onPresentationStudyState?: (active: boolean) => void;
 };
 
-const SLIDE_SECONDS = 10;
 const AUDIO_START_DELAY_MS = 350;
 const CELEBRATION_MS = 8400;
 const MILESTONE_MESSAGES = [
@@ -148,12 +149,14 @@ function previousUnseenIndex(cards: PresentationCard[], seen: Set<string>, curre
   return currentIndex;
 }
 
-export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, language, sourceLanguage, onClose, shuffle, onToggleShuffle, onShowDetails, onToggleFavorite, presentationKind = "daily-phrases", onPresentationStudyState }: Props) {
+export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, language, sourceLanguage, onClose, shuffle, onToggleShuffle, onShowDetails, onToggleFavorite, presentationKind = "daily-phrases", durationKey, onPresentationStudyState }: Props) {
+  const slideSeconds = useRef(readPresentationDuration(durationKey ?? (presentationKind === "chunks" ? "chunk-flashcards" : "daily-phrases"))).current;
+  const slideDurationMs = slideSeconds * 1000;
   const [index, setIndex] = useState(initialIndex % cards.length);
   const [paused, setPaused] = useState(false);
   const [slideLocked, setSlideLocked] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
-  const [remaining, setRemaining] = useState(SLIDE_SECONDS * 1000);
+  const [remaining, setRemaining] = useState(slideDurationMs);
   const [celebrating, setCelebrating] = useState(false);
   const [celebrationMessage, setCelebrationMessage] = useState<{ title: string; description: string } | null>(null);
   const messageQueueRef = useRef<number[]>([]);
@@ -244,7 +247,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
   const audioStartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const audioRequestRef = useRef(0);
   const deadlineRef = useRef<number | null>(null);
-  const remainingRef = useRef(SLIDE_SECONDS * 1000);
+  const remainingRef = useRef(slideDurationMs);
   const pausedRef = useRef(false);
   const slideLockedRef = useRef(false);
   const audioSourceRef = useRef({ cards, language, audioEnabled });
@@ -291,7 +294,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
   const resetSlide = useCallback((nextIndex: number) => {
     stopAudio();
     setAudioPlaybackError(false);
-    remainingRef.current = SLIDE_SECONDS * 1000;
+    remainingRef.current = slideDurationMs;
     setRemaining(remainingRef.current);
     deadlineRef.current = null;
     setIndex(nextIndex);
@@ -373,7 +376,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
     celebrationTimerRef.current = setTimeout(() => {
       celebrationTimerRef.current = null;
 
-      remainingRef.current = SLIDE_SECONDS * 1000;
+      remainingRef.current = slideDurationMs;
       setRemaining(remainingRef.current);
       deadlineRef.current = null;
       if (finalCard) persistProgress({ count: 0, seen: new Set() });
@@ -452,10 +455,10 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
       setRemaining(left);
       if (left === 0) {
         if (slideLockedRef.current) {
-          // Repeat the same phrase every ten seconds, including its Cedar/TTS audio.
+          // Repeat the same phrase at the configured slide interval, including its Cedar/TTS audio.
           // Keep the same slide and timer effect; never reset the presentation or cancel
           // audio merely because the lock was toggled.
-          remainingRef.current = SLIDE_SECONDS * 1000;
+          remainingRef.current = slideDurationMs;
           deadlineRef.current = Date.now() + remainingRef.current;
           setRemaining(remainingRef.current);
           if (audioStartTimerRef.current !== null) clearTimeout(audioStartTimerRef.current);
@@ -599,7 +602,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
         <span className="daily-presentation-time">{paused ? "Pausado" : celebrating ? "Parabéns!" : `${Math.ceil(remaining / 1000)}s`}</span>
       </div>
       <div className="daily-presentation-progress" aria-hidden="true">
-        <div style={{ width: `${(1 - remaining / (SLIDE_SECONDS * 1000)) * 100}%` }} />
+        <div style={{ width: `${(1 - remaining / (slideDurationMs)) * 100}%` }} />
       </div>
       {controlsVisible ? <button className="daily-presentation-exit is-visible" type="button" onClick={() => onClose(indexRef.current)} aria-label="Fechar apresentação" title="Fechar apresentação"><PresentationIcon name="close" /></button> : <button className="daily-presentation-show-controls" type="button" onClick={() => setControlsVisible(true)} aria-label="Mostrar controles" title="Mostrar controles"><PresentationIcon name="eye" /></button>}
     </div>
