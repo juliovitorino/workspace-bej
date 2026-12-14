@@ -24,7 +24,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
   const ui = copy[(i18n.resolvedLanguage ?? i18n.language).slice(0, 2) === "en" ? "en-US" : (i18n.resolvedLanguage ?? i18n.language).slice(0, 2) === "es" ? "es-ES" : (i18n.resolvedLanguage ?? i18n.language).slice(0, 2) === "fr" ? "fr-FR" : "pt-BR"];
   const [library, setLibrary] = useState<YouTubeShadowingLibrary>(() => readYouTubeShadowingLibrary());
   const [input, setInput] = useState("");
-  const [curatedIds, setCuratedIds] = useState<string[]>([]);
+  const [curatedEntries, setCuratedEntries] = useState<{ youtubeVideoId: string; title: string }[]>([]);
   const [curationError, setCurationError] = useState("");
   const [openAccordion, setOpenAccordion] = useState<"curation" | "favorites" | "personal" | null>("personal");
   const curationOpen = openAccordion === "curation";
@@ -64,7 +64,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
   }, [language]);
   const videos = library.videos.filter(v => !v.deletedAt && v.language === language).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
   useEffect(() => { setExpandedPersonalId(null); setExpandedCuratedId(null); }, [language]);
-  const curatedVideos = curatedIds.map(id => ({ id: `curadoria:${id}`, youtubeVideoId: id, url: `https://www.youtube.com/shorts/${id}`, title: "" }));
+  const curatedVideos = curatedEntries.map(({ youtubeVideoId, title }) => ({ id: `curadoria:${youtubeVideoId}`, youtubeVideoId, url: `https://www.youtube.com/shorts/${youtubeVideoId}`, title }));
   const favoriteIds = new Set((library.favorites ?? []).filter(entry => entry.language === language && entry.favorite).map(entry => entry.youtubeVideoId));
   const favoriteVideos = [...videos.filter(video => favoriteIds.has(video.youtubeVideoId)), ...curatedVideos.filter(video => favoriteIds.has(video.youtubeVideoId) && !videos.some(personal => personal.youtubeVideoId === video.youtubeVideoId))];
   const allVideos = [...curatedVideos, ...videos];
@@ -72,8 +72,8 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
 
   useEffect(() => {
     let active = true;
-    setCuratedIds([]); setCurationError("");
-    loadYouTubeShadowingCuration(language).then(ids => { if (active) setCuratedIds(ids); })
+    setCuratedEntries([]); setCurationError("");
+    loadYouTubeShadowingCuration(language).then(entries => { if (active) setCuratedEntries(entries); })
       .catch(() => { if (active) setCurationError(ui.curationError); });
     return () => { active = false; };
   }, [language]);
@@ -233,9 +233,9 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
             {curationError && <p role="alert" className="warning-banner">{curationError}</p>}
             {!curationError && !curatedVideos.length && <p>{ui.emptyCurated}</p>}
             {curatedVideos.map(video => <div key={video.id} className={`youtube-shadowing-item${selected?.id === video.id ? " selected" : ""}`}>
-              <button type="button" onClick={() => { if (current.state !== "idle") { setError(ui.changeBlocked); return; } setSelectedId(video.id); setExpandedCuratedId(previous => previous === video.id ? null : video.id); setError(""); }} aria-expanded={expandedCuratedId === video.id} aria-label={`${ui.selectCurated} ${video.youtubeVideoId}`}>
+              <button type="button" onClick={() => { if (current.state !== "idle") { setError(ui.changeBlocked); return; } setSelectedId(video.id); setExpandedCuratedId(previous => previous === video.id ? null : video.id); setError(""); }} aria-expanded={expandedCuratedId === video.id} aria-label={`${ui.selectCurated} ${video.title || video.youtubeVideoId}`}>
                 <img src={`https://img.youtube.com/vi/${video.youtubeVideoId}/mqdefault.jpg`} alt="" loading="lazy" />
-                <span>{video.youtubeVideoId}</span>
+                <span>{video.title || video.youtubeVideoId}</span>
               </button>
               {expandedCuratedId === video.id && <div className="youtube-shadowing-personal-actions">
                 <button type="button" className={favoriteIds.has(video.youtubeVideoId) ? "youtube-shadowing-star active" : "youtube-shadowing-star"} aria-pressed={favoriteIds.has(video.youtubeVideoId)} title={starLabel(favoriteIds.has(video.youtubeVideoId))} aria-label={favoriteIds.has(video.youtubeVideoId) ? "Remove favorite" : "Add favorite"} onClick={() => toggleFavorite(video.youtubeVideoId)}>
