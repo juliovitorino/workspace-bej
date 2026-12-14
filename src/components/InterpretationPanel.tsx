@@ -2067,16 +2067,6 @@ export function InterpretationPanel({
                   )}
                 </p>
 
-                <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "0.4rem" }}>
-                  <button type="button" className="secondary-button"
-                    onClick={() => setEditors(previous => ({ ...previous, [String(index)]: !previous[String(index)] }))}
-                    aria-label={`Editar minha interpretação do parágrafo ${index + 1}`}
-                    aria-expanded={!!editors[String(index)]}
-                    title="Minha interpretação"
-                    style={{ width: "2.5rem", minWidth: "2.5rem", height: "2.5rem", padding: 0, borderRadius: "999px", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-                    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z"/></svg>
-                  </button>
-                </div>
                 {editors[String(index)] && (
                   <div style={{ marginTop: "0.6rem", padding: "0.75rem", border: "1px solid #94a3b8", borderRadius: "12px" }}>
                     <label htmlFor={`answer-${index}`} style={{ display: "block", fontWeight: 600, marginBottom: "0.4rem" }}>
@@ -2114,6 +2104,14 @@ export function InterpretationPanel({
                       blocks={[{ original: paragraph.text, portuguese: paragraph.pt }]}
                       compact
                     />
+                  <button type="button" className="secondary-button"
+                    onClick={() => setEditors(previous => ({ ...previous, [String(index)]: !previous[String(index)] }))}
+                    aria-label={`Editar minha interpretação do parágrafo ${index + 1}`}
+                    aria-expanded={!!editors[String(index)]}
+                    title="Minha interpretação"
+                    style={{ width: "2.5rem", minWidth: "2.5rem", height: "2.5rem", padding: 0, borderRadius: "999px", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z"/></svg>
+                  </button>
                     {translateParagraphButton(paragraph.text, index)}
                   </div>
                 )}
@@ -2189,7 +2187,15 @@ export function InterpretationPanel({
                         <span aria-hidden="true">🔊</span>
                       </button>
 
-                      {translateParagraphButton(paragraph.text, index)}
+                    <button type="button" className="secondary-button"
+                    onClick={() => setEditors(previous => ({ ...previous, [String(index)]: !previous[String(index)] }))}
+                    aria-label={`Editar minha interpretação do parágrafo ${index + 1}`}
+                    aria-expanded={!!editors[String(index)]}
+                    title="Minha interpretação"
+                    style={{ width: "2.5rem", minWidth: "2.5rem", height: "2.5rem", padding: 0, borderRadius: "999px", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z"/></svg>
+                  </button>
+                    {translateParagraphButton(paragraph.text, index)}
 
                       <button
                         type="button"
