@@ -6,7 +6,7 @@
     "language": "pt-BR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1347,
+    "totalIntentions": 1348,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -58866,6 +58866,158 @@
           "id": "1a1b1c0c-2d2e-4f0c-8a0c-11111111110c",
           "exampleItem": "Não estou cansado de estudar inglês, mas preciso variar os exercícios.",
           "intent": "Não estou cansado de"
+        }
+      ]
+    },
+    {
+      "id": "o-melhor-de-tudo-e-que-the-best-part-is-56b489c5-181a-4bc1-af44-02742fcf183d",
+      "intention": "O melhor de tudo é que... / O melhor é que... / A melhor parte é que... / E o que é ainda melhor é que...",
+      "pattern": "(e) o melhor de tudo é que / o melhor é que / a melhor parte é que / o mais legal é que / e o que é ainda melhor é que + oração",
+      "description": "Expressa a intenção comunicativa de destacar o aspecto mais positivo, interessante, vantajoso ou surpreendente de uma situação. É usada para apresentar o principal benefício, ressaltar um resultado favorável ou acrescentar uma vantagem ao que já foi dito. Em inglês americano, THE BEST PART IS (THAT) + CLAUSE é uma construção natural e produtiva tanto na fala quanto na escrita informal. THE BEST THING IS (THAT) oferece uma alternativa próxima. BEST OF ALL, + CLAUSE é especialmente útil para introduzir a maior vantagem após outras informações. WHAT’S EVEN BETTER IS (THAT) destaca uma vantagem adicional em comparação com outra já mencionada. A escolha da construção deve preservar o contexto discursivo, e não apenas traduzir palavra por palavra.",
+      "category": "expressions",
+      "searchTerms": [
+        "o melhor de tudo é que",
+        "e o melhor de tudo é que",
+        "o melhor é que",
+        "a melhor parte é que",
+        "o mais legal é que",
+        "a parte mais legal é que",
+        "e o que é ainda melhor é que",
+        "o que é ainda melhor é que",
+        "o mais interessante é que",
+        "a maior vantagem é que",
+        "o lado bom é que",
+        "the best part is",
+        "the best thing is",
+        "best of all",
+        "what is even better"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:e\\s+)?o\\s+melhor\\s+de\\s+tudo\\s+é\\s+que\\b",
+        "(?<![\\p{L}\\p{N}_])o\\s+melhor\\s+é\\s+que\\b",
+        "(?<![\\p{L}\\p{N}_])a\\s+melhor\\s+parte\\s+é\\s+que\\b",
+        "(?<![\\p{L}\\p{N}_])(?:o\\s+mais\\s+legal|a\\s+parte\\s+mais\\s+legal)\\s+é\\s+que\\b",
+        "(?<![\\p{L}\\p{N}_])(?:e\\s+)?o\\s+que\\s+é\\s+ainda\\s+melhor\\s+é\\s+que\\b",
+        "(?<![\\p{L}\\p{N}_])(?:o\\s+mais\\s+interessante|a\\s+maior\\s+vantagem|o\\s+lado\\s+bom)\\s+é\\s+que\\b"
+      ],
+      "tags": [
+        "gerador-de-frases",
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "inglês-americano",
+        "destacar-vantagens",
+        "enfatizar-benefícios",
+        "aspectos-positivos",
+        "expressar-entusiasmo",
+        "resultados-positivos",
+        "adicionar-informações",
+        "small-talk",
+        "conversação-cotidiana",
+        "comunicação-profissional"
+      ],
+      "related": [],
+      "structure": "INTENÇÃO COMUNICATIVA: destacar a melhor parte, o maior benefício ou uma vantagem adicional de uma situação. ESTRUTURA PRINCIPAL: THE BEST PART IS (THAT) + SUBJECT + VERB + COMPLEMENT. Exemplo: 'The best part is that we don't have to pay anything' (O melhor de tudo é que não precisamos pagar nada). THAT é opcional em muitos contextos da fala: 'The best part is we can do it together'. VARIAÇÃO 1 — THE BEST THING IS (THAT) + CLAUSE: alternativa natural para 'O melhor é que...' ou 'O melhor de tudo é que...'. Exemplo: 'The best thing is that we still have time' (O melhor é que ainda temos tempo). VARIAÇÃO 2 — BEST OF ALL, + CLAUSE: introduz o ponto mais vantajoso, especialmente após mencionar outros benefícios. Exemplo: 'Best of all, it's free' (E o melhor de tudo é que é grátis). Não exige IS THAT após BEST OF ALL. VARIAÇÃO 3 — WHAT'S EVEN BETTER IS (THAT) + CLAUSE: enfatiza uma vantagem adicional superior à anterior. Exemplo: 'What's even better is that it works offline' (E o que é ainda melhor é que funciona sem internet). Evitar essa forma sem um benefício anterior explícito ou implícito. VARIAÇÃO COLOQUIAL — THE COOLEST PART IS (THAT) / THE GREAT THING IS (THAT): pode representar 'O mais legal é que...', conforme registro e contexto. NEGATIVA NA ORAÇÃO: 'The best part is that we don't need to start over' (O melhor de tudo é que não precisamos começar de novo). PASSADO: 'The best part was that nobody got hurt' (O melhor de tudo foi que ninguém ficou ferido). FUTURO: 'The best part is that we'll have more time to practice' (O melhor de tudo é que teremos mais tempo para praticar). PERGUNTA RETÓRICA RELACIONADA: 'You know what the best part is? We don't have to pay' (Sabe qual é a melhor parte? Não precisamos pagar). DISTINÇÃO: THE BEST PART IS destaca o aspecto principal; BEST OF ALL acrescenta uma vantagem culminante; WHAT'S EVEN BETTER IS pressupõe comparação com algo positivo já mencionado. Evitar traduzir automaticamente todas as variantes pt-BR por uma única construção quando a progressão do discurso exigir outra. Após THAT, utilizar uma oração com sujeito e verbo em ordem declarativa.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "570a2b23-43ab-4023-b7dc-bb3b0f51bd41",
+          "exampleItem": "O melhor de tudo é que não precisamos pagar nada.",
+          "intent": "O melhor de tudo é que"
+        },
+        {
+          "id": "88311200-3e05-47e5-85dd-58288468215e",
+          "exampleItem": "O melhor de tudo é que posso estudar inglês todos os dias.",
+          "intent": "O melhor de tudo é que"
+        },
+        {
+          "id": "13fe1445-0798-4710-961a-23550a8b6c96",
+          "exampleItem": "O melhor de tudo é que conseguimos resolver o problema.",
+          "intent": "O melhor de tudo é que"
+        },
+        {
+          "id": "db06e261-155e-4165-a547-c240ba654a07",
+          "exampleItem": "O melhor de tudo é que ninguém ficou ferido.",
+          "intent": "O melhor de tudo é que"
+        },
+        {
+          "id": "f5ec9157-7662-4555-8d47-25e8ea59f2a6",
+          "exampleItem": "O melhor de tudo é que ainda temos tempo.",
+          "intent": "O melhor de tudo é que"
+        },
+        {
+          "id": "c2621533-b16d-4a2b-8a66-31a15cecc773",
+          "exampleItem": "O melhor é que podemos fazer tudo pela internet.",
+          "intent": "O melhor é que"
+        },
+        {
+          "id": "4c905b0e-8c4a-4264-8e67-2b9cb748ee52",
+          "exampleItem": "A melhor parte é que não precisamos reescrever o sistema.",
+          "intent": "A melhor parte é que"
+        },
+        {
+          "id": "290e0959-70ae-4303-b2dd-f6f67ebe5fb8",
+          "exampleItem": "O melhor de tudo é que a nova funcionalidade não aumentou nossos custos.",
+          "intent": "O melhor de tudo é que"
+        },
+        {
+          "id": "01a87091-f963-48dd-b89e-d6bfeaae4725",
+          "exampleItem": "E o melhor de tudo é que os alunos podem estudar no próprio ritmo.",
+          "intent": "E o melhor de tudo é que"
+        },
+        {
+          "id": "eda4de02-33b7-4d5d-8057-4cafc092cdd8",
+          "exampleItem": "O mais legal é que consigo personalizar meus exercícios de inglês.",
+          "intent": "O mais legal é que"
+        },
+        {
+          "id": "5a05f16b-b52b-482b-b4aa-f3edd2b8dc96",
+          "exampleItem": "O melhor de tudo é que agora tenho mais confiança para conversar em inglês.",
+          "intent": "O melhor de tudo é que"
+        },
+        {
+          "id": "608774db-bd31-41ac-a5dc-e46a1db64ddc",
+          "exampleItem": "O melhor é que não precisamos esperar até amanhã.",
+          "intent": "O melhor é que"
+        },
+        {
+          "id": "2326595b-4c91-4935-a059-1ddbec6060ed",
+          "exampleItem": "A melhor parte é que todo o progresso fica salvo.",
+          "intent": "A melhor parte é que"
+        },
+        {
+          "id": "e9b7a5c2-afd9-4fbd-8ed5-75f362fa36a4",
+          "exampleItem": "E o que é ainda melhor é que podemos reutilizar o mesmo componente.",
+          "intent": "E o que é ainda melhor é que"
+        },
+        {
+          "id": "a2be0786-6ef4-404a-94d9-7157de3d96cb",
+          "exampleItem": "O melhor de tudo é que a viagem de moto foi mais tranquila do que esperávamos.",
+          "intent": "O melhor de tudo é que"
+        },
+        {
+          "id": "36017b05-457d-42ea-b8b5-daf64c5965e1",
+          "exampleItem": "O melhor de tudo é que consegui gravar vários vídeos em um único dia.",
+          "intent": "O melhor de tudo é que"
+        },
+        {
+          "id": "1222b6fa-63a8-4aee-ad54-2acbdd68adc5",
+          "exampleItem": "O melhor é que não houve nenhum problema durante os testes.",
+          "intent": "O melhor é que"
+        },
+        {
+          "id": "9e91db08-3a6d-43b2-b4bc-f67200fd3bb7",
+          "exampleItem": "E o que é ainda melhor é que essa solução também funciona no celular.",
+          "intent": "E o que é ainda melhor é que"
+        },
+        {
+          "id": "5b3dc143-f164-4d0f-bf0b-a674ab11d08b",
+          "exampleItem": "A melhor parte é que podemos praticar juntos sempre que quisermos.",
+          "intent": "A melhor parte é que"
+        },
+        {
+          "id": "9fe58e58-3ef2-406c-ad36-e5745d3a4b59",
+          "exampleItem": "O melhor de tudo é que não precisei abrir mão da qualidade para economizar.",
+          "intent": "O melhor de tudo é que"
         }
       ]
     }

@@ -6,7 +6,7 @@
     "language": "es-ES",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1348,
+    "totalIntentions": 1349,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -58948,6 +58948,157 @@
       "category": "expressions",
       "related": [],
       "level": "B1"
+    },
+    {
+      "id": "o-melhor-de-tudo-e-que-the-best-part-is-56b489c5-181a-4bc1-af44-02742fcf183d",
+      "intention": "Lo mejor de todo es que... / Lo mejor es que... / La mejor parte es que... / Y lo que es aún mejor es que...",
+      "pattern": "(y) lo mejor de todo es que / lo mejor es que / la mejor parte es que / lo más chulo es que / y lo que es aún mejor es que + oración",
+      "description": "Expresa la intención comunicativa de destacar el aspecto más positivo, interesante, ventajoso o sorprendente de una situación. Se utiliza para presentar el beneficio principal, resaltar un resultado favorable o añadir una ventaja a lo que ya se ha dicho. En inglés americano, THE BEST PART IS (THAT) + ORACIÓN es una construcción natural y productiva tanto en el habla como en la escritura informal. THE BEST THING IS (THAT) es una alternativa próxima. BEST OF ALL, + ORACIÓN resulta especialmente útil para introducir la mayor ventaja después de otra información. WHAT'S EVEN BETTER IS (THAT) destaca una ventaja adicional frente a otra ya mencionada. La construcción elegida debe respetar el contexto discursivo y evitar la traducción palabra por palabra.",
+      "searchTerms": [
+        "lo mejor de todo es que",
+        "y lo mejor de todo es que",
+        "lo mejor es que",
+        "la mejor parte es que",
+        "lo más chulo es que",
+        "la parte más chula es que",
+        "y lo que es aún mejor es que",
+        "lo que es aún mejor es que",
+        "lo más interesante es que",
+        "la mayor ventaja es que",
+        "el lado bueno es que",
+        "destacar lo mejor",
+        "presentar una ventaja",
+        "lo mejor de todo",
+        "una ventaja aún mayor"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:y\\s+)?lo\\s+mejor(?:\\s+de\\s+todo)?\\s+es\\s+que\\b",
+        "(?<![\\p{L}\\p{N}_])la\\s+mejor\\s+parte\\s+es\\s+que\\b",
+        "(?<![\\p{L}\\p{N}_])(?:lo\\s+más\\s+chulo|la\\s+parte\\s+más\\s+chula)\\s+es\\s+que\\b",
+        "(?<![\\p{L}\\p{N}_])(?:y\\s+)?lo\\s+que\\s+es\\s+(?:aún|todavía)\\s+mejor\\s+es\\s+que\\b",
+        "(?<![\\p{L}\\p{N}_])(?:lo\\s+más\\s+interesante|la\\s+mayor\\s+ventaja|el\\s+lado\\s+bueno)\\s+es\\s+que\\b"
+      ],
+      "tags": [
+        "generador-de-frases",
+        "bloque-de-lenguaje",
+        "inglés-hablado",
+        "inglés-americano",
+        "destacar-ventajas",
+        "enfatizar-beneficios",
+        "aspectos-positivos",
+        "expresar-entusiasmo",
+        "resultados-positivos",
+        "añadir-información",
+        "charla-informal",
+        "conversación-cotidiana",
+        "comunicación-profesional"
+      ],
+      "structure": "INTENCIÓN COMUNICATIVA: destacar la mejor parte, el mayor beneficio o una ventaja adicional de una situación. ESTRUCTURA PRINCIPAL: THE BEST PART IS (THAT) + SUJETO + VERBO + COMPLEMENTO. EJEMPLO: 'The best part is that we don't have to pay anything' (Lo mejor de todo es que no tenemos que pagar nada). THAT es opcional en muchos contextos orales: 'The best part is we can do it together'. VARIANTE 1: THE BEST THING IS (THAT) + ORACIÓN es una alternativa natural a 'Lo mejor es que...' o 'Lo mejor de todo es que...'. EJEMPLO: 'The best thing is that we still have time' (Lo mejor es que todavía tenemos tiempo). VARIANTE 2: BEST OF ALL, + ORACIÓN introduce el punto más ventajoso, especialmente después de mencionar otros beneficios. EJEMPLO: 'Best of all, it's free' (Y lo mejor de todo es que es gratis). No se añade IS THAT después de BEST OF ALL. VARIANTE 3: WHAT'S EVEN BETTER IS (THAT) + ORACIÓN destaca una ventaja adicional superior a la anterior. EJEMPLO: 'What's even better is that it works offline' (Y lo que es aún mejor es que funciona sin internet). Hay que evitar esta forma si no existe un beneficio anterior explícito o implícito. VARIANTE COLOQUIAL: THE COOLEST PART IS (THAT) / THE GREAT THING IS (THAT) puede corresponder a 'Lo más chulo es que...', según el registro y el contexto. NEGACIÓN EN LA ORACIÓN: 'The best part is that we don't need to start over' (Lo mejor de todo es que no tenemos que empezar de nuevo). PASADO: 'The best part was that nobody got hurt' (Lo mejor de todo fue que nadie resultó herido). FUTURO: 'The best part is that we'll have more time to practice' (Lo mejor de todo es que tendremos más tiempo para practicar). PREGUNTA RETÓRICA RELACIONADA: 'You know what the best part is? We don't have to pay' (¿Sabes cuál es la mejor parte? No tenemos que pagar). DISTINCIÓN: THE BEST PART IS destaca el aspecto principal; BEST OF ALL añade una ventaja culminante; WHAT'S EVEN BETTER IS presupone una comparación con algo positivo ya mencionado. No conviene traducir automáticamente todas las variantes del portugués brasileño mediante una sola construcción si la progresión del discurso exige otra. Después de THAT se utiliza una oración con sujeto y verbo en orden declarativo.",
+      "examples": [
+        {
+          "id": "570a2b23-43ab-4023-b7dc-bb3b0f51bd41",
+          "exampleItem": "Lo mejor de todo es que no tenemos que pagar nada.",
+          "intent": "Lo mejor de todo es que"
+        },
+        {
+          "id": "88311200-3e05-47e5-85dd-58288468215e",
+          "exampleItem": "Lo mejor de todo es que puedo estudiar inglés todos los días.",
+          "intent": "Lo mejor de todo es que"
+        },
+        {
+          "id": "13fe1445-0798-4710-961a-23550a8b6c96",
+          "exampleItem": "Lo mejor de todo es que hemos conseguido resolver el problema.",
+          "intent": "Lo mejor de todo es que"
+        },
+        {
+          "id": "db06e261-155e-4165-a547-c240ba654a07",
+          "exampleItem": "Lo mejor de todo es que nadie resultó herido.",
+          "intent": "Lo mejor de todo es que"
+        },
+        {
+          "id": "f5ec9157-7662-4555-8d47-25e8ea59f2a6",
+          "exampleItem": "Lo mejor de todo es que todavía tenemos tiempo.",
+          "intent": "Lo mejor de todo es que"
+        },
+        {
+          "id": "c2621533-b16d-4a2b-8a66-31a15cecc773",
+          "exampleItem": "Lo mejor es que podemos hacerlo todo por internet.",
+          "intent": "Lo mejor es que"
+        },
+        {
+          "id": "4c905b0e-8c4a-4264-8e67-2b9cb748ee52",
+          "exampleItem": "La mejor parte es que no tenemos que reescribir el sistema.",
+          "intent": "La mejor parte es que"
+        },
+        {
+          "id": "290e0959-70ae-4303-b2dd-f6f67ebe5fb8",
+          "exampleItem": "Lo mejor de todo es que la nueva función no ha aumentado nuestros costes.",
+          "intent": "Lo mejor de todo es que"
+        },
+        {
+          "id": "01a87091-f963-48dd-b89e-d6bfeaae4725",
+          "exampleItem": "Y lo mejor de todo es que los alumnos pueden estudiar a su propio ritmo.",
+          "intent": "Y lo mejor de todo es que"
+        },
+        {
+          "id": "eda4de02-33b7-4d5d-8057-4cafc092cdd8",
+          "exampleItem": "Lo más chulo es que puedo personalizar mis ejercicios de inglés.",
+          "intent": "Lo más chulo es que"
+        },
+        {
+          "id": "5a05f16b-b52b-482b-b4aa-f3edd2b8dc96",
+          "exampleItem": "Lo mejor de todo es que ahora tengo más confianza para conversar en inglés.",
+          "intent": "Lo mejor de todo es que"
+        },
+        {
+          "id": "608774db-bd31-41ac-a5dc-e46a1db64ddc",
+          "exampleItem": "Lo mejor es que no tenemos que esperar hasta mañana.",
+          "intent": "Lo mejor es que"
+        },
+        {
+          "id": "2326595b-4c91-4935-a059-1ddbec6060ed",
+          "exampleItem": "La mejor parte es que se guarda todo el progreso.",
+          "intent": "La mejor parte es que"
+        },
+        {
+          "id": "e9b7a5c2-afd9-4fbd-8ed5-75f362fa36a4",
+          "exampleItem": "Y lo que es aún mejor es que podemos reutilizar el mismo componente.",
+          "intent": "Y lo que es aún mejor es que"
+        },
+        {
+          "id": "a2be0786-6ef4-404a-94d9-7157de3d96cb",
+          "exampleItem": "Lo mejor de todo es que el viaje en moto fue más tranquilo de lo que esperábamos.",
+          "intent": "Lo mejor de todo es que"
+        },
+        {
+          "id": "36017b05-457d-42ea-b8b5-daf64c5965e1",
+          "exampleItem": "Lo mejor de todo es que conseguí grabar varios vídeos en un solo día.",
+          "intent": "Lo mejor de todo es que"
+        },
+        {
+          "id": "1222b6fa-63a8-4aee-ad54-2acbdd68adc5",
+          "exampleItem": "Lo mejor es que no hubo ningún problema durante las pruebas.",
+          "intent": "Lo mejor es que"
+        },
+        {
+          "id": "9e91db08-3a6d-43b2-b4bc-f67200fd3bb7",
+          "exampleItem": "Y lo que es aún mejor es que esta solución también funciona en el móvil.",
+          "intent": "Y lo que es aún mejor es que"
+        },
+        {
+          "id": "5b3dc143-f164-4d0f-bf0b-a674ab11d08b",
+          "exampleItem": "La mejor parte es que podemos practicar juntos siempre que queramos.",
+          "intent": "La mejor parte es que"
+        },
+        {
+          "id": "9fe58e58-3ef2-406c-ad36-e5745d3a4b59",
+          "exampleItem": "Lo mejor de todo es que no tuve que renunciar a la calidad para ahorrar.",
+          "intent": "Lo mejor de todo es que"
+        }
+      ],
+      "category": "expressions",
+      "level": "B1",
+      "related": []
     }
   ]
 }

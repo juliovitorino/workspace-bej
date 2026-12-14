@@ -6,7 +6,7 @@
     "language": "en-US",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1348,
+    "totalIntentions": 1349,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -82821,6 +82821,155 @@
           "id": "1a1b1c0c-2d2e-4f0c-8a0c-11111111110c",
           "exampleItem": "I'm not tired of studying English, but I need to vary the exercises.",
           "intent": "tired of"
+        }
+      ]
+    },
+    {
+      "id": "o-melhor-de-tudo-e-que-the-best-part-is-56b489c5-181a-4bc1-af44-02742fcf183d",
+      "intention": "The best part is that... / The best thing is that... / Best of all... / What's even better is that...",
+      "pattern": "the best part is (that) / the best thing is (that) / best of all / what's even better is (that) + clause",
+      "description": "Highlights the most positive, interesting, advantageous, or surprising aspect of a situation. Use it to present the main benefit, emphasize a favorable outcome, or add an advantage to what has already been said. In American English, THE BEST PART IS (THAT) + CLAUSE is natural and productive in both speech and informal writing. THE BEST THING IS (THAT) is a close alternative. BEST OF ALL, + CLAUSE is especially useful for introducing the greatest advantage after other information. WHAT'S EVEN BETTER IS (THAT) highlights an additional advantage over one already mentioned. Choose the construction to fit the flow of the conversation rather than translating word for word.",
+      "category": "expressions",
+      "searchTerms": [
+        "the best part is that",
+        "and the best part is that",
+        "the best thing is that",
+        "the coolest part is that",
+        "the great thing is that",
+        "what's even better is that",
+        "what is even better is that",
+        "the most interesting thing is that",
+        "the biggest advantage is that",
+        "the good thing is that",
+        "the best part is",
+        "the best thing is",
+        "best of all",
+        "what is even better"
+      ],
+      "validationPatterns": [
+        "\\bthe\\s+(?:best|coolest)\\s+(?:part|thing)\\s+(?:is|was)\\s+(?:that\\s+)?\\S+",
+        "\\bbest\\s+of\\s+all\\s*,?\\s+\\S+",
+        "\\bwhat(?:['’]s|\\s+is)\\s+even\\s+better\\s+is\\s+(?:that\\s+)?\\S+",
+        "\\bthe\\s+great\\s+thing\\s+(?:is|was)\\s+(?:that\\s+)?\\S+"
+      ],
+      "tags": [
+        "sentence-builder",
+        "language-chunk",
+        "spoken-English",
+        "American-English",
+        "highlighting-advantages",
+        "emphasizing-benefits",
+        "positive-aspects",
+        "expressing-enthusiasm",
+        "positive-results",
+        "adding-information",
+        "small-talk",
+        "everyday-conversation",
+        "workplace-communication"
+      ],
+      "related": [],
+      "structure": "COMMUNICATIVE PURPOSE: highlight the best part, greatest benefit, or an additional advantage of a situation. MAIN STRUCTURE: THE BEST PART IS (THAT) + SUBJECT + VERB + COMPLEMENT. Example: 'The best part is that we don't have to pay anything'. THAT is often optional in speech: 'The best part is we can do it together'. VARIATION 1: THE BEST THING IS (THAT) + CLAUSE is a natural alternative: 'The best thing is that we still have time'. VARIATION 2: BEST OF ALL, + CLAUSE introduces the greatest advantage, especially after mentioning other benefits: 'Best of all, it's free'. Do not add IS THAT after BEST OF ALL. VARIATION 3: WHAT'S EVEN BETTER IS (THAT) + CLAUSE emphasizes an additional advantage that improves on the previous one: 'What's even better is that it works offline'. Use it when an earlier benefit is explicit or implied. COLLOQUIAL VARIANTS: THE COOLEST PART IS (THAT) and THE GREAT THING IS (THAT), depending on register and context. NEGATIVE CLAUSE: 'The best part is that we don't need to start over'. PAST: 'The best part was that nobody got hurt'. FUTURE: 'The best part is that we'll have more time to practice'. RELATED RHETORICAL QUESTION: 'You know what the best part is? We don't have to pay'. DISTINCTION: THE BEST PART IS highlights the main positive aspect; BEST OF ALL introduces a culminating advantage; WHAT'S EVEN BETTER IS implies comparison with something positive already mentioned. Preserve that discourse progression when choosing among the variants. After THAT, use a clause with a subject and verb in statement order.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "570a2b23-43ab-4023-b7dc-bb3b0f51bd41",
+          "exampleItem": "The best part is that we don't have to pay anything.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "88311200-3e05-47e5-85dd-58288468215e",
+          "exampleItem": "The best part is that I can study English every day.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "13fe1445-0798-4710-961a-23550a8b6c96",
+          "exampleItem": "The best part is that we managed to solve the problem.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "db06e261-155e-4165-a547-c240ba654a07",
+          "exampleItem": "The best part is that nobody got hurt.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "f5ec9157-7662-4555-8d47-25e8ea59f2a6",
+          "exampleItem": "The best part is that we still have time.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "c2621533-b16d-4a2b-8a66-31a15cecc773",
+          "exampleItem": "The best thing is that we can do everything online.",
+          "intent": "The best thing is that"
+        },
+        {
+          "id": "4c905b0e-8c4a-4264-8e67-2b9cb748ee52",
+          "exampleItem": "The best part is that we don't need to rewrite the system.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "290e0959-70ae-4303-b2dd-f6f67ebe5fb8",
+          "exampleItem": "The best part is that the new feature didn't increase our costs.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "01a87091-f963-48dd-b89e-d6bfeaae4725",
+          "exampleItem": "Best of all, students can study at their own pace.",
+          "intent": "Best of all"
+        },
+        {
+          "id": "eda4de02-33b7-4d5d-8057-4cafc092cdd8",
+          "exampleItem": "The coolest part is that I can customize my English exercises.",
+          "intent": "The coolest part is that"
+        },
+        {
+          "id": "5a05f16b-b52b-482b-b4aa-f3edd2b8dc96",
+          "exampleItem": "The best part is that I now feel more confident speaking English.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "608774db-bd31-41ac-a5dc-e46a1db64ddc",
+          "exampleItem": "The best thing is that we don't have to wait until tomorrow.",
+          "intent": "The best thing is that"
+        },
+        {
+          "id": "2326595b-4c91-4935-a059-1ddbec6060ed",
+          "exampleItem": "The best part is that all our progress is saved.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "e9b7a5c2-afd9-4fbd-8ed5-75f362fa36a4",
+          "exampleItem": "What's even better is that we can reuse the same component.",
+          "intent": "What's even better is that"
+        },
+        {
+          "id": "a2be0786-6ef4-404a-94d9-7157de3d96cb",
+          "exampleItem": "The best part is that the motorcycle trip went more smoothly than we expected.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "36017b05-457d-42ea-b8b5-daf64c5965e1",
+          "exampleItem": "The best part is that I managed to record several videos in a single day.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "1222b6fa-63a8-4aee-ad54-2acbdd68adc5",
+          "exampleItem": "The best thing is that there were no problems during testing.",
+          "intent": "The best thing is that"
+        },
+        {
+          "id": "9e91db08-3a6d-43b2-b4bc-f67200fd3bb7",
+          "exampleItem": "What's even better is that this solution also works on mobile.",
+          "intent": "What's even better is that"
+        },
+        {
+          "id": "5b3dc143-f164-4d0f-bf0b-a674ab11d08b",
+          "exampleItem": "The best part is that we can practice together whenever we want.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "9fe58e58-3ef2-406c-ad36-e5745d3a4b59",
+          "exampleItem": "The best part is that I didn't have to sacrifice quality to save money.",
+          "intent": "The best part is that"
         }
       ]
     }

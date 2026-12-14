@@ -6,7 +6,7 @@
     "language": "fr-FR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1348,
+    "totalIntentions": 1349,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -59491,6 +59491,151 @@
           "id": "1a1b1c0c-2d2e-4f0c-8a0c-11111111110c",
           "exampleItem": "Je ne suis pas las d'étudier l'anglais, mais j'ai besoin de varier les exercices.",
           "intent": "Je ne suis pas las d'"
+        }
+      ]
+    },
+    {
+      "id": "o-melhor-de-tudo-e-que-the-best-part-is-56b489c5-181a-4bc1-af44-02742fcf183d",
+      "intention": "Le mieux, c'est que… / Le meilleur dans tout ça, c'est que… / Et ce qui est encore mieux, c'est que…",
+      "pattern": "le mieux / le meilleur dans tout ça / le plus sympa, c'est que + proposition ; et ce qui est encore mieux, c'est que + proposition",
+      "description": "Permet de mettre en valeur l'aspect le plus positif, intéressant, avantageux ou surprenant d'une situation. Cette construction présente le principal bénéfice, souligne un résultat favorable ou ajoute un avantage à ce qui vient d'être dit. « Le mieux, c'est que… » et « Le meilleur dans tout ça, c'est que… » sont naturels à l'oral et à l'écrit informel. « Et surtout… » peut introduire l'avantage décisif après d'autres informations. « Et ce qui est encore mieux, c'est que… » souligne un bénéfice supplémentaire par rapport à un autre déjà mentionné. Le choix dépend de la progression du discours plutôt que d'une traduction mot à mot.",
+      "structure": "INTENTION : souligner le meilleur aspect, le principal bénéfice ou un avantage supplémentaire d'une situation. STRUCTURE PRINCIPALE : LE MIEUX, C'EST QUE + SUJET + VERBE + COMPLÉMENT. Exemple : « Le mieux, c'est que nous n'avons rien à payer ». La conjonction « que » est nécessaire dans cette construction française et s'élide devant une voyelle : « Le mieux, c'est qu'il nous reste du temps ». VARIANTE : « Le meilleur dans tout ça, c'est que… » insiste sur le point le plus avantageux parmi plusieurs éléments. AVANTAGE CULMINANT : « Et surtout, c'est gratuit » ou « Mieux encore, c'est gratuit » ajoute un bénéfice décisif après d'autres informations ; aucune suite « c'est que » n'est obligatoire après « surtout » ou « mieux encore ». AVANTAGE SUPPLÉMENTAIRE : « Et ce qui est encore mieux, c'est que ça fonctionne sans connexion ». Cette formule suppose un avantage antérieur, explicite ou implicite. REGISTRE FAMILIER : « Le plus sympa, c'est que… » ou « Ce qui est génial, c'est que… » souligne un aspect particulièrement agréable. NÉGATION DANS LA PROPOSITION : « Le mieux, c'est que nous n'avons pas besoin de recommencer ». PASSÉ : « Le mieux, c'était que personne n'avait été blessé ». FUTUR : « Le mieux, c'est que nous aurons plus de temps pour pratiquer ». QUESTION RHÉTORIQUE : « Tu sais ce qu'il y a de mieux ? Nous n'avons rien à payer ». DISTINCTION : « Le mieux, c'est que » met en avant l'aspect principal ; « Et surtout » introduit un avantage culminant ; « Ce qui est encore mieux » compare avec un élément positif déjà évoqué. Après « que », conserver l'ordre déclaratif de la proposition.",
+      "searchTerms": [
+        "le mieux c'est que",
+        "le meilleur dans tout ça",
+        "le plus sympa c'est que",
+        "ce qui est génial c'est que",
+        "et ce qui est encore mieux",
+        "ce qui est encore mieux c'est que",
+        "le principal avantage",
+        "le côté positif",
+        "et surtout",
+        "mieux encore",
+        "le plus intéressant c'est que",
+        "mettre en valeur un avantage"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:le\\s+mieux|le\\s+meilleur\\s+dans\\s+tout\\s+ça|le\\s+plus\\s+sympa|le\\s+plus\\s+intéressant|le\\s+principal\\s+avantage|le\\s+côté\\s+positif|ce\\s+qui\\s+est\\s+(?:encore\\s+mieux|génial))\\s*,?\\s*c['’]est\\s+qu(?:e\\s+|['’])\\S+",
+        "(?<![\\p{L}\\p{N}_])(?:et\\s+surtout|mieux\\s+encore)\\s*,\\s*\\S+"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "bloc-de-langage",
+        "français-parlé",
+        "français-de-France",
+        "souligner-les-avantages",
+        "mettre-en-valeur-les-bénéfices",
+        "aspects-positifs",
+        "exprimer-l-enthousiasme",
+        "résultats-positifs",
+        "ajouter-des-informations",
+        "conversation-informelle",
+        "conversation-quotidienne",
+        "communication-professionnelle"
+      ],
+      "category": "expressions",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "570a2b23-43ab-4023-b7dc-bb3b0f51bd41",
+          "exampleItem": "Le meilleur dans tout ça, c'est que nous n'avons rien à payer.",
+          "intent": "Le meilleur dans tout ça, c'est que"
+        },
+        {
+          "id": "88311200-3e05-47e5-85dd-58288468215e",
+          "exampleItem": "Le meilleur dans tout ça, c'est que je peux étudier l'anglais tous les jours.",
+          "intent": "Le meilleur dans tout ça, c'est que"
+        },
+        {
+          "id": "13fe1445-0798-4710-961a-23550a8b6c96",
+          "exampleItem": "Le meilleur dans tout ça, c'est que nous avons réussi à résoudre le problème.",
+          "intent": "Le meilleur dans tout ça, c'est que"
+        },
+        {
+          "id": "db06e261-155e-4165-a547-c240ba654a07",
+          "exampleItem": "Le meilleur dans tout ça, c'est que personne n'a été blessé.",
+          "intent": "Le meilleur dans tout ça, c'est que"
+        },
+        {
+          "id": "f5ec9157-7662-4555-8d47-25e8ea59f2a6",
+          "exampleItem": "Le meilleur dans tout ça, c'est qu'il nous reste du temps.",
+          "intent": "Le meilleur dans tout ça, c'est qu'"
+        },
+        {
+          "id": "c2621533-b16d-4a2b-8a66-31a15cecc773",
+          "exampleItem": "Le mieux, c'est que nous pouvons tout faire en ligne.",
+          "intent": "Le mieux, c'est que"
+        },
+        {
+          "id": "4c905b0e-8c4a-4264-8e67-2b9cb748ee52",
+          "exampleItem": "Le mieux, c'est que nous n'avons pas besoin de réécrire le système.",
+          "intent": "Le mieux, c'est que"
+        },
+        {
+          "id": "290e0959-70ae-4303-b2dd-f6f67ebe5fb8",
+          "exampleItem": "Le meilleur dans tout ça, c'est que la nouvelle fonctionnalité n'a pas augmenté nos coûts.",
+          "intent": "Le meilleur dans tout ça, c'est que"
+        },
+        {
+          "id": "01a87091-f963-48dd-b89e-d6bfeaae4725",
+          "exampleItem": "Et surtout, les élèves peuvent étudier à leur propre rythme.",
+          "intent": "Et surtout"
+        },
+        {
+          "id": "eda4de02-33b7-4d5d-8057-4cafc092cdd8",
+          "exampleItem": "Le plus sympa, c'est que je peux personnaliser mes exercices d'anglais.",
+          "intent": "Le plus sympa, c'est que"
+        },
+        {
+          "id": "5a05f16b-b52b-482b-b4aa-f3edd2b8dc96",
+          "exampleItem": "Le meilleur dans tout ça, c'est que j'ai maintenant plus confiance en moi pour parler anglais.",
+          "intent": "Le meilleur dans tout ça, c'est que"
+        },
+        {
+          "id": "608774db-bd31-41ac-a5dc-e46a1db64ddc",
+          "exampleItem": "Le mieux, c'est que nous n'avons pas besoin d'attendre demain.",
+          "intent": "Le mieux, c'est que"
+        },
+        {
+          "id": "2326595b-4c91-4935-a059-1ddbec6060ed",
+          "exampleItem": "Le mieux, c'est que tous les progrès sont sauvegardés.",
+          "intent": "Le mieux, c'est que"
+        },
+        {
+          "id": "e9b7a5c2-afd9-4fbd-8ed5-75f362fa36a4",
+          "exampleItem": "Et ce qui est encore mieux, c'est que nous pouvons réutiliser le même composant.",
+          "intent": "Et ce qui est encore mieux, c'est que"
+        },
+        {
+          "id": "a2be0786-6ef4-404a-94d9-7157de3d96cb",
+          "exampleItem": "Le meilleur dans tout ça, c'est que le voyage à moto a été plus tranquille que prévu.",
+          "intent": "Le meilleur dans tout ça, c'est que"
+        },
+        {
+          "id": "36017b05-457d-42ea-b8b5-daf64c5965e1",
+          "exampleItem": "Le meilleur dans tout ça, c'est que j'ai réussi à enregistrer plusieurs vidéos en une seule journée.",
+          "intent": "Le meilleur dans tout ça, c'est que"
+        },
+        {
+          "id": "1222b6fa-63a8-4aee-ad54-2acbdd68adc5",
+          "exampleItem": "Le mieux, c'est qu'il n'y a eu aucun problème pendant les tests.",
+          "intent": "Le mieux, c'est qu'"
+        },
+        {
+          "id": "9e91db08-3a6d-43b2-b4bc-f67200fd3bb7",
+          "exampleItem": "Et ce qui est encore mieux, c'est que cette solution fonctionne aussi sur téléphone portable.",
+          "intent": "Et ce qui est encore mieux, c'est que"
+        },
+        {
+          "id": "5b3dc143-f164-4d0f-bf0b-a674ab11d08b",
+          "exampleItem": "Le mieux, c'est que nous pouvons pratiquer ensemble quand nous le voulons.",
+          "intent": "Le mieux, c'est que"
+        },
+        {
+          "id": "9fe58e58-3ef2-406c-ad36-e5745d3a4b59",
+          "exampleItem": "Le meilleur dans tout ça, c'est que je n'ai pas eu à sacrifier la qualité pour faire des économies.",
+          "intent": "Le meilleur dans tout ça, c'est que"
         }
       ]
     }
