@@ -5,10 +5,13 @@ export const PRESENTATION_DURATION_KEYS = [
   "chunk-flashcards",
   "chunk-favorites",
   "daily-phrases",
-  "small-talk"
+  "small-talk",
+  "interpretation"
 ] as const;
 export type PresentationDurationKey = typeof PRESENTATION_DURATION_KEYS[number];
 const STORAGE_KEY = "bej:presentation-durations:v1";
+
+const defaultSeconds = (key: PresentationDurationKey) => key === "interpretation" ? 20 : PRESENTATION_DEFAULT_SECONDS;
 
 export function normalizePresentationSeconds(value: unknown): number {
   const parsed = typeof value === "number" ? value : typeof value === "string" && /^\d+$/.test(value.trim()) ? Number(value.trim()) : NaN;
@@ -18,10 +21,10 @@ export function normalizePresentationSeconds(value: unknown): number {
 export function readPresentationDuration(key: PresentationDurationKey): number {
   try {
     const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
-    if (!stored || typeof stored !== "object" || Array.isArray(stored)) return PRESENTATION_DEFAULT_SECONDS;
-    return normalizePresentationSeconds((stored as Record<string, unknown>)[key]);
+    if (!stored || typeof stored !== "object" || Array.isArray(stored)) return defaultSeconds(key);
+    return (stored as Record<string, unknown>)[key] == null ? defaultSeconds(key) : normalizePresentationSeconds((stored as Record<string, unknown>)[key]);
   } catch {
-    return PRESENTATION_DEFAULT_SECONDS;
+    return defaultSeconds(key);
   }
 }
 
