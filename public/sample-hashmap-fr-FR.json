@@ -6,7 +6,7 @@
     "language": "fr-FR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1341,
+    "totalIntentions": 1344,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -58734,6 +58734,352 @@
         "(?<![\\p{L}\\p{N}_])consécutifs(?![\\p{L}\\p{N}_])",
         "(?<![\\p{L}\\p{N}_])sans\\s+pause(?![\\p{L}\\p{N}_])",
         "(?<![\\p{L}\\p{N}_])enchaîner\\s+les\\s+réunions(?![\\p{L}\\p{N}_])"
+      ]
+    },
+    {
+      "id": "vamos-ver-o-que-9b7c3e14-ad65-4082-9f43-c8e0b256d794",
+      "intention": "Voyons ce que… / Découvrons ce que… / Observons ce que…",
+      "pattern": "voyons / découvrons / observons + ce que / ce qui + proposition",
+      "description": "Exprime le souhait de découvrir ce qui se passe, ce que quelqu'un fait, les informations qui apparaissent ou le résultat d'une situation. « Voyons ce que… » et « Voyons ce qui… » traduisent la curiosité, l'attente ou la volonté d'observer les événements sans connaître encore leur issue. Contrairement à « Voyons comment… », qui porte sur le déroulement, et à « Voyons si… », qui vérifie une possibilité, cette expression cherche à identifier un événement, une information ou un résultat.",
+      "structure": "STRUCTURE PRINCIPALE : VOYONS CE QUE / CE QUI + PROPOSITION. Employer « ce que » lorsque le pronom est complément : « Voyons ce qu'il dit », « Voyons ce que nous pouvons faire ». Employer « ce qui » lorsqu'il est sujet : « Voyons ce qui se passe ». Devant une voyelle, « que » devient « qu' ». La proposition suit l'ordre déclaratif, sans inversion interrogative : « Voyons ce qu'il dit », et non « Voyons que dit-il ». Pour un événement à venir, le présent ou le futur convient selon le contexte : « Voyons ce qui se passe demain », « Voyons ce qui se passera ». INFORMATION : « Voyons ce que dit le rapport ». POSSIBILITÉS : « Voyons ce que nous pouvons faire ». NÉGATION : « Voyons ce qui ne fonctionne pas ». VARIANTE : « Nous verrons ce qui se passe » annonce une attente future plutôt qu'une proposition immédiate. DISTINCTION : « comment » porte sur le déroulement, « si » sur une possibilité, « ce que / ce qui » sur un contenu ou un résultat.",
+      "searchTerms": [
+        "voyons ce que",
+        "voyons ce qui",
+        "découvrons ce que",
+        "découvrons ce qui",
+        "observons ce que",
+        "suivons ce qui",
+        "voyons ce qui se passe",
+        "voyons ce qu'il dit",
+        "voyons ce que nous pouvons faire",
+        "voyons ce qui change"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:voyons|découvrons|observons|suivons)\\s+ce\\s+(?:qui\\s+|que\\s+|qu['’])\\S+"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "français-parlé",
+        "français-de-France",
+        "curiosité",
+        "attente",
+        "incertitude",
+        "découvrir-des-résultats",
+        "observer-les-événements",
+        "attendre-les-résultats",
+        "futur",
+        "conversation-informelle",
+        "conversation-quotidienne"
+      ],
+      "category": "expressions",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a18c4d62-7e93-4b05-8f21-3a6c9d147250",
+          "exampleItem": "Voyons ce qui se passe.",
+          "intent": "Voyons ce qui"
+        },
+        {
+          "id": "b29d5e73-8fa4-4c16-9032-4b7d0e258361",
+          "exampleItem": "Voyons ce qui se passe après la réunion.",
+          "intent": "Voyons ce qui"
+        },
+        {
+          "id": "c3ae6f84-90b5-4d27-a143-5c8e1f369472",
+          "exampleItem": "Voyons ce qu'il va dire.",
+          "intent": "Voyons ce qu'"
+        },
+        {
+          "id": "d4bf7095-a1c6-4e38-b254-6d9f2047a583",
+          "exampleItem": "Voyons ce que nous pouvons faire pour résoudre ce problème.",
+          "intent": "Voyons ce que"
+        },
+        {
+          "id": "e5c081a6-b2d7-4f49-8365-7e0a3158b694",
+          "exampleItem": "Découvrons ce qui s'est passé pendant la mise à jour.",
+          "intent": "Découvrons ce qui"
+        },
+        {
+          "id": "f6d192b7-c3e8-405a-9476-8f1b4269c7a5",
+          "exampleItem": "Voyons ce qui change avec cette nouvelle fonctionnalité.",
+          "intent": "Voyons ce qui"
+        },
+        {
+          "id": "07e2a3c8-d4f9-416b-a587-902c537ad8b6",
+          "exampleItem": "Voyons ce que dit le rapport.",
+          "intent": "Voyons ce que"
+        },
+        {
+          "id": "18f3b4d9-e50a-427c-b698-a13d648be9c7",
+          "exampleItem": "Voyons ce qui se passe si nous réessayons.",
+          "intent": "Voyons ce qui"
+        },
+        {
+          "id": "2904c5ea-f61b-438d-87a9-b24e759c0ad8",
+          "exampleItem": "Observons ce que font les élèves pendant l'activité.",
+          "intent": "Observons ce que"
+        },
+        {
+          "id": "3a15d6fb-072c-449e-98ba-c35f86ad1be9",
+          "exampleItem": "Voyons ce que nous pouvons apprendre de cette expérience.",
+          "intent": "Voyons ce que"
+        },
+        {
+          "id": "4b26e70c-183d-45af-89cb-d46097be2cfa",
+          "exampleItem": "Voyons ce qui ne fonctionne pas dans cette version.",
+          "intent": "Voyons ce qui"
+        },
+        {
+          "id": "5c37f81d-294e-46b0-9adc-e571a8cf3d0b",
+          "exampleItem": "Voyons ce qu'elle pense de cette proposition.",
+          "intent": "Voyons ce qu'"
+        },
+        {
+          "id": "6d48092e-3a5f-47c1-8bed-f682b9d04e1c",
+          "exampleItem": "Suivons ce qui se passe pendant les tests.",
+          "intent": "Suivons ce qui"
+        },
+        {
+          "id": "7e591a3f-4b60-48d2-9cfe-0793cae15f2d",
+          "exampleItem": "Voyons ce qui se passera avec le projet dans les prochains mois.",
+          "intent": "Voyons ce qui"
+        },
+        {
+          "id": "8f6a2b40-5c71-49e3-8d0f-18a4dbf2603e",
+          "exampleItem": "Découvrons ce qui provoque cette erreur.",
+          "intent": "Découvrons ce qui"
+        }
+      ]
+    },
+    {
+      "id": "vamos-ver-se-8a6b2d03-9c54-4f71-8e32-b7d9a145c683",
+      "intention": "Voyons si… / Découvrons si… / Vérifions si…",
+      "pattern": "voyons / découvrons / vérifions + si + sujet + verbe",
+      "description": "Exprime le souhait de vérifier si quelque chose est vrai, possible ou réalisable, ou si une action produira le résultat attendu. « Voyons si… » permet naturellement de tester des possibilités, d'évaluer des conditions, d'essayer des solutions ou d'attendre une confirmation. Cette expression s'emploie dans la vie quotidienne, au travail, en informatique, dans les études, les relations et la planification. Une alternative explicite peut être introduite par « si… ou si… ».",
+      "structure": "STRUCTURE PRINCIPALE : VOYONS SI + SUJET + VERBE. Sert à vérifier une possibilité ou un fait : « Voyons si ça fonctionne », « Voyons si nous pouvons résoudre ce problème », « Voyons si elle est d'accord ». « Si » introduit ici une interrogation indirecte, avec l'ordre déclaratif, sans inversion : « Voyons si ça fonctionne », et non « Voyons si fonctionne-t-il ». FUTUR : le présent peut désigner un essai futur ; le futur est également possible dans cette interrogation indirecte : « Voyons si nous aurons le temps demain ». Cette construction se distingue du « si » de condition. NÉGATION : « Voyons s'il n'y a aucune erreur ». Devant « il » et « ils », « si » s'élide : « s'il », « s'ils » ; il reste entier dans « si elle ». CAPACITÉ : « Voyons si nous pouvons le faire ». POSSIBILITÉ : « Voyons si c'est possible ». VARIANTE : « Vérifions si la solution fonctionne ». DISTINCTION : « comment » examine le déroulement ; « si » vérifie une possibilité ; « ce que / ce qui » cherche un contenu ou un résultat.",
+      "searchTerms": [
+        "voyons si",
+        "découvrons si",
+        "vérifions si",
+        "testons si",
+        "voyons si ça fonctionne",
+        "voyons si ça marche",
+        "voyons si nous pouvons",
+        "voyons si c'est possible",
+        "voyons si ça vaut la peine",
+        "voyons s'il"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:voyons|découvrons|vérifions|testons)\\s+s(?:i\\s+|['’](?=ils?\\b))\\S+"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "français-parlé",
+        "français-de-France",
+        "vérifier-une-possibilité",
+        "tester-des-hypothèses",
+        "incertitude",
+        "expérimentation",
+        "prise-de-décision",
+        "résolution-de-problèmes",
+        "conversation-quotidienne",
+        "communication-professionnelle"
+      ],
+      "category": "expressions",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "91a3c5e7-2b46-4d80-9f12-6a8c0e345721",
+          "exampleItem": "Voyons si ça fonctionne.",
+          "intent": "Voyons si"
+        },
+        {
+          "id": "a2b4d6f8-3c57-4e91-8023-7b9d1f456832",
+          "exampleItem": "Voyons si cette nouvelle fonctionnalité va fonctionner.",
+          "intent": "Voyons si"
+        },
+        {
+          "id": "b3c5e709-4d68-4fa2-9134-8c0e2a567943",
+          "exampleItem": "Voyons si nous pouvons résoudre ce problème.",
+          "intent": "Voyons si"
+        },
+        {
+          "id": "c4d6f81a-5e79-40b3-a245-9d1f3b678054",
+          "exampleItem": "Voyons si ça marche.",
+          "intent": "Voyons si"
+        },
+        {
+          "id": "d5e7092b-6f80-41c4-b356-0e2a4c789165",
+          "exampleItem": "Voyons si nous pouvons terminer aujourd'hui.",
+          "intent": "Voyons si"
+        },
+        {
+          "id": "e6f81a3c-7091-42d5-8467-1f3b5d890276",
+          "exampleItem": "Découvrons si cette solution est vraiment meilleure.",
+          "intent": "Découvrons si"
+        },
+        {
+          "id": "f7092b4d-81a2-43e6-9578-2a4c6e901387",
+          "exampleItem": "Vérifions si tous les fichiers ont été mis à jour.",
+          "intent": "Vérifions si"
+        },
+        {
+          "id": "081a3c5e-92b3-44f7-a689-3b5d7f012498",
+          "exampleItem": "Voyons s'il accepte notre proposition.",
+          "intent": "Voyons s'il"
+        },
+        {
+          "id": "192b4d6f-a3c4-4508-b79a-4c6e801235a9",
+          "exampleItem": "Voyons si nous aurons le temps de discuter.",
+          "intent": "Voyons si"
+        },
+        {
+          "id": "2a3c5e70-b4d5-4619-88ab-5d7f912346ba",
+          "exampleItem": "Vérifions si la connexion fonctionne.",
+          "intent": "Vérifions si"
+        },
+        {
+          "id": "3b4d6f81-c5e6-472a-99bc-6e80234557cb",
+          "exampleItem": "Voyons si nous pouvons pratiquer l'anglais tous les jours.",
+          "intent": "Voyons si"
+        },
+        {
+          "id": "4c5e7092-d6f7-483b-8acd-7f91345668dc",
+          "exampleItem": "Testons si l'application fonctionne sans Internet.",
+          "intent": "Testons si"
+        },
+        {
+          "id": "5d6f81a3-e708-494c-9bde-802a456779ed",
+          "exampleItem": "Voyons s'il n'y a aucune erreur dans le rapport.",
+          "intent": "Voyons s'il"
+        },
+        {
+          "id": "6e7092b4-f819-4a5d-8cef-913b56788afe",
+          "exampleItem": "Voyons s'il est possible de faire ce voyage à moto.",
+          "intent": "Voyons s'il"
+        },
+        {
+          "id": "7f81a3c5-092a-4b6e-9df0-a24c67899b0f",
+          "exampleItem": "Voyons si ça vaut la peine de réessayer.",
+          "intent": "Voyons si"
+        }
+      ]
+    },
+    {
+      "id": "vamos-ver-como-7f5a1c92-8b43-4e60-9d21-a6c8f034b572",
+      "intention": "Voyons comment… / Découvrons comment… / Observons comment…",
+      "pattern": "voyons / découvrons / observons + comment + sujet + verbe",
+      "description": "Exprime le souhait d'observer, de suivre ou de découvrir comment une situation se déroule, évolue ou se termine lorsque son issue reste inconnue. « Voyons comment… » marque naturellement l'attente, la curiosité ou la volonté de laisser les événements se dérouler. Parmi les formulations courantes figurent « Voyons comment ça se passe », « Voyons comment ça va se terminer » et « Voyons comment ça fonctionne ». Elle convient aux expériences, aux études, aux décisions et aux situations personnelles ou professionnelles.",
+      "structure": "STRUCTURE PRINCIPALE : VOYONS COMMENT + SUJET + VERBE. Permet d'observer le déroulement, l'évolution ou l'issue d'une situation : « Voyons comment ça se passe », « Voyons comment ça va se terminer », « Voyons comment se déroule la réunion ». La proposition indirecte ne prend pas la forme d'une question directe : « Voyons comment il va réagir », et non « Voyons comment va-t-il réagir ». Une inversion nominale comme « comment se déroule la réunion » reste possible. FUTUR : pour une situation à venir, « Voyons comment ça va se passer » est naturel. RÉSULTAT : « Voyons ce que ça donne » est une autre façon de parler de l'issue. FONCTIONNEMENT : « Voyons comment ça fonctionne » décrit un mécanisme, tandis que « Voyons comment ça se passe » concerne le déroulement d'une expérience. VARIANTE : « Nous verrons comment ça se passe » annonce une attente future. NÉGATION : « Voyons comment ça fonctionne sans la mise à jour ». QUESTION APPARENTÉE : « Et si nous regardions comment ça fonctionne ? ». Cette expression convient notamment aux réunions, aux changements, aux voyages et à l'apprentissage.",
+      "searchTerms": [
+        "voyons comment",
+        "découvrons comment",
+        "observons comment",
+        "suivons comment",
+        "voyons comment ça va se passer",
+        "voyons comment ça fonctionne",
+        "voyons comment ça se termine",
+        "voyons comment il s'en sort",
+        "voyons comment ça évolue",
+        "voyons comment sera"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:voyons|découvrons|observons|suivons)\\s+comment\\s+\\S+"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "français-parlé",
+        "français-de-France",
+        "attente",
+        "incertitude",
+        "curiosité",
+        "suivi-des-résultats",
+        "observation-du-déroulement",
+        "futur",
+        "conversation-informelle",
+        "conversation-quotidienne"
+      ],
+      "category": "expressions",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a14c5d72-6e83-4b90-8f21-3c7a9d052614",
+          "exampleItem": "Voyons comment ça va se passer.",
+          "intent": "Voyons comment"
+        },
+        {
+          "id": "b25d6e83-7f94-4ca1-9032-4d8b0e163725",
+          "exampleItem": "Voyons comment va se passer la réunion de demain.",
+          "intent": "Voyons comment"
+        },
+        {
+          "id": "c36e7f94-80a5-4db2-a143-5e9c1f274836",
+          "exampleItem": "Voyons comment va se passer ma prochaine conversation en anglais.",
+          "intent": "Voyons comment"
+        },
+        {
+          "id": "d47f80a5-91b6-4ec3-b254-6f0d2a385947",
+          "exampleItem": "Voyons comment ce projet va évoluer.",
+          "intent": "Voyons comment"
+        },
+        {
+          "id": "e58091b6-a2c7-4fd4-8365-7a1e3b496058",
+          "exampleItem": "Voyons comment fonctionne cette nouvelle fonctionnalité.",
+          "intent": "Voyons comment"
+        },
+        {
+          "id": "f691a2c7-b3d8-40e5-9476-8b2f4c507169",
+          "exampleItem": "Voyons comment tout cela va se terminer.",
+          "intent": "Voyons comment"
+        },
+        {
+          "id": "07a2b3d8-c4e9-41f6-a587-9c305d61827a",
+          "exampleItem": "Découvrons comment ce système se comporte avec de nombreux utilisateurs.",
+          "intent": "Découvrons comment"
+        },
+        {
+          "id": "18b3c4e9-d5f0-4207-b698-ad416e72938b",
+          "exampleItem": "Voyons comment les choses vont se passer pendant le voyage.",
+          "intent": "Voyons comment"
+        },
+        {
+          "id": "29c4d5f0-e601-4318-87a9-be527f83a49c",
+          "exampleItem": "Observons comment les élèves réagissent à la nouvelle activité.",
+          "intent": "Observons comment"
+        },
+        {
+          "id": "3ad5e601-f712-4429-98ba-cf638094b5ad",
+          "exampleItem": "Voyons comment se présente la vidéo après le montage.",
+          "intent": "Voyons comment"
+        },
+        {
+          "id": "4be6f712-0823-453a-89cb-d07491a5c6be",
+          "exampleItem": "Voyons comment l'équipe va gérer ce changement.",
+          "intent": "Voyons comment"
+        },
+        {
+          "id": "5cf70823-1934-464b-9adc-e185a2b6d7cf",
+          "exampleItem": "Suivons comment les résultats évoluent au fil du mois.",
+          "intent": "Suivons comment"
+        },
+        {
+          "id": "6d081934-2a45-475c-8bed-f296b3c7e8d0",
+          "exampleItem": "Voyons comment cette solution fonctionne sans la mise à jour.",
+          "intent": "Voyons comment"
+        },
+        {
+          "id": "7e192a45-3b56-486d-9cfe-03a7c4d8f9e1",
+          "exampleItem": "Voyons comment il s'en sort à l'entretien.",
+          "intent": "Voyons comment"
+        },
+        {
+          "id": "8f2a3b56-4c67-497e-8d0f-14b8d5e9a0f2",
+          "exampleItem": "Voyons comment va se passer notre premier cours.",
+          "intent": "Voyons comment"
+        }
       ]
     }
   ]
