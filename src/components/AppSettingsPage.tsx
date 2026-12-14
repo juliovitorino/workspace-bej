@@ -1,4 +1,4 @@
-import { PRESENTATION_DURATION_KEYS, readPresentationDuration, normalizePresentationSeconds, writePresentationDuration, type PresentationDurationKey } from "../utils/presentationDuration";
+import { PRESENTATION_DURATION_KEYS, readPresentationDuration, writePresentationDuration, type PresentationDurationKey } from "../utils/presentationDuration";
 import termsOfUse from "../content/terms-of-use.md?raw";
 import { StudyDataTransfer } from "../features/study/StudyDataTransfer";
 import { StudyDangerZone } from "../features/study/StudyDangerZone";
@@ -34,10 +34,13 @@ export function AppSettingsPage({ notificationSettingsRequest = 0, theme, onThem
   const [consolidationVisible, setConsolidationVisible] = useState(false);
   const [officialDailyPhrases, setOfficialDailyPhrases] = useState(readOfficialDailyPhrasesEnabled);
   const [presentationValues, setPresentationValues] = useState<Record<PresentationDurationKey, string>>(() => Object.fromEntries(PRESENTATION_DURATION_KEYS.map(key => [key, String(readPresentationDuration(key))])) as Record<PresentationDurationKey, string>);
-  function commitPresentationDuration(key: PresentationDurationKey) {
-    const seconds = normalizePresentationSeconds(presentationValues[key]);
-    try { writePresentationDuration(key, seconds); } catch { /* Storage may be unavailable; retain the safe UI value. */ }
-    setPresentationValues(previous => ({ ...previous, [key]: String(seconds) }));
+  function selectPresentationDuration(key: PresentationDurationKey, seconds: number) {
+    try {
+      writePresentationDuration(key, seconds);
+      setPresentationValues(previous => ({ ...previous, [key]: String(seconds) }));
+    } catch {
+      // Do not show an unsaved selection if browser storage is unavailable.
+    }
   }
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => { title.current?.focus({ preventScroll: true }); }, []);
@@ -70,14 +73,17 @@ export function AppSettingsPage({ notificationSettingsRequest = 0, theme, onThem
       </>}
       {!consolidationVisible && category === "presentation" && <div className="presentation-duration-settings">
         <p>Tempo de apresentação (segundos)</p>
-        {PRESENTATION_DURATION_KEYS.map(key => <label key={key} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", marginBottom: "12px" }}>
+        {PRESENTATION_DURATION_KEYS.map(key => <div key={key} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", marginBottom: "12px" }}>
           <span>{presentationLabels[key]}</span>
-          <input type="text" inputMode="numeric" pattern="[0-9]*" aria-label={`${presentationLabels[key]} — tempo em segundos`} value={presentationValues[key]}
-            onChange={event => setPresentationValues(previous => ({ ...previous, [key]: event.target.value }))}
-            onBlur={() => commitPresentationDuration(key)}
-            onKeyDown={event => { if (event.key === "Enter") event.currentTarget.blur(); }}
-            style={{ width: "72px", flexShrink: 0, textAlign: "center" }} />
-        </label>)}
+          <div role="group" aria-label={`Tempo de apresentação — ${presentationLabels[key]}`} style={{ display: "flex", gap: "6px" }}>
+            {[10, 15, 20].map(seconds => <button key={seconds} type="button"
+              aria-pressed={presentationValues[key] === String(seconds)}
+              onClick={() => selectPresentationDuration(key, seconds)}
+              style={{ borderRadius: "999px", padding: "6px 12px", minWidth: "44px", border: "1px solid var(--border-color, #888)", background: presentationValues[key] === String(seconds) ? "var(--accent-color, #356ac3)" : "transparent", color: presentationValues[key] === String(seconds) ? "#fff" : "inherit", cursor: "pointer" }}>
+              {seconds}
+            </button>)}
+          </div>
+        </div>)}
       </div>}
       {!consolidationVisible && category === "notifications" && <>
         <StudyNotificationSettings />
