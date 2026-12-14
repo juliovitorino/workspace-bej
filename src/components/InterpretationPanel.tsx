@@ -1797,7 +1797,7 @@ export function InterpretationPanel({
               </button>
 
               <button type="button" className="secondary-button"
-                onClick={() => openGoogleTranslate([story.sourceTitle, ...story.paragraphs.map(paragraph => paragraph.sourceText)].filter(Boolean).join("\\n\\n"))}
+                onClick={() => openGoogleTranslate([story.sourceTitle, ...story.paragraphs.map(paragraph => paragraph.sourceText)].filter(Boolean).join("\n\n"))}
                 title={`Google Tradutor — história completa (${sourceLanguage} → ${language})`}
                 aria-label="Traduzir história completa no Google Tradutor"
                 style={{ borderRadius: "999px", width: "3.5rem", minWidth: "3.5rem", height: "3rem", minHeight: "3rem", padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
