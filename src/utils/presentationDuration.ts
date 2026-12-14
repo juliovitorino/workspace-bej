@@ -11,7 +11,7 @@ export type PresentationDurationKey = typeof PRESENTATION_DURATION_KEYS[number];
 const STORAGE_KEY = "bej:presentation-durations:v1";
 
 export function normalizePresentationSeconds(value: unknown): number {
-  const parsed = typeof value === "number" ? value : typeof value === "string" && /^\\d+$/.test(value.trim()) ? Number(value.trim()) : NaN;
+  const parsed = typeof value === "number" ? value : typeof value === "string" && /^\d+$/.test(value.trim()) ? Number(value.trim()) : NaN;
   return Number.isSafeInteger(parsed) && parsed >= 1 && parsed <= 3600 ? parsed : PRESENTATION_DEFAULT_SECONDS;
 }
 
