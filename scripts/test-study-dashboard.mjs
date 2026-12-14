@@ -175,6 +175,33 @@ assert.equal(studyStats(weeklyFixture, weeklyFilter, new Date(2026, 10, 16, 12))
   'Monday resets the calendar-week period');
 
 
+// Average study time uses only days with positive activity, for every date range.
+const { averageStudySecondsOnActiveDays } = load('src/features/study/studyStats.ts');
+const averageFixture = emptyStore().studyData;
+averageFixture.manualAdjustments = [
+  { id: 'avg-day-1', language: 'en-US', date: '2026-11-01', seconds: 3600, description: 'One hour' },
+  { id: 'avg-day-1-extra', language: 'en-US', date: '2026-11-01', seconds: 1800, description: 'Half hour same day' },
+  { id: 'avg-day-2', language: 'en-US', date: '2026-11-10', seconds: 5400, description: 'Ninety minutes' },
+  { id: 'avg-other-language', language: 'es-ES', date: '2026-11-10', seconds: 3600, description: 'Spanish' },
+];
+const averageNow = new Date(2026, 10, 12, 12);
+const averageFilter = { ...filter, language: 'en-US' };
+const last90Average = studyStats(averageFixture, { ...averageFilter, period: '90' }, averageNow);
+const allTimeAverage = studyStats(averageFixture, { ...averageFilter, period: 'all' }, averageNow);
+assert.equal(last90Average.average, 5400, 'two active days average ninety minutes despite inactive dates');
+assert.equal(last90Average.average, allTimeAverage.average, 'last 90 days and all-time agree when all activity is within 90 days');
+assert.equal(studyStats(averageFixture, { ...averageFilter, period: '7' }, averageNow).average, 5400, 'rolling seven days includes only active dates');
+assert.equal(studyStats(averageFixture, { ...averageFilter, period: 'today' }, averageNow).average, 0, 'period without study has zero average');
+const avgEntries = studyEntriesForLanguageForTest(averageFixture);
+function studyEntriesForLanguageForTest(data) {
+  return data.manualAdjustments.map(a => ({ ...a }));
+}
+assert.equal(averageStudySecondsOnActiveDays(avgEntries, '2026-11-01', '2026-11-12'), 7200,
+  'all-language average aggregates same-date sessions before counting active days');
+assert.equal(averageStudySecondsOnActiveDays(avgEntries.filter(e => e.language === 'en-US'), '2026-11-01', '2026-11-12'), 5400);
+assert.equal(averageStudySecondsOnActiveDays([], '2026-11-01', '2026-11-12'), 0);
+console.log('PASS: average study time excludes inactive days and matches across equivalent ranges.');
+
 // Exercise the real queued persistence path, including an export mid-session.
 const { studyTracker } = load('src/features/study/studyTrackingService.ts');
 const realNow = Date.now, realNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');

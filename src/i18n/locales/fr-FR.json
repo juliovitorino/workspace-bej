@@ -1,4 +1,9 @@
 {
+  "youtubeVideoUrl": {
+    "copyVideoUrl": "Copier l’URL de la vidéo",
+    "videoUrlCopied": "URL copiée !",
+    "videoUrlCopyFailed": "Impossible de copier l’URL."
+  },
   "backupReminder": {
     "title": "Protégez vos études !",
     "message": "Plus de 7 jours se sont écoulés depuis votre dernière sauvegarde ou le début du suivi. Exportez votre historique d’étude pour conserver une copie hors du navigateur.",
@@ -1202,6 +1207,7 @@
     "studyTime": "Temps d’étude",
     "dailyTime": "Temps quotidien",
     "monthlyStudyTime": "Temps d’étude mensuel",
+    "allStudyTime": "Temps d'étude total",
     "monthlyDescription": "Temps étudié chaque mois",
     "year": "Année",
     "yearTotal": "Total de l’année",
@@ -1234,7 +1240,7 @@
     "thisMonth": "Ce mois-ci",
     "last90Days": "90 derniers jours",
     "allTime": "Toute la période",
-    "note": "Moyenne par jour calendaire, y compris les jours sans étude. La semaine commence le lundi. Tient compte de la langue sélectionnée dans le filtre (ou de toutes les langues si cette option est choisie) et de tous les modules."
+    "note": "Moyenne par jour avec une activité d’étude, hors jours sans étude. La semaine commence le lundi. Tient compte de la langue sélectionnée dans le filtre (ou de toutes les langues si cette option est choisie) et de tous les modules."
   },
   "driveSync": {
     "copyFolder": "Copier l’identifiant du dossier",

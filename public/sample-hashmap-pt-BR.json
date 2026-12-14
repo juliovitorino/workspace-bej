@@ -6,7 +6,7 @@
     "language": "pt-BR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1340,
+    "totalIntentions": 1343,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -58076,6 +58076,362 @@
           "id": "d475b1a6-9fa8-4ec3-b254-6a0d2b8f4396",
           "exampleItem": "Será que conseguimos realizar três sessões de treinamento sem pausa?",
           "intent": "sem pausa"
+        }
+      ]
+    },
+    {
+      "id": "vamos-ver-o-que-9b7c3e14-ad65-4082-9f43-c8e0b256d794",
+      "intention": "Vamos ver o que... / Vamos descobrir o que... / Vamos observar o que...",
+      "pattern": "vamos ver / descobrir / observar + o que + sujeito + verbo",
+      "description": "Expressa a intenção de descobrir o que acontece, o que alguém faz, qual informação aparece ou qual resultado será produzido por uma situação. Em inglês americano, LET'S SEE WHAT + CLAUSE é uma construção muito comum para demonstrar curiosidade, expectativa ou disposição para observar os acontecimentos. É especialmente útil quando o falante ainda não conhece o resultado de uma ação, decisão, experiência ou evento. Diferentemente de LET'S SEE HOW, que enfatiza o modo ou desenvolvimento, e LET'S SEE IF, que verifica uma possibilidade, LET'S SEE WHAT procura identificar um acontecimento, informação ou resultado.",
+      "category": "expressions",
+      "searchTerms": [
+        "vamos ver o que",
+        "vamos descobrir o que",
+        "vamos observar o que",
+        "vamos acompanhar o que",
+        "vamos ver o que acontece",
+        "vamos ver o que vai acontecer",
+        "vamos ver o que ele diz",
+        "vamos ver o que podemos fazer",
+        "vamos descobrir o que aconteceu",
+        "vamos ver o que muda"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])vamos\\s+ver\\s+o\\s+que\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])vamos\\s+descobrir\\s+o\\s+que\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])vamos\\s+observar\\s+o\\s+que\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])vamos\\s+acompanhar\\s+o\\s+que\\s+\\S+"
+      ],
+      "tags": [
+        "gerador-de-frases",
+        "inglês-falado",
+        "inglês-americano",
+        "curiosidade",
+        "expectativa",
+        "incerteza",
+        "descobrir-resultados",
+        "observar-acontecimentos",
+        "aguardar-resultados",
+        "futuro",
+        "small-talk",
+        "conversação-cotidiana"
+      ],
+      "related": [],
+      "structure": "ESTRUTURA PRINCIPAL: LET'S SEE WHAT + CLAUSE. Utilizada para descobrir o que acontece, o que alguém faz ou qual resultado será produzido. EXEMPLOS: 'Let's see what happens' (Vamos ver o que acontece), 'Let's see what he says' (Vamos ver o que ele diz) e 'Let's see what we can do' (Vamos ver o que podemos fazer). ORDEM GRAMATICAL: quando WHAT é objeto, a oração indireta utiliza SUBJECT + VERB, sem inversão interrogativa. CORRETO: 'Let's see what he says'. INCORRETO: 'Let's see what does he say'. Quando WHAT é o sujeito, o verbo vem diretamente depois de WHAT, como em 'Let's see what happens'. FUTURO: 'Let's see what happens tomorrow' (Vamos ver o que acontece amanhã) é natural, mesmo quando se refere ao futuro. 'Let's see what will happen' também é gramatical, mas frequentemente é menos idiomático que 'Let's see what happens'. RESULTADO: 'Let's see what happens after the meeting' (Vamos ver o que acontece depois da reunião). INFORMAÇÃO: 'Let's see what the report says' (Vamos ver o que diz o relatório). POSSIBILIDADES: 'Let's see what we can do' (Vamos ver o que podemos fazer). NEGATIVA NA ORAÇÃO: 'Let's see what doesn't work' (Vamos ver o que não funciona). VARIAÇÃO: 'We'll see what happens' (A gente vai ver o que acontece) expressa uma expectativa futura, enquanto 'Let's see what happens' propõe observar o resultado. DISTINÇÃO: LET'S SEE HOW observa o modo ou desenvolvimento; LET'S SEE IF verifica uma condição ou possibilidade; LET'S SEE WHAT procura identificar o acontecimento ou resultado.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a18c4d62-7e93-4b05-8f21-3a6c9d147250",
+          "exampleItem": "Vamos ver o que acontece.",
+          "intent": "Vamos ver o que"
+        },
+        {
+          "id": "b29d5e73-8fa4-4c16-9032-4b7d0e258361",
+          "exampleItem": "Vamos ver o que acontece depois da reunião.",
+          "intent": "Vamos ver o que"
+        },
+        {
+          "id": "c3ae6f84-90b5-4d27-a143-5c8e1f369472",
+          "exampleItem": "Vamos ver o que ele vai dizer.",
+          "intent": "Vamos ver o que"
+        },
+        {
+          "id": "d4bf7095-a1c6-4e38-b254-6d9f2047a583",
+          "exampleItem": "Vamos ver o que podemos fazer para resolver esse problema.",
+          "intent": "Vamos ver o que"
+        },
+        {
+          "id": "e5c081a6-b2d7-4f49-8365-7e0a3158b694",
+          "exampleItem": "Vamos descobrir o que aconteceu durante a atualização.",
+          "intent": "Vamos descobrir o que"
+        },
+        {
+          "id": "f6d192b7-c3e8-405a-9476-8f1b4269c7a5",
+          "exampleItem": "Vamos ver o que muda com essa nova funcionalidade.",
+          "intent": "Vamos ver o que"
+        },
+        {
+          "id": "07e2a3c8-d4f9-416b-a587-902c537ad8b6",
+          "exampleItem": "Vamos ver o que o relatório diz.",
+          "intent": "Vamos ver o que"
+        },
+        {
+          "id": "18f3b4d9-e50a-427c-b698-a13d648be9c7",
+          "exampleItem": "Vamos ver o que acontece se tentarmos novamente.",
+          "intent": "Vamos ver o que"
+        },
+        {
+          "id": "2904c5ea-f61b-438d-87a9-b24e759c0ad8",
+          "exampleItem": "Vamos observar o que os alunos fazem durante a atividade.",
+          "intent": "Vamos observar o que"
+        },
+        {
+          "id": "3a15d6fb-072c-449e-98ba-c35f86ad1be9",
+          "exampleItem": "Vamos ver o que podemos aprender com essa experiência.",
+          "intent": "Vamos ver o que"
+        },
+        {
+          "id": "4b26e70c-183d-45af-89cb-d46097be2cfa",
+          "exampleItem": "Vamos ver o que não funciona nessa versão.",
+          "intent": "Vamos ver o que"
+        },
+        {
+          "id": "5c37f81d-294e-46b0-9adc-e571a8cf3d0b",
+          "exampleItem": "Vamos ver o que ela pensa sobre essa proposta.",
+          "intent": "Vamos ver o que"
+        },
+        {
+          "id": "6d48092e-3a5f-47c1-8bed-f682b9d04e1c",
+          "exampleItem": "Vamos acompanhar o que acontece durante os testes.",
+          "intent": "Vamos acompanhar o que"
+        },
+        {
+          "id": "7e591a3f-4b60-48d2-9cfe-0793cae15f2d",
+          "exampleItem": "Vamos ver o que acontece com o projeto nos próximos meses.",
+          "intent": "Vamos ver o que"
+        },
+        {
+          "id": "8f6a2b40-5c71-49e3-8d0f-18a4dbf2603e",
+          "exampleItem": "Vamos descobrir o que está causando esse erro.",
+          "intent": "Vamos descobrir o que"
+        }
+      ]
+    },
+    {
+      "id": "vamos-ver-se-8a6b2d03-9c54-4f71-8e32-b7d9a145c683",
+      "intention": "Vamos ver se... / Vamos descobrir se... / Vamos verificar se...",
+      "pattern": "vamos ver / descobrir / verificar + se + sujeito + verbo",
+      "description": "Expressa a intenção de verificar se alguma coisa é verdadeira, possível, viável ou se determinada ação terá o resultado esperado. Em inglês americano, LET'S SEE IF + SUBJECT + VERB é uma estrutura muito natural para testar possibilidades, avaliar condições, experimentar soluções ou aguardar uma confirmação. Pode ser utilizada em situações cotidianas, trabalho, tecnologia, estudos, relacionamentos e planejamento. A expressão também pode aparecer com WHETHER em contextos mais formais ou quando alternativas explícitas são apresentadas.",
+      "category": "expressions",
+      "searchTerms": [
+        "vamos ver se",
+        "vamos descobrir se",
+        "vamos verificar se",
+        "vamos conferir se",
+        "vamos testar se",
+        "vamos ver se funciona",
+        "vamos ver se dá certo",
+        "vamos ver se conseguimos",
+        "vamos ver se é possível",
+        "vamos ver se vale a pena"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])vamos\\s+ver\\s+se\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])vamos\\s+descobrir\\s+se\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])vamos\\s+verificar\\s+se\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])vamos\\s+conferir\\s+se\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])vamos\\s+testar\\s+se\\s+\\S+"
+      ],
+      "tags": [
+        "gerador-de-frases",
+        "inglês-falado",
+        "inglês-americano",
+        "verificar-possibilidade",
+        "testar-hipóteses",
+        "incerteza",
+        "experimentação",
+        "tomada-de-decisão",
+        "resolver-problemas",
+        "conversação-cotidiana",
+        "comunicação-profissional"
+      ],
+      "related": [],
+      "structure": "ESTRUTURA PRINCIPAL: LET'S SEE IF + SUBJECT + VERB. Utilizada para verificar se algo é possível, verdadeiro ou se acontecerá. EXEMPLOS: 'Let's see if it works' (Vamos ver se funciona), 'Let's see if we can solve this problem' (Vamos ver se conseguimos resolver esse problema) e 'Let's see if she agrees' (Vamos ver se ela concorda). IF significa SE nesse contexto, introduzindo uma pergunta indireta sobre uma possibilidade. ORDEM GRAMATICAL: depois de IF, utiliza-se SUBJECT + VERB, sem inversão de pergunta direta. CORRETO: 'Let's see if it works'. INCORRETO: 'Let's see if does it work'. FUTURO: frequentemente utiliza-se o presente para eventos futuros, como em 'Let's see if it works tomorrow' (Vamos ver se funciona amanhã). O uso de WILL também é possível quando a previsão ou disposição futura é relevante, mas normalmente não é necessário. NEGATIVA: 'Let's see if it doesn't work without the update' (Vamos ver se não funciona sem a atualização), embora em muitos contextos seja mais natural verificar afirmativamente se funciona. CAPACIDADE: 'Let's see if we can do it' (Vamos ver se conseguimos fazer isso). POSSIBILIDADE: 'Let's see if it's possible' (Vamos ver se é possível). ALTERNATIVA FORMAL: 'Let's see whether the solution works' (Vamos verificar se a solução funciona). DISTINÇÃO: LET'S SEE HOW pergunta pelo modo ou desenvolvimento; LET'S SEE IF verifica uma possibilidade ou condição; LET'S SEE WHAT procura descobrir um acontecimento ou resultado.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "91a3c5e7-2b46-4d80-9f12-6a8c0e345721",
+          "exampleItem": "Vamos ver se funciona.",
+          "intent": "Vamos ver se"
+        },
+        {
+          "id": "a2b4d6f8-3c57-4e91-8023-7b9d1f456832",
+          "exampleItem": "Vamos ver se essa nova funcionalidade vai funcionar.",
+          "intent": "Vamos ver se"
+        },
+        {
+          "id": "b3c5e709-4d68-4fa2-9134-8c0e2a567943",
+          "exampleItem": "Vamos ver se conseguimos resolver esse problema.",
+          "intent": "Vamos ver se"
+        },
+        {
+          "id": "c4d6f81a-5e79-40b3-a245-9d1f3b678054",
+          "exampleItem": "Vamos ver se dá certo.",
+          "intent": "Vamos ver se"
+        },
+        {
+          "id": "d5e7092b-6f80-41c4-b356-0e2a4c789165",
+          "exampleItem": "Vamos ver se conseguimos terminar hoje.",
+          "intent": "Vamos ver se"
+        },
+        {
+          "id": "e6f81a3c-7091-42d5-8467-1f3b5d890276",
+          "exampleItem": "Vamos descobrir se essa solução é realmente melhor.",
+          "intent": "Vamos descobrir se"
+        },
+        {
+          "id": "f7092b4d-81a2-43e6-9578-2a4c6e901387",
+          "exampleItem": "Vamos verificar se todos os arquivos foram atualizados.",
+          "intent": "Vamos verificar se"
+        },
+        {
+          "id": "081a3c5e-92b3-44f7-a689-3b5d7f012498",
+          "exampleItem": "Vamos ver se ele aceita nossa proposta.",
+          "intent": "Vamos ver se"
+        },
+        {
+          "id": "192b4d6f-a3c4-4508-b79a-4c6e801235a9",
+          "exampleItem": "Vamos ver se teremos tempo para conversar.",
+          "intent": "Vamos ver se"
+        },
+        {
+          "id": "2a3c5e70-b4d5-4619-88ab-5d7f912346ba",
+          "exampleItem": "Vamos conferir se a conexão está funcionando.",
+          "intent": "Vamos conferir se"
+        },
+        {
+          "id": "3b4d6f81-c5e6-472a-99bc-6e80234557cb",
+          "exampleItem": "Vamos ver se conseguimos praticar inglês todos os dias.",
+          "intent": "Vamos ver se"
+        },
+        {
+          "id": "4c5e7092-d6f7-483b-8acd-7f91345668dc",
+          "exampleItem": "Vamos testar se o aplicativo funciona sem internet.",
+          "intent": "Vamos testar se"
+        },
+        {
+          "id": "5d6f81a3-e708-494c-9bde-802a456779ed",
+          "exampleItem": "Vamos ver se não há nenhum erro no relatório.",
+          "intent": "Vamos ver se"
+        },
+        {
+          "id": "6e7092b4-f819-4a5d-8cef-913b56788afe",
+          "exampleItem": "Vamos ver se é possível fazer essa viagem de moto.",
+          "intent": "Vamos ver se"
+        },
+        {
+          "id": "7f81a3c5-092a-4b6e-9df0-a24c67899b0f",
+          "exampleItem": "Vamos ver se vale a pena tentar novamente.",
+          "intent": "Vamos ver se"
+        }
+      ]
+    },
+    {
+      "id": "vamos-ver-como-7f5a1c92-8b43-4e60-9d21-a6c8f034b572",
+      "intention": "Vamos ver como... / Vamos descobrir como... / Vamos observar como...",
+      "pattern": "vamos ver / descobrir / observar + como + sujeito + verbo",
+      "description": "Expressa a intenção de observar, acompanhar ou descobrir como uma situação vai acontecer, se desenvolver ou terminar. É utilizada quando o resultado ou o desenvolvimento de algo ainda é desconhecido. No inglês americano, LET'S SEE HOW + SUBJECT + VERB é uma construção natural para demonstrar expectativa, curiosidade ou disposição para aguardar os acontecimentos. Entre as variações mais comuns estão LET'S SEE HOW IT GOES, LET'S SEE HOW IT TURNS OUT e LET'S SEE HOW IT WORKS. A expressão pode ser usada em situações pessoais, profissionais, experiências, estudos e decisões.",
+      "category": "expressions",
+      "searchTerms": [
+        "vamos ver como",
+        "vamos descobrir como",
+        "vamos observar como",
+        "vamos acompanhar como",
+        "vamos ver como vai ser",
+        "vamos ver como vai ficar",
+        "vamos ver como funciona",
+        "vamos ver como termina",
+        "vamos ver como será",
+        "vamos ver como se sai"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])vamos\\s+ver\\s+como\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])vamos\\s+descobrir\\s+como\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])vamos\\s+observar\\s+como\\s+\\S+",
+        "(?<![\\p{L}\\p{N}_])vamos\\s+acompanhar\\s+como\\s+\\S+"
+      ],
+      "tags": [
+        "gerador-de-frases",
+        "inglês-falado",
+        "inglês-americano",
+        "expectativa",
+        "incerteza",
+        "curiosidade",
+        "acompanhar-resultados",
+        "observar-desenvolvimento",
+        "futuro",
+        "small-talk",
+        "conversação-cotidiana"
+      ],
+      "related": [],
+      "structure": "ESTRUTURA PRINCIPAL: LET'S SEE HOW + SUBJECT + VERB. Expressa a intenção de observar como algo acontece, evolui ou termina. EXEMPLOS: 'Let's see how it goes' (Vamos ver como vai ser), 'Let's see how it turns out' (Vamos ver como vai ficar) e 'Let's see how the meeting goes' (Vamos ver como vai ser a reunião). ORDEM GRAMATICAL: depois de HOW, utiliza-se a ordem de uma oração afirmativa, SUBJECT + VERB, sem inversão interrogativa. CORRETO: 'Let's see how it will be'. INCORRETO: 'Let's see how will it be'. NATURALIDADE: para situações futuras cujo desenvolvimento é incerto, 'Let's see how it goes' normalmente é mais idiomático do que 'Let's see how it will be'. RESULTADOS: 'Let's see how it turns out' enfatiza o resultado final. FUNCIONAMENTO: 'Let's see how it works' pode significar observar o funcionamento de algo, enquanto 'Let's see how it goes' enfatiza o desenvolvimento da experiência. VARIAÇÃO: 'We'll see how it goes' significa 'A gente vai ver como vai ser' e não é uma proposta direta como LET'S SEE. NEGATIVA NA ORAÇÃO SUBORDINADA: 'Let's see how it works without the update' (Vamos ver como funciona sem a atualização). INTERROGATIVA RELACIONADA: 'Shall we see how it works?' (Vamos ver como funciona?). A expressão LET'S SEE HOW é especialmente útil para experiências, reuniões, mudanças, viagens e aprendizagem.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a14c5d72-6e83-4b90-8f21-3c7a9d052614",
+          "exampleItem": "Vamos ver como vai ser.",
+          "intent": "Vamos ver como"
+        },
+        {
+          "id": "b25d6e83-7f94-4ca1-9032-4d8b0e163725",
+          "exampleItem": "Vamos ver como vai ser a reunião de amanhã.",
+          "intent": "Vamos ver como"
+        },
+        {
+          "id": "c36e7f94-80a5-4db2-a143-5e9c1f274836",
+          "exampleItem": "Vamos ver como minha próxima conversa em inglês vai ser.",
+          "intent": "Vamos ver como"
+        },
+        {
+          "id": "d47f80a5-91b6-4ec3-b254-6f0d2a385947",
+          "exampleItem": "Vamos ver como esse projeto vai evoluir.",
+          "intent": "Vamos ver como"
+        },
+        {
+          "id": "e58091b6-a2c7-4fd4-8365-7a1e3b496058",
+          "exampleItem": "Vamos ver como essa nova funcionalidade funciona.",
+          "intent": "Vamos ver como"
+        },
+        {
+          "id": "f691a2c7-b3d8-40e5-9476-8b2f4c507169",
+          "exampleItem": "Vamos ver como tudo vai terminar.",
+          "intent": "Vamos ver como"
+        },
+        {
+          "id": "07a2b3d8-c4e9-41f6-a587-9c305d61827a",
+          "exampleItem": "Vamos descobrir como esse sistema se comporta com muitos usuários.",
+          "intent": "Vamos descobrir como"
+        },
+        {
+          "id": "18b3c4e9-d5f0-4207-b698-ad416e72938b",
+          "exampleItem": "Vamos ver como as coisas vão acontecer durante a viagem.",
+          "intent": "Vamos ver como"
+        },
+        {
+          "id": "29c4d5f0-e601-4318-87a9-be527f83a49c",
+          "exampleItem": "Vamos observar como os alunos reagem à nova atividade.",
+          "intent": "Vamos observar como"
+        },
+        {
+          "id": "3ad5e601-f712-4429-98ba-cf638094b5ad",
+          "exampleItem": "Vamos ver como fica o vídeo depois da edição.",
+          "intent": "Vamos ver como"
+        },
+        {
+          "id": "4be6f712-0823-453a-89cb-d07491a5c6be",
+          "exampleItem": "Vamos ver como a equipe vai lidar com essa mudança.",
+          "intent": "Vamos ver como"
+        },
+        {
+          "id": "5cf70823-1934-464b-9adc-e185a2b6d7cf",
+          "exampleItem": "Vamos acompanhar como os resultados evoluem ao longo do mês.",
+          "intent": "Vamos acompanhar como"
+        },
+        {
+          "id": "6d081934-2a45-475c-8bed-f296b3c7e8d0",
+          "exampleItem": "Vamos ver como essa solução funciona sem a atualização.",
+          "intent": "Vamos ver como"
+        },
+        {
+          "id": "7e192a45-3b56-486d-9cfe-03a7c4d8f9e1",
+          "exampleItem": "Vamos ver como ele se sai na entrevista.",
+          "intent": "Vamos ver como"
+        },
+        {
+          "id": "8f2a3b56-4c67-497e-8d0f-14b8d5e9a0f2",
+          "exampleItem": "Vamos ver como será nossa primeira aula.",
+          "intent": "Vamos ver como"
         }
       ]
     }

@@ -33,6 +33,7 @@ interface Props {
 type OccurrenceFilter = 'all' | 'zero' | 'low' | 'medium' | 'high';
 type OccurrenceSort = 'manual' | 'most' | 'least';
 const OCCURRENCES_KEY = 'bej:small-talk:hellotalk-occurrences:v1';
+const CONVERSATION_BOOK_KEY = 'bej:small-talk:conversation-book:v1';
 
 type LevelFilter = 'all' | 'unclassified' | 'a1' | 'a2' | 'b1' | 'b2' | 'c1';
 const levelOptions: LevelFilter[] = ['all', 'unclassified', 'a1', 'a2', 'b1', 'b2', 'c1'];
@@ -95,6 +96,14 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
   const [globalSearchLoading, setGlobalSearchLoading] = useState(false);
   const [globalSearchError, setGlobalSearchError] = useState('');
   const [pendingSearchPresentation, setPendingSearchPresentation] = useState<{ topicId: string; itemId: string } | null>(null);
+  const [conversationBook, setConversationBook] = useState(() => {
+    try { return window.localStorage.getItem(CONVERSATION_BOOK_KEY) === 'true'; }
+    catch { return false; }
+  });
+  useEffect(() => {
+    try { window.localStorage.setItem(CONVERSATION_BOOK_KEY, String(conversationBook)); }
+    catch { /* Storage unavailable. */ }
+  }, [conversationBook]);
   const [level, setLevel] = useState<LevelFilter>('all');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [answerStatusFilter, setAnswerStatusFilter] = useState<'all' | 'pending' | 'answered'>('all');
@@ -109,6 +118,15 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
   const [presentation, setPresentation] = useState<SmallTalkPresentationData | null>(null);
   const [presentationItemId, setPresentationItemId] = useState<string | null>(null);
+  // Presentation reading, speaking and editing are study activities.
+  // Reuse the central tracker; the walking mode owns its own study signal.
+  const presentationOpen = presentation !== null;
+  useEffect(() => {
+    if (!presentationOpen || walking) return;
+    onStudyState?.(true, 'manual');
+    return () => { onStudyState?.(false, 'manual'); };
+  }, [presentationOpen, walking, onStudyState]);
+
   const [orderingCardId, setOrderingCardId] = useState<string | null>(null);
   const [answerEditHistory, setAnswerEditHistory] = useState(() => beginAnswerEdit(''));
   const draft = answerEditHistory.present;
@@ -1066,7 +1084,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     return numbers;
   })();
   // Keep the selected session in printed order until the optional shuffle starts.
-  const walkItems = filtered.filter(item => item.enabled && !!questionFor(item).trim());
+  const walkItems = filtered.filter(item => item.enabled && !!questionFor(item).trim() && (!settings.answeredOnly || !!answerFor(item).trim()));
   const [sessionItems, setSessionItems] = useState<SmallTalkItem[]>([]);
   function startWalking() {
     if (loading || !walkItems.length) return;
@@ -1174,14 +1192,22 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
         </nav>
       </div>
     </div>}
+    <div className="small-talk-conversation-book-toggle" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', marginBlock: '1rem' }}>
+      <strong id="small-talk-conversation-book-label">Abrir Livro de Conversação</strong>
+      <button type="button" role="switch" aria-checked={conversationBook} aria-labelledby="small-talk-conversation-book-label"
+        onClick={() => setConversationBook(value => !value)}
+        style={{ display: 'inline-flex', alignItems: 'center', justifyContent: conversationBook ? 'flex-end' : 'flex-start', width: '3.25rem', height: '1.875rem', padding: '0.1875rem', flexShrink: 0, border: 'none', borderRadius: '999px', backgroundColor: conversationBook ? '#16a34a' : '#64748b', cursor: 'pointer', transition: 'background-color 150ms ease' }}>
+        <span aria-hidden="true" style={{ display: 'block', width: '1.5rem', height: '1.5rem', borderRadius: '50%', backgroundColor: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,0.25)', transition: 'transform 150ms ease' }} />
+      </button>
+    </div>
     <div className="small-talk-filters">
       <label>Tópico <select value={topicId} onChange={e => selectTopic(e.target.value)}><option value={ALL_TOPICS}>{allTopicsLabel}</option>{topics.map(t => <option key={t.id} value={t.id}>{topicDisplayName(t.sourceTitle)}</option>)}</select></label>
       <label>Pesquisa global <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Digite termos, ex.: useful app" aria-controls="small-talk-global-search-results" /></label>
-      <label>Nível <select value={level} onChange={e => setLevel(e.target.value as LevelFilter)}>{levelOptions.map(l => <option key={l} value={l}>{l === 'all' ? 'Todos' : l === 'unclassified' ? 'Sem classificação' : l.toUpperCase()}</option>)}</select></label>
-      <label>Respostas <select value={answerStatusFilter} onChange={e => setAnswerStatusFilter(e.target.value as 'all' | 'pending' | 'answered')}><option value="all">Todas as perguntas</option><option value="pending">Somente sem resposta</option><option value="answered">Somente respondidas</option></select></label>
-      <label><input type="checkbox" checked={favoritesOnly} onChange={e => setFavoritesOnly(e.target.checked)} /> Apenas favoritos</label>
-      {authorMode && <label>Ocorrências HelloTalk <select value={occurrenceFilter} onChange={e => setOccurrenceFilter(e.target.value as OccurrenceFilter)}><option value="all">Todas</option><option value="zero">Sem ocorrências (0)</option><option value="low">Baixa (1–2)</option><option value="medium">Média (3–9)</option><option value="high">Alta (10+)</option></select></label>}
-      <label>Ordenar por ocorrências <select value={occurrenceSort} onChange={e => setOccurrenceSort(e.target.value as OccurrenceSort)}><option value="manual">Ordem personalizada</option><option value="most">Maior ocorrência primeiro</option><option value="least">Menor ocorrência primeiro</option></select></label>
+      {!conversationBook && <label>Nível <select value={level} onChange={e => setLevel(e.target.value as LevelFilter)}>{levelOptions.map(l => <option key={l} value={l}>{l === 'all' ? 'Todos' : l === 'unclassified' ? 'Sem classificação' : l.toUpperCase()}</option>)}</select></label>}
+      {!conversationBook && <label>Respostas <select value={answerStatusFilter} onChange={e => setAnswerStatusFilter(e.target.value as 'all' | 'pending' | 'answered')}><option value="all">Todas as perguntas</option><option value="pending">Somente sem resposta</option><option value="answered">Somente respondidas</option></select></label>}
+      {!conversationBook && <label><input type="checkbox" checked={favoritesOnly} onChange={e => setFavoritesOnly(e.target.checked)} /> Apenas favoritos</label>}
+      {!conversationBook && authorMode && <label>Ocorrências HelloTalk <select value={occurrenceFilter} onChange={e => setOccurrenceFilter(e.target.value as OccurrenceFilter)}><option value="all">Todas</option><option value="zero">Sem ocorrências (0)</option><option value="low">Baixa (1–2)</option><option value="medium">Média (3–9)</option><option value="high">Alta (10+)</option></select></label>}
+      {!conversationBook && <label>Ordenar por ocorrências <select value={occurrenceSort} onChange={e => setOccurrenceSort(e.target.value as OccurrenceSort)}><option value="manual">Ordem personalizada</option><option value="most">Maior ocorrência primeiro</option><option value="least">Menor ocorrência primeiro</option></select></label>}
     </div>
     {query.trim() && <section id="small-talk-global-search-results" className="small-talk-global-search" aria-label="Resultados da pesquisa global">
       <div className="small-talk-global-search-header">
@@ -1204,10 +1230,11 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
           </div>
         </>}
     </section>}
+    {!conversationBook && <>
     <div className="small-talk-configuration-toggle">
       <button type="button" className="small-talk-icon-button" aria-label="Configurar Modo Caminhada" title="Configurar Modo Caminhada" aria-expanded={settingsOpen} aria-controls="small-talk-settings-panel" onClick={() => setSettingsOpen(v => !v)}><SmallTalkIcon name="settings"/></button>
       <span>Configurar Modo Caminhada</span>
-      <button type="button" className="primary-button" disabled={loading || !filtered.length} onClick={startWalking}><SmallTalkIcon name="play"/> Iniciar Modo Caminhada ({filtered.length} perguntas)</button>
+      <button type="button" className="primary-button" disabled={loading || !walkItems.length} onClick={startWalking}><SmallTalkIcon name="play"/> Iniciar Modo Caminhada ({walkItems.length} perguntas)</button>
     </div>
     {settingsOpen && <section id="small-talk-settings-panel" className="small-talk-settings" aria-labelledby="small-talk-settings-title">
       <h3 id="small-talk-settings-title">🚶 Configurar Modo Caminhada</h3>
@@ -1216,10 +1243,12 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       <label>Repetições <input type="number" min="1" max="10" value={settings.repeatCount} onChange={e => updateWalking('repeatCount', Math.max(1, Math.min(10, Number(e.target.value) || 5)))} /></label>
       <label>Pausa para responder (segundos) <input type="number" min="1" max="90" value={settings.pauseAfterQuestionSeconds} onChange={e => updateWalking('pauseAfterQuestionSeconds', Math.max(1, Math.min(90, Number(e.target.value) || 10)))} /></label>
       <label>Intervalo entre repetições (segundos) <input type="number" min="0" max="10" value={settings.pauseBetweenRepetitionsSeconds} onChange={e => updateWalking('pauseBetweenRepetitionsSeconds', Math.max(0, Math.min(10, Number(e.target.value) || 0)))} /></label>
+      <label><input type="checkbox" checked={settings.answeredOnly === true} onChange={e => updateWalking('answeredOnly', e.target.checked)} /> Somente respostas preenchidas</label>
       <label><input type="checkbox" checked={settings.shuffle} onChange={e => updateWalking('shuffle', e.target.checked)} /> Embaralhar perguntas</label>
       <label><input type="checkbox" checked={settings.keepScreenAwake} onChange={e => updateWalking('keepScreenAwake', e.target.checked)} /> Manter tela ligada quando possível</label>
+      {settings.answeredOnly && !loading && walkItems.length === 0 && <p className="warning-banner" role="status">Nenhuma pergunta com resposta preenchida corresponde aos filtros selecionados.</p>}
       <p className="settings-dialog-help">Os filtros acima determinam quais perguntas entram na caminhada. Atualmente não há MP3s do Small Talk; o áudio usa a voz inglesa disponível no dispositivo.</p>
-      <button type="button" className="primary-button" disabled={loading || !filtered.length} onClick={startWalking}>▶ Iniciar Modo Caminhada ({filtered.length} perguntas)</button>
+      <button type="button" className="primary-button" disabled={loading || !walkItems.length} onClick={startWalking}>▶ Iniciar Modo Caminhada ({walkItems.length} perguntas)</button>
     </section>}
     {editError && <p className="warning-banner" role="alert">{editError}</p>}
     {aiMessage && <p role="status" className="settings-dialog-help">{aiMessage}</p>}
@@ -1241,14 +1270,15 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       </section>
     </div>}
     {aiManualPrompt && <div className="small-talk-editor"><label htmlFor="small-talk-ai-manual-prompt">Copie manualmente o prompt completo para a IA:</label><textarea id="small-talk-ai-manual-prompt" readOnly value={aiManualPrompt} onFocus={event => event.currentTarget.select()} rows={6} /><button type="button" className="secondary-button" onClick={() => setAiManualPrompt('')}>Fechar prompt</button></div>}
-    <div className="small-talk-backup-actions">
+    </>}
+    {!conversationBook && <div className="small-talk-backup-actions">
       <button type="button" className="secondary-button" onClick={downloadEdits}>⬇ Backup privado (perguntas + respostas)</button>
       <label className="small-talk-import-label">⬆ Importar backup
         <input type="file" accept="application/json,.json" onChange={event => { const file = event.currentTarget.files?.[0]; if (file) void importEdits(file); event.currentTarget.value = ''; }} />
       </label><span className="settings-dialog-help">Salve no Drive e importe em outro dispositivo. Não há sincronização automática destas edições.</span>
       {backupMessage && <span role="status">{backupMessage}</span>}
-    </div>
-    {!allTopicsSelected && <>
+    </div>}
+    {!conversationBook && !allTopicsSelected && <>
     <div className="small-talk-topic-export-bar">
       {authorMode && <button type="button" className="small-talk-topic-export-trigger" title="Exportar tópico inteiro"
         aria-label="Exportar tópico inteiro" disabled={loading || !topic || topic.topicId !== topicId}
@@ -1277,7 +1307,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
           </div>)}
       </div>}
     </>}
-    {allTopicsSelected && <p className="settings-dialog-help">Todos os tópicos: use Iniciar Modo Caminhada para praticar perguntas misturadas. Para editar, imprimir ou exportar cards, selecione um tópico específico.</p>}
+    {!conversationBook && allTopicsSelected && <p className="settings-dialog-help">Todos os tópicos: use Iniciar Modo Caminhada para praticar perguntas misturadas. Para editar, imprimir ou exportar cards, selecione um tópico específico.</p>}
     {!allTopicsSelected && <>
     <header className="results-header">
       <h3>{loading ? 'Carregando...' : `${topic?.title ?? ''} — ${filtered.length} perguntas`}</h3>

@@ -20,11 +20,11 @@ type TimerState = "idle" | "running" | "paused" | "saving";
 const DRAFT_KEY = "bej-youtube-shadowing-draft-v1";
 const format = (seconds: number) => [Math.floor(seconds / 3600), Math.floor(seconds % 3600 / 60), seconds % 60].map(n => String(n).padStart(2, "0")).join(":");
 export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const ui = copy[(i18n.resolvedLanguage ?? i18n.language).slice(0, 2) === "en" ? "en-US" : (i18n.resolvedLanguage ?? i18n.language).slice(0, 2) === "es" ? "es-ES" : (i18n.resolvedLanguage ?? i18n.language).slice(0, 2) === "fr" ? "fr-FR" : "pt-BR"];
   const [library, setLibrary] = useState<YouTubeShadowingLibrary>(() => readYouTubeShadowingLibrary());
   const [input, setInput] = useState("");
-  const [curatedIds, setCuratedIds] = useState<string[]>([]);
+  const [curatedEntries, setCuratedEntries] = useState<{ youtubeVideoId: string; title: string }[]>([]);
   const [curationError, setCurationError] = useState("");
   const [openAccordion, setOpenAccordion] = useState<"curation" | "favorites" | "personal" | null>("personal");
   const curationOpen = openAccordion === "curation";
@@ -64,7 +64,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
   }, [language]);
   const videos = library.videos.filter(v => !v.deletedAt && v.language === language).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
   useEffect(() => { setExpandedPersonalId(null); setExpandedCuratedId(null); }, [language]);
-  const curatedVideos = curatedIds.map(id => ({ id: `curadoria:${id}`, youtubeVideoId: id, url: `https://www.youtube.com/shorts/${id}`, title: "" }));
+  const curatedVideos = curatedEntries.map(({ youtubeVideoId, title }) => ({ id: `curadoria:${youtubeVideoId}`, youtubeVideoId, url: `https://www.youtube.com/shorts/${youtubeVideoId}`, title }));
   const favoriteIds = new Set((library.favorites ?? []).filter(entry => entry.language === language && entry.favorite).map(entry => entry.youtubeVideoId));
   const favoriteVideos = [...videos.filter(video => favoriteIds.has(video.youtubeVideoId)), ...curatedVideos.filter(video => favoriteIds.has(video.youtubeVideoId) && !videos.some(personal => personal.youtubeVideoId === video.youtubeVideoId))];
   const allVideos = [...curatedVideos, ...videos];
@@ -72,8 +72,8 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
 
   useEffect(() => {
     let active = true;
-    setCuratedIds([]); setCurationError("");
-    loadYouTubeShadowingCuration(language).then(ids => { if (active) setCuratedIds(ids); })
+    setCuratedEntries([]); setCurationError("");
+    loadYouTubeShadowingCuration(language).then(entries => { if (active) setCuratedEntries(entries); })
       .catch(() => { if (active) setCurationError(ui.curationError); });
     return () => { active = false; };
   }, [language]);
@@ -202,7 +202,21 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
       setError(ui.clipboardError);
     }
   }
-  const canCopyCurationJson = (youtubeVideoId: string) => authorMode && selected?.youtubeVideoId === youtubeVideoId && !curatedIds.includes(youtubeVideoId);
+  const canCopyCurationJson = (youtubeVideoId: string) => authorMode && selected?.youtubeVideoId === youtubeVideoId && !curatedEntries.some(entry => entry.youtubeVideoId === youtubeVideoId);
+  const [copiedUrlVideoId, setCopiedUrlVideoId] = useState<string | null>(null);
+  useEffect(() => {
+    if (copiedUrlVideoId === null) return;
+    const timeout = window.setTimeout(() => setCopiedUrlVideoId(null), 2500);
+    return () => window.clearTimeout(timeout);
+  }, [copiedUrlVideoId]);
+  const copyUrlLabel = t("youtubeVideoUrl.copyVideoUrl", { defaultValue: "Copiar URL do vídeo" });
+  async function copyVideoUrl(youtubeVideoId: string) {
+    try {
+      await navigator.clipboard.writeText(`https://www.youtube.com/shorts/${youtubeVideoId}`);
+      setError(""); setCopiedUrlVideoId(youtubeVideoId);
+    } catch { setError(t("youtubeVideoUrl.videoUrlCopyFailed", { defaultValue: "Não foi possível copiar a URL." })); }
+  }
+  const copyUrlButton = (youtubeVideoId: string) => selected?.youtubeVideoId === youtubeVideoId ? <button type="button" title={copyUrlLabel} aria-label={copyUrlLabel + " " + youtubeVideoId} onClick={() => void copyVideoUrl(youtubeVideoId)}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{copiedUrlVideoId === youtubeVideoId ? <path d="M5 12l4 4L19 6" /> : <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></>}</svg></button> : null;
   const copyJsonButton = (youtubeVideoId: string) => canCopyCurationJson(youtubeVideoId) ? <button type="button" title={copyJsonLabel} aria-label={copyJsonLabel + " " + youtubeVideoId} onClick={() => void copyCurationJson(youtubeVideoId)}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5 4 12l5 7M15 5l5 7-5 7" /><path d="M13 4 11 20" /></svg></button> : null;
   return <section className="youtube-shadowing">
     <h2 className="youtube-shadowing-title"><img src="/images/youtube-video.png" alt="" aria-hidden="true" width="28" height="28" />YouTube Shadowing</h2>
@@ -219,14 +233,15 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
             {curationError && <p role="alert" className="warning-banner">{curationError}</p>}
             {!curationError && !curatedVideos.length && <p>{ui.emptyCurated}</p>}
             {curatedVideos.map(video => <div key={video.id} className={`youtube-shadowing-item${selected?.id === video.id ? " selected" : ""}`}>
-              <button type="button" onClick={() => { if (current.state !== "idle") { setError(ui.changeBlocked); return; } setSelectedId(video.id); setExpandedCuratedId(previous => previous === video.id ? null : video.id); setError(""); }} aria-expanded={expandedCuratedId === video.id} aria-label={`${ui.selectCurated} ${video.youtubeVideoId}`}>
+              <button type="button" onClick={() => { if (current.state !== "idle") { setError(ui.changeBlocked); return; } setSelectedId(video.id); setExpandedCuratedId(previous => previous === video.id ? null : video.id); setError(""); }} aria-expanded={expandedCuratedId === video.id} aria-label={`${ui.selectCurated} ${video.title || video.youtubeVideoId}`}>
                 <img src={`https://img.youtube.com/vi/${video.youtubeVideoId}/mqdefault.jpg`} alt="" loading="lazy" />
-                <span>{video.youtubeVideoId}</span>
+                <span>{video.title || video.youtubeVideoId}</span>
               </button>
               {expandedCuratedId === video.id && <div className="youtube-shadowing-personal-actions">
                 <button type="button" className={favoriteIds.has(video.youtubeVideoId) ? "youtube-shadowing-star active" : "youtube-shadowing-star"} aria-pressed={favoriteIds.has(video.youtubeVideoId)} title={starLabel(favoriteIds.has(video.youtubeVideoId))} aria-label={favoriteIds.has(video.youtubeVideoId) ? "Remove favorite" : "Add favorite"} onClick={() => toggleFavorite(video.youtubeVideoId)}>
                   <svg viewBox="0 0 24 24" width="19" height="19" fill={favoriteIds.has(video.youtubeVideoId) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.3 7 .9-5 4.9 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5-4.9 7-.9Z" /></svg>
                 </button>
+                {copyUrlButton(video.youtubeVideoId)}
                 {copyJsonButton(video.youtubeVideoId)}
               </div>}
             </div>)}
@@ -244,6 +259,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
               </button>
               {selected?.youtubeVideoId === video.youtubeVideoId && <div className="youtube-shadowing-personal-actions">
                 <button type="button" className="youtube-shadowing-star active" aria-pressed={true} title={starLabel(true)} aria-label="Remove favorite" onClick={() => toggleFavorite(video.youtubeVideoId)}><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.3 7 .9-5 4.9 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5-4.9 7-.9Z" /></svg></button>
+                {copyUrlButton(video.youtubeVideoId)}
                 {copyJsonButton(video.youtubeVideoId)}
               </div>}
             </div>)}
@@ -274,6 +290,7 @@ export function YouTubeShadowing({ language }: { language: StudentLanguage }) {
               {expandedPersonalId === video.id && <div className="youtube-shadowing-personal-actions">
               <button type="button" className={favoriteIds.has(video.youtubeVideoId) ? "youtube-shadowing-star active" : "youtube-shadowing-star"} aria-pressed={favoriteIds.has(video.youtubeVideoId)} title={starLabel(favoriteIds.has(video.youtubeVideoId))} aria-label={favoriteIds.has(video.youtubeVideoId) ? "Remove favorite" : "Add favorite"} onClick={() => toggleFavorite(video.youtubeVideoId)}><svg viewBox="0 0 24 24" width="19" height="19" fill={favoriteIds.has(video.youtubeVideoId) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.3 7 .9-5 4.9 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5-4.9 7-.9Z" /></svg></button>
               <button type="button" title={ui.edit} aria-label={`${ui.edit} ${video.youtubeVideoId}`} onClick={() => renameVideo(video)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z" /></svg></button>
+              {copyUrlButton(video.youtubeVideoId)}
               {copyJsonButton(video.youtubeVideoId)}
               <button type="button" title={ui.remove} aria-label={`${ui.remove} ${video.youtubeVideoId}`} onClick={() => removeVideo(video)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 10v7M14 10v7" /></svg></button>
               </div>}

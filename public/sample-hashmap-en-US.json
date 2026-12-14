@@ -6,7 +6,7 @@
     "language": "en-US",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1341,
+    "totalIntentions": 1344,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -82069,6 +82069,352 @@
           "id": "d475b1a6-9fa8-4ec3-b254-6a0d2b8f4396",
           "exampleItem": "Do you think we can hold three training sessions back-to-back?",
           "intent": "back-to-back"
+        }
+      ]
+    },
+    {
+      "id": "vamos-ver-o-que-9b7c3e14-ad65-4082-9f43-c8e0b256d794",
+      "intention": "Let's see what... / Let's find out what... / Let's observe what...",
+      "pattern": "let's see / find out / observe + what + clause",
+      "description": "Expresses an intention to discover what happens, what someone does, what information becomes available, or what result a situation produces. LET'S SEE WHAT + CLAUSE is common in American English for showing curiosity, anticipation, or a willingness to watch events unfold when the outcome of an action, decision, experiment, or event is still unknown. Unlike LET'S SEE HOW, which focuses on manner or development, and LET'S SEE IF, which checks a possibility, LET'S SEE WHAT identifies an event, a piece of information, or a result.",
+      "category": "expressions",
+      "searchTerms": [
+        "let's see what",
+        "let's find out what",
+        "let's observe what",
+        "let's keep an eye on what",
+        "let's see what happens",
+        "let's see what will happen",
+        "let's see what he says",
+        "let's see what we can do",
+        "let's find out what happened",
+        "let's see what changes"
+      ],
+      "validationPatterns": [
+        "\\blet['’]s\\s+(?:see|find\\s+out|observe|keep\\s+an\\s+eye\\s+on)\\s+what(?:\\s+\\S+|['’]s\\s+\\S+)"
+      ],
+      "tags": [
+        "sentence-builder",
+        "spoken-English",
+        "American-English",
+        "curiosity",
+        "anticipation",
+        "uncertainty",
+        "discovering-results",
+        "observing-events",
+        "waiting-for-results",
+        "future",
+        "small-talk",
+        "everyday-conversation"
+      ],
+      "related": [],
+      "structure": "MAIN STRUCTURE: LET'S SEE WHAT + CLAUSE. Use it to discover what happens, what someone does, or what result an action produces. Examples: 'Let's see what happens', 'Let's see what he says', and 'Let's see what we can do'. WORD ORDER: when WHAT is the object, use SUBJECT + VERB in the embedded clause, without question inversion: 'Let's see what he says', not 'Let's see what does he say'. When WHAT is the subject, the verb follows it directly: 'Let's see what happens'. FUTURE EVENTS: 'Let's see what happens tomorrow' is natural; 'Let's see what will happen' is also grammatical but is often less idiomatic. RESULTS: 'Let's see what happens after the meeting'. INFORMATION: 'Let's see what the report says'. POSSIBILITIES: 'Let's see what we can do'. NEGATIVE CLAUSE: 'Let's see what doesn't work'. VARIATION: 'We'll see what happens' expresses a future expectation, whereas 'Let's see what happens' proposes observing the result. DISTINCTION: LET'S SEE HOW focuses on manner or development; LET'S SEE IF checks a condition or possibility; LET'S SEE WHAT identifies an event or result.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a18c4d62-7e93-4b05-8f21-3a6c9d147250",
+          "exampleItem": "Let's see what happens.",
+          "intent": "Let's see what"
+        },
+        {
+          "id": "b29d5e73-8fa4-4c16-9032-4b7d0e258361",
+          "exampleItem": "Let's see what happens after the meeting.",
+          "intent": "Let's see what"
+        },
+        {
+          "id": "c3ae6f84-90b5-4d27-a143-5c8e1f369472",
+          "exampleItem": "Let's see what he says.",
+          "intent": "Let's see what"
+        },
+        {
+          "id": "d4bf7095-a1c6-4e38-b254-6d9f2047a583",
+          "exampleItem": "Let's see what we can do to solve this problem.",
+          "intent": "Let's see what"
+        },
+        {
+          "id": "e5c081a6-b2d7-4f49-8365-7e0a3158b694",
+          "exampleItem": "Let's find out what happened during the update.",
+          "intent": "Let's find out what"
+        },
+        {
+          "id": "f6d192b7-c3e8-405a-9476-8f1b4269c7a5",
+          "exampleItem": "Let's see what changes with this new feature.",
+          "intent": "Let's see what"
+        },
+        {
+          "id": "07e2a3c8-d4f9-416b-a587-902c537ad8b6",
+          "exampleItem": "Let's see what the report says.",
+          "intent": "Let's see what"
+        },
+        {
+          "id": "18f3b4d9-e50a-427c-b698-a13d648be9c7",
+          "exampleItem": "Let's see what happens if we try again.",
+          "intent": "Let's see what"
+        },
+        {
+          "id": "2904c5ea-f61b-438d-87a9-b24e759c0ad8",
+          "exampleItem": "Let's observe what the students do during the activity.",
+          "intent": "Let's observe what"
+        },
+        {
+          "id": "3a15d6fb-072c-449e-98ba-c35f86ad1be9",
+          "exampleItem": "Let's see what we can learn from this experience.",
+          "intent": "Let's see what"
+        },
+        {
+          "id": "4b26e70c-183d-45af-89cb-d46097be2cfa",
+          "exampleItem": "Let's see what doesn't work in this version.",
+          "intent": "Let's see what"
+        },
+        {
+          "id": "5c37f81d-294e-46b0-9adc-e571a8cf3d0b",
+          "exampleItem": "Let's see what she thinks about this proposal.",
+          "intent": "Let's see what"
+        },
+        {
+          "id": "6d48092e-3a5f-47c1-8bed-f682b9d04e1c",
+          "exampleItem": "Let's keep an eye on what happens during testing.",
+          "intent": "Let's keep an eye on what"
+        },
+        {
+          "id": "7e591a3f-4b60-48d2-9cfe-0793cae15f2d",
+          "exampleItem": "Let's see what happens with the project over the next few months.",
+          "intent": "Let's see what"
+        },
+        {
+          "id": "8f6a2b40-5c71-49e3-8d0f-18a4dbf2603e",
+          "exampleItem": "Let's find out what's causing this error.",
+          "intent": "Let's find out what"
+        }
+      ]
+    },
+    {
+      "id": "vamos-ver-se-8a6b2d03-9c54-4f71-8e32-b7d9a145c683",
+      "intention": "Let's see if... / Let's find out if... / Let's check if...",
+      "pattern": "let's see / find out / check + if + subject + verb",
+      "description": "Expresses an intention to check whether something is true, possible, or feasible, or whether an action will have the expected result. LET'S SEE IF + SUBJECT + VERB is natural in American English for testing possibilities, assessing conditions, trying solutions, or waiting for confirmation. Use it in everyday life, work, technology, study, relationships, and planning. WHETHER is also possible, especially in more formal contexts or when explicit alternatives are presented.",
+      "category": "expressions",
+      "searchTerms": [
+        "let's see if",
+        "let's find out if",
+        "let's check if",
+        "let's see whether",
+        "let's test whether",
+        "let's see if it works",
+        "let's see if it works out",
+        "let's see if we can",
+        "let's see if it's possible",
+        "let's see if it's worth it"
+      ],
+      "validationPatterns": [
+        "\\blet['’]s\\s+(?:see|find\\s+out|check|test)\\s+(?:if|whether)\\s+\\S+"
+      ],
+      "tags": [
+        "sentence-builder",
+        "spoken-English",
+        "American-English",
+        "checking-possibilities",
+        "testing-hypotheses",
+        "uncertainty",
+        "experimentation",
+        "decision-making",
+        "problem-solving",
+        "everyday-conversation",
+        "workplace-communication"
+      ],
+      "related": [],
+      "structure": "MAIN STRUCTURE: LET'S SEE IF + SUBJECT + VERB. Use it to check whether something is possible, true, or going to happen. Examples: 'Let's see if it works', 'Let's see if we can solve this problem', and 'Let's see if she agrees'. IF introduces an embedded yes-or-no question here. WORD ORDER: use SUBJECT + VERB after IF, without direct-question inversion: 'Let's see if it works', not 'Let's see if does it work'. FUTURE EVENTS: the present tense is common, as in 'Let's see if it works tomorrow'. WILL is also possible when a prediction or future willingness matters, but is often unnecessary. NEGATIVE CLAUSE: 'Let's see if it doesn't work without the update' is grammatical, although an affirmative check is often more natural. ABILITY: 'Let's see if we can do it'. POSSIBILITY: 'Let's see if it's possible'. MORE FORMAL ALTERNATIVE: 'Let's see whether the solution works'. DISTINCTION: LET'S SEE HOW focuses on manner or development; LET'S SEE IF checks a possibility or condition; LET'S SEE WHAT identifies an event or result.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "91a3c5e7-2b46-4d80-9f12-6a8c0e345721",
+          "exampleItem": "Let's see if it works.",
+          "intent": "Let's see if"
+        },
+        {
+          "id": "a2b4d6f8-3c57-4e91-8023-7b9d1f456832",
+          "exampleItem": "Let's see if this new feature works.",
+          "intent": "Let's see if"
+        },
+        {
+          "id": "b3c5e709-4d68-4fa2-9134-8c0e2a567943",
+          "exampleItem": "Let's see if we can solve this problem.",
+          "intent": "Let's see if"
+        },
+        {
+          "id": "c4d6f81a-5e79-40b3-a245-9d1f3b678054",
+          "exampleItem": "Let's see if it works out.",
+          "intent": "Let's see if"
+        },
+        {
+          "id": "d5e7092b-6f80-41c4-b356-0e2a4c789165",
+          "exampleItem": "Let's see if we can finish today.",
+          "intent": "Let's see if"
+        },
+        {
+          "id": "e6f81a3c-7091-42d5-8467-1f3b5d890276",
+          "exampleItem": "Let's find out if this solution really is better.",
+          "intent": "Let's find out if"
+        },
+        {
+          "id": "f7092b4d-81a2-43e6-9578-2a4c6e901387",
+          "exampleItem": "Let's check if all the files have been updated.",
+          "intent": "Let's check if"
+        },
+        {
+          "id": "081a3c5e-92b3-44f7-a689-3b5d7f012498",
+          "exampleItem": "Let's see if he accepts our proposal.",
+          "intent": "Let's see if"
+        },
+        {
+          "id": "192b4d6f-a3c4-4508-b79a-4c6e801235a9",
+          "exampleItem": "Let's see if we'll have time to talk.",
+          "intent": "Let's see if"
+        },
+        {
+          "id": "2a3c5e70-b4d5-4619-88ab-5d7f912346ba",
+          "exampleItem": "Let's check if the connection is working.",
+          "intent": "Let's check if"
+        },
+        {
+          "id": "3b4d6f81-c5e6-472a-99bc-6e80234557cb",
+          "exampleItem": "Let's see if we can practice English every day.",
+          "intent": "Let's see if"
+        },
+        {
+          "id": "4c5e7092-d6f7-483b-8acd-7f91345668dc",
+          "exampleItem": "Let's test whether the app works without an internet connection.",
+          "intent": "Let's test whether"
+        },
+        {
+          "id": "5d6f81a3-e708-494c-9bde-802a456779ed",
+          "exampleItem": "Let's see if there are no errors in the report.",
+          "intent": "Let's see if"
+        },
+        {
+          "id": "6e7092b4-f819-4a5d-8cef-913b56788afe",
+          "exampleItem": "Let's see if it's possible to take this trip by motorcycle.",
+          "intent": "Let's see if"
+        },
+        {
+          "id": "7f81a3c5-092a-4b6e-9df0-a24c67899b0f",
+          "exampleItem": "Let's see if it's worth trying again.",
+          "intent": "Let's see if"
+        }
+      ]
+    },
+    {
+      "id": "vamos-ver-como-7f5a1c92-8b43-4e60-9d21-a6c8f034b572",
+      "intention": "Let's see how... / Let's find out how... / Let's observe how...",
+      "pattern": "let's see / find out / observe + how + subject + verb",
+      "description": "Expresses an intention to observe, follow, or discover how a situation unfolds, develops, or ends when its course or outcome is still unknown. In American English, LET'S SEE HOW + SUBJECT + VERB naturally conveys anticipation, curiosity, or a willingness to wait and see. Common forms include LET'S SEE HOW IT GOES, LET'S SEE HOW IT TURNS OUT, and LET'S SEE HOW IT WORKS. The expression suits personal and professional situations, experiments, study, and decisions.",
+      "category": "expressions",
+      "searchTerms": [
+        "let's see how",
+        "let's find out how",
+        "let's observe how",
+        "let's keep track of how",
+        "let's see how it goes",
+        "let's see how it turns out",
+        "let's see how it works",
+        "let's see how it ends",
+        "let's see how it will be",
+        "let's see how he does"
+      ],
+      "validationPatterns": [
+        "\\blet['’]s\\s+(?:see|find\\s+out|observe|keep\\s+track\\s+of)\\s+how\\s+\\S+"
+      ],
+      "tags": [
+        "sentence-builder",
+        "spoken-English",
+        "American-English",
+        "anticipation",
+        "uncertainty",
+        "curiosity",
+        "tracking-results",
+        "observing-development",
+        "future",
+        "small-talk",
+        "everyday-conversation"
+      ],
+      "related": [],
+      "structure": "MAIN STRUCTURE: LET'S SEE HOW + SUBJECT + VERB. Expresses an intention to observe how something happens, develops, or ends. Examples: 'Let's see how it goes', 'Let's see how it turns out', and 'Let's see how the meeting goes'. WORD ORDER: after HOW, use statement order, SUBJECT + VERB, without question inversion: 'Let's see how it will be', not 'Let's see how will it be'. NATURAL USAGE: for an uncertain future experience, 'Let's see how it goes' is usually more idiomatic than 'Let's see how it will be'. RESULTS: 'Let's see how it turns out' emphasizes the final outcome. OPERATION: 'Let's see how it works' can refer to how something functions, while 'Let's see how it goes' focuses on how an experience unfolds. VARIATION: 'We'll see how it goes' expresses a future expectation rather than the direct proposal conveyed by LET'S SEE. WITHOUT AN UPDATE: 'Let's see how it works without the update'. RELATED QUESTION: 'Shall we see how it works?' The expression is useful for experiments, meetings, changes, trips, and learning.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a14c5d72-6e83-4b90-8f21-3c7a9d052614",
+          "exampleItem": "Let's see how it goes.",
+          "intent": "Let's see how"
+        },
+        {
+          "id": "b25d6e83-7f94-4ca1-9032-4d8b0e163725",
+          "exampleItem": "Let's see how tomorrow's meeting goes.",
+          "intent": "Let's see how"
+        },
+        {
+          "id": "c36e7f94-80a5-4db2-a143-5e9c1f274836",
+          "exampleItem": "Let's see how my next conversation in English goes.",
+          "intent": "Let's see how"
+        },
+        {
+          "id": "d47f80a5-91b6-4ec3-b254-6f0d2a385947",
+          "exampleItem": "Let's see how this project develops.",
+          "intent": "Let's see how"
+        },
+        {
+          "id": "e58091b6-a2c7-4fd4-8365-7a1e3b496058",
+          "exampleItem": "Let's see how this new feature works.",
+          "intent": "Let's see how"
+        },
+        {
+          "id": "f691a2c7-b3d8-40e5-9476-8b2f4c507169",
+          "exampleItem": "Let's see how it all turns out.",
+          "intent": "Let's see how"
+        },
+        {
+          "id": "07a2b3d8-c4e9-41f6-a587-9c305d61827a",
+          "exampleItem": "Let's find out how this system behaves with a lot of users.",
+          "intent": "Let's find out how"
+        },
+        {
+          "id": "18b3c4e9-d5f0-4207-b698-ad416e72938b",
+          "exampleItem": "Let's see how things go during the trip.",
+          "intent": "Let's see how"
+        },
+        {
+          "id": "29c4d5f0-e601-4318-87a9-be527f83a49c",
+          "exampleItem": "Let's observe how the students react to the new activity.",
+          "intent": "Let's observe how"
+        },
+        {
+          "id": "3ad5e601-f712-4429-98ba-cf638094b5ad",
+          "exampleItem": "Let's see how the video turns out after editing.",
+          "intent": "Let's see how"
+        },
+        {
+          "id": "4be6f712-0823-453a-89cb-d07491a5c6be",
+          "exampleItem": "Let's see how the team handles this change.",
+          "intent": "Let's see how"
+        },
+        {
+          "id": "5cf70823-1934-464b-9adc-e185a2b6d7cf",
+          "exampleItem": "Let's keep track of how the results develop over the month.",
+          "intent": "Let's keep track of how"
+        },
+        {
+          "id": "6d081934-2a45-475c-8bed-f296b3c7e8d0",
+          "exampleItem": "Let's see how this solution works without the update.",
+          "intent": "Let's see how"
+        },
+        {
+          "id": "7e192a45-3b56-486d-9cfe-03a7c4d8f9e1",
+          "exampleItem": "Let's see how he does in the interview.",
+          "intent": "Let's see how"
+        },
+        {
+          "id": "8f2a3b56-4c67-497e-8d0f-14b8d5e9a0f2",
+          "exampleItem": "Let's see how our first class goes.",
+          "intent": "Let's see how"
         }
       ]
     }

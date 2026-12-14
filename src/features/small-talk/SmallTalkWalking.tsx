@@ -70,6 +70,17 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
   const wakeLock = useRef<{ release(): Promise<void> } | null>(null);
   const current = items[index];
   const topicHeadingRef = useRef<HTMLHeadingElement>(null);
+  const expandedAnswerRef = useRef<HTMLDivElement>(null);
+  const answerRevealRef = useRef(answerReveal);
+  answerRevealRef.current = answerReveal;
+
+  function scrollToWalkingTarget(target: HTMLElement | null) {
+    if (!target) return;
+    target.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start'
+    });
+  }
 
   function dismissPendingHelp() {
     if (pendingHelpTimer.current !== null) clearTimeout(pendingHelpTimer.current);
@@ -96,15 +107,12 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
 
   useEffect(() => {
     if (!started || !current) return;
-    // Scroll only when the question changes, never on audio repetitions.
+    // Show the topic and spoken question at the start of every repetition.
     const frame = window.requestAnimationFrame(() => {
-      topicHeadingRef.current?.scrollIntoView({
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-        block: 'start'
-      });
+      scrollToWalkingTarget(topicHeadingRef.current);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [started, current?.id]);
+  }, [started, current?.id, repetition]);
 
   function stopAudio() { generation.current++; cancelCurrent.current(); cancelCurrent.current = () => undefined; window.speechSynthesis?.cancel(); }
 
@@ -200,7 +208,15 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
       setThinkingRemainingMs(null);
       setPhase('question');
       cancelCurrent.current = speak(current.question?.text ?? '', () => {
-      if (live()) startThinking(playAnswer);
+        if (!live()) return;
+        startThinking(playAnswer);
+        // Wait for the question's actual speech-end event, not a fixed delay.
+        // Only reveal/scroll when the learner has chosen to keep an answer open.
+        if (answerRevealRef.current.visible) {
+          window.requestAnimationFrame(() => {
+            if (live() && !paused && expandedAnswerRef.current) scrollToWalkingTarget(expandedAnswerRef.current);
+          });
+        }
       }, () => { if (live()) { setError('Falha na síntese de voz. Verifique o áudio do navegador.'); setPhase('error'); } });
     }
     return () => {
@@ -344,7 +360,8 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
   const remainingSeconds = Math.ceil((thinkingRemainingMs ?? 0) / 1000);
   const remainingLabel = `${String(Math.floor(remainingSeconds / 60)).padStart(2, '0')}:${String(remainingSeconds % 60).padStart(2, '0')}`;
   const previous = readLocalJson<Progress | null>(SMALL_TALK_WALKING_PROGRESS_KEY, null);
-  const answerVisible = !!current && answerReveal.id === current.id && answerReveal.visible;
+  // Keep the learner's expanded-answer preference across automatic question changes.
+  const answerVisible = !!current && answerReveal.visible;
   let revealedAnswer = '';
   if (answerVisible) {
     try { revealedAnswer = activeAnswer().trim(); } catch { /* Storage unavailable: do not disrupt walking. */ }
@@ -353,7 +370,7 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
   return <section className="small-talk-walk" aria-label="Small Talk — modo caminhada">
     <header><h2>🚶 Small Talk — Modo Caminhada</h2><p>Responda em voz alta. Nenhum áudio da sua voz é gravado.</p></header>
     <p><strong>{completed} / {items.length}</strong> perguntas · Repetição <strong>{Math.min(repetition + 1, settings.repeatCount)} / {settings.repeatCount}</strong></p>
-    {started && <div className="small-talk-walk-study-clock"><PresentationStudyClock active={!paused && phase !== "complete" && phase !== "error"} context="caminhada" /></div>}
+    {started && <div className="small-talk-walk-study-clock"><PresentationStudyClock active={!paused && phase !== "complete" && phase !== "error"} context="caminhada" enlargeOnTap /></div>}
     {current && <h2 ref={topicHeadingRef} className="small-talk-walk-topic">{topicTitles[current.id] || current.source?.section || "Small Talk"}</h2>}
     <h3>{current ? <><span className="small-talk-print-number" aria-label={`Pergunta ${questionNumbers[current.id] ?? '?'} no material impresso`}>{questionNumbers[current.id] ?? '?'}. </span>{current.question?.text}{!hasOriginal && <button type="button" className="small-talk-answer-indicator is-pending small-talk-walk-answer-indicator" onClick={showPendingHelp} aria-label="Esta pergunta está sem resposta. Toque para saber mais" aria-expanded={pendingHelpVisible} aria-controls="small-talk-walk-pending-help" title="Sem resposta">!</button>}</> : 'Treino concluído!'}</h3>
     {pendingHelpVisible && !hasOriginal && current && <p id="small-talk-walk-pending-help" className="small-talk-walk-pending-help" role="status">Esta pergunta ainda não tem uma resposta definida.</p>}
@@ -381,9 +398,9 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
         <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={() => setAnswerFontSize(value => Math.max(14, value - 2))} disabled={answerFontSize <= 14} aria-label="Diminuir fonte da resposta" title="Diminuir fonte da resposta"><SmallTalkIcon name="font-decrease"/></button>
         <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={() => setAnswerFontSize(value => Math.min(42, value + 2))} disabled={answerFontSize >= 42} aria-label="Aumentar fonte da resposta" title="Aumentar fonte da resposta"><SmallTalkIcon name="font-increase"/></button>
       </>}
-      <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={() => { if (!current || !hasOriginal) return; setAnswerReveal(previous => ({ id: current.id, visible: !(previous.id === current.id && previous.visible) })); }} disabled={!hasOriginal} aria-pressed={answerVisible} aria-controls="small-talk-walk-revealed-answer" aria-label={answerVisible ? "Ocultar resposta cadastrada" : "Mostrar resposta cadastrada"} title={!hasOriginal ? "Sem resposta cadastrada" : answerVisible ? "Ocultar resposta" : "Mostrar resposta"}><SmallTalkIcon name={answerVisible ? "eye-off" : "eye"}/></button>
+      <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={() => { if (!current || !hasOriginal) return; setAnswerReveal(previous => ({ id: current.id, visible: !previous.visible })); }} disabled={!hasOriginal} aria-pressed={answerVisible} aria-controls="small-talk-walk-revealed-answer" aria-label={answerVisible ? "Ocultar resposta cadastrada" : "Mostrar resposta cadastrada"} title={!hasOriginal ? "Sem resposta cadastrada" : answerVisible ? "Ocultar resposta" : "Mostrar resposta"}><SmallTalkIcon name={answerVisible ? "eye-off" : "eye"}/></button>
     </div>}
-    {answerVisible && revealedAnswer && <div id="small-talk-walk-revealed-answer" className="small-talk-walk-revealed-answer" aria-label="Minha resposta cadastrada"><strong>Minha resposta</strong><p style={{ fontSize: `${answerFontSize}px` }}>{revealedAnswer}</p></div>}
+    {answerVisible && revealedAnswer && <div ref={expandedAnswerRef} id="small-talk-walk-revealed-answer" className="small-talk-walk-revealed-answer" aria-label="Minha resposta cadastrada"><strong>Minha resposta</strong><p style={{ fontSize: `${answerFontSize}px` }}>{revealedAnswer}</p></div>}
     {copyMessage && <p role="status" className="small-talk-walk-feedback">{copyMessage}</p>}
     {editing && paused && <div className="small-talk-walk-editor">
       <label htmlFor="small-talk-walk-answer">Editar resposta da pergunta atual</label>

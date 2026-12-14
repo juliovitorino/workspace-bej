@@ -1,4 +1,9 @@
 {
+  "youtubeVideoUrl": {
+    "copyVideoUrl": "Copy video URL",
+    "videoUrlCopied": "URL copied!",
+    "videoUrlCopyFailed": "Could not copy the URL."
+  },
   "backupReminder": {
     "title": "Time to protect your studies!",
     "message": "It has been more than 7 days since your last backup or since monitoring began. Export your study history to keep a backup outside this browser.",
@@ -1202,6 +1207,7 @@
     "studyTime": "Study time",
     "dailyTime": "Daily study time",
     "monthlyStudyTime": "Monthly study time",
+    "allStudyTime": "Total study time",
     "monthlyDescription": "Time studied each month",
     "year": "Year",
     "yearTotal": "Year total",
@@ -1234,7 +1240,7 @@
     "thisMonth": "This month",
     "last90Days": "Last 90 days",
     "allTime": "All time",
-    "note": "Average per calendar day, including days without study. Weeks start on Monday. Uses the selected language filter (or all languages when selected) and all modules."
+    "note": "Average per day with study activity, excluding days without study. Weeks start on Monday. Uses the selected language filter (or all languages when selected) and all modules."
   },
   "driveSync": {
     "copyFolder": "Copy folder ID",
