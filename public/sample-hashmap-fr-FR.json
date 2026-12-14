@@ -6,7 +6,7 @@
     "language": "fr-FR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1344,
+    "totalIntentions": 1348,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -59079,6 +59079,418 @@
           "id": "8f2a3b56-4c67-497e-8d0f-14b8d5e9a0f2",
           "exampleItem": "Voyons comment va se passer notre premier cours.",
           "intent": "Voyons comment"
+        }
+      ]
+    },
+    {
+      "id": "cansei-nao-vou-mais-be-done-ing-0b6d24f5-7c93-4eb5-8a47-9d0f1b35c864",
+      "intention": "Ça suffit, je ne vais plus… / J'arrête de… / Fini de…",
+      "pattern": "sujet + ne plus + verbe / arrêter de + infinitif / fini de + infinitif",
+      "description": "Exprime la fin d'une activité, l'abandon d'un comportement ou la décision de ne plus continuer. Selon le contexte, « J'ai fini de… » indique simplement qu'une activité est terminée, tandis que « Ça suffit, je ne vais plus… », « J'arrête de… » ou « Fini de… » marquent une décision ferme, parfois motivée par la frustration ou l'épuisement. Être las de quelque chose ne signifie pas nécessairement avoir décidé d'arrêter.",
+      "structure": "STRUCTURES PRINCIPALES : SUJET + NE + VERBE + PLUS ; SUJET + ARRÊTER DE + INFINITIF ; SUJET + AVOIR FINI DE + INFINITIF. DÉCISION : « Ça suffit, je ne vais plus attendre », « Je ne vais plus essayer de plaire à tout le monde ». FIN NORMALE D'UNE ACTIVITÉ : « J'ai fini de travailler pour aujourd'hui ». NÉGATION DE LA FIN : « Je n'ai pas fini d'essayer » signifie que les tentatives continuent. QUESTION : « Tu as fini de travailler ? ». PASSÉ : « J'avais fini d'attendre » peut indiquer la fin de l'attente, mais « Je n'étais plus disposé à attendre » exprime plus clairement le refus de continuer. VARIANTE : « J'en ai fini avec ça ». DISTINCTION : « être las de » décrit une lassitude ; « en avoir assez de » ou « en avoir ras le bol de » exprime une saturation ; « arrêter de » et « ne plus faire » annoncent la cessation. « J'ai fini d'étudier » peut simplement annoncer une tâche achevée, sans frustration. Le contexte doit préciser si la décision est définitive. « J'abandonne » peut transmettre une décision similaire sans être équivalent dans tous les contextes. GRAMMAIRE : après « arrêter de » ou « finir de », employer l'infinitif ; « de » devient « d' » devant une voyelle.",
+      "searchTerms": [
+        "ça suffit je ne vais plus",
+        "je ne vais plus",
+        "fini de",
+        "j'arrête de",
+        "j'ai arrêté de",
+        "j'en ai fini avec",
+        "je ne veux plus",
+        "j'ai décidé d'arrêter de",
+        "je ne vais pas continuer",
+        "je ne vais plus attendre",
+        "j'ai fini de"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:je\\s+ne\\s+vais\\s+(?:plus|pas\\s+continuer)\\s+|(?:j['’]ai\\s+)?(?:décidé\\s+d['’]arrêter|arrêté)\\s+d(?:e\\s+|es\\s+|u\\s+|['’])|fini\\s+d(?:e\\s+|es\\s+|u\\s+|['’]))\\S+"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "bloc-de-langage",
+        "français-parlé",
+        "français-de-France",
+        "décision",
+        "fin-d-activité",
+        "arrêter-de-faire",
+        "abandon",
+        "poser-des-limites",
+        "frustration",
+        "détermination",
+        "conversation-quotidienne",
+        "communication-professionnelle"
+      ],
+      "category": "expressions",
+      "related": [],
+      "level": "B2",
+      "examples": [
+        {
+          "id": "4d4e4f01-5051-4c01-9d01-444444444401",
+          "exampleItem": "Ça suffit, je ne vais plus attendre.",
+          "intent": "je ne vais plus"
+        },
+        {
+          "id": "4d4e4f02-5051-4c02-9d02-444444444402",
+          "exampleItem": "Je ne vais plus essayer de plaire à tout le monde.",
+          "intent": "Je ne vais plus"
+        },
+        {
+          "id": "4d4e4f03-5051-4c03-9d03-444444444403",
+          "exampleItem": "Fini de perdre du temps avec ça.",
+          "intent": "Fini de"
+        },
+        {
+          "id": "4d4e4f04-5051-4c04-9d04-444444444404",
+          "exampleItem": "J'ai arrêté de discuter de ce sujet.",
+          "intent": "J'ai arrêté de"
+        },
+        {
+          "id": "4d4e4f05-5051-4c05-9d05-444444444405",
+          "exampleItem": "Je ne vais plus accepter ce genre de comportement.",
+          "intent": "Je ne vais plus"
+        },
+        {
+          "id": "4d4e4f06-5051-4c06-9d06-444444444406",
+          "exampleItem": "Ça suffit, je ne vais plus courir après des gens qui s'en fichent.",
+          "intent": "je ne vais plus"
+        },
+        {
+          "id": "4d4e4f07-5051-4c07-9d07-444444444407",
+          "exampleItem": "Fini de faire les mêmes erreurs.",
+          "intent": "Fini de"
+        },
+        {
+          "id": "4d4e4f08-5051-4c08-9d08-444444444408",
+          "exampleItem": "J'ai décidé d'arrêter de me plaindre et de commencer à agir.",
+          "intent": "J'ai décidé d'arrêter de"
+        },
+        {
+          "id": "4d4e4f09-5051-4c09-9d09-444444444409",
+          "exampleItem": "Je ne vais plus discuter de ce problème aujourd'hui.",
+          "intent": "Je ne vais plus"
+        },
+        {
+          "id": "4d4e4f0a-5051-4c0a-9d0a-44444444440a",
+          "exampleItem": "Ça suffit, je ne vais plus essayer de convaincre qui que ce soit.",
+          "intent": "je ne vais plus"
+        },
+        {
+          "id": "4d4e4f0b-5051-4c0b-9d0b-44444444440b",
+          "exampleItem": "Je ne vais plus gérer cette situation.",
+          "intent": "Je ne vais plus"
+        },
+        {
+          "id": "4d4e4f0c-5051-4c0c-9d0c-44444444440c",
+          "exampleItem": "Je ne vais pas continuer à faire la même chose en espérant des résultats différents.",
+          "intent": "Je ne vais pas continuer"
+        }
+      ]
+    },
+    {
+      "id": "estou-farto-de-be-fed-up-with-9a5c13e4-6b82-4da4-9f36-7c8e0a24b953",
+      "intention": "J'en ai assez de… / Je suis à bout avec… / Ma patience a des limites…",
+      "pattern": "sujet + en avoir assez de / être à bout avec / ne plus avoir de patience pour + action ou situation",
+      "description": "Exprime une saturation accumulée, une perte de patience ou une insatisfaction persistante face à une situation qui dépasse le seuil de tolérance. « J'en ai assez de… » et « Je suis à bout avec… » indiquent que la personne supporte la situation depuis suffisamment longtemps et en est profondément mécontente. Ces expressions conviennent aux plaintes personnelles, aux conflits et aux problèmes professionnels ou récurrents. Elles peuvent suggérer qu'un changement est nécessaire sans annoncer automatiquement une décision d'arrêter.",
+      "structure": "STRUCTURES PRINCIPALES : SUJET + EN AVOIR ASSEZ DE + INFINITIF / NOM ; SUJET + ÊTRE À BOUT AVEC + NOM. AFFIRMATION : « J'en ai assez d'attendre ». INTENSIFICATION : « J'en ai vraiment assez de cette situation ». PASSÉ : « J'en avais assez des retards constants ». QUESTION : « Tu en as assez de gérer les mêmes problèmes ? ». NÉGATION : « Je n'en ai pas assez de mon travail ». VARIANTE : « J'en ai eu assez » ou « J'ai atteint ma limite » souligne le seuil de tolérance. DISTINCTION : « être las de » peut exprimer une insatisfaction modérée ; « en avoir ras le bol de » accentue l'irritation ; « être à bout » insiste sur la saturation et la patience épuisée. « Arrêter de » annonce une cessation effective. GRAMMAIRE : après « de », employer un infinitif ou un nom ; écrire « d'attendre », « de gérer », « du travail », « des retards » selon le complément. REGISTRE : courant, avec une charge émotionnelle sensible ; dans une situation professionnelle délicate, une formulation plus diplomatique peut être préférable.",
+      "searchTerms": [
+        "j'en ai assez de",
+        "j'en ai vraiment assez",
+        "je suis à bout",
+        "ma patience est à bout",
+        "j'ai atteint ma limite",
+        "je n'ai plus de patience",
+        "je n'en peux plus de",
+        "j'en ai eu assez",
+        "assez d'attendre",
+        "saturation",
+        "perte de patience"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:j['’]en\\s+ai\\s+(?:vraiment\\s+|complètement\\s+)?assez\\s+d(?:e\\s+|es\\s+|u\\s+|['’])|(?:tu\\s+)?en\\s+as\\s+(?:toi\\s+aussi\\s+)?assez\\s+d(?:e\\s+|es\\s+|u\\s+|['’])|je\\s+suis\\s+à\\s+bout\\s+avec\\s+|ma\\s+patience\\s+est\\s+à\\s+bout\\s+face\\s+à\\s+)\\S+"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "bloc-de-langage",
+        "français-parlé",
+        "français-de-France",
+        "saturation",
+        "limite-de-patience",
+        "frustration-accumulée",
+        "insatisfaction",
+        "plaintes",
+        "exprimer-son-ras-le-bol",
+        "exprimer-des-sentiments",
+        "conversation-quotidienne",
+        "communication-professionnelle"
+      ],
+      "category": "expressions",
+      "related": [],
+      "level": "B2",
+      "examples": [
+        {
+          "id": "3c3d3e01-4f40-4b01-8c01-333333333301",
+          "exampleItem": "J'en ai assez d'attendre une solution.",
+          "intent": "J'en ai assez d'"
+        },
+        {
+          "id": "3c3d3e02-4f40-4b02-8c02-333333333302",
+          "exampleItem": "J'en ai assez de gérer les mêmes problèmes.",
+          "intent": "J'en ai assez de"
+        },
+        {
+          "id": "3c3d3e03-4f40-4b03-8c03-333333333303",
+          "exampleItem": "Je suis à bout avec cette situation.",
+          "intent": "Je suis à bout avec"
+        },
+        {
+          "id": "3c3d3e04-4f40-4b04-8c04-333333333304",
+          "exampleItem": "J'en ai assez des promesses qui ne sont jamais tenues.",
+          "intent": "J'en ai assez des"
+        },
+        {
+          "id": "3c3d3e05-4f40-4b05-8c05-333333333305",
+          "exampleItem": "J'en ai assez de travailler sans reconnaissance.",
+          "intent": "J'en ai assez de"
+        },
+        {
+          "id": "3c3d3e06-4f40-4b06-8c06-333333333306",
+          "exampleItem": "J'en ai assez des changements de dernière minute.",
+          "intent": "J'en ai assez des"
+        },
+        {
+          "id": "3c3d3e07-4f40-4b07-8c07-333333333307",
+          "exampleItem": "Je suis à bout avec ces retards constants.",
+          "intent": "Je suis à bout avec"
+        },
+        {
+          "id": "3c3d3e08-4f40-4b08-8c08-333333333308",
+          "exampleItem": "J'en ai vraiment assez de résoudre des problèmes qui pourraient être évités.",
+          "intent": "assez de"
+        },
+        {
+          "id": "3c3d3e09-4f40-4b09-8c09-333333333309",
+          "exampleItem": "Ma patience est à bout face à ce manque d'organisation.",
+          "intent": "Ma patience est à bout"
+        },
+        {
+          "id": "3c3d3e0a-4f40-4b0a-8c0a-33333333330a",
+          "exampleItem": "J'en ai assez de participer à des réunions où aucune décision n'est prise.",
+          "intent": "J'en ai assez de"
+        },
+        {
+          "id": "3c3d3e0b-4f40-4b0b-8c0b-33333333330b",
+          "exampleItem": "Tu en as toi aussi assez d'entendre les mêmes justifications ?",
+          "intent": "en as toi aussi assez d'"
+        },
+        {
+          "id": "3c3d3e0c-4f40-4b0c-8c0c-33333333330c",
+          "exampleItem": "J'en ai assez de devoir expliquer la même chose chaque semaine.",
+          "intent": "J'en ai assez de"
+        }
+      ]
+    },
+    {
+      "id": "estou-de-saco-cheio-be-sick-of-8f4b02d3-5a71-4c93-8e25-6b7d9f13a842",
+      "intention": "J'en ai ras le bol de… / Je n'en peux plus de… / Je ne supporte plus…",
+      "pattern": "sujet + en avoir ras le bol de / ne plus en pouvoir de / ne plus supporter + action ou situation",
+      "description": "Exprime une irritation intense, de l'impatience ou une forte insatisfaction devant une situation, un comportement ou une activité devenus insupportables. « J'en ai ras le bol de… » est une expression familière qui traduit généralement une frustration plus vive que « Je suis las de… ». Elle sert à se plaindre de situations répétitives, de comportements, de problèmes persistants ou d'expériences négatives. Selon le contexte, elle peut sembler très émotionnelle ou conflictuelle ; il ne s'agit pas nécessairement d'un état de fatigue ou de maladie physique.",
+      "structure": "STRUCTURES PRINCIPALES : SUJET + EN AVOIR RAS LE BOL DE + INFINITIF / NOM ; SUJET + NE PLUS SUPPORTER + INFINITIF / NOM. AFFIRMATION : « J'en ai ras le bol d'attendre ». INTENSIFICATION : « J'en ai vraiment ras le bol d'entendre des excuses ». NÉGATION : « Je n'en ai pas ras le bol de ce travail ». QUESTION : « Tu en as ras le bol de gérer ce problème ? ». PASSÉ : « J'en avais ras le bol d'entendre les mêmes excuses ». DISTINCTION : « être las de » décrit une lassitude ou une frustration ; « en avoir ras le bol de » exprime souvent une irritation plus intense ; « être à bout » insiste sur la patience épuisée. « Arrêter de » signifie cesser l'activité. GRAMMAIRE : après « de », utiliser l'infinitif ou un nom : « ras le bol d'attendre », « ras le bol de ce bruit ». « Supporter » se construit directement avec son complément : « Je ne supporte plus ce bruit ». REGISTRE : familier, parfois vif ; dans un cadre professionnel sensible, une formulation moins forte peut être préférable. La version plus appuyée « J'en ai vraiment plus qu'assez » renforce la plainte. Ces expressions de saturation ne signifient pas automatiquement être malade.",
+      "searchTerms": [
+        "j'en ai ras le bol",
+        "ras le bol de",
+        "je n'en peux plus",
+        "je ne supporte plus",
+        "je n'ai plus la patience",
+        "j'en ai plus qu'assez",
+        "ça suffit",
+        "je suis excédé",
+        "j'en ai vraiment ras le bol",
+        "irritation",
+        "plainte familière"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:j['’]en\\s+ai\\s+(?:(?:vraiment|complètement)\\s+)?ras\\s+le\\s+bol\\s+d(?:e\\s+|es\\s+|u\\s+|['’])|je\\s+n['’]en\\s+peux\\s+plus\\s+d(?:e\\s+|es\\s+|u\\s+|['’])|je\\s+ne\\s+supporte\\s+plus\\s+|je\\s+n['’]ai\\s+plus\\s+la\\s+patience\\s+|(?:tu\\s+)?en\\s+as\\s+(?:toi\\s+aussi\\s+)?ras\\s+le\\s+bol\\s+d(?:e\\s+|es\\s+|u\\s+|['’]))\\S+"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "bloc-de-langage",
+        "français-parlé",
+        "français-de-France",
+        "frustration-intense",
+        "irritation",
+        "impatience",
+        "plaintes",
+        "exprimer-son-ras-le-bol",
+        "expressions-familières",
+        "sentiments",
+        "conversation-quotidienne"
+      ],
+      "category": "expressions",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "2b2c2d01-3e3f-4a01-9b01-222222222201",
+          "exampleItem": "J'en ai ras le bol d'attendre.",
+          "intent": "J'en ai ras le bol d'"
+        },
+        {
+          "id": "2b2c2d02-3e3f-4a02-9b02-222222222202",
+          "exampleItem": "Je n'en peux plus d'entendre ces excuses.",
+          "intent": "Je n'en peux plus"
+        },
+        {
+          "id": "2b2c2d03-3e3f-4a03-9b03-222222222203",
+          "exampleItem": "J'en ai ras le bol des promesses qui ne sont jamais tenues.",
+          "intent": "J'en ai ras le bol des"
+        },
+        {
+          "id": "2b2c2d04-3e3f-4a04-9b04-222222222204",
+          "exampleItem": "Je ne supporte plus ce bruit.",
+          "intent": "Je ne supporte plus"
+        },
+        {
+          "id": "2b2c2d05-3e3f-4a05-9b05-222222222205",
+          "exampleItem": "J'en ai ras le bol de discuter de la même chose.",
+          "intent": "J'en ai ras le bol de"
+        },
+        {
+          "id": "2b2c2d06-3e3f-4a06-9b06-222222222206",
+          "exampleItem": "Je n'en peux plus de ces réunions interminables.",
+          "intent": "Je n'en peux plus"
+        },
+        {
+          "id": "2b2c2d07-3e3f-4a07-9b07-222222222207",
+          "exampleItem": "J'en ai ras le bol des gens qui ne tiennent pas parole.",
+          "intent": "J'en ai ras le bol des"
+        },
+        {
+          "id": "2b2c2d08-3e3f-4a08-9b08-222222222208",
+          "exampleItem": "Je n'ai plus la patience de supporter ce genre de comportement.",
+          "intent": "Je n'ai plus la patience"
+        },
+        {
+          "id": "2b2c2d09-3e3f-4a09-9b09-222222222209",
+          "exampleItem": "J'en ai ras le bol de corriger les mêmes erreurs.",
+          "intent": "J'en ai ras le bol de"
+        },
+        {
+          "id": "2b2c2d0a-3e3f-4a0a-9b0a-22222222220a",
+          "exampleItem": "Je ne supporte plus d'entendre des plaintes toute la journée.",
+          "intent": "Je ne supporte plus"
+        },
+        {
+          "id": "2b2c2d0b-3e3f-4a0b-9b0b-22222222220b",
+          "exampleItem": "Tu en as toi aussi ras le bol de cette situation ?",
+          "intent": "en as toi aussi ras le bol"
+        },
+        {
+          "id": "2b2c2d0c-3e3f-4a0c-9b0c-22222222220c",
+          "exampleItem": "J'en ai complètement ras le bol de perdre mon temps avec ça.",
+          "intent": "ras le bol de"
+        }
+      ]
+    },
+    {
+      "id": "estou-cansado-de-be-tired-of-7e3a91c2-4f60-4b82-9d14-5a6c8e02f731",
+      "intention": "Je suis las de… / Je me suis lassé de… / Je commence à me lasser de…",
+      "pattern": "sujet + être las / lasse de / se lasser de + infinitif ou nom",
+      "description": "Exprime une lassitude émotionnelle, une insatisfaction ou une frustration accumulée devant une activité, un comportement ou une situation récurrents. « Je suis las de… » ou « Je me suis lassé de… » indique que quelque chose est devenu désagréable, répétitif ou usant. L'insatisfaction peut être modérée ou importante sans que la personne ait nécessairement décidé d'arrêter. La construction se conjugue au présent, au passé ou au futur ; « commencer à se lasser de » met l'accent sur le changement d'état. Il faut distinguer cette lassitude de la fatigue physique causée par une activité.",
+      "structure": "STRUCTURES PRINCIPALES : SUJET + ÊTRE LAS / LASSE DE + INFINITIF / NOM ; SUJET + SE LASSER DE + INFINITIF / NOM. AFFIRMATION : « Je suis las d'attendre ». NÉGATION : « Je ne suis pas las d'étudier l'anglais ». QUESTION : « Tu es las de faire toujours la même chose ? ». PASSÉ : « J'étais las d'attendre ». CHANGEMENT D'ÉTAT : « Je me suis lassé d'attendre ». INTENSIFICATION : « vraiment », « tellement », « complètement » renforcent la lassitude : « Je suis vraiment las de faire les mêmes erreurs ». ACCORD : « las » au masculin, « lasse » au féminin, « las » et « lasses » au pluriel. DISTINCTION : la lassitude n'implique pas l'arrêt de l'activité ; « en avoir ras le bol » exprime une irritation plus forte ; « être à bout » souligne une saturation ; « arrêter de » annonce une cessation. GRAMMAIRE : après « de », employer un infinitif ou un nom ; élider devant une voyelle : « las d'attendre ». FATIGUE PHYSIQUE : « Je suis fatigué d'avoir travaillé toute la journée » met l'accent sur l'effort, tandis que « Je suis las de travailler toute la journée » exprime une insatisfaction face à cette routine. INTENSIFICATION : « vraiment » ou « tellement » traduit souvent mieux une insistance familière que « littéralement ».",
+      "searchTerms": [
+        "je suis las de",
+        "je suis lasse de",
+        "je me suis lassé de",
+        "je me suis lassée de",
+        "je commence à me lasser de",
+        "je suis déjà las de",
+        "je suis déjà lasse de",
+        "las d'attendre",
+        "las d'essayer",
+        "las d'entendre",
+        "las de répéter",
+        "las de la même chose",
+        "lassitude"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:(?:je\\s+(?:ne\\s+)?suis|tu\\s+es|j['’]étais)\\s+(?:pas\\s+)?(?:(?:déjà|vraiment|tellement|complètement)\\s+)?las(?:se)?\\s+d(?:e\\s+|es\\s+|u\\s+|['’])|je\\s+me\\s+suis\\s+(?:vraiment\\s+)?lassé(?:e)?\\s+d(?:e\\s+|es\\s+|u\\s+|['’]))\\S+"
+      ],
+      "tags": [
+        "générateur-de-phrases",
+        "bloc-de-langage",
+        "français-parlé",
+        "français-de-France",
+        "exprimer-la-frustration",
+        "exprimer-la-lassitude",
+        "insatisfaction",
+        "répétition",
+        "sentiments",
+        "conversation-quotidienne",
+        "conversation-informelle",
+        "communication-professionnelle"
+      ],
+      "category": "expressions",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "1a1b1c01-2d2e-4f01-8a01-111111111101",
+          "exampleItem": "Je suis las d'attendre.",
+          "intent": "Je suis las d'"
+        },
+        {
+          "id": "1a1b1c02-2d2e-4f02-8a02-111111111102",
+          "exampleItem": "Je me suis lassé de faire les mêmes erreurs.",
+          "intent": "Je me suis lassé de"
+        },
+        {
+          "id": "1a1b1c03-2d2e-4f03-8a03-111111111103",
+          "exampleItem": "Je suis las d'entendre les mêmes excuses.",
+          "intent": "Je suis las d'"
+        },
+        {
+          "id": "1a1b1c04-2d2e-4f04-8a04-111111111104",
+          "exampleItem": "Je suis déjà las de répéter la même chose.",
+          "intent": "Je suis déjà las de"
+        },
+        {
+          "id": "1a1b1c05-2d2e-4f05-8a05-111111111105",
+          "exampleItem": "Je suis las de participer à des réunions improductives.",
+          "intent": "Je suis las de"
+        },
+        {
+          "id": "1a1b1c06-2d2e-4f06-8a06-111111111106",
+          "exampleItem": "Je me suis lassé d'essayer de tout résoudre tout seul.",
+          "intent": "Je me suis lassé d'"
+        },
+        {
+          "id": "1a1b1c07-2d2e-4f07-8a07-111111111107",
+          "exampleItem": "Je suis las de gérer ce problème.",
+          "intent": "Je suis las de"
+        },
+        {
+          "id": "1a1b1c08-2d2e-4f08-8a08-111111111108",
+          "exampleItem": "Je suis vraiment las de perdre du temps.",
+          "intent": "las de"
+        },
+        {
+          "id": "1a1b1c09-2d2e-4f09-8a09-111111111109",
+          "exampleItem": "Je me suis vraiment lassé d'entendre des promesses en l'air.",
+          "intent": "Je me suis vraiment lassé d'"
+        },
+        {
+          "id": "1a1b1c0a-2d2e-4f0a-8a0a-11111111110a",
+          "exampleItem": "Je suis las de cette situation.",
+          "intent": "Je suis las de cette situation"
+        },
+        {
+          "id": "1a1b1c0b-2d2e-4f0b-8a0b-11111111110b",
+          "exampleItem": "Tu es las de toujours faire la même chose ?",
+          "intent": "las de"
+        },
+        {
+          "id": "1a1b1c0c-2d2e-4f0c-8a0c-11111111110c",
+          "exampleItem": "Je ne suis pas las d'étudier l'anglais, mais j'ai besoin de varier les exercices.",
+          "intent": "Je ne suis pas las d'"
         }
       ]
     }
