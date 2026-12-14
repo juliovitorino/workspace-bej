@@ -15,6 +15,7 @@ import {
 } from "react";
 import type { MentalIntention } from "../types/hashmap";
 import { ConnectedSpeechButton } from "./ConnectedSpeechStudio";
+import { GoogleTranslateIcon } from "./GoogleTranslateIcon";
 import { ShareStudyButton, studyShareText } from "./ShareStudyButton";
 import { createStudyDeepLink, type StudyDeepLink } from "../utils/studyDeepLink";
 import {
@@ -561,6 +562,23 @@ export function InterpretationPanel({
 
       return nextValue;
     });
+  }
+
+  function openGoogleTranslate(text: string) {
+    const content = text.trim();
+    if (!content) return;
+    const url = `https://translate.google.com/?sl=${encodeURIComponent(language)}&tl=${encodeURIComponent(sourceLanguage)}&text=${encodeURIComponent(content)}&op=translate`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  function translateParagraphButton(text: string, index: number) {
+    return <button type="button" className="secondary-button"
+      onClick={() => openGoogleTranslate(text)}
+      title={`Google Tradutor — parágrafo ${index + 1} (${language} → ${sourceLanguage})`}
+      aria-label={`Traduzir parágrafo ${index + 1} no Google Tradutor`}
+      style={{ width: "2.5rem", minWidth: "2.5rem", height: "2.5rem", minHeight: "2.5rem", padding: 0, borderRadius: "999px", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+      <GoogleTranslateIcon size={20} />
+    </button>;
   }
 
   function handleSpeakStory() {
@@ -1778,6 +1796,14 @@ export function InterpretationPanel({
                 )}
               </button>
 
+              <button type="button" className="secondary-button"
+                onClick={() => openGoogleTranslate([story.title, ...story.paragraphs.map(paragraph => paragraph.text)].filter(Boolean).join("\n\n"))}
+                title={`Google Tradutor — história completa (${language} → ${sourceLanguage})`}
+                aria-label="Traduzir história completa no Google Tradutor"
+                style={{ borderRadius: "999px", width: "3.5rem", minWidth: "3.5rem", height: "3rem", minHeight: "3rem", padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                <GoogleTranslateIcon size={20} />
+              </button>
+
               {authorMode && <ConnectedSpeechButton key={language}
                 title={t("stories.storyTitleHistoriaTitle", { title: (story.title) })}
                 blocks={story.paragraphs.map((paragraph) => ({ original: paragraph.text, portuguese: paragraph.pt }))}
@@ -1905,12 +1931,13 @@ export function InterpretationPanel({
                 </p>
 
                 {!showTarget && (
-                  <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "0.4rem" }}>
+                  <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: "0.6rem", marginTop: "0.4rem" }}>
                     <ConnectedSpeechButton key={language}
                       title={t("stories.titleParagraphNumber", { title: (story.title), number: (index + 1) })}
                       blocks={[{ original: paragraph.text, portuguese: paragraph.pt }]}
                       compact
                     />
+                    {translateParagraphButton(paragraph.text, index)}
                   </div>
                 )}
 
@@ -1984,6 +2011,8 @@ export function InterpretationPanel({
                       >
                         <span aria-hidden="true">🔊</span>
                       </button>
+
+                      {translateParagraphButton(paragraph.text, index)}
 
                       <button
                         type="button"
