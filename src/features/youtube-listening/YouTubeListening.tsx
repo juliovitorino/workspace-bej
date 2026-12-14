@@ -270,7 +270,7 @@ export function YouTubeListening({ language }: { language: StudentLanguage }) {
       setError(ui.clipboardError);
     }
   }
-  const canCopyCurationJson = (youtubeVideoId: string) => authorMode && selected?.youtubeVideoId === youtubeVideoId && !curatedIds.includes(youtubeVideoId);
+  const canCopyCurationJson = (youtubeVideoId: string) => authorMode && selected?.youtubeVideoId === youtubeVideoId && !curatedEntries.some(entry => entry.youtubeVideoId === youtubeVideoId);
   const [copiedUrlVideoId, setCopiedUrlVideoId] = useState<string | null>(null);
   useEffect(() => {
     if (copiedUrlVideoId === null) return;
