@@ -248,6 +248,10 @@ export function InterpretationPanel({
     recognitionRef.current = null;
     setListeningIndex(null);
     setAnswers({});
+    story?.paragraphs.forEach((_, index) => {
+      const field = document.getElementById(`answer-${index}`) as HTMLTextAreaElement | null;
+      if (field) field.value = "";
+    });
   }
 
   function dictate(index: number) {
@@ -278,6 +282,8 @@ export function InterpretationPanel({
         if (!transcript) return;
         setAnswers(previous => {
           const next = { ...previous, [String(index)]: [previous[String(index)]?.trim(), transcript].filter(Boolean).join(" ") };
+          const field = document.getElementById(`answer-${index}`) as HTMLTextAreaElement | null;
+          if (field) field.value = next[String(index)];
           if (answerKey) {
             try { localStorage.setItem(answerKey, JSON.stringify(next)); }
             catch { setAnswerError("Não foi possível salvar o ditado."); }
