@@ -14,7 +14,7 @@ import { readOfficialDailyPhrasesEnabled, setOfficialDailyPhrasesEnabled } from 
 
 const categories = ["audio", "languages", "study", "presentation", "notifications", "appearance", "ai", "data"] as const;
 const presentationLabels: Record<PresentationDurationKey, string> = {
-  "hashmap-examples": "Mental Hashmap — Exemplos",
+  "hashmap-examples": "Hashmap Exemplos",
   "chunk-flashcards": "Chunk Flashcards",
   "chunk-favorites": "Chunk Favoritos",
   "daily-phrases": "Frases do Dia a Dia",
