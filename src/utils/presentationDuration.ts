@@ -1,0 +1,36 @@
+/** Independent slide durations; missing or invalid values preserve the original 10-second default. */
+export const PRESENTATION_DEFAULT_SECONDS = 10;
+export const PRESENTATION_DURATION_KEYS = [
+  "hashmap-examples",
+  "chunk-flashcards",
+  "chunk-favorites",
+  "daily-phrases",
+  "small-talk"
+] as const;
+export type PresentationDurationKey = typeof PRESENTATION_DURATION_KEYS[number];
+const STORAGE_KEY = "bej:presentation-durations:v1";
+
+export function normalizePresentationSeconds(value: unknown): number {
+  const parsed = typeof value === "number" ? value : typeof value === "string" && /^\\d+$/.test(value.trim()) ? Number(value.trim()) : NaN;
+  return Number.isSafeInteger(parsed) && parsed >= 1 && parsed <= 3600 ? parsed : PRESENTATION_DEFAULT_SECONDS;
+}
+
+export function readPresentationDuration(key: PresentationDurationKey): number {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
+    if (!stored || typeof stored !== "object" || Array.isArray(stored)) return PRESENTATION_DEFAULT_SECONDS;
+    return normalizePresentationSeconds((stored as Record<string, unknown>)[key]);
+  } catch {
+    return PRESENTATION_DEFAULT_SECONDS;
+  }
+}
+
+export function writePresentationDuration(key: PresentationDurationKey, seconds: number): void {
+  const normalized = normalizePresentationSeconds(seconds);
+  let stored: Record<string, unknown> = {};
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
+    if (value && typeof value === "object" && !Array.isArray(value)) stored = value as Record<string, unknown>;
+  } catch { /* Recover from corrupt settings without affecting presentation. */ }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...stored, [key]: normalized }));
+}
