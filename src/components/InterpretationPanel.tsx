@@ -1818,8 +1818,8 @@ export function InterpretationPanel({
       )}
       {!generating && story && (
         <article ref={studyContent} className="interpretation-story" {...studyEvents}>
-          <div className="interpretation-story-header">
-            <div>
+          <div className="interpretation-story-header" style={{ display: "flex", flexDirection: "column", alignItems: "stretch", gap: "1rem" }}>
+            <div style={{ width: "100%", minWidth: 0 }}>
               <p className="eyebrow">{t("stories.story")}</p>
               <h2 lang={language}>{story.title}</h2>
 
@@ -1827,10 +1827,14 @@ export function InterpretationPanel({
             </div>
 
             <div
+              role="toolbar"
+              aria-label="Ferramentas da história"
               style={{
                 display: "flex",
+                width: "100%",
+                minWidth: 0,
                 alignItems: "center",
-                justifyContent: "flex-end",
+                justifyContent: "flex-start",
                 gap: "0.75rem",
                 flexWrap: "wrap"
               }}
