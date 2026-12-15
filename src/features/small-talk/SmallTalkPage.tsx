@@ -87,6 +87,9 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
   const allTopicsLabel = ALL_TOPICS_LABELS[sourceLanguage] ?? ALL_TOPICS_LABELS['pt-BR'];
   const [topicsMenuOpen, setTopicsMenuOpen] = useState(false);
   const [topicsMenuQuery, setTopicsMenuQuery] = useState('');
+  const [pendingTopicsOnly, setPendingTopicsOnly] = useState(false);
+  const [pendingTopicIds, setPendingTopicIds] = useState<string[] | null>(null);
+  const [pendingTopicsError, setPendingTopicsError] = useState('');
   const [topic, setTopic] = useState<SmallTalkTopic | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -588,9 +591,33 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     catch { setPrivateError('O armazenamento privado não pôde ser lido. Faça backup e confira sua importação.'); setPersonalAnswers(null); }
   }, [walking]);
 
-  const menuTopics = useMemo(() => topics.filter(t =>
+  useEffect(() => {
+    if (!pendingTopicsOnly) { setPendingTopicIds(null); setPendingTopicsError(''); return; }
+    let active = true;
+    const controller = new AbortController();
+    setPendingTopicIds(null);
+    setPendingTopicsError('');
+    Promise.all(topics.map(async entry => {
+      const loaded = await loadSmallTalkTopic(entry.id, 'en-US', controller.signal);
+      const publishedIds = new Set(loaded.items.map(item => item.id));
+      const local = Object.values(customItems)
+        .filter(custom => custom.topicId === entry.id && !custom.deleted && !publishedIds.has(custom.item.id))
+        .map(custom => custom.item);
+      const missing = [...loaded.items, ...local].some(item => item.enabled && Boolean(questionOverrides[item.id]?.text ?? item.question?.text?.trim()) && !answerFor(item).trim());
+      return missing ? entry.id : null;
+    })).then(ids => { if (active) setPendingTopicIds(ids.filter((id): id is string => id !== null)); })
+      .catch(() => { if (active && !controller.signal.aborted) setPendingTopicsError('Não foi possível verificar as pendências dos tópicos.'); });
+    return () => { active = false; controller.abort(); };
+  }, [pendingTopicsOnly, topics, customItems, answerOverrides, personalAnswers, questionOverrides]);
+
+  const selectableTopics = useMemo(() => pendingTopicsOnly && pendingTopicIds !== null
+    ? topics.filter(entry => pendingTopicIds.includes(entry.id))
+    : pendingTopicsOnly ? [] : topics, [topics, pendingTopicsOnly, pendingTopicIds]);
+  const selectedTopicOption = pendingTopicsOnly && !selectableTopics.some(entry => entry.id === topicId) ? '' : topicId;
+
+  const menuTopics = useMemo(() => selectableTopics.filter(t =>
     topicDisplayName(t.sourceTitle).toLocaleLowerCase('en-US').includes(topicsMenuQuery.trim().toLocaleLowerCase('en-US'))
-  ), [topics, topicsMenuQuery]);
+  ), [selectableTopics, topicsMenuQuery]);
 
   useEffect(() => {
     if (!topicsMenuOpen) return;
@@ -1200,8 +1227,18 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
         <span aria-hidden="true" style={{ display: 'block', width: '1.5rem', height: '1.5rem', borderRadius: '50%', backgroundColor: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,0.25)', transition: 'transform 150ms ease' }} />
       </button>
     </div>
+    <div className="small-talk-conversation-book-toggle" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', marginBlock: '1rem' }}>
+      <strong id="small-talk-pending-topics-label">Tópicos com perguntas sem respostas</strong>
+      <button type="button" role="switch" aria-checked={pendingTopicsOnly} aria-labelledby="small-talk-pending-topics-label"
+        onClick={() => setPendingTopicsOnly(value => !value)}
+        style={{ display: 'inline-flex', alignItems: 'center', justifyContent: pendingTopicsOnly ? 'flex-end' : 'flex-start', width: '3.25rem', height: '1.875rem', padding: '0.1875rem', flexShrink: 0, border: 'none', borderRadius: '999px', backgroundColor: pendingTopicsOnly ? '#16a34a' : '#64748b', cursor: 'pointer' }}>
+        <span aria-hidden="true" style={{ display: 'block', width: '1.5rem', height: '1.5rem', borderRadius: '50%', backgroundColor: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' }} />
+      </button>
+    </div>
+    {pendingTopicsOnly && pendingTopicIds === null && !pendingTopicsError && <p role="status">Verificando tópicos com perguntas pendentes...</p>}
+    {pendingTopicsError && <p role="alert">{pendingTopicsError}</p>}
     <div className="small-talk-filters">
-      <label>Tópico <select value={topicId} onChange={e => selectTopic(e.target.value)}><option value={ALL_TOPICS}>{allTopicsLabel}</option>{topics.map(t => <option key={t.id} value={t.id}>{topicDisplayName(t.sourceTitle)}</option>)}</select></label>
+      <label>Tópico <select value={selectedTopicOption} onChange={e => { if (e.target.value) selectTopic(e.target.value); }}><option value="" disabled>Selecione um tópico</option>{!pendingTopicsOnly && <option value={ALL_TOPICS}>{allTopicsLabel}</option>}{selectableTopics.map(t => <option key={t.id} value={t.id}>{topicDisplayName(t.sourceTitle)}</option>)}</select></label>
       <label>Pesquisa global <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Digite termos, ex.: useful app" aria-controls="small-talk-global-search-results" /></label>
       {!conversationBook && <label>Nível <select value={level} onChange={e => setLevel(e.target.value as LevelFilter)}>{levelOptions.map(l => <option key={l} value={l}>{l === 'all' ? 'Todos' : l === 'unclassified' ? 'Sem classificação' : l.toUpperCase()}</option>)}</select></label>}
       {!conversationBook && <label>Respostas <select value={answerStatusFilter} onChange={e => setAnswerStatusFilter(e.target.value as 'all' | 'pending' | 'answered')}><option value="all">Todas as perguntas</option><option value="pending">Somente sem resposta</option><option value="answered">Somente respondidas</option></select></label>}
