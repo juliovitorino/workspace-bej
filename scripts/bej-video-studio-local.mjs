@@ -524,7 +524,7 @@ function run(command,args,label,estimate=null){
  });
 }
 const allowed=new Set(["http://localhost:5173","http://127.0.0.1:5173","http://localhost:4173","http://127.0.0.1:4173"]);
-const imageFilename=/^[a-zA-Z0-9][a-zA-Z0-9._ -]{0,199}\.(?:png|jpe?g|mp4|mov)$/i;
+const imageFilename=/^[\p{L}\p{Nd}][\p{L}\p{M}\p{Nd}._ -]{0,199}\.(?:png|jpe?g|mp4|mov)$/iu;
 const intentionFolder=/^[a-z0-9][a-z0-9-]{0,199}$/i;
 function listImages(intentionId){
  const folder=join(videos,intentionId);
