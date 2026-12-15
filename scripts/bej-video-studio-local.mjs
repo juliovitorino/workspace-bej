@@ -232,7 +232,7 @@ async function applyTimelineCuts(source,destination,cuts,duration){
  await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin","-i",source,"-filter_complex",filters.join(";"),"-map","[v]","-map","[a]","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k",destination],"Cortes manuais na linha do tempo editada");
 }
 async function finalSilence(source,destination,settings,id,skipSilenceCuts=false,protectedOverlays=[]){
- if(id.startsWith("video-")&&skipSilenceCuts){copyFileSync(source,destination);log("⏭️ Corte automático de silêncios desativado nesta produção 16:9");return []; }
+ if(skipSilenceCuts){copyFileSync(source,destination);log("⏭️ Corte automático de silêncios desativado nesta produção");return []; }
  const folder=productionPaths(id).work,report=join(folder,".pilula-final-silence.cuts.json"),temp=join(folder,".pilula-final-silence.tmp.mp4");
  rmSync(temp,{force:true});rmSync(report,{force:true});
  try{
@@ -750,7 +750,7 @@ const server=createServer(async(req,res)=>{
    const silence=data.silenceSettings??{minSilence:0.55,minCut:2,margin:0.30};
    const ranges={minSilence:[0.2,1.5],minCut:[0.1,3],margin:[0.05,0.6]};
    if(Object.entries(ranges).some(([k,[min,max]])=>!Number.isFinite(silence[k])||silence[k]<min||silence[k]>max))throw Error("Parâmetros de silêncio inválidos.");
-   const signature=JSON.stringify({inputSize:stat.size,inputMtime:stat.mtimeMs,silence,customCuts:data.customCuts||"",approved:existsSync(approvedFile)?{size:statSync(approvedFile).size,mtime:statSync(approvedFile).mtimeMs}:null});
+   const signature=JSON.stringify({inputSize:stat.size,inputMtime:stat.mtimeMs,silence,skipSilenceCuts:data.skipSilenceCuts===true,customCuts:data.customCuts||"",approved:existsSync(approvedFile)?{size:statSync(approvedFile).size,mtime:statSync(approvedFile).mtimeMs}:null});
    if(existsSync(importedPreview)&&existsSync(importedPreviewMeta)){
     try{
      const saved=JSON.parse(readFileSync(importedPreviewMeta,"utf-8"));
@@ -771,7 +771,8 @@ const server=createServer(async(req,res)=>{
    }
    // Preserve subtitle timestamps: do not apply newly queued scissors cuts to the review player.
    rmSync(importedPreviewMeta,{force:true});
-   await run(python,["scripts/bej-video-silences.py",source,"--output",importedPreview,"--min-silence",String(silence.minSilence),"--min-cut",String(silence.minCut),"--margin",String(silence.margin),"--fast-preview"],"Prévia rápida importada sem Whisper");
+   if(data.skipSilenceCuts===true)copyFileSync(source,importedPreview);
+   else await run(python,["scripts/bej-video-silences.py",source,"--output",importedPreview,"--min-silence",String(silence.minSilence),"--min-cut",String(silence.minCut),"--margin",String(silence.margin),"--fast-preview"],"Prévia rápida importada sem Whisper");
    await assertVideoStream(importedPreview,"Prévia importada");
    const duration=await videoDuration(importedPreview);
    if(data.cues.some(c=>c.end>duration+0.15))throw Error("Legendas ultrapassam a duração da prévia reconstruída. Verifique os cortes da revisão original.");
@@ -897,7 +898,7 @@ const server=createServer(async(req,res)=>{
    const finalBase=join(productionPaths(data.intentionId).work,".pilula-final-base.mp4");
     const silence=state?.silenceSettings??data.silenceSettings;
     if(!silence)throw Error("Parâmetros de silêncio ausentes. Gere nova transcrição.");
-    const silenceCuts=await finalSilence(preview,finalBase,silence,data.intentionId,false,overlays);
+    const silenceCuts=await finalSilence(preview,finalBase,silence,data.intentionId,data.skipSilenceCuts===true,overlays);
     renderedCues=remapSubtitleCues(renderedCues,silenceCuts);
     if(!renderedCues.length)throw Error("Os silêncios removeriam todas as legendas.");
     overlays=remapImages(overlays,silenceCuts);
@@ -966,7 +967,7 @@ const server=createServer(async(req,res)=>{
    if(!state.silenceSettings)throw Error("Revisão antiga: transcreva novamente.");
     writeFileSync(scriptFile,state.script,"utf-8");
     const started=Date.now(),renderStarted=Date.now();
-    await renderIntermediates({id:data.intentionId,preview,subtitles,scriptFile,cues:corrected,overlays:validateImageOverlays({intentionId:data.intentionId,imageOverlays:data.imageOverlays!==undefined?data.imageOverlays:state.imageOverlays}),textOverlays:validateTextOverlays({textOverlays:data.textOverlays??state.textOverlays}),pattern:state.usagePattern,patternStart:state.usagePatternStart,patternDuration:state.usagePatternDuration,customCuts:state.customCuts,timelineCuts:validateTimelineCuts(data.timelineCuts??state.timelineCuts),silence:state.silenceSettings,skipSilenceCuts:data.intentionId.startsWith("video-")&&data.skipSilenceCuts===true,approvedFile,cutsFile,manuallyCut,timelineCut,temporary,subtitleSafeArea:data.subtitleSafeArea??state.subtitleSafeArea});
+    await renderIntermediates({id:data.intentionId,preview,subtitles,scriptFile,cues:corrected,overlays:validateImageOverlays({intentionId:data.intentionId,imageOverlays:data.imageOverlays!==undefined?data.imageOverlays:state.imageOverlays}),textOverlays:validateTextOverlays({textOverlays:data.textOverlays??state.textOverlays}),pattern:state.usagePattern,patternStart:state.usagePatternStart,patternDuration:state.usagePatternDuration,customCuts:state.customCuts,timelineCuts:validateTimelineCuts(data.timelineCuts??state.timelineCuts),silence:state.silenceSettings,skipSilenceCuts:data.skipSilenceCuts===true,approvedFile,cutsFile,manuallyCut,timelineCut,temporary,subtitleSafeArea:data.subtitleSafeArea??state.subtitleSafeArea});
     const reviewDuration=await videoDuration(temporary);
     const reviewRenderMs=Date.now()-renderStarted;
    reviewStages.push({label:"Renderização com legendas revisadas",ms:reviewRenderMs,videoSeconds:reviewDuration});
@@ -1078,13 +1079,13 @@ const server=createServer(async(req,res)=>{
   }
   if(data.reviewSubtitles===true){
    const stat=statSync(input);
-   writeFileSync(reviewState,JSON.stringify({script:data.script,imageOverlays:imageOverlays.map(({file,...item})=>item),textOverlays,usagePattern:data.usagePattern||"",usagePatternStart:data.usagePatternStart||0,usagePatternDuration:data.usagePatternDuration||0,silenceSettings:silence,skipSilenceCuts:data.intentionId.startsWith("video-")&&data.skipSilenceCuts===true,customCuts:data.customCuts||"",timelineCuts,subtitleSafeArea:data.subtitleSafeArea,inputSize:stat.size,inputMtime:stat.mtimeMs,preparationStages:stages,preparationMs:Date.now()-productionStarted},null,2),"utf-8");
+   writeFileSync(reviewState,JSON.stringify({script:data.script,imageOverlays:imageOverlays.map(({file,...item})=>item),textOverlays,usagePattern:data.usagePattern||"",usagePatternStart:data.usagePatternStart||0,usagePatternDuration:data.usagePatternDuration||0,silenceSettings:silence,skipSilenceCuts:data.skipSilenceCuts===true,customCuts:data.customCuts||"",timelineCuts,subtitleSafeArea:data.subtitleSafeArea,inputSize:stat.size,inputMtime:stat.mtimeMs,preparationStages:stages,preparationMs:Date.now()-productionStarted},null,2),"utf-8");
    saveLastExecution(data.intentionId,stages,"awaiting-subtitle-review");
    preserveReview=true;
    res.end(JSON.stringify({ok:true,review:true,cues:JSON.parse(readFileSync(cuesFile,"utf-8")),previewUrl:"/subtitle-preview/"+data.intentionId,note:"Revise as legendas e confirme a renderização."}));
    return;
   }
-  await timed("Intermediários, cortes, silêncios e renderização",()=>renderIntermediates({id:data.intentionId,preview,subtitles,scriptFile,cues:JSON.parse(readFileSync(cuesFile,"utf-8")),overlays:imageOverlays,textOverlays,pattern:data.usagePattern,patternStart:data.usagePatternStart,patternDuration:data.usagePatternDuration,customCuts:data.customCuts,timelineCuts,silence,skipSilenceCuts:data.intentionId.startsWith("video-")&&data.skipSilenceCuts===true,approvedFile,cutsFile,manuallyCut,timelineCut,temporary,subtitleSafeArea:data.subtitleSafeArea}));
+  await timed("Intermediários, cortes, silêncios e renderização",()=>renderIntermediates({id:data.intentionId,preview,subtitles,scriptFile,cues:JSON.parse(readFileSync(cuesFile,"utf-8")),overlays:imageOverlays,textOverlays,pattern:data.usagePattern,patternStart:data.usagePatternStart,patternDuration:data.usagePatternDuration,customCuts:data.customCuts,timelineCuts,silence,skipSilenceCuts:data.skipSilenceCuts===true,approvedFile,cutsFile,manuallyCut,timelineCut,temporary,subtitleSafeArea:data.subtitleSafeArea}));
    if(statSync(temporary).size===0)throw Error("Arquivo renderizado está vazio.");
   await assertVideoStream(temporary,"MP4 final renderizado");
   renameSync(temporary,previewSeconds>0?join(productionPaths(data.intentionId).work,"pilula-teste.mp4"):output);
