@@ -1,5 +1,5 @@
 import { extractHighlights, normalizeTimelineCuts, normalizeFinalManualCuts, toVideoProject, type VideoProject, type VideoImageOverlay, type VideoTextOverlay, type SubtitleSafeArea } from "../services/videoProject";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 interface SilenceSettings { minSilence: number; minCut: number; margin: number; }
 const NEW_SILENCE_DEFAULTS: SilenceSettings = { minSilence: 0.40, minCut: 0.25, margin: 0.15 };
@@ -46,7 +46,7 @@ function OverlayTimeInput({seconds,onCommit,label}:{seconds:number;onCommit:(val
   const [draft,setDraft]=useState(()=>formatOverlayTime(seconds));
   const [invalid,setInvalid]=useState(false);
   useEffect(()=>{setDraft(formatOverlayTime(seconds));setInvalid(false);},[seconds]);
-  const commit=()=>{const value=parseOverlayTime(draft);if(value===null){setInvalid(true);return;}setInvalid(false);setDraft(formatOverlayTime(value));onCommit(value);};
+  const commit=()=>{if(draft===formatOverlayTime(seconds)){setInvalid(false);return;}const value=parseOverlayTime(draft);if(value===null){setInvalid(true);return;}setInvalid(false);setDraft(formatOverlayTime(value));onCommit(value);};
   return <input aria-label={label} aria-invalid={invalid} title="HH:MM:SS.ffff" style={{display:"block",width:"10.5rem",borderColor:invalid?"#ef4444":undefined}} value={draft} onChange={e=>setDraft(e.target.value)} onBlur={commit} onKeyDown={e=>{if(e.key==="Enter")e.currentTarget.blur();}}/>;
 }
 function overlayFontSize(text:string,requested:number,horizontal:boolean):number {
@@ -88,6 +88,7 @@ function OverlayStartTime({seconds,onCommit,onInvalid}:{seconds:number;onCommit:
   const [draft,setDraft]=useState(()=>formatTimelineTime(seconds));
   useEffect(()=>setDraft(formatTimelineTime(seconds)),[seconds]);
   function commit(){
+    if(draft===formatTimelineTime(seconds))return;
     const parsed=parseTimelineTime(draft);
     if(parsed===null){onInvalid();return;}
     setDraft(formatTimelineTime(parsed));
@@ -106,6 +107,41 @@ function validSilenceSettings(settings: SilenceSettings): boolean {
     Number.isFinite(settings.margin) && settings.margin >= 0.05 && settings.margin <= 0.6;
 }
 const STORAGE_KEY = "bej-video-productions-v1";
+
+
+function productionSize(value:unknown) {
+  return (JSON.stringify(value).length*2/1024).toLocaleString("pt-BR",{maximumFractionDigits:2})+" KiB";
+}
+
+function downloadProduction(value:unknown, filename:string){
+  const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:"application/json"}));
+  const link=document.createElement("a");
+  link.href=url;
+  link.download=filename;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function writeProduction(previous:Production|undefined, replacement:Production|null){
+  const id=replacement?.id??previous?.id;
+  const current:Production[]=JSON.parse(localStorage.getItem(STORAGE_KEY)??"[]");
+  if(!Array.isArray(current)||!id)throw Error("Não foi possível ler as produções locais.");
+  const matches=current.filter(item=>item?.id===id);
+  if(matches.length>1||JSON.stringify(matches[0])!==JSON.stringify(previous)){
+    throw Error("A produção mudou em outra aba ou possui um ID repetido. Exporte suas alterações e reabra o Studio.");
+  }
+  const next=current.filter(item=>item?.id!==id);
+  if(replacement)next.unshift(replacement);
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(next));
+  }catch(error){
+    if(error instanceof DOMException&&error.name==="QuotaExceededError"){
+      throw Error("Espaço insuficiente no navegador. Use Gerenciar produções para baixar e excluir versões antigas e tente novamente.");
+    }
+    throw error;
+  }
+  return readProductions();
+}
 
 function readProductions(): Production[] {
   try {
@@ -147,6 +183,76 @@ export function buildVideoEditingPrompt(production: Pick<Production, "title" | "
   ].join("\n");
 }
 
+function PhraseIcon(){
+  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="2" y="3" width="20" height="18" rx="3"/><path d="M7 9V7h10v2M12 7v10M9 17h6"/>
+  </svg>;
+}
+function phraseDuration(item:VideoTextOverlay){
+  return Number((item.endSeconds-item.startSeconds).toFixed(4));
+}
+function movePhrase(item:VideoTextOverlay,startSeconds:number,linkedToCue:boolean):VideoTextOverlay {
+  const duration=item.endSeconds-item.startSeconds;
+  return {...item,linkedToCue,startSeconds,endSeconds:startSeconds+duration};
+}
+function parsePhraseDuration(raw:string){
+  const value=raw.trim().replace(",",".");
+  const seconds=Number(value);
+  return /^(?:\d+(?:\.\d{1,4})?|\.\d{1,4})$/.test(value)&&Number.isFinite(seconds)&&seconds>0?seconds:null;
+}
+function PhraseDurationInput({seconds,onCommit}:{seconds:number;onCommit:(value:number)=>void}){
+  const [draft,setDraft]=useState(String(seconds));
+  const [invalid,setInvalid]=useState(false);
+  useEffect(()=>{setDraft(String(seconds));setInvalid(false);},[seconds]);
+  function commit(){
+    const duration=parsePhraseDuration(draft);
+    setInvalid(duration===null);
+    setDraft(String(duration??seconds));
+    if(duration!==null&&duration!==seconds)onCommit(duration);
+  }
+  return <label>Duração (s)
+    <input type="text" inputMode="decimal" aria-label="Duração da frase em segundos" value={draft}
+      onChange={event=>{setDraft(event.target.value);setInvalid(false);}} onBlur={commit}
+      onKeyDown={event=>{if(event.key==="Enter")event.currentTarget.blur();}}
+      style={{display:"block",width:"7rem"}}/>
+    {invalid&&<small role="alert">Duração anterior mantida. Use um valor positivo com até 4 casas decimais.</small>}
+  </label>;
+}
+function subtitleMatches(cues:SubtitleCue[],query:string){
+  const normalize=(text:string)=>text.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
+  const terms=normalize(query).trim().split(/\s+/).filter(Boolean);
+  if(!terms.length)return null;
+  // Match literal terms in order without chaining greedy wildcards.
+  const patterns=terms.map(term=>new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"g"));
+  const matches=(text:string)=>{
+    let offset=0;
+    for(const pattern of patterns){
+      pattern.lastIndex=offset;
+      if(!pattern.test(text))return false;
+      offset=pattern.lastIndex;
+    }
+    return true;
+  };
+  const lines=cues.map(cue=>normalize(cue.text));
+  const single=lines.map(matches);
+  const found=new Set<number>();
+  lines.forEach((line,index)=>{
+    if(single[index])found.add(index);
+    if(terms.length>1&&index>0&&!single[index-1]&&!single[index]&&matches(lines[index-1]+" "+line)){
+      found.add(index-1);
+      found.add(index);
+    }
+  });
+  return found;
+}
+function BrollIcon(){
+  return (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 3 3 5-6 5 6"/>
+  </svg>
+  );
+}
+
 export function VideoPreparation({ intentionId, initialTitle, horizontal = false, intentionPattern, onClose }: {
   intentionId: string;
   initialTitle: string;
@@ -166,6 +272,24 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [usagePatternStartText, setUsagePatternStartText] = useState("00:00");
   const [usagePatternDuration, setUsagePatternDuration] = useState(5);
   const [imageOverlays, setImageOverlays] = useState<VideoImageOverlay[]>([]);
+  // Keep editor state out of the exported project, including repeated uses of one file.
+  const [brollRows,setBrollRows]=useState<{id:string;open:boolean}[]>([]);
+  function loadBrolls(items:VideoImageOverlay[]){
+    setImageOverlays(items);
+    setBrollRows(items.map(()=>({id:crypto.randomUUID(),open:false})));
+  }
+  function toggleBrollRow(index:number){
+    setBrollRows(rows=>rows.map((row,i)=>i===index?{...row,open:!row.open}:row));
+  }
+  function expandBrolls(open:boolean){
+    setBrollRows(rows=>rows.map(row=>({...row,open})));
+  }
+  function removeBroll(index:number){
+    setBrollRows(rows=>rows.filter((_,i)=>i!==index));
+    setImageOverlays(items=>items.filter((_,i)=>i!==index));
+  }
+  const brollPicker=useRef<HTMLDialogElement>(null);
+  const [brollStart,setBrollStart]=useState<number|null>(null);
   const [textOverlays, setTextOverlays] = useState<VideoTextOverlay[]>([]);
   const [overlayPreviewMode,setOverlayPreviewMode] = useState<"composition"|"temporal">("composition");
   const [overlayPreviewSeconds,setOverlayPreviewSeconds] = useState(0);
@@ -200,6 +324,14 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [skipSilenceCuts,setSkipSilenceCuts] = useState(false);
   const [localImages, setLocalImages] = useState<string[]>([]);
   const [imageLibraryError, setImageLibraryError] = useState("");
+  const [onlyUsedMedia,setOnlyUsedMedia]=useState(false);
+  const mediaUseCounts=useMemo(()=>{
+    const counts=new Map<string,number>();
+    for(const {filename} of imageOverlays)counts.set(filename,(counts.get(filename)??0)+1);
+    return counts;
+  },[imageOverlays]);
+  const usedMedia=useMemo(()=>localImages.filter(name=>mediaUseCounts.has(name)),[localImages,mediaUseCounts]);
+  const visibleMedia=onlyUsedMedia?usedMedia:localImages;
   const [imagesLoading, setImagesLoading] = useState(false);
   const [intentionIdCopied, setIntentionIdCopied] = useState(false);
   const [environment,setEnvironment]=useState<EnvironmentDiagnostic|null>(null);
@@ -213,9 +345,38 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [proposals, setProposals] = useState<CutProposal[]>([]);
   const [selections, setSelections] = useState<CutSelection[]>([]);
   const [subtitleCues,setSubtitleCues] = useState<SubtitleCue[]>([]);
+  const [searchOpen,setSearchOpen]=useState(false);
+  const [subtitleQuery,setSubtitleQuery]=useState("");
+  const searchInput=useRef<HTMLInputElement>(null);
+  const reviewList=useRef<HTMLDivElement>(null);
+  const [editingMatch,setEditingMatch]=useState<number|null>(null);
+  const searchMatches=useMemo(()=>subtitleMatches(subtitleCues,subtitleQuery),[subtitleCues,subtitleQuery]);
+  function closeSearch(){
+    setSubtitleQuery("");
+    setSearchOpen(false);
+    setEditingMatch(null);
+  }
+  useEffect(()=>{
+    if(reviewList.current)reviewList.current.scrollTop=0;
+  },[subtitleQuery]);
+  const [onlyBroll,setOnlyBroll]=useState(false);
+  const phrasePicker=useRef<HTMLDialogElement>(null);
+  const [phraseStart,setPhraseStart]=useState<number|null>(null);
+  const [onlyPhrases,setOnlyPhrases]=useState(false);
+  const phraseStarts=useMemo(()=>new Set(textOverlays.filter(item=>item.linkedToCue).map(item=>item.startSeconds)),[textOverlays]);
+  const brollStarts=useMemo(()=>new Set(imageOverlays.map(item=>item.startSeconds)),[imageOverlays]);
+  const visibleCues=useMemo(()=>subtitleCues
+    .map((cue,index)=>({cue,index}))
+    .filter(({cue,index})=>(!searchMatches||searchMatches.has(index)||index===editingMatch)
+      &&(!onlyBroll||brollStarts.has(cue.start))&&(!onlyPhrases||phraseStarts.has(cue.start))),
+    [subtitleCues,onlyBroll,brollStarts,onlyPhrases,phraseStarts,searchMatches,editingMatch]);
+  const phraseCount=onlyPhrases?subtitleCues.filter(cue=>phraseStarts.has(cue.start)).length:0;
+  const brollCount=onlyBroll?subtitleCues.filter(cue=>brollStarts.has(cue.start)).length:0;
   const subtitleHistory=useRef<{undo:SubtitleCue[][];redo:SubtitleCue[][]}>({undo:[],redo:[]});
   const [,setSubtitleHistoryVersion]=useState(0);
   function resetSubtitleHistory(){
+    setOnlyBroll(false);setOnlyPhrases(false);
+    closeSearch();
     subtitleHistory.current={undo:[],redo:[]};
     setSubtitleHistoryVersion(v=>v+1);
   }
@@ -249,8 +410,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [copiedCueIndex,setCopiedCueIndex] = useState<number|null>(null);
   const [addedCueIndex,setAddedCueIndex] = useState<number|null>(null);
   const scissorsTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
-  function cueHasCut(cue:SubtitleCue) {
-    return timelineCuts.some(c=>Math.abs(c.startSeconds-cue.start)<0.005&&Math.abs(c.endSeconds-cue.end)<0.005);
+  function findCueCut(cue:SubtitleCue) {
+    return timelineCuts.find(c=>Math.abs(c.startSeconds-cue.start)<0.005&&Math.abs(c.endSeconds-cue.end)<0.005);
   }
   async function pasteSubtitleText(index:number){
     try{
@@ -265,8 +426,14 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       setError("");setMessage("Texto acrescentado à legenda "+(index+1)+".");
     }catch{setError("Não foi possível acessar a área de transferência. Verifique a permissão do navegador.");}
   }
-  function addSubtitleCut(cue:SubtitleCue,index:number) {
-    if(cueHasCut(cue)){setMessage("Este intervalo já está na fila de cortes.");return;}
+  function toggleSubtitleCut(cue:SubtitleCue,index:number) {
+    const cut=findCueCut(cue);
+    if(cut){
+      setTimelineCuts(current=>current.filter(item=>item!==cut));
+      setError("");
+      setMessage("Corte removido da fila: "+formatMinutesSeconds(cue.start)+"-"+formatMinutesSeconds(cue.end));
+      return;
+    }
     if(timelineCuts.length>=30){setError("Máximo de 30 cortes.");return;}
     if(timelineCuts.some(c=>cue.start<c.endSeconds&&cue.end>c.startSeconds)){setError("O intervalo se sobrepõe a outro corte.");return;}
     if(!Number.isFinite(cue.start)||!Number.isFinite(cue.end)||cue.start<0||cue.end<=cue.start){setError("Intervalo inválido.");return;}
@@ -348,7 +515,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     try{
       const response=await fetch("http://127.0.0.1:4789/prepare-imported-preview",{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({intentionId,script,cues:subtitleCues,customCuts,silenceSettings})
+        body:JSON.stringify({intentionId,script,cues:subtitleCues,customCuts,silenceSettings,skipSilenceCuts})
       });
       const result:{ok?:boolean;previewUrl?:string;error?:string}=await response.json();
       if(!response.ok||!result.ok||!result.previewUrl)throw new Error(result.error||"Não foi possível preparar a prévia.");
@@ -375,7 +542,10 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
 
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {
-      if (event.key === "Escape") { event.stopImmediatePropagation(); onClose(); }
+      if(event.key==="Escape"&&searchInput.current&&event.target===searchInput.current){
+        event.preventDefault();event.stopImmediatePropagation();closeSearch();return;
+      }
+      if (event.key === "Escape" && !brollPicker.current?.open && !phrasePicker.current?.open) { event.stopImmediatePropagation(); onClose(); }
     };
     window.addEventListener("keydown", listener, true);
     return () => window.removeEventListener("keydown", listener, true);
@@ -399,6 +569,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     setImageOverlays(current => current.map((item, i) => i === index ? { ...item, ...patch } : item));
   }
   function addOverlay(name: string, element = false) {
+    const row={id:crypto.randomUUID(),open:true};
+    setBrollRows(rows=>[...rows,row]);
     setImageOverlays(current => [...current, { filename: name, startSeconds: 0, durationSeconds: 5, position: "center", widthPercent: 70, layout: element ? "element" : "split", elementX: 50, elementY: 50, elementScale: 100, elementOpacity: 100, splitPercent: 40, splitPosition: horizontal ? "left" : "top", protectFromSilenceCuts:true }]);
   }
   useEffect(() => { void refreshImages(); }, []);
@@ -435,6 +607,26 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     }
   }
 
+  const sizes=useMemo(()=>({
+    total:productionSize(productions),
+    rows:productions.map(item=>({item,size:productionSize(item)}))
+  }),[productions]);
+  const draftIdentity=useRef<{id:string;createdAt:string}|null>(null);
+  function identity(entry:Production|undefined){
+    if(entry)return {id:entry.id,createdAt:entry.createdAt};
+    return draftIdentity.current??={id:crypto.randomUUID(),createdAt:new Date().toISOString()};
+  }
+
+  function removeProduction(item:Production){
+    if(item.id===selectedId||generating)return;
+    if(!window.confirm("Excluir esta versão do navegador?\n"+item.title+"\n"+item.id+"\n"+new Date(item.updatedAt).toLocaleString("pt-BR")+"\nO vídeo e os arquivos em disco serão mantidos."))return;
+    try{
+      setProductions(writeProduction(item,null));
+      setError("");
+      setMessage("Versão removida do navegador.");
+    }catch(error){setError(error instanceof Error?error.message:"Falha ao excluir a produção.");}
+  }
+
   function save() {
     let validCuts: typeof timelineCuts;
     try{validCuts=normalizeTimelineCuts(timelineCuts);normalizeFinalManualCuts(finalManualCuts);}catch(e){setError(e instanceof Error?e.message:"Cortes inválidos.");return;}
@@ -448,7 +640,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     const now = new Date().toISOString();
     const existing = productions.find(entry => entry.id === selectedId);
     const entry: Production = {
-      id: existing?.id ?? crypto.randomUUID(),
+      ...identity(existing),
       intentionId,
       title: title.trim(),
       script,
@@ -462,24 +654,21 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       timelineCuts: validCuts,
       finalManualCuts:normalizeFinalManualCuts(finalManualCuts),
       silenceSettings,
-      skipSilenceCuts: horizontal && skipSilenceCuts,
-      correctedSubtitles: existing?.correctedSubtitles,
-      createdAt: existing?.createdAt ?? now,
+      skipSilenceCuts,
+      correctedSubtitles: importedSubtitleReview ?? existing?.correctedSubtitles,
       updatedAt: now,
       revision: (existing?.revision ?? 0) + 1,
       cuts: existing?.cuts ?? [],
       localVideoFilename: existing?.localVideoFilename
     };
-    const next = [entry, ...productions.filter(value => value.id !== entry.id)];
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      setProductions(next);
+      setProductions(writeProduction(existing,entry));
       setSelectedId(entry.id);
       setTimelineCuts(validCuts);
       setError("");
       setMessage("Produção salva neste dispositivo.");
-    } catch {
-      setError("Não foi possível salvar. Verifique o armazenamento do navegador.");
+    } catch (error) {
+      setError(error instanceof Error?error.message:"Não foi possível salvar.");
     }
   }
 
@@ -496,13 +685,13 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     setUsagePatternStart(entry.usagePatternStart ?? 0);
     setUsagePatternStartText(formatMinutesSeconds(entry.usagePatternStart ?? 0));
     setUsagePatternDuration(entry.usagePatternDuration ?? 5);
-    setImageOverlays(entry.imageOverlays ?? []);
+    loadBrolls(entry.imageOverlays ?? []);
     setTextOverlays(entry.textOverlays ?? []);
     setSubtitleSafeArea(entry.subtitleSafeArea ?? {preset:"legacy",bottomPercent:13});
     setTimelineCuts(entry.timelineCuts ?? []);
     setFinalManualCuts(entry.finalManualCuts ?? []);
     setSilenceSettings(entry.silenceSettings ?? {...LEGACY_SILENCE_DEFAULTS});
-    setSkipSilenceCuts(horizontal && entry.skipSilenceCuts === true);
+    setSkipSilenceCuts(entry.skipSilenceCuts === true);
     setProposals([]); setSelections([]);
     setError("");
     setMessage("");
@@ -550,7 +739,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       try{
         const response=await fetch("http://127.0.0.1:4789/render-imported-subtitles",{
           method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts:[],finalManualCuts,silenceSettings,...(horizontal?{skipSilenceCuts}:{})})
+          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,skipSilenceCuts})
         });
         const result:{ok?:boolean;file?:string;note?:string;error?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização com legendas importadas.");
@@ -572,7 +761,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intentionId, script, customCuts:"", selections:[], usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, textOverlays, ...safeAreaForRender, timelineCuts:[], finalManualCuts, silenceSettings, reviewSubtitles,...(horizontal?{skipSilenceCuts}:{}) })
+        body: JSON.stringify({ intentionId, script, customCuts:selections.length?customCuts:"", selections, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, textOverlays, ...safeAreaForRender, timelineCuts, finalManualCuts, silenceSettings, reviewSubtitles,skipSilenceCuts })
       });
       const result: { ok?: boolean; review?: boolean; cues?: SubtitleCue[]; previewUrl?: string; error?: string; file?: string; note?: string; timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
@@ -600,9 +789,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     const entry=productions.find(item=>item.id===selectedId);
     if(!entry)return;
     const updated={...entry,correctedSubtitles:cues.map(cue=>({...cue})),updatedAt:new Date().toISOString(),revision:(entry.revision??1)+1};
-    const next=[updated,...productions.filter(item=>item.id!==entry.id)];
-    try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next));setProductions(next);}
-    catch{setError("Legendas salvas no Studio, mas não foi possível atualizar o armazenamento do navegador. Exporte o JSON.");}
+    setProductions(writeProduction(entry,updated));
   }
 
   async function saveSubtitleDraft(){
@@ -612,7 +799,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       if(editingImportedSubtitles){
         persistCorrectedSubtitles(subtitleCues);
         setImportedSubtitleReview(subtitleCues.map(cue=>({...cue})));
-        setMessage("Legendas importadas salvas no navegador. Exporte o JSON atualizado para backup.");
+        setMessage(selectedId?"Legendas importadas salvas no navegador. Exporte o JSON atualizado para backup.":"Legendas atualizadas. Salve a produção ou exporte o JSON para guardar as alterações.");
         return;
       }
       const response=await fetch("http://127.0.0.1:4789/save-subtitles",{
@@ -622,8 +809,9 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       const result:{ok?:boolean;error?:string}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha ao salvar legendas.");
       persistCorrectedSubtitles(subtitleCues);
+      setImportedSubtitleReview(subtitleCues.map(cue=>({...cue})));
       setSavedSubtitlesAvailable(true);
-      setMessage("Correções salvas localmente e vinculadas à produção. Exporte o JSON para fazer backup.");
+      setMessage("Correções salvas no Studio. Exporte o JSON para fazer backup.");
     }catch(cause){setError(cause instanceof Error?cause.message:"Não foi possível salvar as legendas.");}
     finally{setGenerating(false);}
   }
@@ -634,11 +822,13 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     try{
       const response=await fetch("http://127.0.0.1:4789"+(editingImportedSubtitles?"/render-imported-subtitles":"/render-subtitles"),{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,...(horizontal?{skipSilenceCuts}:{})}:{intentionId,cues:subtitleCues,timelineCuts,finalManualCuts,imageOverlays,textOverlays,...safeAreaForRender,...(horizontal?{skipSilenceCuts}: {})})
+        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,skipSilenceCuts}:{intentionId,cues:subtitleCues,timelineCuts,finalManualCuts,imageOverlays,textOverlays,...safeAreaForRender,skipSilenceCuts})
       });
       const result:{ok?:boolean;file?:string;error?:string;corrections?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
-      persistCorrectedSubtitles(subtitleCues);
+      try{persistCorrectedSubtitles(subtitleCues);}catch(error){
+        setError(error instanceof Error?error.message:"Não foi possível atualizar as legendas no navegador.");
+      }
       resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);
       setImportedSubtitleReview(subtitleCues.map(cue=>({...cue})));
       setTimings(result.timings ?? null);
@@ -690,18 +880,19 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     if (!title.trim() || !script.trim()) { setError("Informe o título e o roteiro antes de exportar."); return; }
     if (usagePattern.trim() && parseMinutesSeconds(usagePatternStartText) === null) { setError("Corrija o início do padrão de uso antes de exportar."); return; }
     const entry = productions.find(value => value.id === selectedId);
-    const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays) && JSON.stringify(entry.textOverlays ?? []) === JSON.stringify(textOverlays) && JSON.stringify(entry.timelineCuts ?? []) === JSON.stringify(validCuts) && JSON.stringify(entry.finalManualCuts ?? []) === JSON.stringify(finalManualCuts) && JSON.stringify(entry.silenceSettings ?? LEGACY_SILENCE_DEFAULTS) === JSON.stringify(silenceSettings) && (entry.skipSilenceCuts === true) === (horizontal && skipSilenceCuts)
-      && JSON.stringify(entry.subtitleSafeArea) === JSON.stringify(horizontal ? undefined : subtitleSafeArea)
-      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, textOverlays, ...safeAreaForRender, timelineCuts: validCuts, finalManualCuts, silenceSettings, skipSilenceCuts:horizontal && skipSilenceCuts, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
-    let correctedSubtitles = subtitleCues.length ? subtitleCues : entry?.correctedSubtitles;
+    const correctedSubtitles=subtitleCues.length?subtitleCues:importedSubtitleReview??entry?.correctedSubtitles;
+    const data={
+      ...entry,...identity(entry),intentionId,title:title.trim(),script,customCuts,usagePattern,usagePatternStart,
+      usagePatternDuration,imageOverlays,textOverlays,subtitleSafeArea:horizontal?undefined:subtitleSafeArea,
+      timelineCuts:validCuts,finalManualCuts,silenceSettings,skipSilenceCuts,correctedSubtitles
+    };
+    if(!entry||Object.entries(data).some(([key,value])=>JSON.stringify(value)!==JSON.stringify(entry[key as keyof Production]))){
+      data.updatedAt=new Date().toISOString();
+      data.revision=(entry?.revision??0)+1;
+    }
     try {
     const portable = toVideoProject({ ...data, ...safeAreaForRender, timelineCuts: validCuts, finalManualCuts, correctedSubtitles, schemaVersion: 1, output: { aspectRatio: horizontal ? "16:9" : "9:16", format: "mp4" } });
-    const url = URL.createObjectURL(new Blob([JSON.stringify(portable, null, 2)], { type: "application/json" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = intentionId + ".json";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadProduction(portable,intentionId+".json");
     setError("");
     setTimelineCuts(validCuts);
     setMessage("Configuração JSON exportada. Guarde o arquivo na pasta da intenção.");
@@ -717,13 +908,12 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       const incoming = toVideoProject(JSON.parse(await file.text()));
       if (incoming.intentionId !== intentionId) throw new Error("Projeto pertence a outra intenção.");
       const existing = productions.find(item => item.id === incoming.id);
+      if(existing&&existing.intentionId!==intentionId)throw Error("Este ID pertence a outra intenção.");
       if (existing && (existing.revision ?? 1) > incoming.revision) {
         if (!window.confirm("A versão local tem uma revisão mais recente que o JSON importado. Se continuar, a versão local será substituída e as alterações que não estiverem no JSON poderão ser perdidas. Recomendamos cancelar e exportar um backup primeiro. Deseja substituir mesmo assim?")) return;
       } else if (existing && existing.updatedAt !== incoming.updatedAt &&
           !window.confirm("Já existe uma versão desta produção neste dispositivo. Substituir pelo JSON importado? Exporte um backup da versão local antes, se necessário.")) return;
-      const next = [incoming, ...productions.filter(item => item.id !== incoming.id)];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      setProductions(next);
+      setProductions(writeProduction(existing,incoming));
       setSelectedId(incoming.id);
       setTitle(incoming.title);
       setScript(incoming.script);
@@ -732,7 +922,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       setUsagePatternStart(incoming.usagePatternStart ?? 0);
       setUsagePatternStartText(formatMinutesSeconds(incoming.usagePatternStart ?? 0));
       setUsagePatternDuration(incoming.usagePatternDuration ?? 5);
-      setImageOverlays(incoming.imageOverlays ?? []);
+      loadBrolls(incoming.imageOverlays ?? []);
       setTextOverlays(incoming.textOverlays ?? []);
     setSubtitleSafeArea(incoming.subtitleSafeArea ?? {preset:"legacy",bottomPercent:13});
       setTimelineCuts(incoming.timelineCuts ?? []);
@@ -740,7 +930,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);
       setImportedSubtitleReview(incoming.correctedSubtitles?.length ? incoming.correctedSubtitles.map(cue=>({...cue})) : null);
     setSilenceSettings(incoming.silenceSettings ?? {...LEGACY_SILENCE_DEFAULTS});
-    setSkipSilenceCuts(horizontal && incoming.skipSilenceCuts === true);
+    setSkipSilenceCuts(incoming.skipSilenceCuts === true);
       setProposals([]); setSelections([]);
       setMessage("Configuração importada. Cortes duplicados foram consolidados automaticamente, quando existentes. Confira as imagens locais e, se houver cortes personalizados, analise e aprove novamente antes de gerar o vídeo.");
       setError("");
@@ -799,11 +989,28 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           <input id="bej-video-import-file" type="file" accept=".json,application/json" aria-label="Selecionar arquivo de configuração JSON" style={{ display: "none" }} onChange={event => { void importProject(event.target.files?.[0]); event.target.value = ""; }} />
           <span style={{ fontSize: "0.85rem" }}>Exportar / importar JSON</span>
         </div>
+        <details className="bej-studio-fold">
+          <summary><span>Gerenciar produções · {productions.length} · {sizes.total}</span></summary>
+          <section style={{padding:"0.8rem"}}>
+            <p>Produções de todas as intenções neste navegador. Tamanhos estimados dos dados locais, sem os arquivos de mídia.</p>
+            <div style={{maxHeight:"22rem",overflowY:"auto"}}>
+              {sizes.rows.map(({item,size})=><div key={item.id} style={{padding:"0.7rem 0",borderTop:"1px solid #64748b",overflowWrap:"anywhere"}}>
+                <strong>{item.title}</strong> {item.id===selectedId&&" · Em edição"}<br/>
+                <small>{new Date(item.updatedAt).toLocaleString("pt-BR")} · Rev. {item.revision??1} · {item.correctedSubtitles?.length??0} legendas · {size}</small><br/>
+                <small>ID {item.id}</small>
+                <div style={{display:"flex",gap:"0.5rem",marginTop:"0.4rem"}}>
+                  <button type="button" className="secondary-button" onClick={()=>downloadProduction({...item,schemaVersion:1,output:{aspectRatio:item.intentionId.startsWith("video-")?"16:9":"9:16",format:"mp4"}},item.intentionId+"-"+item.id+".json")}>Baixar JSON salvo</button>
+                  <button type="button" className="secondary-button" disabled={generating||item.id===selectedId} onClick={()=>removeProduction(item)}>Excluir versão</button>
+                </div>
+              </div>)}
+            </div>
+          </section>
+        </details>
         <details className="bej-studio-fold"><summary><span>📋 Produção, roteiro e padrão de uso</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Produção, roteiro e padrão de uso" style={{padding:"1rem"}}>
         <p>{horizontal ? "Cole o roteiro do vídeo horizontal ou gere um roteiro a partir da gravação com Whisper." : "Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção."}</p>
         <label htmlFor="bej-video-existing">{horizontal ? "Produções deste vídeo" : "Produções desta intenção"}</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
-          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setTextOverlays([]); setSubtitleSafeArea({preset:"universal",bottomPercent:28}); setTimelineCuts([]); setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
+          if (!event.target.value) { draftIdentity.current=null; resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);setImportedSubtitleReview(null);setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); loadBrolls([]); setTextOverlays([]); setSubtitleSafeArea({preset:"universal",bottomPercent:28}); setTimelineCuts([]); setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
         }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
           <option value="">Nova produção</option>
@@ -831,7 +1038,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           <label>Início (minuto:segundo do vídeo editado) <input type="text" inputMode="numeric" placeholder="01:25" value={usagePatternStartText} onChange={event => { const value = event.target.value; setUsagePatternStartText(value); const parsed = parseMinutesSeconds(value); if (parsed !== null) setUsagePatternStart(parsed); }} style={{ display: "block", width: "9rem" }}/></label>
           <label>Duração (segundos) <input type="number" min={0.1} step={0.1} value={usagePatternDuration} onChange={event => setUsagePatternDuration(Number(event.target.value))} style={{ display: "block", width: "9rem" }}/></label>
         </div>
-        <p>O padrão aparece no topo do MP4 durante o intervalo informado, após os cortes de fala e silêncio. Não altera as legendas inferiores.</p>
+        <p>O padrão usa os tempos da gravação original e acompanha os cortes do vídeo. Não altera as legendas inferiores.</p>
         </section></details>
 {!horizontal && <details className="bej-studio-fold"><summary><span>📱 Área segura das legendas</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Área segura das legendas 9:16" style={{border:"1px solid #888",borderRadius:"8px",padding:"1rem",margin:"1rem 0"}}>
 <h3>📱 Área segura das legendas · Shorts / TikTok / Reels</h3>
@@ -848,7 +1055,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
 <small>Medidas aproximadas e ajustáveis. A margem afeta legendas renderizadas, não cortes nem áudio.</small></section></details>}
         <details className="bej-studio-fold"><summary><span>📝 Frases sobrepostas</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Frases sobrepostas" style={{margin:"1rem 0",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>📝 Frases sobrepostas · {horizontal ? "16:9" : "9:16"}</h3>
-          <p>Faixas de texto no tempo final do vídeo, após cortes e silêncios. Posição X/Y dentro da área protegida.</p>
+          <p>Todas as frases usam o tempo da gravação original. Os cortes também removem as partes das frases nesses intervalos. Alterar o início manualmente desfaz a associação.</p>
           <button type="button" className="secondary-button" disabled={textOverlays.length>=50} onClick={()=>setTextOverlays(v=>[...v,{text:"ON TOP OF THAT...",startSeconds:0,endSeconds:3.5,xPercent:50,yPercent:50,backgroundColor:"#C90019",textColor:"#FFFFFF",fontSize:60,fadeMs:0}])}>+ Adicionar frase</button>
           {textOverlays.length>0&&<div style={{marginTop:"1rem",padding:"0.75rem",border:"1px solid #64748b",borderRadius:"8px"}}>
             <strong>Prévia geral · {textOverlays.length} frase(s)</strong>
@@ -897,8 +1104,9 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
                 requestAnimationFrame(()=>{field.focus();field.setSelectionRange(start+1,start+1);});
               }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 10 4 15l5 5"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg></button>
               <div style={{display:"flex",flexWrap:"wrap",gap:"0.75rem",marginTop:"0.5rem"}}>
-                <label>Início (HH:MM:SS.ffff)<OverlayTimeInput label="Início da frase" seconds={item.startSeconds} onCommit={startSeconds=>update({startSeconds})}/></label>
-                <label>Fim (HH:MM:SS.ffff)<OverlayTimeInput label="Fim da frase" seconds={item.endSeconds} onCommit={endSeconds=>update({endSeconds})}/></label>
+                <label>Início (HH:MM:SS.ffff)<OverlayTimeInput label="Início da frase" seconds={item.startSeconds} onCommit={startSeconds=>{if(startSeconds!==item.startSeconds)update(movePhrase(item,startSeconds,false));}}/></label>
+                <PhraseDurationInput seconds={phraseDuration(item)} onCommit={duration=>update({endSeconds:item.startSeconds+duration})}/>
+                {item.linkedToCue&&<button type="button" className="secondary-button" onClick={()=>update({linkedToCue:false})}>Desvincular da legenda</button>}
                 <label>X (%)<input type="number" min={0} max={100} style={{display:"block",width:"5rem"}} value={item.xPercent} onChange={e=>update({xPercent:Number(e.target.value)})}/></label>
                 <label>Y (%)<input type="number" min={0} max={100} style={{display:"block",width:"5rem"}} value={item.yPercent} onChange={e=>update({yPercent:Number(e.target.value)})}/></label>
                 <label>Tamanho da fonte<input type="number" min={20} max={100} style={{display:"block",width:"6rem"}} value={item.fontSize} onChange={e=>update({fontSize:Number(e.target.value)})}/></label>
@@ -914,18 +1122,59 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           <p>Prepare no Windows ou no MacBook. Apenas nomes e configurações entram no projeto JSON; os arquivos de mídia não são enviados ao GitHub. Use JPG, PNG, MP4 ou MOV. O Split Screen mantém sua narração e permite escolher a proporção e a posição da mídia.</p>
           <p style={{ overflowWrap: "anywhere" }}><code>videos/{intentionId}/</code></p>
           <button type="button" className="secondary-button" disabled={imagesLoading} onClick={() => void refreshImages()}>{imagesLoading ? "⏳ Lendo..." : "🔄 Listar mídias locais"}</button>
+          <div style={{display:"flex",alignItems:"center",gap:"0.55rem",flexWrap:"wrap",marginTop:"0.85rem"}}>
+            <button type="button" role="switch" aria-checked={onlyUsedMedia} aria-label="Mostrar somente B-rolls em uso"
+              onClick={()=>setOnlyUsedMedia(active=>!active)}
+              style={{display:"inline-flex",alignItems:"center",gap:"0.55rem",cursor:"pointer",padding:"0.25rem 0",border:0,background:"transparent",color:"inherit",textAlign:"left"}}>
+              <span aria-hidden="true" style={{display:"inline-flex",alignItems:"center",flexShrink:0,width:42,height:24,boxSizing:"border-box",padding:3,borderRadius:16,background:onlyUsedMedia?"#15803d":"#64748b"}}>
+                <span style={{width:18,height:18,borderRadius:"50%",background:"white",transform:onlyUsedMedia?"translateX(18px)":"none"}}/>
+              </span>
+              Mostrar somente B-rolls em uso
+            </button>
+            <small aria-live="polite">{usedMedia.length}/{localImages.length}</small>
+          </div>
+          {onlyUsedMedia&&!imagesLoading&&!imageLibraryError&&usedMedia.length===0&&
+            <p role="status">{localImages.length?"Nenhuma mídia da lista está em uso. Desligue o filtro para escolher uma.":"Use Listar mídias locais para verificar a pasta da produção."}</p>}
           {imageLibraryError && <p role="alert">{imageLibraryError}</p>}
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "1rem" }}>
-            {localImages.map(name => <div key={name} style={{ width: "140px", border: "1px solid #888", borderRadius: "8px", padding: "0.5rem" }}>
+            {visibleMedia.map(name => <div key={name} style={{ width: "140px", border: "1px solid #888", borderRadius: "8px", padding: "0.5rem" }}>
               {/\.(mp4|mov)$/i.test(name) ? <div style={{height:"100px",display:"grid",placeItems:"center",fontSize:"2rem"}} aria-label="Arquivo de vídeo">🎬</div> : <img src={"http://127.0.0.1:4789/images/" + encodeURIComponent(intentionId) + "/" + encodeURIComponent(name)} alt={name} loading="lazy" style={{ width: "100%", height: "100px", objectFit: "contain" }} />}
               <p style={{ overflowWrap: "anywhere", fontSize: "0.8rem" }}>{name}</p>
+              {mediaUseCounts.has(name)&&<div style={{marginBottom:"0.5rem"}}><small style={{display:"inline-block",borderRadius:"6px",padding:"0.18rem 0.4rem",background:"#14532d",color:"#dcfce7"}}>✓ Em uso · {mediaUseCounts.get(name)}×</small></div>}
               <button type="button" className="secondary-button" onClick={() => addOverlay(name)}>+ Usar</button>
                {/\.png$/i.test(name) && <button type="button" className="secondary-button" onClick={() => addOverlay(name, true)} style={{marginTop:"0.4rem"}}>+ Pos(X,Y)</button>}
             </div>)}
           </div>
-          {imageOverlays.map((overlay, index) => <div key={index} style={{ borderTop: "1px solid #888", paddingTop: "0.75rem", marginTop: "0.75rem" }}>
-            <strong>{index + 1}. {overlay.filename}</strong>
-            {!localImages.includes(overlay.filename) && <span> — verifique se a mídia existe neste computador</span>}
+          {imageOverlays.length>0&&<div style={{display:"flex",alignItems:"center",gap:"0.5rem",marginTop:"1rem"}}>
+            <strong style={{flex:1}}>B-rolls configurados ({imageOverlays.length})</strong>
+            {[true,false].map(open=>{
+              const label=open?"Expandir todos os B-rolls":"Recolher todos os B-rolls";
+              return <button key={label} type="button" className="secondary-button" title={label} aria-label={label}
+                disabled={brollRows.every(row=>row.open===open)} onClick={()=>expandBrolls(open)}
+                style={{display:"inline-flex",padding:"0.45rem"}}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{transform:open?"none":"rotate(180deg)"}}>
+                  <path d="m6 5 6 6 6-6m-12 8 6 6 6-6"/>
+                </svg>
+              </button>;
+            })}
+          </div>}
+          {imageOverlays.map((overlay,index)=>{
+            const row=brollRows[index];
+            return <div key={row.id} style={{borderTop:"1px solid #777",marginTop:"0.5rem"}}>
+              <button type="button" aria-expanded={row.open} aria-controls={"broll-"+row.id} onClick={()=>toggleBrollRow(index)}
+                style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",gap:"0.5rem",padding:"0.75rem 0",background:"transparent",color:"inherit",border:0,textAlign:"left",cursor:"pointer"}}>
+                <span style={{minWidth:0,overflowWrap:"anywhere",whiteSpace:"normal"}}>
+                  <strong>{index+1}. {overlay.filename}</strong>
+                  <small style={{display:"block",marginTop:"0.25rem"}}>Início {formatTimelineTime(overlay.startSeconds)} · Duração {overlay.durationSeconds} s</small>
+                  {!localImages.includes(overlay.filename)&&<small>Verifique se a mídia existe neste computador.</small>}
+                </span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{flexShrink:0,transform:row.open?"rotate(180deg)":"none",transition:"transform .15s ease"}}>
+                  <path d="m6 9 6 6 6-6"/>
+                </svg>
+              </button>
+              <div id={"broll-"+row.id} hidden={!row.open}>
+
+
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "0.5rem" }}>
               <label>Início (hh:mm:ss)<OverlayStartTime seconds={overlay.startSeconds} onCommit={seconds => { updateOverlay(index, { startSeconds: seconds }); setError(""); }} onInvalid={() => setError("Início do B-roll inválido. Use hh:mm:ss, por exemplo 00:03:15.")}/></label>
               <label>Duração (s)<input type="number" min={0.1} max={600} step={0.1} value={overlay.durationSeconds} onChange={event => updateOverlay(index, { durationSeconds: Number(event.target.value) })} style={{ display: "block", width: "6rem" }}/></label>
@@ -960,17 +1209,19 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               </>}
               </>}
             </div>
-            <button type="button" className="secondary-button" aria-label={"Remover imagem " + overlay.filename} title="Remover imagem" onClick={() => setImageOverlays(current => current.filter((_, i) => i !== index))} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "40px", height: "40px", padding: "8px", marginTop: "0.5rem" }}>
+            <button type="button" className="secondary-button" aria-label={"Remover imagem " + overlay.filename} title="Remover imagem" onClick={() => removeBroll(index)} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "40px", height: "40px", padding: "8px", marginTop: "0.5rem" }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" /><path d="M10 10v7M14 10v7" /></svg>
             </button>
-          </div>)}
+              </div>
+            </div>;
+          })}
           {imageOverlays.length > 0 && <p>Salve a produção ou exporte o projeto JSON para conservar os posicionamentos e tempos.</p>}
         </section></details>
         <details className="bej-studio-fold"><summary><span>✂️ Cortes de silêncio</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Configuração de cortes de silêncio" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>✂️ Cortes de silêncio — última etapa da edição</h3>
-          <p>O BEJ gera primeiro um MP4 intermediário com B-roll, padrão de uso e legendas revisadas; depois cria outro intermediário com os cortes personalizados e de tesoura. Só então remove os silêncios, preservando a sincronização entre áudio e elementos já incorporados ao vídeo.</p>
-          {horizontal&&<label style={{display:"flex",gap:"0.5rem",alignItems:"center",marginBottom:"0.9rem"}}><input type="checkbox" checked={skipSilenceCuts} onChange={event=>setSkipSilenceCuts(event.target.checked)} /> Não cortar os silêncios</label>}
-          {(!horizontal||!skipSilenceCuts)&&([["minSilence","Silêncio mínimo detectado",0.2,1.5],["minCut","Tempo mínimo removível",0.1,3],["margin","Margem preservada por lado",0.05,0.6]] as const).map(([key,label,min,max])=><label key={key} style={{display:"block",marginBottom:"0.8rem"}}>
+          <p>O BEJ gera primeiro um MP4 intermediário com B-roll, padrão de uso, legendas revisadas e frases sobrepostas. Depois cria outro intermediário com os cortes personalizados e de tesoura. Só então remove os silêncios, preservando a sincronização entre áudio e elementos já incorporados ao vídeo.</p>
+          <label style={{display:"flex",gap:"0.5rem",alignItems:"center",marginBottom:"0.9rem"}}><input type="checkbox" checked={skipSilenceCuts} onChange={event=>setSkipSilenceCuts(event.target.checked)} /> Não cortar os silêncios</label>
+          {!skipSilenceCuts&&([["minSilence","Silêncio mínimo detectado",0.2,1.5],["minCut","Tempo mínimo removível",0.1,3],["margin","Margem preservada por lado",0.05,0.6]] as const).map(([key,label,min,max])=><label key={key} style={{display:"block",marginBottom:"0.8rem"}}>
             {label}: <strong>{silenceSettings[key].toFixed(2)} s</strong>
             <input type="range" min={min} max={max} step={0.05} value={silenceSettings[key]} onChange={event=>setSilenceSettings(current=>({...current,[key]:Number(event.target.value)}))} style={{display:"block",width:"100%"}} />
           </label>)}
@@ -987,7 +1238,26 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         {subtitleCues.length>0&&<details className="bej-studio-fold"><summary><span>✏️ Revisão de legendas</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section ref={subtitleEditorRef} aria-label="Revisão manual das legendas em inglês" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"0.75rem",flexWrap:"wrap"}}>
             <h3 style={{margin:0}}>✏️ Revisar legendas em inglês</h3>
-            <div style={{display:"flex",gap:"0.4rem"}} aria-label="Histórico de edição das legendas">
+            <div style={{display:"flex",alignItems:"center",gap:"0.4rem",flexWrap:"wrap"}} aria-label="Filtro e histórico de edição das legendas">
+              <button type="button" className="secondary-button" aria-label="Pesquisar legendas" aria-expanded={searchOpen}
+                title={searchOpen?"Fechar pesquisa":"Pesquisar legendas"} onClick={()=>searchOpen?closeSearch():setSearchOpen(true)}
+                style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"38px",height:"38px",padding:"7px",color:searchOpen?"#4ade80":undefined}}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/>
+                </svg>
+              </button>
+              <button type="button" className="secondary-button" title={onlyBroll?"Mostrar todas as legendas":"Mostrar somente legendas com B-roll"}
+                aria-label="Filtrar legendas com B-roll" aria-pressed={onlyBroll} onClick={()=>setOnlyBroll(active=>!active)}
+                style={{display:"inline-flex",alignItems:"center",justifyContent:"center",gap:"0.3rem",minWidth:"38px",height:"38px",padding:"7px",color:onlyBroll?"#4ade80":undefined}}>
+                <BrollIcon/>
+                {onlyBroll&&<small aria-live="polite">{brollCount}/{subtitleCues.length}</small>}
+              </button>
+              <button type="button" className="secondary-button" title={onlyPhrases?"Mostrar todas as legendas":"Mostrar somente legendas com frases sobrepostas"}
+                aria-label="Filtrar legendas com frases sobrepostas" aria-pressed={onlyPhrases} onClick={()=>setOnlyPhrases(active=>!active)}
+                style={{display:"inline-flex",alignItems:"center",justifyContent:"center",gap:"0.3rem",minWidth:"38px",height:"38px",padding:"7px",color:onlyPhrases?"#4ade80":undefined}}>
+                <PhraseIcon/>
+                {onlyPhrases&&<small aria-live="polite">{phraseCount}/{subtitleCues.length}</small>}
+              </button>
               <button type="button" className="secondary-button" title="Desfazer alteração" aria-label="Desfazer alteração da legenda" disabled={generating||subtitleHistory.current.undo.length===0} onClick={undoSubtitleEdit} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"38px",height:"38px",padding:"7px"}}>
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 1 3 6"/></svg>
               </button>
@@ -996,19 +1266,81 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               </button>
             </div>
           </div>
+          {searchOpen&&<div role="search" aria-label="Pesquisa de legendas" style={{display:"flex",gap:"0.5rem",alignItems:"center",marginTop:"0.75rem"}}>
+            <input ref={searchInput} autoFocus type="text" aria-label="Pesquisar no texto das legendas" placeholder="Pesquisar nas legendas…" value={subtitleQuery}
+              onChange={event=>setSubtitleQuery(event.target.value)} style={{minWidth:0,flex:1,padding:"0.5rem"}}/>
+            <small aria-live="polite">{visibleCues.length}/{subtitleCues.length}</small>
+            <button type="button" className="secondary-button" title="Limpar pesquisa" aria-label="Limpar pesquisa"
+              onClick={()=>{setSubtitleQuery("");searchInput.current?.focus();}} style={{display:"inline-flex",padding:"0.5rem"}}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+            </button>
+          </div>}
           <p>Edite o texto e personalize a posição (inferior, centro, superior) e as cores de cada legenda. Os tempos originais são preservados. Use o reprodutor para escutar os trechos.</p>
           {editingImportedSubtitles&&!subtitlePreview&&<button type="button" className="secondary-button" disabled={preparingImportedPreview||generating} onClick={()=>void prepareImportedPreview()}>{preparingImportedPreview?"⏳ Preparando prévia...":"▶ Gerar prévia para revisão (sem Whisper)"}</button>}
            {subtitlePreview&&<video controls preload="metadata" src={subtitlePreview} onTimeUpdate={event=>{if(playingCueEnd!==null&&event.currentTarget.currentTime>=playingCueEnd){event.currentTarget.pause();setPlayingCueEnd(null);}}} style={{width:"100%",maxHeight:"260px"}} />}
-          <div style={{maxHeight:"420px",overflowY:"auto"}}>
-            {subtitleCues.map((cue,index)=><div key={index} style={{display:"flex",gap:"0.5rem",alignItems:"center",padding:"0.4rem 0",borderBottom:"1px solid #777",borderRadius:"5px",background:cueHasCut(cue)?"rgba(239,68,68,0.16)":undefined}}>
+          <dialog ref={phrasePicker} aria-label="Associar frase sobreposta" onClose={()=>setPhraseStart(null)}
+            style={{width:"min(420px,90vw)",maxHeight:"75vh",overflowY:"auto",boxSizing:"border-box",border:"1px solid #64748b",borderRadius:"12px",background:"#182438",color:"#f8fafc",padding:"1rem"}}>
+            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"0.5rem"}}>
+              <strong>Associar frase sobreposta {phraseStart!==null&&"em "+formatTimelineTime(phraseStart)}</strong>
+              <button type="button" className="secondary-button" onClick={()=>phrasePicker.current?.close()}>Cancelar</button>
+            </div>
+            <p>{textOverlays.length?"Escolha a frase. A duração e o estilo serão mantidos.":"Cadastre uma frase na seção Frases sobrepostas."}</p>
+            {phraseStart!==null&&textOverlays.map((item,i)=>{
+              const selected=item.linkedToCue&&item.startSeconds===phraseStart;
+              const valid=item.text.trim()&&item.endSeconds>item.startSeconds;
+              return <button key={i} type="button" disabled={generating||!valid}
+                onClick={()=>{
+                  setTextOverlays(items=>items.map((entry,j)=>j===i?movePhrase(entry,phraseStart,true):entry));
+                  phrasePicker.current?.close();
+                }}
+                style={{display:"block",width:"100%",padding:"0.65rem",marginTop:"0.45rem",borderRadius:"8px",textAlign:"left",color:"inherit",background:"#0f172a",border:selected?"2px solid #4ade80":"1px solid #475569",overflowWrap:"anywhere"}}>
+                <strong style={{whiteSpace:"pre-wrap"}}>{i+1}. {item.text||"Frase sem texto"}</strong><br/>
+                <small>{!valid?"Revise o texto e a duração":selected?"Já começa aqui":formatOverlayTime(item.startSeconds)} · {phraseDuration(item)} s</small>
+              </button>;
+            })}
+          </dialog>
+          <dialog ref={brollPicker} aria-label="Associar B-roll" onClose={()=>setBrollStart(null)}
+            style={{width:"min(420px,90vw)",maxHeight:"75vh",overflowY:"auto",boxSizing:"border-box",border:"1px solid #64748b",borderRadius:"12px",background:"#182438",color:"#f8fafc",padding:"1rem"}}>
+            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"0.5rem"}}>
+              <strong>Associar B-roll {brollStart!==null&&"em "+formatTimelineTime(brollStart)}</strong>
+              <button type="button" className="secondary-button" onClick={()=>brollPicker.current?.close()}>Cancelar</button>
+            </div>
+            <p>{imageOverlays.length?"Escolha uma mídia para alterar apenas o início. Salve a produção ou exporte o JSON para guardar a alteração.":"Configure uma mídia na seção B-roll — Imagens e vídeos."}</p>
+            {brollStart!==null&&imageOverlays.map((item,i)=>{
+              const selected=item.startSeconds===brollStart;
+              return <button key={i} type="button" disabled={generating}
+                onClick={()=>{updateOverlay(i,{startSeconds:brollStart});brollPicker.current?.close();}}
+                style={{display:"flex",alignItems:"center",gap:"0.75rem",width:"100%",padding:"0.6rem",marginTop:"0.45rem",borderRadius:"8px",textAlign:"left",cursor:"pointer",color:"inherit",background:"#0f172a",border:selected?"2px solid #4ade80":"1px solid #475569"}}>
+                {/\.(mp4|mov)$/i.test(item.filename)?<span style={{minWidth:"60px"}}>Vídeo</span>:
+                  <img alt="" width="60" height="48" style={{objectFit:"contain"}} src={"http://127.0.0.1:4789/images/"+encodeURIComponent(intentionId)+"/"+encodeURIComponent(item.filename)}/>}
+                <span style={{overflowWrap:"anywhere",minWidth:0}}>
+                  <strong>{i+1}. {item.filename}</strong><br/>
+                  <small>{selected?"Já começa aqui":formatTimelineTime(item.startSeconds)} · {item.durationSeconds} s</small>
+                </span>
+              </button>;
+            })}
+          </dialog>
+          <div ref={reviewList} style={{maxHeight:"420px",overflowY:"auto"}}>
+            {visibleCues.length===0&&<p role="status">{searchMatches?"Nenhuma legenda encontrada com a pesquisa e os filtros atuais.":"Nenhuma legenda corresponde aos filtros."}</p>}
+            {!searchOpen&&onlyBroll&&onlyPhrases&&visibleCues.length>0&&<p role="status">{visibleCues.length} com B-roll e frase sobreposta.</p>}
+            {visibleCues.map(({cue,index})=><div key={index} style={{display:"flex",gap:"0.5rem",alignItems:"center",padding:"0.4rem 0",borderBottom:"1px solid #777",borderRadius:"5px",background:findCueCut(cue)?"rgba(239,68,68,0.16)":undefined}}>
               <button type="button" title="Ouvir trecho" onClick={()=>{
                 const player=document.querySelector<HTMLVideoElement>('video[src^="http://127.0.0.1:4789/subtitle-preview/"],video[src^="http://127.0.0.1:4789/imported-preview/"]');
                 if(player){setPlayingCueEnd(cue.end);player.currentTime=cue.start;void player.play();}
               }}>▶</button>
               <label style={{flex:1}}>
-                <span style={{display:"flex",alignItems:"center",gap:"0.35rem",fontSize:"0.8rem"}}><span>{formatMinutesSeconds(cue.start)}–{formatMinutesSeconds(cue.end)}</span><button type="button" title="Copiar intervalo para corte" aria-label={"Copiar intervalo "+formatMinutesSeconds(cue.start)+"-"+formatMinutesSeconds(cue.end)} onClick={()=>void copyCueRange(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem",border:"none",background:"transparent",color:"inherit",cursor:"pointer"}}>{copiedCueIndex===index?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>}</button><button type="button" title="Copiar texto da legenda" aria-label={"Copiar texto da legenda "+(index+1)} onClick={()=>void copyCueText(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem",border:"none",background:"transparent",color:"inherit",cursor:"pointer"}}>{copiedTextCueIndex===index?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>}</button><button type="button" title={cueHasCut(cue)?"Corte já adicionado":"Adicionar à fila de cortes"} aria-label={"Adicionar corte "+formatMinutesSeconds(cue.start)+"-"+formatMinutesSeconds(cue.end)} disabled={generating||cueHasCut(cue)} onClick={()=>addSubtitleCut(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem",border:"none",background:"transparent",color:"inherit",cursor:cueHasCut(cue)?"default":"pointer",opacity:cueHasCut(cue)&&addedCueIndex!==index?0.65:1}}>{cueHasCut(cue)?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M14 10l6-6M8.1 15.9 10 14"/></svg>}</button>                  <button type="button" className="secondary-button" disabled={generating} title="Colar texto nesta legenda" aria-label={"Colar texto na legenda "+(index+1)} onClick={()=>void pasteSubtitleText(index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"34px",height:"34px",padding:"6px",flexShrink:0}}>
+                <span style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:"0.35rem",fontSize:"0.8rem"}}><span>{formatMinutesSeconds(cue.start)}–{formatMinutesSeconds(cue.end)}</span><button type="button" title="Copiar intervalo para corte" aria-label={"Copiar intervalo "+formatMinutesSeconds(cue.start)+"-"+formatMinutesSeconds(cue.end)} onClick={()=>void copyCueRange(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem",border:"none",background:"transparent",color:"inherit",cursor:"pointer"}}>{copiedCueIndex===index?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>}</button><button type="button" title={findCueCut(cue)?"Desfazer corte":"Adicionar à fila de cortes"} aria-label={(findCueCut(cue)?"Desfazer corte ":"Adicionar corte ")+formatMinutesSeconds(cue.start)+"-"+formatMinutesSeconds(cue.end)} disabled={generating} onClick={()=>toggleSubtitleCut(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem",border:"none",background:"transparent",color:"inherit",cursor:generating?"default":"pointer",opacity:findCueCut(cue)&&addedCueIndex!==index?0.65:1}}>{findCueCut(cue)?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4 3 10l6 6M3 10h12a6 6 0 0 1 6 6v3"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M14 10l6-6M8.1 15.9 10 14"/></svg>}</button><button type="button" title="Copiar texto da legenda" aria-label={"Copiar texto da legenda "+(index+1)} onClick={()=>void copyCueText(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem",border:"none",background:"transparent",color:"inherit",cursor:"pointer"}}>{copiedTextCueIndex===index?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>}</button>                  <button type="button" className="secondary-button" disabled={generating} title="Colar texto nesta legenda" aria-label={"Colar texto na legenda "+(index+1)} onClick={()=>void pasteSubtitleText(index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"34px",height:"34px",padding:"6px",flexShrink:0}}>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6"/></svg>
-                  </button><button type="button" title={cue.simultaneousText!==undefined?"Ocultar texto simultâneo":"Adicionar texto simultâneo"} aria-label={cue.simultaneousText!==undefined?"Ocultar texto simultâneo da legenda "+(index+1):"Adicionar texto simultâneo à legenda "+(index+1)} aria-pressed={cue.simultaneousText!==undefined} disabled={generating} onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?(item.simultaneousText!==undefined?{...item,simultaneousText:undefined}:{...item,simultaneousText:""}):item))} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",borderRadius:"5px",background:cue.simultaneousText!==undefined?"rgba(234,179,8,0.18)":"transparent",color:"inherit",cursor:"pointer"}}>
+                  </button>
+                  <button type="button" className="secondary-button" title="Apagar texto da legenda" aria-label={"Apagar texto da legenda "+(index+1)}
+                    disabled={generating||!cue.text}
+                    onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,text:""}:item))}
+                    style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"34px",height:"34px",padding:"6px",flexShrink:0}}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M7 20 2.8 15.8a2 2 0 0 1 0-2.8L13 2.8a2 2 0 0 1 2.8 0l5.4 5.4a2 2 0 0 1 0 2.8L12.2 20H7ZM7 9l8.2 8.2M12 20h10"/>
+                    </svg>
+                  </button>
+                  <button type="button" title={cue.simultaneousText!==undefined?"Ocultar texto simultâneo":"Adicionar texto simultâneo"} aria-label={cue.simultaneousText!==undefined?"Ocultar texto simultâneo da legenda "+(index+1):"Adicionar texto simultâneo à legenda "+(index+1)} aria-pressed={cue.simultaneousText!==undefined} disabled={generating} onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?(item.simultaneousText!==undefined?{...item,simultaneousText:undefined}:{...item,simultaneousText:""}):item))} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",borderRadius:"5px",background:cue.simultaneousText!==undefined?"rgba(234,179,8,0.18)":"transparent",color:"inherit",cursor:"pointer"}}>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/><path d="M11.5 14.5h6M14.5 11.5v6"/></svg>
                   </button>
                   <button type="button" disabled={generating} title={"Posição: "+(cue.position==="center"?"centro":cue.position==="top"?"superior":"inferior")+" — alternar"} aria-label={"Alternar posição da legenda "+(index+1)} onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,position:item.position==="center"?"top":item.position==="top"?"bottom":"center"}:item))} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",background:"transparent",color:"inherit",cursor:"pointer"}}>
@@ -1018,6 +1350,18 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill={cue.reverseStyle?"currentColor":"none"}/></svg>
                   </button>
                   <button type="button" disabled={generating} title={cue.uppercase?"Restaurar letras originais":"Exibir em MAIÚSCULAS"} aria-label={"Alternar maiúsculas da legenda "+(index+1)} aria-pressed={cue.uppercase===true} onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,uppercase:!item.uppercase}:item))} style={{border:"none",borderRadius:"5px",padding:"0.25rem",background:cue.uppercase?"rgba(234,179,8,.2)":"transparent",color:"inherit",cursor:"pointer",fontWeight:700}}>AA</button>
+                  <button type="button" title="Associar B-roll" aria-label={"Associar B-roll à legenda "+(index+1)}
+                    disabled={generating} aria-haspopup="dialog"
+                    onClick={()=>{setBrollStart(cue.start);brollPicker.current?.showModal();}}
+                    style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",background:"transparent",cursor:"pointer",color:brollStarts.has(cue.start)?"#4ade80":"inherit"}}>
+                    <BrollIcon/>
+                  </button>
+                  <button type="button" title="Associar frase sobreposta" aria-label={"Associar frase sobreposta à legenda "+(index+1)}
+                    disabled={generating} aria-haspopup="dialog"
+                    onClick={()=>{setPhraseStart(cue.start);phrasePicker.current?.showModal();}}
+                    style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",background:"transparent",cursor:"pointer",color:phraseStarts.has(cue.start)?"#4ade80":"inherit"}}>
+                    <PhraseIcon/>
+                  </button>
                   </span>
                   <span style={{display:"flex",alignItems:"center",gap:"0.45rem",flexWrap:"wrap",marginTop:"0.25rem",fontSize:"0.75rem"}}>
                     {cue.reverseStyle&&<label style={{display:"inline-flex",alignItems:"center",gap:"0.25rem"}} title="Cor do fundo reverso">
@@ -1032,7 +1376,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
                     </label>
                   </span>
 
-                <input type="text" maxLength={500} value={cue.text} disabled={generating} onChange={event=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,text:event.target.value}:item))} style={{display:"block",width:"100%"}} />
+                <input type="text" maxLength={500} value={cue.text} disabled={generating}
+                  onFocus={()=>{if(searchMatches)setEditingMatch(index);}} onBlur={()=>setEditingMatch(null)} onChange={event=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,text:event.target.value}:item))} style={{display:"block",width:"100%"}} />
                 {cue.simultaneousText!==undefined&&<div style={{marginTop:"0.4rem"}}>
                   <span style={{display:"block",fontSize:"0.8rem",fontWeight:600,color:"#B8860B"}}>Texto simultâneo (amarelo/dourado)</span>
                   <input type="text" maxLength={500} value={cue.simultaneousText} disabled={generating} onChange={event=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,simultaneousText:event.target.value}:item))} placeholder="Português, inglês ou IPA" style={{display:"block",width:"100%"}} />
@@ -1045,7 +1390,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           <button type="button" className="primary-button" disabled={generating||subtitleCues.some(cue=>!cue.text.trim())} onClick={()=>void renderReviewedSubtitles()}>
             {generating?"⏳ Renderizando...":"🎬 Renderizar com correções"}
           </button>
-          <p>As correções serão salvas na pasta local do vídeo. A renderização não repete o Whisper nem o corte de silêncios.</p>
+          <p>As correções serão salvas na pasta local do vídeo. A renderização reutiliza as legendas sem repetir o Whisper. A tesoura vem antes da remoção opcional de silêncios.</p>
         </section></details>}
         <details className="bej-studio-fold"><summary><span>✂️ Cortes manuais finais</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Cortes manuais finais para YouTube" style={{marginTop:"1.25rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>✂️ Cortes manuais finais</h3>
@@ -1070,7 +1415,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           </ol>}
           <p>Os intervalos ficam no JSON exportado como <code>finalManualCuts</code>. Após cada renderização completa, o Studio gera automaticamente <code>pilula-liberada-youtube.mp4</code>: aplica a lista quando houver cortes ou copia <code>pilula-editado.mp4</code> quando estiver vazia. O vídeo editado é preservado.</p>
         </section></details>
-        <p>Para usar no MacBook: execute <code>npm run studio</code> na raiz do repositório e abra o BEJ localmente com <code>npm run dev</code>. Esta versão remove silêncios, transcreve a fala e incorpora legendas e imagens temporizadas ao MP4 vertical. Revise as legendas: o reconhecimento pode errar. Os cortes por fala são aplicados antes dos silêncios e das legendas; revise o resultado antes de publicar.</p>
+        <p>Para usar no MacBook: execute <code>npm run studio</code> na raiz do repositório e abra o BEJ localmente com <code>npm run dev</code>. Esta versão remove silêncios, transcreve a fala e incorpora legendas e imagens temporizadas ao MP4 vertical. Revise as legendas: o reconhecimento pode errar. O Studio incorpora as legendas, o B-roll e as frases sobrepostas antes dos cortes personalizados, da tesoura e da remoção opcional de silêncios. Revise a cópia final antes de publicar.</p>
         {message && <p role="status">{message}</p>}
         {!generating && timings && <details className="bej-studio-fold"><summary><span>⏱️ Tempos do processamento</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Relatório de tempos do processamento" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>⏱️ Tempos do processamento</h3>
