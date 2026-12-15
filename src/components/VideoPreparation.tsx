@@ -183,6 +183,14 @@ export function buildVideoEditingPrompt(production: Pick<Production, "title" | "
   ].join("\n");
 }
 
+function BrollIcon(){
+  return (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 3 3 5-6 5 6"/>
+  </svg>
+  );
+}
+
 export function VideoPreparation({ intentionId, initialTitle, horizontal = false, intentionPattern, onClose }: {
   intentionId: string;
   initialTitle: string;
@@ -251,9 +259,15 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [proposals, setProposals] = useState<CutProposal[]>([]);
   const [selections, setSelections] = useState<CutSelection[]>([]);
   const [subtitleCues,setSubtitleCues] = useState<SubtitleCue[]>([]);
+  const [onlyBroll,setOnlyBroll]=useState(false);
+  const brollStarts=useMemo(()=>new Set(imageOverlays.map(item=>item.startSeconds)),[imageOverlays]);
+  const visibleCues=useMemo(()=>subtitleCues
+    .map((cue,index)=>({cue,index}))
+    .filter(({cue})=>!onlyBroll||brollStarts.has(cue.start)),[subtitleCues,onlyBroll,brollStarts]);
   const subtitleHistory=useRef<{undo:SubtitleCue[][];redo:SubtitleCue[][]}>({undo:[],redo:[]});
   const [,setSubtitleHistoryVersion]=useState(0);
   function resetSubtitleHistory(){
+    setOnlyBroll(false);
     subtitleHistory.current={undo:[],redo:[]};
     setSubtitleHistoryVersion(v=>v+1);
   }
@@ -1066,7 +1080,13 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         {subtitleCues.length>0&&<details className="bej-studio-fold"><summary><span>✏️ Revisão de legendas</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section ref={subtitleEditorRef} aria-label="Revisão manual das legendas em inglês" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"0.75rem",flexWrap:"wrap"}}>
             <h3 style={{margin:0}}>✏️ Revisar legendas em inglês</h3>
-            <div style={{display:"flex",gap:"0.4rem"}} aria-label="Histórico de edição das legendas">
+            <div style={{display:"flex",alignItems:"center",gap:"0.4rem"}} aria-label="Filtro e histórico de edição das legendas">
+              <button type="button" className="secondary-button" title={onlyBroll?"Mostrar todas as legendas":"Mostrar somente legendas com B-roll"}
+                aria-label="Filtrar legendas com B-roll" aria-pressed={onlyBroll} onClick={()=>setOnlyBroll(active=>!active)}
+                style={{display:"inline-flex",alignItems:"center",justifyContent:"center",gap:"0.3rem",minWidth:"38px",height:"38px",padding:"7px",color:onlyBroll?"#4ade80":undefined}}>
+                <BrollIcon/>
+                {onlyBroll&&<small aria-live="polite">{visibleCues.length}/{subtitleCues.length}</small>}
+              </button>
               <button type="button" className="secondary-button" title="Desfazer alteração" aria-label="Desfazer alteração da legenda" disabled={generating||subtitleHistory.current.undo.length===0} onClick={undoSubtitleEdit} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"38px",height:"38px",padding:"7px"}}>
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 1 3 6"/></svg>
               </button>
@@ -1100,7 +1120,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             })}
           </dialog>
           <div style={{maxHeight:"420px",overflowY:"auto"}}>
-            {subtitleCues.map((cue,index)=><div key={index} style={{display:"flex",gap:"0.5rem",alignItems:"center",padding:"0.4rem 0",borderBottom:"1px solid #777",borderRadius:"5px",background:findCueCut(cue)?"rgba(239,68,68,0.16)":undefined}}>
+            {onlyBroll && visibleCues.length===0 && <p role="status">Nenhuma legenda com B-roll associado. Desative o filtro para ver todas.</p>}
+            {visibleCues.map(({cue,index})=><div key={index} style={{display:"flex",gap:"0.5rem",alignItems:"center",padding:"0.4rem 0",borderBottom:"1px solid #777",borderRadius:"5px",background:findCueCut(cue)?"rgba(239,68,68,0.16)":undefined}}>
               <button type="button" title="Ouvir trecho" onClick={()=>{
                 const player=document.querySelector<HTMLVideoElement>('video[src^="http://127.0.0.1:4789/subtitle-preview/"],video[src^="http://127.0.0.1:4789/imported-preview/"]');
                 if(player){setPlayingCueEnd(cue.end);player.currentTime=cue.start;void player.play();}
@@ -1130,10 +1151,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
                   <button type="button" title="Associar B-roll" aria-label={"Associar B-roll à legenda "+(index+1)}
                     disabled={generating} aria-haspopup="dialog"
                     onClick={()=>{setBrollStart(cue.start);brollPicker.current?.showModal();}}
-                    style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",background:"transparent",cursor:"pointer",color:imageOverlays.some(item=>item.startSeconds===cue.start)?"#4ade80":"inherit"}}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 3 3 5-6 5 6"/>
-                    </svg>
+                    style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",background:"transparent",cursor:"pointer",color:brollStarts.has(cue.start)?"#4ade80":"inherit"}}>
+                    <BrollIcon/>
                   </button>
                   </span>
                   <span style={{display:"flex",alignItems:"center",gap:"0.45rem",flexWrap:"wrap",marginTop:"0.25rem",fontSize:"0.75rem"}}>
