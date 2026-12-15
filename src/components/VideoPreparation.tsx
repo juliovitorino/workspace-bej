@@ -255,6 +255,14 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [skipSilenceCuts,setSkipSilenceCuts] = useState(false);
   const [localImages, setLocalImages] = useState<string[]>([]);
   const [imageLibraryError, setImageLibraryError] = useState("");
+  const [onlyUsedMedia,setOnlyUsedMedia]=useState(false);
+  const mediaUseCounts=useMemo(()=>{
+    const counts=new Map<string,number>();
+    for(const {filename} of imageOverlays)counts.set(filename,(counts.get(filename)??0)+1);
+    return counts;
+  },[imageOverlays]);
+  const usedMedia=useMemo(()=>localImages.filter(name=>mediaUseCounts.has(name)),[localImages,mediaUseCounts]);
+  const visibleMedia=onlyUsedMedia?usedMedia:localImages;
   const [imagesLoading, setImagesLoading] = useState(false);
   const [intentionIdCopied, setIntentionIdCopied] = useState(false);
   const [environment,setEnvironment]=useState<EnvironmentDiagnostic|null>(null);
@@ -1024,11 +1032,25 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           <p>Prepare no Windows ou no MacBook. Apenas nomes e configurações entram no projeto JSON; os arquivos de mídia não são enviados ao GitHub. Use JPG, PNG, MP4 ou MOV. O Split Screen mantém sua narração e permite escolher a proporção e a posição da mídia.</p>
           <p style={{ overflowWrap: "anywhere" }}><code>videos/{intentionId}/</code></p>
           <button type="button" className="secondary-button" disabled={imagesLoading} onClick={() => void refreshImages()}>{imagesLoading ? "⏳ Lendo..." : "🔄 Listar mídias locais"}</button>
+          <div style={{display:"flex",alignItems:"center",gap:"0.55rem",flexWrap:"wrap",marginTop:"0.85rem"}}>
+            <button type="button" role="switch" aria-checked={onlyUsedMedia} aria-label="Mostrar somente B-rolls em uso"
+              onClick={()=>setOnlyUsedMedia(active=>!active)}
+              style={{display:"inline-flex",alignItems:"center",gap:"0.55rem",cursor:"pointer",padding:"0.25rem 0",border:0,background:"transparent",color:"inherit",textAlign:"left"}}>
+              <span aria-hidden="true" style={{display:"inline-flex",alignItems:"center",flexShrink:0,width:42,height:24,boxSizing:"border-box",padding:3,borderRadius:16,background:onlyUsedMedia?"#15803d":"#64748b"}}>
+                <span style={{width:18,height:18,borderRadius:"50%",background:"white",transform:onlyUsedMedia?"translateX(18px)":"none"}}/>
+              </span>
+              Mostrar somente B-rolls em uso
+            </button>
+            <small aria-live="polite">{usedMedia.length}/{localImages.length}</small>
+          </div>
+          {onlyUsedMedia&&!imagesLoading&&!imageLibraryError&&usedMedia.length===0&&
+            <p role="status">{localImages.length?"Nenhuma mídia da lista está em uso. Desligue o filtro para escolher uma.":"Use Listar mídias locais para verificar a pasta da produção."}</p>}
           {imageLibraryError && <p role="alert">{imageLibraryError}</p>}
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "1rem" }}>
-            {localImages.map(name => <div key={name} style={{ width: "140px", border: "1px solid #888", borderRadius: "8px", padding: "0.5rem" }}>
+            {visibleMedia.map(name => <div key={name} style={{ width: "140px", border: "1px solid #888", borderRadius: "8px", padding: "0.5rem" }}>
               {/\.(mp4|mov)$/i.test(name) ? <div style={{height:"100px",display:"grid",placeItems:"center",fontSize:"2rem"}} aria-label="Arquivo de vídeo">🎬</div> : <img src={"http://127.0.0.1:4789/images/" + encodeURIComponent(intentionId) + "/" + encodeURIComponent(name)} alt={name} loading="lazy" style={{ width: "100%", height: "100px", objectFit: "contain" }} />}
               <p style={{ overflowWrap: "anywhere", fontSize: "0.8rem" }}>{name}</p>
+              {mediaUseCounts.has(name)&&<div style={{marginBottom:"0.5rem"}}><small style={{display:"inline-block",borderRadius:"6px",padding:"0.18rem 0.4rem",background:"#14532d",color:"#dcfce7"}}>✓ Em uso · {mediaUseCounts.get(name)}×</small></div>}
               <button type="button" className="secondary-button" onClick={() => addOverlay(name)}>+ Usar</button>
                {/\.png$/i.test(name) && <button type="button" className="secondary-button" onClick={() => addOverlay(name, true)} style={{marginTop:"0.4rem"}}>+ Pos(X,Y)</button>}
             </div>)}
