@@ -739,7 +739,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       try{
         const response=await fetch("http://127.0.0.1:4789/render-imported-subtitles",{
           method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,skipSilenceCuts})
+          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,skipSilenceCuts})
         });
         const result:{ok?:boolean;file?:string;note?:string;error?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização com legendas importadas.");
@@ -761,7 +761,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intentionId, script, customCuts:"", selections:[], usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, textOverlays, ...safeAreaForRender, timelineCuts:[], finalManualCuts, silenceSettings, reviewSubtitles,skipSilenceCuts })
+        body: JSON.stringify({ intentionId, script, customCuts:selections.length?customCuts:"", selections, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, textOverlays, ...safeAreaForRender, timelineCuts, finalManualCuts, silenceSettings, reviewSubtitles,skipSilenceCuts })
       });
       const result: { ok?: boolean; review?: boolean; cues?: SubtitleCue[]; previewUrl?: string; error?: string; file?: string; note?: string; timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
@@ -822,7 +822,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     try{
       const response=await fetch("http://127.0.0.1:4789"+(editingImportedSubtitles?"/render-imported-subtitles":"/render-subtitles"),{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,skipSilenceCuts}:{intentionId,cues:subtitleCues,timelineCuts,finalManualCuts,imageOverlays,textOverlays,...safeAreaForRender,skipSilenceCuts})
+        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,skipSilenceCuts}:{intentionId,cues:subtitleCues,timelineCuts,finalManualCuts,imageOverlays,textOverlays,...safeAreaForRender,skipSilenceCuts})
       });
       const result:{ok?:boolean;file?:string;error?:string;corrections?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
@@ -1038,7 +1038,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           <label>Início (minuto:segundo do vídeo editado) <input type="text" inputMode="numeric" placeholder="01:25" value={usagePatternStartText} onChange={event => { const value = event.target.value; setUsagePatternStartText(value); const parsed = parseMinutesSeconds(value); if (parsed !== null) setUsagePatternStart(parsed); }} style={{ display: "block", width: "9rem" }}/></label>
           <label>Duração (segundos) <input type="number" min={0.1} step={0.1} value={usagePatternDuration} onChange={event => setUsagePatternDuration(Number(event.target.value))} style={{ display: "block", width: "9rem" }}/></label>
         </div>
-        <p>O padrão aparece no topo do MP4 durante o intervalo informado, após os cortes de fala e silêncio. Não altera as legendas inferiores.</p>
+        <p>O padrão usa os tempos da gravação original e acompanha os cortes do vídeo. Não altera as legendas inferiores.</p>
         </section></details>
 {!horizontal && <details className="bej-studio-fold"><summary><span>📱 Área segura das legendas</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Área segura das legendas 9:16" style={{border:"1px solid #888",borderRadius:"8px",padding:"1rem",margin:"1rem 0"}}>
 <h3>📱 Área segura das legendas · Shorts / TikTok / Reels</h3>
@@ -1390,7 +1390,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           <button type="button" className="primary-button" disabled={generating||subtitleCues.some(cue=>!cue.text.trim())} onClick={()=>void renderReviewedSubtitles()}>
             {generating?"⏳ Renderizando...":"🎬 Renderizar com correções"}
           </button>
-          <p>As correções serão salvas na pasta local do vídeo. A renderização não repete o Whisper nem o corte de silêncios.</p>
+          <p>As correções serão salvas na pasta local do vídeo. A renderização reutiliza as legendas sem repetir o Whisper. A tesoura vem antes da remoção opcional de silêncios.</p>
         </section></details>}
         <details className="bej-studio-fold"><summary><span>✂️ Cortes manuais finais</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Cortes manuais finais para YouTube" style={{marginTop:"1.25rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>✂️ Cortes manuais finais</h3>
@@ -1415,7 +1415,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           </ol>}
           <p>Os intervalos ficam no JSON exportado como <code>finalManualCuts</code>. Após cada renderização completa, o Studio gera automaticamente <code>pilula-liberada-youtube.mp4</code>: aplica a lista quando houver cortes ou copia <code>pilula-editado.mp4</code> quando estiver vazia. O vídeo editado é preservado.</p>
         </section></details>
-        <p>Para usar no MacBook: execute <code>npm run studio</code> na raiz do repositório e abra o BEJ localmente com <code>npm run dev</code>. Esta versão remove silêncios, transcreve a fala e incorpora legendas e imagens temporizadas ao MP4 vertical. Revise as legendas: o reconhecimento pode errar. Os cortes por fala são aplicados antes dos silêncios e das legendas; revise o resultado antes de publicar.</p>
+        <p>Para usar no MacBook: execute <code>npm run studio</code> na raiz do repositório e abra o BEJ localmente com <code>npm run dev</code>. Esta versão remove silêncios, transcreve a fala e incorpora legendas e imagens temporizadas ao MP4 vertical. Revise as legendas: o reconhecimento pode errar. O Studio incorpora as legendas e o B-roll antes dos cortes personalizados, da tesoura e da remoção opcional de silêncios. Revise a cópia final antes de publicar.</p>
         {message && <p role="status">{message}</p>}
         {!generating && timings && <details className="bej-studio-fold"><summary><span>⏱️ Tempos do processamento</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Relatório de tempos do processamento" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>⏱️ Tempos do processamento</h3>
