@@ -196,6 +196,22 @@ function mapTime(t,cuts){
  }
  return t-removed;
 }
+// Linked starts use the subtitle timeline. Manual times already refer to the final video.
+function moveLinkedPhrases(items,cuts){
+ if(!cuts.length)return items;
+ return items.flatMap(item=>{
+  if(item.linkedToCue!==true)return [item];
+  if(cuts.some(c=>item.startSeconds>=c.startSeconds&&item.startSeconds<c.endSeconds)){
+   log("Frase omitida porque o início da legenda foi cortado: "+item.text);
+   return [];
+  }
+  const startSeconds=mapTime(item.startSeconds,cuts);
+  return [{...item,startSeconds,endSeconds:startSeconds+(item.endSeconds-item.startSeconds)}];
+ });
+}
+function approvedRanges(file){
+ return JSON.parse(readFileSync(file,"utf-8")).map(c=>({startSeconds:Number(c.start),endSeconds:Number(c.end)})).sort((a,b)=>a.startSeconds-b.startSeconds);
+}
 function remapSubtitleCues(cues,cuts){
  if(!cuts.length)return cues;
  return cues.flatMap(cue=>{
@@ -259,7 +275,8 @@ function safeCaptionArgs(id,area){
  return ["--safe-bottom-percent",String(area.bottomPercent)];
 }
 async function renderIntermediates(x){
- const {id,preview,subtitles,scriptFile,cues,overlays,textOverlays=[],pattern,patternStart,patternDuration,customCuts,timelineCuts,silence,skipSilenceCuts,approvedFile,cutsFile,manuallyCut,timelineCut,temporary,subtitleSafeArea}=x;
+ const {id,preview,subtitles,scriptFile,cues,overlays,textOverlays:originalText=[],pattern,patternStart,patternDuration,customCuts,timelineCuts,silence,skipSilenceCuts,approvedFile,cutsFile,manuallyCut,timelineCut,temporary,subtitleSafeArea}=x;
+ let textOverlays=originalText;
  const folder=productionPaths(id).work,first=join(folder,"pilula-intermediario-01.mp4"),second=join(folder,"pilula-intermediario-02.mp4"),silenced=join(folder,".pilula-final-base.mp4");
  const corrections=productionPaths(id).correctionsFile;
  writeFileSync(corrections,JSON.stringify(cues,null,2)+"\n","utf-8");
@@ -274,6 +291,7 @@ async function renderIntermediates(x){
   writeFileSync(cutsFile,customCuts,"utf-8");
   await run(python,["scripts/bej-video-custom-cuts.py",source,"--output",manuallyCut,"--cuts",cutsFile,"--approved",approvedFile],"Cortes personalizados do intermediário");
   source=manuallyCut;
+  textOverlays=moveLinkedPhrases(textOverlays,approvedRanges(approvedFile));
  }
  if(timelineCuts.length){
   const duration=await videoDuration(source);
@@ -282,7 +300,9 @@ async function renderIntermediates(x){
  }
  rmSync(second,{force:true});copyFileSync(source,second);
  await assertVideoStream(second,"Intermediário 2");
- await finalSilence(second,silenced,silence,id,skipSilenceCuts,remapImages(overlays,timelineCuts));
+ textOverlays=moveLinkedPhrases(textOverlays,timelineCuts);
+ const silenceCuts=await finalSilence(second,silenced,silence,id,skipSilenceCuts,remapImages(overlays,timelineCuts));
+ textOverlays=moveLinkedPhrases(textOverlays,silenceCuts);
  if(textOverlays.length){
   const finalDuration=await videoDuration(silenced);
   for(const item of textOverlays){
@@ -804,6 +824,8 @@ const server=createServer(async(req,res)=>{
    if(corrected.some((cue,i)=>i>0&&cue.start<corrected[i-1].start))throw Error("Legendas importadas fora de ordem.");
    let renderedCues=corrected;
    let overlays,textOverlays;
+   let reviewSource=preview;
+   const cuts=validateTimelineCuts(data.timelineCuts??state?.timelineCuts);
    let usagePattern,usagePatternStart,usagePatternDuration;
    if(state){
     overlays=validateImageOverlays({intentionId:data.intentionId,imageOverlays:data.imageOverlays??state.imageOverlays});
@@ -813,7 +835,7 @@ const server=createServer(async(req,res)=>{
     const silence=data.silenceSettings??{minSilence:0.55,minCut:2,margin:0.30};
     const ranges={minSilence:[0.2,1.5],minCut:[0.1,3],margin:[0.05,0.6]};
     if(!silence||Object.entries(ranges).some(([key,[min,max]])=>!Number.isFinite(silence[key])||silence[key]<min||silence[key]>max))throw Error("Parâmetros de silêncio inválidos no JSON.");
-    const cuts=validateTimelineCuts(data.timelineCuts);
+
     overlays=validateImageOverlays(data);
     textOverlays=validateTextOverlays(data);
     usagePattern=data.usagePattern||"";usagePatternStart=data.usagePatternStart||0;usagePatternDuration=data.usagePatternDuration||0;
@@ -826,34 +848,34 @@ const server=createServer(async(req,res)=>{
      const t=Date.now();
      await run(python,["scripts/bej-video-custom-cuts.py",input,"--output",manuallyCut,"--cuts",cutsFile,"--approved",approvedFile],"Reconstrução de cortes aprovados (sem Whisper)");
      stages.push({label:"Reconstrução de cortes aprovados",ms:Date.now()-t});
+     textOverlays=moveLinkedPhrases(textOverlays,approvedRanges(approvedFile));
      source=manuallyCut;
     }
-    const sourceSeconds=await videoDuration(source);
-    const t=Date.now();
     copyFileSync(source,preview); // Preserve pre-silence timeline.
+   }
      if(cuts.length){
      const before=await videoDuration(preview);
      if(cuts.some(cut=>cut.endSeconds>before+0.01))throw Error("Cortes do JSON ultrapassam a duração reconstruída.");
      const cutStarted=Date.now();
      await applyTimelineCuts(preview,timelineCut,cuts,before);
-     rmSync(preview,{force:true});renameSync(timelineCut,preview);
-     stages.push({label:"Reconstrução de cortes na linha do tempo",ms:Date.now()-cutStarted});
+     stages.push({label:"Cortes na linha do tempo",ms:Date.now()-cutStarted});
+     reviewSource=timelineCut;
      renderedCues=remapSubtitleCues(corrected,cuts);
      if(!renderedCues.length)throw Error("Todos os trechos com legendas foram removidos pelos cortes. O JSON foi preservado.");
      overlays=remapImages(overlays,cuts);
-     if(usagePattern.trim()){
+     textOverlays=moveLinkedPhrases(textOverlays,cuts);
+     if(usagePattern?.trim()){
       const end=usagePatternStart+usagePatternDuration;
       const remaining=usagePatternDuration-cuts.reduce((n,c)=>n+Math.max(0,Math.min(end,c.endSeconds)-Math.max(usagePatternStart,c.startSeconds)),0);
       if(remaining<=0.01)throw Error("O padrão de uso foi removido pelos cortes.");
       usagePatternStart=mapTime(usagePatternStart,cuts);usagePatternDuration=remaining;
      }
     }
-    await assertVideoStream(preview,"Prévia reconstruída");
-   }
-   // Both formats burn captions and B-roll into the pre-silence timeline.
+    await assertVideoStream(reviewSource,"Prévia reconstruída");
+
    const horizontal=data.intentionId.startsWith("video-");
    const format=horizontal?"16:9":"9:16";
-    const duration=await videoDuration(preview);
+    const duration=await videoDuration(reviewSource);
     if(!Number.isFinite(duration)||duration<=0||renderedCues.some(cue=>cue.end>duration+0.15))throw Error("Legendas fora da duração do vídeo reconstruído.");
     if(!horizontal&&usagePattern?.trim()&&(usagePatternStart<0||usagePatternDuration<=0||usagePatternStart+usagePatternDuration>duration+0.1))throw Error("Padrão de uso fora da duração reconstruída.");
     if(overlays.some(item=>item.startSeconds<0||item.startSeconds+item.durationSeconds>duration+0.1))throw Error("B-roll fora da duração do vídeo reconstruído.");
@@ -861,7 +883,7 @@ const server=createServer(async(req,res)=>{
     writeFileSync(draftFile,JSON.stringify(corrected,null,2)+"\n","utf-8");
     writeFileSync(scriptFile,data.script,"utf-8");
     let stageStart=Date.now();
-    await run(python,["scripts/bej-video-captions.py",preview,"--output",subtitles,"--script",scriptFile,"--cues-input",correctionsFile,...safeCaptionArgs(data.intentionId,data.subtitleSafeArea),...traditionalBrollCaptionArgs(overlays)],"Legendas importadas (sem Whisper)");
+    await run(python,["scripts/bej-video-captions.py",reviewSource,"--output",subtitles,"--script",scriptFile,"--cues-input",correctionsFile,...safeCaptionArgs(data.intentionId,data.subtitleSafeArea),...traditionalBrollCaptionArgs(overlays)],"Legendas importadas (sem Whisper)");
     stages.push({label:"Legendas importadas (sem Whisper)",ms:Date.now()-stageStart});
     if(usagePattern?.trim())addUsagePatternOverlay(subtitles,usagePattern.trim(),usagePatternStart,usagePatternDuration);
     const composed=join(productionPaths(data.intentionId).work,".pilula-"+format.replace(":","-")+"-composed.mp4");
@@ -869,7 +891,7 @@ const server=createServer(async(req,res)=>{
     rmSync(composed,{force:true});rmSync(silenced,{force:true});
     try{
      stageStart=Date.now();
-     const args=imageRenderArgs(preview,overlays,data.intentionId);
+     const args=imageRenderArgs(reviewSource,overlays,data.intentionId);
      if(!horizontal)args.splice(4,0,"-progress","pipe:2");
      await run("ffmpeg",[...args,"-t",String(duration),composed],format+" · B-roll e legendas",horizontal?undefined:describeEstimate("Renderização com legendas revisadas",duration));
      await assertVideoStream(composed,format+" com B-roll e legendas");
@@ -879,7 +901,8 @@ const server=createServer(async(req,res)=>{
      const silence=state?.silenceSettings??data.silenceSettings;
      if(!silence)throw Error("Parâmetros de silêncio ausentes.");
      const skipSilenceCuts=typeof data.skipSilenceCuts==="boolean"?data.skipSilenceCuts:state?.skipSilenceCuts===true;
-     await finalSilence(composed,silenced,silence,data.intentionId,skipSilenceCuts,overlays);
+     const silenceCuts=await finalSilence(composed,silenced,silence,data.intentionId,skipSilenceCuts,overlays);
+     textOverlays=moveLinkedPhrases(textOverlays,silenceCuts);
      stages.push({label:format+" · Cortes finais de silêncio",ms:Date.now()-stageStart});
      stageStart=Date.now();
      await applyFinalTextOverlays(data.intentionId,silenced,temporary,textOverlays,data.subtitleSafeArea??state?.subtitleSafeArea,format+" · Frases sobrepostas e codificação final");
