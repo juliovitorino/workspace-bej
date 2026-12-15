@@ -1315,7 +1315,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       {occurrenceError && <p role="alert">{occurrenceError}</p>}
     </header>
     {duplicateMessage && <p role="status" className="settings-dialog-help">{duplicateMessage}</p>}
-    <p className="small-talk-answer-summary" role="status">{filtered.filter(item => Boolean(answerFor(item).trim())).length} respondidas · {filtered.filter(item => !answerFor(item).trim()).length} pendentes</p>
+    <p className="small-talk-answer-summary" role="status">{orderedTopicItems.filter(item => item.enabled && item.question?.text && Boolean(answerFor(item).trim())).length} respondidas · <button type="button" aria-pressed={answerStatusFilter === 'pending'} aria-label={answerStatusFilter === 'pending' ? 'Mostrar todas as perguntas' : 'Mostrar somente perguntas pendentes'} title={answerStatusFilter === 'pending' ? 'Mostrar todas as perguntas' : 'Mostrar somente perguntas pendentes'} onClick={() => setAnswerStatusFilter(current => current === 'pending' ? 'all' : 'pending')} style={{ border: 0, background: 'transparent', color: 'inherit', padding: 0, font: 'inherit', textDecoration: 'underline', textUnderlineOffset: '3px', cursor: 'pointer', fontWeight: answerStatusFilter === 'pending' ? 700 : 400 }}>{orderedTopicItems.filter(item => item.enabled && item.question?.text && !answerFor(item).trim()).length} pendentes{answerStatusFilter === 'pending' ? ' ✓' : ''}</button></p>
     <div className="small-talk-question-list">{filtered.map(item => {
       const original = answerFor(item);
        const hasAnswer = Boolean(original.trim());
