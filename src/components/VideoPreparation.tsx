@@ -1,5 +1,5 @@
 import { extractHighlights, normalizeTimelineCuts, normalizeFinalManualCuts, toVideoProject, type VideoProject, type VideoImageOverlay, type VideoTextOverlay, type SubtitleSafeArea } from "../services/videoProject";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 interface SilenceSettings { minSilence: number; minCut: number; margin: number; }
 const NEW_SILENCE_DEFAULTS: SilenceSettings = { minSilence: 0.40, minCut: 0.25, margin: 0.15 };
@@ -107,6 +107,41 @@ function validSilenceSettings(settings: SilenceSettings): boolean {
     Number.isFinite(settings.margin) && settings.margin >= 0.05 && settings.margin <= 0.6;
 }
 const STORAGE_KEY = "bej-video-productions-v1";
+
+
+function productionSize(value:unknown) {
+  return (JSON.stringify(value).length*2/1024).toLocaleString("pt-BR",{maximumFractionDigits:2})+" KiB";
+}
+
+function downloadProduction(value:unknown, filename:string){
+  const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:"application/json"}));
+  const link=document.createElement("a");
+  link.href=url;
+  link.download=filename;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function writeProduction(previous:Production|undefined, replacement:Production|null){
+  const id=replacement?.id??previous?.id;
+  const current:Production[]=JSON.parse(localStorage.getItem(STORAGE_KEY)??"[]");
+  if(!Array.isArray(current)||!id)throw Error("Não foi possível ler as produções locais.");
+  const matches=current.filter(item=>item?.id===id);
+  if(matches.length>1||JSON.stringify(matches[0])!==JSON.stringify(previous)){
+    throw Error("A produção mudou em outra aba ou possui um ID repetido. Exporte suas alterações e reabra o Studio.");
+  }
+  const next=current.filter(item=>item?.id!==id);
+  if(replacement)next.unshift(replacement);
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(next));
+  }catch(error){
+    if(error instanceof DOMException&&error.name==="QuotaExceededError"){
+      throw Error("Espaço insuficiente no navegador. Use Gerenciar produções para baixar e excluir versões antigas e tente novamente.");
+    }
+    throw error;
+  }
+  return readProductions();
+}
 
 function readProductions(): Production[] {
   try {
@@ -444,6 +479,26 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     }
   }
 
+  const sizes=useMemo(()=>({
+    total:productionSize(productions),
+    rows:productions.map(item=>({item,size:productionSize(item)}))
+  }),[productions]);
+  const draftIdentity=useRef<{id:string;createdAt:string}|null>(null);
+  function identity(entry:Production|undefined){
+    if(entry)return {id:entry.id,createdAt:entry.createdAt};
+    return draftIdentity.current??={id:crypto.randomUUID(),createdAt:new Date().toISOString()};
+  }
+
+  function removeProduction(item:Production){
+    if(item.id===selectedId||generating)return;
+    if(!window.confirm("Excluir esta versão do navegador?\n"+item.title+"\n"+item.id+"\n"+new Date(item.updatedAt).toLocaleString("pt-BR")+"\nO vídeo e os arquivos em disco serão mantidos."))return;
+    try{
+      setProductions(writeProduction(item,null));
+      setError("");
+      setMessage("Versão removida do navegador.");
+    }catch(error){setError(error instanceof Error?error.message:"Falha ao excluir a produção.");}
+  }
+
   function save() {
     let validCuts: typeof timelineCuts;
     try{validCuts=normalizeTimelineCuts(timelineCuts);normalizeFinalManualCuts(finalManualCuts);}catch(e){setError(e instanceof Error?e.message:"Cortes inválidos.");return;}
@@ -457,7 +512,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     const now = new Date().toISOString();
     const existing = productions.find(entry => entry.id === selectedId);
     const entry: Production = {
-      id: existing?.id ?? crypto.randomUUID(),
+      ...identity(existing),
       intentionId,
       title: title.trim(),
       script,
@@ -472,23 +527,20 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       finalManualCuts:normalizeFinalManualCuts(finalManualCuts),
       silenceSettings,
       skipSilenceCuts,
-      correctedSubtitles: existing?.correctedSubtitles,
-      createdAt: existing?.createdAt ?? now,
+      correctedSubtitles: importedSubtitleReview ?? existing?.correctedSubtitles,
       updatedAt: now,
       revision: (existing?.revision ?? 0) + 1,
       cuts: existing?.cuts ?? [],
       localVideoFilename: existing?.localVideoFilename
     };
-    const next = [entry, ...productions.filter(value => value.id !== entry.id)];
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      setProductions(next);
+      setProductions(writeProduction(existing,entry));
       setSelectedId(entry.id);
       setTimelineCuts(validCuts);
       setError("");
       setMessage("Produção salva neste dispositivo.");
-    } catch {
-      setError("Não foi possível salvar. Verifique o armazenamento do navegador.");
+    } catch (error) {
+      setError(error instanceof Error?error.message:"Não foi possível salvar.");
     }
   }
 
@@ -609,9 +661,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     const entry=productions.find(item=>item.id===selectedId);
     if(!entry)return;
     const updated={...entry,correctedSubtitles:cues.map(cue=>({...cue})),updatedAt:new Date().toISOString(),revision:(entry.revision??1)+1};
-    const next=[updated,...productions.filter(item=>item.id!==entry.id)];
-    try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next));setProductions(next);}
-    catch{setError("Legendas salvas no Studio, mas não foi possível atualizar o armazenamento do navegador. Exporte o JSON.");}
+    setProductions(writeProduction(entry,updated));
   }
 
   async function saveSubtitleDraft(){
@@ -621,7 +671,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       if(editingImportedSubtitles){
         persistCorrectedSubtitles(subtitleCues);
         setImportedSubtitleReview(subtitleCues.map(cue=>({...cue})));
-        setMessage("Legendas importadas salvas no navegador. Exporte o JSON atualizado para backup.");
+        setMessage(selectedId?"Legendas importadas salvas no navegador. Exporte o JSON atualizado para backup.":"Legendas atualizadas. Salve a produção ou exporte o JSON para guardar as alterações.");
         return;
       }
       const response=await fetch("http://127.0.0.1:4789/save-subtitles",{
@@ -631,8 +681,9 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       const result:{ok?:boolean;error?:string}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha ao salvar legendas.");
       persistCorrectedSubtitles(subtitleCues);
+      setImportedSubtitleReview(subtitleCues.map(cue=>({...cue})));
       setSavedSubtitlesAvailable(true);
-      setMessage("Correções salvas localmente e vinculadas à produção. Exporte o JSON para fazer backup.");
+      setMessage("Correções salvas no Studio. Exporte o JSON para fazer backup.");
     }catch(cause){setError(cause instanceof Error?cause.message:"Não foi possível salvar as legendas.");}
     finally{setGenerating(false);}
   }
@@ -647,7 +698,9 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       });
       const result:{ok?:boolean;file?:string;error?:string;corrections?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
-      persistCorrectedSubtitles(subtitleCues);
+      try{persistCorrectedSubtitles(subtitleCues);}catch(error){
+        setError(error instanceof Error?error.message:"Não foi possível atualizar as legendas no navegador.");
+      }
       resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);
       setImportedSubtitleReview(subtitleCues.map(cue=>({...cue})));
       setTimings(result.timings ?? null);
@@ -699,18 +752,19 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     if (!title.trim() || !script.trim()) { setError("Informe o título e o roteiro antes de exportar."); return; }
     if (usagePattern.trim() && parseMinutesSeconds(usagePatternStartText) === null) { setError("Corrija o início do padrão de uso antes de exportar."); return; }
     const entry = productions.find(value => value.id === selectedId);
-    const data = entry && entry.title === title.trim() && entry.script === script && entry.customCuts === customCuts && entry.usagePattern === usagePattern && entry.usagePatternStart === usagePatternStart && entry.usagePatternDuration === usagePatternDuration && JSON.stringify(entry.imageOverlays ?? []) === JSON.stringify(imageOverlays) && JSON.stringify(entry.textOverlays ?? []) === JSON.stringify(textOverlays) && JSON.stringify(entry.timelineCuts ?? []) === JSON.stringify(validCuts) && JSON.stringify(entry.finalManualCuts ?? []) === JSON.stringify(finalManualCuts) && JSON.stringify(entry.silenceSettings ?? LEGACY_SILENCE_DEFAULTS) === JSON.stringify(silenceSettings) && (entry.skipSilenceCuts === true) === skipSilenceCuts
-      && JSON.stringify(entry.subtitleSafeArea) === JSON.stringify(horizontal ? undefined : subtitleSafeArea)
-      ? entry : { id: crypto.randomUUID(), intentionId, title, script, customCuts, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, textOverlays, ...safeAreaForRender, timelineCuts: validCuts, finalManualCuts, silenceSettings, skipSilenceCuts, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
-    let correctedSubtitles = subtitleCues.length ? subtitleCues : entry?.correctedSubtitles;
+    const correctedSubtitles=subtitleCues.length?subtitleCues:importedSubtitleReview??entry?.correctedSubtitles;
+    const data={
+      ...entry,...identity(entry),intentionId,title:title.trim(),script,customCuts,usagePattern,usagePatternStart,
+      usagePatternDuration,imageOverlays,textOverlays,subtitleSafeArea:horizontal?undefined:subtitleSafeArea,
+      timelineCuts:validCuts,finalManualCuts,silenceSettings,skipSilenceCuts,correctedSubtitles
+    };
+    if(!entry||Object.entries(data).some(([key,value])=>JSON.stringify(value)!==JSON.stringify(entry[key as keyof Production]))){
+      data.updatedAt=new Date().toISOString();
+      data.revision=(entry?.revision??0)+1;
+    }
     try {
     const portable = toVideoProject({ ...data, ...safeAreaForRender, timelineCuts: validCuts, finalManualCuts, correctedSubtitles, schemaVersion: 1, output: { aspectRatio: horizontal ? "16:9" : "9:16", format: "mp4" } });
-    const url = URL.createObjectURL(new Blob([JSON.stringify(portable, null, 2)], { type: "application/json" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = intentionId + ".json";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadProduction(portable,intentionId+".json");
     setError("");
     setTimelineCuts(validCuts);
     setMessage("Configuração JSON exportada. Guarde o arquivo na pasta da intenção.");
@@ -726,13 +780,12 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       const incoming = toVideoProject(JSON.parse(await file.text()));
       if (incoming.intentionId !== intentionId) throw new Error("Projeto pertence a outra intenção.");
       const existing = productions.find(item => item.id === incoming.id);
+      if(existing&&existing.intentionId!==intentionId)throw Error("Este ID pertence a outra intenção.");
       if (existing && (existing.revision ?? 1) > incoming.revision) {
         if (!window.confirm("A versão local tem uma revisão mais recente que o JSON importado. Se continuar, a versão local será substituída e as alterações que não estiverem no JSON poderão ser perdidas. Recomendamos cancelar e exportar um backup primeiro. Deseja substituir mesmo assim?")) return;
       } else if (existing && existing.updatedAt !== incoming.updatedAt &&
           !window.confirm("Já existe uma versão desta produção neste dispositivo. Substituir pelo JSON importado? Exporte um backup da versão local antes, se necessário.")) return;
-      const next = [incoming, ...productions.filter(item => item.id !== incoming.id)];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      setProductions(next);
+      setProductions(writeProduction(existing,incoming));
       setSelectedId(incoming.id);
       setTitle(incoming.title);
       setScript(incoming.script);
@@ -808,11 +861,28 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           <input id="bej-video-import-file" type="file" accept=".json,application/json" aria-label="Selecionar arquivo de configuração JSON" style={{ display: "none" }} onChange={event => { void importProject(event.target.files?.[0]); event.target.value = ""; }} />
           <span style={{ fontSize: "0.85rem" }}>Exportar / importar JSON</span>
         </div>
+        <details className="bej-studio-fold">
+          <summary><span>Gerenciar produções · {productions.length} · {sizes.total}</span></summary>
+          <section style={{padding:"0.8rem"}}>
+            <p>Produções de todas as intenções neste navegador. Tamanhos estimados dos dados locais, sem os arquivos de mídia.</p>
+            <div style={{maxHeight:"22rem",overflowY:"auto"}}>
+              {sizes.rows.map(({item,size})=><div key={item.id} style={{padding:"0.7rem 0",borderTop:"1px solid #64748b",overflowWrap:"anywhere"}}>
+                <strong>{item.title}</strong> {item.id===selectedId&&" · Em edição"}<br/>
+                <small>{new Date(item.updatedAt).toLocaleString("pt-BR")} · Rev. {item.revision??1} · {item.correctedSubtitles?.length??0} legendas · {size}</small><br/>
+                <small>ID {item.id}</small>
+                <div style={{display:"flex",gap:"0.5rem",marginTop:"0.4rem"}}>
+                  <button type="button" className="secondary-button" onClick={()=>downloadProduction({...item,schemaVersion:1,output:{aspectRatio:item.intentionId.startsWith("video-")?"16:9":"9:16",format:"mp4"}},item.intentionId+"-"+item.id+".json")}>Baixar JSON salvo</button>
+                  <button type="button" className="secondary-button" disabled={generating||item.id===selectedId} onClick={()=>removeProduction(item)}>Excluir versão</button>
+                </div>
+              </div>)}
+            </div>
+          </section>
+        </details>
         <details className="bej-studio-fold"><summary><span>📋 Produção, roteiro e padrão de uso</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Produção, roteiro e padrão de uso" style={{padding:"1rem"}}>
         <p>{horizontal ? "Cole o roteiro do vídeo horizontal ou gere um roteiro a partir da gravação com Whisper." : "Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção."}</p>
         <label htmlFor="bej-video-existing">{horizontal ? "Produções deste vídeo" : "Produções desta intenção"}</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
-          if (!event.target.value) { setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setTextOverlays([]); setSubtitleSafeArea({preset:"universal",bottomPercent:28}); setTimelineCuts([]); setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
+          if (!event.target.value) { draftIdentity.current=null; resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);setImportedSubtitleReview(null);setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setTextOverlays([]); setSubtitleSafeArea({preset:"universal",bottomPercent:28}); setTimelineCuts([]); setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
         }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
           <option value="">Nova produção</option>
