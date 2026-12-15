@@ -218,6 +218,33 @@ function PhraseDurationInput({seconds,onCommit}:{seconds:number;onCommit:(value:
     {invalid&&<small role="alert">Duração anterior mantida. Use um valor positivo com até 4 casas decimais.</small>}
   </label>;
 }
+function subtitleMatches(cues:SubtitleCue[],query:string){
+  const normalize=(text:string)=>text.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
+  const terms=normalize(query).trim().split(/\s+/).filter(Boolean);
+  if(!terms.length)return null;
+  // Match literal terms in order without chaining greedy wildcards.
+  const patterns=terms.map(term=>new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"g"));
+  const matches=(text:string)=>{
+    let offset=0;
+    for(const pattern of patterns){
+      pattern.lastIndex=offset;
+      if(!pattern.test(text))return false;
+      offset=pattern.lastIndex;
+    }
+    return true;
+  };
+  const lines=cues.map(cue=>normalize(cue.text));
+  const single=lines.map(matches);
+  const found=new Set<number>();
+  lines.forEach((line,index)=>{
+    if(single[index])found.add(index);
+    if(terms.length>1&&index>0&&!single[index-1]&&!single[index]&&matches(lines[index-1]+" "+line)){
+      found.add(index-1);
+      found.add(index);
+    }
+  });
+  return found;
+}
 function BrollIcon(){
   return (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -318,6 +345,20 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [proposals, setProposals] = useState<CutProposal[]>([]);
   const [selections, setSelections] = useState<CutSelection[]>([]);
   const [subtitleCues,setSubtitleCues] = useState<SubtitleCue[]>([]);
+  const [searchOpen,setSearchOpen]=useState(false);
+  const [subtitleQuery,setSubtitleQuery]=useState("");
+  const searchInput=useRef<HTMLInputElement>(null);
+  const reviewList=useRef<HTMLDivElement>(null);
+  const [editingMatch,setEditingMatch]=useState<number|null>(null);
+  const searchMatches=useMemo(()=>subtitleMatches(subtitleCues,subtitleQuery),[subtitleCues,subtitleQuery]);
+  function closeSearch(){
+    setSubtitleQuery("");
+    setSearchOpen(false);
+    setEditingMatch(null);
+  }
+  useEffect(()=>{
+    if(reviewList.current)reviewList.current.scrollTop=0;
+  },[subtitleQuery]);
   const [onlyBroll,setOnlyBroll]=useState(false);
   const phrasePicker=useRef<HTMLDialogElement>(null);
   const [phraseStart,setPhraseStart]=useState<number|null>(null);
@@ -326,14 +367,16 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const brollStarts=useMemo(()=>new Set(imageOverlays.map(item=>item.startSeconds)),[imageOverlays]);
   const visibleCues=useMemo(()=>subtitleCues
     .map((cue,index)=>({cue,index}))
-    .filter(({cue})=>(!onlyBroll||brollStarts.has(cue.start))&&(!onlyPhrases||phraseStarts.has(cue.start))),
-    [subtitleCues,onlyBroll,brollStarts,onlyPhrases,phraseStarts]);
+    .filter(({cue,index})=>(!searchMatches||searchMatches.has(index)||index===editingMatch)
+      &&(!onlyBroll||brollStarts.has(cue.start))&&(!onlyPhrases||phraseStarts.has(cue.start))),
+    [subtitleCues,onlyBroll,brollStarts,onlyPhrases,phraseStarts,searchMatches,editingMatch]);
   const phraseCount=onlyPhrases?subtitleCues.filter(cue=>phraseStarts.has(cue.start)).length:0;
   const brollCount=onlyBroll?subtitleCues.filter(cue=>brollStarts.has(cue.start)).length:0;
   const subtitleHistory=useRef<{undo:SubtitleCue[][];redo:SubtitleCue[][]}>({undo:[],redo:[]});
   const [,setSubtitleHistoryVersion]=useState(0);
   function resetSubtitleHistory(){
     setOnlyBroll(false);setOnlyPhrases(false);
+    closeSearch();
     subtitleHistory.current={undo:[],redo:[]};
     setSubtitleHistoryVersion(v=>v+1);
   }
@@ -499,6 +542,9 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
 
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {
+      if(event.key==="Escape"&&searchInput.current&&event.target===searchInput.current){
+        event.preventDefault();event.stopImmediatePropagation();closeSearch();return;
+      }
       if (event.key === "Escape" && !brollPicker.current?.open && !phrasePicker.current?.open) { event.stopImmediatePropagation(); onClose(); }
     };
     window.addEventListener("keydown", listener, true);
@@ -1192,7 +1238,14 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         {subtitleCues.length>0&&<details className="bej-studio-fold"><summary><span>✏️ Revisão de legendas</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section ref={subtitleEditorRef} aria-label="Revisão manual das legendas em inglês" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"0.75rem",flexWrap:"wrap"}}>
             <h3 style={{margin:0}}>✏️ Revisar legendas em inglês</h3>
-            <div style={{display:"flex",alignItems:"center",gap:"0.4rem"}} aria-label="Filtro e histórico de edição das legendas">
+            <div style={{display:"flex",alignItems:"center",gap:"0.4rem",flexWrap:"wrap"}} aria-label="Filtro e histórico de edição das legendas">
+              <button type="button" className="secondary-button" aria-label="Pesquisar legendas" aria-expanded={searchOpen}
+                title={searchOpen?"Fechar pesquisa":"Pesquisar legendas"} onClick={()=>searchOpen?closeSearch():setSearchOpen(true)}
+                style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"38px",height:"38px",padding:"7px",color:searchOpen?"#4ade80":undefined}}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/>
+                </svg>
+              </button>
               <button type="button" className="secondary-button" title={onlyBroll?"Mostrar todas as legendas":"Mostrar somente legendas com B-roll"}
                 aria-label="Filtrar legendas com B-roll" aria-pressed={onlyBroll} onClick={()=>setOnlyBroll(active=>!active)}
                 style={{display:"inline-flex",alignItems:"center",justifyContent:"center",gap:"0.3rem",minWidth:"38px",height:"38px",padding:"7px",color:onlyBroll?"#4ade80":undefined}}>
@@ -1213,6 +1266,15 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               </button>
             </div>
           </div>
+          {searchOpen&&<div role="search" aria-label="Pesquisa de legendas" style={{display:"flex",gap:"0.5rem",alignItems:"center",marginTop:"0.75rem"}}>
+            <input ref={searchInput} autoFocus type="text" aria-label="Pesquisar no texto das legendas" placeholder="Pesquisar nas legendas…" value={subtitleQuery}
+              onChange={event=>setSubtitleQuery(event.target.value)} style={{minWidth:0,flex:1,padding:"0.5rem"}}/>
+            <small aria-live="polite">{visibleCues.length}/{subtitleCues.length}</small>
+            <button type="button" className="secondary-button" title="Limpar pesquisa" aria-label="Limpar pesquisa"
+              onClick={()=>{setSubtitleQuery("");searchInput.current?.focus();}} style={{display:"inline-flex",padding:"0.5rem"}}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+            </button>
+          </div>}
           <p>Edite o texto e personalize a posição (inferior, centro, superior) e as cores de cada legenda. Os tempos originais são preservados. Use o reprodutor para escutar os trechos.</p>
           {editingImportedSubtitles&&!subtitlePreview&&<button type="button" className="secondary-button" disabled={preparingImportedPreview||generating} onClick={()=>void prepareImportedPreview()}>{preparingImportedPreview?"⏳ Preparando prévia...":"▶ Gerar prévia para revisão (sem Whisper)"}</button>}
            {subtitlePreview&&<video controls preload="metadata" src={subtitlePreview} onTimeUpdate={event=>{if(playingCueEnd!==null&&event.currentTarget.currentTime>=playingCueEnd){event.currentTarget.pause();setPlayingCueEnd(null);}}} style={{width:"100%",maxHeight:"260px"}} />}
@@ -1258,8 +1320,9 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               </button>;
             })}
           </dialog>
-          <div style={{maxHeight:"420px",overflowY:"auto"}}>
-            {(onlyBroll||onlyPhrases)&&<p role="status">{visibleCues.length===0?"Nenhuma legenda corresponde aos filtros.":onlyBroll&&onlyPhrases?visibleCues.length+" com B-roll e frase sobreposta.":null}</p>}
+          <div ref={reviewList} style={{maxHeight:"420px",overflowY:"auto"}}>
+            {visibleCues.length===0&&<p role="status">{searchMatches?"Nenhuma legenda encontrada com a pesquisa e os filtros atuais.":"Nenhuma legenda corresponde aos filtros."}</p>}
+            {!searchOpen&&onlyBroll&&onlyPhrases&&visibleCues.length>0&&<p role="status">{visibleCues.length} com B-roll e frase sobreposta.</p>}
             {visibleCues.map(({cue,index})=><div key={index} style={{display:"flex",gap:"0.5rem",alignItems:"center",padding:"0.4rem 0",borderBottom:"1px solid #777",borderRadius:"5px",background:findCueCut(cue)?"rgba(239,68,68,0.16)":undefined}}>
               <button type="button" title="Ouvir trecho" onClick={()=>{
                 const player=document.querySelector<HTMLVideoElement>('video[src^="http://127.0.0.1:4789/subtitle-preview/"],video[src^="http://127.0.0.1:4789/imported-preview/"]');
@@ -1313,7 +1376,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
                     </label>
                   </span>
 
-                <input type="text" maxLength={500} value={cue.text} disabled={generating} onChange={event=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,text:event.target.value}:item))} style={{display:"block",width:"100%"}} />
+                <input type="text" maxLength={500} value={cue.text} disabled={generating}
+                  onFocus={()=>{if(searchMatches)setEditingMatch(index);}} onBlur={()=>setEditingMatch(null)} onChange={event=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,text:event.target.value}:item))} style={{display:"block",width:"100%"}} />
                 {cue.simultaneousText!==undefined&&<div style={{marginTop:"0.4rem"}}>
                   <span style={{display:"block",fontSize:"0.8rem",fontWeight:600,color:"#B8860B"}}>Texto simultâneo (amarelo/dourado)</span>
                   <input type="text" maxLength={500} value={cue.simultaneousText} disabled={generating} onChange={event=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,simultaneousText:event.target.value}:item))} placeholder="Português, inglês ou IPA" style={{display:"block",width:"100%"}} />
