@@ -27,6 +27,7 @@ export interface VideoImageOverlay {
   protectFromSilenceCuts?: boolean;
 }
 export interface VideoTextOverlay {
+  linkedToCue?: boolean;
   text: string;
   startSeconds: number;
   endSeconds: number;
@@ -53,7 +54,7 @@ export function normalizeTextOverlays(value: unknown): VideoTextOverlay[] {
       !Number.isFinite(item.fontSize) || item.fontSize! < 20 || item.fontSize! > 100 ||
       (item.fadeMs !== undefined && (!Number.isFinite(item.fadeMs) || item.fadeMs < 0 || item.fadeMs > 1500)))
       throw new Error("Frase sobreposta inválida na posição " + (index + 1));
-    return {text:item.text.trim(),startSeconds:item.startSeconds!,endSeconds:item.endSeconds!,
+    return {...(item.linkedToCue===true?{linkedToCue:true}:{}),text:item.text.trim(),startSeconds:item.startSeconds!,endSeconds:item.endSeconds!,
       xPercent:item.xPercent!,yPercent:item.yPercent!,backgroundColor:item.backgroundColor!,
       textColor:item.textColor!,fontSize:item.fontSize!,...(item.fadeMs !== undefined ? {fadeMs:item.fadeMs} : {})};
   });
