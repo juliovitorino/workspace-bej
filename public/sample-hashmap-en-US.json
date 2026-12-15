@@ -6,7 +6,7 @@
     "language": "en-US",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1351,
+    "totalIntentions": 1352,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -83241,6 +83241,140 @@
         }
       ],
       "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "jogar-algo-fora-throw-something-away-f1b8da73-7bc9-4b3a-b398-3bf1c150473a",
+      "intention": "Throw something away",
+      "pattern": "throw + object + away / throw away + object",
+      "description": "Use this expression to say that you are discarding something that is no longer useful, has gone bad, or is something you no longer want to keep.",
+      "category": "phrasal-verb",
+      "searchTerms": [
+        "throw away",
+        "throw something away",
+        "throw this away",
+        "throw that away",
+        "put in the trash",
+        "discard",
+        "threw away",
+        "thrown away",
+        "throw it away"
+      ],
+      "validationPatterns": [
+        "\\b(?:throw|throws|threw|thrown|throwing)\\s+(?:[a-z0-9]+(?:['’-][a-z0-9]+)*\\s+){0,8}away\\b"
+      ],
+      "tags": [
+        "phrasal-verb",
+        "separable-verb",
+        "discarding",
+        "objects",
+        "spoken-English",
+        "everyday-life"
+      ],
+      "related": [],
+      "structure": "THROW SOMETHING AWAY means to discard something. With a noun, there are two possible positions: 'Throw the box away' and 'Throw away the box'. With a personal pronoun such as IT or THEM, put the pronoun between the verb and AWAY: 'Throw it away' or 'Throw them away'. Avoid 'Throw away it'. 'Throw that away' is also natural when referring to a particular object. The past tense is THREW: 'I threw the receipt away'. The past participle is THROWN: 'I've already thrown it away'. In American English, THROW OUT can also mean to discard something.",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "b39e401d-d3bb-4be3-b90f-3dd98c147469",
+          "exampleItem": "Can you throw this box away?",
+          "intent": "throw this box away"
+        },
+        {
+          "id": "30b2efd9-de45-43ec-a1b2-bf8c3da1ae47",
+          "exampleItem": "Don't throw the receipt away. I might need to exchange the shirt.",
+          "intent": "throw the receipt away"
+        },
+        {
+          "id": "615b752c-078d-47dc-be9e-0bd019511cbc",
+          "exampleItem": "Who threw the packaging away?",
+          "intent": "threw the packaging away"
+        },
+        {
+          "id": "60b175fc-5292-49e4-9ee0-952e9150119c",
+          "exampleItem": "I threw yesterday's newspaper away.",
+          "intent": "threw yesterday's newspaper away"
+        },
+        {
+          "id": "524690b1-3822-4954-bae8-e01f062da2b3",
+          "exampleItem": "I don't know if I should throw this away.",
+          "intent": "throw this away"
+        },
+        {
+          "id": "bf59be79-bf2a-47fc-a056-1adf54a91502",
+          "exampleItem": "Are you going to throw these containers away or keep them all?",
+          "intent": "throw these containers away"
+        },
+        {
+          "id": "2978cc2c-381f-4cbe-8339-38fbb8a7d7e8",
+          "exampleItem": "I think I accidentally threw my key away.",
+          "intent": "threw my key away"
+        },
+        {
+          "id": "473fb1ff-904c-4cc5-9493-e7372c2ab130",
+          "exampleItem": "The milk has gone sour. I'm going to throw away what's left.",
+          "intent": "throw away"
+        },
+        {
+          "id": "38e06d7b-44bd-4cec-8037-b98cd8de56fd",
+          "exampleItem": "I've finished reading the magazine. You can throw it away.",
+          "intent": "throw it away"
+        },
+        {
+          "id": "b5c196b8-5d8e-4bdb-b590-d4b4a611464f",
+          "exampleItem": "Those papers are mine. Don't throw them away yet.",
+          "intent": "throw them away"
+        },
+        {
+          "id": "8926568f-5891-4575-8e17-b49727724bd3",
+          "exampleItem": "Why are you throwing food away?",
+          "intent": "throwing food away"
+        },
+        {
+          "id": "a257db28-04fd-4cf9-8bbf-da7d586a097a",
+          "exampleItem": "My mom never throws anything away.",
+          "intent": "throws anything away"
+        },
+        {
+          "id": "e8145a99-d7c7-45e8-b1c2-bfec975750fa",
+          "exampleItem": "We threw the old couch away before the move.",
+          "intent": "threw the old couch away"
+        },
+        {
+          "id": "c7acdfea-a8c2-42eb-9898-53e569902315",
+          "exampleItem": "If I were you, I'd throw that cable away.",
+          "intent": "throw that cable away"
+        },
+        {
+          "id": "fb89f864-7aab-47ef-a5df-9502a4db311e",
+          "exampleItem": "Had you already thrown the receipt away when you noticed the defect?",
+          "intent": "thrown the receipt away"
+        },
+        {
+          "id": "8c36549e-10e7-4952-b489-570dc90c08c6",
+          "exampleItem": "Throw away that old sponge, please.",
+          "intent": "Throw away"
+        },
+        {
+          "id": "166363bf-7f81-4e36-a6d0-899667bcc833",
+          "exampleItem": "I wonder if they threw my drawings away.",
+          "intent": "threw my drawings away"
+        },
+        {
+          "id": "d0213b79-1c66-4aa2-b8ce-0d018b16ef3b",
+          "exampleItem": "I always throw the envelopes away after opening the letters.",
+          "intent": "throw the envelopes away"
+        },
+        {
+          "id": "ad5cf167-110f-40bb-b248-d10f55a85fa0",
+          "exampleItem": "Let's throw away anything that's spoiled.",
+          "intent": "throw away"
+        },
+        {
+          "id": "5425242a-b44a-4d3d-b2ef-3de5e15f5081",
+          "exampleItem": "Before throwing that T-shirt away, see if you can use it as a floor rag.",
+          "intent": "throwing that T-shirt away"
+        }
+      ]
     }
   ]
 }

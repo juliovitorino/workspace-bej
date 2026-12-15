@@ -6,7 +6,7 @@
     "language": "es-ES",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1351,
+    "totalIntentions": 1352,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -59368,6 +59368,140 @@
       "level": "B1",
       "related": [],
       "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "jogar-algo-fora-throw-something-away-f1b8da73-7bc9-4b3a-b398-3bf1c150473a",
+      "intention": "Tirar algo a la basura",
+      "pattern": "tirar + objeto (+ a la basura)",
+      "description": "Usamos esta expresión para decir que vamos a desechar algo que ya no sirve, se ha estropeado o ya no queremos guardar.",
+      "searchTerms": [
+        "tirar",
+        "tirar algo",
+        "tirar alguna cosa",
+        "tirar esto",
+        "tirar a la basura",
+        "desechar",
+        "he tirado",
+        "tiró",
+        "tira"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])tir(?:ar(?:l[oa]s?)?|o|as?|amos|áis|an|é|aste|ó|asteis|aron|aba|abas|ábamos|abais|aban|ando|ad[oa]s?|aría|arías|aríamos|aríais|arían|aré|arás|ará|aremos|aréis|arán|e|es|emos|éis|en)(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "verbo-frasal",
+        "verbo-separable",
+        "desechar",
+        "objetos",
+        "inglés-hablado",
+        "vida-cotidiana"
+      ],
+      "structure": "THROW SOMETHING AWAY significa 'tirar algo a la basura'. Con un sustantivo hay dos posiciones posibles: 'Throw the box away' y 'Throw away the box' significan 'Tira la caja'. Con un pronombre personal como IT o THEM, el pronombre se coloca entre el verbo y AWAY. Se dice 'Throw it away' o 'Throw them away'. Hay que evitar 'Throw away it'. Para 'Tirar eso', también es natural decir 'Throw that away'. En pasado se usa THREW, como en 'I threw the receipt away' (Tiré el recibo). El participio es THROWN, como en 'I've already thrown it away' (Ya lo he tirado). En inglés americano, THROW OUT también puede expresar la idea de desechar.",
+      "examples": [
+        {
+          "id": "b39e401d-d3bb-4be3-b90f-3dd98c147469",
+          "exampleItem": "¿Puedes tirar esta caja?",
+          "intent": "tirar esta caja"
+        },
+        {
+          "id": "30b2efd9-de45-43ec-a1b2-bf8c3da1ae47",
+          "exampleItem": "No tires el recibo. Quizá necesite cambiar la camisa.",
+          "intent": "tires el recibo"
+        },
+        {
+          "id": "615b752c-078d-47dc-be9e-0bd019511cbc",
+          "exampleItem": "¿Quién ha tirado el envoltorio?",
+          "intent": "tirado el envoltorio"
+        },
+        {
+          "id": "60b175fc-5292-49e4-9ee0-952e9150119c",
+          "exampleItem": "He tirado el periódico de ayer.",
+          "intent": "tirado el periódico de ayer"
+        },
+        {
+          "id": "524690b1-3822-4954-bae8-e01f062da2b3",
+          "exampleItem": "No sé si debería tirar esto.",
+          "intent": "tirar esto"
+        },
+        {
+          "id": "bf59be79-bf2a-47fc-a056-1adf54a91502",
+          "exampleItem": "¿Vas a tirar esos recipientes o vas a guardarlos todos?",
+          "intent": "tirar esos recipientes"
+        },
+        {
+          "id": "2978cc2c-381f-4cbe-8339-38fbb8a7d7e8",
+          "exampleItem": "Creo que he tirado mi llave sin querer.",
+          "intent": "tirado mi llave"
+        },
+        {
+          "id": "473fb1ff-904c-4cc5-9493-e7372c2ab130",
+          "exampleItem": "La leche se ha agriado. Voy a tirar lo que queda.",
+          "intent": "tirar lo que queda"
+        },
+        {
+          "id": "38e06d7b-44bd-4cec-8037-b98cd8de56fd",
+          "exampleItem": "Ya he terminado de leer la revista. Puedes tirarla.",
+          "intent": "tirarla"
+        },
+        {
+          "id": "b5c196b8-5d8e-4bdb-b590-d4b4a611464f",
+          "exampleItem": "Esos papeles son míos. No los tires todavía.",
+          "intent": "los tires"
+        },
+        {
+          "id": "8926568f-5891-4575-8e17-b49727724bd3",
+          "exampleItem": "¿Por qué estás tirando comida?",
+          "intent": "tirando comida"
+        },
+        {
+          "id": "a257db28-04fd-4cf9-8bbf-da7d586a097a",
+          "exampleItem": "Mi madre nunca tira nada.",
+          "intent": "tira nada"
+        },
+        {
+          "id": "e8145a99-d7c7-45e8-b1c2-bfec975750fa",
+          "exampleItem": "Tiramos el sofá viejo antes de la mudanza.",
+          "intent": "Tiramos el sofá viejo"
+        },
+        {
+          "id": "c7acdfea-a8c2-42eb-9898-53e569902315",
+          "exampleItem": "Yo que tú, tiraría ese cable.",
+          "intent": "tiraría ese cable"
+        },
+        {
+          "id": "fb89f864-7aab-47ef-a5df-9502a4db311e",
+          "exampleItem": "¿Ya habías tirado la factura cuando te diste cuenta del defecto?",
+          "intent": "tirado la factura"
+        },
+        {
+          "id": "8c36549e-10e7-4952-b489-570dc90c08c6",
+          "exampleItem": "Tira esa esponja vieja, por favor.",
+          "intent": "Tira esa esponja vieja"
+        },
+        {
+          "id": "166363bf-7f81-4e36-a6d0-899667bcc833",
+          "exampleItem": "¿Habrán tirado mis dibujos?",
+          "intent": "tirado mis dibujos"
+        },
+        {
+          "id": "d0213b79-1c66-4aa2-b8ce-0d018b16ef3b",
+          "exampleItem": "Siempre tiro los sobres después de abrir las cartas.",
+          "intent": "tiro los sobres"
+        },
+        {
+          "id": "ad5cf167-110f-40bb-b248-d10f55a85fa0",
+          "exampleItem": "Vamos a tirar todo lo que esté estropeado.",
+          "intent": "tirar todo"
+        },
+        {
+          "id": "5425242a-b44a-4d3d-b2ef-3de5e15f5081",
+          "exampleItem": "Antes de tirar esa camiseta, mira si se puede usar como trapo para el suelo.",
+          "intent": "tirar esa camiseta"
+        }
+      ],
+      "category": "phrasal-verb",
+      "related": [],
+      "level": "A2"
     }
   ]
 }

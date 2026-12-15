@@ -6,7 +6,7 @@
     "language": "pt-BR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1350,
+    "totalIntentions": 1351,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -59287,6 +59287,140 @@
           "id": "6d55793e-4131-4118-bbaf-e50801062799",
           "exampleItem": "Entrei na sala do HelloTalk bem a tempo de participar da última rodada.",
           "intent": "bem a tempo"
+        }
+      ]
+    },
+    {
+      "id": "jogar-algo-fora-throw-something-away-f1b8da73-7bc9-4b3a-b398-3bf1c150473a",
+      "intention": "Jogar alguma coisa fora",
+      "pattern": "jogar + objeto + fora / jogar fora + objeto",
+      "description": "Usamos essa expressão para dizer que vamos descartar algo que perdeu a utilidade, estragou ou já não queremos guardar.",
+      "category": "phrasal-verb",
+      "searchTerms": [
+        "jogar fora",
+        "jogar algo fora",
+        "jogar alguma coisa fora",
+        "jogar isso fora",
+        "jogar no lixo",
+        "descartar",
+        "joguei fora",
+        "jogou fora",
+        "joga fora"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:jog(?:ar|o|a|as|amos|am|ou|aram|ava|avam|ando|ado|aria|ariam|arei|aremos|asse|assem|arem)|jogu(?:ei|e|em|emos))\\s+(?:[\\p{L}\\p{N}-]+\\s+)*?fora(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "verbo-frasal",
+        "verbo-separável",
+        "descarte",
+        "objetos",
+        "inglês-falado",
+        "dia-a-dia"
+      ],
+      "related": [],
+      "structure": "THROW SOMETHING AWAY significa ‘jogar alguma coisa fora’. Com um substantivo, há duas posições possíveis. ‘Throw the box away’ e ‘Throw away the box’ significam ‘Jogue a caixa fora’. Com um pronome pessoal como IT ou THEM, coloque o pronome entre o verbo e AWAY. Diga ‘Throw it away’ ou ‘Throw them away’. Evite ‘Throw away it’. Para ‘Jogar isso fora’, também é natural dizer ‘Throw that away’. No passado, use THREW, como em ‘I threw the receipt away’. O particípio é THROWN, como em ‘I've already thrown it away’. No inglês americano, THROW OUT também pode expressar descarte.",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "b39e401d-d3bb-4be3-b90f-3dd98c147469",
+          "exampleItem": "Pode jogar essa caixa fora?",
+          "intent": "jogar essa caixa fora"
+        },
+        {
+          "id": "30b2efd9-de45-43ec-a1b2-bf8c3da1ae47",
+          "exampleItem": "Não jogue o recibo fora. Talvez eu precise trocar a camisa.",
+          "intent": "jogue o recibo fora"
+        },
+        {
+          "id": "615b752c-078d-47dc-be9e-0bd019511cbc",
+          "exampleItem": "Quem jogou a embalagem fora?",
+          "intent": "jogou a embalagem fora"
+        },
+        {
+          "id": "60b175fc-5292-49e4-9ee0-952e9150119c",
+          "exampleItem": "Eu joguei o jornal de ontem fora.",
+          "intent": "joguei o jornal de ontem fora"
+        },
+        {
+          "id": "524690b1-3822-4954-bae8-e01f062da2b3",
+          "exampleItem": "Não sei se devo jogar isso fora.",
+          "intent": "jogar isso fora"
+        },
+        {
+          "id": "bf59be79-bf2a-47fc-a056-1adf54a91502",
+          "exampleItem": "Você vai jogar esses potes fora ou vai guardar todos eles?",
+          "intent": "jogar esses potes fora"
+        },
+        {
+          "id": "2978cc2c-381f-4cbe-8339-38fbb8a7d7e8",
+          "exampleItem": "Acho que joguei minha chave fora sem querer.",
+          "intent": "joguei minha chave fora"
+        },
+        {
+          "id": "473fb1ff-904c-4cc5-9493-e7372c2ab130",
+          "exampleItem": "O leite azedou. Vou jogar fora o que sobrou.",
+          "intent": "jogar fora"
+        },
+        {
+          "id": "38e06d7b-44bd-4cec-8037-b98cd8de56fd",
+          "exampleItem": "Já terminei de ler a revista. Pode jogar fora.",
+          "intent": "jogar fora"
+        },
+        {
+          "id": "b5c196b8-5d8e-4bdb-b590-d4b4a611464f",
+          "exampleItem": "Esses papéis são meus. Não jogue fora ainda.",
+          "intent": "jogue fora"
+        },
+        {
+          "id": "8926568f-5891-4575-8e17-b49727724bd3",
+          "exampleItem": "Por que você está jogando comida fora?",
+          "intent": "jogando comida fora"
+        },
+        {
+          "id": "a257db28-04fd-4cf9-8bbf-da7d586a097a",
+          "exampleItem": "Minha mãe nunca joga nada fora.",
+          "intent": "joga nada fora"
+        },
+        {
+          "id": "e8145a99-d7c7-45e8-b1c2-bfec975750fa",
+          "exampleItem": "A gente jogou o sofá velho fora antes da mudança.",
+          "intent": "jogou o sofá velho fora"
+        },
+        {
+          "id": "c7acdfea-a8c2-42eb-9898-53e569902315",
+          "exampleItem": "Se eu fosse você, jogaria esse cabo fora.",
+          "intent": "jogaria esse cabo fora"
+        },
+        {
+          "id": "fb89f864-7aab-47ef-a5df-9502a4db311e",
+          "exampleItem": "Você já tinha jogado a nota fiscal fora quando percebeu o defeito?",
+          "intent": "jogado a nota fiscal fora"
+        },
+        {
+          "id": "8c36549e-10e7-4952-b489-570dc90c08c6",
+          "exampleItem": "Jogue fora essa esponja velha, por favor.",
+          "intent": "Jogue fora"
+        },
+        {
+          "id": "166363bf-7f81-4e36-a6d0-899667bcc833",
+          "exampleItem": "Será que eles jogaram meus desenhos fora?",
+          "intent": "jogaram meus desenhos fora"
+        },
+        {
+          "id": "d0213b79-1c66-4aa2-b8ce-0d018b16ef3b",
+          "exampleItem": "Eu sempre jogo os envelopes fora depois de abrir as cartas.",
+          "intent": "jogo os envelopes fora"
+        },
+        {
+          "id": "ad5cf167-110f-40bb-b248-d10f55a85fa0",
+          "exampleItem": "Vamos jogar fora tudo o que estiver estragado.",
+          "intent": "jogar fora"
+        },
+        {
+          "id": "5425242a-b44a-4d3d-b2ef-3de5e15f5081",
+          "exampleItem": "Antes de jogar essa camiseta fora, veja se dá pra usar como pano de chão.",
+          "intent": "jogar essa camiseta fora"
         }
       ]
     }

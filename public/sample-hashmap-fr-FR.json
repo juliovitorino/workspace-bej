@@ -6,7 +6,7 @@
     "language": "fr-FR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1351,
+    "totalIntentions": 1352,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -59907,6 +59907,141 @@
         }
       ],
       "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "jogar-algo-fora-throw-something-away-f1b8da73-7bc9-4b3a-b398-3bf1c150473a",
+      "intention": "Jeter quelque chose / Mettre quelque chose à la poubelle",
+      "pattern": "jeter + objet / mettre + objet + à la poubelle",
+      "description": "Cette expression sert à dire que l'on se débarrasse de quelque chose devenu inutile, abîmé ou que l'on ne souhaite plus garder.",
+      "searchTerms": [
+        "jeter",
+        "jeter quelque chose",
+        "jeter ça",
+        "mettre à la poubelle",
+        "se débarrasser de",
+        "j'ai jeté",
+        "il a jeté",
+        "jette",
+        "jeter à la poubelle"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:jet(?:er|ons|ez|ais|ait|ions|iez|aient|é|ée|és|ées|ant)|jett(?:e|es|ent|erai|eras|era|erons|erez|eront|erais|erait|erions|eriez|eraient))(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])(?:mettre|mets|met|mettons|mettez|mettent|mis|mise|mises|mettait|mettais|mettaient)\\s+(?:[\\p{L}\\p{N}'’-]+\\s+){0,8}à\\s+la\\s+poubelle(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "verbe-à-particule",
+        "verbe-séparable",
+        "mise-au-rebut",
+        "objets",
+        "français-parlé",
+        "vie-quotidienne"
+      ],
+      "structure": "En français, « JETER QUELQUE CHOSE » ou « METTRE QUELQUE CHOSE À LA POUBELLE » signifie s'en débarrasser parce qu'on n'en veut plus. Avec un nom : « Jette la boîte » ou « Mets la boîte à la poubelle ». Contrairement au verbe à particule séparable anglais THROW AWAY, le verbe français « jeter » n'a pas de particule à déplacer. Avec un pronom à l'impératif affirmatif, placer le pronom après le verbe et le relier par un trait d'union : « Jette-le », « Jette-les ». À la forme négative, le pronom précède le verbe : « Ne le jette pas ». Au passé composé : « J'ai jeté le reçu ». Au plus-que-parfait : « Je l'avais déjà jeté ». Le participe passé est « jeté » ; avec un complément d'objet direct placé avant « avoir », il s'accorde : « La boîte, je l'ai déjà jetée ». Dans ce sens de mise au rebut, « jeter » se distingue du simple geste de lancer un objet ; le contexte précise qu'on ne veut plus le conserver.",
+      "category": "phrasal-verb",
+      "related": [],
+      "level": "A2",
+      "examples": [
+        {
+          "id": "b39e401d-d3bb-4be3-b90f-3dd98c147469",
+          "exampleItem": "Tu peux jeter cette boîte ?",
+          "intent": "jeter cette boîte"
+        },
+        {
+          "id": "30b2efd9-de45-43ec-a1b2-bf8c3da1ae47",
+          "exampleItem": "Ne jette pas le reçu. Je devrai peut-être échanger la chemise.",
+          "intent": "jette pas le reçu"
+        },
+        {
+          "id": "615b752c-078d-47dc-be9e-0bd019511cbc",
+          "exampleItem": "Qui a jeté l'emballage ?",
+          "intent": "jeté l'emballage"
+        },
+        {
+          "id": "60b175fc-5292-49e4-9ee0-952e9150119c",
+          "exampleItem": "J'ai jeté le journal d'hier.",
+          "intent": "jeté le journal d'hier"
+        },
+        {
+          "id": "524690b1-3822-4954-bae8-e01f062da2b3",
+          "exampleItem": "Je ne sais pas si je dois jeter ça.",
+          "intent": "jeter ça"
+        },
+        {
+          "id": "bf59be79-bf2a-47fc-a056-1adf54a91502",
+          "exampleItem": "Tu vas jeter ces pots ou tous les garder ?",
+          "intent": "jeter ces pots"
+        },
+        {
+          "id": "2978cc2c-381f-4cbe-8339-38fbb8a7d7e8",
+          "exampleItem": "Je crois que j'ai jeté ma clé sans faire exprès.",
+          "intent": "jeté ma clé"
+        },
+        {
+          "id": "473fb1ff-904c-4cc5-9493-e7372c2ab130",
+          "exampleItem": "Le lait a tourné. Je vais jeter ce qui reste.",
+          "intent": "jeter ce qui reste"
+        },
+        {
+          "id": "38e06d7b-44bd-4cec-8037-b98cd8de56fd",
+          "exampleItem": "J'ai fini de lire le magazine. Tu peux le jeter.",
+          "intent": "jeter"
+        },
+        {
+          "id": "b5c196b8-5d8e-4bdb-b590-d4b4a611464f",
+          "exampleItem": "Ces papiers sont à moi. Ne les jette pas encore.",
+          "intent": "jette"
+        },
+        {
+          "id": "8926568f-5891-4575-8e17-b49727724bd3",
+          "exampleItem": "Pourquoi est-ce que tu jettes de la nourriture ?",
+          "intent": "jettes de la nourriture"
+        },
+        {
+          "id": "a257db28-04fd-4cf9-8bbf-da7d586a097a",
+          "exampleItem": "Ma mère ne jette jamais rien.",
+          "intent": "jette jamais rien"
+        },
+        {
+          "id": "e8145a99-d7c7-45e8-b1c2-bfec975750fa",
+          "exampleItem": "On a jeté le vieux canapé avant le déménagement.",
+          "intent": "jeté le vieux canapé"
+        },
+        {
+          "id": "c7acdfea-a8c2-42eb-9898-53e569902315",
+          "exampleItem": "À ta place, je jetterais ce câble.",
+          "intent": "jetterais ce câble"
+        },
+        {
+          "id": "fb89f864-7aab-47ef-a5df-9502a4db311e",
+          "exampleItem": "Tu avais déjà jeté la facture quand tu as remarqué le défaut ?",
+          "intent": "jeté la facture"
+        },
+        {
+          "id": "8c36549e-10e7-4952-b489-570dc90c08c6",
+          "exampleItem": "Jette cette vieille éponge, s'il te plaît.",
+          "intent": "Jette"
+        },
+        {
+          "id": "166363bf-7f81-4e36-a6d0-899667bcc833",
+          "exampleItem": "Tu crois qu'ils ont jeté mes dessins ?",
+          "intent": "jeté mes dessins"
+        },
+        {
+          "id": "d0213b79-1c66-4aa2-b8ce-0d018b16ef3b",
+          "exampleItem": "Je jette toujours les enveloppes après avoir ouvert les lettres.",
+          "intent": "jette toujours les enveloppes"
+        },
+        {
+          "id": "ad5cf167-110f-40bb-b248-d10f55a85fa0",
+          "exampleItem": "Nous allons jeter tout ce qui est abîmé.",
+          "intent": "jeter"
+        },
+        {
+          "id": "5425242a-b44a-4d3d-b2ef-3de5e15f5081",
+          "exampleItem": "Avant de jeter ce tee-shirt, regarde si tu peux t'en servir comme serpillière.",
+          "intent": "jeter ce tee-shirt"
+        }
+      ]
     }
   ]
 }
