@@ -188,9 +188,35 @@ function PhraseIcon(){
     <rect x="2" y="3" width="20" height="18" rx="3"/><path d="M7 9V7h10v2M12 7v10M9 17h6"/>
   </svg>;
 }
-function associatePhrase(item:VideoTextOverlay,startSeconds:number):VideoTextOverlay {
+function phraseDuration(item:VideoTextOverlay){
+  return Number((item.endSeconds-item.startSeconds).toFixed(4));
+}
+function movePhrase(item:VideoTextOverlay,startSeconds:number,linkedToCue:boolean):VideoTextOverlay {
   const duration=item.endSeconds-item.startSeconds;
-  return {...item,linkedToCue:true,startSeconds,endSeconds:startSeconds+duration};
+  return {...item,linkedToCue,startSeconds,endSeconds:startSeconds+duration};
+}
+function parsePhraseDuration(raw:string){
+  const value=raw.trim().replace(",",".");
+  const seconds=Number(value);
+  return /^(?:\d+(?:\.\d{1,4})?|\.\d{1,4})$/.test(value)&&Number.isFinite(seconds)&&seconds>0?seconds:null;
+}
+function PhraseDurationInput({seconds,onCommit}:{seconds:number;onCommit:(value:number)=>void}){
+  const [draft,setDraft]=useState(String(seconds));
+  const [invalid,setInvalid]=useState(false);
+  useEffect(()=>{setDraft(String(seconds));setInvalid(false);},[seconds]);
+  function commit(){
+    const duration=parsePhraseDuration(draft);
+    setInvalid(duration===null);
+    setDraft(String(duration??seconds));
+    if(duration!==null&&duration!==seconds)onCommit(duration);
+  }
+  return <label>Duração (s)
+    <input type="text" inputMode="decimal" aria-label="Duração da frase em segundos" value={draft}
+      onChange={event=>{setDraft(event.target.value);setInvalid(false);}} onBlur={commit}
+      onKeyDown={event=>{if(event.key==="Enter")event.currentTarget.blur();}}
+      style={{display:"block",width:"7rem"}}/>
+    {invalid&&<small role="alert">Duração anterior mantida. Use um valor positivo com até 4 casas decimais.</small>}
+  </label>;
 }
 function BrollIcon(){
   return (
@@ -1032,9 +1058,9 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
                 requestAnimationFrame(()=>{field.focus();field.setSelectionRange(start+1,start+1);});
               }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 10 4 15l5 5"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg></button>
               <div style={{display:"flex",flexWrap:"wrap",gap:"0.75rem",marginTop:"0.5rem"}}>
-                <label>Início (HH:MM:SS.ffff)<OverlayTimeInput label="Início da frase" seconds={item.startSeconds} onCommit={startSeconds=>{if(startSeconds!==item.startSeconds)update({startSeconds,linkedToCue:false});}}/></label>
+                <label>Início (HH:MM:SS.ffff)<OverlayTimeInput label="Início da frase" seconds={item.startSeconds} onCommit={startSeconds=>{if(startSeconds!==item.startSeconds)update(movePhrase(item,startSeconds,false));}}/></label>
+                <PhraseDurationInput seconds={phraseDuration(item)} onCommit={duration=>update({endSeconds:item.startSeconds+duration})}/>
                 {item.linkedToCue&&<button type="button" className="secondary-button" onClick={()=>update({linkedToCue:false})}>Desvincular da legenda</button>}
-                <label>Fim (HH:MM:SS.ffff)<OverlayTimeInput label="Fim da frase" seconds={item.endSeconds} onCommit={endSeconds=>update({endSeconds})}/></label>
                 <label>X (%)<input type="number" min={0} max={100} style={{display:"block",width:"5rem"}} value={item.xPercent} onChange={e=>update({xPercent:Number(e.target.value)})}/></label>
                 <label>Y (%)<input type="number" min={0} max={100} style={{display:"block",width:"5rem"}} value={item.yPercent} onChange={e=>update({yPercent:Number(e.target.value)})}/></label>
                 <label>Tamanho da fonte<input type="number" min={20} max={100} style={{display:"block",width:"6rem"}} value={item.fontSize} onChange={e=>update({fontSize:Number(e.target.value)})}/></label>
@@ -1202,12 +1228,12 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               const valid=item.text.trim()&&item.endSeconds>item.startSeconds;
               return <button key={i} type="button" disabled={generating||!valid}
                 onClick={()=>{
-                  setTextOverlays(items=>items.map((entry,j)=>j===i?associatePhrase(entry,phraseStart):entry));
+                  setTextOverlays(items=>items.map((entry,j)=>j===i?movePhrase(entry,phraseStart,true):entry));
                   phrasePicker.current?.close();
                 }}
                 style={{display:"block",width:"100%",padding:"0.65rem",marginTop:"0.45rem",borderRadius:"8px",textAlign:"left",color:"inherit",background:"#0f172a",border:selected?"2px solid #4ade80":"1px solid #475569",overflowWrap:"anywhere"}}>
                 <strong style={{whiteSpace:"pre-wrap"}}>{i+1}. {item.text||"Frase sem texto"}</strong><br/>
-                <small>{!valid?"Revise o texto e a duração":selected?"Já começa aqui":formatOverlayTime(item.startSeconds)} · {Number((item.endSeconds-item.startSeconds).toFixed(4))} s</small>
+                <small>{!valid?"Revise o texto e a duração":selected?"Já começa aqui":formatOverlayTime(item.startSeconds)} · {phraseDuration(item)} s</small>
               </button>;
             })}
           </dialog>
