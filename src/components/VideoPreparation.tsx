@@ -219,6 +219,22 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [usagePatternStartText, setUsagePatternStartText] = useState("00:00");
   const [usagePatternDuration, setUsagePatternDuration] = useState(5);
   const [imageOverlays, setImageOverlays] = useState<VideoImageOverlay[]>([]);
+  // Keep editor state out of the exported project, including repeated uses of one file.
+  const [brollRows,setBrollRows]=useState<{id:string;open:boolean}[]>([]);
+  function loadBrolls(items:VideoImageOverlay[]){
+    setImageOverlays(items);
+    setBrollRows(items.map(()=>({id:crypto.randomUUID(),open:false})));
+  }
+  function toggleBrollRow(index:number){
+    setBrollRows(rows=>rows.map((row,i)=>i===index?{...row,open:!row.open}:row));
+  }
+  function expandBrolls(open:boolean){
+    setBrollRows(rows=>rows.map(row=>({...row,open})));
+  }
+  function removeBroll(index:number){
+    setBrollRows(rows=>rows.filter((_,i)=>i!==index));
+    setImageOverlays(items=>items.filter((_,i)=>i!==index));
+  }
   const brollPicker=useRef<HTMLDialogElement>(null);
   const [brollStart,setBrollStart]=useState<number|null>(null);
   const [textOverlays, setTextOverlays] = useState<VideoTextOverlay[]>([]);
@@ -481,6 +497,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     setImageOverlays(current => current.map((item, i) => i === index ? { ...item, ...patch } : item));
   }
   function addOverlay(name: string, element = false) {
+    const row={id:crypto.randomUUID(),open:true};
+    setBrollRows(rows=>[...rows,row]);
     setImageOverlays(current => [...current, { filename: name, startSeconds: 0, durationSeconds: 5, position: "center", widthPercent: 70, layout: element ? "element" : "split", elementX: 50, elementY: 50, elementScale: 100, elementOpacity: 100, splitPercent: 40, splitPosition: horizontal ? "left" : "top", protectFromSilenceCuts:true }]);
   }
   useEffect(() => { void refreshImages(); }, []);
@@ -595,7 +613,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     setUsagePatternStart(entry.usagePatternStart ?? 0);
     setUsagePatternStartText(formatMinutesSeconds(entry.usagePatternStart ?? 0));
     setUsagePatternDuration(entry.usagePatternDuration ?? 5);
-    setImageOverlays(entry.imageOverlays ?? []);
+    loadBrolls(entry.imageOverlays ?? []);
     setTextOverlays(entry.textOverlays ?? []);
     setSubtitleSafeArea(entry.subtitleSafeArea ?? {preset:"legacy",bottomPercent:13});
     setTimelineCuts(entry.timelineCuts ?? []);
@@ -832,7 +850,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       setUsagePatternStart(incoming.usagePatternStart ?? 0);
       setUsagePatternStartText(formatMinutesSeconds(incoming.usagePatternStart ?? 0));
       setUsagePatternDuration(incoming.usagePatternDuration ?? 5);
-      setImageOverlays(incoming.imageOverlays ?? []);
+      loadBrolls(incoming.imageOverlays ?? []);
       setTextOverlays(incoming.textOverlays ?? []);
     setSubtitleSafeArea(incoming.subtitleSafeArea ?? {preset:"legacy",bottomPercent:13});
       setTimelineCuts(incoming.timelineCuts ?? []);
@@ -920,7 +938,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <p>{horizontal ? "Cole o roteiro do vídeo horizontal ou gere um roteiro a partir da gravação com Whisper." : "Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção."}</p>
         <label htmlFor="bej-video-existing">{horizontal ? "Produções deste vídeo" : "Produções desta intenção"}</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
-          if (!event.target.value) { draftIdentity.current=null; resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);setImportedSubtitleReview(null);setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setImageOverlays([]); setTextOverlays([]); setSubtitleSafeArea({preset:"universal",bottomPercent:28}); setTimelineCuts([]); setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
+          if (!event.target.value) { draftIdentity.current=null; resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);setImportedSubtitleReview(null);setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); loadBrolls([]); setTextOverlays([]); setSubtitleSafeArea({preset:"universal",bottomPercent:28}); setTimelineCuts([]); setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
         }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
           <option value="">Nova produção</option>
@@ -1055,9 +1073,36 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
                {/\.png$/i.test(name) && <button type="button" className="secondary-button" onClick={() => addOverlay(name, true)} style={{marginTop:"0.4rem"}}>+ Pos(X,Y)</button>}
             </div>)}
           </div>
-          {imageOverlays.map((overlay, index) => <div key={index} style={{ borderTop: "1px solid #888", paddingTop: "0.75rem", marginTop: "0.75rem" }}>
-            <strong>{index + 1}. {overlay.filename}</strong>
-            {!localImages.includes(overlay.filename) && <span> — verifique se a mídia existe neste computador</span>}
+          {imageOverlays.length>0&&<div style={{display:"flex",alignItems:"center",gap:"0.5rem",marginTop:"1rem"}}>
+            <strong style={{flex:1}}>B-rolls configurados ({imageOverlays.length})</strong>
+            {[true,false].map(open=>{
+              const label=open?"Expandir todos os B-rolls":"Recolher todos os B-rolls";
+              return <button key={label} type="button" className="secondary-button" title={label} aria-label={label}
+                disabled={brollRows.every(row=>row.open===open)} onClick={()=>expandBrolls(open)}
+                style={{display:"inline-flex",padding:"0.45rem"}}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{transform:open?"none":"rotate(180deg)"}}>
+                  <path d="m6 5 6 6 6-6m-12 8 6 6 6-6"/>
+                </svg>
+              </button>;
+            })}
+          </div>}
+          {imageOverlays.map((overlay,index)=>{
+            const row=brollRows[index];
+            return <div key={row.id} style={{borderTop:"1px solid #777",marginTop:"0.5rem"}}>
+              <button type="button" aria-expanded={row.open} aria-controls={"broll-"+row.id} onClick={()=>toggleBrollRow(index)}
+                style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",gap:"0.5rem",padding:"0.75rem 0",background:"transparent",color:"inherit",border:0,textAlign:"left",cursor:"pointer"}}>
+                <span style={{minWidth:0,overflowWrap:"anywhere",whiteSpace:"normal"}}>
+                  <strong>{index+1}. {overlay.filename}</strong>
+                  <small style={{display:"block",marginTop:"0.25rem"}}>Início {formatTimelineTime(overlay.startSeconds)} · Duração {overlay.durationSeconds} s</small>
+                  {!localImages.includes(overlay.filename)&&<small>Verifique se a mídia existe neste computador.</small>}
+                </span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{flexShrink:0,transform:row.open?"rotate(180deg)":"none",transition:"transform .15s ease"}}>
+                  <path d="m6 9 6 6 6-6"/>
+                </svg>
+              </button>
+              <div id={"broll-"+row.id} hidden={!row.open}>
+
+
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "0.5rem" }}>
               <label>Início (hh:mm:ss)<OverlayStartTime seconds={overlay.startSeconds} onCommit={seconds => { updateOverlay(index, { startSeconds: seconds }); setError(""); }} onInvalid={() => setError("Início do B-roll inválido. Use hh:mm:ss, por exemplo 00:03:15.")}/></label>
               <label>Duração (s)<input type="number" min={0.1} max={600} step={0.1} value={overlay.durationSeconds} onChange={event => updateOverlay(index, { durationSeconds: Number(event.target.value) })} style={{ display: "block", width: "6rem" }}/></label>
@@ -1092,10 +1137,12 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               </>}
               </>}
             </div>
-            <button type="button" className="secondary-button" aria-label={"Remover imagem " + overlay.filename} title="Remover imagem" onClick={() => setImageOverlays(current => current.filter((_, i) => i !== index))} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "40px", height: "40px", padding: "8px", marginTop: "0.5rem" }}>
+            <button type="button" className="secondary-button" aria-label={"Remover imagem " + overlay.filename} title="Remover imagem" onClick={() => removeBroll(index)} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "40px", height: "40px", padding: "8px", marginTop: "0.5rem" }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" /><path d="M10 10v7M14 10v7" /></svg>
             </button>
-          </div>)}
+              </div>
+            </div>;
+          })}
           {imageOverlays.length > 0 && <p>Salve a produção ou exporte o projeto JSON para conservar os posicionamentos e tempos.</p>}
         </section></details>
         <details className="bej-studio-fold"><summary><span>✂️ Cortes de silêncio</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Configuração de cortes de silêncio" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
