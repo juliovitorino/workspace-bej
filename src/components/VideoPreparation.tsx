@@ -46,7 +46,7 @@ function OverlayTimeInput({seconds,onCommit,label}:{seconds:number;onCommit:(val
   const [draft,setDraft]=useState(()=>formatOverlayTime(seconds));
   const [invalid,setInvalid]=useState(false);
   useEffect(()=>{setDraft(formatOverlayTime(seconds));setInvalid(false);},[seconds]);
-  const commit=()=>{const value=parseOverlayTime(draft);if(value===null){setInvalid(true);return;}setInvalid(false);setDraft(formatOverlayTime(value));onCommit(value);};
+  const commit=()=>{if(draft===formatOverlayTime(seconds)){setInvalid(false);return;}const value=parseOverlayTime(draft);if(value===null){setInvalid(true);return;}setInvalid(false);setDraft(formatOverlayTime(value));onCommit(value);};
   return <input aria-label={label} aria-invalid={invalid} title="HH:MM:SS.ffff" style={{display:"block",width:"10.5rem",borderColor:invalid?"#ef4444":undefined}} value={draft} onChange={e=>setDraft(e.target.value)} onBlur={commit} onKeyDown={e=>{if(e.key==="Enter")e.currentTarget.blur();}}/>;
 }
 function overlayFontSize(text:string,requested:number,horizontal:boolean):number {
@@ -183,6 +183,15 @@ export function buildVideoEditingPrompt(production: Pick<Production, "title" | "
   ].join("\n");
 }
 
+function PhraseIcon(){
+  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="2" y="3" width="20" height="18" rx="3"/><path d="M7 9V7h10v2M12 7v10M9 17h6"/>
+  </svg>;
+}
+function associatePhrase(item:VideoTextOverlay,startSeconds:number):VideoTextOverlay {
+  const duration=item.endSeconds-item.startSeconds;
+  return {...item,linkedToCue:true,startSeconds,endSeconds:startSeconds+duration};
+}
 function BrollIcon(){
   return (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -260,14 +269,21 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [selections, setSelections] = useState<CutSelection[]>([]);
   const [subtitleCues,setSubtitleCues] = useState<SubtitleCue[]>([]);
   const [onlyBroll,setOnlyBroll]=useState(false);
+  const phrasePicker=useRef<HTMLDialogElement>(null);
+  const [phraseStart,setPhraseStart]=useState<number|null>(null);
+  const [onlyPhrases,setOnlyPhrases]=useState(false);
+  const phraseStarts=useMemo(()=>new Set(textOverlays.filter(item=>item.linkedToCue).map(item=>item.startSeconds)),[textOverlays]);
   const brollStarts=useMemo(()=>new Set(imageOverlays.map(item=>item.startSeconds)),[imageOverlays]);
   const visibleCues=useMemo(()=>subtitleCues
     .map((cue,index)=>({cue,index}))
-    .filter(({cue})=>!onlyBroll||brollStarts.has(cue.start)),[subtitleCues,onlyBroll,brollStarts]);
+    .filter(({cue})=>(!onlyBroll||brollStarts.has(cue.start))&&(!onlyPhrases||phraseStarts.has(cue.start))),
+    [subtitleCues,onlyBroll,brollStarts,onlyPhrases,phraseStarts]);
+  const phraseCount=onlyPhrases?subtitleCues.filter(cue=>phraseStarts.has(cue.start)).length:0;
+  const brollCount=onlyBroll?subtitleCues.filter(cue=>brollStarts.has(cue.start)).length:0;
   const subtitleHistory=useRef<{undo:SubtitleCue[][];redo:SubtitleCue[][]}>({undo:[],redo:[]});
   const [,setSubtitleHistoryVersion]=useState(0);
   function resetSubtitleHistory(){
-    setOnlyBroll(false);
+    setOnlyBroll(false);setOnlyPhrases(false);
     subtitleHistory.current={undo:[],redo:[]};
     setSubtitleHistoryVersion(v=>v+1);
   }
@@ -433,7 +449,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
 
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !brollPicker.current?.open) { event.stopImmediatePropagation(); onClose(); }
+      if (event.key === "Escape" && !brollPicker.current?.open && !phrasePicker.current?.open) { event.stopImmediatePropagation(); onClose(); }
     };
     window.addEventListener("keydown", listener, true);
     return () => window.removeEventListener("keydown", listener, true);
@@ -625,7 +641,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       try{
         const response=await fetch("http://127.0.0.1:4789/render-imported-subtitles",{
           method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts:[],finalManualCuts,silenceSettings,skipSilenceCuts})
+          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts:"",usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,skipSilenceCuts})
         });
         const result:{ok?:boolean;file?:string;note?:string;error?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização com legendas importadas.");
@@ -941,7 +957,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
 <small>Medidas aproximadas e ajustáveis. A margem afeta legendas renderizadas, não cortes nem áudio.</small></section></details>}
         <details className="bej-studio-fold"><summary><span>📝 Frases sobrepostas</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Frases sobrepostas" style={{margin:"1rem 0",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>📝 Frases sobrepostas · {horizontal ? "16:9" : "9:16"}</h3>
-          <p>Faixas de texto no tempo final do vídeo, após cortes e silêncios. Posição X/Y dentro da área protegida.</p>
+          <p>Tempos manuais usam o vídeo final. Frases associadas na revisão acompanham a legenda após os cortes. Alterar o início manualmente desfaz a associação.</p>
           <button type="button" className="secondary-button" disabled={textOverlays.length>=50} onClick={()=>setTextOverlays(v=>[...v,{text:"ON TOP OF THAT...",startSeconds:0,endSeconds:3.5,xPercent:50,yPercent:50,backgroundColor:"#C90019",textColor:"#FFFFFF",fontSize:60,fadeMs:0}])}>+ Adicionar frase</button>
           {textOverlays.length>0&&<div style={{marginTop:"1rem",padding:"0.75rem",border:"1px solid #64748b",borderRadius:"8px"}}>
             <strong>Prévia geral · {textOverlays.length} frase(s)</strong>
@@ -990,7 +1006,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
                 requestAnimationFrame(()=>{field.focus();field.setSelectionRange(start+1,start+1);});
               }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 10 4 15l5 5"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg></button>
               <div style={{display:"flex",flexWrap:"wrap",gap:"0.75rem",marginTop:"0.5rem"}}>
-                <label>Início (HH:MM:SS.ffff)<OverlayTimeInput label="Início da frase" seconds={item.startSeconds} onCommit={startSeconds=>update({startSeconds})}/></label>
+                <label>Início (HH:MM:SS.ffff)<OverlayTimeInput label="Início da frase" seconds={item.startSeconds} onCommit={startSeconds=>{if(startSeconds!==item.startSeconds)update({startSeconds,linkedToCue:false});}}/></label>
+                {item.linkedToCue&&<button type="button" className="secondary-button" onClick={()=>update({linkedToCue:false})}>Desvincular da legenda</button>}
                 <label>Fim (HH:MM:SS.ffff)<OverlayTimeInput label="Fim da frase" seconds={item.endSeconds} onCommit={endSeconds=>update({endSeconds})}/></label>
                 <label>X (%)<input type="number" min={0} max={100} style={{display:"block",width:"5rem"}} value={item.xPercent} onChange={e=>update({xPercent:Number(e.target.value)})}/></label>
                 <label>Y (%)<input type="number" min={0} max={100} style={{display:"block",width:"5rem"}} value={item.yPercent} onChange={e=>update({yPercent:Number(e.target.value)})}/></label>
@@ -1085,7 +1102,13 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
                 aria-label="Filtrar legendas com B-roll" aria-pressed={onlyBroll} onClick={()=>setOnlyBroll(active=>!active)}
                 style={{display:"inline-flex",alignItems:"center",justifyContent:"center",gap:"0.3rem",minWidth:"38px",height:"38px",padding:"7px",color:onlyBroll?"#4ade80":undefined}}>
                 <BrollIcon/>
-                {onlyBroll&&<small aria-live="polite">{visibleCues.length}/{subtitleCues.length}</small>}
+                {onlyBroll&&<small aria-live="polite">{brollCount}/{subtitleCues.length}</small>}
+              </button>
+              <button type="button" className="secondary-button" title={onlyPhrases?"Mostrar todas as legendas":"Mostrar somente legendas com frases sobrepostas"}
+                aria-label="Filtrar legendas com frases sobrepostas" aria-pressed={onlyPhrases} onClick={()=>setOnlyPhrases(active=>!active)}
+                style={{display:"inline-flex",alignItems:"center",justifyContent:"center",gap:"0.3rem",minWidth:"38px",height:"38px",padding:"7px",color:onlyPhrases?"#4ade80":undefined}}>
+                <PhraseIcon/>
+                {onlyPhrases&&<small aria-live="polite">{phraseCount}/{subtitleCues.length}</small>}
               </button>
               <button type="button" className="secondary-button" title="Desfazer alteração" aria-label="Desfazer alteração da legenda" disabled={generating||subtitleHistory.current.undo.length===0} onClick={undoSubtitleEdit} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"38px",height:"38px",padding:"7px"}}>
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 1 3 6"/></svg>
@@ -1098,6 +1121,27 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           <p>Edite o texto e personalize a posição (inferior, centro, superior) e as cores de cada legenda. Os tempos originais são preservados. Use o reprodutor para escutar os trechos.</p>
           {editingImportedSubtitles&&!subtitlePreview&&<button type="button" className="secondary-button" disabled={preparingImportedPreview||generating} onClick={()=>void prepareImportedPreview()}>{preparingImportedPreview?"⏳ Preparando prévia...":"▶ Gerar prévia para revisão (sem Whisper)"}</button>}
            {subtitlePreview&&<video controls preload="metadata" src={subtitlePreview} onTimeUpdate={event=>{if(playingCueEnd!==null&&event.currentTarget.currentTime>=playingCueEnd){event.currentTarget.pause();setPlayingCueEnd(null);}}} style={{width:"100%",maxHeight:"260px"}} />}
+          <dialog ref={phrasePicker} aria-label="Associar frase sobreposta" onClose={()=>setPhraseStart(null)}
+            style={{width:"min(420px,90vw)",maxHeight:"75vh",overflowY:"auto",boxSizing:"border-box",border:"1px solid #64748b",borderRadius:"12px",background:"#182438",color:"#f8fafc",padding:"1rem"}}>
+            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"0.5rem"}}>
+              <strong>Associar frase sobreposta {phraseStart!==null&&"em "+formatTimelineTime(phraseStart)}</strong>
+              <button type="button" className="secondary-button" onClick={()=>phrasePicker.current?.close()}>Cancelar</button>
+            </div>
+            <p>{textOverlays.length?"Escolha a frase. A duração e o estilo serão mantidos.":"Cadastre uma frase na seção Frases sobrepostas."}</p>
+            {phraseStart!==null&&textOverlays.map((item,i)=>{
+              const selected=item.linkedToCue&&item.startSeconds===phraseStart;
+              const valid=item.text.trim()&&item.endSeconds>item.startSeconds;
+              return <button key={i} type="button" disabled={generating||!valid}
+                onClick={()=>{
+                  setTextOverlays(items=>items.map((entry,j)=>j===i?associatePhrase(entry,phraseStart):entry));
+                  phrasePicker.current?.close();
+                }}
+                style={{display:"block",width:"100%",padding:"0.65rem",marginTop:"0.45rem",borderRadius:"8px",textAlign:"left",color:"inherit",background:"#0f172a",border:selected?"2px solid #4ade80":"1px solid #475569",overflowWrap:"anywhere"}}>
+                <strong style={{whiteSpace:"pre-wrap"}}>{i+1}. {item.text||"Frase sem texto"}</strong><br/>
+                <small>{!valid?"Revise o texto e a duração":selected?"Já começa aqui":formatOverlayTime(item.startSeconds)} · {Number((item.endSeconds-item.startSeconds).toFixed(4))} s</small>
+              </button>;
+            })}
+          </dialog>
           <dialog ref={brollPicker} aria-label="Associar B-roll" onClose={()=>setBrollStart(null)}
             style={{width:"min(420px,90vw)",maxHeight:"75vh",overflowY:"auto",boxSizing:"border-box",border:"1px solid #64748b",borderRadius:"12px",background:"#182438",color:"#f8fafc",padding:"1rem"}}>
             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"0.5rem"}}>
@@ -1120,7 +1164,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             })}
           </dialog>
           <div style={{maxHeight:"420px",overflowY:"auto"}}>
-            {onlyBroll && visibleCues.length===0 && <p role="status">Nenhuma legenda com B-roll associado. Desative o filtro para ver todas.</p>}
+            {(onlyBroll||onlyPhrases)&&<p role="status">{visibleCues.length===0?"Nenhuma legenda corresponde aos filtros.":onlyBroll&&onlyPhrases?visibleCues.length+" com B-roll e frase sobreposta.":null}</p>}
             {visibleCues.map(({cue,index})=><div key={index} style={{display:"flex",gap:"0.5rem",alignItems:"center",padding:"0.4rem 0",borderBottom:"1px solid #777",borderRadius:"5px",background:findCueCut(cue)?"rgba(239,68,68,0.16)":undefined}}>
               <button type="button" title="Ouvir trecho" onClick={()=>{
                 const player=document.querySelector<HTMLVideoElement>('video[src^="http://127.0.0.1:4789/subtitle-preview/"],video[src^="http://127.0.0.1:4789/imported-preview/"]');
@@ -1153,6 +1197,12 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
                     onClick={()=>{setBrollStart(cue.start);brollPicker.current?.showModal();}}
                     style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",background:"transparent",cursor:"pointer",color:brollStarts.has(cue.start)?"#4ade80":"inherit"}}>
                     <BrollIcon/>
+                  </button>
+                  <button type="button" title="Associar frase sobreposta" aria-label={"Associar frase sobreposta à legenda "+(index+1)}
+                    disabled={generating} aria-haspopup="dialog"
+                    onClick={()=>{setPhraseStart(cue.start);phrasePicker.current?.showModal();}}
+                    style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",background:"transparent",cursor:"pointer",color:phraseStarts.has(cue.start)?"#4ade80":"inherit"}}>
+                    <PhraseIcon/>
                   </button>
                   </span>
                   <span style={{display:"flex",alignItems:"center",gap:"0.45rem",flexWrap:"wrap",marginTop:"0.25rem",fontSize:"0.75rem"}}>
