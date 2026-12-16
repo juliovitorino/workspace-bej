@@ -1,5 +1,53 @@
 import { extractHighlights, normalizeTimelineCuts, normalizeFinalManualCuts, toVideoProject, type VideoProject, type VideoImageOverlay, type VideoTextOverlay, type SubtitleSafeArea } from "../services/videoProject";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useId, useEffect, useMemo, useRef, useState } from "react";
+
+function CueOptions({number, children}: {number:number; children:ReactNode}) {
+  const id = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const [open,setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const popup = panel.current;
+    const close = () => popup?.hidePopover();
+    const scroll = (event:Event) => {
+      if (event.target !== popup) close();
+    };
+    document.addEventListener("scroll",scroll,true);
+    window.addEventListener("resize",close);
+    return () => {
+      document.removeEventListener("scroll",scroll,true);
+      window.removeEventListener("resize",close);
+    };
+  },[open]);
+
+  function position() {
+    const popup = panel.current;
+    if (!popup || !trigger.current) return;
+    const rect = trigger.current.getBoundingClientRect();
+    const below = window.innerHeight - rect.bottom;
+    const above = below < 300 && rect.top > below;
+    popup.style.left = Math.max(8,Math.min(rect.right,window.innerWidth-8)-260)+"px";
+    popup.style.top = above ? "auto" : rect.bottom+4+"px";
+    popup.style.bottom = above ? window.innerHeight-rect.top+4+"px" : "auto";
+    popup.style.maxHeight = Math.max(80,(above ? rect.top : below)-12)+"px";
+  }
+
+  return <>
+    <button type="button" ref={trigger} popoverTarget={id} onClick={position}
+      title="Mais opções da legenda" aria-label={"Mais opções da legenda "+number}
+      aria-expanded={open} className="secondary-button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+      </svg>
+    </button>
+    <div ref={panel} id={id} popover="auto" className="bej-cue-options" role="group"
+      aria-label={"Opções da legenda "+number} onToggle={event=>setOpen(event.newState==="open")}>
+      {children}
+    </div>
+  </>;
+}
 
 interface SilenceSettings { minSilence: number; minCut: number; margin: number; }
 const NEW_SILENCE_DEFAULTS: SilenceSettings = { minSilence: 0.40, minCut: 0.25, margin: 0.15 };
@@ -1366,11 +1414,48 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             })}
           </dialog>
           <style>{`
+            .bej-cue-bar {
+              display: flex;
+              align-items: center;
+              flex-wrap: wrap;
+              gap: 2px 6px;
+              margin-bottom: 2px;
+            }
             .bej-cue-actions {
+              flex: 1 1 260px;
+              min-width: 0;
               display: grid;
-              grid-template-columns: repeat(6, minmax(0, 38px));
-              gap: 4px;
-              margin-bottom: 4px;
+              grid-template-columns: repeat(8,minmax(0,36px));
+              gap: 2px;
+            }
+            .bej-cue-options {
+              position: fixed;
+              inset: auto;
+              margin: 0;
+              box-sizing: border-box;
+              width: min(260px, 100vw - 16px);
+              overflow-y: auto;
+              padding: 8px;
+              background: #182438;
+              color: #f8fafc;
+              border: 1px solid #64748b;
+              border-radius: 12px;
+              box-shadow: 0 8px 28px #0006;
+            }
+            .bej-cue-options > button {
+              display: flex;
+              align-items: center;
+              width: 100%;
+              min-height: 36px;
+              gap: 10px;
+              font-size: .875rem;
+            }
+            .bej-cue-options > button:hover, .bej-cue-options > button:focus-visible {
+              background: #334155 !important;
+            }
+            .bej-cue-options > button[aria-pressed="true"]::after {
+              content: "✓";
+              margin-left: auto;
             }
             .bej-cue-actions > button {
               display: inline-flex;
@@ -1387,59 +1472,61 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             {!searchOpen&&onlyBroll&&onlyPhrases&&visibleCues.length>0&&<p role="status">{visibleCues.length} com B-roll e frase sobreposta.</p>}
             {visibleCues.map(({cue,index})=><div key={index} style={{display:"flex",gap:"0.5rem",alignItems:"center",padding:"0.4rem 0",borderBottom:"1px solid #777",borderRadius:"5px",background:findCueCut(cue)?"rgba(239,68,68,0.16)":undefined}}>
               <div style={{flex:1,minWidth:0}}>
-                <div style={{fontSize:"0.8rem",fontVariantNumeric:"tabular-nums",marginBottom:"0.3rem"}}>
-                  {formatFinalTime(cue.start)} – {formatFinalTime(cue.end)}
+                <div className="bej-cue-bar">
+                  <button type="button" title="Copiar intervalo para corte" aria-label={"Copiar intervalo "+formatFinalTime(cue.start)+"-"+formatFinalTime(cue.end)} onClick={()=>void copyCueRange(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem 0",gap:"4px",fontSize:"0.78rem",fontVariantNumeric:"tabular-nums",whiteSpace:"nowrap",border:"none",background:"transparent",color:"inherit",cursor:"pointer"}}>{formatFinalTime(cue.start)} – {formatFinalTime(cue.end)}{copiedCueIndex===index?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>}</button>
+                  <div className="bej-cue-actions" role="group" aria-label={"Edição da legenda "+(index+1)}>
+                    <button type="button" title="Ouvir trecho" aria-label={"Ouvir trecho "+(index+1)} disabled={!subtitlePreview} onClick={()=>playCue(cue)}>▶</button>
+                    <button type="button" title={findCueCut(cue)?"Desfazer corte":"Adicionar à fila de cortes"} aria-label={(findCueCut(cue)?"Desfazer corte ":"Adicionar corte ")+formatFinalTime(cue.start)+"-"+formatFinalTime(cue.end)} disabled={generating} onClick={()=>toggleSubtitleCut(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem",border:"none",background:"transparent",color:"inherit",cursor:generating?"default":"pointer",opacity:findCueCut(cue)&&addedCueIndex!==index?0.65:1}}>{findCueCut(cue)?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4 3 10l6 6M3 10h12a6 6 0 0 1 6 6v3"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M14 10l6-6M8.1 15.9 10 14"/></svg>}</button>
+                    <button type="button" title="Copiar texto da legenda" aria-label={"Copiar texto da legenda "+(index+1)} onClick={()=>void copyCueText(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem",border:"none",background:"transparent",color:"inherit",cursor:"pointer"}}>{copiedTextCueIndex===index?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>}</button>
+                    <button type="button" className="secondary-button" disabled={generating} title="Colar texto nesta legenda" aria-label={"Colar texto na legenda "+(index+1)} onClick={()=>void pasteSubtitleText(index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"34px",height:"34px",padding:"6px",flexShrink:0}}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6"/></svg>
+                    </button>
+                    <button type="button" className="secondary-button" title="Apagar texto da legenda" aria-label={"Apagar texto da legenda "+(index+1)}
+                      disabled={generating||!cue.text}
+                      onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,text:""}:item))}
+                      style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"34px",height:"34px",padding:"6px",flexShrink:0}}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M7 20 2.8 15.8a2 2 0 0 1 0-2.8L13 2.8a2 2 0 0 1 2.8 0l5.4 5.4a2 2 0 0 1 0 2.8L12.2 20H7ZM7 9l8.2 8.2M12 20h10"/>
+                      </svg>
+                    </button>
+                    <button type="button" title="Associar B-roll" aria-label={"Associar B-roll à legenda "+(index+1)}
+                      disabled={generating} aria-haspopup="dialog"
+                      onClick={()=>{setBrollStart(cue.start);brollPicker.current?.showModal();}}
+                      style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",background:"transparent",cursor:"pointer",color:brollStarts.has(cue.start)?"#4ade80":"inherit"}}>
+                      <BrollIcon/>
+                    </button>
+                    <button type="button" title="Associar frase sobreposta" aria-label={"Associar frase sobreposta à legenda "+(index+1)}
+                      disabled={generating} aria-haspopup="dialog"
+                      onClick={()=>{setPhraseStart(cue.start);phrasePicker.current?.showModal();}}
+                      style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",background:"transparent",cursor:"pointer",color:phraseStarts.has(cue.start)?"#4ade80":"inherit"}}>
+                      <PhraseIcon/>
+                    </button>
+                    <CueOptions number={index+1}>
+                      <button type="button" title={cue.simultaneousText!==undefined?"Ocultar texto simultâneo":"Adicionar texto simultâneo"} aria-label={cue.simultaneousText!==undefined?"Ocultar texto simultâneo da legenda "+(index+1):"Adicionar texto simultâneo à legenda "+(index+1)} aria-pressed={cue.simultaneousText!==undefined} disabled={generating} onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?(item.simultaneousText!==undefined?{...item,simultaneousText:undefined}:{...item,simultaneousText:""}):item))} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",borderRadius:"5px",background:cue.simultaneousText!==undefined?"rgba(234,179,8,0.18)":"transparent",color:"inherit",cursor:"pointer"}}>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/><path d="M11.5 14.5h6M14.5 11.5v6"/></svg> Texto simultâneo
+                      </button>
+                      <button type="button" disabled={generating} title={"Posição: "+(cue.position==="center"?"centro":cue.position==="top"?"superior":"inferior")+" — alternar"} aria-label={"Alternar posição da legenda "+(index+1)} onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,position:item.position==="center"?"top":item.position==="top"?"bottom":"center"}:item))} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",background:"transparent",color:"inherit",cursor:"pointer"}}>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" opacity=".45"/><path d={cue.position==="top"?"M7 7h10M10 10h4":cue.position==="center"?"M7 12h10M10 15h4":"M7 17h10M10 14h4"}/></svg> Posição · {cue.position==="center"?"Centro":cue.position==="top"?"Superior":"Inferior"}
+                      </button>
+                      <button type="button" disabled={generating} title={cue.reverseStyle?"Estilo reverso ativo — voltar ao normal":"Inverter cores da legenda"} aria-label={"Alternar cores da legenda "+(index+1)} aria-pressed={cue.reverseStyle===true} onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,reverseStyle:!item.reverseStyle}:item))} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",borderRadius:"5px",background:cue.reverseStyle?"rgba(234,179,8,.2)":"transparent",color:"inherit",cursor:"pointer"}}>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill={cue.reverseStyle?"currentColor":"none"}/></svg> Inverter cores
+                      </button>
+                      <button type="button" disabled={generating} title={cue.uppercase?"Restaurar letras originais":"Exibir em MAIÚSCULAS"} aria-label={"Alternar maiúsculas da legenda "+(index+1)} aria-pressed={cue.uppercase===true} onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,uppercase:!item.uppercase}:item))} style={{border:"none",borderRadius:"5px",padding:"0.25rem",background:cue.uppercase?"rgba(234,179,8,.2)":"transparent",color:"inherit",cursor:"pointer",fontWeight:700}}><span>AA</span> Maiúsculas</button>
+                      <span style={{display:"flex",alignItems:"center",gap:"0.45rem",flexWrap:"wrap",borderTop:"1px solid #475569",marginTop:"6px",paddingTop:"8px",fontSize:"0.75rem"}}>
+                        {cue.reverseStyle&&<label style={{display:"inline-flex",alignItems:"center",gap:"0.25rem"}} title="Cor do fundo reverso">
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-2-2-3-4-3h-2a2 2 0 0 1-2-2V5a2 2 0 0 0-1-2Z"/><circle cx="7" cy="12" r="1"/><circle cx="11" cy="17" r="1"/><circle cx="8" cy="7" r="1"/></svg>
+                          Fundo <input type="color" disabled={generating} value={cue.reverseBackgroundColor??"#000000"} aria-label={"Cor de fundo reverso da legenda "+(index+1)} onChange={event=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,reverseBackgroundColor:event.target.value}:item))} style={{width:"32px",height:"24px",padding:0,cursor:"pointer"}}/>
+                        </label>}
+                        <label style={{display:"inline-flex",alignItems:"center",gap:"0.25rem"}} title="Tamanho individual da legenda">
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 6h12M9 6v13M5 19h8M16 12h6M19 12v7M17 19h4"/></svg>
+                          Fonte <input type="range" min="28" max="88" step="2" disabled={generating} value={cue.fontSize??52} onChange={event=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,fontSize:Number(event.target.value)}:item))} style={{width:"100px"}}/>
+                          <strong>{cue.fontSize??52}px</strong>
+                          {cue.fontSize!==undefined&&<button type="button" disabled={generating} title="Restaurar fonte padrão" onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,fontSize:undefined}:item))} style={{border:0,background:"transparent",color:"inherit",cursor:"pointer"}}>↺</button>}
+                        </label>
+                      </span>
+                    </CueOptions>
+                  </div>
                 </div>
-                <div className="bej-cue-actions" role="group" aria-label={"Edição da legenda "+(index+1)}>
-                  <button type="button" title="Ouvir trecho" aria-label={"Ouvir trecho "+(index+1)} disabled={!subtitlePreview} onClick={()=>playCue(cue)}>▶</button>
-                  <button type="button" title="Copiar intervalo para corte" aria-label={"Copiar intervalo "+formatFinalTime(cue.start)+"-"+formatFinalTime(cue.end)} onClick={()=>void copyCueRange(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem",border:"none",background:"transparent",color:"inherit",cursor:"pointer"}}>{copiedCueIndex===index?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>}</button><button type="button" title={findCueCut(cue)?"Desfazer corte":"Adicionar à fila de cortes"} aria-label={(findCueCut(cue)?"Desfazer corte ":"Adicionar corte ")+formatFinalTime(cue.start)+"-"+formatFinalTime(cue.end)} disabled={generating} onClick={()=>toggleSubtitleCut(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem",border:"none",background:"transparent",color:"inherit",cursor:generating?"default":"pointer",opacity:findCueCut(cue)&&addedCueIndex!==index?0.65:1}}>{findCueCut(cue)?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4 3 10l6 6M3 10h12a6 6 0 0 1 6 6v3"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M14 10l6-6M8.1 15.9 10 14"/></svg>}</button><button type="button" title="Copiar texto da legenda" aria-label={"Copiar texto da legenda "+(index+1)} onClick={()=>void copyCueText(cue,index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.15rem",border:"none",background:"transparent",color:"inherit",cursor:"pointer"}}>{copiedTextCueIndex===index?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>}</button>                  <button type="button" className="secondary-button" disabled={generating} title="Colar texto nesta legenda" aria-label={"Colar texto na legenda "+(index+1)} onClick={()=>void pasteSubtitleText(index)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"34px",height:"34px",padding:"6px",flexShrink:0}}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6"/></svg>
-                  </button>
-                  <button type="button" className="secondary-button" title="Apagar texto da legenda" aria-label={"Apagar texto da legenda "+(index+1)}
-                    disabled={generating||!cue.text}
-                    onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,text:""}:item))}
-                    style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"34px",height:"34px",padding:"6px",flexShrink:0}}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M7 20 2.8 15.8a2 2 0 0 1 0-2.8L13 2.8a2 2 0 0 1 2.8 0l5.4 5.4a2 2 0 0 1 0 2.8L12.2 20H7ZM7 9l8.2 8.2M12 20h10"/>
-                    </svg>
-                  </button>
-                </div>
-                <div className="bej-cue-actions" role="group" aria-label={"Estilo e mídias da legenda "+(index+1)}>
-                  <button type="button" title={cue.simultaneousText!==undefined?"Ocultar texto simultâneo":"Adicionar texto simultâneo"} aria-label={cue.simultaneousText!==undefined?"Ocultar texto simultâneo da legenda "+(index+1):"Adicionar texto simultâneo à legenda "+(index+1)} aria-pressed={cue.simultaneousText!==undefined} disabled={generating} onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?(item.simultaneousText!==undefined?{...item,simultaneousText:undefined}:{...item,simultaneousText:""}):item))} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",borderRadius:"5px",background:cue.simultaneousText!==undefined?"rgba(234,179,8,0.18)":"transparent",color:"inherit",cursor:"pointer"}}>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/><path d="M11.5 14.5h6M14.5 11.5v6"/></svg>
-                  </button>
-                  <button type="button" disabled={generating} title={"Posição: "+(cue.position==="center"?"centro":cue.position==="top"?"superior":"inferior")+" — alternar"} aria-label={"Alternar posição da legenda "+(index+1)} onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,position:item.position==="center"?"top":item.position==="top"?"bottom":"center"}:item))} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",background:"transparent",color:"inherit",cursor:"pointer"}}>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" opacity=".45"/><path d={cue.position==="top"?"M7 7h10M10 10h4":cue.position==="center"?"M7 12h10M10 15h4":"M7 17h10M10 14h4"}/></svg>
-                  </button>
-                  <button type="button" disabled={generating} title={cue.reverseStyle?"Estilo reverso ativo — voltar ao normal":"Inverter cores da legenda"} aria-label={"Alternar cores da legenda "+(index+1)} aria-pressed={cue.reverseStyle===true} onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,reverseStyle:!item.reverseStyle}:item))} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",borderRadius:"5px",background:cue.reverseStyle?"rgba(234,179,8,.2)":"transparent",color:"inherit",cursor:"pointer"}}>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill={cue.reverseStyle?"currentColor":"none"}/></svg>
-                  </button>
-                  <button type="button" disabled={generating} title={cue.uppercase?"Restaurar letras originais":"Exibir em MAIÚSCULAS"} aria-label={"Alternar maiúsculas da legenda "+(index+1)} aria-pressed={cue.uppercase===true} onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,uppercase:!item.uppercase}:item))} style={{border:"none",borderRadius:"5px",padding:"0.25rem",background:cue.uppercase?"rgba(234,179,8,.2)":"transparent",color:"inherit",cursor:"pointer",fontWeight:700}}>AA</button>
-                  <button type="button" title="Associar B-roll" aria-label={"Associar B-roll à legenda "+(index+1)}
-                    disabled={generating} aria-haspopup="dialog"
-                    onClick={()=>{setBrollStart(cue.start);brollPicker.current?.showModal();}}
-                    style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",background:"transparent",cursor:"pointer",color:brollStarts.has(cue.start)?"#4ade80":"inherit"}}>
-                    <BrollIcon/>
-                  </button>
-                  <button type="button" title="Associar frase sobreposta" aria-label={"Associar frase sobreposta à legenda "+(index+1)}
-                    disabled={generating} aria-haspopup="dialog"
-                    onClick={()=>{setPhraseStart(cue.start);phrasePicker.current?.showModal();}}
-                    style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",background:"transparent",cursor:"pointer",color:phraseStarts.has(cue.start)?"#4ade80":"inherit"}}>
-                    <PhraseIcon/>
-                  </button>
-                </div>
-                  <span style={{display:"flex",alignItems:"center",gap:"0.45rem",flexWrap:"wrap",marginTop:"0.25rem",fontSize:"0.75rem"}}>
-                    {cue.reverseStyle&&<label style={{display:"inline-flex",alignItems:"center",gap:"0.25rem"}} title="Cor do fundo reverso">
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-2-2-3-4-3h-2a2 2 0 0 1-2-2V5a2 2 0 0 0-1-2Z"/><circle cx="7" cy="12" r="1"/><circle cx="11" cy="17" r="1"/><circle cx="8" cy="7" r="1"/></svg>
-                      Fundo <input type="color" disabled={generating} value={cue.reverseBackgroundColor??"#000000"} aria-label={"Cor de fundo reverso da legenda "+(index+1)} onChange={event=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,reverseBackgroundColor:event.target.value}:item))} style={{width:"32px",height:"24px",padding:0,cursor:"pointer"}}/>
-                    </label>}
-                    <label style={{display:"inline-flex",alignItems:"center",gap:"0.25rem"}} title="Tamanho individual da legenda">
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 6h12M9 6v13M5 19h8M16 12h6M19 12v7M17 19h4"/></svg>
-                      Fonte <input type="range" min="28" max="88" step="2" disabled={generating} value={cue.fontSize??52} onChange={event=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,fontSize:Number(event.target.value)}:item))} style={{width:"100px"}}/>
-                      <strong>{cue.fontSize??52}px</strong>
-                      {cue.fontSize!==undefined&&<button type="button" disabled={generating} title="Restaurar fonte padrão" onClick={()=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,fontSize:undefined}:item))} style={{border:0,background:"transparent",color:"inherit",cursor:"pointer"}}>↺</button>}
-                    </label>
-                  </span>
 
                 <input type="text" maxLength={500} aria-label={"Texto da legenda "+(index+1)} value={cue.text} disabled={generating}
                   onFocus={()=>{if(searchMatches)setEditingMatch(index);}} onBlur={()=>setEditingMatch(null)} onChange={event=>editSubtitleCues(current=>current.map((item,i)=>i===index?{...item,text:event.target.value}:item))} style={{display:"block",width:"100%"}} />
