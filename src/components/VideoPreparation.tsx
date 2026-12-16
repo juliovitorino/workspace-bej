@@ -753,20 +753,36 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     } finally { setGenerating(false); }
   }
 
-  async function generateVideo(reviewSubtitles = false) {
-    const importedCues = !reviewSubtitles ? productions.find(item=>item.id===selectedId)?.correctedSubtitles : undefined;
+  async function clearRenderCache() {
+    if (!window.confirm("Apagar o cache e os intermediários 01 e 02 desta produção? O vídeo original, as revisões, os B-rolls e os vídeos finais serão mantidos.")) return;
+    setGenerating(true);setTimings(null);setMessage("");setError("");
+    try {
+      const response = await fetch("http://127.0.0.1:4789/clear-render-cache", {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({intentionId})
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw Error(result.error || "Não foi possível limpar o cache.");
+      setMessage("Cache de renderização limpo. Revisões e vídeos finais preservados.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Falha ao limpar o cache.");
+    } finally { setGenerating(false); }
+  }
+
+  async function generateVideo(reviewSubtitles = false, forceRender = false) {
+    if (!reviewSubtitles && subtitleCues.length) return renderReviewedSubtitles(forceRender);
+    const importedCues = !reviewSubtitles ? importedSubtitleReview ?? productions.find(item=>item.id===selectedId)?.correctedSubtitles : undefined;
     if(importedCues?.length){
       if(importedCues.some(cue=>!cue.text.trim())){setError("Há legendas importadas vazias. Revise o JSON antes de gerar.");return;}
       setGenerating(true);setTimings(null);setError("");setMessage("Renderizando diretamente com as legendas revisadas do JSON, sem Whisper...");
       try{
         const response=await fetch("http://127.0.0.1:4789/render-imported-subtitles",{
           method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({intentionId,script,cues:importedCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,skipSilenceCuts})
+          body:JSON.stringify({forceRender,intentionId,script,cues:importedCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,skipSilenceCuts})
         });
-        const result:{ok?:boolean;file?:string;note?:string;error?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
+        const result:{ok?:boolean;file?:string;note?:string;error?:string;summary?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização com legendas importadas.");
         setTimings(result.timings??null);
-        setMessage("Vídeo gerado: "+result.file+". "+(result.note||""));
+        setMessage("Vídeo gerado: "+result.file+". "+(result.summary??result.note??""));
       }catch(cause){setError(cause instanceof Error?cause.message:"Falha na renderização com legendas importadas.");setMessage("");}
       finally{setGenerating(false);}
       return;
@@ -783,9 +799,9 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intentionId, script, customCuts:selections.length?customCuts:"", selections, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, textOverlays, ...safeAreaForRender, timelineCuts, finalManualCuts, silenceSettings, reviewSubtitles,skipSilenceCuts })
+        body: JSON.stringify({ forceRender, intentionId, script, customCuts:selections.length?customCuts:"", selections, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, textOverlays, ...safeAreaForRender, timelineCuts, finalManualCuts, silenceSettings, reviewSubtitles,skipSilenceCuts })
       });
-      const result: { ok?: boolean; review?: boolean; cues?: SubtitleCue[]; previewUrl?: string; error?: string; file?: string; note?: string; timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
+      const result: { ok?: boolean; review?: boolean; cues?: SubtitleCue[]; previewUrl?: string; error?: string; file?: string; note?: string; summary?:string;timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
       if(result.review&&result.cues&&result.previewUrl){
         const saved=productions.find(item=>item.id===selectedId)?.correctedSubtitles;
@@ -797,7 +813,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       }else{
         resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");
         setTimings(result.timings ?? null);
-        setMessage("Vídeo gerado: " + result.file + ". " + (result.note || ""));
+        setMessage("Vídeo gerado: " + result.file + ". " + (result.summary ?? result.note ?? ""));
       }
     } catch (cause) {
       setError(cause instanceof TypeError
@@ -838,15 +854,15 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     finally{setGenerating(false);}
   }
 
-  async function renderReviewedSubtitles(){
+  async function renderReviewedSubtitles(forceRender = false){
     if(!subtitleCues.length)return;
-    setGenerating(true);setError("");setMessage("Renderizando com as legendas revisadas (sem repetir Whisper)...");
+    setGenerating(true);setTimings(null);setError("");setMessage("Renderizando com as legendas revisadas (sem repetir Whisper)...");
     try{
       const response=await fetch("http://127.0.0.1:4789"+(editingImportedSubtitles?"/render-imported-subtitles":"/render-subtitles"),{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(editingImportedSubtitles?{intentionId,script,cues:subtitleCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,skipSilenceCuts}:{intentionId,cues:subtitleCues,timelineCuts,finalManualCuts,imageOverlays,textOverlays,...safeAreaForRender,skipSilenceCuts})
+        body:JSON.stringify({forceRender,intentionId,script,cues:subtitleCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,skipSilenceCuts})
       });
-      const result:{ok?:boolean;file?:string;error?:string;corrections?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
+      const result:{ok?:boolean;file?:string;error?:string;corrections?:string;summary?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
       try{persistCorrectedSubtitles(subtitleCues);}catch(error){
         setError(error instanceof Error?error.message:"Não foi possível atualizar as legendas no navegador.");
@@ -854,7 +870,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);
       setImportedSubtitleReview(subtitleCues.map(cue=>({...cue})));
       setTimings(result.timings ?? null);
-      setMessage("Vídeo gerado: "+result.file+(result.corrections?". Correções salvas em "+result.corrections+".":". Legendas importadas reutilizadas sem Whisper."));
+      setMessage("Vídeo gerado: "+result.file+(result.corrections?". Correções salvas em "+result.corrections+".":". Legendas importadas reutilizadas sem Whisper.")+" "+(result.summary??""));
     }catch(cause){setError(cause instanceof Error?cause.message:"Falha ao renderizar legendas revisadas.");}
     finally{setGenerating(false);}
   }
@@ -1241,7 +1257,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         </section></details>
         <details className="bej-studio-fold"><summary><span>✂️ Cortes de silêncio</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Configuração de cortes de silêncio" style={{marginTop:"1rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>✂️ Cortes de silêncio — última etapa da edição</h3>
-          <p>O BEJ gera primeiro um MP4 intermediário com B-roll, padrão de uso, legendas revisadas e frases sobrepostas. Depois aplica os cortes personalizados e de tesoura juntos sobre a linha do tempo original, gerando o segundo intermediário. Só então remove os silêncios, preservando a sincronização entre áudio e elementos já incorporados ao vídeo.</p>
+          <p>Ao gerar o vídeo, o Studio reutiliza as etapas sem alterações. O BEJ gera primeiro um MP4 intermediário com B-roll, padrão de uso, legendas revisadas e frases sobrepostas. Depois aplica os cortes personalizados e de tesoura juntos sobre a linha do tempo original, gerando o segundo intermediário. Só então remove os silêncios, preservando a sincronização entre áudio e elementos já incorporados ao vídeo.</p>
           <label style={{display:"flex",gap:"0.5rem",alignItems:"center",marginBottom:"0.9rem"}}><input type="checkbox" checked={skipSilenceCuts} onChange={event=>setSkipSilenceCuts(event.target.checked)} /> Não cortar os silêncios</label>
           {!skipSilenceCuts&&([["minSilence","Silêncio mínimo detectado",0.2,1.5],["minCut","Tempo mínimo removível",0.1,3],["margin","Margem preservada por lado",0.05,0.6]] as const).map(([key,label,min,max])=><label key={key} style={{display:"block",marginBottom:"0.8rem"}}>
             {label}: <strong>{silenceSettings[key].toFixed(2)} s</strong>
@@ -1252,6 +1268,13 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <p>Entrada: <code>videos/{intentionId}/{intentionId}.mp4</code>. Saída: <code>videos/{intentionId}/pilula-editado.mp4</code>.</p>
         <button type="button" className="primary-button" disabled={generating || !script.trim()} onClick={() => void generateVideo(false)}>
           {generating ? "⏳ Gerando vídeo..." : "🎬 Gerar vídeo"}
+        </button>
+        <button type="button" className="secondary-button" disabled={generating || (!script.trim() && !subtitleCues.length)}
+          title="Refazer todas as etapas, mantendo as legendas revisadas" onClick={()=>void generateVideo(false,true)}>
+          Forçar renderização completa
+        </button>
+        <button type="button" className="secondary-button" disabled={generating} onClick={()=>void clearRenderCache()}>
+          Limpar cache de renderização
         </button>
         {script.trim() && (!usagePattern.trim() || (parseMinutesSeconds(usagePatternStartText) !== null && usagePatternDuration > 0)) && imageOverlays.every(item => item.startSeconds >= 0 && item.durationSeconds > 0 && item.widthPercent >= 10 && item.widthPercent <= 100) && <button type="button" disabled={generating || !script.trim()} onClick={()=>void generateVideo(true)} style={{marginLeft:"0.5rem"}}>
           {generating?"⏳ Processando...":"✏️ Transcrever e revisar legendas"}
@@ -1466,10 +1489,10 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             <tbody>
               {timings.stages.map((stage,i)=><tr key={i}><td style={{padding:"0.5rem",borderTop:"1px solid #666"}}>{stage.label}</td><td style={{padding:"0.5rem",borderTop:"1px solid #666",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>{stage.duration}</td></tr>)}
               {timings.renderTotal && timings.analysisTotal && <tr><th scope="row" style={{textAlign:"left",padding:"0.5rem",borderTop:"1px solid #666"}}>Tempo da edição/renderização</th><td style={{padding:"0.5rem",borderTop:"1px solid #666",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>{timings.renderTotal}</td></tr>}
-              <tr><th scope="row" style={{textAlign:"left",padding:"0.5rem",borderTop:"2px solid #888"}}>Tempo total do fluxo</th><td style={{padding:"0.5rem",borderTop:"2px solid #888",textAlign:"right",fontWeight:700,fontVariantNumeric:"tabular-nums"}}>{timings.total}</td></tr>
+              <tr><th scope="row" style={{textAlign:"left",padding:"0.5rem",borderTop:"2px solid #888"}}>Tempo desta execução</th><td style={{padding:"0.5rem",borderTop:"2px solid #888",textAlign:"right",fontWeight:700,fontVariantNumeric:"tabular-nums"}}>{timings.total}</td></tr>
             </tbody>
           </table>
-          <p>O total do fluxo soma a análise de cortes aprovada (quando realizada) e a edição/renderização, incluindo operações intermediárias. Etapas não executadas não aparecem na tabela.</p>
+          <p>O total inclui a verificação dos arquivos e o processamento desta execução. ♻️ indica que o Studio verificou e reutilizou um resultado anterior.</p>
         </section></details>}
         {error && <p role="alert" style={{ color: "var(--bad)" }}>{error}</p>}
       </article>

@@ -1,0 +1,105 @@
+// node --test scripts/test-bej-render-cache.mjs — real ffmpeg/ffprobe, deterministic Whisper stand-in.
+import test from "node:test";
+import assert from "node:assert/strict";
+import {mkdtempSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, existsSync, rmSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {execFileSync,spawn} from "node:child_process";
+import {once} from "node:events";
+import {RenderCache,clearRenderCache} from "./bej-render-cache.mjs";
+
+test("failed replacement, restart and cleanup preserve previous output and user data",async t=>{
+ const dir=mkdtempSync(join(tmpdir(),"bej-manifest-"));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const file=join(dir,"pilula-intermediario-01.mp4");
+ const build=(inputs,fail=false)=>new RenderCache(dir,false,()=>{}).stage("one","test",inputs,file,
+  tmp=>writeFileSync(tmp,inputs.text),()=>{if(fail)throw Error("invalid");});
+ await build({text:"A"});
+ await assert.rejects(build({text:"B"},true),/invalid/);
+ assert.equal(readFileSync(file,"utf8"),"A");
+ await build({text:"A"},true);
+ writeFileSync(file,"X");
+ await build({text:"A"});
+ assert.equal(readFileSync(file,"utf8"),"A");
+ const authored=["pilula-editado.mp4","pilula-legendas-corrigidas.json",".pilula-legendas-rascunho.json",".pilula-cortes-aprovados.json"];
+ for(const name of authored)writeFileSync(join(dir,name),"keep");
+ clearRenderCache(dir);
+ assert.ok(!existsSync(file));
+ for(const name of authored)assert.equal(readFileSync(join(dir,name),"utf8"),"keep");
+});
+
+test("incremental local Studio with real media",async t=>{
+ const dir=mkdtempSync(join(tmpdir(),"bej-incremental-"));
+ const folder=join(dir,"videos","sample"),work=join(folder,"work"),scripts=join(dir,"scripts");
+ mkdirSync(work,{recursive:true});mkdirSync(scripts);
+ for(const file of ["bej-video-captions.py","bej-video-silences.py","bej-video-studio-local.mjs","bej-render-cache.mjs","bej-review-cuts.mjs"]){
+  copyFileSync(new URL(file,import.meta.url),join(scripts,file));
+ }
+ writeFileSync(join(scripts,"faster_whisper.py"),`
+from types import SimpleNamespace
+class WhisperModel:
+    def __init__(self,*args,**kwargs): pass
+    def transcribe(self,*args,**kwargs):
+        with open("calls","a") as f: f.write("x")
+        return [SimpleNamespace(words=[],text="Test",start=0,end=0.6)],None
+`);
+ const ff=(...args)=>execFileSync("ffmpeg",["-v","error","-y",...args]);
+ ff("-f","lavfi","-i","color=blue:size=128x96:rate=30:duration=1.5","-f","lavfi","-i","sine=duration=1.5","-c:v","libx264","-c:a","aac",join(folder,"sample.mp4"));
+ const server=spawn(process.execPath,["scripts/bej-video-studio-local.mjs"],{
+  cwd:dir,env:{...process.env,BEJ_STUDIO_PREVIEW_SECONDS:"0",BEJ_STUDIO_PORT:"0"}
+ });
+ t.after(async()=>{
+  if(server.exitCode===null){server.kill();await once(server,"exit");}
+  rmSync(dir,{recursive:true,force:true});
+ });
+ server.stderr.pipe(process.stderr);
+ const [startup]=await Promise.race([once(server.stdout,"data"),once(server,"exit").then(()=>{throw Error("Studio stopped");})]);
+ const url=startup.toString().match(/http:\/\/127\.0\.0\.1:\d+/)[0];
+ server.stdout.resume();
+ const data={intentionId:"sample",script:"Test",skipSilenceCuts:true};
+ async function request(route,payload){
+  const response=await fetch(url+route,{method:"POST",headers:{Origin:"http://localhost:5173","Content-Type":"application/json"},body:JSON.stringify(payload)});
+  const result=await response.json();
+  assert.ok(result.ok,result.error);
+  return result;
+ }
+ async function render(expected,route="/generate",extra={}){
+  const result=await request(route,{...data,...extra});
+  const actual=result.timings.stages.map(stage=>stage.label.includes("Reutilizado")?"R":"G").join("");
+  assert.equal(actual,expected,JSON.stringify(result.timings));
+ }
+ await render("GGGGGG");
+ await render("RRRRRR");
+ writeFileSync(join(work,"pilula-intermediario-02.mp4"),"corrupt");
+ await render("RRRGRR");
+ const lastGood=readFileSync(join(folder,"output","pilula-liberada-youtube.mp4"));
+ await assert.rejects(request("/generate",{...data,finalManualCuts:[{startSeconds:1,endSeconds:10}]}),/fora da duração/);
+ assert.deepEqual(readFileSync(join(folder,"output","pilula-liberada-youtube.mp4")),lastGood);
+ await render("RRRRRR");
+ data.timelineCuts=[{startSeconds:0.716,endSeconds:0.914}];
+ await render("RRRGGG");
+ data.finalManualCuts=[{startSeconds:0.2,endSeconds:0.4}];
+ await render("RRRRRG");
+ data.skipSilenceCuts=false;
+ await render("RRRRGR");
+ assert.equal(readFileSync(join(dir,"calls"),"utf8"),"x");
+ const review=await request("/generate",{...data,reviewSubtitles:true});
+ data.cues=review.cues;
+ data.cues[0].text="Revisado";
+ await render("GGGGG","/render-subtitles");
+ const imported="/render-imported-subtitles";
+ await render("RRRRR",imported);
+ const image=color=>ff("-f","lavfi","-i","color="+color+":size=128x96","-frames:v","1",join(folder,"image.png"));
+ image("red");
+ data.imageOverlays=[{filename:"image.png",layout:"split",splitPosition:"top",splitPercent:50,startSeconds:0,durationSeconds:0.6,position:"center",widthPercent:80}];
+ await render("RGGGG",imported);
+ image("green");
+ await render("RGGGG",imported);
+ await render("RRRRR",imported);
+ await render("GGGGG",imported,{forceRender:true});
+ await request("/clear-render-cache",{intentionId:"sample"});
+ assert.ok(!existsSync(join(work,".pilula-build-manifest.json")));
+ assert.equal(JSON.parse(readFileSync(join(work,"pilula-legendas-corrigidas.json")))[0].text,"Revisado");
+ assert.ok(existsSync(join(folder,"output","pilula-liberada-youtube.mp4")));
+ assert.equal(readFileSync(join(dir,"calls"),"utf8"),"x");
+});
