@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { StudentLanguage } from "../../config/languages";
 import { studyTracker, type StudyContext } from "./studyTrackingService";
+import { compactStudyHistory } from "./studyStorage";
 import type { StudyMode, StudyModule } from "./studyStorage";
 
 export interface StudySignal { view: string; language: StudentLanguage; active: boolean; mode: StudyMode; activeUntil?: number }
@@ -11,6 +12,22 @@ export function useStudyTracking(view: string, language: StudentLanguage, source
   const [warning, setWarning] = useState("");
   useEffect(() => studyTracker.subscribe(status => setWarning(status)), []);
   useEffect(() => studyTracker.start(), []);
+  useEffect(() => {
+    let lastDay = "";
+    function run() {
+      const today = new Date().toDateString();
+      if (lastDay === today || document.hidden) return;
+      lastDay = today;
+      void compactStudyHistory().catch(error => {
+        lastDay = "";
+        console.warn("BEJ: compactação adiada", error);
+      });
+    }
+    const timer = window.setTimeout(run, 1000);
+    const daily = window.setInterval(run, 60 * 60 * 1000);
+    document.addEventListener("visibilitychange", run);
+    return () => { window.clearTimeout(timer); window.clearInterval(daily); document.removeEventListener("visibilitychange", run); };
+  }, []);
   useEffect(() => () => studyTracker.set(null, false), []);
   const policy = useRef({ signal, blocked });
   policy.current = { signal, blocked };

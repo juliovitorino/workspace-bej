@@ -1,3 +1,4 @@
+import { checksum, packSessions, unpackSessions } from "./studyArchive";
 import { LANGUAGES, isStudentLanguage, type StudentLanguage } from "../../config/languages";
 import { getStudyLocks } from "./studyLocks";
 import { finishExtra } from "./extraActivityTime";
@@ -155,15 +156,104 @@ function validateStore(v: StudyStore): StudyStore {
   return { schemaVersion: 1, studyData, activeSession, extraActivity, ...(v.resetGeneration ? { resetGeneration: v.resetGeneration } : {}) };
 }
 const recordKey = (kind: string, identity: string) => STUDY_KEY + kind + ":" + encodeURIComponent(identity);
+const ARCHIVE = STUDY_KEY + "hourly:";
+const archiveKey = (s: StudySession) => ARCHIVE + s.language + ":" + s.startedAt.slice(0, 7);
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+function decodeArchive(value: unknown, key?: string) {
+  try {
+    const rows = unpackSessions(value, session);
+    if (key && (!rows.length || rows.some(s => archiveKey(s) !== key))) return invalid();
+    if (new Set(rows.map(s => s.id)).size !== rows.length) return invalid();
+    return rows;
+  } catch { return invalid(); }
+}
+
+// Reuse validated blocks across checkpoint reads. A different raw string
+// (including another tab's write) always forces a fresh integrity check.
+const archiveCache = new Map<string, { raw: string; rows: StudySession[] }>();
+function readBlock(key: string, raw: string) {
+  const cached = archiveCache.get(key);
+  if (cached?.raw === raw) return cached.rows;
+  const rows = decodeArchive(JSON.parse(raw), key);
+  archiveCache.set(key, { raw, rows });
+  return rows;
+}
+
+function closedMonths(rows: StudySession[], now = new Date()) {
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const groups = new Map<string, StudySession[]>();
+  for (const row of rows) {
+    if (Date.parse(row.endedAt) >= midnight) continue;
+    const key = archiveKey(row);
+    const list = groups.get(key) ?? [];
+    list.push(row);
+    groups.set(key, list);
+  }
+  return groups;
+}
+
+function encodeChecked(key: string, rows: StudySession[]) {
+  const value = JSON.stringify(packSessions(rows));
+  const result = decodeArchive(JSON.parse(value), key);
+  const expected = new Map(rows.map(row => [row.id, row]));
+  if (rows.length !== result.length || result.some(row => !same(row, expected.get(row.id)))) return invalid();
+  return value;
+}
+
+// Write first, then verify the stored bytes before dropping any individual row.
+// If interrupted, readers collapse identical copies and reject differing ones.
+function archiveRows(storage: StorageLike, key: string, rows: StudySession[]) {
+  const prior = storage.getItem(key);
+  const existing = prior === null ? [] : decodeArchive(JSON.parse(prior), key);
+  const byId = new Map(existing.map(s => [s.id, s]));
+  for (const row of rows) {
+    if (byId.has(row.id) && !same(row, byId.get(row.id))) throw new StudyError("conflict");
+    byId.set(row.id, row);
+  }
+  if (existing.length !== byId.size) {
+    const value = encodeChecked(key, [...byId.values()]);
+    storage.setItem(key, value);
+    if (storage.getItem(key) !== value) {
+      if (prior === null) storage.removeItem(key);
+      else storage.setItem(key, prior);
+      throw new StudyError("storage");
+    }
+  }
+  for (const row of rows) {
+    const source = recordKey("session", row.id);
+    const raw = storage.getItem(source);
+    if (raw !== null && same(row, session(JSON.parse(raw)))) storage.removeItem(source);
+  }
+}
+
+export async function compactStudyHistory(now = new Date()) {
+  const locks = getStudyLocks();
+  if (!locks) throw new StudyError("unsupported");
+  await locks.request(STUDY_KEY + "write", lock => {
+    if (!lock) throw new StudyError("otherTab");
+    completePendingResets(localStorage);
+    const before = readStudyStore();
+    const keys = new Set(Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)));
+    const loose = before.studyData.sessions.filter(s => keys.has(recordKey("session", s.id)));
+    const groups = closedMonths(loose, now);
+    if (!groups.size) return;
+    for (const [key, rows] of groups) archiveRows(localStorage, key, rows);
+    if (!same(before, readStudyStore())) throw new StudyError("storage");
+    window.dispatchEvent(new Event(STUDY_CHANGED));
+  });
+}
+
 export type StudyResetScope = { scope: "all" } | { scope: "language"; language: StudentLanguage };
 type ResetJournal = { generation: string; keys: string[] };
 // Only records actually read by the Dashboard. Similar prefixes owned by other
 // features are not reset candidates, including unknown active:* keys.
 function dashboardResetKey(key: string): boolean {
-  return ["session:", "adjustment:"].some(prefix => key.startsWith(STUDY_KEY + prefix) && key.length > (STUDY_KEY + prefix).length) ||
+  return ["hourly:", "session:", "adjustment:"].some(prefix => key.startsWith(STUDY_KEY + prefix) && key.length > (STUDY_KEY + prefix).length) ||
     STUDY_MODULES.some(module => key === STUDY_KEY + "active:" + module);
 }
 function dashboardRecordLanguage(key: string, value: unknown): StudentLanguage {
+  if (key.startsWith(ARCHIVE)) return decodeArchive(value, key)[0].language;
   if (key.startsWith(STUDY_KEY + "session:")) {
     const item = session(value);
     if (key !== recordKey("session", item.id)) return invalid();
@@ -290,7 +380,10 @@ export function readExtraActivity(storage: StorageLike = localStorage, excluded 
     const raw = readJSON(storage, STUDY_KEY + "active:extra-activities", excluded);
     if (raw === null) return null;
     const draft = extraDraft(raw);
-    return storage.getItem(recordKey("session", draft.id)) === null ? draft : null;
+    if (storage.getItem(recordKey("session", draft.id)) !== null) return null;
+    const key = ARCHIVE + draft.language + ":" + draft.startedAt.slice(0, 7);
+    const block = excluded.has(key) ? null : storage.getItem(key);
+    return block && readBlock(key, block).some(row => row.id === draft.id) ? null : draft;
   } catch (error) {
     if (error instanceof StudyError) throw error;
     if (error instanceof SyntaxError) return invalid();
@@ -306,13 +399,31 @@ export function readStudyStore(storage: StorageLike = localStorage, module?: Stu
     result.extraActivity = readExtraActivity(storage, excluded);
     if (module && module !== "extra-activities") result.activeSession = readJSON(storage, STUDY_KEY + "active:" + module, excluded) as StudySession | null;
     const keys = Array.from({ length: storage.length }, (_, i) => storage.key(i)).filter((k): k is string => !!k && k.startsWith(STUDY_KEY));
+    const history = new Map<string, StudySession>();
+    function addSession(row: StudySession) {
+      if (history.has(row.id) && !same(history.get(row.id), row)) throw new StudyError("conflict");
+      history.set(row.id, row);
+    }
+    const liveKeys = new Set(keys);
+    for (const key of archiveCache.keys()) if (!liveKeys.has(key) || excluded.has(key)) archiveCache.delete(key);
     for (const key of keys.sort()) {
+      if (key.startsWith(ARCHIVE)) {
+        const raw = excluded.has(key) ? null : storage.getItem(key);
+        if (raw !== null) {
+          for (const row of readBlock(key, raw)) {
+            const copy = { ...row };
+            if (row.dailySeconds) copy.dailySeconds = { ...row.dailySeconds };
+            addSession(copy);
+          }
+        }
+        continue;
+      }
       const value = readJSON(storage, key, excluded);
       if (value === null) continue;
       if (key.startsWith(STUDY_KEY + "session:")) {
         const item = session(value);
         if (key !== recordKey("session", item.id)) return invalid();
-        result.studyData.sessions.push(item);
+        addSession(item);
       } else if (key.startsWith(STUDY_KEY + "adjustment:")) {
         const item = adjustment(value);
         if (key !== recordKey("adjustment", item.id)) return invalid();
@@ -327,11 +438,16 @@ export function readStudyStore(storage: StorageLike = localStorage, module?: Stu
         if (value.monthly !== undefined) Object.assign(result.studyData.monthlyGoals, goals({ [language]: value.monthly }));
       }
     }
+    result.studyData.sessions = [...history.values()].sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
     // History precedes draft removal. A crash between writes cannot resurrect it.
     if (result.activeSession && result.studyData.sessions.some(s => s.id === result.activeSession!.id)) result.activeSession = null;
     if (result.activeSession && result.activeSession.module !== module) return invalid();
     if (result.extraActivity && result.studyData.sessions.some(s => s.id === result.extraActivity!.id)) result.extraActivity = null;
-    return validateStore(result);
+    // Records above have already passed the same validators as validateStore.
+    if (result.activeSession) result.activeSession = session(result.activeSession);
+    if (history.size > 100000 || result.studyData.manualAdjustments.length > 100000) return invalid();
+    totalSeconds(result.studyData);
+    return result;
   } catch (error) {
     if (error instanceof StudyError) throw error;
     if (error instanceof SyntaxError) return invalid();
@@ -450,7 +566,14 @@ export function writeStudyStore(store: StudyStore, storage: StorageLike = localS
     if ((next.resetGeneration?.[language] ?? "") !== (generations[language] ?? "") ||
       (expectedGenerations?.[language] ?? "") !== (generations[language] ?? "")) throw new StudyError("stale");
   }
+  const additions: StudySession[] = [];
   for (const item of next.studyData.sessions) {
+    const old = before.get(recordKey("session", item.id));
+    if (old !== undefined) {
+      if (old !== JSON.stringify(item)) throw new StudyError("conflict");
+      continue;
+    }
+    additions.push(item);
     const raw = storage.getItem(recordKey("session", item.id));
     if (raw && JSON.stringify(session(JSON.parse(raw))) !== JSON.stringify(item)) throw new StudyError("conflict");
     if (!raw && item.module !== module) {
@@ -458,10 +581,36 @@ export function writeStudyStore(store: StudyStore, storage: StorageLike = localS
       if (object(active) && active.id === item.id) throw new StudyError("stale");
     }
   }
+  const originals = new Map<string, string | null>();
+  function remember(key: string) {
+    // Module finalization must retain a durable session if draft cleanup fails.
+    if (!module && !originals.has(key)) originals.set(key, storage.getItem(key));
+  }
   try {
-    for (const [key, value] of after) if (before.get(key) !== value) storage.setItem(key, value);
-    for (const key of before.keys()) if (!after.has(key) && !key.startsWith(STUDY_KEY + "session:")) storage.removeItem(key);
-  } catch { throw new StudyError("storage"); }
+    // Imports may be far larger than the remaining space in expanded form.
+    for (const [key, rows] of closedMonths(additions)) {
+      remember(key);
+      archiveRows(storage, key, rows);
+      for (const row of rows) after.delete(recordKey("session", row.id));
+    }
+    for (const [key, value] of after) if (before.get(key) !== value) {
+      remember(key);
+      storage.setItem(key, value);
+    }
+    for (const key of before.keys()) if (!after.has(key) && !key.startsWith(STUDY_KEY + "session:")) {
+      remember(key);
+      storage.removeItem(key);
+    }
+  } catch (cause) {
+    // Undo partial multi-month imports before releasing the write lock.
+    for (const [key, value] of [...originals].reverse()) {
+      if (storage.getItem(key) === value) continue;
+      if (value === null) storage.removeItem(key);
+      else storage.setItem(key, value);
+    }
+    if (cause instanceof StudyError) throw cause;
+    throw new StudyError("storage");
+  }
 }
 export async function updateStudyStore(change: (store: StudyStore) => StudyStore, module?: StudyModule, expectedGenerations = readResetGenerations()): Promise<StudyStore> {
   // Short transaction lock, independent of the long-lived module control locks.
@@ -477,20 +626,47 @@ export async function updateStudyStore(change: (store: StudyStore) => StudyStore
     return readStudyStore(localStorage, module);
   });
 }
-export function parseStudyBackup(text: string): StudyBackup {
-  if (new Blob([text]).size > MAX_BACKUP_BYTES) throw new StudyError("tooLarge");
-  let v: unknown;
-  try { v = JSON.parse(text); } catch { return invalid(); }
+// Version 2 is a wire format only. All consumers, including the Drive merge,
+// receive validated individual sessions so v1 and v2 share the same identity.
+function validateBackup(v: unknown): StudyBackup {
   if (!object(v) || v.application !== APPLICATION) return invalid();
   if (v.schemaVersion !== 1) throw new StudyError("version");
   if (!instant(v.exportedAt)) return invalid();
   const studyData = validateStudyData(v.studyData);
   if (studyData.sessions.some(s => Date.parse(s.endedAt) > Date.parse(v.exportedAt as string))) return invalid();
+  // Legacy exports can repeat identical IDs. records() already rejects divergent payloads.
+  studyData.sessions = [...new Map(studyData.sessions.map(row => [row.id, row])).values()];
+  studyData.manualAdjustments = [...new Map(studyData.manualAdjustments.map(row => [row.id, row])).values()];
   return { schemaVersion: 1, application: APPLICATION, exportedAt: v.exportedAt, studyData };
 }
+
+export function parseStudyBackup(text: string): StudyBackup {
+  if (new Blob([text]).size > MAX_BACKUP_BYTES) throw new StudyError("tooLarge");
+  let v: unknown;
+  try { v = JSON.parse(text); } catch { return invalid(); }
+  if (!object(v) || v.schemaVersion !== 2) return validateBackup(v);
+  if (object(v.studyData) && !("hourly" in v.studyData)) throw new StudyError("version");
+  const { crc, ...body } = v;
+  if (!object(body.studyData) || body.application !== APPLICATION || checksum(body) !== crc) return invalid();
+  const { hourly, ...data } = body.studyData;
+  if ("sessions" in data || !object(data.goals) || !object(data.monthlyGoals) || !Array.isArray(data.manualAdjustments)) return invalid();
+  return validateBackup({ ...body, schemaVersion: 1, studyData: { ...data, sessions: decodeArchive(hourly) } });
+}
+
+export function serializeStudyBackup(backup: StudyBackup) {
+  const valid = validateBackup(backup);
+  const { sessions, ...data } = valid.studyData;
+  const body = { ...valid, schemaVersion: 2, studyData: { ...data, hourly: packSessions(sessions) } };
+  const text = JSON.stringify({ ...body, crc: checksum(body) });
+  const restored = parseStudyBackup(text);
+  const sorted = (rows: StudySession[]) => rows.slice().sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  if (!same(sorted(sessions), sorted(restored.studyData.sessions))) return invalid();
+  return text;
+}
+
 export function backupOf(store: StudyStore, now = new Date()): StudyBackup {
-  if (store.activeSession) throw new StudyError("stale"); // The tracker must seal its confirmed segment first.
-  return parseStudyBackup(JSON.stringify({ schemaVersion: 1, application: APPLICATION, exportedAt: now.toISOString(), studyData: store.studyData }));
+  if (store.activeSession) throw new StudyError("stale");
+  return validateBackup({ schemaVersion: 1, application: APPLICATION, exportedAt: now.toISOString(), studyData: store.studyData });
 }
 export function mergeStudyData(local: StudyData, incoming: StudyData, preferIncomingGoals = false) {
   let newSessions = 0, duplicates = 0, newAdjustments = 0;
@@ -529,7 +705,7 @@ export function consolidateStudyBackup(store: StudyStore, backup: StudyBackup, e
 
 /** Explicit replacement of confirmed study records and goals, independent of merging. */
 export async function restoreStudyBackup(backup: StudyBackup, expected: string): Promise<StudyStore> {
-  const validated = parseStudyBackup(JSON.stringify(backup));
+  const validated = validateBackup(backup);
   try {
     return await protectReset({ scope: "all" }, languages => {
       const current = readStudyStore();
@@ -538,6 +714,15 @@ export async function restoreStudyBackup(backup: StudyBackup, expected: string):
       if (STUDY_MODULES.some(module => localStorage.getItem(STUDY_KEY + "active:" + module) !== null)) throw new StudyError("resetActive");
       const next: StudyStore = { ...current, studyData: validated.studyData };
       const before = entries(current), after = entries(next);
+      // Include physical archives in rollback and remove obsolete months on replacement.
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key?.startsWith(ARCHIVE)) before.set(key, localStorage.getItem(key)!);
+      }
+      for (const [key, rows] of closedMonths(next.studyData.sessions)) {
+        after.set(key, encodeChecked(key, rows));
+        for (const row of rows) after.delete(recordKey("session", row.id));
+      }
       if (!after.has(recordKey("goal", "en-US"))) after.set(recordKey("goal", "en-US"), "{}");
       for (const language of languages) {
         const key = STUDY_KEY + "reset:" + language;

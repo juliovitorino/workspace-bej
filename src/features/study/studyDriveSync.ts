@@ -2,7 +2,7 @@ import { readYouTubeListeningLibrary, writeYouTubeListeningLibrary, validateYouT
 import { readYouTubeShadowingLibrary, writeYouTubeShadowingLibrary, validateYouTubeShadowingLibrary, mergeYouTubeShadowingLibraries, type YouTubeShadowingLibrary } from "../youtube-shadowing/youtubeShadowingStorage";
 import { mergeDailyPhrases, readDailyPhrases, validateDailyPhrases, writeDailyPhrases, type DailyPhraseData } from "../daily-phrases/dailyPhraseStorage";
 import { FAVORITE_CHUNKS_KEY, parseFavoriteChunks, readFavoriteChunks, type FavoriteChunk } from "../../utils/favoriteChunks";
-import { backupOf, mergeStudyData, parseStudyBackup, readStudyCheckpoints, readStudyStore, reconcileOrphanedCheckpoints, updateStudyStore, STUDY_CHANGED, StudyError, type StudyBackup, type StudyData, type StudySession } from "./studyStorage";
+import { MAX_BACKUP_BYTES, serializeStudyBackup, backupOf, mergeStudyData, parseStudyBackup, readStudyCheckpoints, readStudyStore, reconcileOrphanedCheckpoints, updateStudyStore, STUDY_CHANGED, StudyError, type StudyBackup, type StudyData, type StudySession } from "./studyStorage";
 import type { StudentLanguage } from "../../config/languages";
 import { studyTracker } from "./studyTrackingService";
 import { mergeWyrAnswers, readWyrAnswers, saveWyrAnswers, validateWyrAnswers, readWyrProgress, validateWyrProgress, mergeWyrProgress, writeWyrProgress, type WyrCustomAnswers, type WyrProgressSync } from "../would-you-rather/wouldYouRatherStorage";
@@ -178,7 +178,13 @@ export async function uploadSnapshot(token: string, folder: string, files: Drive
   const name = `bej-study-${snapshot.deviceId}.json`;
   const matches = files.filter(f => f.name === name);
   if (matches.length > 1) throw new Error("Duplicate device files in Drive. Resolve before exporting.");
-  const content = JSON.stringify(snapshot);
+  // Retain compatibility with older devices while their v1 limits allow it.
+  const compact = serializeStudyBackup(snapshot.study);
+  const legacy = JSON.stringify(snapshot);
+  const maxSync = 6 * 1024 * 1024;
+  const content = new Blob([JSON.stringify(snapshot.study)]).size <= MAX_BACKUP_BYTES && new Blob([legacy]).size <= maxSync
+    ? legacy : JSON.stringify({ ...snapshot, study: JSON.parse(compact) });
+  if (new Blob([content]).size > maxSync) throw new StudyError("tooLarge");
   if (matches.length) {
     // Existing device file: update only its bytes. A media PATCH avoids multipart
     // processing and metadata changes, which are unnecessary for a routine sync.
