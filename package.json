@@ -1,12 +1,13 @@
 {
   "name": "mental-hashmap-app",
   "private": true,
-  "version": "6.1.0.20261216.0925",
+  "version": "6.2.0.20261216.1036",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "studio": "node scripts/bej-video-studio-local.mjs",
     "test:flashcards": "node scripts/test-learning-rounds.mjs && node scripts/test-walking-mode.mjs && node scripts/test-chunk-flashcards.mjs && node scripts/test-favorite-chunks.mjs",
+    "test:hashmap-cache": "node scripts/test-hashmap-cache.mjs",
     "test:backup": "node scripts/test-backup-reminder.mjs",
     "test:study-archive": "node scripts/test-study-archive.mjs",
     "test:study": "npm run test:study-archive && node scripts/test-study-notifications.mjs && node scripts/test-study-reset.mjs && node scripts/test-study-events.mjs && node scripts/test-study-locks.mjs && node scripts/test-study-dashboard.mjs && node scripts/test-youtube-shadowing.mjs && node scripts/test-training-study.mjs && node scripts/test-extra-activities.mjs && node scripts/test-study-multitab.mjs && npm run test:sync",
@@ -43,6 +44,7 @@
     "@types/canvas-confetti": "^1.9.0",
     "@types/react": "^19.0.3",
     "@types/react-dom": "^19.0.2",
-    "openai": "^7.38.0"
+    "openai": "^7.38.0",
+    "playwright-core": "^1.62.1"
   }
 }
