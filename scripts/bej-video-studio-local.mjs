@@ -1,3 +1,4 @@
+import {reviewCuts,reviewCutArgs,reviewFrameRate} from "./bej-review-cuts.mjs";
 import {createServer} from "node:http";
 import {spawn} from "node:child_process";
 import {existsSync,mkdirSync,renameSync,rmSync,statSync,writeFileSync,readFileSync,readdirSync,createReadStream,statfsSync,copyFileSync} from "node:fs";
@@ -196,9 +197,6 @@ function mapTime(t,cuts){
  }
  return t-removed;
 }
-function approvedRanges(file){
- return JSON.parse(readFileSync(file,"utf-8")).map(c=>({startSeconds:Number(c.start),endSeconds:Number(c.end)})).sort((a,b)=>a.startSeconds-b.startSeconds);
-}
 function remapImages(images,cuts){
  return images.flatMap(image=>{
   let intervals=[{start:image.startSeconds,end:image.startSeconds+image.durationSeconds}];
@@ -267,7 +265,7 @@ async function renderIntermediates(x){
   const plan=JSON.parse(readFileSync(approvedFile,"utf-8"));
   const phrases=customCuts.split(";").map(p=>p.replaceAll("*","").trim()).filter(Boolean);
   if(!Array.isArray(plan)||!plan.length||plan.length!==phrases.length||plan.some((c,i)=>!c?.approved||c.phrase!==phrases[i]||!Number.isFinite(c.start)||!Number.isFinite(c.end)||c.start<0||c.end<=c.start||c.end>duration+0.01))throw Error("Plano de cortes incompatível com a produção. Revise as aprovações.");
-  approved=approvedRanges(approvedFile);
+  approved=plan.map(c=>({startSeconds:c.start,endSeconds:c.end,phrase:c.phrase})).sort((a,b)=>a.startSeconds-b.startSeconds);
  }
  const captionLabel=x.imported?"Legendas importadas (sem Whisper)":"Legendas revisadas";
  const folder=productionPaths(id).work,first=join(folder,"pilula-intermediario-01.mp4"),second=join(folder,"pilula-intermediario-02.mp4");
@@ -291,28 +289,21 @@ async function renderIntermediates(x){
  await assertVideoStream(temporary,"Intermediário 1");
  rmSync(first,{force:true});renameSync(temporary,first);
  let source=first;
- let protectedMedia=overlays,scissors=timelineCuts;
- if(approved.length){
-  writeFileSync(cutsFile,customCuts,"utf-8");
-  await run(python,["scripts/bej-video-custom-cuts.py",source,"--output",manuallyCut,"--cuts",cutsFile,"--approved",approvedFile],"Cortes personalizados do intermediário");
-  source=manuallyCut;
-  finishStage("Cortes personalizados aprovados");
-  protectedMedia=remapImages(protectedMedia,approved);
-  // Scissors were marked on the original review timeline, before approved cuts.
-  scissors=timelineCuts.map(c=>({startSeconds:mapTime(c.startSeconds,approved),endSeconds:mapTime(c.endSeconds,approved)}))
-    .filter(c=>c.endSeconds>c.startSeconds);
- }
- if(scissors.length){
-  const duration=await videoDuration(source);
-  if(scissors.some(c=>c.endSeconds>duration+0.01))throw Error("Tesoura fora da duração do intermediário.");
-  const label="Cortes de tesoura — revisão de legendas";
-  await applyTimelineCuts(source,timelineCut,scissors,duration,label);
+ const cuts=reviewCuts(approved,timelineCuts,duration);
+ if(cuts.length){
+  const label="Cortes na linha do tempo original · personalizados e tesoura";
+  await run("ffmpeg",reviewCutArgs(first,timelineCut,cuts,duration,await reviewFrameRate(first)),label);
+  await assertVideoStream(timelineCut,label);
   finishStage(label);
   source=timelineCut;
+  if(approved.length){
+   const report=approved.map(c=>({start:c.startSeconds,end:c.endSeconds,phrase:c.phrase}));
+   writeFileSync(manuallyCut.replace(/\.mp4$/, ".manual-cuts.json"),JSON.stringify(report,null,2),"utf-8");
+  }
  }
  rmSync(second,{force:true});copyFileSync(source,second);
  await assertVideoStream(second,"Intermediário 2");
- await finalSilence(second,temporary,silence,id,skipSilenceCuts,remapImages(protectedMedia,scissors));
+ await finalSilence(second,temporary,silence,id,skipSilenceCuts,remapImages(overlays,cuts));
  finishStage(skipSilenceCuts?"Silêncios preservados":"Corte final de silêncios");
  await assertVideoStream(temporary,"MP4 final");
 }
