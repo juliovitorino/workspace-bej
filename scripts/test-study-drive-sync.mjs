@@ -408,3 +408,40 @@ assert.equal(chunkLikes.chunkLikeTotal(chunkLikes.readChunkLikes(), 'en-US', 'ch
 assert.throws(() => sync.combineSyncFiles(likeSnapshotA, [{ ...likeSnapshotB, likes: { 'en-US': { id: { 'device-b': -1 } } } }]),
   /Invalid chunk likes/, 'malformed remote likes must be rejected');
 console.log('PASS per-language/per-device likes converge without double counting, old files work, and stale previews block writes.');
+
+// Same session IDs whether the other device sent legacy JSON or a v2 archive.
+const originalFetch = globalThis.fetch;
+try {
+  const wire = { ...b, study: JSON.parse(storage.serializeStudyBackup(b.study)) };
+  globalThis.fetch = async () => new Response(JSON.stringify(wire), { status: 200 });
+  const file = { id: 'remote-v2', name: 'bej-study-remote.json' };
+  const decoded = await sync.readSyncFile('mock', file);
+  const mixed = sync.combineSyncFiles(a, [decoded, b, decoded]);
+  assert.deepEqual(ids(mixed.study.sessions), expectedIds);
+  assert.equal(storage.totalSeconds(mixed.study), storage.totalSeconds(sync.combineSyncFiles(a, [b]).study));
+  wire.study.studyData.hourly.hours += 'x';
+  await assert.rejects(sync.readSyncFile('mock', file), e => e.code === 'invalid');
+  console.log('PASS mixed v1/v2 Drive snapshots, repeated merges and corrupt payload rejection');
+} finally { globalThis.fetch = originalFetch; }
+
+// A large history may exceed the v1 payload limit before localStorage fills.
+try {
+  const sessions = Array.from({ length: 30000 }, (_, i) => ({
+    ...example(crypto.randomUUID(), 360), dailySeconds: undefined,
+    note: undefined
+  }));
+  const large = { ...a, study: { ...a.study, studyData: { ...a.study.studyData, sessions } } };
+  assert.ok(Buffer.byteLength(JSON.stringify(large.study)) > storage.MAX_BACKUP_BYTES);
+  const file = { name: 'bej-study-' + a.deviceId + '.json', id: 'large' };
+  let uploaded;
+  globalThis.fetch = async (_, init) => {
+    if (init.method === 'PATCH') { uploaded = init.body; return new Response('{}'); }
+    return new Response(uploaded);
+  };
+  await sync.uploadSnapshot('mock','folder',[file],large);
+  assert.equal(JSON.parse(uploaded).study.schemaVersion,2);
+  const remote = await sync.readSyncFile('mock',file);
+  assert.equal(remote.study.studyData.sessions.length,30000);
+  assert.equal(storage.totalSeconds(remote.study.studyData),10800000);
+  console.log('PASS 3000 hours transferred via compact Drive payload');
+} finally { globalThis.fetch = originalFetch; }
