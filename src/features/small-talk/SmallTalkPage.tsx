@@ -7,7 +7,7 @@ import { buildSmallTalkAnalysisPrompt } from './smallTalkAiPrompt';
 import { loadSmallTalkIndex, loadSmallTalkTopic, loadSmallTalkItems } from '../../services/smallTalkCatalogService';
 import { readSmallTalkPersonalAnswers } from '../../services/smallTalkPersonalAnswersService';
 import type { SmallTalkItem, SmallTalkTopic, SmallTalkTopicIndexEntry, SmallTalkWalkingSettings } from '../../types/smallTalk';
-import { readLocalJson, readWalkingSettings, saveLocalJson, SMALL_TALK_FAVORITES_KEY, SMALL_TALK_WALKING_SETTINGS_KEY } from './smallTalkPreferences';
+import { MAX_WALKING_REPEATS, normalizeWalkingRepeats, readLocalJson, readWalkingSettings, saveLocalJson, SMALL_TALK_FAVORITES_KEY, SMALL_TALK_WALKING_SETTINGS_KEY } from './smallTalkPreferences';
 import { SmallTalkWalking } from './SmallTalkWalking';
 import { SmallTalkIcon } from './SmallTalkIcon';
 import { ShareStudyButton, studyShareText } from '../../components/ShareStudyButton';
@@ -861,8 +861,12 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
   }
   function updateWalking<K extends keyof SmallTalkWalkingSettings>(key: K, value: SmallTalkWalkingSettings[K]) {
     const next = { ...settings, [key]: value, defaultAnswerSource: 'original' as const };
-    try { saveLocalJson(SMALL_TALK_WALKING_SETTINGS_KEY, next); setSettings(next); }
-    catch { setError('Não foi possível salvar as configurações da caminhada.'); }
+    setSettings(next);
+    try { saveLocalJson(SMALL_TALK_WALKING_SETTINGS_KEY, next); return true; }
+    catch {
+      if (!walking) setError('Não foi possível salvar as configurações da caminhada.');
+      return false;
+    }
   }
   function reveal(id: string) { setAnswerVisible(old => old.includes(id) ? old.filter(v => v !== id) : [...old, id]); }
   async function loadPendingReport(): Promise<SmallTalkPendingTopic[]> {
@@ -1202,7 +1206,8 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     return [item.id, title];
   }));
 
-  if (walking) return <SmallTalkWalking onLoadPendingReport={authorMode ? loadPendingReport : undefined} items={sessionItems} questionNumbers={printNumbers} topicTitles={walkingTopicTitles} settings={settings}
+  if (walking) return <SmallTalkWalking onRepeatCountChange={count => updateWalking('repeatCount', count)}
+    onLoadPendingReport={authorMode ? loadPendingReport : undefined} items={sessionItems} questionNumbers={printNumbers} topicTitles={walkingTopicTitles} settings={settings}
     onComplete={(hadSkippedQuestions) => {
       const allQuestions = orderedTopicItems.filter(item => item.enabled && questionFor(item).trim());
       const fullTopic = !allTopicsSelected && !hadSkippedQuestions && topic?.topicId === topicId && allQuestions.length > 0 &&
@@ -1375,7 +1380,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       <h3 id="small-talk-settings-title">🚶 Configurar Modo Caminhada</h3>
       <p><strong>Resposta padrão:</strong> edição local, resposta pública ou original importado (nessa ordem).</p>
       <label>Reproduzir resposta padrão <select value={settings.playDefaultAnswer ? 'yes' : 'no'} onChange={e => updateWalking('playDefaultAnswer', e.target.value === 'yes')}><option value="no">NÃO — eu respondo espontaneamente</option><option value="yes">SIM — ouvir minha resposta original</option></select></label>
-      <label>Repetições <input type="number" min="1" max="10" value={settings.repeatCount} onChange={e => updateWalking('repeatCount', Math.max(1, Math.min(10, Number(e.target.value) || 5)))} /></label>
+      <label>Repetições <input type="number" min="1" max={MAX_WALKING_REPEATS} step="1" value={settings.repeatCount} onChange={e => updateWalking('repeatCount', normalizeWalkingRepeats(e.target.valueAsNumber))} /></label>
       <label>Pausa para responder (segundos) <input type="number" min="1" max="90" value={settings.pauseAfterQuestionSeconds} onChange={e => updateWalking('pauseAfterQuestionSeconds', Math.max(1, Math.min(90, Number(e.target.value) || 10)))} /></label>
       <label>Intervalo entre repetições (segundos) <input type="number" min="0" max="10" value={settings.pauseBetweenRepetitionsSeconds} onChange={e => updateWalking('pauseBetweenRepetitionsSeconds', Math.max(0, Math.min(10, Number(e.target.value) || 0)))} /></label>
       <label><input type="checkbox" checked={settings.answeredOnly === true} onChange={e => updateWalking('answeredOnly', e.target.checked)} /> Somente respostas preenchidas</label>

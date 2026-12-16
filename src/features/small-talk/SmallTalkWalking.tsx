@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useEffect, useRef, useState } from 'react';
 import type { SmallTalkItem, SmallTalkWalkingSettings } from '../../types/smallTalk';
 import { SmallTalkIcon } from './SmallTalkIcon';
 import { PresentationStudyClock } from '../../components/PresentationStudyClock';
@@ -6,13 +6,14 @@ import { SmallTalkPresentation, type SmallTalkPresentationData, type SmallTalkPe
 import { getSmallTalkActiveAnswer, readAnswerOverrides, saveAnswerOverride } from './smallTalkAnswerOverrides';
 import { readQuestionOverrides, saveQuestionOverride } from './smallTalkQuestionOverrides';
 import { speakStudyAudio } from '../study/studyAudio';
-import { SMALL_TALK_WALKING_PROGRESS_KEY, saveLocalJson, readLocalJson } from './smallTalkPreferences';
+import { MAX_WALKING_REPEATS, SMALL_TALK_WALKING_PROGRESS_KEY, saveLocalJson, readLocalJson } from './smallTalkPreferences';
 
 interface Props {
   items: SmallTalkItem[];
   questionNumbers: Record<string, number>;
   topicTitles: Record<string, string>;
   settings: SmallTalkWalkingSettings;
+  onRepeatCountChange: (count: number) => boolean;
   onExit: () => void;
   onComplete?: (hadSkippedQuestions: boolean) => void;
   onStudyState?: (active: boolean, mode: 'manual' | 'walking') => void;
@@ -39,11 +40,17 @@ function speak(text: string, onEnd: () => void, onError: () => void): () => void
   return () => { utterance.onend = utterance.onerror = null; window.speechSynthesis.cancel(); };
 }
 
-export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings, onExit, onComplete, onStudyState, onWalkingChange, onAnswerSaved, onLoadPendingReport }: Props) {
+export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings, onRepeatCountChange, onExit, onComplete, onStudyState, onWalkingChange, onAnswerSaved, onLoadPendingReport }: Props) {
   const [started, setStarted] = useState(false);
   const [paused, setPaused] = useState(false);
   const [index, setIndex] = useState(0);
   const [repetition, setRepetition] = useState(0);
+  // Keep the current audio and timers alive. Only the next transition reads the new limit.
+  const repeatLimit = useRef(settings.repeatCount);
+  useLayoutEffect(() => { repeatLimit.current = settings.repeatCount; }, [settings.repeatCount]);
+  const [repeatSaveFailed, setRepeatSaveFailed] = useState(false);
+  const nextRepeatCount = settings.repeatCount % MAX_WALKING_REPEATS + 1;
+  const repeatLabel = `Repetições por pergunta: ${settings.repeatCount}. Alterar para ${nextRepeatCount}`;
   const [completed, setCompleted] = useState(0);
   const [phase, setPhase] = useState<Phase>('idle');
   const [error, setError] = useState('');
@@ -172,10 +179,9 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
     };
     const next = () => {
       if (!live()) return;
-      const completedNow = completed + (repetition + 1 >= settings.repeatCount ? 1 : 0);
-      if (repetition + 1 < settings.repeatCount) setRepetition(repetition + 1);
+      if (repetition + 1 < repeatLimit.current) setRepetition(repetition + 1);
       else {
-        setCompleted(completedNow);
+        setCompleted(completed + 1);
         setRepetition(0);
         if (index + 1 < items.length) setIndex(index + 1);
         else setPhase('complete');
@@ -226,7 +232,7 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
       cancelCurrent.current = () => undefined;
       window.speechSynthesis?.cancel();
     };
-  }, [started, paused, index, repetition, settings.repeatCount, settings.playDefaultAnswer, settings.pauseAfterQuestionSeconds, settings.pauseBetweenRepetitionsSeconds]);
+  }, [started, paused, index, repetition, settings.playDefaultAnswer, settings.pauseAfterQuestionSeconds, settings.pauseBetweenRepetitionsSeconds]);
 
   useEffect(() => {
     if (!started || paused || phase !== 'thinking' || thinkingDeadline.current === null) return;
@@ -385,6 +391,15 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
     {error && <p role="alert">{error}</p>}
     {!started && phase !== 'complete' && <button className="primary-button" type="button" onClick={() => { setStarted(true); setPhase('question'); }}><SmallTalkIcon name="play"/> Iniciar</button>}
     {started && phase !== 'complete' && <div className="small-talk-actions small-talk-walk-controls" role="group" aria-label="Controles do modo caminhada">
+      <button type="button" className="secondary-button small-talk-walk-icon-button"
+        aria-label={repeatLabel} title={repeatLabel}
+        onClick={() => setRepeatSaveFailed(!onRepeatCountChange(nextRepeatCount))}>
+        <svg aria-hidden="true" viewBox="0 0 32 32" width="30" height="30" style={{ width: 30, height: 30 }}>
+          <path d="M4 15v-3a6 6 0 0 1 6-6h15m-4-4 4 4-4 4M28 17v3a6 6 0 0 1-6 6H7m4 4-4-4 4-4"
+            stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <text x="16" y="21" textAnchor="middle" fill="currentColor" fontSize="14" fontWeight="bold">{settings.repeatCount}</text>
+        </svg>
+      </button>
       {!answerVisible && <>
       <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={togglePause} disabled={editing} aria-label={paused ? 'Continuar' : 'Pausar'} title={paused ? 'Continuar' : 'Pausar'}><SmallTalkIcon name={paused ? 'play' : 'pause'}/></button>
       <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={skip} disabled={editing} aria-label="Pular pergunta" title="Pular pergunta"><SmallTalkIcon name="skip"/></button>
@@ -401,6 +416,7 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
       <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={() => { if (!current || !hasOriginal) return; setAnswerReveal(previous => ({ id: current.id, visible: !previous.visible })); }} disabled={!hasOriginal} aria-pressed={answerVisible} aria-controls="small-talk-walk-revealed-answer" aria-label={answerVisible ? "Ocultar resposta cadastrada" : "Mostrar resposta cadastrada"} title={!hasOriginal ? "Sem resposta cadastrada" : answerVisible ? "Ocultar resposta" : "Mostrar resposta"}><SmallTalkIcon name={answerVisible ? "eye-off" : "eye"}/></button>
     </div>}
     {answerVisible && revealedAnswer && <div ref={expandedAnswerRef} id="small-talk-walk-revealed-answer" className="small-talk-walk-revealed-answer" aria-label="Minha resposta cadastrada"><strong>Minha resposta</strong><p style={{ fontSize: `${answerFontSize}px` }}>{revealedAnswer}</p></div>}
+    {repeatSaveFailed && <p role="alert">A alteração vale para esta sessão, mas não foi salva no dispositivo.</p>}
     {copyMessage && <p role="status" className="small-talk-walk-feedback">{copyMessage}</p>}
     {editing && paused && <div className="small-talk-walk-editor">
       <label htmlFor="small-talk-walk-answer">Editar resposta da pergunta atual</label>
