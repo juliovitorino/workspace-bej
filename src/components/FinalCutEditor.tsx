@@ -5,7 +5,7 @@ import { dragCue,dragTiming,validTiming,type Grip } from "./brollTiming";
 import type { VideoImageOverlay as Image } from "../services/videoProject";
 import { CompositionPreview } from "./CompositionPreview";
 import { buildTracks,simulationPlan, tracks, type TrackProject,type FinalMarks, type SilenceAnalysis,type SilenceReport, type Block } from "./projectTracks";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { normalizeFinalManualCuts } from "../services/videoProject";
 import { editorStyles } from "./finalCutStyles";
@@ -93,6 +93,44 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
   const [composition,setComposition]=useState(true);
   const [guides,setGuides]=useState(false);
   const [time,setTime]=useState(0),[playing,setPlaying]=useState(false);
+  const screen=useRef<HTMLDivElement>(null);
+  const expandButton=useRef<HTMLButtonElement>(null);
+  const [expanded,setExpanded]=useState(false);
+  const [controls,setControls]=useState(true);
+  const hideTimer=useRef<number|undefined>(undefined);
+  const revealControls=useCallback(()=>{
+    setControls(true);
+    window.clearTimeout(hideTimer.current);
+    if(expanded&&playing)hideTimer.current=window.setTimeout(()=>setControls(false),3000);
+  },[expanded,playing]);
+  useEffect(()=>{
+    revealControls();
+    return ()=>window.clearTimeout(hideTimer.current);
+  },[revealControls]);
+  function collapse(){
+    setExpanded(false);
+    expandButton.current?.focus({preventScroll:true});
+  }
+  useEffect(()=>{
+    if(!expanded)return;
+    function changed(){
+      if(document.fullscreenElement!==screen.current)collapse();
+    }
+    document.addEventListener("fullscreenchange",changed);
+    return ()=>document.removeEventListener("fullscreenchange",changed);
+  },[expanded]);
+  function exitScreen(){
+    if(document.fullscreenElement===screen.current)void document.exitFullscreen().catch(collapse);
+    else collapse();
+  }
+  function enterScreen(){
+    const node=screen.current!;
+    setExpanded(true);
+    node.focus({preventScroll:true});
+    // Keep a viewport-sized player when native fullscreen is unavailable.
+    if(document.fullscreenEnabled)void node.requestFullscreen().catch(()=>{});
+    if(video.current?.paused)toggle();
+  }
   const [skip,setSkip]=useState(false),[loop,setLoop]=useState(false);
   const [mark,setMark]=useState<number>(),[selection,select]=useState<Cut>();
   const [status,notify]=useState("");
@@ -581,6 +619,21 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
   }
   useEffect(()=>{
     function key(e:KeyboardEvent){
+      if(expanded){
+        revealControls();
+        if(e.key==="Escape"){e.preventDefault();e.stopPropagation();exitScreen();}
+        else if(e.key==="Tab"){
+          const buttons=screen.current!.querySelectorAll("button");
+          const index=Array.from(buttons).findIndex(b=>b===document.activeElement);
+          e.preventDefault();
+          buttons[index===0?1:index===1?0:e.shiftKey?1:0]?.focus();
+        }
+        else if(e.key===" "){e.preventDefault();toggle();}
+        else if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+          e.preventDefault();advance((e.key==="ArrowLeft"?-1:1)*(e.shiftKey?10:1));
+        }
+        return;
+      }
       if(drawing||markDrag.current){
         if(e.key==="Escape"){e.preventDefault();e.stopPropagation();finishMark(true);notify("Marcação cancelada.");}
         return;
@@ -670,9 +723,25 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
         {limit<matches.length&&<button onClick={()=>setLimit(limit+80)}>Mostrar mais</button>}
         {!matches.length&&<p>Nenhum elemento nesta seleção.</p>}
       </aside>}
+      <div ref={screen} tabIndex={-1} className="fc-screen" data-expanded={expanded}
+        onPointerMove={expanded?revealControls:undefined} onPointerDown={expanded?revealControls:undefined}
+        onFocus={expanded?revealControls:undefined}>
       {project?<CompositionPreview project={project} horizontal={intentionId.startsWith("video-")}
         base={studio+"/images/"+encodeURIComponent(intentionId)+"/"} time={time} playing={playing}
         enabled={composition} guides={guides} onToggle={toggle}>{player}</CompositionPreview>:player}
+      {expanded&&<div className="fc-floating" data-visible={controls||!playing} role="group" aria-label="Controles de tela cheia">
+        <button onClick={toggle}>{playing?"Ⅱ Pausar":"▶ Reproduzir"}</button>
+        <div>
+          <div>{original?"Original":"Editado"} · {clock(time)} / {clock(duration)}</div>
+          {simulated&&!audition&&<div>Simulação · {clock(plan.at(time).elapsed)} / {clock(plan.remaining)}</div>}
+        </div>
+        <button onClick={exitScreen} title="Sair da tela cheia (Esc)" aria-label="Sair da tela cheia">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" fill="none">
+            <path d="M3 8h5V3m8 0v5h5M3 16h5v5m8 0v-5h5"/>
+          </svg>
+        </button>
+      </div>}
+      </div>
       {model&&<aside ref={properties} aria-label="Propriedades">
         {project?.finalMarks&&project.finalMarks.source!==source&&<div role="alert">
           As marcas de corte pertencem a outra gravação.
@@ -773,6 +842,12 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
       </button>
       <button onClick={()=>seek(duration)} aria-label="Ir para o final do rolo" title="Ir para o final do rolo">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M16 3h2v14h-2zM3 3v14l11-7z"/></svg>
+      </button>
+      <button ref={expandButton} onClick={enterScreen} title="Reproduzir em tela cheia" aria-label="Reproduzir em tela cheia">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/>
+          <path d="M10 8v8l6-4z" fill="currentColor" stroke="none"/>
+        </svg>
       </button>
       <div style={{display:"flex",alignItems:"center"}}>
         <output>{clock(time)} / {clock(duration)} · Q {Math.min(index+1,times.length-1)}</output>
