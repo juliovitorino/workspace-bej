@@ -118,4 +118,13 @@ dialog.bej-final{width:100vw;height:100dvh;max-width:none;max-height:none;box-si
 .bej-final .fc-simulation{display:flex;flex-wrap:wrap;gap:6px}
 .bej-final .fc-simulation button[aria-pressed=true]::before{content:"✓ "}
 .bej-final .fc-sim-time{font-variant-numeric:tabular-nums;min-width:210px}
+.bej-final .fc-generate{display:inline-flex;gap:7px;align-items:center;background:#86efad}
+.bej-final .fc-render{box-sizing:border-box;width:min(500px,94vw);max-height:90dvh;overflow:auto;padding:22px;border:1px solid #465873;border-radius:14px;background:#121d2d;color:#eaf1ff;font:14px/1.5 system-ui}
+.bej-final .fc-render::backdrop{background:#030814bc}
+.bej-final .fc-render h2{font-size:20px;margin:0 0 14px}
+.bej-final .fc-render strong{color:#80e8d6}
+.bej-final .fc-render code{display:block;overflow-wrap:anywhere;background:#08101b;padding:10px;border-radius:6px}
+.bej-final .fc-render progress{width:100%;accent-color:#62ded0}
+.bej-final .fc-render footer{margin-top:20px;justify-content:flex-end}
+.bej-final .fc-render [role=alert]{color:#ffbaba}
 `;

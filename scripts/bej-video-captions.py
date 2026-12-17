@@ -199,6 +199,7 @@ def main():
     parser.add_argument("--model", default="small")
     parser.add_argument("--script", type=Path)
     parser.add_argument("--cues-output", type=Path, help="Salva trechos editáveis com timestamps.")
+    parser.add_argument("--allow-empty-cues", action="store_true", help="Permite uma montagem sem legendas no editor visual.")
     parser.add_argument("--cues-input", type=Path, help="Regera ASS de trechos revisados sem executar Whisper.")
     parser.add_argument("--safe-bottom-percent", type=float, help="Área inferior reservada (10 a 40 por cento da altura 9:16).")
     parser.add_argument("--hide-captions-ranges", default="[]", help="JSON de intervalos [início,fim] para ocultar legendas durante B-roll tradicional.")
@@ -214,7 +215,7 @@ def main():
     script = args.script.read_text(encoding="utf-8") if args.script else ""
     if args.cues_input:
         cues = json.loads(args.cues_input.read_text(encoding="utf-8"))
-        if not isinstance(cues, list) or not cues or len(cues) > 10000:
+        if not isinstance(cues, list) or (not cues and not args.allow_empty_cues) or len(cues) > 10000:
             raise ValueError("Lista de legendas inválida.")
         normalized = []
         for cue in cues:
