@@ -15,7 +15,7 @@ export const tracks=[
   ["Legendas","#f4cf72"],["B-roll","#82bfff"],["Frases","#c2a4ff"],
   ["Padrão","#79ddb3"],["Cortes","#ff9198"],["Silêncios","#ffad67"]
 ];
-export type Block=Range & {track:number;finalIndex?:number;pause?:boolean;decision?:SilenceDecision;parts?:Range[];color?:string;background?:string;label:string;detail:string;file?:string;overlay?:number;cue?:number;row:number};
+export type Block=Range & {track:number;offTape?:boolean;finalIndex?:number;pause?:boolean;decision?:SilenceDecision;parts?:Range[];color?:string;background?:string;label:string;detail:string;file?:string;overlay?:number;cue?:number;row:number};
 
 // A silence spanning a splice has two distinct pieces on the recording.
 export function restoreRanges(ranges:Range[], cuts:NonNullable<VideoProject["timelineCuts"]>){
@@ -37,7 +37,7 @@ const seconds=(ranges:Range[])=>ranges.reduce((sum,r)=>sum+r.end-r.start,0);
 function analyzeRanges(p:TrackProject,duration:number,analysis:SilenceAnalysis){
 
   const manual=union([...(p.timelineCuts??[]).map(c=>({start:c.startSeconds,end:c.endSeconds})),...p.approved],duration);
-  const protectedRanges=union((p.imageOverlays??[]).filter(i=>i.protectFromSilenceCuts!==false)
+  const protectedRanges=union((p.imageOverlays??[]).filter(i=>i.timelineEnabled!==false&&i.protectFromSilenceCuts!==false)
     .map(i=>({start:i.startSeconds,end:i.startSeconds+i.durationSeconds})),duration);
   const {rows,pending}=silencePlan(analysis,duration,p.silenceSettings!,manual,protectedRanges,p.silenceReview,p.skipSilenceCuts);
   const candidates:Range[]=[];
@@ -89,9 +89,16 @@ export function buildTracks(p:TrackProject,duration:number,source:string,report?
   for(const [id,c] of (p.correctedSubtitles??[]).entries())add(0,c.start,c.end,c.text||"(Sem texto)",
     [c.simultaneousText,({top:"Superior",center:"Centro",bottom:"Inferior"})[c.position??"bottom"],
       c.fontSize&&c.fontSize+" px",c.uppercase&&"Maiúsculas",c.reverseStyle&&"Invertida"].filter(Boolean).join(" · "),undefined,undefined,id);
-  for(const [index,i] of (p.imageOverlays??[]).entries())add(1,i.startSeconds,i.startSeconds+i.durationSeconds,i.filename,
+  for(const [index,i] of (p.imageOverlays??[]).entries()){
+    if(i.timelineEnabled===false){
+      items.push({track:1,overlay:index,start:i.startSeconds,end:i.startSeconds+i.durationSeconds,
+        label:i.filename,file:i.filename,detail:"Fora da fita",offTape:true,row:0});
+      continue;
+    }
+    add(1,i.startSeconds,i.startSeconds+i.durationSeconds,i.filename,
     [i.layout==="split"?"Tela dividida · "+(i.splitPercent??50)+"%":i.layout==="element"?"Elemento livre":"Sobreposição",
       i.protectFromSilenceCuts===false?"Sem proteção":"Protegido contra silêncios"].join(" · "),i.filename,index);
+  }
   for(const f of p.textOverlays??[])add(2,f.startSeconds,f.endSeconds,f.text,
     (f.linkedToCue?"Vinculada · ":"")+f.fontSize+" px · X "+f.xPercent+"% · Y "+f.yPercent+"%");
   const start=p.usagePatternStart??0;
@@ -134,6 +141,7 @@ export function buildTracks(p:TrackProject,duration:number,source:string,report?
   items.sort((a,b)=>a.start-b.start);
   const ends=tracks.map(()=>[] as number[]);
   for(const item of items){
+    if(item.offTape)continue;
     const lanes=ends[item.track];
     const free=lanes.findIndex(end=>end<=item.start);
     item.row=free<0?lanes.length:free;

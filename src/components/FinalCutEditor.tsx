@@ -1,7 +1,7 @@
 import {VisualRender} from "./VisualRender";
 import {CueProperties,type Cue,type ReviewPatch} from "./CueProperties";
 import type {SilenceReview,SilenceDecision} from "../../scripts/bej-silence-plan.mjs";
-import { Field,BrollProperties,BrollLock,LockIcon } from "./BrollProperties";
+import { Field,BrollProperties,BrollLock,TapeButton,LockIcon } from "./BrollProperties";
 import { patchBroll,dragCue,dragTiming,validTiming,type Grip } from "./brollTiming";
 import type { VideoImageOverlay as Image } from "../services/videoProject";
 import { CompositionPreview } from "./CompositionPreview";
@@ -239,6 +239,7 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
   }
   function pick(item:Block,id:number,fromStrip=false){
     setSelected(id);setEditing(item.overlay);setCueIndex(item.cue);
+    if(item.offTape)return;
     seek(item.start);
     if(fromStrip){
       setFilter(-1);setQuery("");setLimit(Math.max(80,id+1));
@@ -488,16 +489,25 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
       return;
     }
     const list=redo?change.after:change.before;
-    if(change.before[change.index].timelineLocked!==change.after[change.index].timelineLocked){
+    if(change.before[change.index].timelineEnabled!==change.after[change.index].timelineEnabled||
+       change.before[change.index].timelineLocked!==change.after[change.index].timelineLocked){
       onImages(list);notify(redo?"Alteração refeita.":"Alteração desfeita.");return;
     }
     setCueIndex(undefined);
     onImages(list);setEditing(change.index);
-    seek(list[change.index].startSeconds);
+    if(list[change.index].timelineEnabled!==false)seek(list[change.index].startSeconds);
     notify(redo?"Alteração refeita.":"Alteração desfeita.");
   }
+  function toggleTape(index:number){
+    if(gesture.current||images[index].timelineLocked)return;
+    const timelineEnabled=images[index].timelineEnabled===false;
+    if(timelineEnabled&&!validTiming(images[index],duration))return notify("Tempo salvo fora da gravação. Associe a uma legenda.");
+    const after=images.map((v,i)=>i===index?patchBroll(v,{timelineEnabled}):v);
+    saveImages({index,before:images,after});
+    notify("B-roll "+(index+1)+(timelineEnabled?" recolocado na fita.":" retirado da fita. Disponível em Associar B-roll."));
+  }
   function toggleLock(index:number){
-    if(gesture.current)return;
+    if(gesture.current||images[index].timelineEnabled===false)return;
     const locked=!images[index].timelineLocked;
     const after=images.map((v,i)=>i===index?{...v,timelineLocked:locked}:v);
     saveImages({index,before:images,after});
@@ -515,6 +525,7 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
     const after=before.map((v,i)=>i===index?patchBroll(v,item):v);
     if(g){g.after=after;setDraft(after);}
     else saveImages({index,before,after});
+    if(item.timelineEnabled===false)return;
     const end=item.startSeconds+item.durationSeconds;
     if(g?.pointer?.grip==="end")seek(Math.max(item.startSeconds,end-.003));
     else if(g?.pointer||time<item.startSeconds||time>=end||item.startSeconds!==before[index].startSeconds)seek(item.startSeconds);
@@ -782,11 +793,12 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
           <option value={-1}>Todas as faixas</option>
           {tracks.map(([name],i)=><option key={name} value={i}>{name}</option>)}
         </select>
-        {matches.slice(0,limit).map(({item,id})=><div key={id} className="fc-entry-row">
+        {matches.slice(0,limit).map(({item,id})=><div key={id} className="fc-entry-row" data-off={item.offTape}>
           <button className="fc-entry" aria-current={id===selected}
           style={{borderLeftColor:item.color??tracks[item.track][1]}} onClick={()=>pick(item,id)}>
-          <small>{clock(item.start)} · {tracks[item.track][0]}</small>{item.label}</button>
+          <small>{item.offTape?"Fora da fita":clock(item.start)} · {tracks[item.track][0]}</small>{item.label}</button>
           {item.overlay!==undefined&&<BrollLock item={images[item.overlay]} index={item.overlay} toggle={()=>toggleLock(item.overlay!)}/>}
+          {item.overlay!==undefined&&<TapeButton item={images[item.overlay]} index={item.overlay} toggle={()=>toggleTape(item.overlay!)}/>}
         </div>)}
         {limit<matches.length&&<button onClick={()=>setLimit(limit+80)}>Mostrar mais</button>}
         {!matches.length&&<p>Nenhum elemento nesta seleção.</p>}
@@ -852,6 +864,7 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
             playing={playing&&!!audition} repeat={!!audition?.repeat}/>:active.overlay!==undefined&&images[active.overlay]?<>
             <div className="fc-asset" key={"asset"+active.overlay}>{picture(active.file!)}{active.label}
               <BrollLock item={images[active.overlay]} index={active.overlay} toggle={()=>toggleLock(active.overlay!)}/>
+              <TapeButton item={images[active.overlay]} index={active.overlay} toggle={()=>toggleTape(active.overlay!)}/>
             </div>
             <BrollProperties key={active.overlay} item={images[active.overlay]} duration={duration}
               horizontal={intentionId.startsWith("video-")} notify={notify}
@@ -866,7 +879,7 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
           <button onClick={()=>{setSelected(undefined);setEditing(undefined);setCueIndex(undefined);setAudition(undefined);}}>Ver projeto</button></>:
           !(model.stats&&filter===5)&&<><strong>{project?.title||"Produção"}</strong>
             <p>Selecione um bloco para ver os detalhes. {composition?"A composição acompanha o tempo original. Os controles de simulação afetam somente a reprodução.":"Gravação sem sobreposições."}</p>
-            {tracks.map(([name,color],i)=><div key={name} style={{color}}>{name} · {model.items.filter(x=>x.track===i).length}</div>)}</>}
+            {tracks.map(([name,color],i)=><div key={name} style={{color}}>{name} · {model.items.filter(x=>!x.offTape&&x.track===i).length}</div>)}</>}
         {model.stats&&(!active||active.track===5)&&<section className="fc-silences" aria-label="Estatísticas de silêncio">
           <strong>Silêncios · {model.stats.detected}</strong>
           <div style={{color:"#ffad67"}}>Com supressão prevista · {model.stats.eligible}</div>
@@ -1023,6 +1036,7 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
         {model&&markDraft&&<div className="fc-mark" data-kind={drawing} style={{top:model.offsets[drawTrack]+2+(markDrag.current?.row??0)*29,
           left:markDraft.start*scale,width:(markDraft.end-markDraft.start)*scale}}/>}
         {model?.items.map((item,id)=>{
+          if(item.offTape)return null;
           if(drawing!=="cue"&&markDraft&&item.finalIndex!==undefined&&item.finalIndex===markDrag.current?.index)return null;
           const x=item.start*scale,end=Math.min(duration,item.end)*scale;
           if(end<left||x>left+width)return null;

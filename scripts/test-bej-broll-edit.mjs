@@ -64,3 +64,18 @@ test("timeline lock protects both edges without freezing appearance or other use
   assert.equal(patchBroll(patchBroll(locked,{timelineLocked:false}),{durationSeconds:2}).durationSeconds,2);
   assert.throws(()=>toVideoProject({...project,imageOverlays:[{...locked,timelineLocked:"false"}]}));
 });
+test("off-tape media retain settings and consume no lanes",()=>{
+  const active={...item,position:"center",widthPercent:65};
+  const off=patchBroll(active,{timelineEnabled:false});
+  const locked={...active,timelineLocked:true};
+  assert.equal(patchBroll(locked,{timelineEnabled:false}),locked);
+  assert.equal(dragTiming(off,"move",2,10,[],0),off);
+  const project={id:"id",title:"Test",script:"Test",intentionId:"test",createdAt:"",updatedAt:"",
+    imageOverlays:[off,active]};
+  const saved=toVideoProject(JSON.parse(JSON.stringify(toVideoProject(project))));
+  assert.deepEqual(saved.imageOverlays,[off,active]);
+  const model=buildTracks({...saved,approved:[]},10,"");
+  assert.equal(model.items.find(i=>i.overlay===0).offTape,true);
+  assert.equal(model.items.find(i=>i.overlay===1).row,0);
+  assert.throws(()=>toVideoProject({...project,imageOverlays:[{...off,timelineEnabled:"false"}]}));
+});

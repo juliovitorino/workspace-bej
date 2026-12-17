@@ -13,7 +13,9 @@ export function validTiming(item:VideoImageOverlay,duration:number){
     item.startSeconds+item.durationSeconds<=duration+1e-8;
 }
 export function patchBroll(item:VideoImageOverlay,patch:Partial<VideoImageOverlay>){
+  if(item.timelineLocked&&patch.timelineEnabled===false)return item;
   const next={...item,...patch};
+  if(next.timelineEnabled===false)next.timelineLocked=false;
   if(item.timelineLocked){
     next.startSeconds=item.startSeconds;
     next.durationSeconds=item.durationSeconds;
@@ -21,7 +23,7 @@ export function patchBroll(item:VideoImageOverlay,patch:Partial<VideoImageOverla
   return next;
 }
 export function dragTiming(item:VideoImageOverlay,grip:Grip,delta:number,duration:number,targets:number[],radius:number){
-  if(item.timelineLocked)return item;
+  if(item.timelineLocked||item.timelineEnabled===false)return item;
   const start=item.startSeconds,length=item.durationSeconds,end=start+length;
   const minimum=Math.min(.1,length);
   const shift=snappedShift(start,end,grip,delta,targets,radius);

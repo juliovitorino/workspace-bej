@@ -16,7 +16,21 @@ export function LockIcon({locked}:{locked:boolean}){
     <path d="M12 15v2"/>
   </svg>;
 }
+export function TapeButton({item,index,toggle}:{item:Image;index:number;toggle:()=>void}){
+  const off=item.timelineEnabled===false;
+  const label=(off?"Recolocar na fita":"Retirar da fita")+" · B-roll "+(index+1)+" · "+item.filename;
+  return <button type="button" className="fc-tape" aria-label={label} disabled={item.timelineLocked}
+    title={item.timelineLocked?"Destrave o B-roll para retirar da fita":label} onClick={toggle}
+    style={{display:"inline-grid",placeItems:"center",flex:"none",padding:6,borderRadius:6,
+      cursor:item.timelineLocked?"not-allowed":"pointer",opacity:item.timelineLocked?.45:1,
+      color:off?"#66dfcf":"inherit",background:"transparent",border:"1px solid #71829a"}}>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <rect x="2" y="5" width="20" height="14" rx="3"/><path d="M7 12h10"/>{off&&<path d="M12 7v10"/>}
+    </svg>
+  </button>;
+}
 export function BrollLock({item,index,toggle}:{item:Image;index:number;toggle:()=>void}){
+  if(item.timelineEnabled===false)return null;
   const label=(item.timelineLocked?"Destravar":"Travar")+" tempos do B-roll "+(index+1)+" · "+item.filename;
   return <button type="button" className="fc-lock" aria-label={label} title={label}
     style={{display:"inline-grid",placeItems:"center",flex:"none",padding:6,borderRadius:6,cursor:"pointer",
@@ -61,10 +75,11 @@ export function BrollProperties({item:v,duration,horizontal,change,begin,finish,
   }
   const side=horizontal?(v.splitPosition==="right"?"right":"left"):(v.splitPosition==="bottom"?"bottom":"top");
   return <div className="fc-properties">
+    {v.timelineEnabled===false&&<small>Fora da fita · Recoloque no início salvo ou associe a uma legenda.</small>}
     {v.timelineLocked&&<small>Tempos travados. Destrave o cadeado para mover ou redimensionar.</small>}
-    <Field disabled={v.timelineLocked} label="Início" value={clock(v.startSeconds)} commit={startSeconds=>timing({startSeconds})}/>
-    <Field disabled={v.timelineLocked} label="Fim" value={clock(v.startSeconds+v.durationSeconds)} commit={end=>timing({durationSeconds:ms(end-v.startSeconds)})}/>
-    <Field disabled={v.timelineLocked} label="Duração (s)" value={v.durationSeconds.toFixed(3)} commit={durationSeconds=>timing({durationSeconds})}/>
+    <Field disabled={v.timelineLocked||v.timelineEnabled===false} label="Início" value={clock(v.startSeconds)} commit={startSeconds=>timing({startSeconds})}/>
+    <Field disabled={v.timelineLocked||v.timelineEnabled===false} label="Fim" value={clock(v.startSeconds+v.durationSeconds)} commit={end=>timing({durationSeconds:ms(end-v.startSeconds)})}/>
+    <Field disabled={v.timelineLocked||v.timelineEnabled===false} label="Duração (s)" value={v.durationSeconds.toFixed(3)} commit={durationSeconds=>timing({durationSeconds})}/>
     <label>Modo<select aria-label="Modo" value={v.layout??"overlay"} onChange={e=>{
       const layout=e.target.value as Image["layout"];
       if(layout==="split")patch({layout,splitPosition:side,splitPercent:v.splitPercent??40});

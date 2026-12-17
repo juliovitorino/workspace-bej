@@ -1,4 +1,4 @@
-import {BrollLock} from "./BrollProperties";
+import {BrollLock,TapeButton} from "./BrollProperties";
 import {patchBroll} from "./brollTiming";
 import type {FinalMarks} from "./projectTracks";
 import { FinalCutEditor } from "./FinalCutEditor";
@@ -384,7 +384,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [onlyUsedMedia,setOnlyUsedMedia]=useState(false);
   const mediaUseCounts=useMemo(()=>{
     const counts=new Map<string,number>();
-    for(const {filename} of imageOverlays)counts.set(filename,(counts.get(filename)??0)+1);
+    for(const {filename,timelineEnabled} of imageOverlays)if(timelineEnabled!==false)counts.set(filename,(counts.get(filename)??0)+1);
     return counts;
   },[imageOverlays]);
   const usedMedia=useMemo(()=>localImages.filter(name=>mediaUseCounts.has(name)),[localImages,mediaUseCounts]);
@@ -421,7 +421,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [phraseStart,setPhraseStart]=useState<number|null>(null);
   const [onlyPhrases,setOnlyPhrases]=useState(false);
   const phraseStarts=useMemo(()=>new Set(textOverlays.filter(item=>item.linkedToCue).map(item=>item.startSeconds)),[textOverlays]);
-  const brollStarts=useMemo(()=>new Set(imageOverlays.map(item=>item.startSeconds)),[imageOverlays]);
+  const brollStarts=useMemo(()=>new Set(imageOverlays.filter(i=>i.timelineEnabled!==false).map(item=>item.startSeconds)),[imageOverlays]);
   const visibleCues=useMemo(()=>subtitleCues
     .map((cue,index)=>({cue,index}))
     .filter(({cue,index})=>(!searchMatches||searchMatches.has(index)||index===editingMatch)
@@ -1299,21 +1299,22 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
                 style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",gap:"0.5rem",padding:"0.75rem 0",background:"transparent",color:"inherit",border:0,textAlign:"left",cursor:"pointer"}}>
                 <span style={{minWidth:0,overflowWrap:"anywhere",whiteSpace:"normal"}}>
                   <strong>{index+1}. {overlay.filename}</strong>
-                  <small style={{display:"block",marginTop:"0.25rem"}}>Início {formatTimelineTime(overlay.startSeconds)} · Duração {overlay.durationSeconds} s</small>
+                  <small style={{display:"block",marginTop:"0.25rem"}}>{overlay.timelineEnabled===false&&"Fora da fita · "}Início {formatTimelineTime(overlay.startSeconds)} · Duração {overlay.durationSeconds} s</small>
                   {!localImages.includes(overlay.filename)&&<small>Verifique se a mídia existe neste computador.</small>}
                 </span>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{flexShrink:0,transform:row.open?"rotate(180deg)":"none",transition:"transform .15s ease"}}>
                   <path d="m6 9 6 6 6-6"/>
                 </svg>
               </button>
+              <TapeButton item={overlay} index={index} toggle={()=>updateOverlay(index,{timelineEnabled:overlay.timelineEnabled===false})}/>
               <BrollLock item={overlay} index={index} toggle={()=>updateOverlay(index,{timelineLocked:!overlay.timelineLocked})}/>
               </div>
               <div id={"broll-"+row.id} hidden={!row.open}>
 
 
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "0.5rem" }}>
-              <label>Início (hh:mm:ss)<OverlayStartTime disabled={overlay.timelineLocked} seconds={overlay.startSeconds} onCommit={seconds => { updateOverlay(index, { startSeconds: seconds }); setError(""); }} onInvalid={() => setError("Início do B-roll inválido. Use hh:mm:ss, por exemplo 00:03:15.")}/></label>
-              <label>Duração (s)<input type="number" min={0.1} max={600} step={0.1} disabled={overlay.timelineLocked} value={overlay.durationSeconds} onChange={event => updateOverlay(index, { durationSeconds: Number(event.target.value) })} style={{ display: "block", width: "6rem" }}/></label>
+              <label>Início (hh:mm:ss)<OverlayStartTime disabled={overlay.timelineLocked||overlay.timelineEnabled===false} seconds={overlay.startSeconds} onCommit={seconds => { updateOverlay(index, { startSeconds: seconds }); setError(""); }} onInvalid={() => setError("Início do B-roll inválido. Use hh:mm:ss, por exemplo 00:03:15.")}/></label>
+              <label>Duração (s)<input type="number" min={0.1} max={600} step={0.1} disabled={overlay.timelineLocked||overlay.timelineEnabled===false} value={overlay.durationSeconds} onChange={event => updateOverlay(index, { durationSeconds: Number(event.target.value) })} style={{ display: "block", width: "6rem" }}/></label>
               <label>Modo<select value={overlay.layout ?? "overlay"} onChange={event => updateOverlay(index, { layout: event.target.value as "overlay" | "split" | "element", elementX: overlay.elementX ?? 50, elementY: overlay.elementY ?? 50, elementScale: overlay.elementScale ?? 100, elementOpacity: overlay.elementOpacity ?? 100, splitPercent: overlay.splitPercent ?? 40, splitPosition: horizontal ? (overlay.splitPosition === "left" || overlay.splitPosition === "right" ? overlay.splitPosition : "left") : (overlay.splitPosition === "top" || overlay.splitPosition === "bottom" ? overlay.splitPosition : "top") })} style={{display:"block"}}><option value="split">Split Screen</option><option value="overlay">B-roll tradicional</option>{/\.png$/i.test(overlay.filename) && <option value="element">Pos(X,Y)</option>}</select></label>
               {<label style={{display:"flex",alignItems:"center",gap:"0.4rem",alignSelf:"end"}}><input type="checkbox" checked={overlay.protectFromSilenceCuts !== false} onChange={event=>updateOverlay(index,{protectFromSilenceCuts:event.target.checked})}/> Preservar durante cortes de silêncio</label>}
                {overlay.layout === "element" ? <>
@@ -1452,15 +1453,15 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               imageOverlays.length?"Todos os B-rolls estão travados. Destrave um para associá-lo.":"Configure uma mídia na seção B-roll — Imagens e vídeos."}</p>
             {brollStart!==null&&imageOverlays.map((item,i)=>{
               if(item.timelineLocked)return null;
-              const selected=item.startSeconds===brollStart;
+              const selected=item.timelineEnabled!==false&&item.startSeconds===brollStart;
               return <button key={i} type="button" disabled={generating}
-                onClick={()=>{updateOverlay(i,{startSeconds:brollStart});brollPicker.current?.close();}}
+                onClick={()=>{updateOverlay(i,{startSeconds:brollStart,timelineEnabled:true});brollPicker.current?.close();}}
                 style={{display:"flex",alignItems:"center",gap:"0.75rem",width:"100%",padding:"0.6rem",marginTop:"0.45rem",borderRadius:"8px",textAlign:"left",cursor:"pointer",color:"inherit",background:"#0f172a",border:selected?"2px solid #4ade80":"1px solid #475569"}}>
                 {/\.(mp4|mov)$/i.test(item.filename)?<span style={{minWidth:"60px"}}>Vídeo</span>:
                   <img alt="" width="60" height="48" style={{objectFit:"contain"}} src={"http://127.0.0.1:4789/images/"+encodeURIComponent(intentionId)+"/"+encodeURIComponent(item.filename)}/>}
                 <span style={{overflowWrap:"anywhere",minWidth:0}}>
                   <strong>{i+1}. {item.filename}</strong><br/>
-                  <small>{selected?"Já começa aqui":formatTimelineTime(item.startSeconds)} · {item.durationSeconds} s</small>
+                  <small>{item.timelineEnabled===false?"Fora da fita":selected?"Já começa aqui":formatTimelineTime(item.startSeconds)} · {item.durationSeconds} s</small>
                 </span>
               </button>;
             })}

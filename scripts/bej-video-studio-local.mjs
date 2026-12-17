@@ -124,8 +124,11 @@ function writeTextOverlaysAss(id,items,area){
  return file;
 }
 function validateImageOverlays(data){
- const items=data.imageOverlays===undefined?[]:data.imageOverlays;
- if(!Array.isArray(items)||items.length>20)throw Error("Máximo de 20 mídias por vídeo.");
+ const configured=data.imageOverlays===undefined?[]:data.imageOverlays;
+ if(!Array.isArray(configured)||configured.some(i=>i?.timelineEnabled!==undefined&&typeof i.timelineEnabled!=="boolean"))
+   throw Error("Configuração de B-roll inválida.");
+ const items=configured.filter(i=>i?.timelineEnabled!==false);
+ if(items.length>20)throw Error("Máximo de 20 mídias por vídeo.");
  if(items.length&&!intentionFolder.test(data.intentionId||""))throw Error("ID da intenção inválido para renderizar imagens.");
  return items.map((item,index)=>{
   if(!item||typeof item.filename!=="string"||!imageFilename.test(item.filename)||
@@ -352,7 +355,7 @@ async function renderIntermediates(x){
   throw Error("Uma frase sobreposta ultrapassa a duração da gravação original ("+duration.toFixed(2)+"s).");
  }
  const media=[];
- for(const {file,protectFromSilenceCuts,timelineLocked,...visual} of overlays)media.push({...visual,content:await cache.hash(file)});
+ for(const {file,protectFromSilenceCuts,timelineLocked,timelineEnabled,...visual} of overlays)media.push({...visual,content:await cache.hash(file)});
  const composition="Intermediário 1 · "+format+" · B-roll, textos e legendas";
  const composed=await cache.stage("composition",composition,{
   version:1,source:await cache.hash(preview),format,captions,media,textOverlays,

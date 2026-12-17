@@ -74,7 +74,7 @@ export function CompositionPreview({children,project,time,playing,enabled,guides
     return ()=>observer.disconnect();
   },[w,h]);
   const layers=enabled?(project.imageOverlays??[]).map((item,id)=>({item,id}))
-    .filter(({item:i})=>visible(time,i.startSeconds,i.startSeconds+i.durationSeconds)):[];
+    .filter(({item:i})=>i.timelineEnabled!==false&&visible(time,i.startSeconds,i.startSeconds+i.durationSeconds)):[];
   // Each split rebuilds both panels from the source, replacing earlier layers.
   const split=layers.map(({item})=>item.layout).lastIndexOf("split");
   const {presenter,media}=panelLayout(horizontal,layers[split]?.item);

@@ -25,6 +25,7 @@ export interface VideoImageOverlay {
   splitPosition?: "top" | "bottom" | "left" | "right";
   blurBackground?: boolean;
   blurIntensity?: number;
+  timelineEnabled?: boolean;
   timelineLocked?: boolean;
   protectFromSilenceCuts?: boolean;
 }
@@ -167,6 +168,7 @@ export function toVideoProject(value: unknown): VideoProject {
           (image.layout === "element" && (!/\.png$/i.test(image.filename) || !Number.isFinite(image.elementX) || image.elementX! < 0 || image.elementX! > 100 || !Number.isFinite(image.elementY) || image.elementY! < 0 || image.elementY! > 100 || !Number.isFinite(image.elementScale) || image.elementScale! < 5 || image.elementScale! > 200 || !Number.isFinite(image.elementOpacity) || image.elementOpacity! < 0 || image.elementOpacity! > 100)) ||
            (image.blurBackground !== undefined && typeof image.blurBackground !== "boolean") ||
            (image.blurIntensity !== undefined && (!Number.isInteger(image.blurIntensity) || image.blurIntensity < 0 || image.blurIntensity > 100)) ||
+          (image.timelineEnabled !== undefined && typeof image.timelineEnabled !== "boolean") ||
           (image.timelineLocked !== undefined && typeof image.timelineLocked !== "boolean") ||
           (image.protectFromSilenceCuts !== undefined && typeof image.protectFromSilenceCuts !== "boolean") ||
         (image.layout === "split" && (!Number.isFinite(image.splitPercent) || image.splitPercent! < 20 || image.splitPercent! > 80 || !["top", "bottom", "left", "right"].includes(image.splitPosition ?? ""))))
@@ -177,7 +179,8 @@ export function toVideoProject(value: unknown): VideoProject {
          ...(image.layout === "element" ? {elementX:image.elementX!,elementY:image.elementY!,elementScale:image.elementScale!,elementOpacity:image.elementOpacity!} : {}),
         ...(image.blurBackground !== undefined ? {blurBackground: image.blurBackground} : {}),
          ...(image.blurIntensity !== undefined ? {blurIntensity: image.blurIntensity} : {}),
-        ...(image.timelineLocked !== undefined ? {timelineLocked:image.timelineLocked} : {}),
+        ...(image.timelineEnabled !== undefined ? {timelineEnabled:image.timelineEnabled} : {}),
+        ...(image.timelineLocked !== undefined ? {timelineLocked:image.timelineEnabled!==false && image.timelineLocked} : {}),
         ...(image.protectFromSilenceCuts !== undefined ? {protectFromSilenceCuts: image.protectFromSilenceCuts} : {}),
         ...(image.layout === "split" ? {splitPercent: image.splitPercent!, splitPosition: image.splitPosition!} : {}) };
     }) : [],

@@ -37,6 +37,8 @@ dialog.bej-final{width:100vw;height:100dvh;max-width:none;max-height:none;box-si
 .bej-final .fc-view.fc-project{grid-template-columns:minmax(200px,23%) minmax(0,1fr) minmax(200px,21%);min-height:240px}
 .bej-final .fc-project aside{overflow-wrap:anywhere;scrollbar-width:thin}
 .bej-final .fc-project input,.bej-final .fc-project select{display:block;width:100%;background:#101722;color:#eaf1ff;padding:7px;border:1px solid #435470;border-radius:6px;margin:7px 0}
+.bej-final .fc-entry-row[data-off] .fc-entry{border:1px dashed #71829a}
+.bej-final .fc-entry-row[data-off] small{color:#66dfcf}
 .bej-final .fc-entry-row{display:flex;align-items:center;gap:5px}
 .bej-final .fc-entry{display:block;min-width:0;width:100%;white-space:normal;text-align:left;border-left:4px solid;margin:5px 0;overflow-wrap:anywhere}
 .bej-final .fc-entry small{display:block;color:#b9cae1;margin-bottom:3px}
