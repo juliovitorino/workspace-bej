@@ -80,6 +80,7 @@ dialog.bej-final{width:100vw;height:100dvh;max-width:none;max-height:none;box-si
 .bej-final .fc-presenter[data-split=true] video{object-fit:cover}
 .bej-final .fc-ass{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
 .bej-final .fc-caption,.bej-final .fc-pattern,.bej-final .fc-banner{position:absolute;left:50%;width:max-content;paint-order:stroke fill}
+.bej-final .fc-caption > span{font:inherit;color:inherit;overflow-wrap:normal}
 .bej-final .fc-pattern{top:160px;transform:translateX(-50%);background:#1b1b1b;font-size:48px;padding:3px}
 .bej-final .fc-banner{padding:12px;transform:translate(-50%,-50%);line-height:1.35}
 .bej-final .fc-guides{position:absolute;inset:12% 12% auto 10%;border:5px dashed #67ffdc;box-shadow:0 0 0 2000px #00101c44}
