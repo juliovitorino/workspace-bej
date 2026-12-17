@@ -1,3 +1,4 @@
+import {captionRows,safeMargins} from "../../scripts/bej-caption-layout.mjs";
 import {useMemo,useLayoutEffect,useRef,useState,type CSSProperties,type ReactNode} from "react";
 import type {VideoImageOverlay,VideoProject} from "../services/videoProject";
 import {bannerLayout,contrast,highlightedWords,panelLayout,visible,wrapCaption} from "./previewLayout";
@@ -86,6 +87,8 @@ export function CompositionPreview({children,project,time,playing,enabled,guides
   },[project.correctedSubtitles,project.script]);
   const cues=enabled&&!hide?indexed.filter(({cue})=>visible(time,cue.start,cue.end)):[];
   const area=project.subtitleSafeArea;
+  const safe=!horizontal&&area&&area.preset!=="legacy"?area:undefined;
+  const margins=safeMargins(safe);
   const bottom=horizontal?10:area?.bottomPercent??28;
   const margin=horizontal||!area||area.preset==="legacy"?245:Math.round(19.2*bottom);
   const start=project.usagePatternStart??0;
@@ -96,15 +99,25 @@ export function CompositionPreview({children,project,time,playing,enabled,guides
         <Overlay key={id+":"+item.filename} item={item} url={base+encodeURIComponent(item.filename)}
           time={time} playing={playing} w={w} h={h} panel={media}/>)}
       {enabled&&<div className="fc-ass" style={{left:(w-1080*h/1920)/2,transform:"scale("+h/1920+")"}}>
+        {safe?cues.flatMap(({cue,highlight},i)=>captionRows(cue,safe).map(({x,y,parts,size,secondary},line)=>{
+          const bg=secondary?"#ffd700":cue.reverseBackgroundColor??"#000000";
+          return <div className="fc-caption" key={i+"-"+line} style={{left:x,top:y,transform:"translate(-50%,-50%)",
+            fontSize:.88*size,color:cue.reverseStyle?contrast(bg):secondary?"#ffd700":"white",
+            background:cue.reverseStyle?bg:undefined,padding:cue.reverseStyle?12:0,
+            WebkitTextStroke:cue.reverseStyle?undefined:"8px black"}}>
+            {parts.map(([index,word],j)=><span key={j} style={{color:!secondary&&!cue.reverseStyle&&highlight?.has(index)?"#ffd700":undefined}}>{j?" ":""}{word}</span>)}
+          </div>;
+        })):<>
         {cues.map(({cue,highlight},i)=><Caption key={i} highlight={highlight} cue={cue} margin={margin}/>)}
         {cues.map(({cue},i)=>cue.simultaneousText&&<Caption key={i} cue={cue} margin={margin} secondary/>)}
+        </>}
         {project.usagePattern?.trim()&&visible(time,start,start+(project.usagePatternDuration??5))&&
           <div className="fc-pattern">{project.usagePattern.replace(/[{}\\]/g,"").split("\n").slice(0,3).join("\n")}</div>}
       </div>}
       {enabled&&project.textOverlays?.map((v,i)=>visible(time,v.startSeconds,v.endSeconds)&&
         <div key={i} className="fc-banner" style={{...bannerLayout(v,w,h,bottom,time),color:v.textColor,
           background:v.backgroundColor}}>{v.text.replace(/[{}\\]/g,"")}</div>)}
-      {guides&&enabled&&<div className="fc-guides" style={{bottom:bottom+"%"}}/>}
+      {guides&&enabled&&<div className="fc-guides" style={safe?{left:margins.leftPercent+"%",right:margins.rightPercent+"%",top:margins.topPercent+"%",bottom:bottom+"%"}:{bottom:bottom+"%"}}/>}
     </div>
   </div>;
 }

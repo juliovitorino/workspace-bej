@@ -1,3 +1,4 @@
+import {captionRows} from "./bej-caption-layout.mjs";
 import {validateFinalMarks,projectFinalMarks,validateSilenceReview,silencePlan,union} from "./bej-silence-plan.mjs";
 import {prepareEditor} from "./bej-final-editor.mjs";
 import {RenderCache,clearRenderCache} from "./bej-render-cache.mjs";
@@ -340,11 +341,17 @@ async function renderIntermediates(x){
  const tool="scripts/bej-video-captions.py";
  const options=[...safeCaptionArgs(id,subtitleSafeArea),...traditionalBrollCaptionArgs(overlays)];
  if(x.visual&&!cues.length)options.push("--allow-empty-cues");
+ const layout=options.includes("--safe-bottom-percent")?cues.map(c=>captionRows(c,subtitleSafeArea)):null;
  const captions=await cache.stage("captions",captionLabel,{
-  version:1,tool:await cache.hash(join(root,tool)),script:await cache.hash(scriptFile),cues,options,
+  version:1,tool:await cache.hash(join(root,tool)),script:await cache.hash(scriptFile),cues,options,layout,
   pattern:pattern?.trim()?[pattern.trim(),patternStart,patternDuration]:null,algorithm:String(addUsagePatternOverlay)
  },ass,async tmp=>{
-  await run(python,[tool,preview,"--output",tmp,"--script",scriptFile,"--cues-input",corrections,...options],captionLabel);
+  const plan=tmp+".layout.json";
+  try{
+   if(layout)writeFileSync(plan,JSON.stringify(layout));
+   await run(python,[tool,preview,"--output",tmp,"--script",scriptFile,"--cues-input",corrections,...options,
+    ...(layout?["--caption-layout",plan]:[])],captionLabel);
+  }finally{if(layout)rmSync(plan,{force:true});}
   if(pattern?.trim())addUsagePatternOverlay(tmp,pattern.trim(),patternStart,patternDuration);
  },file=>{
   if(!readFileSync(file,"utf8").includes("[Events]"))throw Error("Arquivo de legendas ASS inválido.");

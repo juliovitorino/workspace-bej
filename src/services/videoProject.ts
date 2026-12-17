@@ -62,7 +62,7 @@ export function normalizeTextOverlays(value: unknown): VideoTextOverlay[] {
       textColor:item.textColor!,fontSize:item.fontSize!,...(item.fadeMs !== undefined ? {fadeMs:item.fadeMs} : {})};
   });
 }
-export type SubtitleSafeArea = { preset: "legacy" | "universal" | "youtube" | "tiktok" | "instagram" | "custom"; bottomPercent: number };
+export type SubtitleSafeArea = { preset: "legacy" | "universal" | "youtube" | "tiktok" | "instagram" | "custom"; bottomPercent: number; leftPercent?:number; rightPercent?:number; topPercent?:number };
 export interface VideoProject {
   schemaVersion: 1;
   id: string;
@@ -200,7 +200,14 @@ export function toVideoProject(value: unknown): VideoProject {
       if (p.subtitleSafeArea === undefined) return undefined; // Existing projects keep original caption position.
       const a = p.subtitleSafeArea as Partial<SubtitleSafeArea>;
       if (!a || !["legacy","universal","youtube","tiktok","instagram","custom"].includes(a.preset ?? "") || !Number.isFinite(a.bottomPercent) || a.bottomPercent! < 10 || a.bottomPercent! > 40) throw new Error("Área segura de legendas inválida");
-      return {preset:a.preset!,bottomPercent:a.bottomPercent!};
+      const result:SubtitleSafeArea={preset:a.preset!,bottomPercent:a.bottomPercent!};
+      for(const key of ["leftPercent","rightPercent","topPercent"] as const){
+        const value=a[key];
+        if(value===undefined)continue;
+        if(!Number.isFinite(value)||value<0||value>(key==="rightPercent"?40:30))throw new Error("Margem de legenda inválida");
+        result[key]=value;
+      }
+      return result;
     })(),
     correctedSubtitles: (() => {
       if(p.correctedSubtitles===undefined)return undefined;

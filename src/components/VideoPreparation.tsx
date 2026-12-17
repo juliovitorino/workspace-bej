@@ -1,3 +1,4 @@
+import {CaptionMargins} from "./CaptionMargins";
 import {BrollLock,TapeButton} from "./BrollProperties";
 import {patchBroll} from "./brollTiming";
 import type {FinalMarks} from "./projectTracks";
@@ -348,7 +349,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [overlayPreviewMode,setOverlayPreviewMode] = useState<"composition"|"temporal">("composition");
   const [overlayPreviewSeconds,setOverlayPreviewSeconds] = useState(0);
   const [selectedOverlayIndex,setSelectedOverlayIndex] = useState<number|null>(null);
-  const [subtitleSafeArea,setSubtitleSafeArea] = useState<SubtitleSafeArea>({preset:"universal",bottomPercent:28});
+  const [subtitleSafeArea,setSubtitleSafeArea] = useState<SubtitleSafeArea>({preset:"universal",bottomPercent:25});
   const [showSafeAreaGuide,setShowSafeAreaGuide] = useState(true);
   const safeAreaForRender = horizontal ? {} : {subtitleSafeArea};
   const [overlayGridVisible,setOverlayGridVisible] = useState(true);
@@ -1090,7 +1091,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
           <button type="button" className="secondary-button" disabled={generating||transcribingOriginal}
             onClick={()=>setEditorOpen("original")}>Abrir editor visual (experimental)</button>
-          {editorOpen==="original"&&<FinalCutEditor original onMarks={setFinalMarks} intentionId={intentionId} onSilences={setSilenceReview} onImages={setImageOverlays} onJson={exportJson}
+          {editorOpen==="original"&&<FinalCutEditor original onMarks={setFinalMarks} intentionId={intentionId} onSilences={setSilenceReview} onArea={setSubtitleSafeArea} onImages={setImageOverlays} onJson={exportJson}
             onReview={patch=>{
               if(patch.correctedSubtitles){
                 if(!editingImportedSubtitles)resetSubtitleHistory();
@@ -1143,7 +1144,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <p>{horizontal ? "Cole o roteiro do vídeo horizontal ou gere um roteiro a partir da gravação com Whisper." : "Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção."}</p>
         <label htmlFor="bej-video-existing">{horizontal ? "Produções deste vídeo" : "Produções desta intenção"}</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
-          if (!event.target.value) { draftIdentity.current=null; resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);setImportedSubtitleReview(null);setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false);setSilenceReview(undefined); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); loadBrolls([]); setTextOverlays([]); setSubtitleSafeArea({preset:"universal",bottomPercent:28}); setTimelineCuts([]); setFinalMarks(undefined);setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
+          if (!event.target.value) { draftIdentity.current=null; resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);setImportedSubtitleReview(null);setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false);setSilenceReview(undefined); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); loadBrolls([]); setTextOverlays([]); setSubtitleSafeArea({preset:"universal",bottomPercent:25}); setTimelineCuts([]); setFinalMarks(undefined);setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
         }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
           <option value="">Nova produção</option>
@@ -1177,14 +1178,14 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
 <h3>📱 Área segura das legendas · Shorts / TikTok / Reels</h3>
 <p>Reserve espaço para os controles das plataformas. As guias são apenas visuais e não aparecem no MP4. Projetos antigos preservam a posição original.</p>
 <div style={{display:"flex",gap:"1rem",flexWrap:"wrap",alignItems:"center"}}>
-<label>Preset <select value={subtitleSafeArea.preset} onChange={event=>{const preset=event.target.value as SubtitleSafeArea["preset"];const margins={legacy:13,universal:28,youtube:25,tiktok:30,instagram:20,custom:subtitleSafeArea.bottomPercent};setSubtitleSafeArea({preset,bottomPercent:margins[preset]});}} style={{display:"block"}}>
+<label>Preset <select value={subtitleSafeArea.preset} onChange={event=>{const preset=event.target.value as SubtitleSafeArea["preset"];const margins={legacy:13,universal:25,youtube:25,tiktok:30,instagram:20,custom:subtitleSafeArea.bottomPercent};setSubtitleSafeArea({preset,bottomPercent:margins[preset]});}} style={{display:"block"}}>
 <option value="universal">Universal (recomendado)</option><option value="youtube">YouTube Shorts</option><option value="tiktok">TikTok</option><option value="instagram">Instagram Reels</option><option value="legacy">Original (sem ajuste)</option><option value="custom">Personalizado</option></select></label>
-<label>Margem inferior: {subtitleSafeArea.bottomPercent}% <input type="range" min={10} max={40} step={1} value={subtitleSafeArea.bottomPercent} onChange={event=>setSubtitleSafeArea({preset:"custom",bottomPercent:Number(event.target.value)})} style={{display:"block"}}/></label>
+<CaptionMargins area={subtitleSafeArea} change={setSubtitleSafeArea}/>
 <label><input type="checkbox" checked={showSafeAreaGuide} onChange={event=>setShowSafeAreaGuide(event.target.checked)}/> Mostrar guias</label></div>
 <div role="img" aria-label="Simulação da área segura vertical 9:16" style={{width:"162px",height:"288px",position:"relative",background:"#182B3C",borderRadius:"9px",overflow:"hidden",marginTop:"0.75rem",border:"2px solid #8899aa"}}>
 <div style={{position:"absolute",inset:0,display:"grid",placeItems:"center",color:"#cbd5e1",fontSize:"12px"}}>Vídeo 9:16</div>
-{showSafeAreaGuide&&<><div style={{position:"absolute",top:0,left:0,right:0,height:"10%",background:"rgba(225,70,70,.35)"}}/><div style={{position:"absolute",right:0,top:"15%",bottom:0,width:"16%",background:"rgba(225,70,70,.35)"}}/><div style={{position:"absolute",bottom:0,left:0,right:0,height:subtitleSafeArea.bottomPercent+"%",background:"rgba(225,70,70,.35)"}}/></>}
-<div style={{position:"absolute",bottom:(subtitleSafeArea.bottomPercent+2)+"%",left:"8%",right:"20%",textAlign:"center",color:"white",fontWeight:700,fontSize:"11px",textShadow:"0 1px 3px black"}}>Legenda de exemplo</div></div>
+{showSafeAreaGuide&&subtitleSafeArea.preset!=="legacy"&&<div style={{position:"absolute",top:(subtitleSafeArea.topPercent??10)+"%",left:(subtitleSafeArea.leftPercent??5)+"%",right:(subtitleSafeArea.rightPercent??20)+"%",bottom:subtitleSafeArea.bottomPercent+"%",border:"1px dashed #67ffdc",boxShadow:"0 0 0 400px #e1464659"}}/>}
+<div style={{position:"absolute",bottom:(subtitleSafeArea.bottomPercent+2)+"%",left:(subtitleSafeArea.leftPercent??5)+"%",right:(subtitleSafeArea.rightPercent??20)+"%",textAlign:"center",color:"white",fontWeight:700,fontSize:"11px",textShadow:"0 1px 3px black"}}>Legenda de exemplo</div></div>
 <small>Medidas aproximadas e ajustáveis. A margem afeta legendas renderizadas, não cortes nem áudio.</small></section></details>}
         <details className="bej-studio-fold"><summary><span>📝 Frases sobrepostas</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Frases sobrepostas" style={{margin:"1rem 0",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>📝 Frases sobrepostas · {horizontal ? "16:9" : "9:16"}</h3>

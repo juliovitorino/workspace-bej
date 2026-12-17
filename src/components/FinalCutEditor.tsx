@@ -1,3 +1,5 @@
+import {CaptionMargins} from "./CaptionMargins";
+import type {SubtitleSafeArea} from "../services/videoProject";
 import {VisualRender} from "./VisualRender";
 import {CueProperties,type Cue,type ReviewPatch} from "./CueProperties";
 import type {SilenceReview,SilenceDecision} from "../../scripts/bej-silence-plan.mjs";
@@ -14,7 +16,7 @@ import { editorStyles } from "./finalCutStyles";
 type Cut = {startSeconds:number; endSeconds:number};
 type Edit = {cuts:Cut[]; splits:number[]};
 type Media = {analysis?:SilenceAnalysis;silenceReport?:SilenceReport;reused?:boolean; source:string; duration:number; frames:number[]; peaks:number[]; step:number; thumbs:string[]};
-type Props = {originalMarks?:FinalMarks; intentionId:string; onClose:()=>void} & (
+type Props = {onArea?:(a:SubtitleSafeArea)=>void;originalMarks?:FinalMarks; intentionId:string; onClose:()=>void} & (
   | {original:true; onMarks:(value?:FinalMarks)=>void; onSilences:(value?:SilenceReview)=>void; onReview:(patch:ReviewPatch)=>void; project:TrackProject; cuts?:never; onChange?:never; onJson:()=>boolean; onImages:(images:Image[])=>void}
   | {original?:false; onMarks?:never; onSilences?:never; onReview?:never; onImages?:never; project?:never; cuts:Cut[]; onChange:(cuts:Cut[])=>void; onJson:()=>boolean}
 );
@@ -84,7 +86,7 @@ function Wave({peaks,left,width,scale}:{peaks:number[];left:number;width:number;
   return <canvas ref={canvas} width={width} height={58} style={{left}}/>;
 }
 
-function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSilences,onReview,onImages,cuts=noCuts,onChange,intentionId,onJson,busy,setBusy}:Props & {media:Media;busy:boolean;setBusy:(b:boolean)=>void}){
+function Timeline({onArea,media,originalMarks,original,project:baseProject,onMarks,onSilences,onReview,onImages,cuts=noCuts,onChange,intentionId,onJson,busy,setBusy}:Props & {media:Media;busy:boolean;setBusy:(b:boolean)=>void}){
   const {duration,frames,source,thumbs,step,peaks}=media;
   const times=useMemo(()=>[...frames.filter(t=>t>=0&&t<duration),duration],[frames,duration]);
   const video=useRef<HTMLVideoElement>(null);
@@ -823,6 +825,11 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
       </div>}
       </div>
       {model&&<aside ref={properties} aria-label="Propriedades">
+        {onArea&&project?.subtitleSafeArea&&!intentionId.startsWith("video-")&&
+          <details style={{fontSize:12,marginBottom:8}}>
+            <summary style={{cursor:"pointer",paddingBlock:6}}>Área segura das legendas · projeto</summary>
+            <CaptionMargins area={project.subtitleSafeArea} change={area=>{onArea(area);setGuides(true);}}/>
+          </details>}
         {project?.finalMarks&&project.finalMarks.source!==source&&<div role="alert">
           As marcas de corte pertencem a outra gravação.
           <button onClick={()=>onMarks?.(undefined)}>Descartar marcas incompatíveis</button>
@@ -945,7 +952,7 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
       {original&&<div className="fc-modes" role="group" aria-label="Prévia">
         <button aria-pressed={!composition} onClick={()=>setComposition(false)}>Original</button>
         <button aria-pressed={composition} onClick={()=>setComposition(true)}>Composição</button>
-        <button disabled={!composition} aria-pressed={composition&&guides} onClick={()=>setGuides(!guides)}>Área segura</button>
+        <button disabled={!composition} aria-pressed={composition&&guides} onClick={()=>setGuides(!guides)} title="Mostrar ou ocultar área segura"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true" style={{verticalAlign:"middle"}}><rect x="1" y="1" width="18" height="18" rx="2"/><rect x="4" y="4" width="10" height="11" strokeDasharray="2 1"/></svg> Área segura</button>
       </div>}
       {!original&&<button aria-pressed={skip} onClick={()=>{setSkip(!skip);setLoop(false);}}>Pular cortes</button>}
       <button aria-pressed={loop} onClick={()=>{setAudition(undefined);setLoop(!loop);setSkip(false);}}>↻ Repetir {selection?"trecho":"tudo"}</button>
