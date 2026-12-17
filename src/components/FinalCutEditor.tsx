@@ -1,3 +1,4 @@
+import { buildTracks, tracks, type TrackProject, type SilenceReport, type Block } from "./projectTracks";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { normalizeFinalManualCuts } from "../services/videoProject";
@@ -5,10 +6,10 @@ import { editorStyles } from "./finalCutStyles";
 
 type Cut = {startSeconds:number; endSeconds:number};
 type Edit = {cuts:Cut[]; splits:number[]};
-type Media = {reused?:boolean; source:string; duration:number; frames:number[]; peaks:number[]; step:number; thumbs:string[]};
+type Media = {silenceReport?:SilenceReport;reused?:boolean; source:string; duration:number; frames:number[]; peaks:number[]; step:number; thumbs:string[]};
 type Props = {intentionId:string; onClose:()=>void} & (
-  | {original:true; cuts?:never; onChange?:never; onJson?:never}
-  | {original?:false; cuts:Cut[]; onChange:(cuts:Cut[])=>void; onJson:()=>boolean}
+  | {original:true; project:TrackProject; cuts?:never; onChange?:never; onJson?:never}
+  | {original?:false; project?:never; cuts:Cut[]; onChange:(cuts:Cut[])=>void; onJson:()=>boolean}
 );
 const noCuts:Cut[]=[];
 const studio="http://127.0.0.1:4789";
@@ -76,7 +77,7 @@ function Wave({peaks,left,width,scale}:{peaks:number[];left:number;width:number;
   return <canvas ref={canvas} width={width} height={58} style={{left}}/>;
 }
 
-function Timeline({media,original,cuts=noCuts,onChange,intentionId,onJson,busy,setBusy}:Props & {media:Media;busy:boolean;setBusy:(b:boolean)=>void}){
+function Timeline({media,original,project,cuts=noCuts,onChange,intentionId,onJson,busy,setBusy}:Props & {media:Media;busy:boolean;setBusy:(b:boolean)=>void}){
   const {duration,frames,source,thumbs,step,peaks}=media;
   const times=useMemo(()=>[...frames.filter(t=>t>=0&&t<duration),duration],[frames,duration]);
   const video=useRef<HTMLVideoElement>(null);
@@ -90,7 +91,36 @@ function Timeline({media,original,cuts=noCuts,onChange,intentionId,onJson,busy,s
   const [splits,setSplits]=useState<number[]>([]);
   const past=useRef<Edit[]>([]),future=useRef<Edit[]>([]);
   const [drag,setDrag]=useState<{index:number;cut:Cut}>();
+  const model=useMemo(()=>project?buildTracks(project,duration,source,media.silenceReport):null,
+    [project,duration,source,media.silenceReport]);
+  const [selected,setSelected]=useState<number>();
+  const [filter,setFilter]=useState(-1);
+  const [query,setQuery]=useState("");
+  const [limit,setLimit]=useState(80);
+  const list=useRef<HTMLElement>(null);
+  const stack=useRef<HTMLDivElement>(null);
+  const active=selected===undefined?undefined:model?.items[selected];
+  const matches=useMemo(()=>model?.items.map((item,id)=>({item,id})).filter(({item})=>
+    (filter<0||filter===item.track)&&item.label.toLowerCase().includes(query.trim().toLowerCase()))??[],
+    [model,filter,query]);
   const scale=width*zoom/duration;
+  function pick(item:Block,id:number,fromStrip=false){
+    setSelected(id);
+    seek(item.start);
+    if(fromStrip){
+      setFilter(-1);setQuery("");setLimit(Math.max(80,id+1));
+      requestAnimationFrame(()=>list.current?.querySelector('[aria-current="true"]')?.scrollIntoView({block:"nearest"}));
+    }else if(stack.current&&model){
+      const y=model.offsets[item.track]+item.row*29;
+      if(y<stack.current.scrollTop||y+29>stack.current.scrollTop+stack.current.clientHeight)
+        stack.current.scrollTop=y-stack.current.clientHeight/2;
+    }
+  }
+  function picture(file:string){
+    if(/\.(mp4|mov)$/i.test(file))return <b>▶ </b>;
+    return <img key={file} loading="lazy" alt={file} src={studio+"/images/"+encodeURIComponent(intentionId)+"/"+encodeURIComponent(file)}
+      onError={e=>{e.currentTarget.hidden=true;e.currentTarget.parentElement?.setAttribute("data-missing","true");}}/>;
+  }
   const index=frameAt(times,time);
   const remaining=duration-cuts.reduce((sum,c)=>sum+c.endSeconds-c.startSeconds,0);
   const edges=Array.from(new Set([0,...splits,...cuts.flatMap(c=>[c.startSeconds,c.endSeconds]),duration]))
@@ -186,7 +216,7 @@ function Timeline({media,original,cuts=noCuts,onChange,intentionId,onJson,busy,s
   }
   useEffect(()=>{
     function key(e:KeyboardEvent){
-      if(busy||drag)return;
+      if(busy||drag||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return;
       if(original&&(e.ctrlKey||e.metaKey||e.altKey||![" ","ArrowLeft","ArrowRight"].includes(e.key)))return;
       const k=e.key.toLowerCase();
       if(e.ctrlKey||e.metaKey){if(k!=="z")return;undo(e.shiftKey);}
@@ -220,11 +250,40 @@ function Timeline({media,original,cuts=noCuts,onChange,intentionId,onJson,busy,s
   const tiles=Array.from({length:Math.ceil(width/84)+1},(_,i)=>Math.floor(left/84)+i);
   const bounds=(cut:Cut)=>({left:cut.startSeconds*scale,width:(cut.endSeconds-cut.startSeconds)*scale});
   return <>
-    <div className="fc-view" style={original?{gridTemplateColumns:"1fr"}:undefined}>
+    <div className={original?"fc-view fc-project":"fc-view"}>
+      {model&&<aside ref={list} aria-label="Elementos do projeto">
+        <strong>Elementos · {matches.length}</strong>
+        <input aria-label="Buscar elementos" placeholder="Buscar texto ou arquivo" value={query}
+          onChange={e=>{setQuery(e.target.value);setLimit(80);}}/>
+        <select aria-label="Filtrar faixa" value={filter} onChange={e=>{setFilter(Number(e.target.value));setLimit(80);}}>
+          <option value={-1}>Todas as faixas</option>
+          {tracks.map(([name],i)=><option key={name} value={i}>{name}</option>)}
+        </select>
+        {matches.slice(0,limit).map(({item,id})=><button key={id} className="fc-entry" aria-current={id===selected}
+          style={{borderLeftColor:tracks[item.track][1]}} onClick={()=>pick(item,id)}>
+          <small>{clock(item.start)} · {tracks[item.track][0]}</small>{item.label}</button>)}
+        {limit<matches.length&&<button onClick={()=>setLimit(limit+80)}>Mostrar mais</button>}
+        {!matches.length&&<p>Nenhum elemento nesta seleção.</p>}
+      </aside>}
       <video ref={video} src={studio+(original?"/original-proxy/":"/final-proxy/")+encodeURIComponent(intentionId)+"?v="+source}
         playsInline preload="auto" onClick={toggle} onPlay={()=>setPlaying(true)}
         onPause={e=>{setPlaying(false);setTime(times[frameAt(times,e.currentTarget.currentTime)]);}} onError={()=>notify("Falha ao carregar a prévia MP4. Reabra o editor.")}
         onEnded={()=>{if(loop){seek(selection?.startSeconds??0);toggle();}else setTime(duration);}}/>
+      {model&&<aside aria-label="Propriedades">
+        {active?<><strong style={{color:tracks[active.track][1]}}>{tracks[active.track][0]}</strong>
+          {active.file&&<div className="fc-picture" key={active.file}>{picture(active.file)}</div>}
+          <h3>{active.label}</h3>
+          <p>Início　{clock(active.start)}<br/>Fim　{clock(active.end)}<br/>Duração　{clock(active.end-active.start)}</p>
+          {active.end>duration&&<p>O fim ultrapassa a gravação.</p>}
+          <p>{active.detail}</p>
+          <button onClick={()=>setSelected(undefined)}>Ver projeto</button></>:
+          <><strong>{project?.title||"Produção"}</strong>
+            <p>Selecione um bloco para ver os detalhes. A prévia mostra a gravação sem sobreposições.</p>
+            {tracks.map(([name,color],i)=><div key={name} style={{color}}>{name} · {model.items.filter(x=>x.track===i).length}</div>)}</>}
+        <p>Silêncios · {model.silence}</p>
+        {!!model.notes.length&&<details><summary>Fora da fita ({model.notes.length})</summary>
+          {model.notes.map((note,i)=><p key={i}>{note}</p>)}</details>}
+      </aside>}
       {!original&&<aside>
         <strong>{cuts.length} {cuts.length===1?"corte":"cortes"} · {clock(Math.max(0,remaining))}</strong>
         <p>Divida com <b>S</b> em dois pontos. Clique no trecho entre eles e pressione <b>Delete</b>.</p>
@@ -257,8 +316,13 @@ function Timeline({media,original,cuts=noCuts,onChange,intentionId,onJson,busy,s
       <button onClick={()=>setZoom(1)} title="Ajustar à janela">{zoom}×</button>
       <button onClick={()=>setZoom(Math.min(1024,zoom*2))} aria-label="Aumentar zoom">+</button>
     </div>
+    <div ref={stack} className={model?"fc-stack":undefined} style={model?undefined:{display:"contents"}}>
+    {model&&<div className="fc-labels" style={{height:model.height}}>
+      <div style={{top:38}}>Vídeo</div><div style={{top:104}}>Áudio</div>
+      {tracks.map(([name,color],i)=><div key={name} style={{top:model.offsets[i],color}}>{name}</div>)}
+    </div>}
     <div ref={scroll} className="fc-scroll" onScroll={e=>setLeft(e.currentTarget.scrollLeft)}>
-      <div ref={strip} className="fc-strip" style={{width:width*zoom}}
+      <div ref={strip} className="fc-strip" style={{width:width*zoom,height:model?.height}}
         onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);scrub(e.clientX,e.clientY-e.currentTarget.getBoundingClientRect().top>24);}}
         onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))scrub(e.clientX,false);}}>
         {Array.from({length:Math.ceil(width/(tick*scale))+1},(_,i)=>{
@@ -267,7 +331,18 @@ function Timeline({media,original,cuts=noCuts,onChange,intentionId,onJson,busy,s
         })}
         {tiles.map(i=><img key={i} draggable={false} alt="" style={{left:i*84}}
           src={"data:image/jpeg;base64,"+thumbs[Math.min(thumbs.length-1,Math.floor(i*84/scale/step))]}/>)}
-        <Wave peaks={peaks} left={left} width={width} scale={scale}/>
+        {model&&<div className="fc-wave"><Wave peaks={peaks} left={left} width={width} scale={scale}/></div>}
+        {model?.offsets.map(y=><div key={y} className="fc-line" style={{top:y}}/>)}
+        {model?.items.map((item,id)=>{
+          const x=item.start*scale,end=Math.min(duration,item.end)*scale;
+          if(end<left||x>left+width)return null;
+          return <button key={id} className="fc-block" aria-current={selected===id}
+            title={item.label+" · "+clock(item.start)+" – "+clock(item.end)}
+            style={{top:model.offsets[item.track]+2+item.row*29,left:x,width:Math.max(2,end-x),background:tracks[item.track][1]}}
+            onPointerDown={e=>e.stopPropagation()} onClick={()=>pick(item,id,true)}>
+            {item.file&&picture(item.file)}{item.label}</button>;
+        })}
+        {!model&&<Wave peaks={peaks} left={left} width={width} scale={scale}/>}
         {selection&&<div className="fc-selection" style={bounds(selection)}/>}
         {edges.map(t=><i key={t} style={{left:t*scale}}/>)}
         {cuts.map((original,i)=>{
@@ -290,6 +365,7 @@ function Timeline({media,original,cuts=noCuts,onChange,intentionId,onJson,busy,s
         {mark!==undefined&&<i style={{left:mark*scale,background:"#ffd261"}}/>}
         <i className="fc-head" style={{left:Math.min(time*scale,width*zoom-2)}}/>
       </div>
+    </div>
     </div>
     <footer>
       {original?<span role="status">{status||(media.reused?"Prévia reutilizada":"Prévia pronta")+" · Clique ou arraste na fita para localizar uma fala."}</span>:<>

@@ -209,7 +209,7 @@ async function applyTimelineCuts(source,destination,cuts,duration,label){
  const args=reviewCutArgs(source,destination,reviewCuts([],cuts,duration),duration,null);
  await run("ffmpeg",args,label);
 }
-async function finalSilence(source,destination,settings,id,skipSilenceCuts=false,protectedOverlays=[]){
+async function finalSilence(source,destination,settings,id,skipSilenceCuts=false,protectedOverlays=[],timeline){
  if(skipSilenceCuts){copyFileSync(source,destination);log("⏭️ Corte automático de silêncios desativado nesta produção");return []; }
  const folder=productionPaths(id).work,report=join(folder,".pilula-final-silence.cuts.json"),temp=join(folder,".pilula-final-silence.tmp.mp4");
  rmSync(temp,{force:true});rmSync(report,{force:true});
@@ -221,7 +221,10 @@ async function finalSilence(source,destination,settings,id,skipSilenceCuts=false
    if(protectedRanges.length){writeFileSync(rangesFile,JSON.stringify(protectedRanges),"utf-8");args.push("--protected-ranges",rangesFile);log("🛡️ Protegendo "+protectedRanges.length+" intervalo(s) de B-roll");}
    await run(python,args,"Corte final de silêncios");
   }finally{rmSync(rangesFile,{force:true});}
-  const cuts=JSON.parse(readFileSync(report,"utf-8")).proposed_cuts.map(c=>({startSeconds:c.start,endSeconds:c.end}));
+  const analysis=JSON.parse(readFileSync(report,"utf-8"));
+  // Keep the original clock alongside this analysis, never inside the project.
+  if(timeline)writeFileSync(report,JSON.stringify({...analysis,timeline}));
+  const cuts=analysis.proposed_cuts.map(c=>({startSeconds:c.start,endSeconds:c.end}));
   if(existsSync(temp))renameSync(temp,destination);else copyFileSync(source,destination);
   await assertVideoStream(destination,"Cortes finais de silêncio");
   return cuts;
@@ -330,9 +333,10 @@ async function renderIntermediates(x){
    .map(({startSeconds,durationSeconds})=>({startSeconds,durationSeconds}));
  const output=previewSeconds>0?join(folder,"pilula-teste.mp4"):productionPaths(id).output;
  const settings=skipSilenceCuts?null:{silence,ranges,tool:await cache.hash(join(root,"scripts/bej-video-silences.py"))};
+ const timeline={source:await cache.hash(preview),cuts};
  await cache.stage("silence",skipSilenceCuts?"Silêncios preservados":"Corte final de silêncios",{
   version:1,cutVideo,settings,algorithm:String(finalSilence)
- },output,tmp=>finalSilence(second,tmp,silence,id,skipSilenceCuts,ranges),assertVideoStream);
+ },output,tmp=>finalSilence(second,tmp,silence,id,skipSilenceCuts,ranges,timeline),assertVideoStream);
 
 }
 async function videoDuration(file){
@@ -724,7 +728,19 @@ const server=createServer(async(req,res)=>{
    mkdirSync(paths.work,{recursive:true});
    const cache=new RenderCache(paths.work,false,log);
    const info=await prepareEditor(paths,cache,run,assertVideoStream,videoDuration,true);
-   res.end(JSON.stringify({ok:true,...info,reused:cache.stages.every(stage=>stage.reused)}));
+   let silenceReport;
+   try{
+    const report=JSON.parse(readFileSync(join(paths.work,".pilula-final-silence.cuts.json"),"utf8"));
+    const valid=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&a>=0&&a<b;
+    if(Array.isArray(report.proposed_cuts)&&report.proposed_cuts.every(c=>valid(c.start,c.end))){
+     const {proposed_cuts,min_silence_seconds,min_cut_seconds,margin_seconds,timeline}=report;
+     silenceReport={proposed_cuts,min_silence_seconds,min_cut_seconds,margin_seconds};
+     if(timeline?.source===info.source&&Array.isArray(timeline.cuts)&&timeline.cuts.every((c,i,list)=>
+       valid(c.startSeconds,c.endSeconds)&&(!i||list[i-1].endSeconds<=c.startSeconds)))
+       silenceReport.timeline=timeline;
+    }
+   }catch{/* Optional analysis may be missing or incomplete. */}
+   res.end(JSON.stringify({ok:true,...info,silenceReport,reused:cache.stages.every(stage=>stage.reused)}));
   }catch(error){res.writeHead(500);res.end(JSON.stringify({error:error.message}));}
   finally{busy=false;}
   return;

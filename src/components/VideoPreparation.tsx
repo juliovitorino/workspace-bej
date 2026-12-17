@@ -1072,7 +1072,17 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
           <button type="button" className="secondary-button" disabled={generating||transcribingOriginal}
             onClick={()=>setEditorOpen("original")}>Abrir editor visual (experimental)</button>
-          {editorOpen==="original"&&<FinalCutEditor original intentionId={intentionId} onClose={()=>setEditorOpen(undefined)}/>}
+          {editorOpen==="original"&&<FinalCutEditor original intentionId={intentionId}
+            project={{title,imageOverlays,textOverlays,usagePattern,usagePatternStart,usagePatternDuration,
+              correctedSubtitles:editingImportedSubtitles?subtitleCues:importedSubtitleReview??subtitleCues,
+              timelineCuts,finalManualCuts,customCuts,silenceSettings,skipSilenceCuts,
+              cuts:relevant.find(item=>item.id===selectedId)?.cuts,
+              approved:proposals.flatMap(proposal=>{
+                const choice=selections.find(item=>item.id===proposal.id&&item.approved);
+                const candidate=proposal.candidates.find(item=>item.id===choice?.candidateId);
+                return candidate?[{...candidate,phrase:proposal.phrase}]:[];
+              })}}
+            onClose={()=>setEditorOpen(undefined)}/>}
           <strong>Configuração do vídeo</strong>
           <button type="button" className="secondary-button" title="Exportar configuração JSON" aria-label="Exportar configuração JSON" disabled={generating} onClick={exportJson} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "40px", height: "40px", padding: "8px" }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4" /><path d="M5 17v3h14v-3" /></svg>
