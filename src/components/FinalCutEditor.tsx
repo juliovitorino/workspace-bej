@@ -13,7 +13,7 @@ import { editorStyles } from "./finalCutStyles";
 type Cut = {startSeconds:number; endSeconds:number};
 type Edit = {cuts:Cut[]; splits:number[]};
 type Media = {analysis?:SilenceAnalysis;silenceReport?:SilenceReport;reused?:boolean; source:string; duration:number; frames:number[]; peaks:number[]; step:number; thumbs:string[]};
-type Props = {intentionId:string; onClose:()=>void} & (
+type Props = {originalMarks?:FinalMarks; intentionId:string; onClose:()=>void} & (
   | {original:true; onMarks:(value?:FinalMarks)=>void; onSilences:(value?:SilenceReview)=>void; onReview:(patch:ReviewPatch)=>void; project:TrackProject; cuts?:never; onChange?:never; onJson:()=>boolean; onImages:(images:Image[])=>void}
   | {original?:false; onMarks?:never; onSilences?:never; onReview?:never; onImages?:never; project?:never; cuts:Cut[]; onChange:(cuts:Cut[])=>void; onJson:()=>boolean}
 );
@@ -83,7 +83,7 @@ function Wave({peaks,left,width,scale}:{peaks:number[];left:number;width:number;
   return <canvas ref={canvas} width={width} height={58} style={{left}}/>;
 }
 
-function Timeline({media,original,project:baseProject,onMarks,onSilences,onReview,onImages,cuts=noCuts,onChange,intentionId,onJson,busy,setBusy}:Props & {media:Media;busy:boolean;setBusy:(b:boolean)=>void}){
+function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSilences,onReview,onImages,cuts=noCuts,onChange,intentionId,onJson,busy,setBusy}:Props & {media:Media;busy:boolean;setBusy:(b:boolean)=>void}){
   const {duration,frames,source,thumbs,step,peaks}=media;
   const times=useMemo(()=>[...frames.filter(t=>t>=0&&t<duration),duration],[frames,duration]);
   const video=useRef<HTMLVideoElement>(null);
@@ -137,8 +137,11 @@ function Timeline({media,original,project:baseProject,onMarks,onSilences,onRevie
     [project,duration,source,media.silenceReport,analysis]);
   const [simulateManual,setSimulateManual]=useState(false);
   const [simulateSilences,setSimulateSilences]=useState(false);
-  const plan=useMemo(()=>simulationPlan(model,duration,simulateManual,simulateSilences),
-    [model,duration,simulateManual,simulateSilences]);
+  const [simulateFinals,setSimulateFinals]=useState(false);
+  const plan=useMemo(()=>simulationPlan(model,duration,simulateManual,simulateSilences,simulateFinals),
+    [model,duration,simulateManual,simulateSilences,simulateFinals]);
+  const withFinalMarks=useMemo(()=>marks.length&&model?.stats?
+    simulationPlan(model,duration,true,true,true).remaining:undefined,[model,duration,marks.length]);
   const simulated=plan.ranges.length>0;
   const hasManual=model?.items.some(item=>item.track===4&&item.finalIndex===undefined);
   const hasSilence=!!model?.stats?.candidates.length;
@@ -312,6 +315,7 @@ function Timeline({media,original,project:baseProject,onMarks,onSilences,onRevie
     else{video.current?.pause();setAudition(undefined);}
   }
   function editMark(index:number,next?:Mark){
+    if(next&&index>=100){notify("Máximo de 100 marcas de corte final.");return;}
     if(next&&next.end>duration&&next.end-duration<=.0005)next={...next,end:duration};
     if(next&&!(next.start>=0&&next.end<=duration&&next.end-next.start>=.000999999)){
       notify("Confira os limites do corte na gravação original.");return;
@@ -325,7 +329,7 @@ function Timeline({media,original,project:baseProject,onMarks,onSilences,onRevie
     if(past.length>100)past.shift();
     history.current.future=[];
     showMarks(after,next?index:-1);
-    notify(next?"Corte final marcado no rolo original. Rascunho desta sessão.":"Marca removida.");
+    notify(next?"Corte final marcado. Exporte o JSON para guardar as alterações.":"Marca removida.");
   }
   function beginMark(e:React.PointerEvent,block?:Block){
     if(!e.isPrimary||e.button!==0||markDrag.current)return;
@@ -565,7 +569,7 @@ function Timeline({media,original,project:baseProject,onMarks,onSilences,onRevie
     if(original)return;
     video.current!.pause();setBusy(true);notify("Gerando MP4 em resolução original…");
     try{
-      const result=await post<{file:string;duration:number}>("/render-final-cuts",{intentionId,editorSource:source,finalManualCuts:cuts});
+      const result=await post<{file:string;duration:number}>("/render-final-cuts",{intentionId,editorSource:source,finalMarks:originalMarks,finalManualCuts:cuts});
       notify("Gerado · "+clock(result.duration)+" · "+result.file);
     }catch(e){notify(message(e));}finally{setBusy(false);}
   }
@@ -677,7 +681,7 @@ function Timeline({media,original,project:baseProject,onMarks,onSilences,onRevie
             <Field label="Duração do corte final" value={clock(active.end-active.start)} commit={length=>editMark(active.finalIndex!,{start:active.start,end:active.start+length})}/>
             <button onClick={()=>listenPause({...active,parts:[{start:active.start,end:active.end}]},true)}>Ouvir emenda</button>
             <button className="fc-delete" onClick={()=>editMark(active.finalIndex!)}>Excluir corte final</button>
-            <p>Rascunho da sessão. Ainda não entra no JSON ou no MP4.</p>
+            <p>O Studio ajusta os tempos após os cortes anteriores e aplica esta marca na cópia final para YouTube.</p>
           </section>:active.pause?<section className="fc-silences" key={active.start}>
             <strong>{active.label}</strong>
             <p>{clock(active.start)} – {clock(active.end)} · {(active.end-active.start).toFixed(3)} s</p>
@@ -721,14 +725,17 @@ function Timeline({media,original,project:baseProject,onMarks,onSilences,onRevie
           <div>Gravação · {clock(duration)}</div>
           <div>Cortes manuais · −{clock(model.stats.manualTime)}</div>
           <div>Silêncios · −{clock(model.stats.saved)}</div>
-          <strong>Estimativa · {clock(model.stats.projected)}</strong>
-          <p>Laranja indica supressão automática, vermelho indica supressão manual, cinza indica proteção de B-roll e verde indica trechos preservados. A estimativa exclui o acabamento final.</p>
+          {withFinalMarks!==undefined&&<div>Cortes finais do rolo · −{clock(Math.max(0,model.stats.projected-withFinalMarks))}</div>}
+          <strong>Estimativa · {clock(withFinalMarks??model.stats.projected)}</strong>
+          <p>Laranja indica supressão automática, vermelho indica supressão manual, cinza indica proteção de B-roll e verde indica trechos preservados. A estimativa exclui os cortes definidos diretamente no MP4 editado.</p>
         </section>}
         <p>Silêncios · {model.silence}</p>
+        {!!marks.length&&<p>Marcas de corte final · {marks.length}. Para ouvir as emendas, ative Simular cortes manuais finais.</p>}
         {!!model.notes.length&&<details><summary>Fora da fita ({model.notes.length})</summary>
           {model.notes.map((note,i)=><p key={i}>{note}</p>)}</details>}
       </aside>}
       {!original&&<aside>
+        {!!originalMarks?.intervals.length&&<p>As marcas do rolo original entram na geração do MP4. Simule essas marcas no editor visual da gravação original.</p>}
         <strong>{cuts.length} {cuts.length===1?"corte":"cortes"} · {clock(Math.max(0,remaining))}</strong>
         <p>Divida com <b>S</b> em dois pontos. Clique no trecho entre eles e pressione <b>Delete</b>.</p>
         <p>Ou marque entrada e saída com <b>I</b> e <b>O</b>. Arraste as bordas vermelhas para ajustar.</p>
@@ -782,6 +789,9 @@ function Timeline({media,original,project:baseProject,onMarks,onSilences,onRevie
         <button aria-pressed={simulateSilences} disabled={!hasSilence&&!simulateSilences}
           title={project?.skipSilenceCuts?"Supressão desativada na produção":!model?.stats?"Use Analisar silêncios primeiro":"Pular apenas os trechos em laranja e vermelho"}
           onClick={()=>setSimulateSilences(!simulateSilences)}>Simular supressão de silêncios</button>
+        <button aria-pressed={simulateFinals} disabled={!marks.length&&!simulateFinals}
+          title="Pular as marcas de corte final do rolo original"
+          onClick={()=>setSimulateFinals(!simulateFinals)}>Simular cortes manuais finais</button>
       </div>
       <span className="fc-sim-time">{audition?.parts?(audition.parts.length?(active?.finalIndex!==undefined?"Emenda do corte final":"Emenda da pausa"):"Pausa original"):audition?"Fala isolada · Áudio original":simulated?
         "Simulação · "+clock(plan.at(time).elapsed)+" / "+clock(plan.remaining):
@@ -924,7 +934,7 @@ function Timeline({media,original,project:baseProject,onMarks,onSilences,onRevie
       <button className="fc-primary" disabled={!!draft||!!cueDraft||!!silenceDraft||drawing||!!markDraft} onClick={()=>{
         const empty=project?.correctedSubtitles?.findIndex(c=>!c.text.trim())??-1;
         if(empty>=0){notify("Preencha o texto da legenda "+(empty+1)+" antes de exportar.");return;}
-        notify(onJson()?(marks.length?"JSON exportado sem as marcas de corte final do rolo original.":"Configuração JSON exportada."):"Falha ao exportar. Confira o título, o roteiro e os campos no Studio.");}}>Exportar JSON</button>
+        notify(onJson()?"Configuração JSON exportada.":"Falha ao exportar. Confira o título, o roteiro e os campos no Studio.");}}>Exportar JSON</button>
       </>:<>
       <span role="status">{status||"Cortes aplicados ao Studio. Exporte o JSON para guardá-los. Divisões sem exclusão são temporárias."}</span>
       <button disabled={busy} onClick={()=>notify(onJson()?"JSON exportado com os cortes.":"Confira o título, roteiro e campos do projeto no Studio.")}>Exportar JSON</button>

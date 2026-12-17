@@ -118,3 +118,24 @@ test("original final marks have separate lanes and do not change earlier manual 
  assert.ok(other.items.every(item=>item.finalIndex===undefined));
  assert.ok(other.notes.some(note=>note.includes("outra gravação")));
 });
+
+import {projectFinalMarks} from "./bej-silence-plan.mjs";
+import {toVideoProject} from "../src/services/videoProject.ts";
+test("final marks retain boundaries in JSON and combine with earlier cuts only at playback",()=>{
+ const source="b".repeat(64);
+ const finalMarks={source,intervals:[{start:4,end:7},{start:6,end:11},{start:11,end:12}]};
+ const input={...project,finalMarks,id:"test",intentionId:"test",title:"Test",script:"Hi",createdAt:"",updatedAt:"",imageOverlays:[],textOverlays:[]};
+ const saved=toVideoProject(JSON.parse(JSON.stringify(input)));
+ assert.deepEqual(saved.finalMarks,finalMarks);
+ assert.deepEqual(saved.finalManualCuts,project.finalManualCuts);
+ assert.equal(toVideoProject({...input,finalMarks:undefined}).finalMarks,undefined);
+ for(const intervals of [[{start:1,end:1}],[{start:-1,end:2}],Array(101).fill({start:0,end:1})]){
+  assert.throws(()=>toVideoProject({...input,finalMarks:{source,intervals}}));
+ }
+ const view=buildTracks({...project,finalMarks,imageOverlays:[]},20,source,undefined,
+   {source,minimum:.5,intervals:[{start:2.9,end:5.1}]});
+ assert.equal(simulationPlan(view,20,false,false,true).remaining,12);
+ assert.equal(simulationPlan(view,20,true,true,true).remaining,8);
+ assert.deepEqual(simulationPlan(view,20,true,true,true).at(6),{next:15,elapsed:3});
+ assert.deepEqual(projectFinalMarks(finalMarks.intervals,[{start:10,end:15},{start:3,end:5}],20),[{start:3,end:8}]);
+});

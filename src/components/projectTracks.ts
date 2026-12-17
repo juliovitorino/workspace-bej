@@ -1,9 +1,8 @@
 import {silencePlan,union,type SilenceDecision} from "../../scripts/bej-silence-plan.mjs";
 import type { VideoProject } from "../services/videoProject";
 
-export type FinalMarks={source:string;intervals:Range[]};
+export type {FinalMarks} from "../../scripts/bej-silence-plan.mjs";
 export type TrackProject = Partial<VideoProject> & {
-  finalMarks?:FinalMarks;
   approved: {start:number;end:number;phrase:string}[];
 };
 type Range={start:number;end:number};
@@ -106,7 +105,7 @@ export function buildTracks(p:TrackProject,duration:number,source:string,report?
   if(p.finalMarks?.source===source){
     p.finalMarks.intervals.forEach(({start,end},finalIndex)=>{
       items.push({track:4,row:0,start,end,finalIndex,label:"Corte final "+(finalIndex+1),
-        detail:"Rascunho na gravação original",color:"#ff8787",background:"rgba(255,104,104,.82)"});
+        detail:"Corte final na gravação original",color:"#ff8787",background:"rgba(255,104,104,.82)"});
     });
   }else if(p.finalMarks?.intervals.length)notes.push("As marcas de corte final pertencem a outra gravação.");
   for(const c of p.finalManualCuts??[])notes.push("MP4 editado · Corte final · "+c.startSeconds+"–"+c.endSeconds+" s");
@@ -147,9 +146,10 @@ export function buildTracks(p:TrackProject,duration:number,source:string,report?
 }
 
 // Preview keeps the recording clock. Only the secondary counter omits skipped time.
-export function simulationPlan(model:ReturnType<typeof buildTracks>|null,duration:number,manual:boolean,silences:boolean){
+export function simulationPlan(model:ReturnType<typeof buildTracks>|null,duration:number,manual:boolean,silences:boolean,finals=false){
   const ranges=union([
     ...(manual&&model?model.items.filter(b=>b.track===4&&b.finalIndex===undefined):[]),
+    ...(finals&&model?model.items.filter(b=>b.finalIndex!==undefined):[]),
     ...(silences?model?.stats?.candidates??[]:[])
   ],duration);
   const remaining=Math.max(0,duration-seconds(ranges));

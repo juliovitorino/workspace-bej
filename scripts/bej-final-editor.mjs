@@ -11,8 +11,11 @@ const encoder=["-v","error","-nostdin","-y"];
 // display order avoid decoding the original a second time, including for VFR.
 async function frameTimes(file) {
   const {stdout}=await execute("ffprobe",["-v","error","-select_streams","v:0",
-    "-show_entries","packet=pts_time","-of","csv=p=0",file],options);
-  const pts=stdout.trim().split(/\r?\n/).map(line=>parseFloat(line)).filter(Number.isFinite).sort((a,b)=>a-b);
+    "-show_entries","packet=pts_time,flags","-of","csv=p=0",file],options);
+  // MP4 edit lists can retain packets marked for discard (D). Decoding the
+  // preview omits them, so compare only the frames intended for display.
+  const pts=stdout.trim().split(/\r?\n/).filter(line=>!line.split(",")[1]?.includes("D"))
+    .map(line=>parseFloat(line)).filter(Number.isFinite).sort((a,b)=>a-b);
   if(!pts.length)throw Error("Não foi possível identificar os quadros do vídeo.");
   return pts;
 }
@@ -51,7 +54,7 @@ export async function prepareEditor(paths,cache,run,validate,durationOf,original
       "-fps_mode","passthrough","-enc_time_base:v","1:1000000","-c:v","libx264","-preset","veryfast",
       "-pix_fmt","yuv420p","-g","12","-bf","0","-crf","24","-c:a",original?"aac":"copy","-movflags","+faststart",tmp],
       label),validate);
-  await cache.stage(original?"originalIndex":"editorIndex","Quadros, miniaturas e áudio",{source,proxyHash,version:1},index,async tmp=>{
+  await cache.stage(original?"originalIndex":"editorIndex","Quadros, miniaturas e áudio",{source,proxyHash,version:2},index,async tmp=>{
     const duration=await durationOf(input);
     const frames=await frameTimes(input);
     const preview=await frameTimes(proxy);
