@@ -1,3 +1,4 @@
+import type {FinalMarks} from "./projectTracks";
 import { FinalCutEditor } from "./FinalCutEditor";
 import { extractHighlights, normalizeTimelineCuts, normalizeFinalManualCuts, toVideoProject, type VideoProject, type VideoImageOverlay, type VideoTextOverlay, type SubtitleSafeArea } from "../services/videoProject";
 import { type ReactNode, useId, useEffect, useMemo, useRef, useState } from "react";
@@ -350,6 +351,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [overlayGridVisible,setOverlayGridVisible] = useState(true);
   const [timelineCuts,setTimelineCuts] = useState<{startSeconds:number;endSeconds:number}[]>([]);
   const [editorOpen,setEditorOpen]=useState<"original"|"final">();
+  const [finalMarks,setFinalMarks]=useState<FinalMarks>();
   const [finalManualCuts,setFinalManualCuts] = useState<{startSeconds:number;endSeconds:number}[]>([]);
   const [finalCutStart,setFinalCutStart] = useState("00:00:00.000");
   const [finalCutEnd,setFinalCutEnd] = useState("00:00:00.000");
@@ -764,7 +766,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     setTextOverlays(entry.textOverlays ?? []);
     setSubtitleSafeArea(entry.subtitleSafeArea ?? {preset:"legacy",bottomPercent:13});
     setTimelineCuts(entry.timelineCuts ?? []);
-    setFinalManualCuts(entry.finalManualCuts ?? []);
+    setFinalMarks(undefined);setFinalManualCuts(entry.finalManualCuts ?? []);
     setSilenceSettings(entry.silenceSettings ?? {...LEGACY_SILENCE_DEFAULTS});
     setSilenceReview(entry.silenceReview);
     setSkipSilenceCuts(entry.skipSilenceCuts === true);
@@ -1029,7 +1031,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       setTextOverlays(incoming.textOverlays ?? []);
     setSubtitleSafeArea(incoming.subtitleSafeArea ?? {preset:"legacy",bottomPercent:13});
       setTimelineCuts(incoming.timelineCuts ?? []);
-      setFinalManualCuts(incoming.finalManualCuts ?? []);
+      setFinalMarks(undefined);setFinalManualCuts(incoming.finalManualCuts ?? []);
       resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);
       setImportedSubtitleReview(incoming.correctedSubtitles?.length ? incoming.correctedSubtitles.map(cue=>({...cue})) : null);
     setSilenceSettings(incoming.silenceSettings ?? {...LEGACY_SILENCE_DEFAULTS});
@@ -1085,7 +1087,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
           <button type="button" className="secondary-button" disabled={generating||transcribingOriginal}
             onClick={()=>setEditorOpen("original")}>Abrir editor visual (experimental)</button>
-          {editorOpen==="original"&&<FinalCutEditor original intentionId={intentionId} onSilences={setSilenceReview} onImages={setImageOverlays} onJson={exportJson}
+          {editorOpen==="original"&&<FinalCutEditor original onMarks={setFinalMarks} intentionId={intentionId} onSilences={setSilenceReview} onImages={setImageOverlays} onJson={exportJson}
             onReview={patch=>{
               if(patch.correctedSubtitles){
                 if(!editingImportedSubtitles)resetSubtitleHistory();
@@ -1099,7 +1101,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             }}
             project={{title,script,subtitleSafeArea,imageOverlays,textOverlays,usagePattern,usagePatternStart,usagePatternDuration,
               correctedSubtitles:editingImportedSubtitles?subtitleCues:importedSubtitleReview??subtitleCues,
-              timelineCuts,finalManualCuts,customCuts,silenceSettings,silenceReview,skipSilenceCuts,
+              finalMarks,timelineCuts,finalManualCuts,customCuts,silenceSettings,silenceReview,skipSilenceCuts,
               cuts:relevant.find(item=>item.id===selectedId)?.cuts,
               approved:proposals.flatMap(proposal=>{
                 const choice=selections.find(item=>item.id===proposal.id&&item.approved);
@@ -1138,7 +1140,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <p>{horizontal ? "Cole o roteiro do vídeo horizontal ou gere um roteiro a partir da gravação com Whisper." : "Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção."}</p>
         <label htmlFor="bej-video-existing">{horizontal ? "Produções deste vídeo" : "Produções desta intenção"}</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
-          if (!event.target.value) { draftIdentity.current=null; resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);setImportedSubtitleReview(null);setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false);setSilenceReview(undefined); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); loadBrolls([]); setTextOverlays([]); setSubtitleSafeArea({preset:"universal",bottomPercent:28}); setTimelineCuts([]); setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
+          if (!event.target.value) { draftIdentity.current=null; resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);setImportedSubtitleReview(null);setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false);setSilenceReview(undefined); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); loadBrolls([]); setTextOverlays([]); setSubtitleSafeArea({preset:"universal",bottomPercent:28}); setTimelineCuts([]); setFinalMarks(undefined);setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
         }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
           <option value="">Nova produção</option>
@@ -1588,6 +1590,12 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         </section></details>}
         <details className="bej-studio-fold"><summary><span>✂️ Cortes manuais finais</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Cortes manuais finais para YouTube" style={{marginTop:"1.25rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>✂️ Cortes manuais finais</h3>
+          {finalMarks?.intervals.length?<section>
+            <strong>Marcas na gravação original ({finalMarks.intervals.length})</strong>
+            <p>Rascunhos desta produção aberta. Ainda não entram no JSON ou no MP4.</p>
+            <ol>{finalMarks.intervals.map((m,i)=><li key={i}>{formatFinalTime(m.start)} – {formatFinalTime(m.end)}</li>)}</ol>
+            <button type="button" className="secondary-button" onClick={()=>setEditorOpen("original")}>Editar marcas no rolo original</button>
+          </section>:null}
           <button type="button" className="secondary-button" disabled={generating} onClick={()=>setEditorOpen("final")}>Abrir editor de cortes finais</button>
           {editorOpen==="final"&&<FinalCutEditor intentionId={intentionId} cuts={finalManualCuts} onChange={setFinalManualCuts}
             onClose={()=>setEditorOpen(undefined)} onJson={exportJson}/>}

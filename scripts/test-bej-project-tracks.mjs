@@ -104,3 +104,17 @@ test("invalid and overlapping silence overrides cannot be imported",()=>{
  assert.throws(()=>validateSilenceReview({source,decisions:[item,item]}));
  assert.equal(validateSilenceReview(undefined),undefined);
 });
+
+test("original final marks have separate lanes and do not change earlier manual cuts",()=>{
+ const finalMarks={source:"original",intervals:[{start:11,end:16},{start:8,end:12}]};
+ const p={...project,finalMarks};
+ const view=buildTracks(p,30,"original");
+ const cuts=view.items.filter(item=>item.track===4);
+ assert.deepEqual(cuts.map(item=>item.finalIndex),[1,undefined,0]);
+ assert.equal(new Set(cuts.map(item=>item.row)).size,3);
+ assert.deepEqual(simulationPlan(view,30,true,false).ranges,[{start:10,end:15}]);
+ assert.ok(view.notes.some(note=>note.includes("MP4 editado")));
+ const other=buildTracks(p,30,"other");
+ assert.ok(other.items.every(item=>item.finalIndex===undefined));
+ assert.ok(other.notes.some(note=>note.includes("outra gravação")));
+});

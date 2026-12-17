@@ -1,7 +1,9 @@
 import {silencePlan,union,type SilenceDecision} from "../../scripts/bej-silence-plan.mjs";
 import type { VideoProject } from "../services/videoProject";
 
+export type FinalMarks={source:string;intervals:Range[]};
 export type TrackProject = Partial<VideoProject> & {
+  finalMarks?:FinalMarks;
   approved: {start:number;end:number;phrase:string}[];
 };
 type Range={start:number;end:number};
@@ -14,7 +16,7 @@ export const tracks=[
   ["Legendas","#f4cf72"],["B-roll","#82bfff"],["Frases","#c2a4ff"],
   ["Padrão","#79ddb3"],["Cortes","#ff9198"],["Silêncios","#ffad67"]
 ];
-export type Block=Range & {track:number;pause?:boolean;decision?:SilenceDecision;parts?:Range[];color?:string;background?:string;label:string;detail:string;file?:string;overlay?:number;cue?:number;row:number};
+export type Block=Range & {track:number;finalIndex?:number;pause?:boolean;decision?:SilenceDecision;parts?:Range[];color?:string;background?:string;label:string;detail:string;file?:string;overlay?:number;cue?:number;row:number};
 
 // A silence spanning a splice has two distinct pieces on the recording.
 export function restoreRanges(ranges:Range[], cuts:NonNullable<VideoProject["timelineCuts"]>){
@@ -101,6 +103,12 @@ export function buildTracks(p:TrackProject,duration:number,source:string,report?
     const text=phrase.replaceAll("*","").trim();
     if(text&&!p.approved.some(c=>c.phrase===text))notes.push("Corte sem aprovação na sessão · "+text);
   }
+  if(p.finalMarks?.source===source){
+    p.finalMarks.intervals.forEach(({start,end},finalIndex)=>{
+      items.push({track:4,row:0,start,end,finalIndex,label:"Corte final "+(finalIndex+1),
+        detail:"Rascunho na gravação original",color:"#ff8787",background:"rgba(255,104,104,.82)"});
+    });
+  }else if(p.finalMarks?.intervals.length)notes.push("As marcas de corte final pertencem a outra gravação.");
   for(const c of p.finalManualCuts??[])notes.push("MP4 editado · Corte final · "+c.startSeconds+"–"+c.endSeconds+" s");
   for(const c of p.cuts??[])notes.push("Referência não informada · Corte "+(c.source==="manual"?"manual":"automático")+" · "+c.startSeconds+"–"+c.endSeconds+" s");
   const s=p.silenceSettings;
@@ -141,7 +149,7 @@ export function buildTracks(p:TrackProject,duration:number,source:string,report?
 // Preview keeps the recording clock. Only the secondary counter omits skipped time.
 export function simulationPlan(model:ReturnType<typeof buildTracks>|null,duration:number,manual:boolean,silences:boolean){
   const ranges=union([
-    ...(manual&&model?model.items.filter(b=>b.track===4):[]),
+    ...(manual&&model?model.items.filter(b=>b.track===4&&b.finalIndex===undefined):[]),
     ...(silences?model?.stats?.candidates??[]:[])
   ],duration);
   const remaining=Math.max(0,duration-seconds(ranges));
