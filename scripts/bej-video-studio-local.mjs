@@ -1,3 +1,4 @@
+import {prepareEditor} from "./bej-final-editor.mjs";
 import {RenderCache,clearRenderCache} from "./bej-render-cache.mjs";
 import {reviewCuts,reviewCutArgs,reviewFrameRate} from "./bej-review-cuts.mjs";
 import {createServer} from "node:http";
@@ -176,7 +177,7 @@ async function publishYoutubeVideo(intentionId,finalManualCuts,cache){
  if(!existsSync(paths.output))throw Error("pilula-editado.mp4 não encontrado para liberar ao YouTube.");
  const started=Date.now();
  const label="Vídeo liberado para YouTube";
- await cache.stage("youtube",label,{version:1,source:await cache.hash(paths.output),cuts,algorithm:String(applyTimelineCuts)},paths.youtubeOutput,async tmp=>{
+ await cache.stage("youtube",label,{version:1,source:await cache.hash(paths.output),cuts,algorithm:String(applyTimelineCuts),tool:await cache.hash(join(root,"scripts/bej-review-cuts.mjs"))},paths.youtubeOutput,async tmp=>{
   if(!cuts.length)return copyFileSync(paths.output,tmp);
   const duration=await videoDuration(paths.output);
   if(cuts.some(c=>c.endSeconds>duration+0.001))throw Error("Corte final fora da duração de pilula-editado.mp4 ("+duration.toFixed(3)+"s).");
@@ -205,18 +206,8 @@ function remapImages(images,cuts){
  });
 }
 async function applyTimelineCuts(source,destination,cuts,duration,label){
- const keep=[];let cursor=0;
- for(const cut of cuts){if(cut.startSeconds>cursor+0.01)keep.push([cursor,cut.startSeconds]);cursor=cut.endSeconds;}
- if(duration>cursor+0.01)keep.push([cursor,duration]);
- if(!keep.length)throw Error("Os cortes removeriam todo o vídeo.");
- // Trim both tracks using the same intervals so audio and video stay synchronized.
- const filters=[];
- keep.forEach(([start,end],i)=>{
-  filters.push("[0:v]trim=start="+start+":end="+end+",setpts=PTS-STARTPTS[v"+i+"]");
-  filters.push("[0:a]atrim=start="+start+":end="+end+",asetpts=PTS-STARTPTS[a"+i+"]");
- });
- filters.push(keep.map((_,i)=>"[v"+i+"][a"+i+"]").join("")+"concat=n="+keep.length+":v=1:a=1[v][a]");
- await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin","-i",source,"-filter_complex",filters.join(";"),"-map","[v]","-map","[a]","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k",destination],label);
+ const args=reviewCutArgs(source,destination,reviewCuts([],cuts,duration),duration,null);
+ await run("ffmpeg",args,label);
 }
 async function finalSilence(source,destination,settings,id,skipSilenceCuts=false,protectedOverlays=[]){
  if(skipSilenceCuts){copyFileSync(source,destination);log("⏭️ Corte automático de silêncios desativado nesta produção");return []; }
@@ -664,11 +655,12 @@ const server=createServer(async(req,res)=>{
    res.end(JSON.stringify({ok:true,cues,recovered,incompatible,previewUrl:"/subtitle-preview/"+id}));
    return;
   }
-  if(url.pathname.startsWith("/subtitle-preview/")||url.pathname.startsWith("/imported-preview/")){
+  if(url.pathname.startsWith("/final-proxy/")||url.pathname.startsWith("/subtitle-preview/")||url.pathname.startsWith("/imported-preview/")){
    const imported=url.pathname.startsWith("/imported-preview/");
-   const id=url.pathname.slice(imported?"/imported-preview/".length:"/subtitle-preview/".length);
+   const editor=url.pathname.startsWith("/final-proxy/");
+   const id=url.pathname.slice(editor?"/final-proxy/".length:imported?"/imported-preview/".length:"/subtitle-preview/".length);
    if(!intentionFolder.test(id)){res.writeHead(400);res.end();return;}
-   const file=productionPaths(id)[imported?"importedPreview":"preview"];
+   const file=editor?join(productionPaths(id).work,".pilula-final-proxy.mp4"):productionPaths(id)[imported?"importedPreview":"preview"];
    if(!existsSync(file)){res.writeHead(404);res.end();return;}
    const size=statSync(file).size,range=req.headers.range;
    res.setHeader("Content-Type","video/mp4");
@@ -710,7 +702,7 @@ const server=createServer(async(req,res)=>{
    return;
   }
  }
- if(req.method!=="POST"||!["/clear-render-cache","/transcribe-original","/generate","/review-cuts","/render-subtitles","/save-subtitles","/render-imported-subtitles","/prepare-imported-preview","/render-final-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
+ if(req.method!=="POST"||!["/prepare-final-editor","/clear-render-cache","/transcribe-original","/generate","/review-cuts","/render-subtitles","/save-subtitles","/render-imported-subtitles","/prepare-imported-preview","/render-final-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
  if(busy){res.writeHead(409);res.end(JSON.stringify({error:"Já existe uma renderização em andamento."}));return;}
  let body="";for await(const chunk of req){body+=chunk;if(body.length>100000){res.writeHead(413);res.end();return;}}
  let data;try{data=JSON.parse(body);}catch{res.writeHead(400);res.end(JSON.stringify({error:"Roteiro inválido."}));return;}
@@ -746,14 +738,26 @@ const server=createServer(async(req,res)=>{
  }
  if(busy){res.writeHead(409);res.end(JSON.stringify({error:"Já existe uma renderização em andamento."}));return;}
  const cache=new RenderCache(work,data.forceRender,log);
- if(req.url==="/render-final-cuts"){
+ if(req.url==="/render-final-cuts"||req.url==="/prepare-final-editor"){
   const paths=ensureProductionDirectories(data.intentionId);
   if(previewSeconds>0){res.writeHead(400);res.end(JSON.stringify({error:"Desative o modo teste para gerar o vídeo liberado para YouTube."}));return;}
   if(!existsSync(paths.output)||!statSync(paths.output).isFile()){res.writeHead(404);res.end(JSON.stringify({error:"Gere pilula-editado.mp4 antes de aplicar os cortes finais."}));return;}
+  if(req.url==="/prepare-final-editor"){
+   busy=true;
+   try{
+    const info=await prepareEditor(paths,cache,run,assertVideoStream,videoDuration);
+    res.end(JSON.stringify({ok:true,...info}));
+   }catch(error){res.writeHead(500);res.end(JSON.stringify({error:error.message}));}
+   finally{busy=false;}
+   return;
+  }
   let cuts;
-  try{cuts=validateFinalManualCuts(data.finalManualCuts);}catch(e){res.writeHead(400);res.end(JSON.stringify({error:e.message}));return;}
+  try{cuts=Array.isArray(data.finalManualCuts)&&!data.finalManualCuts.length&&data.editorSource?[]:validateFinalManualCuts(data.finalManualCuts);}catch(e){res.writeHead(400);res.end(JSON.stringify({error:e.message}));return;}
   busy=true;const started=Date.now();
   try{
+   if(data.editorSource && data.editorSource!==await cache.hash(paths.output)){
+    res.writeHead(409);res.end(JSON.stringify({error:"O vídeo editado mudou. Reabra o editor para conferir os cortes."}));return;
+   }
    await publishYoutubeVideo(data.intentionId,cuts,cache);
    res.end(JSON.stringify({ok:true,file:"videos/"+data.intentionId+"/output/pilula-liberada-youtube.mp4",duration:await videoDuration(paths.youtubeOutput),...renderResult(cache,started)}));
 

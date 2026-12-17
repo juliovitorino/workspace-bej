@@ -32,7 +32,7 @@ test("incremental local Studio with real media",async t=>{
  const dir=mkdtempSync(join(tmpdir(),"bej-incremental-"));
  const folder=join(dir,"videos","sample"),work=join(folder,"work"),scripts=join(dir,"scripts");
  mkdirSync(work,{recursive:true});mkdirSync(scripts);
- for(const file of ["bej-video-captions.py","bej-video-silences.py","bej-video-studio-local.mjs","bej-render-cache.mjs","bej-review-cuts.mjs"]){
+ for(const file of ["bej-video-captions.py","bej-video-silences.py","bej-video-studio-local.mjs","bej-render-cache.mjs","bej-review-cuts.mjs","bej-final-editor.mjs"]){
   copyFileSync(new URL(file,import.meta.url),join(scripts,file));
  }
  writeFileSync(join(scripts,"faster_whisper.py"),`
@@ -70,6 +70,18 @@ class WhisperModel:
  }
  await render("GGGGGG");
  await render("RRRRRR");
+ const edited=join(work,"pilula-editado.mp4");
+ const original=readFileSync(edited);
+ const info=await request("/prepare-final-editor",data);
+ assert.ok(info.frames.length>=40 && info.peaks.length>=140 && info.thumbs.length>0);
+ assert.deepEqual(await request("/prepare-final-editor",data),info);
+ const edit={...data,editorSource:info.source,finalManualCuts:[{startSeconds:info.frames[6],endSeconds:info.frames[12]}]};
+ await assert.rejects(request("/render-final-cuts",{...edit,editorSource:"old"}),/mudou/);
+ const result=await request("/render-final-cuts",edit);
+ assert.ok(Math.abs(result.duration-info.duration+0.2)<0.04);
+ assert.deepEqual(readFileSync(edited),original);
+ await request("/render-final-cuts",{...edit,finalManualCuts:[]});
+ assert.deepEqual(readFileSync(join(folder,"output","pilula-liberada-youtube.mp4")),original);
  writeFileSync(join(work,"pilula-intermediario-02.mp4"),"corrupt");
  await render("RRRGRR");
  const lastGood=readFileSync(join(folder,"output","pilula-liberada-youtube.mp4"));

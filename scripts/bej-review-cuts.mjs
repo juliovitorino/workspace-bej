@@ -38,14 +38,18 @@ export function reviewCutArgs(source, destination, cuts, duration, fps) {
 
   // A/V concat pads audio to the longest track at EACH join. Instead concatenate
   // audio alone at sample precision and subtract elapsed cuts from original video PTS.
-  const removed = cuts.map(c => "gte(t,"+c.startSeconds+")*lt(t,"+c.endSeconds+")").join("+");
-  const elapsed = cuts.map(c => "gte(T,"+c.endSeconds+")*"+(c.endSeconds-c.startSeconds)).join("+");
+  // Final editor uses FFprobe timestamps with microsecond precision. Align
+  // comparisons at the same resolution and preserve variable presentation times.
+  const boundary=t=>fps?t:Math.max(0,t-0.00000051).toFixed(8);
+  const removed = cuts.map(c => "gte(t,"+boundary(c.startSeconds)+")*lt(t,"+boundary(c.endSeconds)+")").join("+");
+  const elapsed = cuts.map(c => "gte(T,"+boundary(c.endSeconds)+")*"+(c.endSeconds-c.startSeconds)).join("+");
   const filters = [
-    "[0:v]select='not("+removed+")',settb=AVTB,setpts='PTS-round(("+elapsed+")/TB)',fps="+fps+"[v]",
+    "[0:v]select='not("+removed+")',settb=AVTB,setpts='PTS-round(("+elapsed+")/TB)'"+(fps?",fps="+fps:"")+"[v]",
     ...keep.map(([start,end],i) => "[0:a]atrim=start="+start+":end="+end+",asetpts=PTS-STARTPTS[a"+i+"]"),
     keep.map((_,i) => "[a"+i+"]").join("")+"concat=n="+keep.length+":v=0:a=1[a]"
   ];
   return ["-hide_banner","-loglevel","error","-y","-nostdin","-i",source,
     "-filter_complex",filters.join(";"),"-map","[v]","-map","[a]",
+    ...(fps?[]:["-fps_mode","passthrough","-enc_time_base:v","1:1000000"]),
     "-c:v","libx264","-preset","veryfast","-crf","20","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k",destination];
 }

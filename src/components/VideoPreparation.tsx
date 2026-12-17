@@ -1,3 +1,4 @@
+import { FinalCutEditor } from "./FinalCutEditor";
 import { extractHighlights, normalizeTimelineCuts, normalizeFinalManualCuts, toVideoProject, type VideoProject, type VideoImageOverlay, type VideoTextOverlay, type SubtitleSafeArea } from "../services/videoProject";
 import { type ReactNode, useId, useEffect, useMemo, useRef, useState } from "react";
 
@@ -347,6 +348,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const safeAreaForRender = horizontal ? {} : {subtitleSafeArea};
   const [overlayGridVisible,setOverlayGridVisible] = useState(true);
   const [timelineCuts,setTimelineCuts] = useState<{startSeconds:number;endSeconds:number}[]>([]);
+  const [editorOpen,setEditorOpen]=useState(false);
   const [finalManualCuts,setFinalManualCuts] = useState<{startSeconds:number;endSeconds:number}[]>([]);
   const [finalCutStart,setFinalCutStart] = useState("00:00:00.000");
   const [finalCutEnd,setFinalCutEnd] = useState("00:00:00.000");
@@ -612,6 +614,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
 
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {
+      if(editorOpen)return;
       if(event.key==="Escape"&&searchInput.current&&event.target===searchInput.current){
         event.preventDefault();event.stopImmediatePropagation();closeSearch();return;
       }
@@ -619,7 +622,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     };
     window.addEventListener("keydown", listener, true);
     return () => window.removeEventListener("keydown", listener, true);
-  }, [onClose]);
+  }, [onClose,editorOpen]);
 
   async function refreshImages() {
     setImagesLoading(true);
@@ -961,10 +964,10 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
 
   function exportJson() {
     let validCuts: typeof timelineCuts;
-    try{validCuts=normalizeTimelineCuts(timelineCuts);}catch(e){setError(e instanceof Error?e.message:"Cortes inválidos.");return;}
-    if (!validateImages()) return;
-    if (!title.trim() || !script.trim()) { setError("Informe o título e o roteiro antes de exportar."); return; }
-    if (usagePattern.trim() && parseMinutesSeconds(usagePatternStartText) === null) { setError("Corrija o início do padrão de uso antes de exportar."); return; }
+    try{validCuts=normalizeTimelineCuts(timelineCuts);}catch(e){setError(e instanceof Error?e.message:"Cortes inválidos.");return false;}
+    if (!validateImages()) return false;
+    if (!title.trim() || !script.trim()) { setError("Informe o título e o roteiro antes de exportar."); return false; }
+    if (usagePattern.trim() && parseMinutesSeconds(usagePatternStartText) === null) { setError("Corrija o início do padrão de uso antes de exportar."); return false; }
     const entry = productions.find(value => value.id === selectedId);
     const correctedSubtitles=subtitleCues.length?subtitleCues:importedSubtitleReview??entry?.correctedSubtitles;
     const data={
@@ -982,8 +985,10 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     setError("");
     setTimelineCuts(validCuts);
     setMessage("Configuração JSON exportada. Guarde o arquivo na pasta da intenção.");
+    return true;
     } catch (cause) {
       setError(cause instanceof Error ? "Falha ao exportar JSON: " + cause.message : "Falha ao exportar JSON.");
+      return false;
     }
   }
 
@@ -1546,6 +1551,9 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         </section></details>}
         <details className="bej-studio-fold"><summary><span>✂️ Cortes manuais finais</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Cortes manuais finais para YouTube" style={{marginTop:"1.25rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>✂️ Cortes manuais finais</h3>
+          <button type="button" className="secondary-button" disabled={generating} onClick={()=>setEditorOpen(true)}>Abrir editor de cortes finais</button>
+          {editorOpen&&<FinalCutEditor intentionId={intentionId} cuts={finalManualCuts} onChange={setFinalManualCuts}
+            onClose={()=>setEditorOpen(false)} onJson={exportJson}/>}
           <p>Etapa independente: os intervalos são removidos somente de <code>pilula-editado.mp4</code>, depois de concluída a renderização principal. O arquivo original é preservado.</p>
           <div style={{display:"flex",gap:"0.75rem",flexWrap:"wrap",alignItems:"end"}}>
             <label style={{flex:"1 1 160px"}}>Tempo inicial (hh:mm:ss.fff)

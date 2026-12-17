@@ -50,3 +50,23 @@ test("short cuts preserve the original audio and video markers without accumulat
     }
   } finally { rmSync(dir,{recursive:true,force:true}); }
 });
+
+test("final cuts preserve the exact surviving VFR timestamps, including single frames",()=>{
+  const dir=mkdtempSync(join(tmpdir(),"bej-final-"));
+  try{
+    const input=join(dir,"vfr.mp4"),output=join(dir,"final.mp4");
+    execFileSync("ffmpeg",["-v","error","-f","lavfi","-i","testsrc2=size=96x64:rate=30000/1001:duration=3",
+      "-f","lavfi","-i","sine=duration=3","-vf","select='not(mod(n,2))+gte(n,25)'",
+      "-fps_mode","vfr","-c:v","libx264","-c:a","aac",input]);
+    const times=file=>JSON.parse(execFileSync("ffprobe",["-v","error","-select_streams","v:0",
+      "-show_entries","packet=pts_time","-of","json",file])).packets.map(p=>Number(p.pts_time)).sort((a,b)=>a-b);
+    const frames=times(input);
+    const cuts=[cut(0,frames[2]),cut(frames[7],frames[8]),cut(frames[28],frames[35]),cut(frames[60],3)];
+    execFileSync("ffmpeg",reviewCutArgs(input,output,cuts,3,null));
+    const expected=frames.filter(t=>!cuts.some(c=>t>=c.startSeconds&&t<c.endSeconds))
+      .map(t=>t-cuts.reduce((delta,c)=>delta+(t>=c.endSeconds?c.endSeconds-c.startSeconds:0),0));
+    const actual=times(output);
+    assert.equal(actual.length,expected.length);
+    actual.forEach((t,i)=>assert.ok(Math.abs(t-expected[i])<0.000002,t+" vs "+expected[i]));
+  }finally{rmSync(dir,{recursive:true,force:true});}
+});
