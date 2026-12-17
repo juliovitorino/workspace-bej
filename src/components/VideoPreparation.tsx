@@ -1448,17 +1448,19 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               <strong>Associar B-roll {brollStart!==null&&"em "+formatTimelineTime(brollStart)}</strong>
               <button type="button" className="secondary-button" onClick={()=>brollPicker.current?.close()}>Cancelar</button>
             </div>
-            <p>{imageOverlays.length?"Escolha uma mídia para alterar apenas o início. Salve a produção ou exporte o JSON para guardar a alteração.":"Configure uma mídia na seção B-roll — Imagens e vídeos."}</p>
+            <p>{imageOverlays.some(item=>!item.timelineLocked)?"Escolha uma mídia para alterar apenas o início. Salve a produção ou exporte o JSON para guardar a alteração.":
+              imageOverlays.length?"Todos os B-rolls estão travados. Destrave um para associá-lo.":"Configure uma mídia na seção B-roll — Imagens e vídeos."}</p>
             {brollStart!==null&&imageOverlays.map((item,i)=>{
+              if(item.timelineLocked)return null;
               const selected=item.startSeconds===brollStart;
-              return <button key={i} type="button" disabled={generating||item.timelineLocked}
+              return <button key={i} type="button" disabled={generating}
                 onClick={()=>{updateOverlay(i,{startSeconds:brollStart});brollPicker.current?.close();}}
                 style={{display:"flex",alignItems:"center",gap:"0.75rem",width:"100%",padding:"0.6rem",marginTop:"0.45rem",borderRadius:"8px",textAlign:"left",cursor:"pointer",color:"inherit",background:"#0f172a",border:selected?"2px solid #4ade80":"1px solid #475569"}}>
                 {/\.(mp4|mov)$/i.test(item.filename)?<span style={{minWidth:"60px"}}>Vídeo</span>:
                   <img alt="" width="60" height="48" style={{objectFit:"contain"}} src={"http://127.0.0.1:4789/images/"+encodeURIComponent(intentionId)+"/"+encodeURIComponent(item.filename)}/>}
                 <span style={{overflowWrap:"anywhere",minWidth:0}}>
                   <strong>{i+1}. {item.filename}</strong><br/>
-                  <small>{item.timelineLocked&&"Travado · "}{selected?"Já começa aqui":formatTimelineTime(item.startSeconds)} · {item.durationSeconds} s</small>
+                  <small>{selected?"Já começa aqui":formatTimelineTime(item.startSeconds)} · {item.durationSeconds} s</small>
                 </span>
               </button>;
             })}

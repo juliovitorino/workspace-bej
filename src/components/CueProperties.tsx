@@ -68,7 +68,9 @@ export function CueProperties({project,index,duration,playing,repeat,change,remo
     }
     setPicker(undefined);
   }
-  const options=picker==="image"?images.map(v=>v.filename):phrases.map(v=>v.text);
+  const options=picker==="image"
+    ?images.flatMap((v,index)=>v.timelineLocked?[]:[{index,name:v.filename,start:v.startSeconds}])
+    :phrases.map((v,index)=>({index,name:v.text,start:v.startSeconds}));
   return <section className="fc-properties fc-cue" aria-label="Editar legenda"
     onFocus={()=>{group.current=Symbol();}} onBlur={()=>{group.current=undefined;}}>
     <div className="fc-cue-summary">
@@ -93,8 +95,9 @@ export function CueProperties({project,index,duration,playing,repeat,change,remo
       <button aria-pressed={phrases.some(v=>v.linkedToCue&&v.startSeconds===cue.start)} onClick={()=>setPicker(picker==="phrase"?undefined:"phrase")}>Associar frase</button>
     </div>
     {picker&&<div className="fc-options">
-      {options.length?"Mover para "+clock(cue.start)+" mantendo a duração":"Configure um item em Preparar vídeo para associá-lo."}
-      {options.map((name,i)=><button key={i} disabled={picker==="image"&&images[i].timelineLocked} onClick={()=>associate(i)}>{picker==="image"&&images[i].timelineLocked?"Travado · ":""}{clock((picker==="image"?images:phrases)[i].startSeconds)} · {name}</button>)}
+      {options.length?"Mover para "+clock(cue.start)+" mantendo a duração":
+        picker==="image"&&images.length?"Todos os B-rolls estão travados. Destrave um para associá-lo.":"Configure um item em Preparar vídeo para associá-lo."}
+      {options.map(({index,start,name})=><button key={index} onClick={()=>associate(index)}>{clock(start)} · {name}</button>)}
       <button onClick={()=>setPicker(undefined)}>Cancelar</button>
     </div>}
     <label>Texto principal<textarea rows={2} maxLength={500} value={cue.text}
