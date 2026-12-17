@@ -97,7 +97,7 @@ function analyzeRanges(p:TrackProject,duration:number,analysis:SilenceAnalysis){
       background:stops.length>1?"linear-gradient(to right,"+stops.join(",")+")":sections[0]?.color??kept};
   });
   const saved=seconds(candidates),manualTime=seconds(manual);
-  return {blocks,detected:pauses.length,eligible,kept:pauses.length-eligible,protectedCount,saved,manualTime,
+  return {blocks,candidates,detected:pauses.length,eligible,kept:pauses.length-eligible,protectedCount,saved,manualTime,
     projected:Math.max(0,duration-manualTime-saved)};
 }
 
@@ -162,4 +162,30 @@ export function buildTracks(p:TrackProject,duration:number,source:string,report?
   let height=150;
   ends.forEach(rows=>{offsets.push(height);height+=Math.max(1,rows.length)*29;});
   return {items,notes,offsets,height,silence,stats};
+}
+
+// Preview keeps the recording clock. Only the secondary counter omits skipped time.
+export function simulationPlan(model:ReturnType<typeof buildTracks>|null,duration:number,manual:boolean,silences:boolean){
+  const ranges=union([
+    ...(manual&&model?model.items.filter(b=>b.track===4):[]),
+    ...(silences?model?.stats?.candidates??[]:[])
+  ],duration);
+  const remaining=Math.max(0,duration-seconds(ranges));
+  const removedBefore:number[]=[];
+  let removed=0;
+  for(const r of ranges){
+    removedBefore.push(removed);
+    removed+=r.end-r.start;
+  }
+  function at(t:number){
+    let low=0,high=ranges.length;
+    while(low<high){
+      const mid=(low+high)>>1;
+      if(ranges[mid].end<=t)low=mid+1;else high=mid;
+    }
+    const r=ranges[low];
+    const inside=r&&t>=r.start;
+    return {next:inside?r.end:t,elapsed:Math.max(0,(inside?r.start:t)-(removedBefore[low]??removed))};
+  }
+  return {ranges,remaining,at};
 }

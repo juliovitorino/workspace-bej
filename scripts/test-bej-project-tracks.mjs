@@ -1,7 +1,7 @@
 // node --experimental-strip-types --test scripts/test-bej-project-tracks.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import {buildTracks,restoreRanges} from "../src/components/projectTracks.ts";
+import {buildTracks,restoreRanges,simulationPlan} from "../src/components/projectTracks.ts";
 
 const project={
  approved:[],correctedSubtitles:[{text:"Oi",start:1,end:4},{text:"Hi",start:2,end:3}],
@@ -51,4 +51,30 @@ test("short or fully protected pauses remain visible even with zero savings",()=
  const {stats}=buildTracks({...project,silenceSettings:{...project.silenceSettings,minCut:1}},30,"original",undefined,analysis);
  assert.equal(stats.kept,2);
  assert.equal(stats.saved,0);
+});
+test("independent playback switches preserve B-roll and never skip final MP4 cuts",()=>{
+ const analysis={source:"original",minimum:.5,intervals:[{start:1,end:8},{start:9,end:16}]};
+ const model=buildTracks(project,30,"original",report,analysis);
+ const off=simulationPlan(model,30,false,false);
+ assert.deepEqual(off.at(11),{next:11,elapsed:11});
+ const manual=simulationPlan(model,30,true,false);
+ assert.equal(manual.at(1.5).next,1.5);
+ assert.equal(manual.at(10).next,15);
+ assert.deepEqual(manual.at(15),{next:15,elapsed:10});
+ const silence=simulationPlan(model,30,false,true);
+ assert.equal(silence.at(1.5).next,2);
+ assert.equal(silence.at(3).next,3);
+ assert.equal(silence.at(11).next,11);
+ const both=simulationPlan(model,30,true,true);
+ assert.equal(both.at(9.5).next,15.9);
+ assert.ok(Math.abs(both.remaining-model.stats.projected)<1e-6);
+ assert.ok(Math.abs(both.at(30).elapsed-both.remaining)<1e-6);
+});
+test("merged manual ranges handle beginning, end and full suppression",()=>{
+ const model=buildTracks({...project,timelineCuts:[{startSeconds:0,endSeconds:3},{startSeconds:8,endSeconds:10}],
+   approved:[{start:2,end:8,phrase:"Erro"}]},10,"id");
+ const plan=simulationPlan(model,10,true,true);
+ assert.equal(plan.remaining,0);
+ assert.deepEqual(plan.at(0),{next:10,elapsed:0});
+ assert.deepEqual(plan.at(10),{next:10,elapsed:0});
 });

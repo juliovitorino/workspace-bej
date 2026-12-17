@@ -3,7 +3,7 @@ import { BrollProperties } from "./BrollProperties";
 import { dragCue,dragTiming,validTiming,type Grip } from "./brollTiming";
 import type { VideoImageOverlay as Image } from "../services/videoProject";
 import { CompositionPreview } from "./CompositionPreview";
-import { buildTracks, tracks, type TrackProject, type SilenceAnalysis,type SilenceReport, type Block } from "./projectTracks";
+import { buildTracks,simulationPlan, tracks, type TrackProject, type SilenceAnalysis,type SilenceReport, type Block } from "./projectTracks";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { normalizeFinalManualCuts } from "../services/videoProject";
@@ -126,6 +126,13 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
   const [analyzing,setAnalyzing]=useState(false);
   const model=useMemo(()=>project?buildTracks(project,duration,source,media.silenceReport,analysis):null,
     [project,duration,source,media.silenceReport,analysis]);
+  const [simulateManual,setSimulateManual]=useState(false);
+  const [simulateSilences,setSimulateSilences]=useState(false);
+  const plan=useMemo(()=>simulationPlan(model,duration,simulateManual,simulateSilences),
+    [model,duration,simulateManual,simulateSilences]);
+  const simulated=plan.ranges.length>0;
+  const hasManual=model?.items.some(item=>item.track===4);
+  const hasSilence=!!model?.stats?.candidates.length;
   const [picked,setSelected]=useState<number>();
   const selected=cueIndex!==undefined?model?.items.findIndex(item=>item.cue===cueIndex):editing===undefined?picked:model?.items.findIndex(item=>item.overlay===editing);
   const [filter,setFilter]=useState(-1);
@@ -331,7 +338,12 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
     const v=video.current!;
     if(!v.paused){v.pause();setAudition(undefined);return;}
     if(loop&&selection&&!contains(selection,time))seek(selection.startSeconds);
-    else if(time>=duration)seek(0);
+    else if(simulated){
+      if(plan.remaining<.001){notify("A simulação removeria todo o vídeo. Desative uma das opções.");return;}
+      const target=plan.at(time>=duration?0:time).next;
+      if(target>=duration&&!loop){seek(duration);return;}
+      if(target!==time)seek(target>=duration?plan.at(0).next:target);
+    }else if(time>=duration)seek(0);
     void v.play().catch(()=>notify("Não foi possível reproduzir a prévia. Confira o servidor local."));
   }
   useEffect(()=>{
@@ -346,6 +358,15 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
       }
       const current=v.currentTime;
       let t=current;
+      // Isolated cue playback deliberately includes its original audio.
+      if(simulated&&!audition){
+        if(plan.remaining<.001){v.pause();notify("A simulação removeria todo o vídeo.");return;}
+        t=plan.at(current).next;
+        if(t>=duration){
+          if(!loop){v.pause();v.currentTime=duration;setTime(duration);return;}
+          t=plan.at(0).next;
+        }
+      }
       if(loop&&selection&&t>=selection.endSeconds)t=selection.startSeconds;
       const cut=skip&&cuts.find(c=>contains(c,t));
       if(cut)t=cut.endSeconds;
@@ -356,7 +377,7 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
     }
     raf=requestAnimationFrame(tick);
     return ()=>cancelAnimationFrame(raf);
-  },[playing,skip,loop,selection,cuts,times,scale,width,audition]);
+  },[playing,skip,loop,selection,cuts,times,scale,width,audition,plan,simulated]);
 
   function apply(edit:Edit){
     if(!onChange)return;
@@ -452,7 +473,11 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
   const player=<video ref={video} src={studio+(original?"/original-proxy/":"/final-proxy/")+encodeURIComponent(intentionId)+"?v="+source}
         playsInline preload="auto" onClick={original?undefined:toggle} onPlay={()=>setPlaying(true)}
         onPause={e=>{setPlaying(false);setTime(times[frameAt(times,e.currentTarget.currentTime)]);}} onError={()=>notify("Falha ao carregar a prévia MP4. Reabra o editor.")}
-        onEnded={()=>{if(audition?.repeat){video.current!.currentTime=audition.start;void video.current!.play();return;}setAudition(undefined);if(loop){seek(selection?.startSeconds??0);toggle();}else setTime(duration);}}/>;
+        onEnded={()=>{if(audition?.repeat){video.current!.currentTime=audition.start;void video.current!.play();return;}setAudition(undefined);
+          if(loop&&simulated&&plan.remaining>=.001){
+            video.current!.currentTime=plan.at(0).next;
+            void video.current!.play().catch(()=>notify("Não foi possível repetir a prévia."));
+          }else if(loop){seek(selection?.startSeconds??0);toggle();}else setTime(duration);}}/>;
   return <>
     <div className={original?"fc-view fc-project":"fc-view"}>
       {model&&<aside ref={list} aria-label="Elementos do projeto">
@@ -490,7 +515,7 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
           <p>{active.detail}</p></>}
           <button onClick={()=>{setSelected(undefined);setEditing(undefined);setCueIndex(undefined);setAudition(undefined);}}>Ver projeto</button></>:
           !(model.stats&&filter===5)&&<><strong>{project?.title||"Produção"}</strong>
-            <p>Selecione um bloco para ver os detalhes. {composition?"Simulação sobre a gravação, sem aplicar cortes. Fontes e enquadramento podem variar no MP4.":"Gravação sem sobreposições."}</p>
+            <p>Selecione um bloco para ver os detalhes. {composition?"A composição acompanha o tempo original. Os controles de simulação afetam somente a reprodução.":"Gravação sem sobreposições."}</p>
             {tracks.map(([name,color],i)=><div key={name} style={{color}}>{name} · {model.items.filter(x=>x.track===i).length}</div>)}</>}
         {model.stats&&(!active||active.track===5)&&<section className="fc-silences" aria-label="Estatísticas de silêncio">
           <strong>Silêncios · {model.stats.detected}</strong>
@@ -534,7 +559,18 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
       <button aria-pressed={loop} onClick={()=>{setAudition(undefined);setLoop(!loop);setSkip(false);}}>↻ Repetir {selection?"trecho":"tudo"}</button>
     </div>
     <div className="fc-bar">
-      {original?<span>← / →　1 quadro　·　Shift + ← / →　10 quadros　·　Espaço　Reproduzir ou pausar</span>:<>
+      {original?<><div role="group" aria-label="Simulação da reprodução" className="fc-simulation">
+        <button aria-pressed={simulateManual} disabled={!hasManual&&!simulateManual}
+          title="Pular a tesoura e os cortes personalizados aprovados na gravação"
+          onClick={()=>setSimulateManual(!simulateManual)}>Simular cortes manuais</button>
+        <button aria-pressed={simulateSilences} disabled={!hasSilence&&!simulateSilences}
+          title={project?.skipSilenceCuts?"Supressão desativada na produção":!model?.stats?"Use Analisar silêncios primeiro":"Pular apenas os trechos em laranja"}
+          onClick={()=>setSimulateSilences(!simulateSilences)}>Simular supressão de silêncios</button>
+      </div>
+      <span className="fc-sim-time">{audition?"Fala isolada · Áudio original":simulated?
+        "Simulação · "+clock(plan.at(time).elapsed)+" / "+clock(plan.remaining):
+        project?.skipSilenceCuts?"Supressão desativada na produção":!model?.stats?"Analise os silêncios para simular a supressão.":
+        !hasSilence?"Nenhum silêncio elegível.":"← / →　1 quadro　·　Shift + ← / →　10 quadros　·　Espaço　Reproduzir ou pausar"}</span></>:<>
       <button disabled={busy} onClick={split}>✂ Gilete (S)</button>
       <button onClick={markIn}>Entrada (I)</button><button onClick={markOut}>Saída (O)</button>
       <button className="fc-delete" onClick={remove} disabled={busy||!selection}>{removed?"Restaurar":"Excluir trecho"}</button>
