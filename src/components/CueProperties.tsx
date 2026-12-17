@@ -103,6 +103,8 @@ export function CueProperties({mediaBase,project,index,duration,playing,repeat,c
       <button aria-pressed={images.some(v=>v.timelineEnabled!==false&&v.startSeconds===cue.start)} onClick={()=>setPicker(picker==="image"?undefined:"image")}>Associar B-roll</button>
       <button aria-pressed={phrases.some(v=>v.linkedToCue&&v.startSeconds===cue.start)} onClick={()=>setPicker(picker==="phrase"?undefined:"phrase")}>Associar frase</button>
     </div>
+    <label><input type="checkbox" checked={cue.isExample===true}
+      onChange={e=>patch({isExample:e.target.checked||undefined})}/> Marcar como exemplo</label>
     {picker&&<div className="fc-options">
       {options.length?"Mover para "+clock(cue.start)+" mantendo a duração":
         picker==="image"&&images.length?"Todos os B-rolls estão travados. Destrave um para associá-lo.":"Configure um item em Preparar vídeo para associá-lo."}

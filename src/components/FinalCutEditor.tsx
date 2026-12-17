@@ -33,6 +33,7 @@ type Props = {onSettings?:(settings:Settings)=>void;onSkipSilences?:(skip:boolea
 );
 const noCuts:Cut[]=[];
 const studio="http://127.0.0.1:4789";
+const examplesFilter=-2;
 const clock=(time:number)=>new Date(Math.round(time*1000)).toISOString().slice(11,23);
 const contains=(c:Cut,t:number)=>c.startSeconds<=t && t<c.endSeconds;
 const message=(error:unknown)=>error instanceof Error?error.message:"Falha no Studio local.";
@@ -265,7 +266,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     if(properties.current)properties.current.scrollTop=0;
   },[editing,picked,cueIndex,markIndex,showProject]);
   const matches=useMemo(()=>model?.items.map((item,id)=>({item,id})).filter(({item})=>
-    (filter<0||filter===item.track)&&item.label.toLowerCase().includes(query.trim().toLowerCase()))??[],
+    (filter===examplesFilter?item.isExample:filter===-1||filter===item.track)&&item.label.toLowerCase().includes(query.trim().toLowerCase()))??[],
     [model,filter,query]);
   const scale=width*zoom/duration;
   const [renderOpen,setRenderOpen]=useState(false);
@@ -1039,12 +1040,15 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           onChange={e=>{setQuery(e.target.value);setLimit(80);}}/>
         <select aria-label="Filtrar faixa" value={filter} onChange={e=>{setFilter(Number(e.target.value));setLimit(80);}}>
           <option value={-1}>Todas as faixas</option>
+          <option value={examplesFilter}>Legendas · Exemplos</option>
           {tracks.map(([name],i)=><option key={name} value={i}>{name}</option>)}
         </select>
         {matches.slice(0,limit).map(({item,id})=><div key={id} className="fc-entry-row" data-off={item.offTape}>
           <button className="fc-entry" aria-current={id===selected}
           style={{borderLeftColor:item.color??tracks[item.track][1]}} onClick={()=>pick(item,id)}>
-          <small>{item.offTape?"Fora da fita":clock(item.start)} · {tracks[item.track][0]}</small>{item.label}</button>
+          <small>{item.offTape?"Fora da fita":clock(item.start)} · {tracks[item.track][0]}
+            {item.isExample&&<strong style={{marginLeft:6,padding:"1px 5px",borderRadius:4,background:"#f4cf72",color:"#192537"}}>Exemplo</strong>}
+          </small>{item.label}</button>
           {item.track===3&&patternLock()}
           {item.track===1&&item.overlay!==undefined&&<BrollLock item={images[item.overlay]} index={item.overlay} toggle={()=>toggleLock(item.overlay!)}/>}
           {item.track===1&&item.overlay!==undefined&&<TapeButton item={images[item.overlay]} index={item.overlay} toggle={()=>toggleTape(item.overlay!)}/>}
