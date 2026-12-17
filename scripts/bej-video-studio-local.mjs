@@ -549,6 +549,24 @@ function run(command,args,label,estimate=null){
  });
 }
 const allowed=new Set(["http://localhost:5173","http://127.0.0.1:5173","http://localhost:4173","http://127.0.0.1:4173"]);
+function streamVideo(req,res,file){
+   const size=statSync(file).size,range=req.headers.range;
+   res.setHeader("Content-Type","video/mp4");
+   res.setHeader("Accept-Ranges","bytes");
+   res.setHeader("Cache-Control","no-store");
+   if(range){
+    const match=/^bytes=(\d*)-(\d*)$/.exec(range);
+    if(!match){res.writeHead(416);res.end();return;}
+    const start=match[1]?Number(match[1]):Math.max(0,size-Number(match[2]||0));
+    const end=match[1]?(match[2]?Math.min(size-1,Number(match[2])):size-1):size-1;
+    if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||start>=size||end<start){res.writeHead(416);res.end();return;}
+    res.writeHead(206,{"Content-Range":"bytes "+start+"-"+end+"/"+size,"Content-Length":end-start+1});
+    createReadStream(file,{start,end}).pipe(res);
+   }else{
+    res.writeHead(200,{"Content-Length":size});
+    createReadStream(file).pipe(res);
+   }
+}
 const imageFilename=/^[\p{L}\p{Nd}][\p{L}\p{M}\p{Nd}._ -]{0,199}\.(?:png|jpe?g|mp4|mov)$/iu;
 const intentionFolder=/^[a-z0-9][a-z0-9-]{0,199}$/i;
 function listImages(intentionId){
@@ -667,22 +685,7 @@ const server=createServer(async(req,res)=>{
    if(!intentionFolder.test(id)){res.writeHead(400);res.end();return;}
    const file=editor?join(productionPaths(id).work,original?".pilula-original-proxy.mp4":".pilula-final-proxy.mp4"):productionPaths(id)[imported?"importedPreview":"preview"];
    if(!existsSync(file)){res.writeHead(404);res.end();return;}
-   const size=statSync(file).size,range=req.headers.range;
-   res.setHeader("Content-Type","video/mp4");
-   res.setHeader("Accept-Ranges","bytes");
-   res.setHeader("Cache-Control","no-store");
-   if(range){
-    const match=/^bytes=(\d*)-(\d*)$/.exec(range);
-    if(!match){res.writeHead(416);res.end();return;}
-    const start=match[1]?Number(match[1]):Math.max(0,size-Number(match[2]||0));
-    const end=match[1]?(match[2]?Math.min(size-1,Number(match[2])):size-1):size-1;
-    if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||start>=size||end<start){res.writeHead(416);res.end();return;}
-    res.writeHead(206,{"Content-Range":"bytes "+start+"-"+end+"/"+size,"Content-Length":end-start+1});
-    createReadStream(file,{start,end}).pipe(res);
-   }else{
-    res.writeHead(200,{"Content-Length":size});
-    createReadStream(file).pipe(res);
-   }
+   streamVideo(req,res,file);
    return;
   }
   if(url.pathname==="/images"){
@@ -701,9 +704,10 @@ const server=createServer(async(req,res)=>{
    if(!existsSync(file)||!statSync(file).isFile()){res.writeHead(404);res.end(JSON.stringify({error:"Imagem não encontrada."}));return;}
    const isVideo=/\.(mp4|mov)$/i.test(name);
    if(statSync(file).size>(isVideo?500:20)*1024*1024){res.writeHead(413);res.end(JSON.stringify({error:"Mídia muito grande."}));return;}
-   res.setHeader("Content-Type",/\.png$/i.test(name)?"image/png":isVideo?"video/mp4":"image/jpeg");
+   if(isVideo){streamVideo(req,res,file);return;}
+   res.setHeader("Content-Type",/\.png$/i.test(name)?"image/png":"image/jpeg");
    res.setHeader("Cache-Control","no-store");
-   if(isVideo)createReadStream(file).pipe(res);else res.end(readFileSync(file));
+   res.end(readFileSync(file));
    return;
   }
  }

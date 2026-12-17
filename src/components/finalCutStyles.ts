@@ -52,6 +52,19 @@ dialog.bej-final{width:100vw;height:100dvh;max-width:none;max-height:none;box-si
 .bej-final .fc-strip .fc-block img{position:static;width:38px;height:25px;flex:none;object-fit:contain}
 .bej-final .fc-block:hover,.bej-final .fc-block[aria-current=true]{outline:2px solid white;z-index:1;filter:brightness(1.12)}
 .bej-final .fc-stack .fc-head{z-index:2}
-@media(max-width:760px){.bej-final .fc-view.fc-project{grid-template-columns:1fr 1fr;grid-template-rows:220px 175px;min-height:395px}.bej-final .fc-project video{grid-area:1/1/2/3}.bej-final .fc-stack{grid-template-columns:67px 1fr}}
+@media(max-width:760px){.bej-final .fc-view.fc-project{grid-template-columns:1fr 1fr;grid-template-rows:220px 175px;min-height:395px}.bej-final .fc-project .fc-monitor{grid-area:1/1/2/3}.bej-final .fc-stack{grid-template-columns:67px 1fr}}
 @media(min-width:761px) and (max-height:800px){.bej-final .fc-stack{max-height:46dvh}.bej-final .fc-view.fc-project{min-height:185px}.bej-final:has(.fc-stack)[open]{gap:6px;padding-block:8px}}
+
+.bej-final .fc-modes{display:flex;gap:5px;margin-left:auto}
+.bej-final .fc-monitor{position:relative;min-width:0;min-height:0;overflow:hidden;cursor:pointer}
+.bej-final .fc-stage{position:absolute;left:50%;top:50%;background:black;overflow:hidden;pointer-events:none;font:bold 52px/1.15 Arial,sans-serif;color:white;text-align:center;white-space:pre}
+.bej-final .fc-presenter,.bej-final .fc-stage .fc-overlay{position:absolute;max-width:none;max-height:none;border-radius:0}
+.bej-final .fc-presenter video{display:block;max-height:none;border-radius:0}
+.bej-final .fc-presenter[data-split=true] video{object-fit:cover}
+.bej-final .fc-ass{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+.bej-final .fc-caption,.bej-final .fc-pattern,.bej-final .fc-banner{position:absolute;left:50%;width:max-content;paint-order:stroke fill}
+.bej-final .fc-pattern{top:160px;transform:translateX(-50%);background:#1b1b1b;font-size:48px;padding:3px}
+.bej-final .fc-banner{padding:12px;transform:translate(-50%,-50%);line-height:1.35}
+.bej-final .fc-guides{position:absolute;inset:12% 12% auto 10%;border:5px dashed #67ffdc;box-shadow:0 0 0 2000px #00101c44}
+.bej-final .fc-media-error{position:absolute;top:2%;left:4%;right:4%;white-space:normal;overflow-wrap:anywhere;background:#752938;font-size:45px;z-index:2}
 `;

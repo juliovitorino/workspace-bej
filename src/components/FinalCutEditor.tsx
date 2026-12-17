@@ -1,3 +1,4 @@
+import { CompositionPreview } from "./CompositionPreview";
 import { buildTracks, tracks, type TrackProject, type SilenceReport, type Block } from "./projectTracks";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -84,6 +85,8 @@ function Timeline({media,original,project,cuts=noCuts,onChange,intentionId,onJso
   const strip=useRef<HTMLDivElement>(null);
   const scroll=useRef<HTMLDivElement>(null);
   const [width,setWidth]=useState(1),[left,setLeft]=useState(0),[zoom,setZoom]=useState(1);
+  const [composition,setComposition]=useState(true);
+  const [guides,setGuides]=useState(false);
   const [time,setTime]=useState(0),[playing,setPlaying]=useState(false);
   const [skip,setSkip]=useState(false),[loop,setLoop]=useState(false);
   const [mark,setMark]=useState<number>(),[selection,select]=useState<Cut>();
@@ -249,6 +252,10 @@ function Timeline({media,original,project,cuts=noCuts,onChange,intentionId,onJso
   const tick=[.05,.1,.2,.5,1,2,5,10,15,30,60,120,300,600].find(s=>s*scale>=94)??1200;
   const tiles=Array.from({length:Math.ceil(width/84)+1},(_,i)=>Math.floor(left/84)+i);
   const bounds=(cut:Cut)=>({left:cut.startSeconds*scale,width:(cut.endSeconds-cut.startSeconds)*scale});
+  const player=<video ref={video} src={studio+(original?"/original-proxy/":"/final-proxy/")+encodeURIComponent(intentionId)+"?v="+source}
+        playsInline preload="auto" onClick={original?undefined:toggle} onPlay={()=>setPlaying(true)}
+        onPause={e=>{setPlaying(false);setTime(times[frameAt(times,e.currentTarget.currentTime)]);}} onError={()=>notify("Falha ao carregar a prévia MP4. Reabra o editor.")}
+        onEnded={()=>{if(loop){seek(selection?.startSeconds??0);toggle();}else setTime(duration);}}/>;
   return <>
     <div className={original?"fc-view fc-project":"fc-view"}>
       {model&&<aside ref={list} aria-label="Elementos do projeto">
@@ -265,10 +272,9 @@ function Timeline({media,original,project,cuts=noCuts,onChange,intentionId,onJso
         {limit<matches.length&&<button onClick={()=>setLimit(limit+80)}>Mostrar mais</button>}
         {!matches.length&&<p>Nenhum elemento nesta seleção.</p>}
       </aside>}
-      <video ref={video} src={studio+(original?"/original-proxy/":"/final-proxy/")+encodeURIComponent(intentionId)+"?v="+source}
-        playsInline preload="auto" onClick={toggle} onPlay={()=>setPlaying(true)}
-        onPause={e=>{setPlaying(false);setTime(times[frameAt(times,e.currentTarget.currentTime)]);}} onError={()=>notify("Falha ao carregar a prévia MP4. Reabra o editor.")}
-        onEnded={()=>{if(loop){seek(selection?.startSeconds??0);toggle();}else setTime(duration);}}/>
+      {project?<CompositionPreview project={project} horizontal={intentionId.startsWith("video-")}
+        base={studio+"/images/"+encodeURIComponent(intentionId)+"/"} time={time} playing={playing}
+        enabled={composition} guides={guides} onToggle={toggle}>{player}</CompositionPreview>:player}
       {model&&<aside aria-label="Propriedades">
         {active?<><strong style={{color:tracks[active.track][1]}}>{tracks[active.track][0]}</strong>
           {active.file&&<div className="fc-picture" key={active.file}>{picture(active.file)}</div>}
@@ -278,7 +284,7 @@ function Timeline({media,original,project,cuts=noCuts,onChange,intentionId,onJso
           <p>{active.detail}</p>
           <button onClick={()=>setSelected(undefined)}>Ver projeto</button></>:
           <><strong>{project?.title||"Produção"}</strong>
-            <p>Selecione um bloco para ver os detalhes. A prévia mostra a gravação sem sobreposições.</p>
+            <p>Selecione um bloco para ver os detalhes. {composition?"Simulação sobre a gravação, sem aplicar cortes. Fontes e enquadramento podem variar no MP4.":"Gravação sem sobreposições."}</p>
             {tracks.map(([name,color],i)=><div key={name} style={{color}}>{name} · {model.items.filter(x=>x.track===i).length}</div>)}</>}
         <p>Silêncios · {model.silence}</p>
         {!!model.notes.length&&<details><summary>Fora da fita ({model.notes.length})</summary>
@@ -300,6 +306,11 @@ function Timeline({media,original,project,cuts=noCuts,onChange,intentionId,onJso
       <button onClick={toggle} title="Espaço">{playing?"Ⅱ Pausar":"▶ Reproduzir"}</button>
       <button onClick={()=>advance(1)} aria-label="Avançar um quadro" title="Avançar um quadro (→) ou dez (Shift + →)">Ⅰ▶</button>
       <output>{clock(time)} / {clock(duration)} · Q {Math.min(index+1,times.length-1)}</output>
+      {original&&<div className="fc-modes" role="group" aria-label="Prévia">
+        <button aria-pressed={!composition} onClick={()=>setComposition(false)}>Original</button>
+        <button aria-pressed={composition} onClick={()=>setComposition(true)}>Composição</button>
+        <button disabled={!composition} aria-pressed={composition&&guides} onClick={()=>setGuides(!guides)}>Área segura</button>
+      </div>}
       {!original&&<button aria-pressed={skip} onClick={()=>{setSkip(!skip);setLoop(false);}}>Pular cortes</button>}
       <button aria-pressed={loop} onClick={()=>{setLoop(!loop);setSkip(false);}}>↻ Repetir {selection?"trecho":"tudo"}</button>
     </div>

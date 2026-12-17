@@ -1073,7 +1073,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           <button type="button" className="secondary-button" disabled={generating||transcribingOriginal}
             onClick={()=>setEditorOpen("original")}>Abrir editor visual (experimental)</button>
           {editorOpen==="original"&&<FinalCutEditor original intentionId={intentionId}
-            project={{title,imageOverlays,textOverlays,usagePattern,usagePatternStart,usagePatternDuration,
+            project={{title,script,subtitleSafeArea,imageOverlays,textOverlays,usagePattern,usagePatternStart,usagePatternDuration,
               correctedSubtitles:editingImportedSubtitles?subtitleCues:importedSubtitleReview??subtitleCues,
               timelineCuts,finalManualCuts,customCuts,silenceSettings,skipSilenceCuts,
               cuts:relevant.find(item=>item.id===selectedId)?.cuts,
