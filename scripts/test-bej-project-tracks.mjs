@@ -186,3 +186,14 @@ test("silence simulation keeps free and linked fades and skips only unprotected 
  assert.equal(plan.at(.3).next,1);
  assert.equal(plan.at(1.25).next,1.25);
 });
+
+test("pattern timing and lock survive project export without changing old projects",async()=>{
+ const {toVideoProject}=await import("../src/services/videoProject.ts");
+ const old={id:"id",intentionId:"sample",title:"Test",script:"Hi",createdAt:"",updatedAt:"",usagePattern:"Good thing"};
+ assert.equal(toVideoProject(old).usagePatternLocked,false);
+ const edited={...old,usagePatternStart:.456,usagePatternDuration:2,usagePatternLocked:true};
+ const saved=toVideoProject(JSON.parse(JSON.stringify(toVideoProject(edited))));
+ assert.equal(saved.usagePatternLocked,true);
+ const block=buildTracks({...saved,approved:[]},10,"original").items.find(b=>b.track===3);
+ assert.deepEqual([block.label,block.start,block.end],["Good thing",.456,2.456]);
+});

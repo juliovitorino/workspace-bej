@@ -85,9 +85,9 @@ dialog.bej-final{width:100vw;height:100dvh;max-width:none;max-height:none;box-si
 .bej-final .fc-banner{padding:12px;transform:translate(-50%,-50%);line-height:1.35}
 .bej-final .fc-guides{position:absolute;inset:12% 12% auto 10%;border:5px dashed #67ffdc;box-shadow:0 0 0 2000px #00101c44}
 .bej-final .fc-media-error{position:absolute;top:2%;left:4%;right:4%;white-space:normal;overflow-wrap:anywhere;background:#752938;font-size:45px;z-index:2}
-.bej-final .fc-strip .fc-block:is([data-broll],[data-cue],[data-final]){cursor:grab;touch-action:none;container-type:inline-size}
+.bej-final .fc-strip .fc-block:is([data-broll],[data-cue],[data-final],[data-pattern]){cursor:grab;touch-action:none;container-type:inline-size}
 .bej-final .fc-block[data-broll] img{pointer-events:none}
-.bej-final .fc-block:is([data-broll],[data-cue],[data-final]):active{cursor:grabbing}
+.bej-final .fc-block:is([data-broll],[data-cue],[data-final],[data-pattern]):active{cursor:grabbing}
 .bej-final .fc-block [data-grip]{position:absolute;top:0;bottom:0;width:min(9px,25%);cursor:ew-resize;background:#10385a77;border-inline:1px solid #e4f5ff}
 .bej-final .fc-block [data-grip=start]{left:0}
 .bej-final .fc-block [data-grip=end]{right:0}

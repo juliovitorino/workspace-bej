@@ -65,6 +65,7 @@ interface Production {
   title: string;
   script: string;
   customCuts?: string;
+  usagePatternLocked?: boolean;
   usagePattern?: string;
   usagePatternStart?: number;
   usagePatternDuration?: number;
@@ -114,14 +115,14 @@ function overlayFontSize(text:string,requested:number,horizontal:boolean):number
   return Math.max(10,Math.min(requested,Math.floor((width*.78-32)/(longest*.99)),Math.floor((height*.66-32)/(lines.length*1.35))));
 }
 function formatMinutesSeconds(seconds: number): string {
-  const total = Math.max(0, Math.round(seconds * 10));
-  const minutes = Math.floor(total / 600);
-  const wholeSeconds = Math.floor((total % 600) / 10);
-  const tenths = total % 10;
-  return String(minutes).padStart(2, "0") + ":" + String(wholeSeconds).padStart(2, "0") + (tenths ? "." + tenths : "");
+  const total = Math.max(0, Math.round(seconds * 1000));
+  const minutes = Math.floor(total / 60000);
+  const wholeSeconds = Math.floor((total % 60000) / 1000);
+  const fraction = String(total % 1000).padStart(3,"0").replace(/0+$/,"");
+  return String(minutes).padStart(2, "0") + ":" + String(wholeSeconds).padStart(2, "0") + (fraction ? "." + fraction : "");
 }
 function parseMinutesSeconds(value: string): number | null {
-  const match = /^(\d+):([0-5]\d)(?:\.(\d{1,2}))?$/.exec(value.trim());
+  const match = /^(\d+):([0-5]\d)(?:\.(\d{1,3}))?$/.exec(value.trim());
   if (!match) return null;
   const result = Number(match[1]) * 60 + Number(match[2]) + Number("0." + (match[3] ?? "0"));
   return Number.isFinite(result) ? result : null;
@@ -326,6 +327,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [transcribingOriginal,setTranscribingOriginal] = useState(false);
   const [originalTranscriptCues,setOriginalTranscriptCues] = useState<SubtitleCue[]>([]);
   const [customCuts, setCustomCuts] = useState("");
+  const [usagePatternLocked,setUsagePatternLocked]=useState(false);
   const [usagePattern, setUsagePattern] = useState("");
   const [usagePatternStart, setUsagePatternStart] = useState(0);
   const [usagePatternStartText, setUsagePatternStartText] = useState("00:00");
@@ -733,7 +735,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       title: title.trim(),
       script,
       customCuts,
-      usagePattern,
+      usagePatternLocked,usagePattern,
       usagePatternStart,
       usagePatternDuration,
       transitionClips,zoomClips,imageOverlays,
@@ -769,6 +771,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     setTitle(entry.title);
     setScript(entry.script);
     setCustomCuts(entry.customCuts ?? "");
+    setUsagePatternLocked(!!entry.usagePatternLocked);
     setUsagePattern(entry.usagePattern ?? "");
     setUsagePatternStart(entry.usagePatternStart ?? 0);
     setUsagePatternStartText(formatMinutesSeconds(entry.usagePatternStart ?? 0));
@@ -997,7 +1000,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       ?importedSubtitleReview:subtitleCues.length?subtitleCues:importedSubtitleReview??entry?.correctedSubtitles;
     const data={
       ...entry,...identity(entry),intentionId,title:title.trim(),script,customCuts,usagePattern,usagePatternStart,
-      usagePatternDuration,transitionClips,zoomClips,imageOverlays,textOverlays,subtitleSafeArea:horizontal?undefined:subtitleSafeArea,
+      usagePatternLocked,usagePatternDuration,transitionClips,zoomClips,imageOverlays,textOverlays,subtitleSafeArea:horizontal?undefined:subtitleSafeArea,
       timelineCuts:validCuts,finalManualCuts,edgeFades,finalMarks,silenceSettings,silenceReview,skipSilenceCuts,correctedSubtitles
     };
     if(!entry||Object.entries(data).some(([key,value])=>JSON.stringify(value)!==JSON.stringify(entry[key as keyof Production]))){
@@ -1034,6 +1037,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       setTitle(incoming.title);
       setScript(incoming.script);
       setCustomCuts(incoming.customCuts ?? "");
+      setUsagePatternLocked(!!incoming.usagePatternLocked);
       setUsagePattern(incoming.usagePattern ?? "");
       setUsagePatternStart(incoming.usagePatternStart ?? 0);
       setUsagePatternStartText(formatMinutesSeconds(incoming.usagePatternStart ?? 0));
@@ -1100,6 +1104,13 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             onClick={()=>setEditorOpen("original")}>Abrir editor visual (experimental)</button>
           {editorOpen==="original"&&<FinalCutEditor original onSettings={setSilenceSettings} onSkipSilences={setSkipSilenceCuts} onEdges={setEdgeFades} onMarks={setFinalMarks} intentionId={intentionId} onSilences={setSilenceReview} onArea={setSubtitleSafeArea} onImages={(images,clips,transitions)=>{setImageOverlays(images);setZoomClips(clips);setTransitionClips(transitions);}} onJson={exportJson}
             onReview={patch=>{
+              if(patch.usagePattern!==undefined)setUsagePattern(patch.usagePattern);
+              if(patch.usagePatternLocked!==undefined)setUsagePatternLocked(patch.usagePatternLocked);
+              if(patch.usagePatternStart!==undefined){
+                setUsagePatternStart(patch.usagePatternStart);
+                setUsagePatternStartText(formatMinutesSeconds(patch.usagePatternStart));
+              }
+              if(patch.usagePatternDuration!==undefined)setUsagePatternDuration(patch.usagePatternDuration);
               if(patch.correctedSubtitles){
                 if(!editingImportedSubtitles)resetSubtitleHistory();
                 setEditingImportedSubtitles(true);
@@ -1110,7 +1121,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               if(patch.textOverlays)setTextOverlays(patch.textOverlays);
               if(patch.imageOverlays)setImageOverlays(patch.imageOverlays);
             }}
-            project={{title,script,subtitleSafeArea,transitionClips,zoomClips,imageOverlays,textOverlays,usagePattern,usagePatternStart,usagePatternDuration,
+            project={{title,script,subtitleSafeArea,transitionClips,zoomClips,imageOverlays,textOverlays,usagePatternLocked,usagePattern,usagePatternStart,usagePatternDuration,
               correctedSubtitles:editingImportedSubtitles?subtitleCues:importedSubtitleReview??subtitleCues,
               edgeFades,finalMarks,timelineCuts,finalManualCuts,customCuts,silenceSettings,silenceReview,skipSilenceCuts,
               cuts:relevant.find(item=>item.id===selectedId)?.cuts,
@@ -1151,7 +1162,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <p>{horizontal ? "Cole o roteiro do vídeo horizontal ou gere um roteiro a partir da gravação com Whisper." : "Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção."}</p>
         <label htmlFor="bej-video-existing">{horizontal ? "Produções deste vídeo" : "Produções desta intenção"}</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
-          if (!event.target.value) { draftIdentity.current=null; resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);setImportedSubtitleReview(null);setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false);setSilenceReview(undefined); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setTransitionClips([]);setZoomClips([]);loadBrolls([]); setTextOverlays([]); setSubtitleSafeArea({preset:"universal",bottomPercent:25}); setTimelineCuts([]); setEdgeFades(undefined);setFinalMarks(undefined);setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
+          if (!event.target.value) { draftIdentity.current=null; resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);setImportedSubtitleReview(null);setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false);setSilenceReview(undefined); setCustomCuts(""); setUsagePatternLocked(false); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setTransitionClips([]);setZoomClips([]);loadBrolls([]); setTextOverlays([]); setSubtitleSafeArea({preset:"universal",bottomPercent:25}); setTimelineCuts([]); setEdgeFades(undefined);setFinalMarks(undefined);setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
         }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
           <option value="">Nova produção</option>
@@ -1176,8 +1187,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         </div>
         <textarea id="bej-video-pattern" rows={2} maxLength={300} value={usagePattern} onChange={event => setUsagePattern(event.target.value)} placeholder="back in the day / back then + clause" style={{ display: "block", width: "100%", marginBottom: "0.5rem" }}/>
         <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginBottom: "1rem" }}>
-          <label>Início (minuto:segundo do vídeo editado) <input type="text" inputMode="numeric" placeholder="01:25" value={usagePatternStartText} onChange={event => { const value = event.target.value; setUsagePatternStartText(value); const parsed = parseMinutesSeconds(value); if (parsed !== null) setUsagePatternStart(parsed); }} style={{ display: "block", width: "9rem" }}/></label>
-          <label>Duração (segundos) <input type="number" min={0.1} step={0.1} value={usagePatternDuration} onChange={event => setUsagePatternDuration(Number(event.target.value))} style={{ display: "block", width: "9rem" }}/></label>
+          <label>Início (minuto:segundo do vídeo editado) <input type="text" inputMode="numeric" placeholder="01:25" disabled={usagePatternLocked} value={usagePatternStartText} onChange={event => { const value = event.target.value; setUsagePatternStartText(value); const parsed = parseMinutesSeconds(value); if (parsed !== null) setUsagePatternStart(parsed); }} style={{ display: "block", width: "9rem" }}/></label>
+          <label>Duração (segundos) <input type="number" min={0.01} max={120} step={0.001} disabled={usagePatternLocked} value={usagePatternDuration} onChange={event => setUsagePatternDuration(Number(event.target.value))} style={{ display: "block", width: "9rem" }}/></label>
         </div>
         <p>O padrão usa os tempos da gravação original e acompanha os cortes do vídeo. Não altera as legendas inferiores.</p>
         </section></details>

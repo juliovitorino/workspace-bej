@@ -76,6 +76,7 @@ export interface VideoProject {
   title: string;
   script: string;
   customCuts?: string;
+  usagePatternLocked?: boolean;
   usagePattern?: string;
   usagePatternStart?: number;
   usagePatternDuration?: number;
@@ -159,6 +160,7 @@ export function toVideoProject(value: unknown): VideoProject {
     schemaVersion: 1, id: p.id as string, intentionId: p.intentionId as string,
     title: p.title as string, script: p.script as string,
     customCuts: typeof p.customCuts === "string" ? p.customCuts.slice(0, 10000) : "",
+    usagePatternLocked: p.usagePatternLocked===true,
     usagePattern: typeof p.usagePattern === "string" ? p.usagePattern.slice(0, 300) : "",
     usagePatternStart: typeof p.usagePatternStart === "number" && Number.isFinite(p.usagePatternStart) && p.usagePatternStart >= 0 ? p.usagePatternStart : 0,
     usagePatternDuration: typeof p.usagePatternDuration === "number" && Number.isFinite(p.usagePatternDuration) && p.usagePatternDuration > 0 ? p.usagePatternDuration : 5,
