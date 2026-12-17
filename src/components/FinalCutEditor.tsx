@@ -1,3 +1,5 @@
+import {TransitionBar,TransitionControls,type Seam} from "./TransitionControls";
+import type {Edges,Transition} from "../../scripts/bej-transitions.mjs";
 import {validateZooms,type ZoomClip} from "../../scripts/bej-motion.mjs";
 import {MotionProperties} from "./MotionProperties";
 import {CaptionMargins} from "./CaptionMargins";
@@ -18,7 +20,7 @@ import { editorStyles } from "./finalCutStyles";
 type Cut = {startSeconds:number; endSeconds:number};
 type Edit = {cuts:Cut[]; splits:number[]};
 type Media = {analysis?:SilenceAnalysis;silenceReport?:SilenceReport;reused?:boolean; source:string; duration:number; frames:number[]; peaks:number[]; step:number; thumbs:string[]};
-type Props = {onArea?:(a:SubtitleSafeArea)=>void;originalMarks?:FinalMarks; intentionId:string; onClose:()=>void} & (
+type Props = {edgeFades?:Edges;onEdges?:(edges?:Edges)=>void;onArea?:(a:SubtitleSafeArea)=>void;originalMarks?:FinalMarks; intentionId:string; onClose:()=>void} & (
   | {original:true; onMarks:(value?:FinalMarks)=>void; onSilences:(value?:SilenceReview)=>void; onReview:(patch:ReviewPatch)=>void; project:TrackProject; cuts?:never; onChange?:never; onJson:()=>boolean; onImages:(images:Image[],clips:ZoomClip[])=>void}
   | {original?:false; onMarks?:never; onSilences?:never; onReview?:never; onImages?:never; project?:never; cuts:Cut[]; onChange:(cuts:Cut[])=>void; onJson:()=>boolean}
 );
@@ -88,7 +90,7 @@ function Wave({peaks,left,width,scale}:{peaks:number[];left:number;width:number;
   return <canvas ref={canvas} width={width} height={58} style={{left}}/>;
 }
 
-function Timeline({onArea,media,originalMarks,original,project:baseProject,onMarks,onSilences,onReview,onImages:commitMedia,cuts=noCuts,onChange,intentionId,onJson,busy,setBusy}:Props & {media:Media;busy:boolean;setBusy:(b:boolean)=>void}){
+function Timeline({edgeFades,onEdges,onArea,media,originalMarks,original,project:baseProject,onMarks,onSilences,onReview,onImages:commitMedia,cuts=noCuts,onChange,intentionId,onJson,busy,setBusy}:Props & {media:Media;busy:boolean;setBusy:(b:boolean)=>void}){
   const {duration,frames,source,thumbs,step,peaks}=media;
   const times=useMemo(()=>[...frames.filter(t=>t>=0&&t<duration),duration],[frames,duration]);
   const video=useRef<HTMLVideoElement>(null);
@@ -179,7 +181,7 @@ function Timeline({onArea,media,originalMarks,original,project:baseProject,onMar
   const focusNewCue=useRef(false);
   const [markDraft,setMarkDraft]=useState<Mark>();
   const markDrag=useRef<{id:number;x:number;time:number;index:number;row:number;initial:Mark;grip:Grip|"draw";next?:Mark}|undefined>(undefined);
-  type Action=Change|{marks:true;before:Mark[];after:Mark[];index:number}|{silence:true;before?:SilenceReview;after?:SilenceReview;start:number}|{review:true;before:ReviewPatch;after:ReviewPatch;from?:number;to?:number;group?:symbol};
+  type Action=Change|{edges:true;before?:Edges;after?:Edges}|{marks:true;before:Mark[];after:Mark[];index:number}|{silence:true;before?:SilenceReview;after?:SilenceReview;start:number}|{review:true;before:ReviewPatch;after:ReviewPatch;from?:number;to?:number;group?:symbol};
   const [cueIndex,setCueIndex]=useState<number>();
   const [audition,setAudition]=useState<{start:number;end:number;repeat:boolean;parts?:Block["parts"]}>();
   const history=useRef<{past:Action[];future:Action[]}>({past:[],future:[]});
@@ -387,7 +389,7 @@ function Timeline({onArea,media,originalMarks,original,project:baseProject,onMar
     if(from<start&&start-from<=.0005)from=start;
     if(to>end&&to-end<=.0005)to=end;
     if(!(from>=start&&to<=end&&to-from>=0.000999999))return notify("Use um intervalo dentro da pausa com pelo menos 1 ms.");
-    saveSilence(start,revised(b,{start,end,action:"remove",from,to}));
+    saveSilence(start,revised(b,{start,end,action:"remove",from,to,transition:b.decision?.transition}));
   }
   function moveSilence(id:number,x:number){
     const g=silenceDrag.current;
@@ -398,7 +400,7 @@ function Timeline({onArea,media,originalMarks,original,project:baseProject,onMar
     const ms=(t:number)=>Math.round(t*1000)/1000;
     if(g.side==="start")from=Math.max(start,Math.min(to-.001,ms(from+delta)));
     else to=Math.min(end,Math.max(from+.001,ms(to+delta)));
-    g.next=revised(g.block,{start,end,action:"remove",from,to});
+    g.next=revised(g.block,{start,end,action:"remove",from,to,transition:g.block.decision?.transition});
     setSilenceDraft(g.next);seek(g.side==="start"?from:to);
   }
   function finishSilence(cancel:boolean){
@@ -429,7 +431,7 @@ function Timeline({onArea,media,originalMarks,original,project:baseProject,onMar
       notify("Confira os limites do corte na gravação original.");return;
     }
     const after=marks.slice();
-    if(next)after[index]=next;
+    if(next)after[index]={...marks[index],...next};
     else after.splice(index,1);
     if(JSON.stringify(after)===JSON.stringify(marks))return;
     const {past}=history.current;
@@ -482,6 +484,7 @@ function Timeline({onArea,media,originalMarks,original,project:baseProject,onMar
     const change=(redo?future:past).pop();
     if(!change)return;
     (redo?past:future).push(change);
+    if("edges" in change){onEdges?.(redo?change.after:change.before);return;}
     if("marks" in change){
       const intervals=redo?change.after:change.before;
       const previous=redo?change.before:change.after;
@@ -725,7 +728,7 @@ function Timeline({onArea,media,originalMarks,original,project:baseProject,onMar
     if(original)return;
     video.current!.pause();setBusy(true);notify("Gerando MP4 em resolução original…");
     try{
-      const result=await post<{file:string;duration:number}>("/render-final-cuts",{intentionId,editorSource:source,finalMarks:originalMarks,finalManualCuts:cuts});
+      const result=await post<{file:string;duration:number}>("/render-final-cuts",{intentionId,editorSource:source,edgeFades,finalMarks:originalMarks,finalManualCuts:cuts});
       notify("Gerado · "+clock(result.duration)+" · "+result.file);
     }catch(e){notify(message(e));}finally{setBusy(false);}
   }
@@ -807,6 +810,59 @@ function Timeline({onArea,media,originalMarks,original,project:baseProject,onMar
       select({startSeconds:edges[i],endSeconds:edges[i+1]});
     }
   }
+  const fadesPanel=useRef<HTMLDetailsElement>(null);
+  const fullCuts=useMemo(()=>simulationPlan(model,duration,true,true,true).ranges,[model,duration]);
+  function edgeSeam(edge:keyof Edges):Seam{
+    const first=fullCuts[0],last=fullCuts.at(-1);
+    const t=edge==="opening"?(first?.start===0?first.end:0):(last?.end===duration?last.start:duration);
+    return {start:t,end:t,edge};
+  }
+  function updateEdge(edge:keyof Edges,value?:Transition){
+    const before=project?.edgeFades;
+    const after={...before,[edge]:value};
+    history.current.past.push({edges:true,before,after});
+    if(history.current.past.length>100)history.current.past.shift();
+    history.current.future=[];
+    onEdges?.(after.opening||after.closing?after:undefined);
+  }
+  function updateJoin(block:Block,transition?:Transition){
+    if(block.finalIndex!==undefined){
+      editMark(block.finalIndex,{start:block.start,end:block.end,transition});
+    }else if(block.pause){
+      const {start,end,decision}=block;
+      saveSilence(start,revised(block,decision?.action==="remove"?{...decision,transition}:
+        transition?{start,end,action:"auto",transition}:undefined));
+    }
+  }
+  function effectFor(b:Block){
+    return b.finalIndex!==undefined?marks[b.finalIndex]?.transition:b.decision?.transition;
+  }
+  function joined(part:Seam){
+    return fullCuts.find(r=>r.start<=part.start&&r.end>=part.end)??part;
+  }
+  const transitionProps={studio,intentionId,source,pause:()=>video.current?.pause()};
+  function joinControls(b:Block){
+    const seam=joined(b.parts?.[0]??{start:b.start,end:b.end});
+    return <TransitionControls {...transitionProps} seam={seam} value={effectFor(b)} change={v=>updateJoin(b,v)}/>;
+  }
+  function openEdges(){
+    if(fadesPanel.current)fadesPanel.current.open=true;
+    if(properties.current)properties.current.scrollTop=0;
+  }
+  const edgeKeys=["opening","closing"] as const;
+  const bars:{key:string;seam:Seam;value:Transition;change:(v:Transition)=>void;select:()=>void}[]=[];
+  for(const edge of edgeKeys){
+    const value=project?.edgeFades?.[edge];
+    if(value)bars.push({key:edge,seam:edgeSeam(edge),value,change:v=>updateEdge(edge,v),select:openEdges});
+  }
+  model?.items.forEach((b,id)=>{
+    const value=effectFor(b);
+    if(!value)return;
+    for(const part of b.parts??[{start:b.start,end:b.end}]){
+      const seam=joined(part);
+      bars.push({key:id+"-"+part.start,seam,value,change:v=>updateJoin(b,v),select:()=>pick(b,id,true)});
+    }
+  });
   const tick=[.05,.1,.2,.5,1,2,5,10,15,30,60,120,300,600].find(s=>s*scale>=94)??1200;
   const tiles=Array.from({length:Math.ceil(width/84)+1},(_,i)=>Math.floor(left/84)+i);
   const bounds=(cut:Cut)=>({left:cut.startSeconds*scale,width:(cut.endSeconds-cut.startSeconds)*scale});
@@ -863,6 +919,12 @@ function Timeline({onArea,media,originalMarks,original,project:baseProject,onMar
       </div>}
       </div>
       {model&&<aside ref={properties} aria-label="Propriedades">
+        {onEdges&&<details ref={fadesPanel} style={{fontSize:13,marginBottom:8}}>
+          <summary style={{cursor:"pointer",paddingBlock:6}}>Transições · abertura e encerramento</summary>
+          {edgeKeys.map(edge=><TransitionControls key={edge} {...transitionProps} seam={edgeSeam(edge)}
+            value={project?.edgeFades?.[edge]} change={v=>updateEdge(edge,v)}/>)}
+          <small>Aplicadas na cópia final para YouTube. Use a prévia individual para conferir o efeito.</small>
+        </details>}
         {onArea&&project?.subtitleSafeArea&&!intentionId.startsWith("video-")&&
           <details style={{fontSize:12,marginBottom:8}}>
             <summary style={{cursor:"pointer",paddingBlock:6}}>Área segura das legendas · projeto</summary>
@@ -884,6 +946,7 @@ function Timeline({onArea,media,originalMarks,original,project:baseProject,onMar
             <Field label="Início do corte final" value={clock(active.start)} commit={start=>editMark(active.finalIndex!,{start,end:active.end})}/>
             <Field label="Fim do corte final" value={clock(active.end)} commit={end=>editMark(active.finalIndex!,{start:active.start,end})}/>
             <Field label="Duração do corte final" value={clock(active.end-active.start)} commit={length=>editMark(active.finalIndex!,{start:active.start,end:active.start+length})}/>
+            {joinControls(active)}
             <button onClick={()=>listenPause({...active,parts:[{start:active.start,end:active.end}]},true)}>Ouvir emenda</button>
             <button className="fc-delete" onClick={()=>editMark(active.finalIndex!)}>Excluir corte final</button>
             <p>O Studio ajusta os tempos após os cortes anteriores e aplica esta marca na cópia final para YouTube.</p>
@@ -894,14 +957,15 @@ function Timeline({onArea,media,originalMarks,original,project:baseProject,onMar
               onClick={()=>saveSilence(active.start,revised(active,{start:active.start,end:active.end,action:"keep"}))}>Preservar</button>
             <button disabled={!canTrim} aria-pressed={active.decision?.action==="remove"}
               onClick={()=>trim(active,limits(active).from,limits(active).to)}>Suprimir</button>
-            <button disabled={!!pending.length} aria-pressed={!active.decision}
-              onClick={()=>saveSilence(active.start,revised(active))}>Automático</button>
+            <button disabled={!!pending.length} aria-pressed={!active.decision||active.decision.action==="auto"}
+              onClick={()=>saveSilence(active.start,revised(active,active.decision?.transition?{start:active.start,end:active.end,action:"auto",transition:active.decision.transition}:undefined))}>Automático</button>
             {canTrim&&active.decision?.action!=="keep"&&<div className="fc-properties">
               <Field label="Início da supressão" value={clock(limits(active).from)} commit={t=>trim(active,t,limits(active).to)}/>
               <Field label="Fim da supressão" value={clock(limits(active).to)} commit={t=>trim(active,limits(active).from,t)}/>
             </div>}
             <p>{active.detail}</p>
             {canTrim&&active.decision?.action!=="keep"&&<p>Arraste as alças na faixa ou edite os tempos para definir a supressão manual.</p>}
+            {!!active.parts?.length&&canTrim&&joinControls(active)}
             <button onClick={()=>listenPause(active,false)}>Ouvir original</button>
             <button disabled={!active.parts?.length} onClick={()=>listenPause(active,true)}>Ouvir emenda</button>
           </section>:active.cue!==undefined&&project?<CueProperties mediaBase={studio+"/images/"+encodeURIComponent(intentionId)+"/"} key={"cue-"+active.cue+"-"+project.correctedSubtitles?.length} index={active.cue} project={project}
@@ -931,7 +995,7 @@ function Timeline({onArea,media,originalMarks,original,project:baseProject,onMar
           <button onClick={()=>{setSelected(undefined);setEditing(undefined);setCueIndex(undefined);setAudition(undefined);}}>Ver projeto</button></>:
           !(model.stats&&filter===5)&&<><strong>{project?.title||"Produção"}</strong>
             <p>Selecione um bloco para ver os detalhes. {composition?"A composição acompanha o tempo original. Os controles de simulação afetam somente a reprodução.":"Gravação sem sobreposições."}</p>
-            {tracks.map(([name,color],i)=><div key={name} style={{color}}>{name} · {model.items.filter(x=>!x.offTape&&x.track===i).length}</div>)}</>}
+            {tracks.map(([name,color],i)=><div key={name} style={{color}}>{name} · {i===7?bars.length:model.items.filter(x=>!x.offTape&&x.track===i).length}</div>)}</>}
         {model.stats&&(!active||active.track===5)&&<section className="fc-silences" aria-label="Estatísticas de silêncio">
           <strong>Silêncios · {model.stats.detected}</strong>
           <div style={{color:"#ffad67"}}>Com supressão prevista · {model.stats.eligible}</div>
@@ -1033,6 +1097,7 @@ function Timeline({onArea,media,originalMarks,original,project:baseProject,onMar
     {model&&<div className="fc-labels" style={{height:model.height}}>
       <div style={{top:38}}>Vídeo</div><div style={{top:104}}>Áudio</div>
       {tracks.map(([name,color],i)=><div key={name} style={{top:model.offsets[i],color}}>{name}
+        {i===7&&<button aria-label="Configurar transições" onClick={openEdges} title="Abertura e encerramento">+</button>}
         {i===6&&<button aria-label="Inserir zoom" title="Inserir zoom na agulha" onClick={addZoom}>
           <svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="2"><path d="M10 2v16M2 10h16"/></svg>
         </button>}
@@ -1090,6 +1155,7 @@ function Timeline({onArea,media,originalMarks,original,project:baseProject,onMar
           onPointerDown={e=>beginMark(e)}/>}
         {model&&markDraft&&<div className="fc-mark" data-kind={drawing} style={{top:model.offsets[drawTrack]+2+(markDrag.current?.row??0)*29,
           left:markDraft.start*scale,width:(markDraft.end-markDraft.start)*scale}}/>}
+        {model&&bars.map(({key,...bar})=><TransitionBar key={key} {...bar} scale={scale} top={model.offsets[7]}/>)}
         {model?.items.map((item,id)=>{
           if(item.offTape)return null;
           if(drawing!=="cue"&&markDraft&&item.finalIndex!==undefined&&item.finalIndex===markDrag.current?.index)return null;

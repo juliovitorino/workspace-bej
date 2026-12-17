@@ -1,3 +1,4 @@
+import {validateEdges,type Edges} from "../../scripts/bej-transitions.mjs";
 import {validateZooms,validateMotion,type ZoomClip,type Motion} from "../../scripts/bej-motion.mjs";
 import {validateFinalMarks,type FinalMarks,validateSilenceReview,type SilenceReview} from "../../scripts/bej-silence-plan.mjs";
 /** BEJ Video Studio 1.0 — portable project metadata only. Never embed media bytes. */
@@ -84,6 +85,7 @@ export interface VideoProject {
   imageOverlays?: VideoImageOverlay[];
   textOverlays?: VideoTextOverlay[];
   timelineCuts?: {startSeconds:number;endSeconds:number}[];
+  edgeFades?:Edges;
   finalMarks?:FinalMarks;
   finalManualCuts?: {startSeconds:number;endSeconds:number}[];
   silenceSettings?: {minSilence:number;minCut:number;margin:number};
@@ -234,6 +236,7 @@ export function toVideoProject(value: unknown): VideoProject {
     })(),
     textOverlays: normalizeTextOverlays(p.textOverlays),
     timelineCuts: normalizeTimelineCuts(p.timelineCuts),
+    edgeFades:validateEdges(p.edgeFades),
     finalMarks: validateFinalMarks(p.finalMarks),
     finalManualCuts: normalizeFinalManualCuts(p.finalManualCuts),
     highlights: extractHighlights(p.script as string),

@@ -1,3 +1,4 @@
+import {transition} from "./bej-transitions.mjs";
 // Shared by the editor and the local renderer. All intervals use original media time.
 export function validateSilenceReview(value){
   if(value===undefined)return;
@@ -7,11 +8,12 @@ export function validateSilenceReview(value){
   const decisions=value.decisions.map((item,i)=>{
     const {start,end,action,from,to}=item??{};
     if(!Number.isFinite(start)||!Number.isFinite(end)||start<last||end<=start||
-       !["keep","remove"].includes(action)||action==="remove"&&
+       !["keep","remove","auto"].includes(action)||action==="auto"&&!item.transition||action==="remove"&&
        (!Number.isFinite(from)||!Number.isFinite(to)||from<start||to>end||to<=from))
       throw Error("Decisão de silêncio inválida no item "+(i+1)+".");
     last=end;
-    return action==="keep"?{start,end,action}:{start,end,action,from,to};
+    if(action==="auto")return {start,end,action,transition:transition(item.transition)};
+    return action==="keep"?{start,end,action}:{start,end,action,from,to,...(item.transition!==undefined?{transition:transition(item.transition)}:{})};
   });
   return decisions.length?{source:value.source,decisions}:undefined;
 }
@@ -70,7 +72,7 @@ export function validateFinalMarks(value,duration=Infinity){
     const {start,end}=item??{};
     if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>duration+.001)
       throw Error("Marca de corte final fora da gravação ou inválida na posição "+(i+1)+".");
-    return {start,end};
+    return {start,end,...(item.transition!==undefined?{transition:transition(item.transition)}:{})};
   });
   return intervals.length?{source:value.source,intervals}:undefined;
 }

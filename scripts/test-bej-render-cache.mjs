@@ -32,7 +32,7 @@ test("incremental local Studio with real media",async t=>{
  const dir=mkdtempSync(join(tmpdir(),"bej-incremental-"));
  const folder=join(dir,"videos","sample"),work=join(folder,"work"),scripts=join(dir,"scripts");
  mkdirSync(work,{recursive:true});mkdirSync(scripts);
- for(const file of ["bej-motion.mjs","bej-motion-filter.mjs","bej-caption-layout.mjs","bej-silence-plan.mjs","bej-video-captions.py","bej-video-silences.py","bej-video-studio-local.mjs","bej-render-cache.mjs","bej-review-cuts.mjs","bej-final-editor.mjs"]){
+ for(const file of ["bej-transitions.mjs","bej-transition-render.mjs","bej-motion.mjs","bej-motion-filter.mjs","bej-caption-layout.mjs","bej-silence-plan.mjs","bej-video-captions.py","bej-video-silences.py","bej-video-studio-local.mjs","bej-render-cache.mjs","bej-review-cuts.mjs","bej-final-editor.mjs"]){
   copyFileSync(new URL(file,import.meta.url),join(scripts,file));
  }
  writeFileSync(join(scripts,"faster_whisper.py"),`
@@ -120,6 +120,14 @@ class WhisperModel:
   assert.ok(redFrame(join(quiet,"work","pilula-editado.mp4")));
   assert.equal(redFrame(published),false,"the same red frames must disappear after either silence decision");
  }
+ const cross={kind:"cross",seconds:.15,audio:true,color:"#000000"};
+ const fade={...cross,kind:"fade"};
+ await renderPause({...remove,transition:cross},{edgeFades:{opening:fade,closing:fade},
+   finalMarks:{source,intervals:[{start:3.1,end:3.6,transition:{...cross,audio:false}}]}});
+ assert.ok(Math.abs(lengthOf()-1.7)<.12,"crossfades reduce both streams by the overlap");
+ await renderPause({...remove,transition:fade},{finalMarks});
+ assert.ok(Math.abs(lengthOf()-2)<.1);
+ await renderPause(remove,{finalMarks});
  const editor=await request("/prepare-final-editor",{intentionId:"quiet"});
  await request("/render-final-cuts",{intentionId:"quiet",editorSource:editor.source,finalMarks,
    finalManualCuts:[{startSeconds:1.8,endSeconds:2.3}]});
