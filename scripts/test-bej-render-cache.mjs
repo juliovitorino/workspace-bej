@@ -79,6 +79,7 @@ class WhisperModel:
  const quiet=join(dir,"videos","quiet");
  mkdirSync(quiet);
  ff("-f","lavfi","-i","color=blue:size=128x96:duration=4","-f","lavfi","-i","sine=duration=4",
+    "-vf","drawbox=color=red:t=fill:enable='between(t,3.2,3.5)'",
     "-af","volume=enable='between(t,1,3)':volume=0","-c:v","libx264","-c:a","aac",join(quiet,"quiet.mp4"));
  const source=(await navigate("quiet")).source;
  const payload={source,intentionId:"quiet",minSilence:.55};
@@ -106,6 +107,29 @@ class WhisperModel:
  await assert.rejects(renderPause(keep,{silenceReview:{source:"0".repeat(64),decisions:[{...pause,...keep}]}}),/outra gravação/);
  await request("/clear-render-cache",{intentionId:"quiet"});
  assert.ok(Math.abs(await renderPause(remove)-2.5)<.1);
+ const finalMarks={source,intervals:[{start:3.1,end:3.6}]};
+ const published=join(quiet,"output","pilula-liberada-youtube.mp4");
+ const lengthOf=()=>Number(execFileSync("ffprobe",["-v","error","-show_entries","format=duration","-of","csv=p=0",published]));
+ const redFrame=file=>{
+  const pixels=ff("-i",file,"-vf","crop=16:16,scale=2:2","-pix_fmt","rgb24","-f","rawvideo","-");
+  return pixels.some((v,i)=>i%3===0&&v>160&&pixels[i+2]<80);
+ };
+ for(const decision of [keep,remove]){
+  const length=await renderPause(decision,{finalMarks});
+  assert.ok(Math.abs(lengthOf()-(length-.5))<.1);
+  assert.ok(redFrame(join(quiet,"work","pilula-editado.mp4")));
+  assert.equal(redFrame(published),false,"the same red frames must disappear after either silence decision");
+ }
+ const editor=await request("/prepare-final-editor",{intentionId:"quiet"});
+ await request("/render-final-cuts",{intentionId:"quiet",editorSource:editor.source,finalMarks,
+   finalManualCuts:[{startSeconds:1.8,endSeconds:2.3}]});
+ assert.ok(Math.abs(lengthOf()-1.8)<.1);
+ await renderPause(remove,{skipSilenceCuts:true,finalMarks});
+ assert.ok(Math.abs(lengthOf()-3)<.1);
+ await request("/render-imported-subtitles",{...reviewed,finalMarks});
+ assert.equal(redFrame(published),false);
+ await assert.rejects(renderPause(remove,{finalMarks:{...finalMarks,source:"a".repeat(64)}}),/outra gravação/);
+ await assert.rejects(renderPause(remove,{finalMarks:{source,intervals:[{start:3,end:5}]}}),/fora da gravação/);
  const vertical=join(dir,"videos","video-vertical");
  mkdirSync(vertical);
  const mov=join(vertical,"video-vertical.mov");

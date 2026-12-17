@@ -59,3 +59,33 @@ export function silencePlan(analysis,duration,settings,manual,protectedRanges,re
   });
   return {rows,pending:decisions.filter(d=>!matched.has(d))};
 }
+
+// Preserve each editable mark in recording time. Merge only for playback or output.
+export function validateFinalMarks(value,duration=Infinity){
+  if(value===undefined)return;
+  if(!value||typeof value.source!=="string"||!/^[a-f0-9]{64}$/.test(value.source)||
+     !Array.isArray(value.intervals)||value.intervals.length>100)
+    throw Error("Marcas de corte final inválidas (máximo de 100).");
+  const intervals=value.intervals.map((item,i)=>{
+    const {start,end}=item??{};
+    if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>duration+.001)
+      throw Error("Marca de corte final fora da gravação ou inválida na posição "+(i+1)+".");
+    return {start,end};
+  });
+  return intervals.length?{source:value.source,intervals}:undefined;
+}
+
+// The two boundaries collapse to the same instant for marks already removed.
+export function projectFinalMarks(marks,removed,duration){
+  const gaps=union(removed,duration);
+  function elapsed(t){
+    let skipped=0;
+    for(const gap of gaps){
+      if(t<=gap.start)break;
+      if(t<gap.end)return gap.start-skipped;
+      skipped+=gap.end-gap.start;
+    }
+    return t-skipped;
+  }
+  return union(marks.map(({start,end})=>({start:elapsed(start),end:elapsed(end)})),elapsed(duration));
+}

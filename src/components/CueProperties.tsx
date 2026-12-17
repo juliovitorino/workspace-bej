@@ -8,10 +8,10 @@ export type Cue=NonNullable<ReviewPatch["correctedSubtitles"]>[number];
 type Props={
   project:ReviewPatch;index:number;duration:number;playing:boolean;repeat:boolean;
   change:(patch:ReviewPatch,index:number,group?:symbol)=>void;
-  listen:(loop:boolean)=>void;notify:(s:string)=>void;
+  remove:()=>void;listen:(loop:boolean)=>void;notify:(s:string)=>void;
 };
 const clock=(t:number)=>new Date(Math.round(t*1000)).toISOString().slice(11,23);
-export function CueProperties({project,index,duration,playing,repeat,change,listen,notify}:Props){
+export function CueProperties({project,index,duration,playing,repeat,change,remove,listen,notify}:Props){
   const {correctedSubtitles:cues=[],timelineCuts:cuts=[],imageOverlays:images=[],textOverlays:phrases=[]}=project;
   const cue=cues[index];
   const [picker,setPicker]=useState<"image"|"phrase">();
@@ -85,6 +85,7 @@ export function CueProperties({project,index,duration,playing,repeat,change,list
       <button onClick={()=>void copy(cue.text)}>Copiar</button>
       <button onClick={()=>void paste()}>Colar</button>
       <button onClick={duplicate}>Duplicar</button>
+      <button className="fc-delete" onClick={remove} title="Remover somente a legenda, sem cortar o vídeo">Excluir legenda</button>
       <button onClick={()=>patch({text:""})} disabled={!cue.text}>Limpar</button>
       <button onClick={()=>void copy(clock(cue.start)+"-"+clock(cue.end))}>Copiar intervalo</button>
       <button aria-pressed={images.some(v=>v.startSeconds===cue.start)} onClick={()=>setPicker(picker==="image"?undefined:"image")}>Associar B-roll</button>
