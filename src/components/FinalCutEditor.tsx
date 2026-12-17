@@ -1,3 +1,6 @@
+import { BrollProperties } from "./BrollProperties";
+import { dragTiming,validTiming,type Grip } from "./brollTiming";
+import type { VideoImageOverlay as Image } from "../services/videoProject";
 import { CompositionPreview } from "./CompositionPreview";
 import { buildTracks, tracks, type TrackProject, type SilenceReport, type Block } from "./projectTracks";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -9,8 +12,8 @@ type Cut = {startSeconds:number; endSeconds:number};
 type Edit = {cuts:Cut[]; splits:number[]};
 type Media = {silenceReport?:SilenceReport;reused?:boolean; source:string; duration:number; frames:number[]; peaks:number[]; step:number; thumbs:string[]};
 type Props = {intentionId:string; onClose:()=>void} & (
-  | {original:true; project:TrackProject; cuts?:never; onChange?:never; onJson?:never}
-  | {original?:false; project?:never; cuts:Cut[]; onChange:(cuts:Cut[])=>void; onJson:()=>boolean}
+  | {original:true; project:TrackProject; cuts?:never; onChange?:never; onJson:()=>boolean; onImages:(images:Image[])=>void}
+  | {original?:false; onImages?:never; project?:never; cuts:Cut[]; onChange:(cuts:Cut[])=>void; onJson:()=>boolean}
 );
 const noCuts:Cut[]=[];
 const studio="http://127.0.0.1:4789";
@@ -45,7 +48,7 @@ export function FinalCutEditor(props:Props){
   return createPortal(<dialog ref={dialog} className="bej-final" aria-label={props.original?"Editor visual da gravação original":"Editor de cortes finais"}
     onCancel={e=>{e.preventDefault();if(!busy)props.onClose();}} onMouseDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()}>
     <style>{editorStyles}</style>
-    <header><strong>BEJ　/　{props.original?"Editor visual · Experimental":"Cortes finais"}</strong><span>{props.original?"Gravação original · Somente leitura":"pilula-editado.mp4"}</span>
+    <header><strong>BEJ　/　{props.original?"Editor visual · Experimental":"Cortes finais"}</strong><span>{props.original?"Gravação original · Edição de B-roll":"pilula-editado.mp4"}</span>
       <button disabled={busy} onClick={props.onClose}>Voltar ao Studio ×</button></header>
     {media?<Timeline {...props} media={media} busy={busy} setBusy={setBusy}/>:
       <p role="status">{error||"Preparando vídeo, miniaturas e forma de onda… A primeira abertura pode demorar."}</p>}
@@ -78,7 +81,7 @@ function Wave({peaks,left,width,scale}:{peaks:number[];left:number;width:number;
   return <canvas ref={canvas} width={width} height={58} style={{left}}/>;
 }
 
-function Timeline({media,original,project,cuts=noCuts,onChange,intentionId,onJson,busy,setBusy}:Props & {media:Media;busy:boolean;setBusy:(b:boolean)=>void}){
+function Timeline({media,original,project:baseProject,onImages,cuts=noCuts,onChange,intentionId,onJson,busy,setBusy}:Props & {media:Media;busy:boolean;setBusy:(b:boolean)=>void}){
   const {duration,frames,source,thumbs,step,peaks}=media;
   const times=useMemo(()=>[...frames.filter(t=>t>=0&&t<duration),duration],[frames,duration]);
   const video=useRef<HTMLVideoElement>(null);
@@ -94,21 +97,35 @@ function Timeline({media,original,project,cuts=noCuts,onChange,intentionId,onJso
   const [splits,setSplits]=useState<number[]>([]);
   const past=useRef<Edit[]>([]),future=useRef<Edit[]>([]);
   const [drag,setDrag]=useState<{index:number;cut:Cut}>();
+  const [snap,setSnap]=useState(false);
+  const [draft,setDraft]=useState<Image[]>();
+  const project=useMemo(()=>baseProject&&draft?{...baseProject,imageOverlays:draft}:baseProject,[baseProject,draft]);
+  const images=project?.imageOverlays??[];
+  type Change={index:number;before:Image[];after:Image[]};
+  const history=useRef<{past:Change[];future:Change[]}>({past:[],future:[]});
+  const [editing,setEditing]=useState<number>();
+  type Gesture={index:number;before:Image[];after:Image[];time:number;
+    pointer?:{id:number;x:number;grip:Grip;targets:number[];moved:boolean}};
+  const gesture=useRef<Gesture|undefined>(undefined);
   const model=useMemo(()=>project?buildTracks(project,duration,source,media.silenceReport):null,
     [project,duration,source,media.silenceReport]);
-  const [selected,setSelected]=useState<number>();
+  const [picked,setSelected]=useState<number>();
+  const selected=editing===undefined?picked:model?.items.findIndex(item=>item.overlay===editing);
   const [filter,setFilter]=useState(-1);
   const [query,setQuery]=useState("");
   const [limit,setLimit]=useState(80);
   const list=useRef<HTMLElement>(null);
   const stack=useRef<HTMLDivElement>(null);
   const active=selected===undefined?undefined:model?.items[selected];
+  const editingImage=editing===undefined?undefined:images[editing];
+  const properties=useRef<HTMLElement>(null);
+  useLayoutEffect(()=>{if(properties.current)properties.current.scrollTop=0;},[editing,picked]);
   const matches=useMemo(()=>model?.items.map((item,id)=>({item,id})).filter(({item})=>
     (filter<0||filter===item.track)&&item.label.toLowerCase().includes(query.trim().toLowerCase()))??[],
     [model,filter,query]);
   const scale=width*zoom/duration;
   function pick(item:Block,id:number,fromStrip=false){
-    setSelected(id);
+    setSelected(id);setEditing(item.overlay);
     seek(item.start);
     if(fromStrip){
       setFilter(-1);setQuery("");setLimit(Math.max(80,id+1));
@@ -118,6 +135,57 @@ function Timeline({media,original,project,cuts=noCuts,onChange,intentionId,onJso
       if(y<stack.current.scrollTop||y+29>stack.current.scrollTop+stack.current.clientHeight)
         stack.current.scrollTop=y-stack.current.clientHeight/2;
     }
+  }
+  function saveImages(change:Change){
+    if(!onImages||JSON.stringify(change.before)===JSON.stringify(change.after))return;
+    history.current.past.push(change);
+    history.current.future=[];
+    onImages(change.after);
+    notify("B-roll atualizado no Studio. Exporte o JSON para guardar as alterações.");
+  }
+  function restoreImages(redo:boolean){
+    if(!onImages||gesture.current)return;
+    const {past,future}=history.current;
+    const change=(redo?future:past).pop();
+    if(!change)return;
+    (redo?past:future).push(change);
+    const list=redo?change.after:change.before;
+    onImages(list);setEditing(change.index);
+    seek(list[change.index].startSeconds);
+    notify(redo?"Alteração refeita.":"Alteração desfeita.");
+  }
+  function beginImage(index:number,pointer?:Gesture["pointer"]){
+    video.current?.pause();
+    gesture.current={index,before:images,after:images,time,pointer};
+    setEditing(index);
+  }
+  function changeImage(index:number,item:Image){
+    const g=gesture.current;
+    const before=g?.before??images;
+    const after=before.map((v,i)=>i===index?item:v);
+    if(g){g.after=after;setDraft(after);}
+    else saveImages({index,before,after});
+    const end=item.startSeconds+item.durationSeconds;
+    if(g?.pointer?.grip==="end")seek(Math.max(item.startSeconds,end-.003));
+    else if(g?.pointer||time<item.startSeconds||time>=end||item.startSeconds!==before[index].startSeconds)seek(item.startSeconds);
+  }
+  function finishImage(cancel:boolean){
+    const g=gesture.current;
+    if(!g)return;
+    gesture.current=undefined;setDraft(undefined);
+    if(cancel){
+      if(g.pointer&&strip.current?.hasPointerCapture(g.pointer.id))strip.current.releasePointerCapture(g.pointer.id);
+      seek(g.time);notify("Ajuste cancelado.");
+    }
+    else saveImages({index:g.index,before:g.before,after:g.after});
+  }
+  function moveImage(pointerId:number,x:number){
+    const g=gesture.current,p=g?.pointer;
+    if(!g||!p||p.id!==pointerId)return;
+    if(!p.moved&&Math.abs(x-p.x)<3)return;
+    p.moved=true;
+    const next=dragTiming(g.before[g.index],p.grip,(x-p.x)/scale,duration,p.targets,7/scale);
+    if(validTiming(next,duration))changeImage(g.index,next);
   }
   function picture(file:string){
     if(/\.(mp4|mov)$/i.test(file))return <b>▶ </b>;
@@ -219,6 +287,14 @@ function Timeline({media,original,project,cuts=noCuts,onChange,intentionId,onJso
   }
   useEffect(()=>{
     function key(e:KeyboardEvent){
+      if(gesture.current){
+        if(e.key==="Escape"){e.preventDefault();e.stopPropagation();finishImage(true);}
+        return;
+      }
+      if(original&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&
+        (!(e.target instanceof HTMLInputElement)||e.target.type!=="text")){
+        e.preventDefault();e.stopPropagation();restoreImages(e.shiftKey);return;
+      }
       if(busy||drag||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return;
       if(original&&(e.ctrlKey||e.metaKey||e.altKey||![" ","ArrowLeft","ArrowRight"].includes(e.key)))return;
       const k=e.key.toLowerCase();
@@ -275,14 +351,21 @@ function Timeline({media,original,project,cuts=noCuts,onChange,intentionId,onJso
       {project?<CompositionPreview project={project} horizontal={intentionId.startsWith("video-")}
         base={studio+"/images/"+encodeURIComponent(intentionId)+"/"} time={time} playing={playing}
         enabled={composition} guides={guides} onToggle={toggle}>{player}</CompositionPreview>:player}
-      {model&&<aside aria-label="Propriedades">
+      {model&&<aside ref={properties} aria-label="Propriedades">
         {active?<><strong style={{color:tracks[active.track][1]}}>{tracks[active.track][0]}</strong>
+          {active.overlay!==undefined&&images[active.overlay]?<>
+            <div className="fc-asset" key={"asset"+active.overlay}>{picture(active.file!)}{active.label}</div>
+            <BrollProperties key={active.overlay} item={images[active.overlay]} duration={duration}
+              horizontal={intentionId.startsWith("video-")} notify={notify}
+              begin={()=>beginImage(active.overlay!)} finish={finishImage}
+              change={v=>changeImage(active.overlay!,v)}/>
+          </>:<>
           {active.file&&<div className="fc-picture" key={active.file}>{picture(active.file)}</div>}
           <h3>{active.label}</h3>
           <p>Início　{clock(active.start)}<br/>Fim　{clock(active.end)}<br/>Duração　{clock(active.end-active.start)}</p>
           {active.end>duration&&<p>O fim ultrapassa a gravação.</p>}
-          <p>{active.detail}</p>
-          <button onClick={()=>setSelected(undefined)}>Ver projeto</button></>:
+          <p>{active.detail}</p></>}
+          <button onClick={()=>{setSelected(undefined);setEditing(undefined);}}>Ver projeto</button></>:
           <><strong>{project?.title||"Produção"}</strong>
             <p>Selecione um bloco para ver os detalhes. {composition?"Simulação sobre a gravação, sem aplicar cortes. Fontes e enquadramento podem variar no MP4.":"Gravação sem sobreposições."}</p>
             {tracks.map(([name,color],i)=><div key={name} style={{color}}>{name} · {model.items.filter(x=>x.track===i).length}</div>)}</>}
@@ -335,7 +418,20 @@ function Timeline({media,original,project,cuts=noCuts,onChange,intentionId,onJso
     <div ref={scroll} className="fc-scroll" onScroll={e=>setLeft(e.currentTarget.scrollLeft)}>
       <div ref={strip} className="fc-strip" style={{width:width*zoom,height:model?.height}}
         onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);scrub(e.clientX,e.clientY-e.currentTarget.getBoundingClientRect().top>24);}}
-        onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))scrub(e.clientX,false);}}>
+        onPointerMove={e=>{
+          if(gesture.current?.pointer)moveImage(e.pointerId,e.clientX);
+          else if(e.currentTarget.hasPointerCapture(e.pointerId))scrub(e.clientX,false);
+        }}
+        onPointerUp={e=>{
+          const g=gesture.current,p=g?.pointer;
+          if(!g||!p||p.id!==e.pointerId)return;
+          if(!p.moved){
+            const id=model?.items.findIndex(item=>item.overlay===g.index)??-1;
+            if(model&&id>=0)pick(model.items[id],id,true);
+          }
+          finishImage(false);
+        }}
+        onLostPointerCapture={e=>{if(gesture.current?.pointer?.id===e.pointerId)finishImage(true);}}>
         {Array.from({length:Math.ceil(width/(tick*scale))+1},(_,i)=>{
           const t=(Math.floor(left/(tick*scale))+i)*tick;
           return <small key={i} style={{left:t*scale}}>{clock(t).slice(3)}</small>;
@@ -347,11 +443,20 @@ function Timeline({media,original,project,cuts=noCuts,onChange,intentionId,onJso
         {model?.items.map((item,id)=>{
           const x=item.start*scale,end=Math.min(duration,item.end)*scale;
           if(end<left||x>left+width)return null;
-          return <button key={id} className="fc-block" aria-current={selected===id}
+          return <button key={item.overlay===undefined?id:"broll-"+item.overlay} className="fc-block" data-broll={item.overlay} aria-current={selected===id}
             title={item.label+" · "+clock(item.start)+" – "+clock(item.end)}
             style={{top:model.offsets[item.track]+2+item.row*29,left:x,width:Math.max(2,end-x),background:tracks[item.track][1]}}
-            onPointerDown={e=>e.stopPropagation()} onClick={()=>pick(item,id,true)}>
-            {item.file&&picture(item.file)}{item.label}</button>;
+            onPointerDown={e=>{
+              e.stopPropagation();
+              if(item.overlay===undefined||e.button!==0||!e.isPrimary||gesture.current)return;
+              const grip=(e.target as HTMLElement).dataset.grip as Grip|undefined;
+              const targets=snap?[time,...model.items.filter(b=>b.track===0).flatMap(b=>[b.start,b.end])]:[];
+              strip.current!.setPointerCapture(e.pointerId);
+              beginImage(item.overlay,{id:e.pointerId,x:e.clientX,grip:grip??"move",targets,moved:false});
+            }} onClick={e=>{if(item.overlay===undefined||!e.detail)pick(item,id,true);}}>
+            {item.file&&picture(item.file)}{item.label}
+            {item.overlay!==undefined&&<><b data-grip="start" title="Ajustar início"/><b data-grip="end" title="Ajustar fim"/></>}
+          </button>;
         })}
         {!model&&<Wave peaks={peaks} left={left} width={width} scale={scale}/>}
         {selection&&<div className="fc-selection" style={bounds(selection)}/>}
@@ -379,7 +484,15 @@ function Timeline({media,original,project,cuts=noCuts,onChange,intentionId,onJso
     </div>
     </div>
     <footer>
-      {original?<span role="status">{status||(media.reused?"Prévia reutilizada":"Prévia pronta")+" · Clique ou arraste na fita para localizar uma fala."}</span>:<>
+      {original?<>
+      <button disabled={!history.current.past.length||!!draft} onClick={()=>restoreImages(false)}>↶ Desfazer</button>
+      <button disabled={!history.current.future.length||!!draft} onClick={()=>restoreImages(true)}>↷ Refazer</button>
+      <button aria-pressed={snap} title="Encaixar no cursor e nas bordas das legendas" onClick={()=>setSnap(!snap)}>Encaixe</button>
+      <span role="status">{draft&&editingImage?
+        clock(editingImage.startSeconds)+" – "+clock(editingImage.startSeconds+editingImage.durationSeconds)+" · "+editingImage.durationSeconds.toFixed(3)+" s":
+        status||(media.reused?"Prévia reutilizada":"Prévia pronta")+" · Arraste o B-roll ou ajuste as bordas."}</span>
+      <button className="fc-primary" disabled={!!draft} onClick={()=>notify(onJson()?"Configuração JSON exportada.":"Falha ao exportar. Confira o título, o roteiro e os campos no Studio.")}>Exportar JSON</button>
+      </>:<>
       <span role="status">{status||"Cortes aplicados ao Studio. Exporte o JSON para guardá-los. Divisões sem exclusão são temporárias."}</span>
       <button disabled={busy} onClick={()=>notify(onJson()?"JSON exportado com os cortes.":"Confira o título, roteiro e campos do projeto no Studio.")}>Exportar JSON</button>
       <button disabled={busy||cuts.some(c=>c.endSeconds>duration)} className="fc-primary" onClick={render}>Gerar MP4 final</button>

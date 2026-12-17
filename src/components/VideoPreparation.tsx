@@ -130,7 +130,7 @@ function parseTimelineRange(value: string): {startSeconds:number;endSeconds:numb
 }
 function formatTimelineTime(seconds:number):string {
   const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;
-  const sec=Number.isInteger(s)?String(s).padStart(2,"0"):s.toFixed(2).padStart(5,"0");
+  const sec=Number.isInteger(s)?String(s).padStart(2,"0"):s.toFixed(3).padStart(6,"0").replace(/0$/,"");
   return [String(h).padStart(2,"0"),String(m).padStart(2,"0"),sec].join(":");
 }
 function OverlayStartTime({seconds,onCommit,onInvalid}:{seconds:number;onCommit:(seconds:number)=>void;onInvalid:()=>void}) {
@@ -969,7 +969,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     if (!title.trim() || !script.trim()) { setError("Informe o título e o roteiro antes de exportar."); return false; }
     if (usagePattern.trim() && parseMinutesSeconds(usagePatternStartText) === null) { setError("Corrija o início do padrão de uso antes de exportar."); return false; }
     const entry = productions.find(value => value.id === selectedId);
-    const correctedSubtitles=subtitleCues.length?subtitleCues:importedSubtitleReview??entry?.correctedSubtitles;
+    const correctedSubtitles=editorOpen==="original"&&!editingImportedSubtitles&&importedSubtitleReview
+      ?importedSubtitleReview:subtitleCues.length?subtitleCues:importedSubtitleReview??entry?.correctedSubtitles;
     const data={
       ...entry,...identity(entry),intentionId,title:title.trim(),script,customCuts,usagePattern,usagePatternStart,
       usagePatternDuration,imageOverlays,textOverlays,subtitleSafeArea:horizontal?undefined:subtitleSafeArea,
@@ -1072,7 +1073,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
           <button type="button" className="secondary-button" disabled={generating||transcribingOriginal}
             onClick={()=>setEditorOpen("original")}>Abrir editor visual (experimental)</button>
-          {editorOpen==="original"&&<FinalCutEditor original intentionId={intentionId}
+          {editorOpen==="original"&&<FinalCutEditor original intentionId={intentionId} onImages={setImageOverlays} onJson={exportJson}
             project={{title,script,subtitleSafeArea,imageOverlays,textOverlays,usagePattern,usagePatternStart,usagePatternDuration,
               correctedSubtitles:editingImportedSubtitles?subtitleCues:importedSubtitleReview??subtitleCues,
               timelineCuts,finalManualCuts,customCuts,silenceSettings,skipSilenceCuts,

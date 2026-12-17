@@ -67,4 +67,19 @@ dialog.bej-final{width:100vw;height:100dvh;max-width:none;max-height:none;box-si
 .bej-final .fc-banner{padding:12px;transform:translate(-50%,-50%);line-height:1.35}
 .bej-final .fc-guides{position:absolute;inset:12% 12% auto 10%;border:5px dashed #67ffdc;box-shadow:0 0 0 2000px #00101c44}
 .bej-final .fc-media-error{position:absolute;top:2%;left:4%;right:4%;white-space:normal;overflow-wrap:anywhere;background:#752938;font-size:45px;z-index:2}
+.bej-final .fc-strip .fc-block[data-broll]{cursor:grab;touch-action:none;container-type:inline-size}
+.bej-final .fc-block[data-broll] img{pointer-events:none}
+.bej-final .fc-block[data-broll]:active{cursor:grabbing}
+.bej-final .fc-block [data-grip]{position:absolute;top:0;bottom:0;width:min(9px,25%);cursor:ew-resize;background:#10385a77;border-inline:1px solid #e4f5ff}
+.bej-final .fc-block [data-grip=start]{left:0}
+.bej-final .fc-block [data-grip=end]{right:0}
+.bej-final .fc-asset{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12px;color:#b9cae1}
+.bej-final .fc-asset img{width:55px;height:40px;object-fit:contain}
+.bej-final .fc-properties{display:grid;gap:8px;margin-bottom:12px}
+.bej-final .fc-properties label{display:block;font-size:13px;color:#d2def0}
+.bej-final .fc-properties input,.bej-final .fc-properties select{margin:3px 0 0;accent-color:#62ded0}
+.bej-final .fc-properties input[type=text]{font:14px monospace}
+.bej-final .fc-properties input[type=checkbox]{display:inline-block;width:auto}
+.bej-final .fc-properties input[type=range]{padding:0;cursor:ew-resize}
+.bej-final .fc-properties input:focus-visible,.bej-final .fc-properties select:focus-visible{outline:2px solid #62ded0}
 `;
