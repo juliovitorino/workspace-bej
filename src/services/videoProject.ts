@@ -1,3 +1,4 @@
+import {validateSilenceReview,type SilenceReview} from "../../scripts/bej-silence-plan.mjs";
 /** BEJ Video Studio 1.0 — portable project metadata only. Never embed media bytes. */
 export interface VideoHighlight {
   text: string;
@@ -81,6 +82,7 @@ export interface VideoProject {
   finalManualCuts?: {startSeconds:number;endSeconds:number}[];
   silenceSettings?: {minSilence:number;minCut:number;margin:number};
   skipSilenceCuts?: boolean;
+  silenceReview?: SilenceReview;
   correctedSubtitles?: {start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number}[];
   subtitleSafeArea?: SubtitleSafeArea;
   highlights: VideoHighlight[];
@@ -176,6 +178,7 @@ export function toVideoProject(value: unknown): VideoProject {
         ...(image.layout === "split" ? {splitPercent: image.splitPercent!, splitPosition: image.splitPosition!} : {}) };
     }) : [],
     skipSilenceCuts: p.skipSilenceCuts === true,
+    silenceReview: validateSilenceReview(p.silenceReview),
     silenceSettings: (() => {
       if(p.silenceSettings===undefined)return {minSilence:0.55,minCut:2.0,margin:0.30};
       const settings=p.silenceSettings as Record<string,unknown>;

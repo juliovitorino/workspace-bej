@@ -1,3 +1,4 @@
+import {validateSilenceReview,silencePlan,union} from "./bej-silence-plan.mjs";
 import {prepareEditor} from "./bej-final-editor.mjs";
 import {RenderCache,clearRenderCache} from "./bej-render-cache.mjs";
 import {reviewCuts,reviewCutArgs,reviewFrameRate} from "./bej-review-cuts.mjs";
@@ -261,11 +262,34 @@ function renderResult(cache,started){
  return {summary:cache.summary(),timings:{stages:cache.stages.map(s=>({label:s.label,duration:elapsed(s.ms)})),total,renderTotal:total}};
 }
 
+async function originalSilences(cache,paths,source,minimum){
+    const analysisFile=join(paths.work,".pilula-original-silences.json");
+    const tool=join(root,"scripts","bej-video-silences.py");
+    await cache.stage("originalSilences","Análise de silêncios na gravação",
+      {source,minimum,tool:await cache.hash(tool)},analysisFile,async tmp=>{
+        await run(python,[tool,paths.input,"--analyze-only","--report",tmp,"--min-silence",String(minimum)],"Analisando silêncios");
+        const {detected_silences}=JSON.parse(readFileSync(tmp,"utf8"));
+        if(source!==await cache.hash(paths.input))throw Error("A gravação mudou durante a análise.");
+        writeFileSync(tmp,JSON.stringify({source,minimum,intervals:detected_silences}));
+      },file=>readSilenceAnalysis(file,source));
+    return readSilenceAnalysis(analysisFile,source);
+}
+
+async function renderReviewedSilences(second,tmp,intervals){
+ const duration=await videoDuration(second);
+ const cuts=union(intervals,duration).map(r=>({startSeconds:r.start,endSeconds:r.end}));
+ if(!cuts.length)return copyFileSync(second,tmp);
+ await applyTimelineCuts(second,tmp,cuts,duration,"Supressão dos silêncios revisados");
+}
+
 async function renderIntermediates(x){
  const {id,preview,subtitles,scriptFile,cues,overlays,textOverlays=[],pattern,patternStart,patternDuration,customCuts,timelineCuts,silence,skipSilenceCuts,approvedFile,manuallyCut,subtitleSafeArea}=x;
  const format=id.startsWith("video-")?"16:9":"9:16";
  const duration=await videoDuration(preview);
  const {cache}=x;
+ const review=validateSilenceReview(x.silenceReview);
+ if(review&&!skipSilenceCuts&&review.source!==await cache.hash(preview))
+   throw Error("As decisões de silêncio pertencem a outra gravação. Confira a análise no editor visual.");
  if(pattern?.trim()&&(!Number.isFinite(patternStart)||!Number.isFinite(patternDuration)||patternStart<0||patternDuration<=0||patternDuration>120||patternStart+patternDuration>duration+0.1))
   throw Error("Intervalo do padrão de uso inválido.");
  const limits={minSilence:[0.2,1.5],minCut:[0.1,3],margin:[0.05,0.6]};
@@ -334,6 +358,20 @@ async function renderIntermediates(x){
  const output=previewSeconds>0?join(folder,"pilula-teste.mp4"):productionPaths(id).output;
  const settings=skipSilenceCuts?null:{silence,ranges,tool:await cache.hash(join(root,"scripts/bej-video-silences.py"))};
  const timeline={source:await cache.hash(preview),cuts};
+ if(review&&!skipSilenceCuts){
+  const analysis=await originalSilences(cache,{input:preview,work:folder},review.source,silence.minSilence);
+  const manual=cuts.map(c=>({start:c.startSeconds,end:c.endSeconds}));
+  const protectedRanges=overlays.filter(v=>v.protectFromSilenceCuts!==false)
+    .map(v=>({start:v.startSeconds,end:v.startSeconds+v.durationSeconds}));
+  const plan=silencePlan(analysis,duration,silence,manual,protectedRanges,review);
+  if(plan.pending.length)throw Error("Há decisões de silêncio sem correspondência. Reanalise e confira as pausas no editor visual.");
+  // Manual cuts are already burnt into intermediate 2. Project only surviving parts.
+  const intervals=plan.rows.flatMap(row=>row.parts).map(r=>({start:mapTime(r.start,cuts),end:mapTime(r.end,cuts)}));
+  await cache.stage("silence","Silêncios revisados",{cutVideo,review,intervals,
+    algorithm:String(renderReviewedSilences),tool:await cache.hash(join(root,"scripts","bej-review-cuts.mjs"))},
+    output,tmp=>renderReviewedSilences(second,tmp,intervals),assertVideoStream);
+  return;
+ }
  await cache.stage("silence",skipSilenceCuts?"Silêncios preservados":"Corte final de silêncios",{
   version:1,cutVideo,settings,algorithm:String(finalSilence)
  },output,tmp=>finalSilence(second,tmp,silence,id,skipSilenceCuts,ranges,timeline),assertVideoStream);
@@ -549,6 +587,13 @@ function run(command,args,label,estimate=null){
  });
 }
 const allowed=new Set(["http://localhost:5173","http://127.0.0.1:5173","http://localhost:4173","http://127.0.0.1:4173"]);
+function readSilenceAnalysis(file,source){
+ const report=JSON.parse(readFileSync(file,"utf8"));
+ if(report.source!==source||!Number.isFinite(report.minimum)||!Array.isArray(report.intervals)||
+    !report.intervals.every(r=>Number.isFinite(r.start)&&Number.isFinite(r.end)&&r.start>=0&&r.end>r.start))
+   throw Error("Análise de silêncios inválida.");
+ return report;
+}
 function streamVideo(req,res,file){
    const size=statSync(file).size,range=req.headers.range;
    res.setHeader("Content-Type","video/mp4");
@@ -711,14 +756,14 @@ const server=createServer(async(req,res)=>{
    return;
   }
  }
- if(req.method!=="POST"||!["/prepare-original-editor","/prepare-final-editor","/clear-render-cache","/transcribe-original","/generate","/review-cuts","/render-subtitles","/save-subtitles","/render-imported-subtitles","/prepare-imported-preview","/render-final-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
+ if(req.method!=="POST"||!["/analyze-silences","/prepare-original-editor","/prepare-final-editor","/clear-render-cache","/transcribe-original","/generate","/review-cuts","/render-subtitles","/save-subtitles","/render-imported-subtitles","/prepare-imported-preview","/render-final-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
  if(busy){res.writeHead(409);res.end(JSON.stringify({error:"Já existe uma renderização em andamento."}));return;}
- let body="";for await(const chunk of req){body+=chunk;if(body.length>100000){res.writeHead(413);res.end();return;}}
+ let body="";for await(const chunk of req){body+=chunk;if(body.length>1024*1024){res.writeHead(413);res.end();return;}}
  let data;try{data=JSON.parse(body);}catch{res.writeHead(400);res.end(JSON.stringify({error:"Roteiro inválido."}));return;}
  if(!intentionFolder.test(data.intentionId||"")){res.writeHead(400);res.end(JSON.stringify({error:"ID da intenção obrigatório ou inválido."}));return;}
  if(busy){res.writeHead(409);res.end(JSON.stringify({error:"Já existe uma renderização em andamento."}));return;}
  // Navigation must never recover legacy revisions or start production jobs.
- if(req.url==="/prepare-original-editor"){
+ if(req.url==="/prepare-original-editor"||req.url==="/analyze-silences"){
   busy=true;
   try{
    const paths=productionPaths(data.intentionId);
@@ -731,7 +776,19 @@ const server=createServer(async(req,res)=>{
    await assertVideoStream(paths.input,"Gravação original");
    mkdirSync(paths.work,{recursive:true});
    const cache=new RenderCache(paths.work,false,log);
+   const analysisFile=join(paths.work,".pilula-original-silences.json");
+   if(req.url==="/analyze-silences"){
+    const source=await cache.hash(paths.input);
+    if(source!==data.source)throw Error("A gravação mudou. Reabra o editor visual.");
+    const minimum=data.minSilence;
+    if(!Number.isFinite(minimum)||minimum<.2||minimum>1.5)throw Error("Duração mínima de silêncio inválida.");
+    const analysis=await originalSilences(cache,paths,source,minimum);
+    res.end(JSON.stringify({ok:true,analysis,reused:cache.stages[0].reused}));
+    return;
+   }
    const info=await prepareEditor(paths,cache,run,assertVideoStream,videoDuration,true);
+   let analysis;
+   try{analysis=readSilenceAnalysis(analysisFile,info.source);}catch{/* Ausente ou desatualizada. */}
    let silenceReport;
    try{
     const report=JSON.parse(readFileSync(join(paths.work,".pilula-final-silence.cuts.json"),"utf8"));
@@ -744,7 +801,7 @@ const server=createServer(async(req,res)=>{
        silenceReport.timeline=timeline;
     }
    }catch{/* Optional analysis may be missing or incomplete. */}
-   res.end(JSON.stringify({ok:true,...info,silenceReport,reused:cache.stages.every(stage=>stage.reused)}));
+   res.end(JSON.stringify({ok:true,...info,analysis,silenceReport,reused:cache.stages.every(stage=>stage.reused)}));
   }catch(error){res.writeHead(500);res.end(JSON.stringify({error:error.message}));}
   finally{busy=false;}
   return;
@@ -904,7 +961,7 @@ const server=createServer(async(req,res)=>{
     writeFileSync(draftFile,JSON.stringify(corrected,null,2)+"\n","utf-8");
     writeFileSync(scriptFile,data.script,"utf-8");
     const silence=data.silenceSettings??state?.silenceSettings??{minSilence:0.55,minCut:2,margin:0.30};
-    await renderIntermediates({cache,
+    await renderIntermediates({cache,silenceReview:data.silenceReview,
       id:data.intentionId,preview:reviewSource,subtitles,scriptFile,cues:corrected,overlays,textOverlays,
       pattern:usagePattern,patternStart:usagePatternStart,patternDuration:usagePatternDuration,
       customCuts:data.customCuts??state?.customCuts,timelineCuts:cuts,silence,
@@ -950,7 +1007,7 @@ const server=createServer(async(req,res)=>{
    if(req.url==="/save-subtitles"){res.end(JSON.stringify({ok:true,saved:true}));return;}
    if(!state.silenceSettings)throw Error("Revisão antiga: transcreva novamente.");
     writeFileSync(scriptFile,state.script,"utf-8");
-    await renderIntermediates({cache,id:data.intentionId,preview,subtitles,scriptFile,cues:corrected,overlays:validateImageOverlays({intentionId:data.intentionId,imageOverlays:data.imageOverlays!==undefined?data.imageOverlays:state.imageOverlays}),textOverlays:validateTextOverlays({textOverlays:data.textOverlays??state.textOverlays}),pattern:data.usagePattern??state.usagePattern,
+    await renderIntermediates({cache,silenceReview:data.silenceReview,id:data.intentionId,preview,subtitles,scriptFile,cues:corrected,overlays:validateImageOverlays({intentionId:data.intentionId,imageOverlays:data.imageOverlays!==undefined?data.imageOverlays:state.imageOverlays}),textOverlays:validateTextOverlays({textOverlays:data.textOverlays??state.textOverlays}),pattern:data.usagePattern??state.usagePattern,
       patternStart:data.usagePatternStart??state.usagePatternStart,patternDuration:data.usagePatternDuration??state.usagePatternDuration,
       customCuts:data.customCuts??state.customCuts,timelineCuts:validateTimelineCuts(data.timelineCuts??state.timelineCuts),silence:data.silenceSettings??state.silenceSettings,skipSilenceCuts:data.skipSilenceCuts===true,approvedFile,manuallyCut,subtitleSafeArea:data.subtitleSafeArea??state.subtitleSafeArea});
     const youtube=await publishYoutubeVideo(data.intentionId,data.finalManualCuts,cache);
@@ -1057,7 +1114,7 @@ const server=createServer(async(req,res)=>{
    res.end(JSON.stringify({ok:true,review:true,cues:JSON.parse(readFileSync(cuesFile,"utf-8")),previewUrl:"/subtitle-preview/"+data.intentionId,note:"Revise as legendas e confirme a renderização."}));
    return;
   }
-  await renderIntermediates({cache,transcript,id:data.intentionId,preview:source,subtitles,scriptFile,cues:JSON.parse(readFileSync(transcript,"utf-8")),overlays:imageOverlays,textOverlays,pattern:data.usagePattern,patternStart:data.usagePatternStart,patternDuration:data.usagePatternDuration,customCuts:data.customCuts,timelineCuts,silence,skipSilenceCuts:data.skipSilenceCuts===true,approvedFile,manuallyCut,subtitleSafeArea:data.subtitleSafeArea});
+  await renderIntermediates({cache,silenceReview:data.silenceReview,transcript,id:data.intentionId,preview:source,subtitles,scriptFile,cues:JSON.parse(readFileSync(transcript,"utf-8")),overlays:imageOverlays,textOverlays,pattern:data.usagePattern,patternStart:data.usagePatternStart,patternDuration:data.usagePatternDuration,customCuts:data.customCuts,timelineCuts,silence,skipSilenceCuts:data.skipSilenceCuts===true,approvedFile,manuallyCut,subtitleSafeArea:data.subtitleSafeArea});
   const youtube=await publishYoutubeVideo(data.intentionId,data.finalManualCuts,cache);
   const finalFile=previewSeconds>0?join(work,"pilula-teste.mp4"):output;
   saveLastExecution(data.intentionId,stages,"completed");

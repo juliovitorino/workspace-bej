@@ -27,7 +27,7 @@ def probe_duration(path):
 
 def find_silences(path, threshold, minimum, duration):
     result = subprocess.run(
-        ["ffmpeg", "-hide_banner", "-nostdin", "-i", str(path), "-af",
+        ["ffmpeg", "-hide_banner", "-nostdin", "-i", str(path), "-vn", "-af",
          f"silencedetect=noise={threshold}dB:d={minimum}", "-f", "null", "-"],
         text=True, capture_output=True
     )
@@ -112,6 +112,7 @@ def main():
                         help="Seconds preserved on each side of detected silence")
     parser.add_argument("--report", type=Path, default=None)
     parser.add_argument("--protected-ranges", type=Path, default=None)
+    parser.add_argument("--analyze-only", action="store_true", help="Write the analysis report without encoding video")
     parser.add_argument("--fast-preview", action="store_true", help="Lightweight review preview only")
     args = parser.parse_args()
     args.input = windows_compatible_path(args.input)
@@ -159,6 +160,8 @@ def main():
         report_path = args.report or args.output.with_suffix(".cuts.json")
         report_path.parent.mkdir(parents=True, exist_ok=True)
         report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        if args.analyze_only:
+            return 0
         if not cuts:
             if args.fast_preview:
                 args.output.parent.mkdir(parents=True, exist_ok=True)

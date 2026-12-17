@@ -1,3 +1,4 @@
+import {silencePlan,union,type SilenceDecision} from "../../scripts/bej-silence-plan.mjs";
 import type { VideoProject } from "../services/videoProject";
 
 export type TrackProject = Partial<VideoProject> & {
@@ -13,7 +14,7 @@ export const tracks=[
   ["Legendas","#f4cf72"],["B-roll","#82bfff"],["Frases","#c2a4ff"],
   ["Padrão","#79ddb3"],["Cortes","#ff9198"],["Silêncios","#ffad67"]
 ];
-export type Block=Range & {track:number;label:string;detail:string;file?:string;overlay?:number;cue?:number;row:number};
+export type Block=Range & {track:number;pause?:boolean;decision?:SilenceDecision;parts?:Range[];color?:string;background?:string;label:string;detail:string;file?:string;overlay?:number;cue?:number;row:number};
 
 // A silence spanning a splice has two distinct pieces on the recording.
 export function restoreRanges(ranges:Range[], cuts:NonNullable<VideoProject["timelineCuts"]>){
@@ -29,7 +30,52 @@ export function restoreRanges(ranges:Range[], cuts:NonNullable<VideoProject["tim
   return parts;
 }
 
-export function buildTracks(p:TrackProject,duration:number,source:string,report?:SilenceReport){
+export type SilenceAnalysis={source:string;minimum:number;intervals:Range[]};
+const seconds=(ranges:Range[])=>ranges.reduce((sum,r)=>sum+r.end-r.start,0);
+// Use the recording clock throughout. A pause may yield several removable pieces.
+function analyzeRanges(p:TrackProject,duration:number,analysis:SilenceAnalysis){
+
+  const manual=union([...(p.timelineCuts??[]).map(c=>({start:c.startSeconds,end:c.endSeconds})),...p.approved],duration);
+  const protectedRanges=union((p.imageOverlays??[]).filter(i=>i.protectFromSilenceCuts!==false)
+    .map(i=>({start:i.startSeconds,end:i.startSeconds+i.durationSeconds})),duration);
+  const {rows,pending}=silencePlan(analysis,duration,p.silenceSettings!,manual,protectedRanges,p.silenceReview,p.skipSilenceCuts);
+  const candidates:Range[]=[];
+  let eligible=0,protectedCount=0;
+  const blocks=rows.map(({pause,parts,decision},i)=>{
+    const safe=protectedRanges.some(r=>r.start<pause.end&&pause.start<r.end);
+    if(safe)protectedCount++;
+    if(parts.length)eligible++;
+    candidates.push(...parts);
+    const kept="#79ddb3",protectedColor="#a9b8cb",candidate=decision?.action==="remove"?"#ff8686":"#ffad67";
+    const stops:string[]=[];
+    const pct=(t:number)=>100*(t-pause.start)/(pause.end-pause.start)+"%";
+    const sections=[
+      ...parts.map(r=>({...r,color:candidate})),
+      ...protectedRanges.filter(r=>r.start<pause.end&&pause.start<r.end).map(r=>({
+        start:Math.max(r.start,pause.start),end:Math.min(r.end,pause.end),color:protectedColor
+      }))
+    ].sort((a,b)=>a.start-b.start);
+    let cursor=pause.start;
+    for(const part of sections){
+      if(cursor<part.start)stops.push(kept+" "+pct(cursor)+" "+pct(part.start));
+      stops.push(part.color+" "+pct(part.start)+" "+pct(part.end));
+      cursor=part.end;
+    }
+    if(cursor<pause.end)stops.push(kept+" "+pct(cursor)+" 100%");
+    const label="Silêncio "+(i+1)+(safe?" · Proteção":"")+(decision?.action==="keep"?" · Manter":decision?.action==="remove"?" · Manual":parts.length?" · Candidato":" · Preservado");
+    const detail=[safe?"Há proteção de B-roll neste intervalo.":"",
+      p.skipSilenceCuts?"Supressão desativada.":decision?.action==="keep"?"Pausa preservada por você.":parts.length?
+      "Supressão estimada de "+seconds(parts).toFixed(3)+" s. Trechos em segundos: "+parts.map(r=>r.start.toFixed(3)+"–"+r.end.toFixed(3)).join(", "):
+      "Sem trecho elegível após margens, proteção, cortes e duração mínima."].filter(Boolean).join(" ");
+    return {...pause,pause:true,decision,parts,label,detail,color:parts.length?candidate:safe?protectedColor:kept,
+      background:stops.length>1?"linear-gradient(to right,"+stops.join(",")+")":sections[0]?.color??kept};
+  });
+  const saved=seconds(candidates),manualTime=seconds(manual);
+  return {blocks,candidates,pending,detected:rows.length,eligible,kept:rows.length-eligible,protectedCount,saved,manualTime,
+    projected:Math.max(0,duration-manualTime-saved)};
+}
+
+export function buildTracks(p:TrackProject,duration:number,source:string,report?:SilenceReport,analysis?:SilenceAnalysis){
   const items:Block[]=[];
   const notes:string[]=[];
   function add(track:number,start:number,end:number,label:string,detail="",file?:string,overlay?:number,cue?:number){
@@ -59,7 +105,12 @@ export function buildTracks(p:TrackProject,duration:number,source:string,report?
   for(const c of p.cuts??[])notes.push("Referência não informada · Corte "+(c.source==="manual"?"manual":"automático")+" · "+c.startSeconds+"–"+c.endSeconds+" s");
   const s=p.silenceSettings;
   let silence="Sem relatório";
-  if(p.skipSilenceCuts)silence="Desativados";
+  const stats=analysis?.source===source&&s&&analysis.minimum===s.minSilence?analyzeRanges(p,duration,analysis):undefined;
+  if(stats){
+    silence=p.skipSilenceCuts?"Supressão desativada":"Gravação original";
+    for(const block of stats.blocks)items.push({...block,track:5,row:0});
+  }else if(analysis)silence="Reanalise a gravação";
+  else if(p.skipSilenceCuts)silence="Desativados";
   else if(report){
     const map=report.timeline;
     if(map?.source===source && s && s.minSilence===report.min_silence_seconds &&
@@ -84,5 +135,31 @@ export function buildTracks(p:TrackProject,duration:number,source:string,report?
   const offsets:number[]=[];
   let height=150;
   ends.forEach(rows=>{offsets.push(height);height+=Math.max(1,rows.length)*29;});
-  return {items,notes,offsets,height,silence};
+  return {items,notes,offsets,height,silence,stats};
+}
+
+// Preview keeps the recording clock. Only the secondary counter omits skipped time.
+export function simulationPlan(model:ReturnType<typeof buildTracks>|null,duration:number,manual:boolean,silences:boolean){
+  const ranges=union([
+    ...(manual&&model?model.items.filter(b=>b.track===4):[]),
+    ...(silences?model?.stats?.candidates??[]:[])
+  ],duration);
+  const remaining=Math.max(0,duration-seconds(ranges));
+  const removedBefore:number[]=[];
+  let removed=0;
+  for(const r of ranges){
+    removedBefore.push(removed);
+    removed+=r.end-r.start;
+  }
+  function at(t:number){
+    let low=0,high=ranges.length;
+    while(low<high){
+      const mid=(low+high)>>1;
+      if(ranges[mid].end<=t)low=mid+1;else high=mid;
+    }
+    const r=ranges[low];
+    const inside=r&&t>=r.start;
+    return {next:inside?r.end:t,elapsed:Math.max(0,(inside?r.start:t)-(removedBefore[low]??removed))};
+  }
+  return {ranges,remaining,at};
 }

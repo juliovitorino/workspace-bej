@@ -4,6 +4,7 @@ import { basename, extname, join } from "node:path";
 
 const manifestName = ".pilula-build-manifest.json";
 const disposable = [
+  ".pilula-original-silences.json",
   ".pilula-original-proxy.mp4", ".pilula-original-timeline.json",
   ".pilula-final-proxy.mp4", ".pilula-final-timeline.json",
   ".pilula-whisper.json", ".pilula-cache.ass", ".pilula-plano-cortes.json",
