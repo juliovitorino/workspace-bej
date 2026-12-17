@@ -348,7 +348,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const safeAreaForRender = horizontal ? {} : {subtitleSafeArea};
   const [overlayGridVisible,setOverlayGridVisible] = useState(true);
   const [timelineCuts,setTimelineCuts] = useState<{startSeconds:number;endSeconds:number}[]>([]);
-  const [editorOpen,setEditorOpen]=useState(false);
+  const [editorOpen,setEditorOpen]=useState<"original"|"final">();
   const [finalManualCuts,setFinalManualCuts] = useState<{startSeconds:number;endSeconds:number}[]>([]);
   const [finalCutStart,setFinalCutStart] = useState("00:00:00.000");
   const [finalCutEnd,setFinalCutEnd] = useState("00:00:00.000");
@@ -1070,6 +1070,9 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           </button>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
+          <button type="button" className="secondary-button" disabled={generating||transcribingOriginal}
+            onClick={()=>setEditorOpen("original")}>Abrir editor visual (experimental)</button>
+          {editorOpen==="original"&&<FinalCutEditor original intentionId={intentionId} onClose={()=>setEditorOpen(undefined)}/>}
           <strong>Configuração do vídeo</strong>
           <button type="button" className="secondary-button" title="Exportar configuração JSON" aria-label="Exportar configuração JSON" disabled={generating} onClick={exportJson} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "40px", height: "40px", padding: "8px" }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4" /><path d="M5 17v3h14v-3" /></svg>
@@ -1551,9 +1554,9 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         </section></details>}
         <details className="bej-studio-fold"><summary><span>✂️ Cortes manuais finais</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Cortes manuais finais para YouTube" style={{marginTop:"1.25rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>✂️ Cortes manuais finais</h3>
-          <button type="button" className="secondary-button" disabled={generating} onClick={()=>setEditorOpen(true)}>Abrir editor de cortes finais</button>
-          {editorOpen&&<FinalCutEditor intentionId={intentionId} cuts={finalManualCuts} onChange={setFinalManualCuts}
-            onClose={()=>setEditorOpen(false)} onJson={exportJson}/>}
+          <button type="button" className="secondary-button" disabled={generating} onClick={()=>setEditorOpen("final")}>Abrir editor de cortes finais</button>
+          {editorOpen==="final"&&<FinalCutEditor intentionId={intentionId} cuts={finalManualCuts} onChange={setFinalManualCuts}
+            onClose={()=>setEditorOpen(undefined)} onJson={exportJson}/>}
           <p>Etapa independente: os intervalos são removidos somente de <code>pilula-editado.mp4</code>, depois de concluída a renderização principal. O arquivo original é preservado.</p>
           <div style={{display:"flex",gap:"0.75rem",flexWrap:"wrap",alignItems:"end"}}>
             <label style={{flex:"1 1 160px"}}>Tempo inicial (hh:mm:ss.fff)

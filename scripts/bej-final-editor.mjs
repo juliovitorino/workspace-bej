@@ -38,23 +38,26 @@ async function waveform(file) {
   return peaks;
 }
 
-export async function prepareEditor(paths,cache,run,validate,durationOf){
-  const source=await cache.hash(paths.output);
-  const proxy=join(paths.work,".pilula-final-proxy.mp4");
-  const index=join(paths.work,".pilula-final-timeline.json");
-  const proxyHash=await cache.stage("editorProxy","Prévia de cortes finais",{source,version:1},proxy,
-    tmp=>run("ffmpeg",[...encoder,"-i",paths.output,"-map","0:v:0","-map","0:a:0",
+export async function prepareEditor(paths,cache,run,validate,durationOf,original=false){
+  const input=original?paths.input:paths.output;
+  const kind=original?"original":"final";
+  const label=original?"Prévia da gravação original":"Prévia de cortes finais";
+  const source=await cache.hash(input);
+  const proxy=join(paths.work,`.pilula-${kind}-proxy.mp4`);
+  const index=join(paths.work,`.pilula-${kind}-timeline.json`);
+  const proxyHash=await cache.stage(original?"originalProxy":"editorProxy",label,{source,version:1},proxy,
+    tmp=>run("ffmpeg",[...encoder,"-i",input,"-map","0:v:0","-map","0:a:0",
       "-vf","scale=640:640:force_original_aspect_ratio=decrease:force_divisible_by=2",
       "-fps_mode","passthrough","-enc_time_base:v","1:1000000","-c:v","libx264","-preset","veryfast",
-      "-pix_fmt","yuv420p","-g","12","-bf","0","-crf","24","-c:a","copy","-movflags","+faststart",tmp],
-      "Prévia de cortes finais"),validate);
-  await cache.stage("editorIndex","Quadros, miniaturas e áudio",{source,proxyHash,version:1},index,async tmp=>{
-    const duration=await durationOf(paths.output);
-    const frames=await frameTimes(paths.output);
+      "-pix_fmt","yuv420p","-g","12","-bf","0","-crf","24","-c:a",original?"aac":"copy","-movflags","+faststart",tmp],
+      label),validate);
+  await cache.stage(original?"originalIndex":"editorIndex","Quadros, miniaturas e áudio",{source,proxyHash,version:1},index,async tmp=>{
+    const duration=await durationOf(input);
+    const frames=await frameTimes(input);
     const preview=await frameTimes(proxy);
     if(preview.length!==frames.length||preview.some((t,i)=>Math.abs(t-frames[i])>0.001))
       throw Error("Prévia fora de sincronia com os quadros originais.");
-    const peaks=await waveform(paths.output);
+    const peaks=await waveform(input);
     const step=Math.max(0.5,Math.ceil(duration/400));
     const count=Math.max(1,Math.ceil(duration/step));
     const {stdout}=await execute("ffmpeg",[...encoder,"-i",proxy,"-an","-vf",

@@ -5,8 +5,12 @@ import { editorStyles } from "./finalCutStyles";
 
 type Cut = {startSeconds:number; endSeconds:number};
 type Edit = {cuts:Cut[]; splits:number[]};
-type Media = {source:string; duration:number; frames:number[]; peaks:number[]; step:number; thumbs:string[]};
-type Props = {intentionId:string; cuts:Cut[]; onChange:(cuts:Cut[])=>void; onClose:()=>void; onJson:()=>boolean};
+type Media = {reused?:boolean; source:string; duration:number; frames:number[]; peaks:number[]; step:number; thumbs:string[]};
+type Props = {intentionId:string; onClose:()=>void} & (
+  | {original:true; cuts?:never; onChange?:never; onJson?:never}
+  | {original?:false; cuts:Cut[]; onChange:(cuts:Cut[])=>void; onJson:()=>boolean}
+);
+const noCuts:Cut[]=[];
 const studio="http://127.0.0.1:4789";
 const clock=(time:number)=>new Date(Math.round(time*1000)).toISOString().slice(11,23);
 const contains=(c:Cut,t:number)=>c.startSeconds<=t && t<c.endSeconds;
@@ -30,16 +34,16 @@ export function FinalCutEditor(props:Props){
     // Wait for the committed mount before starting a potentially expensive job.
     let alive=true;
     const timer=setTimeout(()=>{
-      post<Media>("/prepare-final-editor",{intentionId:props.intentionId})
+      post<Media>(props.original?"/prepare-original-editor":"/prepare-final-editor",{intentionId:props.intentionId})
         .then(data=>{if(alive)setMedia(data);})
         .catch(e=>{if(alive)setError(message(e));});
     },0);
     return ()=>{alive=false;clearTimeout(timer);node.close();};
-  },[props.intentionId]);
-  return createPortal(<dialog ref={dialog} className="bej-final" aria-label="Editor de cortes finais"
+  },[props.intentionId,props.original]);
+  return createPortal(<dialog ref={dialog} className="bej-final" aria-label={props.original?"Editor visual da gravação original":"Editor de cortes finais"}
     onCancel={e=>{e.preventDefault();if(!busy)props.onClose();}} onMouseDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()}>
     <style>{editorStyles}</style>
-    <header><strong>BEJ　/　Cortes finais</strong><span>pilula-editado.mp4</span>
+    <header><strong>BEJ　/　{props.original?"Editor visual · Experimental":"Cortes finais"}</strong><span>{props.original?"Gravação original · Somente leitura":"pilula-editado.mp4"}</span>
       <button disabled={busy} onClick={props.onClose}>Voltar ao Studio ×</button></header>
     {media?<Timeline {...props} media={media} busy={busy} setBusy={setBusy}/>:
       <p role="status">{error||"Preparando vídeo, miniaturas e forma de onda… A primeira abertura pode demorar."}</p>}
@@ -72,7 +76,7 @@ function Wave({peaks,left,width,scale}:{peaks:number[];left:number;width:number;
   return <canvas ref={canvas} width={width} height={58} style={{left}}/>;
 }
 
-function Timeline({media,cuts,onChange,intentionId,onJson,busy,setBusy}:Props & {media:Media;busy:boolean;setBusy:(b:boolean)=>void}){
+function Timeline({media,original,cuts=noCuts,onChange,intentionId,onJson,busy,setBusy}:Props & {media:Media;busy:boolean;setBusy:(b:boolean)=>void}){
   const {duration,frames,source,thumbs,step,peaks}=media;
   const times=useMemo(()=>[...frames.filter(t=>t>=0&&t<duration),duration],[frames,duration]);
   const video=useRef<HTMLVideoElement>(null);
@@ -141,6 +145,7 @@ function Timeline({media,cuts,onChange,intentionId,onJson,busy,setBusy}:Props & 
   },[playing,skip,loop,selection,cuts,times,scale,width]);
 
   function apply(edit:Edit){
+    if(!onChange)return;
     setSplits(edit.splits);onChange(edit.cuts);select(undefined);setMark(undefined);notify("");
   }
   function commit(next:Cut[],points=splits){
@@ -172,6 +177,7 @@ function Timeline({media,cuts,onChange,intentionId,onJson,busy,setBusy}:Props & 
     select({startSeconds:mark,endSeconds:time});setMark(undefined);notify("");
   }
   async function render(){
+    if(original)return;
     video.current!.pause();setBusy(true);notify("Gerando MP4 em resolução original…");
     try{
       const result=await post<{file:string;duration:number}>("/render-final-cuts",{intentionId,editorSource:source,finalManualCuts:cuts});
@@ -181,6 +187,7 @@ function Timeline({media,cuts,onChange,intentionId,onJson,busy,setBusy}:Props & 
   useEffect(()=>{
     function key(e:KeyboardEvent){
       if(busy||drag)return;
+      if(original&&(e.ctrlKey||e.metaKey||e.altKey||![" ","ArrowLeft","ArrowRight"].includes(e.key)))return;
       const k=e.key.toLowerCase();
       if(e.ctrlKey||e.metaKey){if(k!=="z")return;undo(e.shiftKey);}
       else if(k===" ")toggle();
@@ -204,7 +211,7 @@ function Timeline({media,cuts,onChange,intentionId,onJson,busy,setBusy}:Props & 
   function scrub(x:number,choose:boolean){
     const t=position(x);
     seek(t);
-    if(choose){
+    if(choose&&!original){
       const i=Math.min(edges.length-2,frameAt(edges,t));
       select({startSeconds:edges[i],endSeconds:edges[i+1]});
     }
@@ -213,12 +220,12 @@ function Timeline({media,cuts,onChange,intentionId,onJson,busy,setBusy}:Props & 
   const tiles=Array.from({length:Math.ceil(width/84)+1},(_,i)=>Math.floor(left/84)+i);
   const bounds=(cut:Cut)=>({left:cut.startSeconds*scale,width:(cut.endSeconds-cut.startSeconds)*scale});
   return <>
-    <div className="fc-view">
-      <video ref={video} src={studio+"/final-proxy/"+encodeURIComponent(intentionId)+"?v="+source}
+    <div className="fc-view" style={original?{gridTemplateColumns:"1fr"}:undefined}>
+      <video ref={video} src={studio+(original?"/original-proxy/":"/final-proxy/")+encodeURIComponent(intentionId)+"?v="+source}
         playsInline preload="auto" onClick={toggle} onPlay={()=>setPlaying(true)}
         onPause={e=>{setPlaying(false);setTime(times[frameAt(times,e.currentTarget.currentTime)]);}} onError={()=>notify("Falha ao carregar a prévia MP4. Reabra o editor.")}
         onEnded={()=>{if(loop){seek(selection?.startSeconds??0);toggle();}else setTime(duration);}}/>
-      <aside>
+      {!original&&<aside>
         <strong>{cuts.length} {cuts.length===1?"corte":"cortes"} · {clock(Math.max(0,remaining))}</strong>
         <p>Divida com <b>S</b> em dois pontos. Clique no trecho entre eles e pressione <b>Delete</b>.</p>
         <p>Ou marque entrada e saída com <b>I</b> e <b>O</b>. Arraste as bordas vermelhas para ajustar.</p>
@@ -227,23 +234,25 @@ function Timeline({media,cuts,onChange,intentionId,onJson,busy,setBusy}:Props & 
             {clock(cut.startSeconds)} – {clock(cut.endSeconds)}</button>
           <button disabled={busy} onClick={()=>commit(cuts.filter(c=>c!==cut))} aria-label={"Restaurar corte "+(i+1)}>↶</button>
         </div>)}
-      </aside>
+      </aside>}
     </div>
     <div className="fc-bar">
-      <button onClick={()=>advance(-1)} title="Voltar um quadro (←) ou dez (Shift + ←)">◀Ⅰ</button>
+      <button onClick={()=>advance(-1)} aria-label="Voltar um quadro" title="Voltar um quadro (←) ou dez (Shift + ←)">◀Ⅰ</button>
       <button onClick={toggle} title="Espaço">{playing?"Ⅱ Pausar":"▶ Reproduzir"}</button>
-      <button onClick={()=>advance(1)} title="Avançar um quadro (→) ou dez (Shift + →)">Ⅰ▶</button>
+      <button onClick={()=>advance(1)} aria-label="Avançar um quadro" title="Avançar um quadro (→) ou dez (Shift + →)">Ⅰ▶</button>
       <output>{clock(time)} / {clock(duration)} · Q {Math.min(index+1,times.length-1)}</output>
-      <button aria-pressed={skip} onClick={()=>{setSkip(!skip);setLoop(false);}}>Pular cortes</button>
+      {!original&&<button aria-pressed={skip} onClick={()=>{setSkip(!skip);setLoop(false);}}>Pular cortes</button>}
       <button aria-pressed={loop} onClick={()=>{setLoop(!loop);setSkip(false);}}>↻ Repetir {selection?"trecho":"tudo"}</button>
     </div>
     <div className="fc-bar">
+      {original?<span>← / →　1 quadro　·　Shift + ← / →　10 quadros　·　Espaço　Reproduzir ou pausar</span>:<>
       <button disabled={busy} onClick={split}>✂ Gilete (S)</button>
       <button onClick={markIn}>Entrada (I)</button><button onClick={markOut}>Saída (O)</button>
       <button className="fc-delete" onClick={remove} disabled={busy||!selection}>{removed?"Restaurar":"Excluir trecho"}</button>
       <button disabled={busy||!past.current.length} onClick={()=>undo()} title="Desfazer (Ctrl/⌘ Z)">↶</button>
       <button disabled={busy||!future.current.length} onClick={()=>undo(true)} title="Refazer (Ctrl/⌘ Shift Z)">↷</button>
       <span>{mark!==undefined?"I "+clock(mark):selection?clock(selection.startSeconds)+" – "+clock(selection.endSeconds):""}</span>
+      </>}
       <button onClick={()=>setZoom(Math.max(1,zoom/2))} aria-label="Diminuir zoom">−</button>
       <button onClick={()=>setZoom(1)} title="Ajustar à janela">{zoom}×</button>
       <button onClick={()=>setZoom(Math.min(1024,zoom*2))} aria-label="Aumentar zoom">+</button>
@@ -283,9 +292,11 @@ function Timeline({media,cuts,onChange,intentionId,onJson,busy,setBusy}:Props & 
       </div>
     </div>
     <footer>
+      {original?<span role="status">{status||(media.reused?"Prévia reutilizada":"Prévia pronta")+" · Clique ou arraste na fita para localizar uma fala."}</span>:<>
       <span role="status">{status||"Cortes aplicados ao Studio. Exporte o JSON para guardá-los. Divisões sem exclusão são temporárias."}</span>
       <button disabled={busy} onClick={()=>notify(onJson()?"JSON exportado com os cortes.":"Confira o título, roteiro e campos do projeto no Studio.")}>Exportar JSON</button>
       <button disabled={busy||cuts.some(c=>c.endSeconds>duration)} className="fc-primary" onClick={render}>Gerar MP4 final</button>
+      </>}
     </footer>
   </>;
 }

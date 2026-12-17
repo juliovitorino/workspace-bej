@@ -68,6 +68,25 @@ class WhisperModel:
   const actual=result.timings.stages.map(stage=>stage.label.includes("Reutilizado")?"R":"G").join("");
   assert.equal(actual,expected,JSON.stringify(result.timings));
  }
+ const navigate=id=>request("/prepare-original-editor",{intentionId:id});
+ await assert.rejects(navigate("missing"),/missing.mp4/);
+ const initial=await navigate("sample");
+ assert.equal(initial.reused,false);
+ assert.ok(initial.peaks.length && initial.thumbs.length);
+ assert.deepEqual(await navigate("sample"),{...initial,reused:true});
+ assert.equal(existsSync(join(work,"pilula-editado.mp4")),false);
+ assert.equal(existsSync(join(dir,"calls")),false);
+ const vertical=join(dir,"videos","video-vertical");
+ mkdirSync(vertical);
+ const mov=join(vertical,"video-vertical.mov");
+ ff("-f","lavfi","-i","testsrc2=size=90x160:rate=30:duration=2","-f","lavfi","-i","sine=duration=2",
+    "-vf","select='lt(n,20)+mod(n,2)'","-fps_mode","vfr","-c:v","libx264","-c:a","pcm_s16le",mov);
+ const vfr=await navigate("video-vertical");
+ const expected=execFileSync("ffprobe",["-v","error","-select_streams","v:0","-show_entries","frame=best_effort_timestamp_time","-of","csv=p=0",mov],{encoding:"utf8"}).trim().split("\n").map(parseFloat).filter(Number.isFinite);
+ assert.deepEqual(vfr.frames,expected);
+ const range=await fetch(url+"/original-proxy/video-vertical",{headers:{Origin:"http://localhost:5173",Range:"bytes=0-31"}});
+ assert.equal(range.status,206);
+ assert.equal((await range.arrayBuffer()).byteLength,32);
  await render("GGGGGG");
  await render("RRRRRR");
  const edited=join(work,"pilula-editado.mp4");
@@ -75,6 +94,8 @@ class WhisperModel:
  const info=await request("/prepare-final-editor",data);
  assert.ok(info.frames.length>=40 && info.peaks.length>=140 && info.thumbs.length>0);
  assert.deepEqual(await request("/prepare-final-editor",data),info);
+ assert.equal((await navigate("sample")).reused,true);
+ assert.deepEqual(readFileSync(edited),original);
  const edit={...data,editorSource:info.source,finalManualCuts:[{startSeconds:info.frames[6],endSeconds:info.frames[12]}]};
  await assert.rejects(request("/render-final-cuts",{...edit,editorSource:"old"}),/mudou/);
  const result=await request("/render-final-cuts",edit);

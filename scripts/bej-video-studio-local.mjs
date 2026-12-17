@@ -655,12 +655,13 @@ const server=createServer(async(req,res)=>{
    res.end(JSON.stringify({ok:true,cues,recovered,incompatible,previewUrl:"/subtitle-preview/"+id}));
    return;
   }
-  if(url.pathname.startsWith("/final-proxy/")||url.pathname.startsWith("/subtitle-preview/")||url.pathname.startsWith("/imported-preview/")){
+  const original=url.pathname.startsWith("/original-proxy/");
+  if(original||url.pathname.startsWith("/final-proxy/")||url.pathname.startsWith("/subtitle-preview/")||url.pathname.startsWith("/imported-preview/")){
    const imported=url.pathname.startsWith("/imported-preview/");
-   const editor=url.pathname.startsWith("/final-proxy/");
-   const id=url.pathname.slice(editor?"/final-proxy/".length:imported?"/imported-preview/".length:"/subtitle-preview/".length);
+   const editor=original||url.pathname.startsWith("/final-proxy/");
+   const id=url.pathname.slice(original?"/original-proxy/".length:editor?"/final-proxy/".length:imported?"/imported-preview/".length:"/subtitle-preview/".length);
    if(!intentionFolder.test(id)){res.writeHead(400);res.end();return;}
-   const file=editor?join(productionPaths(id).work,".pilula-final-proxy.mp4"):productionPaths(id)[imported?"importedPreview":"preview"];
+   const file=editor?join(productionPaths(id).work,original?".pilula-original-proxy.mp4":".pilula-final-proxy.mp4"):productionPaths(id)[imported?"importedPreview":"preview"];
    if(!existsSync(file)){res.writeHead(404);res.end();return;}
    const size=statSync(file).size,range=req.headers.range;
    res.setHeader("Content-Type","video/mp4");
@@ -702,12 +703,32 @@ const server=createServer(async(req,res)=>{
    return;
   }
  }
- if(req.method!=="POST"||!["/prepare-final-editor","/clear-render-cache","/transcribe-original","/generate","/review-cuts","/render-subtitles","/save-subtitles","/render-imported-subtitles","/prepare-imported-preview","/render-final-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
+ if(req.method!=="POST"||!["/prepare-original-editor","/prepare-final-editor","/clear-render-cache","/transcribe-original","/generate","/review-cuts","/render-subtitles","/save-subtitles","/render-imported-subtitles","/prepare-imported-preview","/render-final-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
  if(busy){res.writeHead(409);res.end(JSON.stringify({error:"Já existe uma renderização em andamento."}));return;}
  let body="";for await(const chunk of req){body+=chunk;if(body.length>100000){res.writeHead(413);res.end();return;}}
  let data;try{data=JSON.parse(body);}catch{res.writeHead(400);res.end(JSON.stringify({error:"Roteiro inválido."}));return;}
  if(!intentionFolder.test(data.intentionId||"")){res.writeHead(400);res.end(JSON.stringify({error:"ID da intenção obrigatório ou inválido."}));return;}
  if(busy){res.writeHead(409);res.end(JSON.stringify({error:"Já existe uma renderização em andamento."}));return;}
+ // Navigation must never recover legacy revisions or start production jobs.
+ if(req.url==="/prepare-original-editor"){
+  busy=true;
+  try{
+   const paths=productionPaths(data.intentionId);
+   if(!existsSync(paths.input)||!statSync(paths.input).isFile()){
+    const formats=data.intentionId.startsWith("video-")?"MP4 ou MOV":"MP4";
+    res.writeHead(404);
+    res.end(JSON.stringify({error:"Gravação original ("+formats+") não encontrada. Confira "+paths.input}));
+    return;
+   }
+   await assertVideoStream(paths.input,"Gravação original");
+   mkdirSync(paths.work,{recursive:true});
+   const cache=new RenderCache(paths.work,false,log);
+   const info=await prepareEditor(paths,cache,run,assertVideoStream,videoDuration,true);
+   res.end(JSON.stringify({ok:true,...info,reused:cache.stages.every(stage=>stage.reused)}));
+  }catch(error){res.writeHead(500);res.end(JSON.stringify({error:error.message}));}
+  finally{busy=false;}
+  return;
+ }
  const work=ensureProductionDirectories(data.intentionId).work;
  if(req.url==="/clear-render-cache"){
   try{clearRenderCache(work);res.end(JSON.stringify({ok:true}));}
