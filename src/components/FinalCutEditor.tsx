@@ -1,3 +1,4 @@
+import {VisualRender} from "./VisualRender";
 import {CueProperties,type Cue,type ReviewPatch} from "./CueProperties";
 import type {SilenceReview,SilenceDecision} from "../../scripts/bej-silence-plan.mjs";
 import { Field,BrollProperties } from "./BrollProperties";
@@ -204,6 +205,21 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
     (filter<0||filter===item.track)&&item.label.toLowerCase().includes(query.trim().toLowerCase()))??[],
     [model,filter,query]);
   const scale=width*zoom/duration;
+  const [renderOpen,setRenderOpen]=useState(false);
+  const [checkError,setCheckError]=useState("");
+  async function openRender(){
+    if(!project||analyzing||renderOpen)return;
+    video.current?.pause();setAudition(undefined);
+    setCheckError("");setRenderOpen(true);
+    if(project.skipSilenceCuts||model?.stats||!project.silenceSettings)return;
+    setAnalyzing(true);
+    try{
+      const result=await post<{analysis:SilenceAnalysis}>("/analyze-silences",{
+        intentionId,source,minSilence:project.silenceSettings.minSilence});
+      setAnalysis(result.analysis);
+    }catch(e){setCheckError(message(e));}
+    finally{setAnalyzing(false);}
+  }
   async function analyzeSilences(){
     if(analyzing||!project?.silenceSettings)return;
     video.current?.pause();setAnalyzing(true);notify("Analisando o áudio da gravação original…");
@@ -654,6 +670,7 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
   }
   useEffect(()=>{
     function key(e:KeyboardEvent){
+      if(renderOpen)return;
       if(expanded){
         revealControls();
         if(e.key==="Escape"){e.preventDefault();e.stopPropagation();exitScreen();}
@@ -1066,11 +1083,21 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
         const empty=project?.correctedSubtitles?.findIndex(c=>!c.text.trim())??-1;
         if(empty>=0){notify("Preencha o texto da legenda "+(empty+1)+" antes de exportar.");return;}
         notify(onJson()?"Configuração JSON exportada.":"Falha ao exportar. Confira o título, o roteiro e os campos no Studio.");}}>Exportar JSON</button>
+      <button className="fc-primary fc-generate" disabled={analyzing||!!draft||!!cueDraft||!!silenceDraft||!!drawing||!!markDraft}
+        onClick={openRender}>
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" fill="none">
+          <rect x="2" y="4" width="20" height="16" rx="3"/><path fill="currentColor" stroke="none" d="M10 8v8l6-4z"/>
+        </svg>
+        Gerar vídeo final
+      </button>
       </>:<>
       <span role="status">{status||"Cortes aplicados ao Studio. Exporte o JSON para guardá-los. Divisões sem exclusão são temporárias."}</span>
       <button disabled={busy} onClick={()=>notify(onJson()?"JSON exportado com os cortes.":"Confira o título, roteiro e campos do projeto no Studio.")}>Exportar JSON</button>
       <button disabled={busy||cuts.some(c=>c.endSeconds>duration)} className="fc-primary" onClick={render}>Gerar MP4 final</button>
       </>}
     </footer>
+    {renderOpen&&project&&model&&<VisualRender project={project} model={model} duration={duration} source={source}
+      intentionId={intentionId} studio={studio} clock={clock} checking={analyzing} checkError={checkError}
+      close={()=>setRenderOpen(false)}/>}
   </>;
 }

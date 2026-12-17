@@ -130,6 +130,20 @@ class WhisperModel:
  assert.equal(redFrame(published),false);
  await assert.rejects(renderPause(remove,{finalMarks:{...finalMarks,source:"a".repeat(64)}}),/outra gravação/);
  await assert.rejects(renderPause(remove,{finalMarks:{source,intervals:[{start:3,end:5}]}}),/fora da gravação/);
+ const visual={...reviewed,job:"studio-test",editorSource:source,approved:[{start:0,end:.2,phrase:"intro"}],
+  finalMarks,finalManualCuts:[{startSeconds:1,endSeconds:1.2}],cues:[{start:.2,end:.4,text:"Nova fala"}],
+  silenceReview:{source,decisions:[{...pause,...remove}]}};
+ await assert.rejects(request("/render-visual",{...visual,editorSource:"stale"}),/gravação mudou/);
+ const finished=await request("/render-visual",visual);
+ assert.ok(Math.abs(finished.youtube.seconds-1.6)<.1);
+ assert.equal(finished.youtube.file,"videos/quiet/output/pilula-liberada-youtube.mp4");
+ assert.equal(redFrame(published),false);
+ assert.match(readFileSync(join(quiet,"work",".pilula-cache.ass"),"utf8"),/Nova fala/);
+ assert.ok((await request("/render-visual",visual)).timings.stages.every(s=>s.label.includes("Reutilizado")));
+ await assert.rejects(request("/render-visual",{...visual,cues:[{start:0,end:1,text:" "}]}),/inválida/);
+ const bare=await request("/render-visual",{...reviewed,job:"no-captions",editorSource:source,approved:[],cues:[],skipSilenceCuts:true});
+ assert.ok(Math.abs(bare.youtube.seconds-3.5)<.1);
+ assert.ok(!existsSync(join(dir,"calls")));
  const vertical=join(dir,"videos","video-vertical");
  mkdirSync(vertical);
  const mov=join(vertical,"video-vertical.mov");
