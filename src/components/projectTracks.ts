@@ -16,7 +16,7 @@ export const tracks=[
   ["Legendas","#f4cf72"],["B-roll","#82bfff"],["Frases","#c2a4ff"],
   ["Padrão","#79ddb3"],["Cortes","#ff9198"],["Silêncios","#ffad67"],["Zoom","#80caff"],["Transições","#c5a2ff"]
 ];
-export type Block=Range & {track:number;phrase?:number;linked?:{owner:Block;side:Side;frame:boolean};offTape?:boolean;finalIndex?:number;pause?:boolean;decision?:SilenceDecision;parts?:Range[];color?:string;background?:string;label:string;detail:string;file?:string;overlay?:number;cue?:number;row:number};
+export type Block=Range & {track:number;isExample?:boolean;phrase?:number;linked?:{owner:Block;side:Side;frame:boolean};offTape?:boolean;finalIndex?:number;pause?:boolean;decision?:SilenceDecision;parts?:Range[];color?:string;background?:string;label:string;detail:string;file?:string;overlay?:number;cue?:number;row:number};
 
 // A silence spanning a splice has two distinct pieces on the recording.
 export function restoreRanges(ranges:Range[], cuts:NonNullable<VideoProject["timelineCuts"]>){
@@ -95,7 +95,8 @@ export function buildTracks(p:TrackProject,duration:number,source:string,report?
       notes.push(tracks[track][0]+" · Fora da gravação ou intervalo inválido · "+label);
       return;
     }
-    items.push({track,start,end,label,detail,file,overlay,cue,phrase,row:0});
+    items.push({track,start,end,label,detail,file,overlay,cue,phrase,row:0,
+      ...(cue!==undefined&&p.correctedSubtitles?.[cue]?.isExample?{isExample:true}:{})});
   }
   for(const [id,c] of (p.correctedSubtitles??[]).entries())add(0,c.start,c.end,c.text||"(Sem texto)",
     [c.simultaneousText,({top:"Superior",center:"Centro",bottom:"Inferior"})[c.position??"bottom"],

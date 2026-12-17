@@ -96,7 +96,7 @@ export interface VideoProject {
   silenceSettings?: {minSilence:number;minCut:number;margin:number};
   skipSilenceCuts?: boolean;
   silenceReview?: SilenceReview;
-  correctedSubtitles?: {transitions?:LinkedTransitions;start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number}[];
+  correctedSubtitles?: {isExample?:boolean;transitions?:LinkedTransitions;start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number}[];
   subtitleSafeArea?: SubtitleSafeArea;
   highlights: VideoHighlight[];
   cuts: VideoCut[];
@@ -228,7 +228,7 @@ export function toVideoProject(value: unknown): VideoProject {
       if(p.correctedSubtitles===undefined)return undefined;
       if(!Array.isArray(p.correctedSubtitles)||p.correctedSubtitles.length>10000)throw new Error("Legendas corrigidas inválidas");
       return p.correctedSubtitles.map((value:unknown)=>{
-        const cue=value as {start?:number;end?:number;text?:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number}|null;
+        const cue=value as {isExample?:boolean;start?:number;end?:number;text?:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number}|null;
         if(!cue||typeof cue.start!=="number"||!Number.isFinite(cue.start)||cue.start<0||
           typeof cue.end!=="number"||!Number.isFinite(cue.end)||cue.end<=cue.start||
           typeof cue.text!=="string"||!cue.text.trim()||cue.text.length>500||/[\r\n]/.test(cue.text))
@@ -239,7 +239,7 @@ export function toVideoProject(value: unknown): VideoProject {
          if(cue.uppercase!==undefined&&typeof cue.uppercase!=="boolean")throw new Error("Maiúsculas inválidas");
          if(cue.fontSize!==undefined&&(!Number.isInteger(cue.fontSize)||cue.fontSize<28||cue.fontSize>88))throw new Error("Tamanho de fonte inválido");
          if(cue.simultaneousText!==undefined&&(typeof cue.simultaneousText!=="string"||cue.simultaneousText.length>500||/[\r\n]/.test(cue.simultaneousText)))throw new Error("Texto simultâneo inválido");
-        return {...linkedFields(cue),start:cue.start,end:cue.end,text:cue.text.trim(),...(cue.simultaneousText?.trim()?{simultaneousText:cue.simultaneousText.trim()}:{}),...(cue.position?{position:cue.position}:{}),...(cue.reverseStyle!==undefined?{reverseStyle:cue.reverseStyle}:{}),...(cue.reverseBackgroundColor?{reverseBackgroundColor:cue.reverseBackgroundColor}:{}),...(cue.uppercase!==undefined?{uppercase:cue.uppercase}:{}),...(cue.fontSize!==undefined?{fontSize:cue.fontSize}:{})};
+        return {...linkedFields(cue),...(cue.isExample===true?{isExample:true}:{}),start:cue.start,end:cue.end,text:cue.text.trim(),...(cue.simultaneousText?.trim()?{simultaneousText:cue.simultaneousText.trim()}:{}),...(cue.position?{position:cue.position}:{}),...(cue.reverseStyle!==undefined?{reverseStyle:cue.reverseStyle}:{}),...(cue.reverseBackgroundColor?{reverseBackgroundColor:cue.reverseBackgroundColor}:{}),...(cue.uppercase!==undefined?{uppercase:cue.uppercase}:{}),...(cue.fontSize!==undefined?{fontSize:cue.fontSize}:{})};
       });
     })(),
     textOverlays: normalizeTextOverlays(p.textOverlays),

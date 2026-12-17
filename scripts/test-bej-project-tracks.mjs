@@ -197,3 +197,14 @@ test("pattern timing and lock survive project export without changing old projec
  const block=buildTracks({...saved,approved:[]},10,"original").items.find(b=>b.track===3);
  assert.deepEqual([block.label,block.start,block.end],["Good thing",.456,2.456]);
 });
+
+test("example markers follow captions across JSON and chronological sorting",async()=>{
+ const {toVideoProject}=await import("../src/services/videoProject.ts");
+ const input={id:"id",intentionId:"sample",title:"Test",script:"Hi",createdAt:"",updatedAt:"",
+  correctedSubtitles:[{start:2,end:3,text:"Example",isExample:true},{start:0,end:1,text:"Intro"}]};
+ const saved=toVideoProject(JSON.parse(JSON.stringify(toVideoProject(input))));
+ const rows=p=>buildTracks({...p,approved:[]},4,"original").items.filter(b=>b.isExample);
+ assert.deepEqual(rows(saved).map(b=>b.label),["Example"]);
+ saved.correctedSubtitles[0].isExample=false;
+ assert.deepEqual(rows(toVideoProject(saved)),[]);
+});
