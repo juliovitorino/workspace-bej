@@ -6,7 +6,7 @@ import {captionRows} from "./bej-caption-layout.mjs";
 import {validateFinalMarks,projectFinalMarks,validateSilenceReview,silencePlan,union} from "./bej-silence-plan.mjs";
 import {prepareEditor} from "./bej-final-editor.mjs";
 import {RenderCache,clearRenderCache} from "./bej-render-cache.mjs";
-import {reviewCuts,reviewCutArgs,reviewFrameRate} from "./bej-review-cuts.mjs";
+import {reviewCuts,reviewCutArgs,withReviewGraph,reviewFrameRate} from "./bej-review-cuts.mjs";
 import {createServer} from "node:http";
 import {spawn} from "node:child_process";
 import {existsSync,mkdirSync,renameSync,rmSync,statSync,writeFileSync,readFileSync,readdirSync,createReadStream,statfsSync,copyFileSync} from "node:fs";
@@ -256,7 +256,7 @@ function remapImages(images,cuts){
 }
 async function applyTimelineCuts(source,destination,cuts,duration,label){
  const args=reviewCutArgs(source,destination,reviewCuts([],cuts,duration),duration,null);
- await run("ffmpeg",args,label);
+ await withReviewGraph(args, argv => run("ffmpeg",argv,label));
 }
 async function finalSilence(source,destination,settings,id,skipSilenceCuts=false,protectedOverlays=[],timeline){
  if(skipSilenceCuts){copyFileSync(source,destination);log("⏭️ Corte automático de silêncios desativado nesta produção");return []; }
@@ -417,7 +417,7 @@ async function renderIntermediates(x){
   version:1,composed,cuts,tool:await cache.hash(join(root,"scripts/bej-review-cuts.mjs"))
  },second,async tmp=>{
   if(!cuts.length)return copyFileSync(first,tmp);
-  await run("ffmpeg",reviewCutArgs(first,tmp,cuts,duration,await reviewFrameRate(first)),"Cortes na linha do tempo original");
+  await withReviewGraph(reviewCutArgs(first,tmp,cuts,duration,await reviewFrameRate(first)), argv => run("ffmpeg",argv,"Cortes na linha do tempo original"));
  },assertVideoStream);
  if(approved.length){
   const report=approved.map(c=>({start:c.startSeconds,end:c.endSeconds,phrase:c.phrase}));
