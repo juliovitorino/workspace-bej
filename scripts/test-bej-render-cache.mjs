@@ -76,6 +76,21 @@ class WhisperModel:
  assert.deepEqual(await navigate("sample"),{...initial,reused:true});
  assert.equal(existsSync(join(work,"pilula-editado.mp4")),false);
  assert.equal(existsSync(join(dir,"calls")),false);
+ const quiet=join(dir,"videos","quiet");
+ mkdirSync(quiet);
+ ff("-f","lavfi","-i","color=blue:size=128x96:duration=4","-f","lavfi","-i","sine=duration=4",
+    "-af","volume=enable='between(t,1,3)':volume=0","-c:v","libx264","-c:a","aac",join(quiet,"quiet.mp4"));
+ const source=(await navigate("quiet")).source;
+ const payload={source,intentionId:"quiet",minSilence:.55};
+ await assert.rejects(request("/analyze-silences",{...payload,source:"old"}),/mudou/);
+ const first=await request("/analyze-silences",payload);
+ assert.equal(first.analysis.intervals.length,1);
+ assert.ok(Math.abs(first.analysis.intervals[0].start-1)<.05);
+ assert.ok(Math.abs(first.analysis.intervals[0].end-3)<.05);
+ assert.ok((await request("/analyze-silences",payload)).reused);
+ assert.deepEqual((await navigate("quiet")).analysis,first.analysis);
+ assert.ok(!existsSync(join(quiet,"work","pilula-editado.mp4")));
+ assert.ok(!existsSync(join(dir,"calls")));
  const vertical=join(dir,"videos","video-vertical");
  mkdirSync(vertical);
  const mov=join(vertical,"video-vertical.mov");

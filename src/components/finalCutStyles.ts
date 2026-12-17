@@ -97,4 +97,8 @@ dialog.bej-final{width:100vw;height:100dvh;max-width:none;max-height:none;box-si
 .bej-final .fc-project aside:has(.fc-cue){padding:8px}
 .bej-final .fc-project .fc-cue{margin-top:0}
 .bej-final .fc-cue .fc-tools button{padding:5px;font-size:12px}
+
+.bej-final .fc-silences{font-size:13px;line-height:1.5}
+.bej-final .fc-silences strong{display:block;font-size:14px}
+.bej-final .fc-silences strong:last-of-type{color:#80e8d6}
 `;

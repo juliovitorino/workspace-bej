@@ -13,7 +13,7 @@ export const tracks=[
   ["Legendas","#f4cf72"],["B-roll","#82bfff"],["Frases","#c2a4ff"],
   ["Padrão","#79ddb3"],["Cortes","#ff9198"],["Silêncios","#ffad67"]
 ];
-export type Block=Range & {track:number;label:string;detail:string;file?:string;overlay?:number;cue?:number;row:number};
+export type Block=Range & {track:number;color?:string;background?:string;label:string;detail:string;file?:string;overlay?:number;cue?:number;row:number};
 
 // A silence spanning a splice has two distinct pieces on the recording.
 export function restoreRanges(ranges:Range[], cuts:NonNullable<VideoProject["timelineCuts"]>){
@@ -29,7 +29,79 @@ export function restoreRanges(ranges:Range[], cuts:NonNullable<VideoProject["tim
   return parts;
 }
 
-export function buildTracks(p:TrackProject,duration:number,source:string,report?:SilenceReport){
+export type SilenceAnalysis={source:string;minimum:number;intervals:Range[]};
+function union(ranges:Range[],duration:number){
+  const result:Range[]=[];
+  for(const range of ranges.slice().sort((a,b)=>a.start-b.start)){
+    const start=Math.max(0,range.start),end=Math.min(duration,range.end);
+    if(!(start<end))continue;
+    const last=result[result.length-1];
+    if(last&&last.end>=start)last.end=Math.max(last.end,end);
+    else result.push({start,end});
+  }
+  return result;
+}
+const seconds=(ranges:Range[])=>ranges.reduce((sum,r)=>sum+r.end-r.start,0);
+function subtract(range:Range,blocked:Range[]){
+  let cursor=range.start;
+  const result:Range[]=[];
+  for(const b of blocked){
+    if(b.start>=range.end)break;
+    if(b.end<=cursor)continue;
+    if(b.start>cursor)result.push({start:cursor,end:b.start});
+    cursor=Math.max(cursor,b.end);
+  }
+  if(cursor<range.end)result.push({start:cursor,end:range.end});
+  return result;
+}
+
+// Use the recording clock throughout. A pause may yield several removable pieces.
+function analyzeRanges(p:TrackProject,duration:number,analysis:SilenceAnalysis){
+  const {margin,minCut}=p.silenceSettings!;
+  const manual=union([...(p.timelineCuts??[]).map(c=>({start:c.startSeconds,end:c.endSeconds})),...p.approved],duration);
+  const protectedRanges=union((p.imageOverlays??[]).filter(i=>i.protectFromSilenceCuts!==false)
+    .map(i=>({start:i.startSeconds,end:i.startSeconds+i.durationSeconds})),duration);
+  const blocked=union([...manual,...protectedRanges],duration);
+  const pauses=union(analysis.intervals,duration);
+  const candidates:Range[]=[];
+  let eligible=0,protectedCount=0;
+  const blocks=pauses.map((pause,i)=>{
+    const safe=protectedRanges.some(r=>r.start<pause.end&&pause.start<r.end);
+    if(safe)protectedCount++;
+    const parts=p.skipSilenceCuts?[]:subtract({start:pause.start+margin,end:pause.end-margin},blocked)
+      .filter(r=>r.end-r.start>=minCut);
+    if(parts.length)eligible++;
+    candidates.push(...parts);
+    const kept="#79ddb3",protectedColor="#a9b8cb",candidate="#ffad67";
+    const stops:string[]=[];
+    const pct=(t:number)=>100*(t-pause.start)/(pause.end-pause.start)+"%";
+    const sections=[
+      ...parts.map(r=>({...r,color:candidate})),
+      ...protectedRanges.filter(r=>r.start<pause.end&&pause.start<r.end).map(r=>({
+        start:Math.max(r.start,pause.start),end:Math.min(r.end,pause.end),color:protectedColor
+      }))
+    ].sort((a,b)=>a.start-b.start);
+    let cursor=pause.start;
+    for(const part of sections){
+      if(cursor<part.start)stops.push(kept+" "+pct(cursor)+" "+pct(part.start));
+      stops.push(part.color+" "+pct(part.start)+" "+pct(part.end));
+      cursor=part.end;
+    }
+    if(cursor<pause.end)stops.push(kept+" "+pct(cursor)+" 100%");
+    const label="Silêncio "+(i+1)+(safe?" · Proteção":"")+(parts.length?" · Candidato":" · Preservado");
+    const detail=[safe?"Há proteção de B-roll neste intervalo.":"",
+      p.skipSilenceCuts?"Supressão desativada.":parts.length?
+      "Supressão estimada de "+seconds(parts).toFixed(3)+" s. Trechos em segundos: "+parts.map(r=>r.start.toFixed(3)+"–"+r.end.toFixed(3)).join(", "):
+      "Sem trecho elegível após margens, proteção, cortes e duração mínima."].filter(Boolean).join(" ");
+    return {...pause,label,detail,color:parts.length?candidate:safe?protectedColor:kept,
+      background:stops.length>1?"linear-gradient(to right,"+stops.join(",")+")":sections[0]?.color??kept};
+  });
+  const saved=seconds(candidates),manualTime=seconds(manual);
+  return {blocks,detected:pauses.length,eligible,kept:pauses.length-eligible,protectedCount,saved,manualTime,
+    projected:Math.max(0,duration-manualTime-saved)};
+}
+
+export function buildTracks(p:TrackProject,duration:number,source:string,report?:SilenceReport,analysis?:SilenceAnalysis){
   const items:Block[]=[];
   const notes:string[]=[];
   function add(track:number,start:number,end:number,label:string,detail="",file?:string,overlay?:number,cue?:number){
@@ -59,7 +131,12 @@ export function buildTracks(p:TrackProject,duration:number,source:string,report?
   for(const c of p.cuts??[])notes.push("Referência não informada · Corte "+(c.source==="manual"?"manual":"automático")+" · "+c.startSeconds+"–"+c.endSeconds+" s");
   const s=p.silenceSettings;
   let silence="Sem relatório";
-  if(p.skipSilenceCuts)silence="Desativados";
+  const stats=analysis?.source===source&&s&&analysis.minimum===s.minSilence?analyzeRanges(p,duration,analysis):undefined;
+  if(stats){
+    silence=p.skipSilenceCuts?"Supressão desativada":"Gravação original";
+    for(const block of stats.blocks)items.push({...block,track:5,row:0});
+  }else if(analysis)silence="Reanalise a gravação";
+  else if(p.skipSilenceCuts)silence="Desativados";
   else if(report){
     const map=report.timeline;
     if(map?.source===source && s && s.minSilence===report.min_silence_seconds &&
@@ -84,5 +161,5 @@ export function buildTracks(p:TrackProject,duration:number,source:string,report?
   const offsets:number[]=[];
   let height=150;
   ends.forEach(rows=>{offsets.push(height);height+=Math.max(1,rows.length)*29;});
-  return {items,notes,offsets,height,silence};
+  return {items,notes,offsets,height,silence,stats};
 }

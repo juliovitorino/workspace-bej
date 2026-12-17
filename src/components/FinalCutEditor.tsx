@@ -3,7 +3,7 @@ import { BrollProperties } from "./BrollProperties";
 import { dragCue,dragTiming,validTiming,type Grip } from "./brollTiming";
 import type { VideoImageOverlay as Image } from "../services/videoProject";
 import { CompositionPreview } from "./CompositionPreview";
-import { buildTracks, tracks, type TrackProject, type SilenceReport, type Block } from "./projectTracks";
+import { buildTracks, tracks, type TrackProject, type SilenceAnalysis,type SilenceReport, type Block } from "./projectTracks";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { normalizeFinalManualCuts } from "../services/videoProject";
@@ -11,7 +11,7 @@ import { editorStyles } from "./finalCutStyles";
 
 type Cut = {startSeconds:number; endSeconds:number};
 type Edit = {cuts:Cut[]; splits:number[]};
-type Media = {silenceReport?:SilenceReport;reused?:boolean; source:string; duration:number; frames:number[]; peaks:number[]; step:number; thumbs:string[]};
+type Media = {analysis?:SilenceAnalysis;silenceReport?:SilenceReport;reused?:boolean; source:string; duration:number; frames:number[]; peaks:number[]; step:number; thumbs:string[]};
 type Props = {intentionId:string; onClose:()=>void} & (
   | {original:true; onReview:(patch:ReviewPatch)=>void; project:TrackProject; cuts?:never; onChange?:never; onJson:()=>boolean; onImages:(images:Image[])=>void}
   | {original?:false; onReview?:never; onImages?:never; project?:never; cuts:Cut[]; onChange:(cuts:Cut[])=>void; onJson:()=>boolean}
@@ -122,8 +122,10 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
   type Gesture={index:number;before:Image[];after:Image[];time:number;
     pointer?:{id:number;x:number;grip:Grip;targets:number[];moved:boolean}};
   const gesture=useRef<Gesture|undefined>(undefined);
-  const model=useMemo(()=>project?buildTracks(project,duration,source,media.silenceReport):null,
-    [project,duration,source,media.silenceReport]);
+  const [analysis,setAnalysis]=useState(media.analysis);
+  const [analyzing,setAnalyzing]=useState(false);
+  const model=useMemo(()=>project?buildTracks(project,duration,source,media.silenceReport,analysis):null,
+    [project,duration,source,media.silenceReport,analysis]);
   const [picked,setSelected]=useState<number>();
   const selected=cueIndex!==undefined?model?.items.findIndex(item=>item.cue===cueIndex):editing===undefined?picked:model?.items.findIndex(item=>item.overlay===editing);
   const [filter,setFilter]=useState(-1);
@@ -139,6 +141,23 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
     (filter<0||filter===item.track)&&item.label.toLowerCase().includes(query.trim().toLowerCase()))??[],
     [model,filter,query]);
   const scale=width*zoom/duration;
+  async function analyzeSilences(){
+    if(analyzing||!project?.silenceSettings)return;
+    video.current?.pause();setAnalyzing(true);notify("Analisando o áudio da gravação original…");
+    try{
+      const result=await post<{analysis:SilenceAnalysis;reused:boolean}>("/analyze-silences",{
+        intentionId,source,minSilence:project.silenceSettings.minSilence});
+      setAnalysis(result.analysis);setSelected(undefined);setEditing(undefined);setCueIndex(undefined);
+      setFilter(5);setQuery("");setLimit(80);
+      requestAnimationFrame(()=>{
+        if(stack.current)stack.current.scrollTop=stack.current.scrollHeight;
+        if(properties.current)properties.current.scrollTop=0;
+        if(list.current)list.current.scrollTop=0;
+      });
+      notify((result.reused?"Análise reutilizada":"Análise concluída")+" · "+result.analysis.intervals.length+" pausas detectadas.");
+    }catch(e){notify(message(e));}
+    finally{setAnalyzing(false);}
+  }
   function pick(item:Block,id:number,fromStrip=false){
     setSelected(id);setEditing(item.overlay);setCueIndex(item.cue);
     seek(item.start);
@@ -445,7 +464,7 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
           {tracks.map(([name],i)=><option key={name} value={i}>{name}</option>)}
         </select>
         {matches.slice(0,limit).map(({item,id})=><button key={id} className="fc-entry" aria-current={id===selected}
-          style={{borderLeftColor:tracks[item.track][1]}} onClick={()=>pick(item,id)}>
+          style={{borderLeftColor:item.color??tracks[item.track][1]}} onClick={()=>pick(item,id)}>
           <small>{clock(item.start)} · {tracks[item.track][0]}</small>{item.label}</button>)}
         {limit<matches.length&&<button onClick={()=>setLimit(limit+80)}>Mostrar mais</button>}
         {!matches.length&&<p>Nenhum elemento nesta seleção.</p>}
@@ -454,7 +473,7 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
         base={studio+"/images/"+encodeURIComponent(intentionId)+"/"} time={time} playing={playing}
         enabled={composition} guides={guides} onToggle={toggle}>{player}</CompositionPreview>:player}
       {model&&<aside ref={properties} aria-label="Propriedades">
-        {active?<>{active.cue===undefined&&<strong style={{color:tracks[active.track][1]}}>{tracks[active.track][0]}</strong>}
+        {active?<>{active.cue===undefined&&<strong style={{color:active.color??tracks[active.track][1]}}>{tracks[active.track][0]}</strong>}
           {active.cue!==undefined&&project?<CueProperties key={"cue-"+active.cue} index={active.cue} project={project}
             change={review} notify={notify} duration={duration} listen={listen}
             playing={playing&&!!audition} repeat={!!audition?.repeat}/>:active.overlay!==undefined&&images[active.overlay]?<>
@@ -470,9 +489,20 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
           {active.end>duration&&<p>O fim ultrapassa a gravação.</p>}
           <p>{active.detail}</p></>}
           <button onClick={()=>{setSelected(undefined);setEditing(undefined);setCueIndex(undefined);setAudition(undefined);}}>Ver projeto</button></>:
-          <><strong>{project?.title||"Produção"}</strong>
+          !(model.stats&&filter===5)&&<><strong>{project?.title||"Produção"}</strong>
             <p>Selecione um bloco para ver os detalhes. {composition?"Simulação sobre a gravação, sem aplicar cortes. Fontes e enquadramento podem variar no MP4.":"Gravação sem sobreposições."}</p>
             {tracks.map(([name,color],i)=><div key={name} style={{color}}>{name} · {model.items.filter(x=>x.track===i).length}</div>)}</>}
+        {model.stats&&(!active||active.track===5)&&<section className="fc-silences" aria-label="Estatísticas de silêncio">
+          <strong>Silêncios · {model.stats.detected}</strong>
+          <div style={{color:"#ffad67"}}>Com supressão prevista · {model.stats.eligible}</div>
+          <div style={{color:"#79ddb3"}}>Preservados por inteiro · {model.stats.kept}</div>
+          <div>Com proteção de B-roll · {model.stats.protectedCount}</div>
+          <div>Gravação · {clock(duration)}</div>
+          <div>Cortes manuais · −{clock(model.stats.manualTime)}</div>
+          <div>Silêncios · −{clock(model.stats.saved)}</div>
+          <strong>Estimativa · {clock(model.stats.projected)}</strong>
+          <p>Laranja indica supressão prevista, cinza indica proteção de B-roll e verde indica trechos sem supressão automática. A estimativa exclui o acabamento final.</p>
+        </section>}
         <p>Silêncios · {model.silence}</p>
         {!!model.notes.length&&<details><summary>Fora da fita ({model.notes.length})</summary>
           {model.notes.map((note,i)=><p key={i}>{note}</p>)}</details>}
@@ -493,6 +523,8 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
       <button onClick={toggle} title="Espaço">{playing?"Ⅱ Pausar":"▶ Reproduzir"}</button>
       <button onClick={()=>advance(1)} aria-label="Avançar um quadro" title="Avançar um quadro (→) ou dez (Shift + →)">Ⅰ▶</button>
       <output>{clock(time)} / {clock(duration)} · Q {Math.min(index+1,times.length-1)}</output>
+      {original&&<button disabled={analyzing||!project?.silenceSettings} onClick={analyzeSilences}>
+        {analyzing?"Analisando…":"Analisar silêncios"}</button>}
       {original&&<div className="fc-modes" role="group" aria-label="Prévia">
         <button aria-pressed={!composition} onClick={()=>setComposition(false)}>Original</button>
         <button aria-pressed={composition} onClick={()=>setComposition(true)}>Composição</button>
@@ -554,7 +586,7 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
           if(end<left||x>left+width)return null;
           return <button key={item.overlay===undefined?id:"broll-"+item.overlay} className="fc-block" data-broll={item.overlay} data-cue={item.cue} aria-current={selected===id}
             title={item.label+" · "+clock(item.start)+" – "+clock(item.end)}
-            style={{top:model.offsets[item.track]+2+item.row*29,left:x,width:Math.max(2,end-x),background:tracks[item.track][1]}}
+            style={{top:model.offsets[item.track]+2+item.row*29,left:x,width:Math.max(2,end-x),background:item.background??tracks[item.track][1]}}
             onPointerDown={e=>{
               e.stopPropagation();
               if((item.overlay===undefined&&item.cue===undefined)||e.button!==0||!e.isPrimary||gesture.current||cueDrag.current)return;

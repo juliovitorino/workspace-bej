@@ -33,3 +33,22 @@ test("stale reports and disabled silence cuts never become recording blocks",()=
    buildTracks(project,30,"original",{...report,timeline:undefined})])
    assert.ok(!view.items.some(i=>i.track===5));
 });
+test("original silence analysis excludes margins, B-roll and overlapping manual cuts exactly once",()=>{
+ const analysis={source:"original",minimum:.5,intervals:[{start:1,end:8},{start:9,end:16}]};
+ const p={...project,approved:[{start:12,end:16,phrase:"Erro"}]};
+ const {stats,items}=buildTracks(p,30,"original",report,analysis);
+ assert.equal(stats.detected,2);
+ assert.equal(stats.protectedCount,1);
+ assert.equal(stats.manualTime,6);
+ assert.ok(Math.abs(stats.saved-4.7)<1e-6);
+ assert.ok(Math.abs(stats.projected-19.3)<1e-6);
+ assert.deepEqual(items.filter(i=>i.track===5).map(i=>[i.start,i.end]),[[1,8],[9,16]]);
+ assert.equal(buildTracks({...p,skipSilenceCuts:true},30,"original",report,analysis).stats.saved,0);
+ assert.equal(buildTracks(p,30,"changed",report,analysis).stats,undefined);
+});
+test("short or fully protected pauses remain visible even with zero savings",()=>{
+ const analysis={source:"original",minimum:.5,intervals:[{start:2,end:4},{start:7,end:7.6}]};
+ const {stats}=buildTracks({...project,silenceSettings:{...project.silenceSettings,minCut:1}},30,"original",undefined,analysis);
+ assert.equal(stats.kept,2);
+ assert.equal(stats.saved,0);
+});

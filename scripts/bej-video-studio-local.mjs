@@ -549,6 +549,13 @@ function run(command,args,label,estimate=null){
  });
 }
 const allowed=new Set(["http://localhost:5173","http://127.0.0.1:5173","http://localhost:4173","http://127.0.0.1:4173"]);
+function readSilenceAnalysis(file,source){
+ const report=JSON.parse(readFileSync(file,"utf8"));
+ if(report.source!==source||!Number.isFinite(report.minimum)||!Array.isArray(report.intervals)||
+    !report.intervals.every(r=>Number.isFinite(r.start)&&Number.isFinite(r.end)&&r.start>=0&&r.end>r.start))
+   throw Error("Análise de silêncios inválida.");
+ return report;
+}
 function streamVideo(req,res,file){
    const size=statSync(file).size,range=req.headers.range;
    res.setHeader("Content-Type","video/mp4");
@@ -711,14 +718,14 @@ const server=createServer(async(req,res)=>{
    return;
   }
  }
- if(req.method!=="POST"||!["/prepare-original-editor","/prepare-final-editor","/clear-render-cache","/transcribe-original","/generate","/review-cuts","/render-subtitles","/save-subtitles","/render-imported-subtitles","/prepare-imported-preview","/render-final-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
+ if(req.method!=="POST"||!["/analyze-silences","/prepare-original-editor","/prepare-final-editor","/clear-render-cache","/transcribe-original","/generate","/review-cuts","/render-subtitles","/save-subtitles","/render-imported-subtitles","/prepare-imported-preview","/render-final-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
  if(busy){res.writeHead(409);res.end(JSON.stringify({error:"Já existe uma renderização em andamento."}));return;}
  let body="";for await(const chunk of req){body+=chunk;if(body.length>100000){res.writeHead(413);res.end();return;}}
  let data;try{data=JSON.parse(body);}catch{res.writeHead(400);res.end(JSON.stringify({error:"Roteiro inválido."}));return;}
  if(!intentionFolder.test(data.intentionId||"")){res.writeHead(400);res.end(JSON.stringify({error:"ID da intenção obrigatório ou inválido."}));return;}
  if(busy){res.writeHead(409);res.end(JSON.stringify({error:"Já existe uma renderização em andamento."}));return;}
  // Navigation must never recover legacy revisions or start production jobs.
- if(req.url==="/prepare-original-editor"){
+ if(req.url==="/prepare-original-editor"||req.url==="/analyze-silences"){
   busy=true;
   try{
    const paths=productionPaths(data.intentionId);
@@ -731,7 +738,26 @@ const server=createServer(async(req,res)=>{
    await assertVideoStream(paths.input,"Gravação original");
    mkdirSync(paths.work,{recursive:true});
    const cache=new RenderCache(paths.work,false,log);
+   const analysisFile=join(paths.work,".pilula-original-silences.json");
+   if(req.url==="/analyze-silences"){
+    const source=await cache.hash(paths.input);
+    if(source!==data.source)throw Error("A gravação mudou. Reabra o editor visual.");
+    const minimum=data.minSilence;
+    if(!Number.isFinite(minimum)||minimum<.2||minimum>1.5)throw Error("Duração mínima de silêncio inválida.");
+    const tool=join(root,"scripts","bej-video-silences.py");
+    await cache.stage("originalSilences","Análise de silêncios na gravação",
+      {source,minimum,tool:await cache.hash(tool)},analysisFile,async tmp=>{
+        await run(python,[tool,paths.input,"--analyze-only","--report",tmp,"--min-silence",String(minimum)],"Analisando silêncios");
+        const {detected_silences}=JSON.parse(readFileSync(tmp,"utf8"));
+        if(source!==await cache.hash(paths.input))throw Error("A gravação mudou durante a análise.");
+        writeFileSync(tmp,JSON.stringify({source,minimum,intervals:detected_silences}));
+      },file=>readSilenceAnalysis(file,source));
+    res.end(JSON.stringify({ok:true,analysis:readSilenceAnalysis(analysisFile,source),reused:cache.stages[0].reused}));
+    return;
+   }
    const info=await prepareEditor(paths,cache,run,assertVideoStream,videoDuration,true);
+   let analysis;
+   try{analysis=readSilenceAnalysis(analysisFile,info.source);}catch{/* Ausente ou desatualizada. */}
    let silenceReport;
    try{
     const report=JSON.parse(readFileSync(join(paths.work,".pilula-final-silence.cuts.json"),"utf8"));
@@ -744,7 +770,7 @@ const server=createServer(async(req,res)=>{
        silenceReport.timeline=timeline;
     }
    }catch{/* Optional analysis may be missing or incomplete. */}
-   res.end(JSON.stringify({ok:true,...info,silenceReport,reused:cache.stages.every(stage=>stage.reused)}));
+   res.end(JSON.stringify({ok:true,...info,analysis,silenceReport,reused:cache.stages.every(stage=>stage.reused)}));
   }catch(error){res.writeHead(500);res.end(JSON.stringify({error:error.message}));}
   finally{busy=false;}
   return;
