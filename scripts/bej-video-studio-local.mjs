@@ -855,11 +855,18 @@ const server=createServer(async(req,res)=>{
    if(state&&(originalVideo.size!==state.inputSize||originalVideo.mtimeMs!==state.inputMtime||state.script!==data.script))throw Error("Vídeo ou roteiro alterado desde a revisão. As legendas importadas foram preservadas.");
    if(!Array.isArray(data.cues)||!data.cues.length||data.cues.length>10000)throw Error("O JSON não contém legendas corrigidas válidas.");
    const original=state?JSON.parse(readFileSync(cuesFile,"utf-8")):null;
-   if(original&&data.cues.length!==original.length)throw Error("A quantidade de legendas importadas difere da revisão anterior.");
+   if(original&&data.confirmCueTiming!==true){
+    const changed=data.cues.findIndex((v,i)=>v&&original[i]&&
+      (Math.abs(v.start-original[i].start)>=.15||Math.abs(v.end-original[i].end)>=.15));
+    if(data.cues.length!==original.length||changed>=0){
+     const reason=data.cues.length!==original.length
+      ?"A revisão anterior tinha "+original.length+" legendas e agora há "+data.cues.length+"."
+      :"O intervalo da legenda "+(changed+1)+" mudou em relação à revisão anterior.";
+     res.writeHead(409);res.end(JSON.stringify({confirmCueTiming:true,error:reason}));return;
+    }
+   }
    const corrected=data.cues.map((value,i)=>{
-    const cue=original?.[i];
     if(!value||!Number.isFinite(value.start)||!Number.isFinite(value.end)||value.start<0||value.end<=value.start||typeof value.text!=="string"||!value.text.trim()||value.text.length>500||/[\r\n]/.test(value.text))throw Error("Legenda importada inválida na linha "+(i+1)+".");
-    if(cue&&(Math.abs(value.start-cue.start)>=0.15||Math.abs(value.end-cue.end)>=0.15))throw Error("Timestamp incompatível na legenda "+(i+1)+".");
     if(value.simultaneousText!==undefined&&(typeof value.simultaneousText!=="string"||value.simultaneousText.length>500||/[\r\n]/.test(value.simultaneousText)))throw Error("Texto simultâneo inválido na linha "+(i+1)+".");
      if(value.position!==undefined&&!["bottom","center","top"].includes(value.position))throw Error("Posição de legenda inválida.");
      if(value.reverseStyle!==undefined&&typeof value.reverseStyle!=="boolean")throw Error("Estilo reverso inválido.");

@@ -13,7 +13,7 @@ export const tracks=[
   ["Legendas","#f4cf72"],["B-roll","#82bfff"],["Frases","#c2a4ff"],
   ["Padrão","#79ddb3"],["Cortes","#ff9198"],["Silêncios","#ffad67"]
 ];
-export type Block=Range & {track:number;label:string;detail:string;file?:string;overlay?:number;row:number};
+export type Block=Range & {track:number;label:string;detail:string;file?:string;overlay?:number;cue?:number;row:number};
 
 // A silence spanning a splice has two distinct pieces on the recording.
 export function restoreRanges(ranges:Range[], cuts:NonNullable<VideoProject["timelineCuts"]>){
@@ -32,16 +32,16 @@ export function restoreRanges(ranges:Range[], cuts:NonNullable<VideoProject["tim
 export function buildTracks(p:TrackProject,duration:number,source:string,report?:SilenceReport){
   const items:Block[]=[];
   const notes:string[]=[];
-  function add(track:number,start:number,end:number,label:string,detail="",file?:string,overlay?:number){
+  function add(track:number,start:number,end:number,label:string,detail="",file?:string,overlay?:number,cue?:number){
     if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||start>=duration){
       notes.push(tracks[track][0]+" · Fora da gravação ou intervalo inválido · "+label);
       return;
     }
-    items.push({track,start,end,label,detail,file,overlay,row:0});
+    items.push({track,start,end,label,detail,file,overlay,cue,row:0});
   }
-  for(const c of p.correctedSubtitles??[])add(0,c.start,c.end,c.text||"(Sem texto)",
+  for(const [id,c] of (p.correctedSubtitles??[]).entries())add(0,c.start,c.end,c.text||"(Sem texto)",
     [c.simultaneousText,({top:"Superior",center:"Centro",bottom:"Inferior"})[c.position??"bottom"],
-      c.fontSize&&c.fontSize+" px",c.uppercase&&"Maiúsculas",c.reverseStyle&&"Invertida"].filter(Boolean).join(" · "));
+      c.fontSize&&c.fontSize+" px",c.uppercase&&"Maiúsculas",c.reverseStyle&&"Invertida"].filter(Boolean).join(" · "),undefined,undefined,id);
   for(const [index,i] of (p.imageOverlays??[]).entries())add(1,i.startSeconds,i.startSeconds+i.durationSeconds,i.filename,
     [i.layout==="split"?"Tela dividida · "+(i.splitPercent??50)+"%":i.layout==="element"?"Elemento livre":"Sobreposição",
       i.protectFromSilenceCuts===false?"Sem proteção":"Protegido contra silêncios"].join(" · "),i.filename,index);

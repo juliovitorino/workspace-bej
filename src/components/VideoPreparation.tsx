@@ -728,7 +728,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       finalManualCuts:normalizeFinalManualCuts(finalManualCuts),
       silenceSettings,
       skipSilenceCuts,
-      correctedSubtitles: importedSubtitleReview ?? existing?.correctedSubtitles,
+      correctedSubtitles: editingImportedSubtitles?subtitleCues:importedSubtitleReview ?? existing?.correctedSubtitles,
       updatedAt: now,
       revision: (existing?.revision ?? 0) + 1,
       cuts: existing?.cuts ?? [],
@@ -819,6 +819,20 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     } finally { setGenerating(false); }
   }
 
+  async function requestReviewedRender(imported:boolean,payload:object){
+    const url="http://127.0.0.1:4789"+(imported?"/render-imported-subtitles":"/render-subtitles");
+    const send=(body:object)=>fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const response=await send(payload);
+    if(imported&&response.status===409){
+      const conflict=await response.clone().json();
+      if(conflict.confirmCueTiming){
+        if(!window.confirm(conflict.error+" Renderizar com as legendas e tempos atuais?"))throw Error("Renderização cancelada. A revisão foi mantida.");
+        return send({...payload,confirmCueTiming:true});
+      }
+    }
+    return response;
+  }
+
   async function generateVideo(reviewSubtitles = false, forceRender = false) {
     if (!reviewSubtitles && subtitleCues.length) return renderReviewedSubtitles(forceRender);
     const importedCues = !reviewSubtitles ? importedSubtitleReview ?? productions.find(item=>item.id===selectedId)?.correctedSubtitles : undefined;
@@ -826,10 +840,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       if(importedCues.some(cue=>!cue.text.trim())){setError("Há legendas importadas vazias. Revise o JSON antes de gerar.");return;}
       setGenerating(true);setTimings(null);setError("");setMessage("Renderizando diretamente com as legendas revisadas do JSON, sem Whisper...");
       try{
-        const response=await fetch("http://127.0.0.1:4789/render-imported-subtitles",{
-          method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({forceRender,intentionId,script,cues:importedCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,skipSilenceCuts})
-        });
+        const response=await requestReviewedRender(true,{forceRender,intentionId,script,cues:importedCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,skipSilenceCuts});
         const result:{ok?:boolean;file?:string;note?:string;error?:string;summary?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização com legendas importadas.");
         setTimings(result.timings??null);
@@ -909,10 +920,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     if(!subtitleCues.length)return;
     setGenerating(true);setTimings(null);setError("");setMessage("Renderizando com as legendas revisadas (sem repetir Whisper)...");
     try{
-      const response=await fetch("http://127.0.0.1:4789"+(editingImportedSubtitles?"/render-imported-subtitles":"/render-subtitles"),{
-        method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({forceRender,intentionId,script,cues:subtitleCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,skipSilenceCuts})
-      });
+      const response=await requestReviewedRender(editingImportedSubtitles,{forceRender,intentionId,script,cues:subtitleCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,skipSilenceCuts});
       const result:{ok?:boolean;file?:string;error?:string;corrections?:string;summary?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
       try{persistCorrectedSubtitles(subtitleCues);}catch(error){
@@ -1074,6 +1082,17 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           <button type="button" className="secondary-button" disabled={generating||transcribingOriginal}
             onClick={()=>setEditorOpen("original")}>Abrir editor visual (experimental)</button>
           {editorOpen==="original"&&<FinalCutEditor original intentionId={intentionId} onImages={setImageOverlays} onJson={exportJson}
+            onReview={patch=>{
+              if(patch.correctedSubtitles){
+                if(!editingImportedSubtitles)resetSubtitleHistory();
+                setEditingImportedSubtitles(true);
+                setSubtitleCues(patch.correctedSubtitles);
+                setImportedSubtitleReview(patch.correctedSubtitles);
+              }
+              if(patch.timelineCuts)setTimelineCuts(patch.timelineCuts);
+              if(patch.textOverlays)setTextOverlays(patch.textOverlays);
+              if(patch.imageOverlays)setImageOverlays(patch.imageOverlays);
+            }}
             project={{title,script,subtitleSafeArea,imageOverlays,textOverlays,usagePattern,usagePatternStart,usagePatternDuration,
               correctedSubtitles:editingImportedSubtitles?subtitleCues:importedSubtitleReview??subtitleCues,
               timelineCuts,finalManualCuts,customCuts,silenceSettings,skipSilenceCuts,

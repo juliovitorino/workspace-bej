@@ -130,6 +130,13 @@ class WhisperModel:
  await render("RGGGG",imported);
  await render("RRRRR",imported);
  await render("GGGGG",imported,{forceRender:true});
+ await request("/generate",{...data,reviewSubtitles:true});
+ const duplicate={...data,cues:[...data.cues,{...data.cues[0],start:.8,end:1.2,text:"Cópia",position:"center"}]};
+ await assert.rejects(request(imported,duplicate),/revisão anterior/);
+ await assert.rejects(request(imported,{...data,cues:[{...data.cues[0],start:.2}]}),/intervalo/);
+ await assert.rejects(request(imported,{...duplicate,confirmCueTiming:true,script:"Outro"}),/roteiro alterado/);
+ await request(imported,{...duplicate,confirmCueTiming:true});
+ assert.equal(JSON.parse(readFileSync(join(work,"pilula-legendas-corrigidas.json")))[1].text,"Cópia");
  await request("/clear-render-cache",{intentionId:"sample"});
  assert.ok(!existsSync(join(work,".pilula-build-manifest.json")));
  assert.equal(JSON.parse(readFileSync(join(work,"pilula-legendas-corrigidas.json")))[0].text,"Revisado");

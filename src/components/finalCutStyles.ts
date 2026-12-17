@@ -82,4 +82,19 @@ dialog.bej-final{width:100vw;height:100dvh;max-width:none;max-height:none;box-si
 .bej-final .fc-properties input[type=checkbox]{display:inline-block;width:auto}
 .bej-final .fc-properties input[type=range]{padding:0;cursor:ew-resize}
 .bej-final .fc-properties input:focus-visible,.bej-final .fc-properties select:focus-visible{outline:2px solid #62ded0}
+.bej-final .fc-cue{margin-top:8px;grid-template-columns:minmax(0,1fr)}
+.bej-final .fc-cue textarea{width:100%;display:block;font:14px/1.4 system-ui;resize:vertical;background:#101722;color:#fff;padding:6px;border:1px solid #435470;border-radius:6px}
+.bej-final .fc-cue input[type=color]{padding:2px;height:34px}
+.bej-final .fc-cue small{color:#f4cf72}
+.bej-final .fc-tools{display:flex;gap:4px;flex-wrap:wrap}
+.bej-final .fc-cue button{font-size:12px;padding:6px;white-space:normal;overflow-wrap:anywhere}
+.bej-final .fc-tools button{flex:auto}
+.bej-final .fc-options{display:grid;gap:5px;font-size:12px;max-height:175px;overflow:auto}
+
+.bej-final .fc-cue-summary{font-size:12px;line-height:1.55;color:#d2def0}
+.bej-final .fc-cue-summary strong{font-size:13px;color:#f4cf72}
+.bej-final .fc-cue-summary b{display:inline-block;margin-left:5px;border:1px solid #fff;border-radius:3px;width:12px;height:12px}
+.bej-final .fc-project aside:has(.fc-cue){padding:8px}
+.bej-final .fc-project .fc-cue{margin-top:0}
+.bej-final .fc-cue .fc-tools button{padding:5px;font-size:12px}
 `;

@@ -8,7 +8,7 @@ type Props={
   notify:(message:string)=>void;
 };
 
-function Field({label,value,commit}:{label:string;value:string;commit:(n:number)=>void}){
+export function Field({label,value,commit}:{label:string;value:string;commit:(n:number)=>void}){
   const [draft,setDraft]=useState<string>();
   return <label>{label}<input type="text" aria-label={label} value={draft??value}
     onChange={e=>setDraft(e.target.value)}
