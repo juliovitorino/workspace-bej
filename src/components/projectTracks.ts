@@ -1,3 +1,4 @@
+import {clipNames,transitionRanges,linkedSpans,type Side} from "../../scripts/bej-transitions.mjs";
 import {silencePlan,union,type SilenceDecision} from "../../scripts/bej-silence-plan.mjs";
 import type { VideoProject } from "../services/videoProject";
 
@@ -13,9 +14,9 @@ export type SilenceReport={
 };
 export const tracks=[
   ["Legendas","#f4cf72"],["B-roll","#82bfff"],["Frases","#c2a4ff"],
-  ["Padrão","#79ddb3"],["Cortes","#ff9198"],["Silêncios","#ffad67"]
+  ["Padrão","#79ddb3"],["Cortes","#ff9198"],["Silêncios","#ffad67"],["Zoom","#80caff"],["Transições","#c5a2ff"]
 ];
-export type Block=Range & {track:number;finalIndex?:number;pause?:boolean;decision?:SilenceDecision;parts?:Range[];color?:string;background?:string;label:string;detail:string;file?:string;overlay?:number;cue?:number;row:number};
+export type Block=Range & {track:number;phrase?:number;linked?:{owner:Block;side:Side;frame:boolean};offTape?:boolean;finalIndex?:number;pause?:boolean;decision?:SilenceDecision;parts?:Range[];color?:string;background?:string;label:string;detail:string;file?:string;overlay?:number;cue?:number;row:number};
 
 // A silence spanning a splice has two distinct pieces on the recording.
 export function restoreRanges(ranges:Range[], cuts:NonNullable<VideoProject["timelineCuts"]>){
@@ -37,13 +38,17 @@ const seconds=(ranges:Range[])=>ranges.reduce((sum,r)=>sum+r.end-r.start,0);
 function analyzeRanges(p:TrackProject,duration:number,analysis:SilenceAnalysis){
 
   const manual=union([...(p.timelineCuts??[]).map(c=>({start:c.startSeconds,end:c.endSeconds})),...p.approved],duration);
-  const protectedRanges=union((p.imageOverlays??[]).filter(i=>i.protectFromSilenceCuts!==false)
+  const brolls=union((p.imageOverlays??[]).filter(i=>i.timelineEnabled!==false&&i.protectFromSilenceCuts!==false)
     .map(i=>({start:i.startSeconds,end:i.startSeconds+i.durationSeconds})),duration);
+  const transitions=union(transitionRanges(p,duration),duration);
+  const protectedRanges=union([...brolls,...transitions],duration);
   const {rows,pending}=silencePlan(analysis,duration,p.silenceSettings!,manual,protectedRanges,p.silenceReview,p.skipSilenceCuts);
   const candidates:Range[]=[];
   let eligible=0,protectedCount=0;
   const blocks=rows.map(({pause,parts,decision},i)=>{
-    const safe=protectedRanges.some(r=>r.start<pause.end&&pause.start<r.end);
+    const overlaps=(r:Range)=>r.start<pause.end&&pause.start<r.end;
+    const reasons=[brolls.some(overlaps)&&"B-roll",transitions.some(overlaps)&&"transição"].filter(Boolean);
+    const safe=reasons.length>0;
     if(safe)protectedCount++;
     if(parts.length)eligible++;
     candidates.push(...parts);
@@ -64,7 +69,7 @@ function analyzeRanges(p:TrackProject,duration:number,analysis:SilenceAnalysis){
     }
     if(cursor<pause.end)stops.push(kept+" "+pct(cursor)+" 100%");
     const label="Silêncio "+(i+1)+(safe?" · Proteção":"")+(decision?.action==="keep"?" · Manter":decision?.action==="remove"?" · Manual":parts.length?" · Candidato":" · Preservado");
-    const detail=[safe?"Há proteção de B-roll neste intervalo.":"",
+    const detail=[safe?"Há proteção de "+reasons.join(" e ")+" neste intervalo.":"",
       p.skipSilenceCuts?"Supressão desativada.":decision?.action==="keep"?"Pausa preservada por você.":parts.length?
       "Supressão estimada de "+seconds(parts).toFixed(3)+" s. Trechos em segundos: "+parts.map(r=>r.start.toFixed(3)+"–"+r.end.toFixed(3)).join(", "):
       "Sem trecho elegível após margens, proteção, cortes e duração mínima."].filter(Boolean).join(" ");
@@ -76,24 +81,56 @@ function analyzeRanges(p:TrackProject,duration:number,analysis:SilenceAnalysis){
     projected:Math.max(0,duration-manualTime-saved)};
 }
 
-export function buildTracks(p:TrackProject,duration:number,source:string,report?:SilenceReport,analysis?:SilenceAnalysis){
+export function ownerItem(p:TrackProject,b:Block){
+  if(b.cue!==undefined)return p.correctedSubtitles?.[b.cue];
+  if(b.phrase!==undefined)return p.textOverlays?.[b.phrase];
+  if(b.track===1&&b.overlay!==undefined&&!b.offTape)return p.imageOverlays?.[b.overlay];
+}
+
+export function buildTracks(p:TrackProject,duration:number,source:string,report?:SilenceReport,analysis?:SilenceAnalysis,hideSilences=false){
   const items:Block[]=[];
   const notes:string[]=[];
-  function add(track:number,start:number,end:number,label:string,detail="",file?:string,overlay?:number,cue?:number){
+  function add(track:number,start:number,end:number,label:string,detail="",file?:string,overlay?:number,cue?:number,phrase?:number){
     if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||start>=duration){
       notes.push(tracks[track][0]+" · Fora da gravação ou intervalo inválido · "+label);
       return;
     }
-    items.push({track,start,end,label,detail,file,overlay,cue,row:0});
+    items.push({track,start,end,label,detail,file,overlay,cue,phrase,row:0});
   }
   for(const [id,c] of (p.correctedSubtitles??[]).entries())add(0,c.start,c.end,c.text||"(Sem texto)",
     [c.simultaneousText,({top:"Superior",center:"Centro",bottom:"Inferior"})[c.position??"bottom"],
       c.fontSize&&c.fontSize+" px",c.uppercase&&"Maiúsculas",c.reverseStyle&&"Invertida"].filter(Boolean).join(" · "),undefined,undefined,id);
-  for(const [index,i] of (p.imageOverlays??[]).entries())add(1,i.startSeconds,i.startSeconds+i.durationSeconds,i.filename,
+  for(const [index,i] of (p.imageOverlays??[]).entries()){
+    if(i.timelineEnabled===false){
+      items.push({track:1,overlay:index,start:i.startSeconds,end:i.startSeconds+i.durationSeconds,
+        label:i.filename,file:i.filename,detail:"Fora da fita",offTape:true,row:0});
+      continue;
+    }
+    add(1,i.startSeconds,i.startSeconds+i.durationSeconds,i.filename,
     [i.layout==="split"?"Tela dividida · "+(i.splitPercent??50)+"%":i.layout==="element"?"Elemento livre":"Sobreposição",
       i.protectFromSilenceCuts===false?"Sem proteção":"Protegido contra silêncios"].join(" · "),i.filename,index);
-  for(const f of p.textOverlays??[])add(2,f.startSeconds,f.endSeconds,f.text,
-    (f.linkedToCue?"Vinculada · ":"")+f.fontSize+" px · X "+f.xPercent+"% · Y "+f.yPercent+"%");
+  }
+  for(const [index,z] of (p.zoomClips??[]).entries()){
+    const a=z.effects.startScale??100,b=z.effects.endScale??a;
+    add(6,z.startSeconds,z.startSeconds+z.durationSeconds,"Zoom "+(index+1)+" · "+a+"%"+(a===b?"":" → "+b+"%"),
+      "Gravação original",undefined,(p.imageOverlays?.length??0)+index);
+  }
+  for(const [index,clip] of (p.transitionClips??[]).entries()){
+    add(7,clip.startSeconds,clip.startSeconds+clip.durationSeconds,clipNames[clip.kind]+" · "+clip.intensity+"%",
+      "Transição livre",undefined,(p.imageOverlays?.length??0)+(p.zoomClips?.length??0)+index);
+  }
+  for(const [index,f] of (p.textOverlays??[]).entries())add(2,f.startSeconds,f.endSeconds,f.text,
+    (f.linkedToCue?"Vinculada · ":"")+f.fontSize+" px · X "+f.xPercent+"% · Y "+f.yPercent+"%",undefined,undefined,undefined,index);
+  for(const owner of items.slice()){
+    const item=ownerItem(p,owner);
+    if(!item)continue;
+    for(const {side,effect,start,end} of linkedSpans(item,duration)){
+      const frame=effect.scope==="frame";
+      items.push({track:7,start,end,row:0,linked:{owner,side,frame},
+        label:(side==="in"?"Fade de entrada":"Fade de saída")+" · "+owner.label,
+        detail:(frame?"Frame completo":"Somente elemento")+" · "+tracks[owner.track][0]});
+    }
+  }
   const start=p.usagePatternStart??0;
   if(p.usagePattern?.trim())add(3,start,start+(p.usagePatternDuration??5),p.usagePattern);
   for(const c of p.timelineCuts??[])add(4,c.startSeconds,c.endSeconds,"Tesoura");
@@ -134,6 +171,7 @@ export function buildTracks(p:TrackProject,duration:number,source:string,report?
   items.sort((a,b)=>a.start-b.start);
   const ends=tracks.map(()=>[] as number[]);
   for(const item of items){
+    if(item.offTape)continue;
     const lanes=ends[item.track];
     const free=lanes.findIndex(end=>end<=item.start);
     item.row=free<0?lanes.length:free;
@@ -141,7 +179,10 @@ export function buildTracks(p:TrackProject,duration:number,source:string,report?
   }
   const offsets:number[]=[];
   let height=150;
-  ends.forEach(rows=>{offsets.push(height);height+=Math.max(1,rows.length)*29;});
+  ends.forEach((rows,i)=>{
+    offsets.push(height);
+    if(i!==5||!hideSilences)height+=Math.max(1,rows.length)*29;
+  });
   return {items,notes,offsets,height,silence,stats};
 }
 

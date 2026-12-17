@@ -32,7 +32,7 @@ test("incremental local Studio with real media",async t=>{
  const dir=mkdtempSync(join(tmpdir(),"bej-incremental-"));
  const folder=join(dir,"videos","sample"),work=join(folder,"work"),scripts=join(dir,"scripts");
  mkdirSync(work,{recursive:true});mkdirSync(scripts);
- for(const file of ["bej-silence-plan.mjs","bej-video-captions.py","bej-video-silences.py","bej-video-studio-local.mjs","bej-render-cache.mjs","bej-review-cuts.mjs","bej-final-editor.mjs"]){
+ for(const file of ["bej-transitions.mjs","bej-transition-render.mjs","bej-motion.mjs","bej-motion-filter.mjs","bej-caption-layout.mjs","bej-silence-plan.mjs","bej-video-captions.py","bej-video-silences.py","bej-video-studio-local.mjs","bej-render-cache.mjs","bej-review-cuts.mjs","bej-final-editor.mjs"]){
   copyFileSync(new URL(file,import.meta.url),join(scripts,file));
  }
  writeFileSync(join(scripts,"faster_whisper.py"),`
@@ -89,6 +89,22 @@ class WhisperModel:
  assert.ok(Math.abs(first.analysis.intervals[0].start-1)<.05);
  assert.ok(Math.abs(first.analysis.intervals[0].end-3)<.05);
  assert.ok((await request("/analyze-silences",payload)).reused);
+ const forced=await request("/analyze-silences",{...payload,force:true});
+ assert.equal(forced.reused,false);
+ assert.deepEqual(forced.analysis,first.analysis);
+ assert.equal((await request("/analyze-silences",payload)).reused,true);
+ const previous=join(quiet,"work",".pilula-final-silence.cuts.json");
+ writeFileSync(previous,JSON.stringify({proposed_cuts:[{start:1,end:2}]}));
+ await assert.rejects(request("/clear-silences",{...payload,source:"old"}),/mudou/);
+ assert.ok(existsSync(previous));
+ assert.deepEqual((await navigate("quiet")).analysis,first.analysis);
+ await request("/clear-silences",payload);
+ const cleared=await navigate("quiet");
+ assert.equal(cleared.reused,true);
+ assert.equal(cleared.analysis,undefined);
+ assert.equal(cleared.silenceReport,undefined);
+ assert.equal(existsSync(previous),false);
+ assert.equal((await request("/analyze-silences",payload)).reused,false);
  assert.deepEqual((await navigate("quiet")).analysis,first.analysis);
  assert.ok(!existsSync(join(quiet,"work","pilula-editado.mp4")));
  assert.ok(!existsSync(join(dir,"calls")));
@@ -102,6 +118,8 @@ class WhisperModel:
  const keep={action:"keep"},remove={action:"remove",from:1.5,to:2.5};
  assert.ok(Math.abs(await renderPause(keep)-3.5)<.1);
  assert.ok(Math.abs(await renderPause(remove)-2.5)<.1);
+ const freeFade={kind:"in",startSeconds:1.6,durationSeconds:.4,color:"#000000",intensity:100,audio:false};
+ assert.ok(Math.abs(await renderPause(remove,{transitionClips:[freeFade]})-2.9)<.1);
  assert.ok(Math.abs(await renderPause(remove,{skipSilenceCuts:true})-3.5)<.1);
  await assert.rejects(renderPause({...keep,start:1.33}),/correspondência/);
  await assert.rejects(renderPause(keep,{silenceReview:{source:"0".repeat(64),decisions:[{...pause,...keep}]}}),/outra gravação/);
@@ -120,6 +138,14 @@ class WhisperModel:
   assert.ok(redFrame(join(quiet,"work","pilula-editado.mp4")));
   assert.equal(redFrame(published),false,"the same red frames must disappear after either silence decision");
  }
+ const cross={kind:"cross",seconds:.15,audio:true,color:"#000000"};
+ const fade={...cross,kind:"fade"};
+ await renderPause({...remove,transition:cross},{edgeFades:{opening:fade,closing:fade},
+   finalMarks:{source,intervals:[{start:3.1,end:3.6,transition:{...cross,audio:false}}]}});
+ assert.ok(Math.abs(lengthOf()-1.7)<.12,"crossfades reduce both streams by the overlap");
+ await renderPause({...remove,transition:fade},{finalMarks});
+ assert.ok(Math.abs(lengthOf()-2)<.1);
+ await renderPause(remove,{finalMarks});
  const editor=await request("/prepare-final-editor",{intentionId:"quiet"});
  await request("/render-final-cuts",{intentionId:"quiet",editorSource:editor.source,finalMarks,
    finalManualCuts:[{startSeconds:1.8,endSeconds:2.3}]});
@@ -190,10 +216,27 @@ class WhisperModel:
  await render("GGGGG","/render-subtitles");
  const imported="/render-imported-subtitles";
  await render("RRRRR",imported);
+ const attached={type:"fade",scope:"element",durationSeconds:.2,intensity:75,color:"#442200",audio:false};
+ const safe={subtitleSafeArea:{preset:"custom",bottomPercent:25,rightPercent:20},
+   textOverlays:[{text:"Banner",startSeconds:.3,endSeconds:.8,fontSize:44,backgroundColor:"#000000",textColor:"#ffffff",xPercent:50,yPercent:50,transitions:{in:attached}}],
+   cues:[{...data.cues[0],transitions:{out:attached},text:"Good thing, you found the key. I was starting to get worried because we are running late."}]};
+ await render("GGGGG",imported,safe);
+ assert.match(readFileSync(join(work,".pilula-frases.ass"),"utf8"),/\\fade\(/);
+ await render("RRRRR",imported,safe);
+ await render("GGGGG",imported);
  const image=color=>ff("-f","lavfi","-i","color="+color+":size=128x96","-frames:v","1",join(folder,"image.png"));
  image("red");
  data.imageOverlays=[{filename:"image.png",layout:"split",splitPosition:"top",splitPercent:50,startSeconds:0,durationSeconds:0.6,position:"center",widthPercent:80}];
  await render("RGGGG",imported);
+ const effects={startScale:110,endScale:120,x:40,y:60,fadeInSeconds:.1,fadeOutSeconds:.2};
+ const motion={transitionClips:[{kind:"dip",startSeconds:.1,durationSeconds:.6,intensity:70,color:"#000000",audio:true}],imageOverlays:[{...data.imageOverlays[0],startSeconds:.2,transitions:{in:attached,out:{...attached,scope:"frame",audio:true}},effects}],zoomClips:[{startSeconds:.1,durationSeconds:.25,effects:{startScale:120}}]};
+ await render("RGGGG",imported,motion);
+ await render("RRRRR",imported,motion);
+ await render("RGGGG",imported);
+ data.imageOverlays[0].timelineLocked=true;
+ await render("RRRRR",imported,{imageOverlays:[...data.imageOverlays,
+   {...data.imageOverlays[0],filename:"missing.png",timelineLocked:false,timelineEnabled:false}]});
+ await render("RRRRR",imported);
  image("green");
  await render("RGGGG",imported);
  await render("RRRRR",imported);

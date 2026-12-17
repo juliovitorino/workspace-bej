@@ -37,7 +37,10 @@ dialog.bej-final{width:100vw;height:100dvh;max-width:none;max-height:none;box-si
 .bej-final .fc-view.fc-project{grid-template-columns:minmax(200px,23%) minmax(0,1fr) minmax(200px,21%);min-height:240px}
 .bej-final .fc-project aside{overflow-wrap:anywhere;scrollbar-width:thin}
 .bej-final .fc-project input,.bej-final .fc-project select{display:block;width:100%;background:#101722;color:#eaf1ff;padding:7px;border:1px solid #435470;border-radius:6px;margin:7px 0}
-.bej-final .fc-entry{display:block;width:100%;white-space:normal;text-align:left;border-left:4px solid;margin:5px 0;overflow-wrap:anywhere}
+.bej-final .fc-entry-row[data-off] .fc-entry{border:1px dashed #71829a}
+.bej-final .fc-entry-row[data-off] small{color:#66dfcf}
+.bej-final .fc-entry-row{display:flex;align-items:center;gap:5px}
+.bej-final .fc-entry{display:block;min-width:0;width:100%;white-space:normal;text-align:left;border-left:4px solid;margin:5px 0;overflow-wrap:anywhere}
 .bej-final .fc-entry small{display:block;color:#b9cae1;margin-bottom:3px}
 .bej-final .fc-entry[aria-current=true]{background:#344d68;outline:1px solid #80e8d6}
 .bej-final .fc-picture img{width:100%;max-height:140px;object-fit:contain}
@@ -77,6 +80,7 @@ dialog.bej-final{width:100vw;height:100dvh;max-width:none;max-height:none;box-si
 .bej-final .fc-presenter[data-split=true] video{object-fit:cover}
 .bej-final .fc-ass{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
 .bej-final .fc-caption,.bej-final .fc-pattern,.bej-final .fc-banner{position:absolute;left:50%;width:max-content;paint-order:stroke fill}
+.bej-final .fc-caption > span{font:inherit;color:inherit;overflow-wrap:normal}
 .bej-final .fc-pattern{top:160px;transform:translateX(-50%);background:#1b1b1b;font-size:48px;padding:3px}
 .bej-final .fc-banner{padding:12px;transform:translate(-50%,-50%);line-height:1.35}
 .bej-final .fc-guides{position:absolute;inset:12% 12% auto 10%;border:5px dashed #67ffdc;box-shadow:0 0 0 2000px #00101c44}
@@ -103,12 +107,23 @@ dialog.bej-final{width:100vw;height:100dvh;max-width:none;max-height:none;box-si
 .bej-final .fc-tools{display:flex;gap:4px;flex-wrap:wrap}
 .bej-final .fc-cue button{font-size:12px;padding:6px;white-space:normal;overflow-wrap:anywhere}
 .bej-final .fc-tools button{flex:auto}
+.bej-final .fc-options:has(.fc-media-option){max-height:min(42vh,330px);grid-template-columns:minmax(0,1fr)}
+.bej-final .fc-media-option{display:grid;grid-template-columns:68px minmax(0,1fr);gap:8px;align-items:center;text-align:left}
+.bej-final .fc-media-option small{display:block;color:#c6d6e9;margin-top:3px;font-size:11px}
+.bej-final .fc-media-option strong{color:#66dfcf}
+.bej-final .fc-thumb{display:grid;place-items:center;width:68px;height:62px;background:#080f19;border-radius:5px;text-align:center}
+.bej-final .fc-thumb :is(img,video){width:68px;height:62px;object-fit:contain;pointer-events:none}
+@media (hover:hover) and (min-width:800px){
+  .bej-final .fc-thumb:hover :is(img,video){position:fixed;z-index:100;left:50%;top:50%;transform:translate(-50%,-50%);width:min(38vw,420px);height:min(70vh,480px);background:#080f19;border:1px solid #71829a;border-radius:10px;box-shadow:0 12px 40px #0009}
+}
 .bej-final .fc-options{display:grid;gap:5px;font-size:12px;max-height:175px;overflow:auto}
 
 .bej-final .fc-cue-summary{font-size:12px;line-height:1.55;color:#d2def0}
 .bej-final .fc-cue-summary strong{font-size:13px;color:#f4cf72}
 .bej-final .fc-cue-summary b{display:inline-block;margin-left:5px;border:1px solid #fff;border-radius:3px;width:12px;height:12px}
-.bej-final .fc-project aside:has(.fc-cue){padding:8px}
+.bej-final .fc-project aside[aria-label="Propriedades"]{padding:8px;scroll-padding-top:50px}
+.bej-final .fc-property-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;position:sticky;top:-8px;z-index:3;background:#192537;padding:8px 0;margin:-8px 0 6px;border-bottom:1px solid #364761}
+.bej-final .fc-property-tabs button[aria-pressed=true]{background:#63ded0;color:#102537;border-color:#63ded0}
 .bej-final .fc-project .fc-cue{margin-top:0}
 .bej-final .fc-cue .fc-tools button{padding:5px;font-size:12px}
 
@@ -127,4 +142,8 @@ dialog.bej-final{width:100vw;height:100dvh;max-width:none;max-height:none;box-si
 .bej-final .fc-render progress{width:100%;accent-color:#62ded0}
 .bej-final .fc-render footer{margin-top:20px;justify-content:flex-end}
 .bej-final .fc-render [role=alert]{color:#ffbaba}
+.bej-final .fc-asset .fc-lock{margin-left:auto}
+.bej-final .fc-strip .fc-block[data-broll][data-locked=true]{cursor:pointer}
+.bej-final .fc-block[data-locked=true] svg{flex:none;margin-left:3px;pointer-events:none}
+.bej-final .fc-properties input:disabled{opacity:.65;cursor:not-allowed}
 `;

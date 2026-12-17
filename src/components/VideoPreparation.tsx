@@ -1,3 +1,7 @@
+import {SilenceSliders} from "./SilenceControls";
+import {CaptionMargins} from "./CaptionMargins";
+import {BrollLock,TapeButton} from "./BrollProperties";
+import {patchBroll} from "./brollTiming";
 import type {FinalMarks} from "./projectTracks";
 import { FinalCutEditor } from "./FinalCutEditor";
 import { extractHighlights, normalizeTimelineCuts, normalizeFinalManualCuts, toVideoProject, type VideoProject, type VideoImageOverlay, type VideoTextOverlay, type SubtitleSafeArea } from "../services/videoProject";
@@ -69,9 +73,12 @@ interface Production {
   revision?: number;
   cuts?: VideoProject["cuts"];
   localVideoFilename?: string;
+  transitionClips?:VideoProject["transitionClips"];
+  zoomClips?:VideoProject["zoomClips"];
   imageOverlays?: VideoImageOverlay[];
   textOverlays?: VideoTextOverlay[];
   timelineCuts?: {startSeconds:number;endSeconds:number}[];
+  edgeFades?:VideoProject["edgeFades"];
   finalMarks?:FinalMarks;
   finalManualCuts?: {startSeconds:number;endSeconds:number}[];
   silenceSettings?: SilenceSettings;
@@ -83,7 +90,7 @@ interface Production {
 interface CutCandidate { id: number; recognized: string; start: number; end: number; similarity: number; }
 interface CutProposal { id: number; phrase: string; candidates: CutCandidate[]; }
 interface CutSelection { id: number; candidateId: number; approved: boolean; }
-interface SubtitleCue {start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number;}
+interface SubtitleCue {transitions?:import("../../scripts/bej-transitions.mjs").LinkedTransitions;start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number;}
 interface EnvironmentDiagnostic {ok:boolean;checks:{key:string;status:"ok"|"warning"|"error";message:string}[];}
 function formatOverlayTime(seconds:number):string {
   const units=Math.round(Math.max(0,seconds)*10000);
@@ -136,7 +143,7 @@ function formatTimelineTime(seconds:number):string {
   const sec=Number.isInteger(s)?String(s).padStart(2,"0"):s.toFixed(3).padStart(6,"0").replace(/0$/,"");
   return [String(h).padStart(2,"0"),String(m).padStart(2,"0"),sec].join(":");
 }
-function OverlayStartTime({seconds,onCommit,onInvalid}:{seconds:number;onCommit:(seconds:number)=>void;onInvalid:()=>void}) {
+function OverlayStartTime({seconds,onCommit,onInvalid,disabled}:{disabled?:boolean;seconds:number;onCommit:(seconds:number)=>void;onInvalid:()=>void}) {
   const [draft,setDraft]=useState(()=>formatTimelineTime(seconds));
   useEffect(()=>setDraft(formatTimelineTime(seconds)),[seconds]);
   function commit(){
@@ -146,7 +153,7 @@ function OverlayStartTime({seconds,onCommit,onInvalid}:{seconds:number;onCommit:
     setDraft(formatTimelineTime(parsed));
     onCommit(parsed);
   }
-  return <input type="text" inputMode="numeric" aria-label="Início do B-roll em horas minutos e segundos" placeholder="00:00:15" value={draft} onChange={event=>{
+  return <input disabled={disabled} type="text" inputMode="numeric" aria-label="Início do B-roll em horas minutos e segundos" placeholder="00:00:15" value={draft} onChange={event=>{
     const next=event.target.value;
     setDraft(next);
     // Commit only on blur/Enter. Updating the parent on each keystroke
@@ -323,6 +330,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [usagePatternStart, setUsagePatternStart] = useState(0);
   const [usagePatternStartText, setUsagePatternStartText] = useState("00:00");
   const [usagePatternDuration, setUsagePatternDuration] = useState(5);
+  const [transitionClips,setTransitionClips]=useState<NonNullable<VideoProject["transitionClips"]>>([]);
+  const [zoomClips,setZoomClips]=useState<NonNullable<VideoProject["zoomClips"]>>([]);
   const [imageOverlays, setImageOverlays] = useState<VideoImageOverlay[]>([]);
   // Keep editor state out of the exported project, including repeated uses of one file.
   const [brollRows,setBrollRows]=useState<{id:string;open:boolean}[]>([]);
@@ -346,12 +355,13 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [overlayPreviewMode,setOverlayPreviewMode] = useState<"composition"|"temporal">("composition");
   const [overlayPreviewSeconds,setOverlayPreviewSeconds] = useState(0);
   const [selectedOverlayIndex,setSelectedOverlayIndex] = useState<number|null>(null);
-  const [subtitleSafeArea,setSubtitleSafeArea] = useState<SubtitleSafeArea>({preset:"universal",bottomPercent:28});
+  const [subtitleSafeArea,setSubtitleSafeArea] = useState<SubtitleSafeArea>({preset:"universal",bottomPercent:25});
   const [showSafeAreaGuide,setShowSafeAreaGuide] = useState(true);
   const safeAreaForRender = horizontal ? {} : {subtitleSafeArea};
   const [overlayGridVisible,setOverlayGridVisible] = useState(true);
   const [timelineCuts,setTimelineCuts] = useState<{startSeconds:number;endSeconds:number}[]>([]);
   const [editorOpen,setEditorOpen]=useState<"original"|"final">();
+  const [edgeFades,setEdgeFades]=useState<VideoProject["edgeFades"]>();
   const [finalMarks,setFinalMarks]=useState<FinalMarks>();
   const [finalManualCuts,setFinalManualCuts] = useState<{startSeconds:number;endSeconds:number}[]>([]);
   const [finalCutStart,setFinalCutStart] = useState("00:00:00.000");
@@ -382,7 +392,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [onlyUsedMedia,setOnlyUsedMedia]=useState(false);
   const mediaUseCounts=useMemo(()=>{
     const counts=new Map<string,number>();
-    for(const {filename} of imageOverlays)counts.set(filename,(counts.get(filename)??0)+1);
+    for(const {filename,timelineEnabled} of imageOverlays)if(timelineEnabled!==false)counts.set(filename,(counts.get(filename)??0)+1);
     return counts;
   },[imageOverlays]);
   const usedMedia=useMemo(()=>localImages.filter(name=>mediaUseCounts.has(name)),[localImages,mediaUseCounts]);
@@ -419,7 +429,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [phraseStart,setPhraseStart]=useState<number|null>(null);
   const [onlyPhrases,setOnlyPhrases]=useState(false);
   const phraseStarts=useMemo(()=>new Set(textOverlays.filter(item=>item.linkedToCue).map(item=>item.startSeconds)),[textOverlays]);
-  const brollStarts=useMemo(()=>new Set(imageOverlays.map(item=>item.startSeconds)),[imageOverlays]);
+  const brollStarts=useMemo(()=>new Set(imageOverlays.filter(i=>i.timelineEnabled!==false).map(item=>item.startSeconds)),[imageOverlays]);
   const visibleCues=useMemo(()=>subtitleCues
     .map((cue,index)=>({cue,index}))
     .filter(({cue,index})=>(!searchMatches||searchMatches.has(index)||index===editingMatch)
@@ -644,7 +654,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   }
 
   function updateOverlay(index: number, patch: Partial<VideoImageOverlay>) {
-    setImageOverlays(current => current.map((item, i) => i === index ? { ...item, ...patch } : item));
+    setImageOverlays(current => current.map((item, i) => i === index ? patchBroll(item,patch) : item));
   }
   function addOverlay(name: string, element = false) {
     const row={id:crypto.randomUUID(),open:true};
@@ -726,11 +736,11 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       usagePattern,
       usagePatternStart,
       usagePatternDuration,
-      imageOverlays,
+      transitionClips,zoomClips,imageOverlays,
       textOverlays,
       ...safeAreaForRender,
       timelineCuts: validCuts,
-      finalMarks,finalManualCuts:normalizeFinalManualCuts(finalManualCuts),
+      edgeFades,finalMarks,finalManualCuts:normalizeFinalManualCuts(finalManualCuts),
       silenceSettings,
       skipSilenceCuts,silenceReview,
       correctedSubtitles: editingImportedSubtitles?subtitleCues:importedSubtitleReview ?? existing?.correctedSubtitles,
@@ -763,11 +773,11 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     setUsagePatternStart(entry.usagePatternStart ?? 0);
     setUsagePatternStartText(formatMinutesSeconds(entry.usagePatternStart ?? 0));
     setUsagePatternDuration(entry.usagePatternDuration ?? 5);
-    loadBrolls(entry.imageOverlays ?? []);
+    setTransitionClips(entry.transitionClips??[]);setZoomClips(entry.zoomClips??[]);loadBrolls(entry.imageOverlays ?? []);
     setTextOverlays(entry.textOverlays ?? []);
     setSubtitleSafeArea(entry.subtitleSafeArea ?? {preset:"legacy",bottomPercent:13});
     setTimelineCuts(entry.timelineCuts ?? []);
-    setFinalMarks(entry.finalMarks);setFinalManualCuts(entry.finalManualCuts ?? []);
+    setEdgeFades(entry.edgeFades);setFinalMarks(entry.finalMarks);setFinalManualCuts(entry.finalManualCuts ?? []);
     setSilenceSettings(entry.silenceSettings ?? {...LEGACY_SILENCE_DEFAULTS});
     setSilenceReview(entry.silenceReview);
     setSkipSilenceCuts(entry.skipSilenceCuts === true);
@@ -846,7 +856,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       if(importedCues.some(cue=>!cue.text.trim())){setError("Há legendas importadas vazias. Revise o JSON antes de gerar.");return;}
       setGenerating(true);setTimings(null);setError("");setMessage("Renderizando diretamente com as legendas revisadas do JSON, sem Whisper...");
       try{
-        const response=await requestReviewedRender(true,{forceRender,intentionId,script,cues:importedCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,finalMarks,silenceSettings,silenceReview,skipSilenceCuts});
+        const response=await requestReviewedRender(true,{forceRender,intentionId,script,cues:importedCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,transitionClips,zoomClips,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,edgeFades,finalMarks,silenceSettings,silenceReview,skipSilenceCuts});
         const result:{ok?:boolean;file?:string;note?:string;error?:string;summary?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização com legendas importadas.");
         setTimings(result.timings??null);
@@ -867,7 +877,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ forceRender, intentionId, script, customCuts:selections.length?customCuts:"", selections, usagePattern, usagePatternStart, usagePatternDuration, imageOverlays, textOverlays, ...safeAreaForRender, timelineCuts, finalManualCuts, finalMarks, silenceSettings, reviewSubtitles,silenceReview,skipSilenceCuts })
+        body: JSON.stringify({ forceRender, intentionId, script, customCuts:selections.length?customCuts:"", selections, usagePattern, usagePatternStart, usagePatternDuration, transitionClips,zoomClips,imageOverlays, textOverlays, ...safeAreaForRender, timelineCuts, finalManualCuts, edgeFades, finalMarks, silenceSettings, reviewSubtitles,silenceReview,skipSilenceCuts })
       });
       const result: { ok?: boolean; review?: boolean; cues?: SubtitleCue[]; previewUrl?: string; error?: string; file?: string; note?: string; summary?:string;timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
@@ -926,7 +936,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     if(!subtitleCues.length)return;
     setGenerating(true);setTimings(null);setError("");setMessage("Renderizando com as legendas revisadas (sem repetir Whisper)...");
     try{
-      const response=await requestReviewedRender(editingImportedSubtitles,{forceRender,intentionId,script,cues:subtitleCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,finalMarks,silenceSettings,silenceReview,skipSilenceCuts});
+      const response=await requestReviewedRender(editingImportedSubtitles,{forceRender,intentionId,script,cues:subtitleCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,transitionClips,zoomClips,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,edgeFades,finalMarks,silenceSettings,silenceReview,skipSilenceCuts});
       const result:{ok?:boolean;file?:string;error?:string;corrections?:string;summary?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
       try{persistCorrectedSubtitles(subtitleCues);}catch(error){
@@ -987,8 +997,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       ?importedSubtitleReview:subtitleCues.length?subtitleCues:importedSubtitleReview??entry?.correctedSubtitles;
     const data={
       ...entry,...identity(entry),intentionId,title:title.trim(),script,customCuts,usagePattern,usagePatternStart,
-      usagePatternDuration,imageOverlays,textOverlays,subtitleSafeArea:horizontal?undefined:subtitleSafeArea,
-      timelineCuts:validCuts,finalManualCuts,finalMarks,silenceSettings,silenceReview,skipSilenceCuts,correctedSubtitles
+      usagePatternDuration,transitionClips,zoomClips,imageOverlays,textOverlays,subtitleSafeArea:horizontal?undefined:subtitleSafeArea,
+      timelineCuts:validCuts,finalManualCuts,edgeFades,finalMarks,silenceSettings,silenceReview,skipSilenceCuts,correctedSubtitles
     };
     if(!entry||Object.entries(data).some(([key,value])=>JSON.stringify(value)!==JSON.stringify(entry[key as keyof Production]))){
       data.updatedAt=new Date().toISOString();
@@ -1028,11 +1038,11 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       setUsagePatternStart(incoming.usagePatternStart ?? 0);
       setUsagePatternStartText(formatMinutesSeconds(incoming.usagePatternStart ?? 0));
       setUsagePatternDuration(incoming.usagePatternDuration ?? 5);
-      loadBrolls(incoming.imageOverlays ?? []);
+      setTransitionClips(incoming.transitionClips??[]);setZoomClips(incoming.zoomClips??[]);loadBrolls(incoming.imageOverlays ?? []);
       setTextOverlays(incoming.textOverlays ?? []);
     setSubtitleSafeArea(incoming.subtitleSafeArea ?? {preset:"legacy",bottomPercent:13});
       setTimelineCuts(incoming.timelineCuts ?? []);
-      setFinalMarks(incoming.finalMarks);setFinalManualCuts(incoming.finalManualCuts ?? []);
+      setEdgeFades(incoming.edgeFades);setFinalMarks(incoming.finalMarks);setFinalManualCuts(incoming.finalManualCuts ?? []);
       resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);
       setImportedSubtitleReview(incoming.correctedSubtitles?.length ? incoming.correctedSubtitles.map(cue=>({...cue})) : null);
     setSilenceSettings(incoming.silenceSettings ?? {...LEGACY_SILENCE_DEFAULTS});
@@ -1088,7 +1098,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
           <button type="button" className="secondary-button" disabled={generating||transcribingOriginal}
             onClick={()=>setEditorOpen("original")}>Abrir editor visual (experimental)</button>
-          {editorOpen==="original"&&<FinalCutEditor original onMarks={setFinalMarks} intentionId={intentionId} onSilences={setSilenceReview} onImages={setImageOverlays} onJson={exportJson}
+          {editorOpen==="original"&&<FinalCutEditor original onSettings={setSilenceSettings} onSkipSilences={setSkipSilenceCuts} onEdges={setEdgeFades} onMarks={setFinalMarks} intentionId={intentionId} onSilences={setSilenceReview} onArea={setSubtitleSafeArea} onImages={(images,clips,transitions)=>{setImageOverlays(images);setZoomClips(clips);setTransitionClips(transitions);}} onJson={exportJson}
             onReview={patch=>{
               if(patch.correctedSubtitles){
                 if(!editingImportedSubtitles)resetSubtitleHistory();
@@ -1100,9 +1110,9 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               if(patch.textOverlays)setTextOverlays(patch.textOverlays);
               if(patch.imageOverlays)setImageOverlays(patch.imageOverlays);
             }}
-            project={{title,script,subtitleSafeArea,imageOverlays,textOverlays,usagePattern,usagePatternStart,usagePatternDuration,
+            project={{title,script,subtitleSafeArea,transitionClips,zoomClips,imageOverlays,textOverlays,usagePattern,usagePatternStart,usagePatternDuration,
               correctedSubtitles:editingImportedSubtitles?subtitleCues:importedSubtitleReview??subtitleCues,
-              finalMarks,timelineCuts,finalManualCuts,customCuts,silenceSettings,silenceReview,skipSilenceCuts,
+              edgeFades,finalMarks,timelineCuts,finalManualCuts,customCuts,silenceSettings,silenceReview,skipSilenceCuts,
               cuts:relevant.find(item=>item.id===selectedId)?.cuts,
               approved:proposals.flatMap(proposal=>{
                 const choice=selections.find(item=>item.id===proposal.id&&item.approved);
@@ -1141,7 +1151,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <p>{horizontal ? "Cole o roteiro do vídeo horizontal ou gere um roteiro a partir da gravação com Whisper." : "Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção."}</p>
         <label htmlFor="bej-video-existing">{horizontal ? "Produções deste vídeo" : "Produções desta intenção"}</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
-          if (!event.target.value) { draftIdentity.current=null; resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);setImportedSubtitleReview(null);setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false);setSilenceReview(undefined); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); loadBrolls([]); setTextOverlays([]); setSubtitleSafeArea({preset:"universal",bottomPercent:28}); setTimelineCuts([]); setFinalMarks(undefined);setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
+          if (!event.target.value) { draftIdentity.current=null; resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);setImportedSubtitleReview(null);setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false);setSilenceReview(undefined); setCustomCuts(""); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setTransitionClips([]);setZoomClips([]);loadBrolls([]); setTextOverlays([]); setSubtitleSafeArea({preset:"universal",bottomPercent:25}); setTimelineCuts([]); setEdgeFades(undefined);setFinalMarks(undefined);setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
         }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
           <option value="">Nova produção</option>
@@ -1175,14 +1185,14 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
 <h3>📱 Área segura das legendas · Shorts / TikTok / Reels</h3>
 <p>Reserve espaço para os controles das plataformas. As guias são apenas visuais e não aparecem no MP4. Projetos antigos preservam a posição original.</p>
 <div style={{display:"flex",gap:"1rem",flexWrap:"wrap",alignItems:"center"}}>
-<label>Preset <select value={subtitleSafeArea.preset} onChange={event=>{const preset=event.target.value as SubtitleSafeArea["preset"];const margins={legacy:13,universal:28,youtube:25,tiktok:30,instagram:20,custom:subtitleSafeArea.bottomPercent};setSubtitleSafeArea({preset,bottomPercent:margins[preset]});}} style={{display:"block"}}>
+<label>Preset <select value={subtitleSafeArea.preset} onChange={event=>{const preset=event.target.value as SubtitleSafeArea["preset"];const margins={legacy:13,universal:25,youtube:25,tiktok:30,instagram:20,custom:subtitleSafeArea.bottomPercent};setSubtitleSafeArea({preset,bottomPercent:margins[preset]});}} style={{display:"block"}}>
 <option value="universal">Universal (recomendado)</option><option value="youtube">YouTube Shorts</option><option value="tiktok">TikTok</option><option value="instagram">Instagram Reels</option><option value="legacy">Original (sem ajuste)</option><option value="custom">Personalizado</option></select></label>
-<label>Margem inferior: {subtitleSafeArea.bottomPercent}% <input type="range" min={10} max={40} step={1} value={subtitleSafeArea.bottomPercent} onChange={event=>setSubtitleSafeArea({preset:"custom",bottomPercent:Number(event.target.value)})} style={{display:"block"}}/></label>
+<CaptionMargins area={subtitleSafeArea} change={setSubtitleSafeArea}/>
 <label><input type="checkbox" checked={showSafeAreaGuide} onChange={event=>setShowSafeAreaGuide(event.target.checked)}/> Mostrar guias</label></div>
 <div role="img" aria-label="Simulação da área segura vertical 9:16" style={{width:"162px",height:"288px",position:"relative",background:"#182B3C",borderRadius:"9px",overflow:"hidden",marginTop:"0.75rem",border:"2px solid #8899aa"}}>
 <div style={{position:"absolute",inset:0,display:"grid",placeItems:"center",color:"#cbd5e1",fontSize:"12px"}}>Vídeo 9:16</div>
-{showSafeAreaGuide&&<><div style={{position:"absolute",top:0,left:0,right:0,height:"10%",background:"rgba(225,70,70,.35)"}}/><div style={{position:"absolute",right:0,top:"15%",bottom:0,width:"16%",background:"rgba(225,70,70,.35)"}}/><div style={{position:"absolute",bottom:0,left:0,right:0,height:subtitleSafeArea.bottomPercent+"%",background:"rgba(225,70,70,.35)"}}/></>}
-<div style={{position:"absolute",bottom:(subtitleSafeArea.bottomPercent+2)+"%",left:"8%",right:"20%",textAlign:"center",color:"white",fontWeight:700,fontSize:"11px",textShadow:"0 1px 3px black"}}>Legenda de exemplo</div></div>
+{showSafeAreaGuide&&subtitleSafeArea.preset!=="legacy"&&<div style={{position:"absolute",top:(subtitleSafeArea.topPercent??10)+"%",left:(subtitleSafeArea.leftPercent??5)+"%",right:(subtitleSafeArea.rightPercent??20)+"%",bottom:subtitleSafeArea.bottomPercent+"%",border:"1px dashed #67ffdc",boxShadow:"0 0 0 400px #e1464659"}}/>}
+<div style={{position:"absolute",bottom:(subtitleSafeArea.bottomPercent+2)+"%",left:(subtitleSafeArea.leftPercent??5)+"%",right:(subtitleSafeArea.rightPercent??20)+"%",textAlign:"center",color:"white",fontWeight:700,fontSize:"11px",textShadow:"0 1px 3px black"}}>Legenda de exemplo</div></div>
 <small>Medidas aproximadas e ajustáveis. A margem afeta legendas renderizadas, não cortes nem áudio.</small></section></details>}
         <details className="bej-studio-fold"><summary><span>📝 Frases sobrepostas</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Frases sobrepostas" style={{margin:"1rem 0",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>📝 Frases sobrepostas · {horizontal ? "16:9" : "9:16"}</h3>
@@ -1292,23 +1302,27 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           {imageOverlays.map((overlay,index)=>{
             const row=brollRows[index];
             return <div key={row.id} style={{borderTop:"1px solid #777",marginTop:"0.5rem"}}>
+              <div style={{display:"flex",alignItems:"center",gap:8}}>
               <button type="button" aria-expanded={row.open} aria-controls={"broll-"+row.id} onClick={()=>toggleBrollRow(index)}
                 style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",gap:"0.5rem",padding:"0.75rem 0",background:"transparent",color:"inherit",border:0,textAlign:"left",cursor:"pointer"}}>
                 <span style={{minWidth:0,overflowWrap:"anywhere",whiteSpace:"normal"}}>
                   <strong>{index+1}. {overlay.filename}</strong>
-                  <small style={{display:"block",marginTop:"0.25rem"}}>Início {formatTimelineTime(overlay.startSeconds)} · Duração {overlay.durationSeconds} s</small>
+                  <small style={{display:"block",marginTop:"0.25rem"}}>{overlay.timelineEnabled===false&&"Fora da fita · "}Início {formatTimelineTime(overlay.startSeconds)} · Duração {overlay.durationSeconds} s</small>
                   {!localImages.includes(overlay.filename)&&<small>Verifique se a mídia existe neste computador.</small>}
                 </span>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{flexShrink:0,transform:row.open?"rotate(180deg)":"none",transition:"transform .15s ease"}}>
                   <path d="m6 9 6 6 6-6"/>
                 </svg>
               </button>
+              <TapeButton item={overlay} index={index} toggle={()=>updateOverlay(index,{timelineEnabled:overlay.timelineEnabled===false})}/>
+              <BrollLock item={overlay} index={index} toggle={()=>updateOverlay(index,{timelineLocked:!overlay.timelineLocked})}/>
+              </div>
               <div id={"broll-"+row.id} hidden={!row.open}>
 
 
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "0.5rem" }}>
-              <label>Início (hh:mm:ss)<OverlayStartTime seconds={overlay.startSeconds} onCommit={seconds => { updateOverlay(index, { startSeconds: seconds }); setError(""); }} onInvalid={() => setError("Início do B-roll inválido. Use hh:mm:ss, por exemplo 00:03:15.")}/></label>
-              <label>Duração (s)<input type="number" min={0.1} max={600} step={0.1} value={overlay.durationSeconds} onChange={event => updateOverlay(index, { durationSeconds: Number(event.target.value) })} style={{ display: "block", width: "6rem" }}/></label>
+              <label>Início (hh:mm:ss)<OverlayStartTime disabled={overlay.timelineLocked||overlay.timelineEnabled===false} seconds={overlay.startSeconds} onCommit={seconds => { updateOverlay(index, { startSeconds: seconds }); setError(""); }} onInvalid={() => setError("Início do B-roll inválido. Use hh:mm:ss, por exemplo 00:03:15.")}/></label>
+              <label>Duração (s)<input type="number" min={0.1} max={600} step={0.1} disabled={overlay.timelineLocked||overlay.timelineEnabled===false} value={overlay.durationSeconds} onChange={event => updateOverlay(index, { durationSeconds: Number(event.target.value) })} style={{ display: "block", width: "6rem" }}/></label>
               <label>Modo<select value={overlay.layout ?? "overlay"} onChange={event => updateOverlay(index, { layout: event.target.value as "overlay" | "split" | "element", elementX: overlay.elementX ?? 50, elementY: overlay.elementY ?? 50, elementScale: overlay.elementScale ?? 100, elementOpacity: overlay.elementOpacity ?? 100, splitPercent: overlay.splitPercent ?? 40, splitPosition: horizontal ? (overlay.splitPosition === "left" || overlay.splitPosition === "right" ? overlay.splitPosition : "left") : (overlay.splitPosition === "top" || overlay.splitPosition === "bottom" ? overlay.splitPosition : "top") })} style={{display:"block"}}><option value="split">Split Screen</option><option value="overlay">B-roll tradicional</option>{/\.png$/i.test(overlay.filename) && <option value="element">Pos(X,Y)</option>}</select></label>
               {<label style={{display:"flex",alignItems:"center",gap:"0.4rem",alignSelf:"end"}}><input type="checkbox" checked={overlay.protectFromSilenceCuts !== false} onChange={event=>updateOverlay(index,{protectFromSilenceCuts:event.target.checked})}/> Preservar durante cortes de silêncio</label>}
                {overlay.layout === "element" ? <>
@@ -1352,10 +1366,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           <h3>✂️ Cortes de silêncio — última etapa da edição</h3>
           <p>Ao gerar o vídeo, o Studio reutiliza as etapas sem alterações. O BEJ gera primeiro um MP4 intermediário com B-roll, padrão de uso, legendas revisadas e frases sobrepostas. Depois aplica os cortes personalizados e de tesoura juntos sobre a linha do tempo original, gerando o segundo intermediário. Só então remove os silêncios, preservando a sincronização entre áudio e elementos já incorporados ao vídeo.</p>
           <label style={{display:"flex",gap:"0.5rem",alignItems:"center",marginBottom:"0.9rem"}}><input type="checkbox" checked={skipSilenceCuts} onChange={event=>setSkipSilenceCuts(event.target.checked)} /> Não cortar os silêncios</label>
-          {!skipSilenceCuts&&([["minSilence","Silêncio mínimo detectado",0.2,1.5],["minCut","Tempo mínimo removível",0.1,3],["margin","Margem preservada por lado",0.05,0.6]] as const).map(([key,label,min,max])=><label key={key} style={{display:"block",marginBottom:"0.8rem"}}>
-            {label}: <strong>{silenceSettings[key].toFixed(2)} s</strong>
-            <input type="range" min={min} max={max} step={0.05} value={silenceSettings[key]} onChange={event=>setSilenceSettings(current=>({...current,[key]:Number(event.target.value)}))} style={{display:"block",width:"100%"}} />
-          </label>)}
+          {!skipSilenceCuts&&<SilenceSliders settings={silenceSettings} change={setSilenceSettings}/>}
           <button type="button" onClick={()=>setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)})}>Restaurar padrão recomendado</button>
         </section></details>
         <p>Entrada: <code>videos/{intentionId}/{intentionId}.mp4</code>. Saída: <code>videos/{intentionId}/pilula-editado.mp4</code>.</p>
@@ -1443,17 +1454,19 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               <strong>Associar B-roll {brollStart!==null&&"em "+formatTimelineTime(brollStart)}</strong>
               <button type="button" className="secondary-button" onClick={()=>brollPicker.current?.close()}>Cancelar</button>
             </div>
-            <p>{imageOverlays.length?"Escolha uma mídia para alterar apenas o início. Salve a produção ou exporte o JSON para guardar a alteração.":"Configure uma mídia na seção B-roll — Imagens e vídeos."}</p>
+            <p>{imageOverlays.some(item=>!item.timelineLocked)?"Escolha uma mídia para alterar apenas o início. Salve a produção ou exporte o JSON para guardar a alteração.":
+              imageOverlays.length?"Todos os B-rolls estão travados. Destrave um para associá-lo.":"Configure uma mídia na seção B-roll — Imagens e vídeos."}</p>
             {brollStart!==null&&imageOverlays.map((item,i)=>{
-              const selected=item.startSeconds===brollStart;
+              if(item.timelineLocked)return null;
+              const selected=item.timelineEnabled!==false&&item.startSeconds===brollStart;
               return <button key={i} type="button" disabled={generating}
-                onClick={()=>{updateOverlay(i,{startSeconds:brollStart});brollPicker.current?.close();}}
+                onClick={()=>{updateOverlay(i,{startSeconds:brollStart,timelineEnabled:true});brollPicker.current?.close();}}
                 style={{display:"flex",alignItems:"center",gap:"0.75rem",width:"100%",padding:"0.6rem",marginTop:"0.45rem",borderRadius:"8px",textAlign:"left",cursor:"pointer",color:"inherit",background:"#0f172a",border:selected?"2px solid #4ade80":"1px solid #475569"}}>
                 {/\.(mp4|mov)$/i.test(item.filename)?<span style={{minWidth:"60px"}}>Vídeo</span>:
                   <img alt="" width="60" height="48" style={{objectFit:"contain"}} src={"http://127.0.0.1:4789/images/"+encodeURIComponent(intentionId)+"/"+encodeURIComponent(item.filename)}/>}
                 <span style={{overflowWrap:"anywhere",minWidth:0}}>
                   <strong>{i+1}. {item.filename}</strong><br/>
-                  <small>{selected?"Já começa aqui":formatTimelineTime(item.startSeconds)} · {item.durationSeconds} s</small>
+                  <small>{item.timelineEnabled===false?"Fora da fita":selected?"Já começa aqui":formatTimelineTime(item.startSeconds)} · {item.durationSeconds} s</small>
                 </span>
               </button>;
             })}
@@ -1598,7 +1611,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             <button type="button" className="secondary-button" onClick={()=>setEditorOpen("original")}>Editar marcas no rolo original</button>
           </section>:null}
           <button type="button" className="secondary-button" disabled={generating} onClick={()=>setEditorOpen("final")}>Abrir editor de cortes finais</button>
-          {editorOpen==="final"&&<FinalCutEditor intentionId={intentionId} cuts={finalManualCuts} originalMarks={finalMarks} onChange={setFinalManualCuts}
+          {editorOpen==="final"&&<FinalCutEditor intentionId={intentionId} cuts={finalManualCuts} edgeFades={edgeFades} originalMarks={finalMarks} onChange={setFinalManualCuts}
             onClose={()=>setEditorOpen(undefined)} onJson={exportJson}/>}
           <p>Etapa independente: os intervalos são removidos somente de <code>pilula-editado.mp4</code>, depois de concluída a renderização principal. O arquivo original é preservado.</p>
           <div style={{display:"flex",gap:"0.75rem",flexWrap:"wrap",alignItems:"end"}}>

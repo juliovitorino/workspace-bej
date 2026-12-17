@@ -139,3 +139,50 @@ test("final marks retain boundaries in JSON and combine with earlier cuts only a
  assert.deepEqual(simulationPlan(view,20,true,true,true).at(6),{next:15,elapsed:3});
  assert.deepEqual(projectFinalMarks(finalMarks.intervals,[{start:10,end:15},{start:3,end:5}],20),[{start:3,end:8}]);
 });
+
+test("hiding the silence lane frees space without changing simulation or other tracks",()=>{
+ const analysis={source:"original",minimum:.5,intervals:[{start:1,end:8}]};
+ const visible=buildTracks(project,30,"original",report,analysis);
+ const hidden=buildTracks(project,30,"original",report,analysis,true);
+ assert.ok(visible.height>hidden.height);
+ assert.equal(hidden.offsets[5],hidden.offsets[6]);
+ assert.equal(hidden.offsets[4],visible.offsets[4]);
+ assert.deepEqual(hidden.items,visible.items);
+ assert.deepEqual(hidden.stats,visible.stats);
+ assert.deepEqual(simulationPlan(hidden,30,true,true).ranges,simulationPlan(visible,30,true,true).ranges);
+});
+
+test("free transitions can overlap independently of camera zoom, silences and cuts",()=>{
+ const effect={kind:"flash",startSeconds:4,durationSeconds:1,intensity:85,color:"#ffffff",audio:false};
+ const model=buildTracks({approved:[],imageOverlays:project.imageOverlays,
+  zoomClips:[{startSeconds:4,durationSeconds:2,effects:{startScale:120}}],
+  transitionClips:[effect,{...effect,kind:"in",startSeconds:4.4}]},10,"original");
+ assert.deepEqual(model.items.filter(b=>b.track===7).map(b=>[b.overlay,b.row]),[[2,0],[3,1]]);
+ assert.equal(simulationPlan(model,10,true,true,true).remaining,10);
+});
+
+test("transition lanes follow edits and exclude deleted or detached owners",()=>{
+ const fade={type:"fade",durationSeconds:.5,scope:"element",intensity:100,color:"#000000",audio:false};
+ const cue={...project.correctedSubtitles[0],transitions:{in:fade,out:fade}};
+ const image={...project.imageOverlays[0],transitions:{in:fade}};
+ const spans=(correctedSubtitles,imageOverlays=[])=>buildTracks({approved:[],correctedSubtitles,imageOverlays},10,"original")
+  .items.filter(b=>b.linked).map(b=>[b.start,b.end]);
+ assert.deepEqual(spans([cue]),[[.5,1],[4,4.5]]);
+ assert.deepEqual(spans([{...cue,start:2,end:6}]),[[1.5,2],[6,6.5]]);
+ assert.deepEqual(spans([], [image]),[[1.5,2]]);
+ assert.deepEqual(spans([], [{...image,timelineEnabled:false}]),[]);
+});
+
+test("silence simulation keeps free and linked fades and skips only unprotected pieces",()=>{
+ const fade={type:"fade",durationSeconds:.5,scope:"element",intensity:100,color:"#000000",audio:false};
+ const p={approved:[],silenceSettings:project.silenceSettings,
+  transitionClips:[{...fade,kind:"in",startSeconds:1}],
+  correctedSubtitles:[{text:"Oi",start:1.5,end:2,transitions:{in:fade,out:{...fade,scope:"frame"}}}],
+  imageOverlays:[{...project.imageOverlays[0],startSeconds:3.5,protectFromSilenceCuts:false,transitions:{in:fade}}]};
+ const m=buildTracks(p,8,"original",undefined,{source:"original",minimum:.5,intervals:[{start:0,end:4}]});
+ assert.deepEqual(m.stats.candidates,[{start:.1,end:1},{start:1.5,end:2},{start:2.5,end:3},{start:3.5,end:3.9}]);
+ assert.match(m.items.find(b=>b.pause).detail,/transição/);
+ const plan=simulationPlan(m,8,false,true);
+ assert.equal(plan.at(.3).next,1);
+ assert.equal(plan.at(1.25).next,1.25);
+});

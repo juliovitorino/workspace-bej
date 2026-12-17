@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from "react";
+import {transitionPlan} from "../../scripts/bej-transitions.mjs";
 import {projectFinalMarks,union} from "../../scripts/bej-silence-plan.mjs";
 import {simulationPlan,type buildTracks,type TrackProject} from "./projectTracks";
 
@@ -50,9 +51,13 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
   const before=simulationPlan(model,duration,true,!project.skipSilenceCuts);
   const projected=projectFinalMarks(finalMarks?.intervals??[],before.ranges,duration);
   const cuts=union([...projected,...legacy.map(c=>({start:c.startSeconds,end:c.endSeconds}))],before.remaining);
-  const estimate=before.remaining-cuts.reduce((sum,c)=>sum+(c.end-c.start),0);
+  const anchors=model.items.flatMap(b=>b.pause&&b.decision?.transition?
+    (b.parts??[]).map(p=>({start:p.start,transition:b.decision?.transition})):[]);
+  const plan=transitionPlan(duration,before.ranges,cuts,[...anchors,...(finalMarks?.intervals??[])],project.edgeFades);
+  const estimate=plan.length;
   const invalid=cues.findIndex(c=>!c.text.trim()||c.end>duration+.15);
   const problem=checkError||
+    (plan.effects.length>100?"Máximo de 100 transições por produção.":"")||
     (invalid>=0?"Confira o texto e o intervalo da legenda "+(invalid+1)+".":"")||
     (finalMarks&&finalMarks.source!==source?"As marcas de corte final pertencem a outra gravação.":"")||
     (!project.skipSilenceCuts&&model.stats?.pending.length?"Resolva as decisões de silêncio incompatíveis no rolo.":"")||
@@ -63,10 +68,10 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
     setJob(id);setError("");setProgress({stages:[]});setSeconds(0);
     try{
       const response=await fetch(studio+"/render-visual",{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({job:id,intentionId,editorSource:source,cues,approved,finalMarks,finalManualCuts:legacy,
+        body:JSON.stringify({job:id,intentionId,editorSource:source,cues,approved,edgeFades:project.edgeFades,finalMarks,finalManualCuts:legacy,
           script:project.script??"",timelineCuts:project.timelineCuts,usagePattern:project.usagePattern,
           usagePatternStart:project.usagePatternStart,usagePatternDuration:project.usagePatternDuration,
-          imageOverlays:project.imageOverlays,textOverlays:project.textOverlays,subtitleSafeArea:project.subtitleSafeArea,
+          transitionClips:project.transitionClips,zoomClips:project.zoomClips,imageOverlays:project.imageOverlays?.filter(i=>i.timelineEnabled!==false),textOverlays:project.textOverlays,subtitleSafeArea:project.subtitleSafeArea,
           silenceSettings:project.silenceSettings,silenceReview:project.silenceReview,skipSilenceCuts:!!project.skipSilenceCuts})});
       if(response.status===413)throw Error("A configuração supera o limite de 1 MB do Studio.");
       const data=await response.json();
@@ -96,8 +101,10 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
       <p>Mantenha o Studio e esta janela abertos.</p>
     </div>:<>
       {problem?<p role="alert">{problem}</p>:<>
+        {!!project.transitionClips?.length&&<p>Transições livres · {project.transitionClips.length} · Incluídas mesmo com a simulação desligada.</p>}
+        {!!plan.effects.length&&<p>Transições na cópia final · {plan.effects.length} · Duração limitada pelo espaço entre emendas.</p>}
         <p>Duração estimada <strong>{clock(estimate)}</strong></p>
-        <p>{cues.length} legendas · {project.imageOverlays?.length??0} B-rolls · {project.textOverlays?.length??0} frases</p>
+        <p>{cues.length} legendas · {project.imageOverlays?.filter(i=>i.timelineEnabled!==false).length??0} B-rolls · {project.zoomClips?.length??0} zooms · {project.textOverlays?.length??0} frases</p>
         <p>Cortes manuais · {(project.timelineCuts?.length??0)+approved.length}　 Marcas finais · {finalMarks?.intervals.length??0}</p>
         <p>Supressão de silêncios · {project.skipSilenceCuts?"desativada":clock(model.stats?.saved??0)}</p>
         {!!legacy.length&&<p>Inclui {legacy.length} corte(s) do MP4 editado, fora da simulação do rolo original.</p>}

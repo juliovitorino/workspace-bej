@@ -3,14 +3,47 @@ import type {VideoImageOverlay as Image} from "../services/videoProject";
 import {ms,parseBrollTime,validTiming} from "./brollTiming";
 
 type Props={
-  item:Image;duration:number;horizontal:boolean;
+  camera?:boolean;item:Image;duration:number;horizontal:boolean;
   change:(next:Image)=>void;begin:()=>void;finish:(cancel:boolean)=>void;
   notify:(message:string)=>void;
 };
 
-export function Field({label,value,commit}:{label:string;value:string;commit:(n:number)=>void}){
+export function LockIcon({locked}:{locked:boolean}){
+  return <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="4" y="10" width="16" height="12" rx="3"/>
+    <path d={locked?"M7 10V7a5 5 0 0 1 10 0v3":"M7 10V7a5 5 0 0 1 10 0"}/>
+    <path d="M12 15v2"/>
+  </svg>;
+}
+export function TapeButton({item,index,toggle}:{item:Image;index:number;toggle:()=>void}){
+  const off=item.timelineEnabled===false;
+  const label=(off?"Recolocar na fita":"Retirar da fita")+" · B-roll "+(index+1)+" · "+item.filename;
+  return <button type="button" className="fc-tape" aria-label={label} disabled={item.timelineLocked}
+    title={item.timelineLocked?"Destrave o B-roll para retirar da fita":label} onClick={toggle}
+    style={{display:"inline-grid",placeItems:"center",flex:"none",padding:6,borderRadius:6,
+      cursor:item.timelineLocked?"not-allowed":"pointer",opacity:item.timelineLocked?.45:1,
+      color:off?"#66dfcf":"inherit",background:"transparent",border:"1px solid #71829a"}}>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <rect x="2" y="5" width="20" height="14" rx="3"/><path d="M7 12h10"/>{off&&<path d="M12 7v10"/>}
+    </svg>
+  </button>;
+}
+export function BrollLock({item,index,toggle}:{item:Image;index:number;toggle:()=>void}){
+  if(item.timelineEnabled===false)return null;
+  const label=(item.timelineLocked?"Destravar":"Travar")+" tempos do B-roll "+(index+1)+" · "+item.filename;
+  return <button type="button" className="fc-lock" aria-label={label} title={label}
+    style={{display:"inline-grid",placeItems:"center",flex:"none",padding:6,borderRadius:6,cursor:"pointer",
+      color:item.timelineLocked?"#ffda81":"inherit",background:item.timelineLocked?"#493b21":"transparent",
+      border:"1px solid "+(item.timelineLocked?"#c69844":"#71829a")}}
+    aria-pressed={!!item.timelineLocked} onClick={toggle}>
+    <LockIcon locked={!!item.timelineLocked}/>
+  </button>;
+}
+
+export function Field({label,value,commit,disabled}:{disabled?:boolean;label:string;value:string;commit:(n:number)=>void}){
   const [draft,setDraft]=useState<string>();
-  return <label>{label}<input type="text" aria-label={label} value={draft??value}
+  return <label>{label}<input disabled={disabled} type="text" aria-label={label} value={draft??value}
     onChange={e=>setDraft(e.target.value)}
     onBlur={()=>{if(draft!==undefined&&draft!==value)commit(parseBrollTime(draft));setDraft(undefined);}}
     onKeyDown={e=>{
@@ -19,7 +52,7 @@ export function Field({label,value,commit}:{label:string;value:string;commit:(n:
     }}/></label>;
 }
 const clock=(t:number)=>new Date(Math.round(t*1000)).toISOString().slice(11,23);
-export function BrollProperties({item:v,duration,horizontal,change,begin,finish,notify}:Props){
+export function BrollProperties({camera,item:v,duration,horizontal,change,begin,finish,notify}:Props){
   function patch(values:Partial<Image>){change({...v,...values});}
   function timing(values:Partial<Image>){
     if(!validTiming({...v,...values},duration)){
@@ -42,9 +75,12 @@ export function BrollProperties({item:v,duration,horizontal,change,begin,finish,
   }
   const side=horizontal?(v.splitPosition==="right"?"right":"left"):(v.splitPosition==="bottom"?"bottom":"top");
   return <div className="fc-properties">
-    <Field label="Início" value={clock(v.startSeconds)} commit={startSeconds=>timing({startSeconds})}/>
-    <Field label="Fim" value={clock(v.startSeconds+v.durationSeconds)} commit={end=>timing({durationSeconds:ms(end-v.startSeconds)})}/>
-    <Field label="Duração (s)" value={v.durationSeconds.toFixed(3)} commit={durationSeconds=>timing({durationSeconds})}/>
+    {v.timelineEnabled===false&&<small>Fora da fita · Recoloque no início salvo ou associe a uma legenda.</small>}
+    {v.timelineLocked&&<small>Tempos travados. Destrave o cadeado para mover ou redimensionar.</small>}
+    <Field disabled={v.timelineLocked||v.timelineEnabled===false} label="Início" value={clock(v.startSeconds)} commit={startSeconds=>timing({startSeconds})}/>
+    <Field disabled={v.timelineLocked||v.timelineEnabled===false} label="Fim" value={clock(v.startSeconds+v.durationSeconds)} commit={end=>timing({durationSeconds:ms(end-v.startSeconds)})}/>
+    <Field disabled={v.timelineLocked||v.timelineEnabled===false} label="Duração (s)" value={v.durationSeconds.toFixed(3)} commit={durationSeconds=>timing({durationSeconds})}/>
+    {!camera&&<>
     <label>Modo<select aria-label="Modo" value={v.layout??"overlay"} onChange={e=>{
       const layout=e.target.value as Image["layout"];
       if(layout==="split")patch({layout,splitPosition:side,splitPercent:v.splitPercent??40});
@@ -75,6 +111,6 @@ export function BrollProperties({item:v,duration,horizontal,change,begin,finish,
         {v.blurBackground!==false&&slider("Desfoque","blurIntensity",0,100,65)}
       </>}
     </>}
-    <label><input type="checkbox" checked={v.protectFromSilenceCuts!==false} onChange={e=>patch({protectFromSilenceCuts:e.target.checked})}/> Proteger nos cortes de silêncio</label>
+    <label><input type="checkbox" checked={v.protectFromSilenceCuts!==false} onChange={e=>patch({protectFromSilenceCuts:e.target.checked})}/> Proteger nos cortes de silêncio</label></>}
   </div>;
 }
