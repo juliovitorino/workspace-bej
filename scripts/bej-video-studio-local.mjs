@@ -1,4 +1,4 @@
-import {linkedClips,linkedSpans,linkedFields,transition,transitionPlan,validateEdges,validateTransitionClips} from "./bej-transitions.mjs";
+import {transitionRanges,linkedClips,linkedSpans,linkedFields,transition,transitionPlan,validateEdges,validateTransitionClips} from "./bej-transitions.mjs";
 import {transitionArgs,clipFilters} from "./bej-transition-render.mjs";
 import {validateMotion,validateZooms} from "./bej-motion.mjs";
 import {motionFilter} from "./bej-motion-filter.mjs";
@@ -267,7 +267,7 @@ async function finalSilence(source,destination,settings,id,skipSilenceCuts=false
   const protectedRanges=protectedOverlays.filter(item=>item.protectFromSilenceCuts!==false).map(item=>({start:item.startSeconds,end:item.startSeconds+item.durationSeconds}));
   try{
    const args=["scripts/bej-video-silences.py",source,"--output",temp,"--report",report,"--min-silence",String(settings.minSilence),"--min-cut",String(settings.minCut),"--margin",String(settings.margin)];
-   if(protectedRanges.length){writeFileSync(rangesFile,JSON.stringify(protectedRanges),"utf-8");args.push("--protected-ranges",rangesFile);log("🛡️ Protegendo "+protectedRanges.length+" intervalo(s) de B-roll");}
+   if(protectedRanges.length){writeFileSync(rangesFile,JSON.stringify(protectedRanges),"utf-8");args.push("--protected-ranges",rangesFile);log("🛡️ Protegendo "+protectedRanges.length+" intervalo(s) de B-roll ou transição");}
    await run(python,args,"Corte final de silêncios");
   }finally{rmSync(rangesFile,{force:true});}
   const analysis=JSON.parse(readFileSync(report,"utf-8"));
@@ -334,8 +334,9 @@ async function renderIntermediates(x){
  const {id,preview,subtitles,scriptFile,cues,overlays,textOverlays=[],pattern,patternStart,patternDuration,customCuts,timelineCuts,silence,skipSilenceCuts,approvedFile,manuallyCut,subtitleSafeArea}=x;
  const format=id.startsWith("video-")?"16:9":"9:16";
  const duration=await videoDuration(preview);
- const transitions=clipFilters([...validateTransitionClips(x.transitionClips,duration),
-  ...linkedClips({correctedSubtitles:cues,imageOverlays:overlays,textOverlays},duration)]);
+ const transitionClips=validateTransitionClips(x.transitionClips,duration);
+ const project={correctedSubtitles:cues,imageOverlays:overlays,textOverlays,transitionClips};
+ const transitions=clipFilters([...transitionClips,...linkedClips(project,duration)]);
  const zooms=validateZooms(x.zoomClips);
  if(zooms.some(z=>z.startSeconds+z.durationSeconds>duration+.1))throw Error("Zoom fora da gravação.");
  const {cache}=x;
@@ -422,7 +423,12 @@ async function renderIntermediates(x){
   const report=approved.map(c=>({start:c.startSeconds,end:c.endSeconds,phrase:c.phrase}));
   writeFileSync(manuallyCut.replace(/\.mp4$/, ".manual-cuts.json"),JSON.stringify(report,null,2),"utf-8");
  }
- const ranges=remapImages(overlays,cuts).filter(item=>item.protectFromSilenceCuts!==false)
+ const protectedRanges=union([
+  ...overlays.filter(v=>v.protectFromSilenceCuts!==false)
+    .map(v=>({start:v.startSeconds,end:v.startSeconds+v.durationSeconds})),
+  ...transitionRanges(project,duration)
+ ],duration);
+ const ranges=remapImages(protectedRanges.map(({start,end})=>({startSeconds:start,durationSeconds:end-start})),cuts)
    .map(({startSeconds,durationSeconds})=>({startSeconds,durationSeconds}));
  const output=previewSeconds>0?join(folder,"pilula-teste.mp4"):productionPaths(id).output;
  const settings=skipSilenceCuts?null:{silence,ranges,tool:await cache.hash(join(root,"scripts/bej-video-silences.py"))};
@@ -432,8 +438,6 @@ async function renderIntermediates(x){
  const anchors=[];
  if((x.visual||review||marks)&&!skipSilenceCuts){
   const analysis=await originalSilences(cache,{input:preview,work:folder},timeline.source,silence.minSilence);
-  const protectedRanges=overlays.filter(v=>v.protectFromSilenceCuts!==false)
-    .map(v=>({start:v.startSeconds,end:v.startSeconds+v.durationSeconds}));
   const plan=silencePlan(analysis,duration,silence,manual,protectedRanges,review);
   if(plan.pending.length)throw Error("Há decisões de silêncio sem correspondência. Reanalise e confira as pausas no editor visual.");
   // Manual cuts are already burnt into intermediate 2. Project only surviving parts.

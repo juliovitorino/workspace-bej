@@ -111,3 +111,13 @@ export function elementAlpha(item,t,duration,enabled){
  const a=item.start??item.startSeconds,b=item.end??item.endSeconds??a+item.durationSeconds;
  return t>=a&&t<b?1:0;
 }
+
+// Free and linked blocks occupy recording time, even when only one layer fades.
+// Edge and splice effects run later on the surviving footage.
+export function transitionRanges(project,duration){
+ const owners=[...project.correctedSubtitles??[],...project.imageOverlays??[],...project.textOverlays??[]];
+ return [
+  ...(project.transitionClips??[]).map(c=>({start:c.startSeconds,end:Math.min(duration,c.startSeconds+c.durationSeconds)})),
+  ...owners.flatMap(item=>linkedSpans(item,duration).map(({start,end})=>({start,end})))
+ ];
+}

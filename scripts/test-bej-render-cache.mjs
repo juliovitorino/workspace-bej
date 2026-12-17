@@ -118,6 +118,8 @@ class WhisperModel:
  const keep={action:"keep"},remove={action:"remove",from:1.5,to:2.5};
  assert.ok(Math.abs(await renderPause(keep)-3.5)<.1);
  assert.ok(Math.abs(await renderPause(remove)-2.5)<.1);
+ const freeFade={kind:"in",startSeconds:1.6,durationSeconds:.4,color:"#000000",intensity:100,audio:false};
+ assert.ok(Math.abs(await renderPause(remove,{transitionClips:[freeFade]})-2.9)<.1);
  assert.ok(Math.abs(await renderPause(remove,{skipSilenceCuts:true})-3.5)<.1);
  await assert.rejects(renderPause({...keep,start:1.33}),/correspondência/);
  await assert.rejects(renderPause(keep,{silenceReview:{source:"0".repeat(64),decisions:[{...pause,...keep}]}}),/outra gravação/);

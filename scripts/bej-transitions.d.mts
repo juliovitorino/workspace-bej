@@ -18,3 +18,4 @@ export function linkedFields(item:unknown):{transitions?:LinkedTransitions};
 export function linkedSpans(item:Owner,duration:number): (Range&{side:Side;effect:LinkedFade})[];
 export function linkedClips(project:{correctedSubtitles?:Owner[];imageOverlays?:Owner[];textOverlays?:Owner[]},duration:number):(TransitionClip&{audioOnly:boolean})[];
 export function elementAlpha(item:Owner,time:number,duration:number,enabled:boolean):number;
+export function transitionRanges(project:Parameters<typeof linkedClips>[0] & {transitionClips?:TransitionClip[]},duration:number):Range[];

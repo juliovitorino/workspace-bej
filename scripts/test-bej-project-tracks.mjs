@@ -172,3 +172,17 @@ test("transition lanes follow edits and exclude deleted or detached owners",()=>
  assert.deepEqual(spans([], [image]),[[1.5,2]]);
  assert.deepEqual(spans([], [{...image,timelineEnabled:false}]),[]);
 });
+
+test("silence simulation keeps free and linked fades and skips only unprotected pieces",()=>{
+ const fade={type:"fade",durationSeconds:.5,scope:"element",intensity:100,color:"#000000",audio:false};
+ const p={approved:[],silenceSettings:project.silenceSettings,
+  transitionClips:[{...fade,kind:"in",startSeconds:1}],
+  correctedSubtitles:[{text:"Oi",start:1.5,end:2,transitions:{in:fade,out:{...fade,scope:"frame"}}}],
+  imageOverlays:[{...project.imageOverlays[0],startSeconds:3.5,protectFromSilenceCuts:false,transitions:{in:fade}}]};
+ const m=buildTracks(p,8,"original",undefined,{source:"original",minimum:.5,intervals:[{start:0,end:4}]});
+ assert.deepEqual(m.stats.candidates,[{start:.1,end:1},{start:1.5,end:2},{start:2.5,end:3},{start:3.5,end:3.9}]);
+ assert.match(m.items.find(b=>b.pause).detail,/transição/);
+ const plan=simulationPlan(m,8,false,true);
+ assert.equal(plan.at(.3).next,1);
+ assert.equal(plan.at(1.25).next,1.25);
+});

@@ -1,4 +1,4 @@
-import {clipNames,linkedSpans,type Side} from "../../scripts/bej-transitions.mjs";
+import {clipNames,transitionRanges,linkedSpans,type Side} from "../../scripts/bej-transitions.mjs";
 import {silencePlan,union,type SilenceDecision} from "../../scripts/bej-silence-plan.mjs";
 import type { VideoProject } from "../services/videoProject";
 
@@ -38,13 +38,17 @@ const seconds=(ranges:Range[])=>ranges.reduce((sum,r)=>sum+r.end-r.start,0);
 function analyzeRanges(p:TrackProject,duration:number,analysis:SilenceAnalysis){
 
   const manual=union([...(p.timelineCuts??[]).map(c=>({start:c.startSeconds,end:c.endSeconds})),...p.approved],duration);
-  const protectedRanges=union((p.imageOverlays??[]).filter(i=>i.timelineEnabled!==false&&i.protectFromSilenceCuts!==false)
+  const brolls=union((p.imageOverlays??[]).filter(i=>i.timelineEnabled!==false&&i.protectFromSilenceCuts!==false)
     .map(i=>({start:i.startSeconds,end:i.startSeconds+i.durationSeconds})),duration);
+  const transitions=union(transitionRanges(p,duration),duration);
+  const protectedRanges=union([...brolls,...transitions],duration);
   const {rows,pending}=silencePlan(analysis,duration,p.silenceSettings!,manual,protectedRanges,p.silenceReview,p.skipSilenceCuts);
   const candidates:Range[]=[];
   let eligible=0,protectedCount=0;
   const blocks=rows.map(({pause,parts,decision},i)=>{
-    const safe=protectedRanges.some(r=>r.start<pause.end&&pause.start<r.end);
+    const overlaps=(r:Range)=>r.start<pause.end&&pause.start<r.end;
+    const reasons=[brolls.some(overlaps)&&"B-roll",transitions.some(overlaps)&&"transição"].filter(Boolean);
+    const safe=reasons.length>0;
     if(safe)protectedCount++;
     if(parts.length)eligible++;
     candidates.push(...parts);
@@ -65,7 +69,7 @@ function analyzeRanges(p:TrackProject,duration:number,analysis:SilenceAnalysis){
     }
     if(cursor<pause.end)stops.push(kept+" "+pct(cursor)+" 100%");
     const label="Silêncio "+(i+1)+(safe?" · Proteção":"")+(decision?.action==="keep"?" · Manter":decision?.action==="remove"?" · Manual":parts.length?" · Candidato":" · Preservado");
-    const detail=[safe?"Há proteção de B-roll neste intervalo.":"",
+    const detail=[safe?"Há proteção de "+reasons.join(" e ")+" neste intervalo.":"",
       p.skipSilenceCuts?"Supressão desativada.":decision?.action==="keep"?"Pausa preservada por você.":parts.length?
       "Supressão estimada de "+seconds(parts).toFixed(3)+" s. Trechos em segundos: "+parts.map(r=>r.start.toFixed(3)+"–"+r.end.toFixed(3)).join(", "):
       "Sem trecho elegível após margens, proteção, cortes e duração mínima."].filter(Boolean).join(" ");

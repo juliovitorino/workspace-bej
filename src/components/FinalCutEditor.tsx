@@ -1132,13 +1132,13 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           <strong>Silêncios · {model.stats.detected}</strong>
           <div style={{color:"#ffad67"}}>Com supressão prevista · {model.stats.eligible}</div>
           <div style={{color:"#79ddb3"}}>Preservados por inteiro · {model.stats.kept}</div>
-          <div>Com proteção de B-roll · {model.stats.protectedCount}</div>
+          <div>Com proteção de B-roll ou transição · {model.stats.protectedCount}</div>
           <div>Gravação · {clock(duration)}</div>
           <div>Cortes manuais · −{clock(model.stats.manualTime)}</div>
           <div>Silêncios · −{clock(model.stats.saved)}</div>
           {withFinalMarks!==undefined&&<div>Cortes finais do rolo · −{clock(Math.max(0,model.stats.projected-withFinalMarks))}</div>}
           <strong>Estimativa · {clock(withFinalMarks??model.stats.projected)}</strong>
-          <p>Laranja indica supressão automática, vermelho indica supressão manual, cinza indica proteção de B-roll e verde indica trechos preservados. A estimativa exclui os cortes definidos diretamente no MP4 editado.</p>
+          <p>Laranja indica supressão automática, vermelho indica supressão manual, cinza indica proteção de B-roll ou transição e verde indica trechos preservados. A estimativa exclui os cortes definidos diretamente no MP4 editado.</p>
         </section>}
         <p>Silêncios · {model.silence}</p>
         {!!marks.length&&<p>Marcas de corte final · {marks.length}. Para ouvir as emendas, ative Simular cortes manuais finais.</p>}
