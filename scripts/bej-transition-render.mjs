@@ -43,3 +43,31 @@ export function transitionArgs(input,output,effects,rate,window){
  return [...args,"-filter_complex",graph.join(";"),"-map","["+v+"]","-map","["+a+"]","-c:v","libx264","-pix_fmt","yuv420p",
   "-preset","veryfast","-crf","18","-c:a","aac","-b:a","160k","-movflags","+faststart",output];
 }
+
+import {clipColor} from "./bej-transitions.mjs";
+// Apply after the last ASS layer, before the cut passes. Enable each half only
+// on its own interval so a standalone fade never masks subsequent frames.
+export function clipFilters(clips){
+ const video=[],audio=[];
+ for(const [i,clip] of clips.entries()){
+  if(!clip.intensity)continue;
+  const {startSeconds:start,durationSeconds:d,kind}=clip;
+  const gain=clip.intensity/100;
+  const color=clipColor(clip).slice(1);
+  const effects=[];
+  function half(type,t,len){
+   const gate="gte(t,"+t+")*lt(t,"+(t+len)+")";
+   effects.push("fade=t="+type+":st="+t+":d="+len+":c=0x"+color+":enable='"+gate+"'");
+   if(clip.audio){
+    const p="clip((t-"+t+")/"+len+",0,1)";
+    audio.push("volume='1-"+gain+"*("+(type==="in"?"1-"+p:p)+")':eval=frame:enable='"+gate+"'");
+   }
+  }
+  if(kind==="in"||kind==="out")half(kind,start,d);
+  else{half("out",start,d/2);half("in",start+d/2,d/2);}
+  const chain=effects.join(",");
+  if(gain===1)video.push(chain);
+  else video.push("split=2[clean"+i+"][wash"+i+"];[wash"+i+"]"+chain+"[tint"+i+"];[tint"+i+"][clean"+i+"]blend=all_mode=normal:all_opacity="+gain);
+ }
+ return {video:video.length?","+video.join(","):"",audio:audio.join(",")};
+}

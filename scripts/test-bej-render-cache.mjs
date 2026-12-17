@@ -224,7 +224,7 @@ class WhisperModel:
  data.imageOverlays=[{filename:"image.png",layout:"split",splitPosition:"top",splitPercent:50,startSeconds:0,durationSeconds:0.6,position:"center",widthPercent:80}];
  await render("RGGGG",imported);
  const effects={startScale:110,endScale:120,x:40,y:60,fadeInSeconds:.1,fadeOutSeconds:.2};
- const motion={imageOverlays:[{...data.imageOverlays[0],effects}],zoomClips:[{startSeconds:.1,durationSeconds:.25,effects:{startScale:120}}]};
+ const motion={transitionClips:[{kind:"dip",startSeconds:.1,durationSeconds:.6,intensity:70,color:"#000000",audio:true}],imageOverlays:[{...data.imageOverlays[0],effects}],zoomClips:[{startSeconds:.1,durationSeconds:.25,effects:{startScale:120}}]};
  await render("RGGGG",imported,motion);
  await render("RRRRR",imported,motion);
  await render("RGGGG",imported);

@@ -151,3 +151,12 @@ test("hiding the silence lane frees space without changing simulation or other t
  assert.deepEqual(hidden.stats,visible.stats);
  assert.deepEqual(simulationPlan(hidden,30,true,true).ranges,simulationPlan(visible,30,true,true).ranges);
 });
+
+test("free transitions can overlap independently of camera zoom, silences and cuts",()=>{
+ const effect={kind:"flash",startSeconds:4,durationSeconds:1,intensity:85,color:"#ffffff",audio:false};
+ const model=buildTracks({approved:[],imageOverlays:project.imageOverlays,
+  zoomClips:[{startSeconds:4,durationSeconds:2,effects:{startScale:120}}],
+  transitionClips:[effect,{...effect,kind:"in",startSeconds:4.4}]},10,"original");
+ assert.deepEqual(model.items.filter(b=>b.track===7).map(b=>[b.overlay,b.row]),[[2,0],[3,1]]);
+ assert.equal(simulationPlan(model,10,true,true,true).remaining,10);
+});

@@ -53,3 +53,33 @@ test("adding a fade to an automatic silence does not unprotect short sections",(
  assert.deepEqual(calculate(review).parts,calculate(undefined).parts);
  assert.deepEqual(calculate(review).decision.transition,fade);
 });
+
+import {clipOpacity,validateTransitionClips} from "./bej-transitions.mjs";
+import {clipFilters} from "./bej-transition-render.mjs";
+const independent={startSeconds:.5,durationSeconds:1,kind:"dip",intensity:100,color:"#ff0000",audio:true};
+test("free transitions use recording time and survive project export without cuts",()=>{
+ const p={id:"id",intentionId:"sample",title:"Test",script:"Test",createdAt:"",updatedAt:"",transitionClips:[independent]};
+ assert.deepEqual(toVideoProject(JSON.parse(JSON.stringify(toVideoProject(p)))).transitionClips,p.transitionClips);
+ for(const patch of [{intensity:120},{kind:"cross"},{startSeconds:-1},{color:"bad"},{durationSeconds:0},{audio:1}])
+   assert.throws(()=>validateTransitionClips([{...independent,...patch}]));
+ assert.throws(()=>validateTransitionClips([independent],1));
+ assert.deepEqual([.49,.5,.75,1,1.25,1.5].map(t=>clipOpacity(independent,t)),[0,0,.5,1,.5,0]);
+});
+test("FFmpeg free fades match the preview and recover outside the effect",()=>{
+ for(const kind of ["in","out","dip","flash","color"]){
+  const clip={...independent,kind,intensity:kind==="dip"?35:100};
+  const {video}=clipFilters([clip]);
+  const ff=(...args)=>execFileSync("ffmpeg",["-v","error",...args]);
+  const rgb=ff("-f","lavfi","-i","color=blue:s=32x32:r=30:d=2","-filter_complex","[0:v]null"+video+",scale=2:2[out]","-map","[out]","-pix_fmt","rgb24","-f","rawvideo","-");
+  for(const n of [0,15,22,30,37,44,45,50]){
+    const opacity=clipOpacity(clip,n/30);
+    const r=kind==="flash"||kind==="color"?opacity*255:0,b=kind==="flash"?255:(1-opacity)*255;
+    assert.ok(Math.abs(rgb[n*12]-r)<15&&Math.abs(rgb[n*12+2]-b)<15,[kind,n,r,b,rgb[n*12],rgb[n*12+2]].join(","));
+  }
+ }
+ const {audio}=clipFilters([independent]);
+ const data=execFileSync("ffmpeg",["-v","error","-f","lavfi","-i","sine=duration=2","-af",audio,"-f","s16le","-"]);
+ const peak=t=>Math.max(...Array.from({length:440},(_,i)=>Math.abs(data.readInt16LE(2*(Math.floor(t*44100)+i)))));
+ assert.ok(peak(.2)>3500&&peak(1)<500&&peak(1.7)>3500);
+ assert.equal(clipFilters([{...independent,audio:false}]).audio,"");
+});

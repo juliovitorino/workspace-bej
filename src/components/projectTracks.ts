@@ -1,3 +1,4 @@
+import {clipNames} from "../../scripts/bej-transitions.mjs";
 import {silencePlan,union,type SilenceDecision} from "../../scripts/bej-silence-plan.mjs";
 import type { VideoProject } from "../services/videoProject";
 
@@ -103,6 +104,10 @@ export function buildTracks(p:TrackProject,duration:number,source:string,report?
     const a=z.effects.startScale??100,b=z.effects.endScale??a;
     add(6,z.startSeconds,z.startSeconds+z.durationSeconds,"Zoom "+(index+1)+" · "+a+"%"+(a===b?"":" → "+b+"%"),
       "Gravação original",undefined,(p.imageOverlays?.length??0)+index);
+  }
+  for(const [index,clip] of (p.transitionClips??[]).entries()){
+    add(7,clip.startSeconds,clip.startSeconds+clip.durationSeconds,clipNames[clip.kind]+" · "+clip.intensity+"%",
+      "Transição livre",undefined,(p.imageOverlays?.length??0)+(p.zoomClips?.length??0)+index);
   }
   for(const f of p.textOverlays??[])add(2,f.startSeconds,f.endSeconds,f.text,
     (f.linkedToCue?"Vinculada · ":"")+f.fontSize+" px · X "+f.xPercent+"% · Y "+f.yPercent+"%");

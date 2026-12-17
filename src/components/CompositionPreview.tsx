@@ -1,3 +1,4 @@
+import {clipColor,clipOpacity} from "../../scripts/bej-transitions.mjs";
 import {motionAt} from "../../scripts/bej-motion.mjs";
 import {captionRows,safeMargins} from "../../scripts/bej-caption-layout.mjs";
 import {useMemo,useLayoutEffect,useRef,useState,type CSSProperties,type ReactNode} from "react";
@@ -70,8 +71,8 @@ function Caption({cue,margin,secondary=false,highlight}:{cue:Cue;margin:number;s
     WebkitTextStroke:cue.reverseStyle?undefined:"8px black"}}>{content}</div>;
 }
 
-export function CompositionPreview({children,project,time,playing,enabled,guides,base,horizontal,onToggle}:Clock & {
-  onToggle:()=>void;children:ReactNode;project:Partial<VideoProject>;enabled:boolean;guides:boolean;base:string;horizontal:boolean;
+export function CompositionPreview({children,project,time,playing,enabled,simulateTransitions,guides,base,horizontal,onToggle}:Clock & {
+  onToggle:()=>void;children:ReactNode;project:Partial<VideoProject>;enabled:boolean;simulateTransitions:boolean;guides:boolean;base:string;horizontal:boolean;
 }){
   const box=useRef<HTMLDivElement>(null);
   const [scale,setScale]=useState(0);
@@ -129,6 +130,11 @@ export function CompositionPreview({children,project,time,playing,enabled,guides
       {enabled&&project.textOverlays?.map((v,i)=>visible(time,v.startSeconds,v.endSeconds)&&
         <div key={i} className="fc-banner" style={{...bannerLayout(v,w,h,bottom,time),color:v.textColor,
           background:v.backgroundColor}}>{v.text.replace(/[{}\\]/g,"")}</div>)}
+      {enabled&&simulateTransitions&&project.transitionClips?.map((clip,i)=>{
+        const opacity=clipOpacity(clip,time);
+        return opacity>0?<div key={i} data-transition-layer={i} aria-hidden="true"
+          style={{position:"absolute",inset:0,background:clipColor(clip),opacity,pointerEvents:"none"}}/>:null;
+      })}
       {guides&&enabled&&<div className="fc-guides" style={safe?{left:margins.leftPercent+"%",right:margins.rightPercent+"%",top:margins.topPercent+"%",bottom:bottom+"%"}:{bottom:bottom+"%"}}/>}
     </div>
   </div>;

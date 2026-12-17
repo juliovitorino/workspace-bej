@@ -1,4 +1,4 @@
-import {validateEdges,type Edges} from "../../scripts/bej-transitions.mjs";
+import {validateTransitionClips,type TransitionClip,validateEdges,type Edges} from "../../scripts/bej-transitions.mjs";
 import {validateZooms,validateMotion,type ZoomClip,type Motion} from "../../scripts/bej-motion.mjs";
 import {validateFinalMarks,type FinalMarks,validateSilenceReview,type SilenceReview} from "../../scripts/bej-silence-plan.mjs";
 /** BEJ Video Studio 1.0 — portable project metadata only. Never embed media bytes. */
@@ -81,6 +81,7 @@ export interface VideoProject {
   revision: number;
   /** Filename hint only: video is always stored on the MacBook. */
   localVideoFilename?: string;
+  transitionClips?:TransitionClip[];
   zoomClips?:ZoomClip[];
   imageOverlays?: VideoImageOverlay[];
   textOverlays?: VideoTextOverlay[];
@@ -161,6 +162,7 @@ export function toVideoProject(value: unknown): VideoProject {
     createdAt: p.createdAt as string, updatedAt: p.updatedAt as string,
     revision: typeof p.revision === "number" && Number.isInteger(p.revision) && p.revision >= 1 ? p.revision : 1,
     localVideoFilename: typeof p.localVideoFilename === "string" ? p.localVideoFilename.split(/[\\/]/).pop() : undefined,
+    ...(p.transitionClips!==undefined?{transitionClips:validateTransitionClips(p.transitionClips)}:{}),
     ...(p.zoomClips!==undefined?{zoomClips:validateZooms(p.zoomClips)}:{}),
     imageOverlays: Array.isArray(p.imageOverlays) ? p.imageOverlays.map((value: unknown) => {
       if (!value || typeof value !== "object") throw new Error("Imagem inválida");

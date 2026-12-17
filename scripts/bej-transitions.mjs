@@ -46,3 +46,26 @@ export function transitionPlan(duration,removed,legacy,anchors,edges){
  }
  return {effects,length:length-overlap};
 }
+
+// These clips use the original clock, independently of cuts and edge fades.
+export const clipNames={in:"Fade-in",out:"Fade-out",dip:"Fade-out + Fade-in",flash:"Flash branco",color:"Fade por cor"};
+export function validateTransitionClips(value=[],duration=Infinity){
+ if(!Array.isArray(value)||value.length>100)throw Error("Máximo de 100 transições livres.");
+ return value.map(item=>{
+  const {startSeconds,durationSeconds,kind,color,intensity,audio}=item??{};
+  if(!Number.isFinite(startSeconds)||startSeconds<0||!Number.isFinite(durationSeconds)||
+     durationSeconds<.05||durationSeconds>600||startSeconds+durationSeconds>duration+.001||
+     typeof kind!=="string"||!Object.hasOwn(clipNames,kind)||typeof color!=="string"||!/^#[a-f0-9]{6}$/i.test(color)||
+     !Number.isFinite(intensity)||intensity<0||intensity>100||typeof audio!=="boolean")
+    throw Error("Transição livre inválida ou fora da gravação.");
+  return {startSeconds,durationSeconds,kind,color,intensity,audio};
+ });
+}
+export function clipColor(clip){
+ return clip.kind==="flash"?"#ffffff":clip.kind==="color"?clip.color:"#000000";
+}
+export function clipOpacity(clip,t){
+ const p=(t-clip.startSeconds)/clip.durationSeconds;
+ if(p<0||p>=1)return 0;
+ return (clip.kind==="in"?1-p:clip.kind==="out"?p:1-Math.abs(2*p-1))*clip.intensity/100;
+}
