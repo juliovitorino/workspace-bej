@@ -1,0 +1,80 @@
+import {useState} from "react";
+import type {VideoImageOverlay as Image} from "../services/videoProject";
+import {ms,parseBrollTime,validTiming} from "./brollTiming";
+
+type Props={
+  item:Image;duration:number;horizontal:boolean;
+  change:(next:Image)=>void;begin:()=>void;finish:(cancel:boolean)=>void;
+  notify:(message:string)=>void;
+};
+
+export function Field({label,value,commit}:{label:string;value:string;commit:(n:number)=>void}){
+  const [draft,setDraft]=useState<string>();
+  return <label>{label}<input type="text" aria-label={label} value={draft??value}
+    onChange={e=>setDraft(e.target.value)}
+    onBlur={()=>{if(draft!==undefined&&draft!==value)commit(parseBrollTime(draft));setDraft(undefined);}}
+    onKeyDown={e=>{
+      if(e.key==="Enter"){e.preventDefault();e.currentTarget.blur();}
+      if(e.key==="Escape"){e.preventDefault();e.stopPropagation();setDraft(undefined);}
+    }}/></label>;
+}
+const clock=(t:number)=>new Date(Math.round(t*1000)).toISOString().slice(11,23);
+export function BrollProperties({item:v,duration,horizontal,change,begin,finish,notify}:Props){
+  function patch(values:Partial<Image>){change({...v,...values});}
+  function timing(values:Partial<Image>){
+    if(!validTiming({...v,...values},duration)){
+      notify("Tempo inválido. Use hh:mm:ss.mmm ou segundos. Mantenha o B-roll dentro da gravação, com até 600 s.");
+      return;
+    }
+    patch(values);
+  }
+  function slider(label:string,key:"widthPercent"|"splitPercent"|"blurIntensity"|"elementScale"|"elementOpacity",min:number,max:number,fallback:number){
+    const value=v[key]??fallback;
+    return <label>{label} · {value}%<input type="range" aria-label={label} min={min} max={max} value={value}
+      onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);begin();}}
+      onPointerUp={()=>finish(false)} onPointerCancel={()=>finish(true)}
+      onKeyDown={e=>{
+        if(e.key==="Escape"&&e.currentTarget.matches(":active")){
+          e.preventDefault();e.stopPropagation();finish(true);e.currentTarget.blur();
+        }
+      }}
+      onChange={e=>patch({[key]:Number(e.target.value)})}/></label>;
+  }
+  const side=horizontal?(v.splitPosition==="right"?"right":"left"):(v.splitPosition==="bottom"?"bottom":"top");
+  return <div className="fc-properties">
+    <Field label="Início" value={clock(v.startSeconds)} commit={startSeconds=>timing({startSeconds})}/>
+    <Field label="Fim" value={clock(v.startSeconds+v.durationSeconds)} commit={end=>timing({durationSeconds:ms(end-v.startSeconds)})}/>
+    <Field label="Duração (s)" value={v.durationSeconds.toFixed(3)} commit={durationSeconds=>timing({durationSeconds})}/>
+    <label>Modo<select aria-label="Modo" value={v.layout??"overlay"} onChange={e=>{
+      const layout=e.target.value as Image["layout"];
+      if(layout==="split")patch({layout,splitPosition:side,splitPercent:v.splitPercent??40});
+      else if(layout==="element")patch({layout,elementX:v.elementX??50,elementY:v.elementY??50,elementScale:v.elementScale??100,elementOpacity:v.elementOpacity??100});
+      else patch({layout});
+    }}>
+      <option value="overlay">Tradicional</option><option value="split">Tela dividida</option>
+      {/\.png$/i.test(v.filename)&&<option value="element">Elemento livre</option>}
+    </select></label>
+    {v.layout==="split"?<>
+      <label>Posição da mídia<select aria-label="Posição da mídia" value={side} onChange={e=>patch({splitPosition:e.target.value as Image["splitPosition"]})}>
+        {horizontal?<><option value="left">Esquerda</option><option value="right">Direita</option></>:
+          <><option value="top">Superior</option><option value="bottom">Inferior</option></>}
+      </select></label>
+      {slider("Divisão","splitPercent",20,80,40)}
+    </>:v.layout==="element"?<>
+      {(["elementX","elementY"] as const).map(key=><Field key={key} label={key.slice(-1)+" (%)"} value={String(v[key]??50)}
+        commit={n=>n>=0&&n<=100?patch({[key]:n}):notify("Informe uma coordenada entre 0 e 100%.")}/>)}
+      {slider("Escala","elementScale",5,200,100)}
+      {slider("Opacidade","elementOpacity",0,100,100)}
+    </>:<>
+      <label>Posição<select aria-label="Posição" value={v.position} onChange={e=>patch({position:e.target.value as Image["position"]})}>
+        <option value="top">Superior</option><option value="center">Centro</option><option value="bottom">Inferior</option>
+      </select></label>
+      {slider("Largura","widthPercent",10,100,70)}
+      {v.widthPercent<100&&<>
+        <label><input type="checkbox" checked={v.blurBackground!==false} onChange={e=>patch({blurBackground:e.target.checked})}/> Desfocar fundo</label>
+        {v.blurBackground!==false&&slider("Desfoque","blurIntensity",0,100,65)}
+      </>}
+    </>}
+    <label><input type="checkbox" checked={v.protectFromSilenceCuts!==false} onChange={e=>patch({protectFromSilenceCuts:e.target.checked})}/> Proteger nos cortes de silêncio</label>
+  </div>;
+}

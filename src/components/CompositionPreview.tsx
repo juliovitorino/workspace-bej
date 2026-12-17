@@ -1,0 +1,110 @@
+import {useMemo,useLayoutEffect,useRef,useState,type CSSProperties,type ReactNode} from "react";
+import type {VideoImageOverlay,VideoProject} from "../services/videoProject";
+import {bannerLayout,contrast,highlightedWords,panelLayout,visible,wrapCaption} from "./previewLayout";
+
+type Cue=NonNullable<VideoProject["correctedSubtitles"]>[number];
+type Clock={time:number;playing:boolean};
+type Panel=ReturnType<typeof panelLayout>["media"];
+
+function Overlay({item,url,time,playing,w,h,panel}:Clock & {
+  item:VideoImageOverlay;url:string;w:number;h:number;panel:Panel;
+}){
+  const [ratio,setRatio]=useState(0);
+  const [failed,setFailed]=useState(false);
+  const clip=useRef<HTMLVideoElement>(null);
+  useLayoutEffect(()=>{
+    const v=clip.current;
+    if(!v||!ratio||!Number.isFinite(v.duration)||!v.duration)return;
+    // FFmpeg loops each input from project zero and gates its visibility.
+    const target=time%v.duration;
+    if(!playing)v.pause();
+    if(Math.abs(v.currentTime-target)>(playing ? .10 : .001))v.currentTime=target;
+    if(playing&&v.paused)void v.play().catch(e=>{if(e.name!=="AbortError")setFailed(true);});
+  },[time,playing,ratio]);
+  if(failed)return <div className="fc-media-error">Mídia indisponível na prévia · {item.filename}</div>;
+  let style:CSSProperties;
+  const horizontal=w>h;
+  const free=item.layout==="element";
+  if(item.layout==="split"){
+    style={...panel,objectFit:horizontal?"contain":"cover",background:"black"};
+  }else{
+    const target=free?w*.2*(item.elementScale??100)/100:w*item.widthPercent/100;
+    const width=Math.min(Math.round(target/2)*2,horizontal&&!free&&ratio?h*ratio:Infinity);
+    const height=ratio?width/ratio:0;
+    const place=(size:number,limit:number,pct=50)=>Math.max(0,Math.min(limit-size,limit*pct/100-size/2));
+    style={width,height,opacity:free?(item.elementOpacity??100)/100:1,
+      left:free?place(width,w,item.elementX):(w-width)/2,
+      top:free?place(height,h,item.elementY):item.position==="top"?80:item.position==="bottom"?h-height-100:(h-height)/2};
+  }
+  const blur=!free&&item.layout!=="split"&&item.widthPercent<100&&item.blurBackground!==false?(item.blurIntensity??65):0;
+  return <>
+    {blur>0&&<div style={{position:"absolute",inset:0,backdropFilter:"blur("+blur*14/65+"px)"}}/>}
+    {/\.(mov|mp4)$/i.test(item.filename)?
+      <video className="fc-overlay" ref={clip} style={style} src={url} muted playsInline loop preload="auto"
+        onLoadedMetadata={e=>setRatio(e.currentTarget.videoWidth/e.currentTarget.videoHeight)} onError={()=>setFailed(true)}/>:
+      <img className="fc-overlay" style={style} alt="" src={url}
+        onLoad={e=>setRatio(e.currentTarget.naturalWidth/e.currentTarget.naturalHeight)} onError={()=>setFailed(true)}/>}
+  </>;
+}
+
+function Caption({cue,margin,secondary=false,highlight}:{cue:Cue;margin:number;secondary?:boolean;highlight?:Set<number>}){
+  const both=!!cue.simultaneousText;
+  const bg=secondary?"#ffd700":cue.reverseBackgroundColor??"#000000";
+  const text=secondary?cue.simultaneousText:wrapCaption(cue.uppercase?cue.text.toUpperCase():cue.text);
+  const content=secondary||cue.reverseStyle||!highlight?text:text?.split(/(\s+)/).map((word,i)=>
+    highlight.has(i/2)?<mark key={i} style={{background:"none",color:"#ffd700"}}>{word}</mark>:word);
+  const y=cue.position==="top"?(secondary?410:270):cue.position==="center"?(secondary?1070:both?850:960):
+    1920-margin-(secondary?120:both?230:0);
+  const offset=cue.position==="top"?0:cue.position==="center"?-50:-100;
+  return <div className="fc-caption" style={{top:y,transform:"translate(-50%,"+offset+"%)",
+    fontSize:.88*(secondary?46:cue.fontSize??52),color:cue.reverseStyle?contrast(bg):secondary?"#ffd700":"white",
+    background:cue.reverseStyle?bg:undefined,padding:cue.reverseStyle?12:0,
+    WebkitTextStroke:cue.reverseStyle?undefined:"8px black"}}>{content}</div>;
+}
+
+export function CompositionPreview({children,project,time,playing,enabled,guides,base,horizontal,onToggle}:Clock & {
+  onToggle:()=>void;children:ReactNode;project:Partial<VideoProject>;enabled:boolean;guides:boolean;base:string;horizontal:boolean;
+}){
+  const box=useRef<HTMLDivElement>(null);
+  const [scale,setScale]=useState(0);
+  const w=horizontal?1920:1080,h=horizontal?1080:1920;
+  useLayoutEffect(()=>{
+    const observer=new ResizeObserver(([entry])=>setScale(Math.min(entry.contentRect.width/w,entry.contentRect.height/h)));
+    observer.observe(box.current!);
+    return ()=>observer.disconnect();
+  },[w,h]);
+  const layers=enabled?(project.imageOverlays??[]).map((item,id)=>({item,id}))
+    .filter(({item:i})=>visible(time,i.startSeconds,i.startSeconds+i.durationSeconds)):[];
+  // Each split rebuilds both panels from the source, replacing earlier layers.
+  const split=layers.map(({item})=>item.layout).lastIndexOf("split");
+  const {presenter,media}=panelLayout(horizontal,layers[split]?.item);
+  const hide=layers.some(({item})=>item.layout!=="split"&&item.layout!=="element");
+  const indexed=useMemo(()=>{
+    const all=project.correctedSubtitles??[];
+    const selected=highlightedWords(all,project.script??"");
+    return all.map((cue,id)=>({cue,highlight:selected.get(id)}));
+  },[project.correctedSubtitles,project.script]);
+  const cues=enabled&&!hide?indexed.filter(({cue})=>visible(time,cue.start,cue.end)):[];
+  const area=project.subtitleSafeArea;
+  const bottom=horizontal?10:area?.bottomPercent??28;
+  const margin=horizontal||!area||area.preset==="legacy"?245:Math.round(19.2*bottom);
+  const start=project.usagePatternStart??0;
+  return <div className="fc-monitor" ref={box} onClick={onToggle}>
+    <div className="fc-stage" style={{width:w,height:h,transform:"translate(-50%,-50%) scale("+scale+")"}}>
+      <div className="fc-presenter" style={presenter} data-split={split>=0}>{children}</div>
+      {layers.slice(Math.max(0,split)).map(({item,id})=>
+        <Overlay key={id+":"+item.filename} item={item} url={base+encodeURIComponent(item.filename)}
+          time={time} playing={playing} w={w} h={h} panel={media}/>)}
+      {enabled&&<div className="fc-ass" style={{left:(w-1080*h/1920)/2,transform:"scale("+h/1920+")"}}>
+        {cues.map(({cue,highlight},i)=><Caption key={i} highlight={highlight} cue={cue} margin={margin}/>)}
+        {cues.map(({cue},i)=>cue.simultaneousText&&<Caption key={i} cue={cue} margin={margin} secondary/>)}
+        {project.usagePattern?.trim()&&visible(time,start,start+(project.usagePatternDuration??5))&&
+          <div className="fc-pattern">{project.usagePattern.replace(/[{}\\]/g,"").split("\n").slice(0,3).join("\n")}</div>}
+      </div>}
+      {enabled&&project.textOverlays?.map((v,i)=>visible(time,v.startSeconds,v.endSeconds)&&
+        <div key={i} className="fc-banner" style={{...bannerLayout(v,w,h,bottom,time),color:v.textColor,
+          background:v.backgroundColor}}>{v.text.replace(/[{}\\]/g,"")}</div>)}
+      {guides&&enabled&&<div className="fc-guides" style={{bottom:bottom+"%"}}/>}
+    </div>
+  </div>;
+}

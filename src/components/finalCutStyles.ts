@@ -34,4 +34,67 @@ dialog.bej-final{width:100vw;height:100dvh;max-width:none;max-height:none;box-si
 .bej-final .fc-strip .fc-head{top:0;background:#79fff1;box-shadow:0 0 3px #011}
 .bej-final .fc-head:before{content:"";position:absolute;left:-6px;border:7px solid transparent;border-top:12px solid #79fff1}
 @media(max-width:760px){.bej-final .fc-view{grid-template-columns:1fr 35%}.bej-final aside{padding:6px}.bej-final button{padding:5px}}
+.bej-final .fc-view.fc-project{grid-template-columns:minmax(200px,23%) minmax(0,1fr) minmax(200px,21%);min-height:240px}
+.bej-final .fc-project aside{overflow-wrap:anywhere;scrollbar-width:thin}
+.bej-final .fc-project input,.bej-final .fc-project select{display:block;width:100%;background:#101722;color:#eaf1ff;padding:7px;border:1px solid #435470;border-radius:6px;margin:7px 0}
+.bej-final .fc-entry{display:block;width:100%;white-space:normal;text-align:left;border-left:4px solid;margin:5px 0;overflow-wrap:anywhere}
+.bej-final .fc-entry small{display:block;color:#b9cae1;margin-bottom:3px}
+.bej-final .fc-entry[aria-current=true]{background:#344d68;outline:1px solid #80e8d6}
+.bej-final .fc-picture img{width:100%;max-height:140px;object-fit:contain}
+.bej-final .fc-picture[data-missing]:after{content:"Imagem local indisponível";color:#ffadad}
+.bej-final .fc-stack{display:grid;grid-template-columns:90px minmax(0,1fr);flex:none;max-height:40dvh;overflow-y:auto;align-items:start}
+.bej-final .fc-labels{position:relative;background:#101722}
+.bej-final .fc-labels div{position:absolute;font:600 12px/29px system-ui}
+.bej-final .fc-wave{top:90px;height:58px;width:100%}
+.bej-final .fc-wave canvas{position:absolute}
+.bej-final .fc-line{width:100%;border-top:1px solid #31435a}
+.bej-final .fc-strip .fc-block{display:flex;align-items:center;gap:4px;pointer-events:auto;height:25px;min-width:0;overflow:hidden;color:#0d1c2e;border:0;border-right:1px solid #192537;border-radius:4px;padding:0;font:600 12px/25px system-ui;text-indent:3px}
+.bej-final .fc-strip .fc-block img{position:static;width:38px;height:25px;flex:none;object-fit:contain}
+.bej-final .fc-block:hover,.bej-final .fc-block[aria-current=true]{outline:2px solid white;z-index:1;filter:brightness(1.12)}
+.bej-final .fc-stack .fc-head{z-index:2}
+@media(max-width:760px){.bej-final .fc-view.fc-project{grid-template-columns:1fr 1fr;grid-template-rows:220px 175px;min-height:395px}.bej-final .fc-project .fc-monitor{grid-area:1/1/2/3}.bej-final .fc-stack{grid-template-columns:67px 1fr}}
+@media(min-width:761px) and (max-height:800px){.bej-final .fc-stack{max-height:46dvh}.bej-final .fc-view.fc-project{min-height:185px}.bej-final:has(.fc-stack)[open]{gap:6px;padding-block:8px}}
+
+.bej-final .fc-modes{display:flex;gap:5px;margin-left:auto}
+.bej-final .fc-monitor{position:relative;min-width:0;min-height:0;overflow:hidden;cursor:pointer}
+.bej-final .fc-stage{position:absolute;left:50%;top:50%;background:black;overflow:hidden;pointer-events:none;font:bold 52px/1.15 Arial,sans-serif;color:white;text-align:center;white-space:pre}
+.bej-final .fc-presenter,.bej-final .fc-stage .fc-overlay{position:absolute;max-width:none;max-height:none;border-radius:0}
+.bej-final .fc-presenter video{display:block;max-height:none;border-radius:0}
+.bej-final .fc-presenter[data-split=true] video{object-fit:cover}
+.bej-final .fc-ass{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+.bej-final .fc-caption,.bej-final .fc-pattern,.bej-final .fc-banner{position:absolute;left:50%;width:max-content;paint-order:stroke fill}
+.bej-final .fc-pattern{top:160px;transform:translateX(-50%);background:#1b1b1b;font-size:48px;padding:3px}
+.bej-final .fc-banner{padding:12px;transform:translate(-50%,-50%);line-height:1.35}
+.bej-final .fc-guides{position:absolute;inset:12% 12% auto 10%;border:5px dashed #67ffdc;box-shadow:0 0 0 2000px #00101c44}
+.bej-final .fc-media-error{position:absolute;top:2%;left:4%;right:4%;white-space:normal;overflow-wrap:anywhere;background:#752938;font-size:45px;z-index:2}
+.bej-final .fc-strip .fc-block:is([data-broll],[data-cue]){cursor:grab;touch-action:none;container-type:inline-size}
+.bej-final .fc-block[data-broll] img{pointer-events:none}
+.bej-final .fc-block:is([data-broll],[data-cue]):active{cursor:grabbing}
+.bej-final .fc-block [data-grip]{position:absolute;top:0;bottom:0;width:min(9px,25%);cursor:ew-resize;background:#10385a77;border-inline:1px solid #e4f5ff}
+.bej-final .fc-block [data-grip=start]{left:0}
+.bej-final .fc-block [data-grip=end]{right:0}
+.bej-final .fc-asset{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12px;color:#b9cae1}
+.bej-final .fc-asset img{width:55px;height:40px;object-fit:contain}
+.bej-final .fc-properties{display:grid;gap:8px;margin-bottom:12px}
+.bej-final .fc-properties label{display:block;font-size:13px;color:#d2def0}
+.bej-final .fc-properties input,.bej-final .fc-properties select{margin:3px 0 0;accent-color:#62ded0}
+.bej-final .fc-properties input[type=text]{font:14px monospace}
+.bej-final .fc-properties input[type=checkbox]{display:inline-block;width:auto}
+.bej-final .fc-properties input[type=range]{padding:0;cursor:ew-resize}
+.bej-final .fc-properties input:focus-visible,.bej-final .fc-properties select:focus-visible{outline:2px solid #62ded0}
+.bej-final .fc-cue{margin-top:8px;grid-template-columns:minmax(0,1fr)}
+.bej-final .fc-cue textarea{width:100%;display:block;font:14px/1.4 system-ui;resize:vertical;background:#101722;color:#fff;padding:6px;border:1px solid #435470;border-radius:6px}
+.bej-final .fc-cue input[type=color]{padding:2px;height:34px}
+.bej-final .fc-cue small{color:#f4cf72}
+.bej-final .fc-tools{display:flex;gap:4px;flex-wrap:wrap}
+.bej-final .fc-cue button{font-size:12px;padding:6px;white-space:normal;overflow-wrap:anywhere}
+.bej-final .fc-tools button{flex:auto}
+.bej-final .fc-options{display:grid;gap:5px;font-size:12px;max-height:175px;overflow:auto}
+
+.bej-final .fc-cue-summary{font-size:12px;line-height:1.55;color:#d2def0}
+.bej-final .fc-cue-summary strong{font-size:13px;color:#f4cf72}
+.bej-final .fc-cue-summary b{display:inline-block;margin-left:5px;border:1px solid #fff;border-radius:3px;width:12px;height:12px}
+.bej-final .fc-project aside:has(.fc-cue){padding:8px}
+.bej-final .fc-project .fc-cue{margin-top:0}
+.bej-final .fc-cue .fc-tools button{padding:5px;font-size:12px}
 `;

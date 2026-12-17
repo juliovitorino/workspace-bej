@@ -209,7 +209,7 @@ async function applyTimelineCuts(source,destination,cuts,duration,label){
  const args=reviewCutArgs(source,destination,reviewCuts([],cuts,duration),duration,null);
  await run("ffmpeg",args,label);
 }
-async function finalSilence(source,destination,settings,id,skipSilenceCuts=false,protectedOverlays=[]){
+async function finalSilence(source,destination,settings,id,skipSilenceCuts=false,protectedOverlays=[],timeline){
  if(skipSilenceCuts){copyFileSync(source,destination);log("⏭️ Corte automático de silêncios desativado nesta produção");return []; }
  const folder=productionPaths(id).work,report=join(folder,".pilula-final-silence.cuts.json"),temp=join(folder,".pilula-final-silence.tmp.mp4");
  rmSync(temp,{force:true});rmSync(report,{force:true});
@@ -221,7 +221,10 @@ async function finalSilence(source,destination,settings,id,skipSilenceCuts=false
    if(protectedRanges.length){writeFileSync(rangesFile,JSON.stringify(protectedRanges),"utf-8");args.push("--protected-ranges",rangesFile);log("🛡️ Protegendo "+protectedRanges.length+" intervalo(s) de B-roll");}
    await run(python,args,"Corte final de silêncios");
   }finally{rmSync(rangesFile,{force:true});}
-  const cuts=JSON.parse(readFileSync(report,"utf-8")).proposed_cuts.map(c=>({startSeconds:c.start,endSeconds:c.end}));
+  const analysis=JSON.parse(readFileSync(report,"utf-8"));
+  // Keep the original clock alongside this analysis, never inside the project.
+  if(timeline)writeFileSync(report,JSON.stringify({...analysis,timeline}));
+  const cuts=analysis.proposed_cuts.map(c=>({startSeconds:c.start,endSeconds:c.end}));
   if(existsSync(temp))renameSync(temp,destination);else copyFileSync(source,destination);
   await assertVideoStream(destination,"Cortes finais de silêncio");
   return cuts;
@@ -330,9 +333,10 @@ async function renderIntermediates(x){
    .map(({startSeconds,durationSeconds})=>({startSeconds,durationSeconds}));
  const output=previewSeconds>0?join(folder,"pilula-teste.mp4"):productionPaths(id).output;
  const settings=skipSilenceCuts?null:{silence,ranges,tool:await cache.hash(join(root,"scripts/bej-video-silences.py"))};
+ const timeline={source:await cache.hash(preview),cuts};
  await cache.stage("silence",skipSilenceCuts?"Silêncios preservados":"Corte final de silêncios",{
   version:1,cutVideo,settings,algorithm:String(finalSilence)
- },output,tmp=>finalSilence(second,tmp,silence,id,skipSilenceCuts,ranges),assertVideoStream);
+ },output,tmp=>finalSilence(second,tmp,silence,id,skipSilenceCuts,ranges,timeline),assertVideoStream);
 
 }
 async function videoDuration(file){
@@ -545,6 +549,24 @@ function run(command,args,label,estimate=null){
  });
 }
 const allowed=new Set(["http://localhost:5173","http://127.0.0.1:5173","http://localhost:4173","http://127.0.0.1:4173"]);
+function streamVideo(req,res,file){
+   const size=statSync(file).size,range=req.headers.range;
+   res.setHeader("Content-Type","video/mp4");
+   res.setHeader("Accept-Ranges","bytes");
+   res.setHeader("Cache-Control","no-store");
+   if(range){
+    const match=/^bytes=(\d*)-(\d*)$/.exec(range);
+    if(!match){res.writeHead(416);res.end();return;}
+    const start=match[1]?Number(match[1]):Math.max(0,size-Number(match[2]||0));
+    const end=match[1]?(match[2]?Math.min(size-1,Number(match[2])):size-1):size-1;
+    if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||start>=size||end<start){res.writeHead(416);res.end();return;}
+    res.writeHead(206,{"Content-Range":"bytes "+start+"-"+end+"/"+size,"Content-Length":end-start+1});
+    createReadStream(file,{start,end}).pipe(res);
+   }else{
+    res.writeHead(200,{"Content-Length":size});
+    createReadStream(file).pipe(res);
+   }
+}
 const imageFilename=/^[\p{L}\p{Nd}][\p{L}\p{M}\p{Nd}._ -]{0,199}\.(?:png|jpe?g|mp4|mov)$/iu;
 const intentionFolder=/^[a-z0-9][a-z0-9-]{0,199}$/i;
 function listImages(intentionId){
@@ -655,29 +677,15 @@ const server=createServer(async(req,res)=>{
    res.end(JSON.stringify({ok:true,cues,recovered,incompatible,previewUrl:"/subtitle-preview/"+id}));
    return;
   }
-  if(url.pathname.startsWith("/final-proxy/")||url.pathname.startsWith("/subtitle-preview/")||url.pathname.startsWith("/imported-preview/")){
+  const original=url.pathname.startsWith("/original-proxy/");
+  if(original||url.pathname.startsWith("/final-proxy/")||url.pathname.startsWith("/subtitle-preview/")||url.pathname.startsWith("/imported-preview/")){
    const imported=url.pathname.startsWith("/imported-preview/");
-   const editor=url.pathname.startsWith("/final-proxy/");
-   const id=url.pathname.slice(editor?"/final-proxy/".length:imported?"/imported-preview/".length:"/subtitle-preview/".length);
+   const editor=original||url.pathname.startsWith("/final-proxy/");
+   const id=url.pathname.slice(original?"/original-proxy/".length:editor?"/final-proxy/".length:imported?"/imported-preview/".length:"/subtitle-preview/".length);
    if(!intentionFolder.test(id)){res.writeHead(400);res.end();return;}
-   const file=editor?join(productionPaths(id).work,".pilula-final-proxy.mp4"):productionPaths(id)[imported?"importedPreview":"preview"];
+   const file=editor?join(productionPaths(id).work,original?".pilula-original-proxy.mp4":".pilula-final-proxy.mp4"):productionPaths(id)[imported?"importedPreview":"preview"];
    if(!existsSync(file)){res.writeHead(404);res.end();return;}
-   const size=statSync(file).size,range=req.headers.range;
-   res.setHeader("Content-Type","video/mp4");
-   res.setHeader("Accept-Ranges","bytes");
-   res.setHeader("Cache-Control","no-store");
-   if(range){
-    const match=/^bytes=(\d*)-(\d*)$/.exec(range);
-    if(!match){res.writeHead(416);res.end();return;}
-    const start=match[1]?Number(match[1]):Math.max(0,size-Number(match[2]||0));
-    const end=match[1]?(match[2]?Math.min(size-1,Number(match[2])):size-1):size-1;
-    if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||start>=size||end<start){res.writeHead(416);res.end();return;}
-    res.writeHead(206,{"Content-Range":"bytes "+start+"-"+end+"/"+size,"Content-Length":end-start+1});
-    createReadStream(file,{start,end}).pipe(res);
-   }else{
-    res.writeHead(200,{"Content-Length":size});
-    createReadStream(file).pipe(res);
-   }
+   streamVideo(req,res,file);
    return;
   }
   if(url.pathname==="/images"){
@@ -696,18 +704,51 @@ const server=createServer(async(req,res)=>{
    if(!existsSync(file)||!statSync(file).isFile()){res.writeHead(404);res.end(JSON.stringify({error:"Imagem não encontrada."}));return;}
    const isVideo=/\.(mp4|mov)$/i.test(name);
    if(statSync(file).size>(isVideo?500:20)*1024*1024){res.writeHead(413);res.end(JSON.stringify({error:"Mídia muito grande."}));return;}
-   res.setHeader("Content-Type",/\.png$/i.test(name)?"image/png":isVideo?"video/mp4":"image/jpeg");
+   if(isVideo){streamVideo(req,res,file);return;}
+   res.setHeader("Content-Type",/\.png$/i.test(name)?"image/png":"image/jpeg");
    res.setHeader("Cache-Control","no-store");
-   if(isVideo)createReadStream(file).pipe(res);else res.end(readFileSync(file));
+   res.end(readFileSync(file));
    return;
   }
  }
- if(req.method!=="POST"||!["/prepare-final-editor","/clear-render-cache","/transcribe-original","/generate","/review-cuts","/render-subtitles","/save-subtitles","/render-imported-subtitles","/prepare-imported-preview","/render-final-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
+ if(req.method!=="POST"||!["/prepare-original-editor","/prepare-final-editor","/clear-render-cache","/transcribe-original","/generate","/review-cuts","/render-subtitles","/save-subtitles","/render-imported-subtitles","/prepare-imported-preview","/render-final-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
  if(busy){res.writeHead(409);res.end(JSON.stringify({error:"Já existe uma renderização em andamento."}));return;}
  let body="";for await(const chunk of req){body+=chunk;if(body.length>100000){res.writeHead(413);res.end();return;}}
  let data;try{data=JSON.parse(body);}catch{res.writeHead(400);res.end(JSON.stringify({error:"Roteiro inválido."}));return;}
  if(!intentionFolder.test(data.intentionId||"")){res.writeHead(400);res.end(JSON.stringify({error:"ID da intenção obrigatório ou inválido."}));return;}
  if(busy){res.writeHead(409);res.end(JSON.stringify({error:"Já existe uma renderização em andamento."}));return;}
+ // Navigation must never recover legacy revisions or start production jobs.
+ if(req.url==="/prepare-original-editor"){
+  busy=true;
+  try{
+   const paths=productionPaths(data.intentionId);
+   if(!existsSync(paths.input)||!statSync(paths.input).isFile()){
+    const formats=data.intentionId.startsWith("video-")?"MP4 ou MOV":"MP4";
+    res.writeHead(404);
+    res.end(JSON.stringify({error:"Gravação original ("+formats+") não encontrada. Confira "+paths.input}));
+    return;
+   }
+   await assertVideoStream(paths.input,"Gravação original");
+   mkdirSync(paths.work,{recursive:true});
+   const cache=new RenderCache(paths.work,false,log);
+   const info=await prepareEditor(paths,cache,run,assertVideoStream,videoDuration,true);
+   let silenceReport;
+   try{
+    const report=JSON.parse(readFileSync(join(paths.work,".pilula-final-silence.cuts.json"),"utf8"));
+    const valid=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&a>=0&&a<b;
+    if(Array.isArray(report.proposed_cuts)&&report.proposed_cuts.every(c=>valid(c.start,c.end))){
+     const {proposed_cuts,min_silence_seconds,min_cut_seconds,margin_seconds,timeline}=report;
+     silenceReport={proposed_cuts,min_silence_seconds,min_cut_seconds,margin_seconds};
+     if(timeline?.source===info.source&&Array.isArray(timeline.cuts)&&timeline.cuts.every((c,i,list)=>
+       valid(c.startSeconds,c.endSeconds)&&(!i||list[i-1].endSeconds<=c.startSeconds)))
+       silenceReport.timeline=timeline;
+    }
+   }catch{/* Optional analysis may be missing or incomplete. */}
+   res.end(JSON.stringify({ok:true,...info,silenceReport,reused:cache.stages.every(stage=>stage.reused)}));
+  }catch(error){res.writeHead(500);res.end(JSON.stringify({error:error.message}));}
+  finally{busy=false;}
+  return;
+ }
  const work=ensureProductionDirectories(data.intentionId).work;
  if(req.url==="/clear-render-cache"){
   try{clearRenderCache(work);res.end(JSON.stringify({ok:true}));}
@@ -814,11 +855,18 @@ const server=createServer(async(req,res)=>{
    if(state&&(originalVideo.size!==state.inputSize||originalVideo.mtimeMs!==state.inputMtime||state.script!==data.script))throw Error("Vídeo ou roteiro alterado desde a revisão. As legendas importadas foram preservadas.");
    if(!Array.isArray(data.cues)||!data.cues.length||data.cues.length>10000)throw Error("O JSON não contém legendas corrigidas válidas.");
    const original=state?JSON.parse(readFileSync(cuesFile,"utf-8")):null;
-   if(original&&data.cues.length!==original.length)throw Error("A quantidade de legendas importadas difere da revisão anterior.");
+   if(original&&data.confirmCueTiming!==true){
+    const changed=data.cues.findIndex((v,i)=>v&&original[i]&&
+      (Math.abs(v.start-original[i].start)>=.15||Math.abs(v.end-original[i].end)>=.15));
+    if(data.cues.length!==original.length||changed>=0){
+     const reason=data.cues.length!==original.length
+      ?"A revisão anterior tinha "+original.length+" legendas e agora há "+data.cues.length+"."
+      :"O intervalo da legenda "+(changed+1)+" mudou em relação à revisão anterior.";
+     res.writeHead(409);res.end(JSON.stringify({confirmCueTiming:true,error:reason}));return;
+    }
+   }
    const corrected=data.cues.map((value,i)=>{
-    const cue=original?.[i];
     if(!value||!Number.isFinite(value.start)||!Number.isFinite(value.end)||value.start<0||value.end<=value.start||typeof value.text!=="string"||!value.text.trim()||value.text.length>500||/[\r\n]/.test(value.text))throw Error("Legenda importada inválida na linha "+(i+1)+".");
-    if(cue&&(Math.abs(value.start-cue.start)>=0.15||Math.abs(value.end-cue.end)>=0.15))throw Error("Timestamp incompatível na legenda "+(i+1)+".");
     if(value.simultaneousText!==undefined&&(typeof value.simultaneousText!=="string"||value.simultaneousText.length>500||/[\r\n]/.test(value.simultaneousText)))throw Error("Texto simultâneo inválido na linha "+(i+1)+".");
      if(value.position!==undefined&&!["bottom","center","top"].includes(value.position))throw Error("Posição de legenda inválida.");
      if(value.reverseStyle!==undefined&&typeof value.reverseStyle!=="boolean")throw Error("Estilo reverso inválido.");

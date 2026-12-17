@@ -130,7 +130,7 @@ function parseTimelineRange(value: string): {startSeconds:number;endSeconds:numb
 }
 function formatTimelineTime(seconds:number):string {
   const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;
-  const sec=Number.isInteger(s)?String(s).padStart(2,"0"):s.toFixed(2).padStart(5,"0");
+  const sec=Number.isInteger(s)?String(s).padStart(2,"0"):s.toFixed(3).padStart(6,"0").replace(/0$/,"");
   return [String(h).padStart(2,"0"),String(m).padStart(2,"0"),sec].join(":");
 }
 function OverlayStartTime({seconds,onCommit,onInvalid}:{seconds:number;onCommit:(seconds:number)=>void;onInvalid:()=>void}) {
@@ -348,7 +348,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const safeAreaForRender = horizontal ? {} : {subtitleSafeArea};
   const [overlayGridVisible,setOverlayGridVisible] = useState(true);
   const [timelineCuts,setTimelineCuts] = useState<{startSeconds:number;endSeconds:number}[]>([]);
-  const [editorOpen,setEditorOpen]=useState(false);
+  const [editorOpen,setEditorOpen]=useState<"original"|"final">();
   const [finalManualCuts,setFinalManualCuts] = useState<{startSeconds:number;endSeconds:number}[]>([]);
   const [finalCutStart,setFinalCutStart] = useState("00:00:00.000");
   const [finalCutEnd,setFinalCutEnd] = useState("00:00:00.000");
@@ -728,7 +728,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       finalManualCuts:normalizeFinalManualCuts(finalManualCuts),
       silenceSettings,
       skipSilenceCuts,
-      correctedSubtitles: importedSubtitleReview ?? existing?.correctedSubtitles,
+      correctedSubtitles: editingImportedSubtitles?subtitleCues:importedSubtitleReview ?? existing?.correctedSubtitles,
       updatedAt: now,
       revision: (existing?.revision ?? 0) + 1,
       cuts: existing?.cuts ?? [],
@@ -819,6 +819,20 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     } finally { setGenerating(false); }
   }
 
+  async function requestReviewedRender(imported:boolean,payload:object){
+    const url="http://127.0.0.1:4789"+(imported?"/render-imported-subtitles":"/render-subtitles");
+    const send=(body:object)=>fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const response=await send(payload);
+    if(imported&&response.status===409){
+      const conflict=await response.clone().json();
+      if(conflict.confirmCueTiming){
+        if(!window.confirm(conflict.error+" Renderizar com as legendas e tempos atuais?"))throw Error("Renderização cancelada. A revisão foi mantida.");
+        return send({...payload,confirmCueTiming:true});
+      }
+    }
+    return response;
+  }
+
   async function generateVideo(reviewSubtitles = false, forceRender = false) {
     if (!reviewSubtitles && subtitleCues.length) return renderReviewedSubtitles(forceRender);
     const importedCues = !reviewSubtitles ? importedSubtitleReview ?? productions.find(item=>item.id===selectedId)?.correctedSubtitles : undefined;
@@ -826,10 +840,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       if(importedCues.some(cue=>!cue.text.trim())){setError("Há legendas importadas vazias. Revise o JSON antes de gerar.");return;}
       setGenerating(true);setTimings(null);setError("");setMessage("Renderizando diretamente com as legendas revisadas do JSON, sem Whisper...");
       try{
-        const response=await fetch("http://127.0.0.1:4789/render-imported-subtitles",{
-          method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({forceRender,intentionId,script,cues:importedCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,skipSilenceCuts})
-        });
+        const response=await requestReviewedRender(true,{forceRender,intentionId,script,cues:importedCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,skipSilenceCuts});
         const result:{ok?:boolean;file?:string;note?:string;error?:string;summary?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização com legendas importadas.");
         setTimings(result.timings??null);
@@ -909,10 +920,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     if(!subtitleCues.length)return;
     setGenerating(true);setTimings(null);setError("");setMessage("Renderizando com as legendas revisadas (sem repetir Whisper)...");
     try{
-      const response=await fetch("http://127.0.0.1:4789"+(editingImportedSubtitles?"/render-imported-subtitles":"/render-subtitles"),{
-        method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({forceRender,intentionId,script,cues:subtitleCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,skipSilenceCuts})
-      });
+      const response=await requestReviewedRender(editingImportedSubtitles,{forceRender,intentionId,script,cues:subtitleCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,silenceSettings,skipSilenceCuts});
       const result:{ok?:boolean;file?:string;error?:string;corrections?:string;summary?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
       try{persistCorrectedSubtitles(subtitleCues);}catch(error){
@@ -969,7 +977,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     if (!title.trim() || !script.trim()) { setError("Informe o título e o roteiro antes de exportar."); return false; }
     if (usagePattern.trim() && parseMinutesSeconds(usagePatternStartText) === null) { setError("Corrija o início do padrão de uso antes de exportar."); return false; }
     const entry = productions.find(value => value.id === selectedId);
-    const correctedSubtitles=subtitleCues.length?subtitleCues:importedSubtitleReview??entry?.correctedSubtitles;
+    const correctedSubtitles=editorOpen==="original"&&!editingImportedSubtitles&&importedSubtitleReview
+      ?importedSubtitleReview:subtitleCues.length?subtitleCues:importedSubtitleReview??entry?.correctedSubtitles;
     const data={
       ...entry,...identity(entry),intentionId,title:title.trim(),script,customCuts,usagePattern,usagePatternStart,
       usagePatternDuration,imageOverlays,textOverlays,subtitleSafeArea:horizontal?undefined:subtitleSafeArea,
@@ -1070,6 +1079,30 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           </button>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
+          <button type="button" className="secondary-button" disabled={generating||transcribingOriginal}
+            onClick={()=>setEditorOpen("original")}>Abrir editor visual (experimental)</button>
+          {editorOpen==="original"&&<FinalCutEditor original intentionId={intentionId} onImages={setImageOverlays} onJson={exportJson}
+            onReview={patch=>{
+              if(patch.correctedSubtitles){
+                if(!editingImportedSubtitles)resetSubtitleHistory();
+                setEditingImportedSubtitles(true);
+                setSubtitleCues(patch.correctedSubtitles);
+                setImportedSubtitleReview(patch.correctedSubtitles);
+              }
+              if(patch.timelineCuts)setTimelineCuts(patch.timelineCuts);
+              if(patch.textOverlays)setTextOverlays(patch.textOverlays);
+              if(patch.imageOverlays)setImageOverlays(patch.imageOverlays);
+            }}
+            project={{title,script,subtitleSafeArea,imageOverlays,textOverlays,usagePattern,usagePatternStart,usagePatternDuration,
+              correctedSubtitles:editingImportedSubtitles?subtitleCues:importedSubtitleReview??subtitleCues,
+              timelineCuts,finalManualCuts,customCuts,silenceSettings,skipSilenceCuts,
+              cuts:relevant.find(item=>item.id===selectedId)?.cuts,
+              approved:proposals.flatMap(proposal=>{
+                const choice=selections.find(item=>item.id===proposal.id&&item.approved);
+                const candidate=proposal.candidates.find(item=>item.id===choice?.candidateId);
+                return candidate?[{...candidate,phrase:proposal.phrase}]:[];
+              })}}
+            onClose={()=>setEditorOpen(undefined)}/>}
           <strong>Configuração do vídeo</strong>
           <button type="button" className="secondary-button" title="Exportar configuração JSON" aria-label="Exportar configuração JSON" disabled={generating} onClick={exportJson} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "40px", height: "40px", padding: "8px" }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4" /><path d="M5 17v3h14v-3" /></svg>
@@ -1551,9 +1584,9 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         </section></details>}
         <details className="bej-studio-fold"><summary><span>✂️ Cortes manuais finais</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Cortes manuais finais para YouTube" style={{marginTop:"1.25rem",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>✂️ Cortes manuais finais</h3>
-          <button type="button" className="secondary-button" disabled={generating} onClick={()=>setEditorOpen(true)}>Abrir editor de cortes finais</button>
-          {editorOpen&&<FinalCutEditor intentionId={intentionId} cuts={finalManualCuts} onChange={setFinalManualCuts}
-            onClose={()=>setEditorOpen(false)} onJson={exportJson}/>}
+          <button type="button" className="secondary-button" disabled={generating} onClick={()=>setEditorOpen("final")}>Abrir editor de cortes finais</button>
+          {editorOpen==="final"&&<FinalCutEditor intentionId={intentionId} cuts={finalManualCuts} onChange={setFinalManualCuts}
+            onClose={()=>setEditorOpen(undefined)} onJson={exportJson}/>}
           <p>Etapa independente: os intervalos são removidos somente de <code>pilula-editado.mp4</code>, depois de concluída a renderização principal. O arquivo original é preservado.</p>
           <div style={{display:"flex",gap:"0.75rem",flexWrap:"wrap",alignItems:"end"}}>
             <label style={{flex:"1 1 160px"}}>Tempo inicial (hh:mm:ss.fff)
