@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {dragTiming,parseBrollTime,validTiming} from "../src/components/brollTiming.ts";
+import {dragCue,dragTiming,parseBrollTime,validTiming} from "../src/components/brollTiming.ts";
 import {buildTracks} from "../src/components/projectTracks.ts";
 
 const item={filename:"same.jpg",startSeconds:2,durationSeconds:3};
@@ -32,4 +32,19 @@ test("repeated files keep their project index across a chronological reorder",()
   const project={approved:[],imageOverlays:[drag("move",4),item]};
   const {items}=buildTracks(project,10,"id");
   assert.deepEqual(items.map(i=>i.overlay),[1,0]);
+});
+
+test("cue moves preserve text, style and duration and clamp to recording bounds",()=>{
+  const cue={start:1.125,end:2.625,text:"Oi",position:"center",uppercase:true};
+  const move=delta=>dragCue(cue,"move",delta,5,[],0);
+  assert.deepEqual(move(1),{...cue,start:2.125,end:3.625});
+  assert.deepEqual(move(-5),{...cue,start:0,end:1.5});
+  assert.deepEqual(move(5),{...cue,start:3.5,end:5});
+});
+test("cue handles keep the opposite edge fixed and support optional snapping",()=>{
+  const cue={start:1,end:3};
+  assert.deepEqual(dragCue(cue,"start",.73,4,[1.75],.05),{start:1.75,end:3});
+  assert.deepEqual(dragCue(cue,"end",.75,4,[],0),{start:1,end:3.75});
+  assert.ok(dragCue(cue,"end",-4,4,[],0).end>1);
+  assert.ok(dragCue(cue,"start",4,4,[],0).start<3);
 });

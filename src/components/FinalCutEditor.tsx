@@ -1,6 +1,6 @@
-import {CueProperties,type ReviewPatch} from "./CueProperties";
+import {CueProperties,type Cue,type ReviewPatch} from "./CueProperties";
 import { BrollProperties } from "./BrollProperties";
-import { dragTiming,validTiming,type Grip } from "./brollTiming";
+import { dragCue,dragTiming,validTiming,type Grip } from "./brollTiming";
 import type { VideoImageOverlay as Image } from "../services/videoProject";
 import { CompositionPreview } from "./CompositionPreview";
 import { buildTracks, tracks, type TrackProject, type SilenceReport, type Block } from "./projectTracks";
@@ -100,7 +100,18 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
   const [drag,setDrag]=useState<{index:number;cut:Cut}>();
   const [snap,setSnap]=useState(false);
   const [draft,setDraft]=useState<Image[]>();
-  const project=useMemo(()=>baseProject&&draft?{...baseProject,imageOverlays:draft}:baseProject,[baseProject,draft]);
+  const [cueDraft,setCueDraft]=useState<Cue>();
+  const cueDrag=useRef<{id:number;index:number;x:number;scale:number;time:number;grip:Grip;targets:number[];
+    initial:Cue;next?:Cue}|undefined>(undefined);
+  const project=useMemo(()=>{
+    if(!baseProject)return;
+    if(draft)return {...baseProject,imageOverlays:draft};
+    if(cueDraft&&cueDrag.current){
+      const index=cueDrag.current.index;
+      return {...baseProject,correctedSubtitles:baseProject.correctedSubtitles?.map((v,i)=>i===index?cueDraft:v)};
+    }
+    return baseProject;
+  },[baseProject,draft,cueDraft]);
   const images=project?.imageOverlays??[];
   type Change={index:number;before:Image[];after:Image[]};
   type Action=Change|{review:true;before:ReviewPatch;after:ReviewPatch;from:number;to:number;group?:symbol};
@@ -151,7 +162,7 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
   function review(after:ReviewPatch,to:number,group?:symbol){
     if(!project||!onReview||cueIndex===undefined)return;
     const before:ReviewPatch={};
-    if(after.correctedSubtitles)before.correctedSubtitles=project.correctedSubtitles;
+    if(after.correctedSubtitles)before.correctedSubtitles=baseProject?.correctedSubtitles;
     if(after.imageOverlays)before.imageOverlays=images;
     if(after.textOverlays)before.textOverlays=project.textOverlays;
     if(after.timelineCuts)before.timelineCuts=project.timelineCuts;
@@ -165,6 +176,37 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
     const c=after.correctedSubtitles?.[to];
     if(c&&(c.start!==project.correctedSubtitles?.[cueIndex]?.start||time<c.start||time>=c.end||audition))seek(c.start);
     notify("Revisão atualizada no Studio. Exporte o JSON para guardar as alterações.");
+  }
+  function moveCue(id:number,x:number){
+    const g=cueDrag.current;
+    if(!g||id!==g.id||(!g.next&&Math.abs(x-g.x)<3))return;
+    const next=dragCue(g.initial,g.grip,(x-g.x)/g.scale,duration,g.targets,7/g.scale);
+    if(next.start<0||next.end>duration||next.start>=next.end)return;
+    g.next=next;
+    setCueDraft(next);
+    seek(g.grip==="end"?Math.max(next.start,next.end-.003):next.start);
+  }
+  function finishCue(cancel:boolean){
+    const g=cueDrag.current;
+    if(!g)return;
+    cueDrag.current=undefined;
+    setCueDraft(undefined);
+    if(cancel){
+      if(strip.current?.hasPointerCapture(g.id))strip.current.releasePointerCapture(g.id);
+      seek(g.time);notify("Ajuste de legenda cancelado.");return;
+    }
+    const next=g.next;
+    if(!next){
+      const id=model?.items.findIndex(v=>v.cue===g.index)??-1;
+      if(model&&id>=0)pick(model.items[id],id,true);
+      return;
+    }
+    if(next.start===g.initial.start&&next.end===g.initial.end)return;
+    // Sort only at commit so crossing another cue does not transfer the gesture.
+    const cues=baseProject!.correctedSubtitles!.map((v,i)=>i===g.index?next:v).sort((a,b)=>a.start-b.start);
+    review({correctedSubtitles:cues},cues.indexOf(next));
+    if(cues.some(v=>v!==next&&v.start<next.end&&v.end>next.start))
+      notify("Sobreposição de legendas. Confira os intervalos ou ajuste a posição.");
   }
   function restoreEdit(redo:boolean){
     if(!onImages||gesture.current)return;
@@ -262,6 +304,7 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
     v.currentTime=t===duration?t:t+Math.min(0.002,(times[i+1]-t)/2);
     setTime(t);
     const node=scroll.current!;
+    if(cueDrag.current)return;
     if(t*scale<node.scrollLeft||t*scale>=node.scrollLeft+width)node.scrollLeft=t*scale-width/2;
   }
   function advance(n:number){seek(times[Math.max(0,Math.min(times.length-1,index+n))]);}
@@ -338,6 +381,10 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
   }
   useEffect(()=>{
     function key(e:KeyboardEvent){
+      if(cueDrag.current){
+        if(e.key==="Escape"){e.preventDefault();e.stopPropagation();finishCue(true);}
+        return;
+      }
       if(e.target instanceof HTMLTextAreaElement){
         if(e.key==="Escape"){e.preventDefault();e.target.blur();}
         return;
@@ -476,10 +523,12 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
       <div ref={strip} className="fc-strip" style={{width:width*zoom,height:model?.height}}
         onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);scrub(e.clientX,e.clientY-e.currentTarget.getBoundingClientRect().top>24);}}
         onPointerMove={e=>{
-          if(gesture.current?.pointer)moveImage(e.pointerId,e.clientX);
+          if(cueDrag.current)moveCue(e.pointerId,e.clientX);
+          else if(gesture.current?.pointer)moveImage(e.pointerId,e.clientX);
           else if(e.currentTarget.hasPointerCapture(e.pointerId))scrub(e.clientX,false);
         }}
         onPointerUp={e=>{
+          if(cueDrag.current?.id===e.pointerId){finishCue(false);return;}
           const g=gesture.current,p=g?.pointer;
           if(!g||!p||p.id!==e.pointerId)return;
           if(!p.moved){
@@ -488,7 +537,10 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
           }
           finishImage(false);
         }}
-        onLostPointerCapture={e=>{if(gesture.current?.pointer?.id===e.pointerId)finishImage(true);}}>
+        onLostPointerCapture={e=>{
+          if(cueDrag.current?.id===e.pointerId)finishCue(true);
+          if(gesture.current?.pointer?.id===e.pointerId)finishImage(true);
+        }}>
         {Array.from({length:Math.ceil(width/(tick*scale))+1},(_,i)=>{
           const t=(Math.floor(left/(tick*scale))+i)*tick;
           return <small key={i} style={{left:t*scale}}>{clock(t).slice(3)}</small>;
@@ -500,19 +552,23 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
         {model?.items.map((item,id)=>{
           const x=item.start*scale,end=Math.min(duration,item.end)*scale;
           if(end<left||x>left+width)return null;
-          return <button key={item.overlay===undefined?id:"broll-"+item.overlay} className="fc-block" data-broll={item.overlay} aria-current={selected===id}
+          return <button key={item.overlay===undefined?id:"broll-"+item.overlay} className="fc-block" data-broll={item.overlay} data-cue={item.cue} aria-current={selected===id}
             title={item.label+" · "+clock(item.start)+" – "+clock(item.end)}
             style={{top:model.offsets[item.track]+2+item.row*29,left:x,width:Math.max(2,end-x),background:tracks[item.track][1]}}
             onPointerDown={e=>{
               e.stopPropagation();
-              if(item.overlay===undefined||e.button!==0||!e.isPrimary||gesture.current)return;
+              if((item.overlay===undefined&&item.cue===undefined)||e.button!==0||!e.isPrimary||gesture.current||cueDrag.current)return;
               const grip=(e.target as HTMLElement).dataset.grip as Grip|undefined;
-              const targets=snap?[time,...model.items.filter(b=>b.track===0).flatMap(b=>[b.start,b.end])]:[];
+              const targets=snap?[time,...model.items.filter(b=>b.track===0&&b.cue!==item.cue).flatMap(b=>[b.start,b.end])]:[];
               strip.current!.setPointerCapture(e.pointerId);
-              beginImage(item.overlay,{id:e.pointerId,x:e.clientX,grip:grip??"move",targets,moved:false});
-            }} onClick={e=>{if(item.overlay===undefined||!e.detail)pick(item,id,true);}}>
+              if(item.cue!==undefined){
+                video.current?.pause();setAudition(undefined);setEditing(undefined);setCueIndex(item.cue);
+                cueDrag.current={id:e.pointerId,index:item.cue,x:e.clientX,scale,time,grip:grip??"move",targets,
+                  initial:baseProject!.correctedSubtitles![item.cue]};
+              }else if(item.overlay!==undefined)beginImage(item.overlay,{id:e.pointerId,x:e.clientX,grip:grip??"move",targets,moved:false});
+            }} onClick={e=>{if((item.overlay===undefined&&item.cue===undefined)||!e.detail)pick(item,id,true);}}>
             {item.file&&picture(item.file)}{item.label}
-            {item.overlay!==undefined&&<><b data-grip="start" title="Ajustar início"/><b data-grip="end" title="Ajustar fim"/></>}
+            {(item.overlay!==undefined||item.cue!==undefined)&&<><b data-grip="start" title="Ajustar início"/><b data-grip="end" title="Ajustar fim"/></>}
           </button>;
         })}
         {!model&&<Wave peaks={peaks} left={left} width={width} scale={scale}/>}
@@ -542,13 +598,15 @@ function Timeline({media,original,project:baseProject,onReview,onImages,cuts=noC
     </div>
     <footer>
       {original?<>
-      <button disabled={!history.current.past.length||!!draft} onClick={()=>restoreEdit(false)}>↶ Desfazer</button>
-      <button disabled={!history.current.future.length||!!draft} onClick={()=>restoreEdit(true)}>↷ Refazer</button>
+      <button disabled={!history.current.past.length||!!draft||!!cueDraft} onClick={()=>restoreEdit(false)}>↶ Desfazer</button>
+      <button disabled={!history.current.future.length||!!draft||!!cueDraft} onClick={()=>restoreEdit(true)}>↷ Refazer</button>
       <button aria-pressed={snap} title="Encaixar no cursor e nas bordas das legendas" onClick={()=>setSnap(!snap)}>Encaixe</button>
-      <span role="status">{draft&&editingImage?
+      <span role="status">{cueDraft?
+        clock(cueDraft.start)+" – "+clock(cueDraft.end)+" · "+(cueDraft.end-cueDraft.start).toFixed(3)+" s":
+        draft&&editingImage?
         clock(editingImage.startSeconds)+" – "+clock(editingImage.startSeconds+editingImage.durationSeconds)+" · "+editingImage.durationSeconds.toFixed(3)+" s":
-        status||(media.reused?"Prévia reutilizada":"Prévia pronta")+" · Arraste o B-roll ou ajuste as bordas."}</span>
-      <button className="fc-primary" disabled={!!draft} onClick={()=>{
+        status||(media.reused?"Prévia reutilizada":"Prévia pronta")+" · Arraste legendas e B-rolls pelo centro ou pelas bordas."}</span>
+      <button className="fc-primary" disabled={!!draft||!!cueDraft} onClick={()=>{
         const empty=project?.correctedSubtitles?.findIndex(c=>!c.text.trim())??-1;
         if(empty>=0){notify("Preencha o texto da legenda "+(empty+1)+" antes de exportar.");return;}
         notify(onJson()?"Configuração JSON exportada.":"Falha ao exportar. Confira o título, o roteiro e os campos no Studio.");}}>Exportar JSON</button>

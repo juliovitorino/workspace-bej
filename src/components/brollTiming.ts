@@ -15,15 +15,32 @@ export function validTiming(item:VideoImageOverlay,duration:number){
 export function dragTiming(item:VideoImageOverlay,grip:Grip,delta:number,duration:number,targets:number[],radius:number){
   const start=item.startSeconds,length=item.durationSeconds,end=start+length;
   const minimum=Math.min(.1,length);
+  const shift=snappedShift(start,end,grip,delta,targets,radius);
+  const clamp=(value:number,min:number,max:number)=>Math.max(min,Math.min(Math.floor(max*1000+1e-7)/1000,ms(value)));
+  if(grip==="move")return {...item,startSeconds:clamp(start+shift,0,duration-length)};
+  if(grip==="end")return {...item,durationSeconds:clamp(length+shift,minimum,Math.min(600,duration-start))};
+  const next=clamp(start+shift,Math.max(0,end-600),end-minimum);
+  return {...item,startSeconds:next,durationSeconds:Math.round((end-next)*1e9)/1e9};
+}
+
+function snappedShift(start:number,end:number,grip:Grip,delta:number,targets:number[],radius:number){
   const edges=grip==="move"?[start,end]:[grip==="start"?start:end];
   let best=radius,shift=delta;
   for(const target of targets)for(const edge of edges){
     const distance=Math.abs(target-edge-delta);
     if(distance<best){best=distance;shift=target-edge;}
   }
-  const clamp=(value:number,min:number,max:number)=>Math.max(min,Math.min(Math.floor(max*1000+1e-7)/1000,ms(value)));
-  if(grip==="move")return {...item,startSeconds:clamp(start+shift,0,duration-length)};
-  if(grip==="end")return {...item,durationSeconds:clamp(length+shift,minimum,Math.min(600,duration-start))};
-  const next=clamp(start+shift,Math.max(0,end-600),end-minimum);
-  return {...item,startSeconds:next,durationSeconds:Math.round((end-next)*1e9)/1e9};
+  return shift;
+}
+
+export function dragCue<T extends {start:number;end:number}>(cue:T,grip:Grip,delta:number,duration:number,targets:number[],radius:number){
+  const {start,end}=cue;
+  const shift=snappedShift(start,end,grip,delta,targets,radius);
+  const min=Math.min(.01,end-start);
+  const clamp=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,ms(n)));
+  if(grip==="start")return {...cue,start:clamp(start+shift,0,end-min)};
+  if(grip==="end")return {...cue,end:clamp(end+shift,start+min,duration)};
+  const length=end-start;
+  const next=clamp(start+shift,0,duration-length);
+  return {...cue,start:next,end:Math.min(duration,Math.round((next+length)*1e9)/1e9)};
 }
