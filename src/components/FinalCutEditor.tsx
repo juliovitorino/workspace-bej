@@ -402,6 +402,15 @@ function Timeline({media,original,project:baseProject,onSilences,onReview,onImag
     if(cueDrag.current||silenceDrag.current)return;
     if(t*scale<node.scrollLeft||t*scale>=node.scrollLeft+width)node.scrollLeft=t*scale-width/2;
   }
+  async function copyOriginalTime(){
+    const position=clock(time);
+    try{
+      await navigator.clipboard.writeText(position);
+      notify("Posição original copiada · "+position);
+    }catch{
+      notify("Não foi possível copiar. Confira a permissão da área de transferência.");
+    }
+  }
   function advance(n:number){seek(times[Math.max(0,Math.min(times.length-1,index+n))]);}
   function toggle(){
     const v=video.current!;
@@ -642,10 +651,30 @@ function Timeline({media,original,project:baseProject,onSilences,onReview,onImag
       </aside>}
     </div>
     <div className="fc-bar">
-      <button onClick={()=>advance(-1)} aria-label="Voltar um quadro" title="Voltar um quadro (←) ou dez (Shift + ←)">◀Ⅰ</button>
-      <button onClick={toggle} title="Espaço">{playing?"Ⅱ Pausar":"▶ Reproduzir"}</button>
-      <button onClick={()=>advance(1)} aria-label="Avançar um quadro" title="Avançar um quadro (→) ou dez (Shift + →)">Ⅰ▶</button>
-      <output>{clock(time)} / {clock(duration)} · Q {Math.min(index+1,times.length-1)}</output>
+      <button onClick={()=>seek(0)} aria-label="Ir para o início do rolo" title="Ir para o início do rolo">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M2 3h2v14H2zM17 3 6 10l11 7z"/></svg>
+      </button>
+      <button onClick={()=>advance(-1)} aria-label="Voltar um quadro" title="Voltar um quadro (←) ou dez (Shift + ←)">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M12 3 2 10l10 7zM15 3h2v14h-2z"/></svg>
+      </button>
+      <button onClick={toggle} title="Espaço">
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 20 20" fill="currentColor"><path d={playing?"M4 2h4v16H4zM12 2h4v16h-4z":"M4 2v16l14-8z"}/></svg>
+        {playing?" Pausar":" Reproduzir"}
+      </button>
+      <button onClick={()=>advance(1)} aria-label="Avançar um quadro" title="Avançar um quadro (→) ou dez (Shift + →)">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M8 3v14l10-7zM3 3h2v14H3z"/></svg>
+      </button>
+      <button onClick={()=>seek(duration)} aria-label="Ir para o final do rolo" title="Ir para o final do rolo">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M16 3h2v14h-2zM3 3v14l11-7z"/></svg>
+      </button>
+      <div style={{display:"flex",alignItems:"center"}}>
+        <output>{clock(time)} / {clock(duration)} · Q {Math.min(index+1,times.length-1)}</output>
+        {original&&<button onClick={copyOriginalTime} aria-label="Copiar posição original" title="Copiar posição na gravação original">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/>
+          </svg>
+        </button>}
+      </div>
       {original&&<button disabled={analyzing||!project?.silenceSettings} onClick={analyzeSilences}>
         {analyzing?"Analisando…":"Analisar silêncios"}</button>}
       {original&&<div className="fc-modes" role="group" aria-label="Prévia">
