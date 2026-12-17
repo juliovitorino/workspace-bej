@@ -78,3 +78,29 @@ test("merged manual ranges handle beginning, end and full suppression",()=>{
  assert.deepEqual(plan.at(0),{next:10,elapsed:0});
  assert.deepEqual(plan.at(10),{next:10,elapsed:0});
 });
+
+import {validateSilenceReview} from "../scripts/bej-silence-plan.mjs";
+test("review uses original time, respects protected media, manual cuts and global bypass",()=>{
+ const source="a".repeat(64);
+ const analysis={source,minimum:.5,intervals:[{start:0,end:1},{start:1.5,end:17}]};
+ const silenceReview=validateSilenceReview({source,decisions:[
+  {start:0,end:1,action:"keep"},
+  {start:1.5,end:17,action:"remove",from:1.9,to:16}
+ ]});
+ const stats=(changes={})=>buildTracks({...project,silenceReview,...changes},30,source,undefined,analysis).stats;
+ assert.deepEqual(stats().candidates,[{start:1.9,end:2},{start:5,end:10},{start:15,end:16}]);
+ assert.deepEqual(stats({skipSilenceCuts:true}).candidates,[]);
+ assert.equal(stats({silenceReview:undefined}).candidates[0].start,.1);
+ assert.equal(stats({silenceReview:{...silenceReview,source:"b".repeat(64)}}).pending.length,2);
+ analysis.intervals[1].end=16.9;
+ assert.deepEqual(stats().pending,[silenceReview.decisions[1]]);
+});
+test("invalid and overlapping silence overrides cannot be imported",()=>{
+ const source="a".repeat(64);
+ const item={start:1,end:2,action:"remove",from:1,to:2};
+ for(const patch of [{from:.9},{to:2.1},{from:2},{action:"other"},{start:NaN}]){
+  assert.throws(()=>validateSilenceReview({source,decisions:[{...item,...patch}]}));
+ }
+ assert.throws(()=>validateSilenceReview({source,decisions:[item,item]}));
+ assert.equal(validateSilenceReview(undefined),undefined);
+});

@@ -32,7 +32,7 @@ test("incremental local Studio with real media",async t=>{
  const dir=mkdtempSync(join(tmpdir(),"bej-incremental-"));
  const folder=join(dir,"videos","sample"),work=join(folder,"work"),scripts=join(dir,"scripts");
  mkdirSync(work,{recursive:true});mkdirSync(scripts);
- for(const file of ["bej-video-captions.py","bej-video-silences.py","bej-video-studio-local.mjs","bej-render-cache.mjs","bej-review-cuts.mjs","bej-final-editor.mjs"]){
+ for(const file of ["bej-silence-plan.mjs","bej-video-captions.py","bej-video-silences.py","bej-video-studio-local.mjs","bej-render-cache.mjs","bej-review-cuts.mjs","bej-final-editor.mjs"]){
   copyFileSync(new URL(file,import.meta.url),join(scripts,file));
  }
  writeFileSync(join(scripts,"faster_whisper.py"),`
@@ -91,6 +91,21 @@ class WhisperModel:
  assert.deepEqual((await navigate("quiet")).analysis,first.analysis);
  assert.ok(!existsSync(join(quiet,"work","pilula-editado.mp4")));
  assert.ok(!existsSync(join(dir,"calls")));
+ const pause=first.analysis.intervals[0];
+ const reviewed={intentionId:"quiet",script:"Test",cues:[{start:0,end:.3,text:"Test"}],
+  silenceSettings:{minSilence:.55,minCut:2,margin:.3},timelineCuts:[{startSeconds:.4,endSeconds:.9}]};
+ const renderPause=async (decision,extra={})=>{
+  await request("/render-imported-subtitles",{...reviewed,silenceReview:{source,decisions:[{...pause,...decision}]},...extra});
+  return Number(execFileSync("ffprobe",["-v","error","-show_entries","format=duration","-of","csv=p=0",join(quiet,"work","pilula-editado.mp4")]));
+ };
+ const keep={action:"keep"},remove={action:"remove",from:1.5,to:2.5};
+ assert.ok(Math.abs(await renderPause(keep)-3.5)<.1);
+ assert.ok(Math.abs(await renderPause(remove)-2.5)<.1);
+ assert.ok(Math.abs(await renderPause(remove,{skipSilenceCuts:true})-3.5)<.1);
+ await assert.rejects(renderPause({...keep,start:1.33}),/correspondência/);
+ await assert.rejects(renderPause(keep,{silenceReview:{source:"0".repeat(64),decisions:[{...pause,...keep}]}}),/outra gravação/);
+ await request("/clear-render-cache",{intentionId:"quiet"});
+ assert.ok(Math.abs(await renderPause(remove)-2.5)<.1);
  const vertical=join(dir,"videos","video-vertical");
  mkdirSync(vertical);
  const mov=join(vertical,"video-vertical.mov");
