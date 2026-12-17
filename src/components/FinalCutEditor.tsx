@@ -256,7 +256,12 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   const active=selected===undefined?undefined:model?.items[selected];
   const editingImage=editing===undefined?undefined:images[editing];
   const properties=useRef<HTMLElement>(null);
-  useLayoutEffect(()=>{if(properties.current)properties.current.scrollTop=0;},[editing,picked,cueIndex,markIndex]);
+  const [projectTab,setProjectTab]=useState(false);
+  const showProject=!active||projectTab;
+  useLayoutEffect(()=>setProjectTab(false),[editing,picked,cueIndex,markIndex,target]);
+  useLayoutEffect(()=>{
+    if(properties.current)properties.current.scrollTop=0;
+  },[editing,picked,cueIndex,markIndex,showProject]);
   const matches=useMemo(()=>model?.items.map((item,id)=>({item,id})).filter(({item})=>
     (filter<0||filter===item.track)&&item.label.toLowerCase().includes(query.trim().toLowerCase()))??[],
     [model,filter,query]);
@@ -292,6 +297,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     finally{setAnalyzing(false);setBusy(false);}
   }
   function showSilencePanel(){
+    setProjectTab(true);
     if(silencePanel.current)silencePanel.current.open=true;
     if(properties.current)properties.current.scrollTop=0;
   }
@@ -313,7 +319,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     finally{setAnalyzing(false);}
   }
   function pick(item:Block,id:number,fromStrip=false){
-    setSelected(id);setEditing(item.overlay);setCueIndex(item.cue);
+    setProjectTab(false);setSelected(id);setEditing(item.overlay);setCueIndex(item.cue);
     if(item.offTape)return;
     seek(item.start);
     if(fromStrip){
@@ -878,6 +884,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
         e.preventDefault();e.stopPropagation();restoreEdit(e.shiftKey);return;
       }
       if(busy||drag||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return;
+      if(original&&showProject&&e.key==="Delete")return;
       if(active?.track===7&&active.overlay!==undefined&&e.key==="Delete"){
         e.preventDefault();e.stopPropagation();if(!e.repeat)removeTransition(active.overlay);return;
       }
@@ -952,6 +959,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     return <TransitionControls {...transitionProps} seam={seam} value={effectFor(b)} change={v=>updateJoin(b,v)}/>;
   }
   function openEdges(){
+    setProjectTab(true);
     if(fadesPanel.current)fadesPanel.current.open=true;
     if(properties.current)properties.current.scrollTop=0;
   }
@@ -1027,47 +1035,12 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
       </div>}
       </div>
       {model&&<aside ref={properties} aria-label="Propriedades">
-        {onSettings&&project?.silenceSettings&&<details ref={silencePanel} style={{fontSize:13,marginBottom:8}}>
-          <summary style={{cursor:"pointer",paddingBlock:6}}>Silêncios · parâmetros da produção</summary>
-          <div className="fc-properties">
-            <label><input type="checkbox" checked={!!project.skipSilenceCuts} disabled={analyzing}
-              onChange={e=>{onSkipSilences?.(e.target.checked);setSimulateSilences(false);}}/> Não cortar os silêncios</label>
-            <SilenceSliders settings={project.silenceSettings} disabled={analyzing} change={settings=>{
-              if(settings.minSilence!==project.silenceSettings!.minSilence){
-                setSimulateSilences(false);setAudition(undefined);
-                if(active?.track===5)setSelected(undefined);
-              }
-              onSettings(settings);
-            }}/>
-            <small>{analysis?.minimum===project.silenceSettings.minSilence?
-              "Tempo removível e margem atualizam a fita imediatamente.":"Clique em Analisar silêncios para detectar as pausas com este mínimo."}</small>
-          </div>
-        </details>}
-        {onEdges&&<details ref={fadesPanel} style={{fontSize:13,marginBottom:8}}>
-          <summary style={{cursor:"pointer",paddingBlock:6}}>Transições · abertura e encerramento</summary>
-          {edgeKeys.map(edge=><TransitionControls key={edge} {...transitionProps} seam={edgeSeam(edge)}
-            value={project?.edgeFades?.[edge]} change={v=>updateEdge(edge,v)}/>)}
-          <small>Aplicadas na cópia final para YouTube. Use a prévia individual para conferir o efeito.</small>
-        </details>}
-        {onArea&&project?.subtitleSafeArea&&!intentionId.startsWith("video-")&&
-          <details style={{fontSize:12,marginBottom:8}}>
-            <summary style={{cursor:"pointer",paddingBlock:6}}>Área segura das legendas · projeto</summary>
-            <CaptionMargins area={project.subtitleSafeArea} change={area=>{onArea(area);setGuides(true);}}/>
-          </details>}
-        {project?.finalMarks&&project.finalMarks.source!==source&&<div role="alert">
-          As marcas de corte pertencem a outra gravação.
-          <button onClick={()=>onMarks?.(undefined)}>Descartar marcas incompatíveis</button>
-        </div>}
-        {!model.stats&&project?.silenceReview&&<p>Revisão importada. Clique em Analisar silêncios para conferir as decisões.</p>}
-        {!!pending.length&&<div role="alert">{pending.length} decisões incompatíveis com a gravação ou análise. Confira a origem antes de renderizar.
-          <button onClick={()=>{
-            const decisions=project!.silenceReview!.decisions.filter(d=>!pending.includes(d));
-            saveSilence(0,decisions.length?{source,decisions}:undefined);
-          }}>Descartar incompatíveis</button></div>}
-        {active?<>{active.cue===undefined&&<strong style={{color:active.color??tracks[active.track][1]}}>{tracks[active.track][0]}</strong>}
-          {owner&&element&&<LinkedControls key={owner.track+"-"+(owner.cue??owner.phrase??owner.overlay)+"-"+active.linked?.side}
-            owner={owner} side={active.linked?.side} value={element.transitions} duration={duration} change={editLink}
-            play={(a,b)=>{setSimulateTransitions(true);playEffect({startSeconds:a,durationSeconds:b-a});}}/>}
+        <div className="fc-property-tabs" role="group" aria-label="Exibir propriedades">
+          <button aria-pressed={!showProject} disabled={!active} onClick={()=>setProjectTab(false)}>Elemento</button>
+          <button aria-pressed={showProject} onClick={()=>setProjectTab(true)}>Projeto</button>
+        </div>
+        <div hidden={showProject}>
+        {active&&<>{active.cue===undefined&&<strong style={{color:active.color??tracks[active.track][1]}}>{tracks[active.track][0]}</strong>}
           {active.finalIndex!==undefined?<section className="fc-properties" key={"mark-"+active.finalIndex}>
             <strong>{active.label} · Gravação original</strong>
             <Field label="Início do corte final" value={clock(active.start)} commit={start=>editMark(active.finalIndex!,{start,end:active.end})}/>
@@ -1124,11 +1097,54 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           <p>Início　{clock(active.start)}<br/>Fim　{clock(active.end)}<br/>Duração　{clock(active.end-active.start)}</p>
           {active.end>duration&&<p>O fim ultrapassa a gravação.</p>}
           <p>{active.detail}</p></>}
-          <button onClick={()=>{setSelected(undefined);setEditing(undefined);setCueIndex(undefined);setAudition(undefined);}}>Ver projeto</button></>:
-          !(model.stats&&filter===5)&&<><strong>{project?.title||"Produção"}</strong>
+          {owner&&element&&<LinkedControls key={owner.track+"-"+(owner.cue??owner.phrase??owner.overlay)+"-"+active.linked?.side}
+            owner={owner} side={active.linked?.side} value={element.transitions} duration={duration} change={editLink}
+            play={(a,b)=>{setSimulateTransitions(true);playEffect({startSeconds:a,durationSeconds:b-a});}}/>}
+        </>}
+        </div>
+        <div hidden={!showProject}>
+        {onSettings&&project?.silenceSettings&&<details ref={silencePanel} style={{fontSize:13,marginBottom:8}}>
+          <summary style={{cursor:"pointer",paddingBlock:6}}>Silêncios · parâmetros da produção</summary>
+          <div className="fc-properties">
+            <label><input type="checkbox" checked={!!project.skipSilenceCuts} disabled={analyzing}
+              onChange={e=>{onSkipSilences?.(e.target.checked);setSimulateSilences(false);}}/> Não cortar os silêncios</label>
+            <SilenceSliders settings={project.silenceSettings} disabled={analyzing} change={settings=>{
+              if(settings.minSilence!==project.silenceSettings!.minSilence){
+                setSimulateSilences(false);setAudition(undefined);
+                if(active?.track===5)setSelected(undefined);
+              }
+              onSettings(settings);
+            }}/>
+            <small>{analysis?.minimum===project.silenceSettings.minSilence?
+              "Tempo removível e margem atualizam a fita imediatamente.":"Clique em Analisar silêncios para detectar as pausas com este mínimo."}</small>
+          </div>
+        </details>}
+        {onEdges&&<details ref={fadesPanel} style={{fontSize:13,marginBottom:8}}>
+          <summary style={{cursor:"pointer",paddingBlock:6}}>Transições · abertura e encerramento</summary>
+          {edgeKeys.map(edge=><TransitionControls key={edge} {...transitionProps} seam={edgeSeam(edge)}
+            value={project?.edgeFades?.[edge]} change={v=>updateEdge(edge,v)}/>)}
+          <small>Aplicadas na cópia final para YouTube. Use a prévia individual para conferir o efeito.</small>
+        </details>}
+        {onArea&&project?.subtitleSafeArea&&!intentionId.startsWith("video-")&&
+          <details style={{fontSize:12,marginBottom:8}}>
+            <summary style={{cursor:"pointer",paddingBlock:6}}>Área segura das legendas · projeto</summary>
+            <CaptionMargins area={project.subtitleSafeArea} change={area=>{onArea(area);setGuides(true);}}/>
+          </details>}
+        {project?.finalMarks&&project.finalMarks.source!==source&&<div role="alert">
+          As marcas de corte pertencem a outra gravação.
+          <button onClick={()=>onMarks?.(undefined)}>Descartar marcas incompatíveis</button>
+        </div>}
+        {!model.stats&&project?.silenceReview&&<p>Revisão importada. Clique em Analisar silêncios para conferir as decisões.</p>}
+        {!!pending.length&&<div role="alert">{pending.length} decisões incompatíveis com a gravação ou análise. Confira a origem antes de renderizar.
+          <button onClick={()=>{
+            const decisions=project!.silenceReview!.decisions.filter(d=>!pending.includes(d));
+            saveSilence(0,decisions.length?{source,decisions}:undefined);
+          }}>Descartar incompatíveis</button></div>}
+        <strong>Resumo da produção</strong>
+        <div><strong>{project?.title||"Produção"}</strong>
             <p>Selecione um bloco para ver os detalhes. {composition?"A composição acompanha o tempo original. Os controles de simulação afetam somente a reprodução.":"Gravação sem sobreposições."}</p>
-            {tracks.map(([name,color],i)=><div key={name} style={{color}}>{name} · {(i===7?bars.length:0)+model.items.filter(x=>!x.offTape&&x.track===i).length}</div>)}</>}
-        {model.stats&&(!active||active.track===5)&&<section className="fc-silences" aria-label="Estatísticas de silêncio">
+            {tracks.map(([name,color],i)=><div key={name} style={{color}}>{name} · {(i===7?bars.length:0)+model.items.filter(x=>!x.offTape&&x.track===i).length}</div>)}</div>
+        {model.stats&&<section className="fc-silences" aria-label="Estatísticas de silêncio">
           <strong>Silêncios · {model.stats.detected}</strong>
           <div style={{color:"#ffad67"}}>Com supressão prevista · {model.stats.eligible}</div>
           <div style={{color:"#79ddb3"}}>Preservados por inteiro · {model.stats.kept}</div>
@@ -1144,6 +1160,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
         {!!marks.length&&<p>Marcas de corte final · {marks.length}. Para ouvir as emendas, ative Simular cortes manuais finais.</p>}
         {!!model.notes.length&&<details><summary>Fora da fita ({model.notes.length})</summary>
           {model.notes.map((note,i)=><p key={i}>{note}</p>)}</details>}
+        </div>
       </aside>}
       {!original&&<aside>
         {!!originalMarks?.intervals.length&&<p>As marcas do rolo original entram na geração do MP4. Simule essas marcas no editor visual da gravação original.</p>}
@@ -1259,7 +1276,11 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     </div>}
     <div ref={scroll} className="fc-scroll" onScroll={e=>setLeft(e.currentTarget.scrollLeft)}>
       <div ref={strip} className="fc-strip" style={{width:width*zoom,height:stripHeight}}
-        onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);scrub(e.clientX,e.clientY-e.currentTarget.getBoundingClientRect().top>24);}}
+        onPointerDown={e=>{
+          const y=e.clientY-e.currentTarget.getBoundingClientRect().top;
+          if(model&&y>=150)setProjectTab(true);
+          e.currentTarget.setPointerCapture(e.pointerId);scrub(e.clientX,y>24);
+        }}
         onPointerMove={e=>{
           if(markDrag.current)moveMark(e.pointerId,e.clientX);
           else if(silenceDrag.current)moveSilence(e.pointerId,e.clientX);
@@ -1318,6 +1339,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
             onPointerDown={e=>{
               e.stopPropagation();
               if(locked||e.button!==0||!e.isPrimary||gesture.current||cueDrag.current||silenceDrag.current)return;
+              setProjectTab(false);
               const grip=(e.target as HTMLElement).dataset.grip as Grip|undefined;
               if(item.finalIndex!==undefined){beginMark(e,item);return;}
               if(item.pause&&(grip==="start"||grip==="end")){

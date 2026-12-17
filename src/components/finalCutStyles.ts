@@ -121,7 +121,9 @@ dialog.bej-final{width:100vw;height:100dvh;max-width:none;max-height:none;box-si
 .bej-final .fc-cue-summary{font-size:12px;line-height:1.55;color:#d2def0}
 .bej-final .fc-cue-summary strong{font-size:13px;color:#f4cf72}
 .bej-final .fc-cue-summary b{display:inline-block;margin-left:5px;border:1px solid #fff;border-radius:3px;width:12px;height:12px}
-.bej-final .fc-project aside:has(.fc-cue){padding:8px}
+.bej-final .fc-project aside[aria-label="Propriedades"]{padding:8px;scroll-padding-top:50px}
+.bej-final .fc-property-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;position:sticky;top:-8px;z-index:3;background:#192537;padding:8px 0;margin:-8px 0 6px;border-bottom:1px solid #364761}
+.bej-final .fc-property-tabs button[aria-pressed=true]{background:#63ded0;color:#102537;border-color:#63ded0}
 .bej-final .fc-project .fc-cue{margin-top:0}
 .bej-final .fc-cue .fc-tools button{padding:5px;font-size:12px}
 
