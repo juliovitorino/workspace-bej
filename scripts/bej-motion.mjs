@@ -23,7 +23,9 @@ export function validateZooms(clips=[]){
     return {startSeconds,durationSeconds,effects:validateMotion(effects)};
   });
 }
-export function fades({effects:e={},durationSeconds:d}){
+export function fades({effects:e={},durationSeconds:d,transitions}){
+  if(transitions?.in?.scope==="element")e={...e,fadeInSeconds:0};
+  if(transitions?.out?.scope==="element")e={...e,fadeOutSeconds:0};
   const a=e.fadeInSeconds??0,b=e.fadeOutSeconds??0;
   const k=a+b>d?d/(a+b):1;
   return [a*k,b*k];

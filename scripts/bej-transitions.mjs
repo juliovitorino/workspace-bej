@@ -62,10 +62,52 @@ export function validateTransitionClips(value=[],duration=Infinity){
  });
 }
 export function clipColor(clip){
+ if(clip.frameColor)return clip.frameColor;
  return clip.kind==="flash"?"#ffffff":clip.kind==="color"?clip.color:"#000000";
 }
 export function clipOpacity(clip,t){
  const p=(t-clip.startSeconds)/clip.durationSeconds;
  if(p<0||p>=1)return 0;
  return (clip.kind==="in"?1-p:clip.kind==="out"?p:1-Math.abs(2*p-1))*clip.intensity/100;
+}
+
+export function linkedFields(item){
+ const value=item.transitions;
+ if(value===undefined)return {};
+ const invalid=()=>{throw Error("Transição vinculada inválida.");};
+ if(!value||typeof value!=="object"||Array.isArray(value))invalid();
+ const transitions={};
+ for(const [side,f] of Object.entries(value)){
+  if(!["in","out"].includes(side)||f?.type!=="fade"||!["element","frame"].includes(f.scope)||
+    !Number.isFinite(f.durationSeconds)||f.durationSeconds<.05||f.durationSeconds>5||
+    !Number.isFinite(f.intensity)||f.intensity<0||f.intensity>100||
+    typeof f.color!=="string"||!/^#[a-f0-9]{6}$/i.test(f.color)||typeof f.audio!=="boolean")invalid();
+  const {type,scope,durationSeconds,intensity,color,audio}=f;
+  transitions[side]={type,scope,durationSeconds,intensity,color,audio};
+ }
+ return {transitions};
+}
+
+// All anchors use recording time. Clipping never changes the stored duration.
+export function linkedSpans(item,duration=Infinity){
+ if(!item?.transitions||item.timelineEnabled===false)return [];
+ const a=item.start??item.startSeconds,b=item.end??item.endSeconds??a+item.durationSeconds;
+ return Object.entries(item.transitions).map(([side,effect])=>side==="in"?
+  {side,effect,start:Math.max(0,a-effect.durationSeconds),end:a}:
+  {side,effect,start:b,end:Math.min(duration,b+effect.durationSeconds)})
+  .filter(s=>s.start<s.end&&s.end<=duration);
+}
+export function linkedClips(project,duration){
+ const owners=[...project.correctedSubtitles??[],...project.imageOverlays??[],...project.textOverlays??[]];
+ return owners.flatMap(item=>linkedSpans(item,duration).flatMap(({side,effect,start,end})=>
+  effect.scope==="frame"||effect.audio?[{...effect,kind:side,startSeconds:start,durationSeconds:end-start,
+   frameColor:effect.color,audioOnly:effect.scope==="element"}]:[]));
+}
+export function elementAlpha(item,t,duration,enabled){
+ if(enabled)for(const {side,effect,start,end} of linkedSpans(item,duration)){
+  if(effect.scope==="element"&&t>=start&&t<end)
+   return 1-effect.intensity/100*(side==="in"?end-t:t-start)/(end-start);
+ }
+ const a=item.start??item.startSeconds,b=item.end??item.endSeconds??a+item.durationSeconds;
+ return t>=a&&t<b?1:0;
 }

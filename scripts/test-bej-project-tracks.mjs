@@ -160,3 +160,15 @@ test("free transitions can overlap independently of camera zoom, silences and cu
  assert.deepEqual(model.items.filter(b=>b.track===7).map(b=>[b.overlay,b.row]),[[2,0],[3,1]]);
  assert.equal(simulationPlan(model,10,true,true,true).remaining,10);
 });
+
+test("transition lanes follow edits and exclude deleted or detached owners",()=>{
+ const fade={type:"fade",durationSeconds:.5,scope:"element",intensity:100,color:"#000000",audio:false};
+ const cue={...project.correctedSubtitles[0],transitions:{in:fade,out:fade}};
+ const image={...project.imageOverlays[0],transitions:{in:fade}};
+ const spans=(correctedSubtitles,imageOverlays=[])=>buildTracks({approved:[],correctedSubtitles,imageOverlays},10,"original")
+  .items.filter(b=>b.linked).map(b=>[b.start,b.end]);
+ assert.deepEqual(spans([cue]),[[.5,1],[4,4.5]]);
+ assert.deepEqual(spans([{...cue,start:2,end:6}]),[[1.5,2],[6,6.5]]);
+ assert.deepEqual(spans([], [image]),[[1.5,2]]);
+ assert.deepEqual(spans([], [{...image,timelineEnabled:false}]),[]);
+});

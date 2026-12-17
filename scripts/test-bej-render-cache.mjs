@@ -214,9 +214,12 @@ class WhisperModel:
  await render("GGGGG","/render-subtitles");
  const imported="/render-imported-subtitles";
  await render("RRRRR",imported);
+ const attached={type:"fade",scope:"element",durationSeconds:.2,intensity:75,color:"#442200",audio:false};
  const safe={subtitleSafeArea:{preset:"custom",bottomPercent:25,rightPercent:20},
-   cues:[{...data.cues[0],text:"Good thing, you found the key. I was starting to get worried because we are running late."}]};
+   textOverlays:[{text:"Banner",startSeconds:.3,endSeconds:.8,fontSize:44,backgroundColor:"#000000",textColor:"#ffffff",xPercent:50,yPercent:50,transitions:{in:attached}}],
+   cues:[{...data.cues[0],transitions:{out:attached},text:"Good thing, you found the key. I was starting to get worried because we are running late."}]};
  await render("GGGGG",imported,safe);
+ assert.match(readFileSync(join(work,".pilula-frases.ass"),"utf8"),/\\fade\(/);
  await render("RRRRR",imported,safe);
  await render("GGGGG",imported);
  const image=color=>ff("-f","lavfi","-i","color="+color+":size=128x96","-frames:v","1",join(folder,"image.png"));
@@ -224,7 +227,7 @@ class WhisperModel:
  data.imageOverlays=[{filename:"image.png",layout:"split",splitPosition:"top",splitPercent:50,startSeconds:0,durationSeconds:0.6,position:"center",widthPercent:80}];
  await render("RGGGG",imported);
  const effects={startScale:110,endScale:120,x:40,y:60,fadeInSeconds:.1,fadeOutSeconds:.2};
- const motion={transitionClips:[{kind:"dip",startSeconds:.1,durationSeconds:.6,intensity:70,color:"#000000",audio:true}],imageOverlays:[{...data.imageOverlays[0],effects}],zoomClips:[{startSeconds:.1,durationSeconds:.25,effects:{startScale:120}}]};
+ const motion={transitionClips:[{kind:"dip",startSeconds:.1,durationSeconds:.6,intensity:70,color:"#000000",audio:true}],imageOverlays:[{...data.imageOverlays[0],startSeconds:.2,transitions:{in:attached,out:{...attached,scope:"frame",audio:true}},effects}],zoomClips:[{startSeconds:.1,durationSeconds:.25,effects:{startScale:120}}]};
  await render("RGGGG",imported,motion);
  await render("RRRRR",imported,motion);
  await render("RGGGG",imported);

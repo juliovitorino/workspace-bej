@@ -90,7 +90,7 @@ interface Production {
 interface CutCandidate { id: number; recognized: string; start: number; end: number; similarity: number; }
 interface CutProposal { id: number; phrase: string; candidates: CutCandidate[]; }
 interface CutSelection { id: number; candidateId: number; approved: boolean; }
-interface SubtitleCue {start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number;}
+interface SubtitleCue {transitions?:import("../../scripts/bej-transitions.mjs").LinkedTransitions;start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number;}
 interface EnvironmentDiagnostic {ok:boolean;checks:{key:string;status:"ok"|"warning"|"error";message:string}[];}
 function formatOverlayTime(seconds:number):string {
   const units=Math.round(Math.max(0,seconds)*10000);

@@ -1,4 +1,4 @@
-import {clipNames} from "../../scripts/bej-transitions.mjs";
+import {clipNames,linkedSpans,type Side} from "../../scripts/bej-transitions.mjs";
 import {silencePlan,union,type SilenceDecision} from "../../scripts/bej-silence-plan.mjs";
 import type { VideoProject } from "../services/videoProject";
 
@@ -16,7 +16,7 @@ export const tracks=[
   ["Legendas","#f4cf72"],["B-roll","#82bfff"],["Frases","#c2a4ff"],
   ["Padrão","#79ddb3"],["Cortes","#ff9198"],["Silêncios","#ffad67"],["Zoom","#80caff"],["Transições","#c5a2ff"]
 ];
-export type Block=Range & {track:number;offTape?:boolean;finalIndex?:number;pause?:boolean;decision?:SilenceDecision;parts?:Range[];color?:string;background?:string;label:string;detail:string;file?:string;overlay?:number;cue?:number;row:number};
+export type Block=Range & {track:number;phrase?:number;linked?:{owner:Block;side:Side;frame:boolean};offTape?:boolean;finalIndex?:number;pause?:boolean;decision?:SilenceDecision;parts?:Range[];color?:string;background?:string;label:string;detail:string;file?:string;overlay?:number;cue?:number;row:number};
 
 // A silence spanning a splice has two distinct pieces on the recording.
 export function restoreRanges(ranges:Range[], cuts:NonNullable<VideoProject["timelineCuts"]>){
@@ -77,15 +77,21 @@ function analyzeRanges(p:TrackProject,duration:number,analysis:SilenceAnalysis){
     projected:Math.max(0,duration-manualTime-saved)};
 }
 
+export function ownerItem(p:TrackProject,b:Block){
+  if(b.cue!==undefined)return p.correctedSubtitles?.[b.cue];
+  if(b.phrase!==undefined)return p.textOverlays?.[b.phrase];
+  if(b.track===1&&b.overlay!==undefined&&!b.offTape)return p.imageOverlays?.[b.overlay];
+}
+
 export function buildTracks(p:TrackProject,duration:number,source:string,report?:SilenceReport,analysis?:SilenceAnalysis,hideSilences=false){
   const items:Block[]=[];
   const notes:string[]=[];
-  function add(track:number,start:number,end:number,label:string,detail="",file?:string,overlay?:number,cue?:number){
+  function add(track:number,start:number,end:number,label:string,detail="",file?:string,overlay?:number,cue?:number,phrase?:number){
     if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||start>=duration){
       notes.push(tracks[track][0]+" · Fora da gravação ou intervalo inválido · "+label);
       return;
     }
-    items.push({track,start,end,label,detail,file,overlay,cue,row:0});
+    items.push({track,start,end,label,detail,file,overlay,cue,phrase,row:0});
   }
   for(const [id,c] of (p.correctedSubtitles??[]).entries())add(0,c.start,c.end,c.text||"(Sem texto)",
     [c.simultaneousText,({top:"Superior",center:"Centro",bottom:"Inferior"})[c.position??"bottom"],
@@ -109,8 +115,18 @@ export function buildTracks(p:TrackProject,duration:number,source:string,report?
     add(7,clip.startSeconds,clip.startSeconds+clip.durationSeconds,clipNames[clip.kind]+" · "+clip.intensity+"%",
       "Transição livre",undefined,(p.imageOverlays?.length??0)+(p.zoomClips?.length??0)+index);
   }
-  for(const f of p.textOverlays??[])add(2,f.startSeconds,f.endSeconds,f.text,
-    (f.linkedToCue?"Vinculada · ":"")+f.fontSize+" px · X "+f.xPercent+"% · Y "+f.yPercent+"%");
+  for(const [index,f] of (p.textOverlays??[]).entries())add(2,f.startSeconds,f.endSeconds,f.text,
+    (f.linkedToCue?"Vinculada · ":"")+f.fontSize+" px · X "+f.xPercent+"% · Y "+f.yPercent+"%",undefined,undefined,undefined,index);
+  for(const owner of items.slice()){
+    const item=ownerItem(p,owner);
+    if(!item)continue;
+    for(const {side,effect,start,end} of linkedSpans(item,duration)){
+      const frame=effect.scope==="frame";
+      items.push({track:7,start,end,row:0,linked:{owner,side,frame},
+        label:(side==="in"?"Fade de entrada":"Fade de saída")+" · "+owner.label,
+        detail:(frame?"Frame completo":"Somente elemento")+" · "+tracks[owner.track][0]});
+    }
+  }
   const start=p.usagePatternStart??0;
   if(p.usagePattern?.trim())add(3,start,start+(p.usagePatternDuration??5),p.usagePattern);
   for(const c of p.timelineCuts??[])add(4,c.startSeconds,c.endSeconds,"Tesoura");

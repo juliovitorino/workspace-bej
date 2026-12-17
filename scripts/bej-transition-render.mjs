@@ -65,6 +65,7 @@ export function clipFilters(clips){
   }
   if(kind==="in"||kind==="out")half(kind,start,d);
   else{half("out",start,d/2);half("in",start+d/2,d/2);}
+  if(clip.audioOnly)continue;
   const chain=effects.join(",");
   if(gain===1)video.push(chain);
   else video.push("split=2[clean"+i+"][wash"+i+"];[wash"+i+"]"+chain+"[tint"+i+"];[tint"+i+"][clean"+i+"]blend=all_mode=normal:all_opacity="+gain);

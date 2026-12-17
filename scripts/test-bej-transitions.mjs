@@ -83,3 +83,19 @@ test("FFmpeg free fades match the preview and recover outside the effect",()=>{
  assert.ok(peak(.2)>3500&&peak(1)<500&&peak(1.7)>3500);
  assert.equal(clipFilters([{...independent,audio:false}]).audio,"");
 });
+
+import {linkedFields,linkedSpans,linkedClips,elementAlpha,clipColor as linkedColor} from "./bej-transitions.mjs";
+test("linked fades follow original anchors, respect scope and disappear off tape",()=>{
+ const fade={type:"fade",scope:"element",durationSeconds:.5,intensity:100,color:"#312957",audio:false};
+ const owner={start:1,end:2,...linkedFields({transitions:{in:fade,out:{...fade,scope:"frame"}}})};
+ assert.equal(elementAlpha(owner,.75,4,true),.5);
+ assert.equal(elementAlpha(owner,.75,4,false),0);
+ assert.equal(elementAlpha(owner,2.1,4,true),0);
+ const clips=linkedClips({correctedSubtitles:[owner]},4);
+ assert.equal(clips.length,1);
+ assert.equal(linkedColor(clips[0]),fade.color);
+ assert.equal(linkedSpans({...owner,start:.1},4)[0].start,0);
+ assert.equal(linkedSpans({...owner,end:3},4)[1].start,3);
+ assert.deepEqual(linkedSpans({...owner,timelineEnabled:false},4),[]);
+ assert.throws(()=>linkedFields({transitions:{in:{...fade,color:"unsafe"}}}));
+});

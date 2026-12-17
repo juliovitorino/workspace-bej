@@ -12,7 +12,9 @@ export interface VideoCut {
   endSeconds: number;
   source: "automatic" | "manual";
 }
+import {linkedFields,type LinkedTransitions} from "../../scripts/bej-transitions.mjs";
 export interface VideoImageOverlay {
+  transitions?:LinkedTransitions;
   effects?:Motion;
   filename: string;
   startSeconds: number;
@@ -33,6 +35,7 @@ export interface VideoImageOverlay {
   protectFromSilenceCuts?: boolean;
 }
 export interface VideoTextOverlay {
+  transitions?:LinkedTransitions;
   linkedToCue?: boolean;
   text: string;
   startSeconds: number;
@@ -60,7 +63,7 @@ export function normalizeTextOverlays(value: unknown): VideoTextOverlay[] {
       !Number.isFinite(item.fontSize) || item.fontSize! < 20 || item.fontSize! > 100 ||
       (item.fadeMs !== undefined && (!Number.isFinite(item.fadeMs) || item.fadeMs < 0 || item.fadeMs > 1500)))
       throw new Error("Frase sobreposta inválida na posição " + (index + 1));
-    return {...(item.linkedToCue===true?{linkedToCue:true}:{}),text:item.text.trim(),startSeconds:item.startSeconds!,endSeconds:item.endSeconds!,
+    return {...linkedFields(item),...(item.linkedToCue===true?{linkedToCue:true}:{}),text:item.text.trim(),startSeconds:item.startSeconds!,endSeconds:item.endSeconds!,
       xPercent:item.xPercent!,yPercent:item.yPercent!,backgroundColor:item.backgroundColor!,
       textColor:item.textColor!,fontSize:item.fontSize!,...(item.fadeMs !== undefined ? {fadeMs:item.fadeMs} : {})};
   });
@@ -92,7 +95,7 @@ export interface VideoProject {
   silenceSettings?: {minSilence:number;minCut:number;margin:number};
   skipSilenceCuts?: boolean;
   silenceReview?: SilenceReview;
-  correctedSubtitles?: {start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number}[];
+  correctedSubtitles?: {transitions?:LinkedTransitions;start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number}[];
   subtitleSafeArea?: SubtitleSafeArea;
   highlights: VideoHighlight[];
   cuts: VideoCut[];
@@ -183,6 +186,7 @@ export function toVideoProject(value: unknown): VideoProject {
         throw new Error("Configuração de imagem inválida");
       return { filename: image.filename, startSeconds: image.startSeconds!, durationSeconds: image.durationSeconds!,
         position: image.position!, widthPercent: image.widthPercent!,
+        ...linkedFields(image),
         ...(image.effects!==undefined?{effects:validateMotion(image.effects)}:{}),
         ...(image.layout ? {layout: image.layout} : {}),
          ...(image.layout === "element" ? {elementX:image.elementX!,elementY:image.elementY!,elementScale:image.elementScale!,elementOpacity:image.elementOpacity!} : {}),
@@ -233,7 +237,7 @@ export function toVideoProject(value: unknown): VideoProject {
          if(cue.uppercase!==undefined&&typeof cue.uppercase!=="boolean")throw new Error("Maiúsculas inválidas");
          if(cue.fontSize!==undefined&&(!Number.isInteger(cue.fontSize)||cue.fontSize<28||cue.fontSize>88))throw new Error("Tamanho de fonte inválido");
          if(cue.simultaneousText!==undefined&&(typeof cue.simultaneousText!=="string"||cue.simultaneousText.length>500||/[\r\n]/.test(cue.simultaneousText)))throw new Error("Texto simultâneo inválido");
-        return {start:cue.start,end:cue.end,text:cue.text.trim(),...(cue.simultaneousText?.trim()?{simultaneousText:cue.simultaneousText.trim()}:{}),...(cue.position?{position:cue.position}:{}),...(cue.reverseStyle!==undefined?{reverseStyle:cue.reverseStyle}:{}),...(cue.reverseBackgroundColor?{reverseBackgroundColor:cue.reverseBackgroundColor}:{}),...(cue.uppercase!==undefined?{uppercase:cue.uppercase}:{}),...(cue.fontSize!==undefined?{fontSize:cue.fontSize}:{})};
+        return {...linkedFields(cue),start:cue.start,end:cue.end,text:cue.text.trim(),...(cue.simultaneousText?.trim()?{simultaneousText:cue.simultaneousText.trim()}:{}),...(cue.position?{position:cue.position}:{}),...(cue.reverseStyle!==undefined?{reverseStyle:cue.reverseStyle}:{}),...(cue.reverseBackgroundColor?{reverseBackgroundColor:cue.reverseBackgroundColor}:{}),...(cue.uppercase!==undefined?{uppercase:cue.uppercase}:{}),...(cue.fontSize!==undefined?{fontSize:cue.fontSize}:{})};
       });
     })(),
     textOverlays: normalizeTextOverlays(p.textOverlays),

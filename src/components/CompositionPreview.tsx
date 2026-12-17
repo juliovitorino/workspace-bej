@@ -1,4 +1,4 @@
-import {clipColor,clipOpacity} from "../../scripts/bej-transitions.mjs";
+import {elementAlpha,clipColor,clipOpacity} from "../../scripts/bej-transitions.mjs";
 import {motionAt} from "../../scripts/bej-motion.mjs";
 import {captionRows,safeMargins} from "../../scripts/bej-caption-layout.mjs";
 import {useMemo,useLayoutEffect,useRef,useState,type CSSProperties,type ReactNode} from "react";
@@ -9,8 +9,8 @@ type Cue=NonNullable<VideoProject["correctedSubtitles"]>[number];
 type Clock={time:number;playing:boolean};
 type Panel=ReturnType<typeof panelLayout>["media"];
 
-function Overlay({item,url,time,playing,w,h,panel}:Clock & {
-  item:VideoImageOverlay;url:string;w:number;h:number;panel:Panel;
+function Overlay({item,url,time,playing,w,h,panel,alpha,core}:Clock & {
+  item:VideoImageOverlay;url:string;w:number;h:number;panel:Panel;alpha:number;core:boolean;
 }){
   const [ratio,setRatio]=useState(0);
   const [failed,setFailed]=useState(false);
@@ -41,11 +41,11 @@ function Overlay({item,url,time,playing,w,h,panel}:Clock & {
   }
   const fx=motionAt(item,time);
   const frame:CSSProperties={position:"absolute",overflow:"hidden",width:style.width,height:style.height,
-    top:style.top,left:style.left,opacity:fx.alpha};
+    top:style.top,left:style.left,opacity:fx.alpha*alpha};
   style={...style,left:0,top:0,transform:"scale("+fx.scale+")",transformOrigin:fx.x+"% "+fx.y+"%"};
   const blur=!free&&item.layout!=="split"&&item.widthPercent<100&&item.blurBackground!==false?(item.blurIntensity??65):0;
   return <>
-    {blur>0&&<div style={{position:"absolute",inset:0,backdropFilter:"blur("+blur*14/65+"px)"}}/>}
+    {core&&blur>0&&<div style={{position:"absolute",inset:0,backdropFilter:"blur("+blur*14/65+"px)"}}/>}
     <div style={frame}>
     {/\.(mov|mp4)$/i.test(item.filename)?
       <video className="fc-overlay" ref={clip} style={style} src={url} muted playsInline loop preload="auto"
@@ -56,7 +56,7 @@ function Overlay({item,url,time,playing,w,h,panel}:Clock & {
   </>;
 }
 
-function Caption({cue,margin,secondary=false,highlight}:{cue:Cue;margin:number;secondary?:boolean;highlight?:Set<number>}){
+function Caption({cue,opacity,margin,secondary=false,highlight}:{cue:Cue;opacity:number;margin:number;secondary?:boolean;highlight?:Set<number>}){
   const both=!!cue.simultaneousText;
   const bg=secondary?"#ffd700":cue.reverseBackgroundColor??"#000000";
   const text=secondary?cue.simultaneousText:wrapCaption(cue.uppercase?cue.text.toUpperCase():cue.text);
@@ -65,14 +65,14 @@ function Caption({cue,margin,secondary=false,highlight}:{cue:Cue;margin:number;s
   const y=cue.position==="top"?(secondary?410:270):cue.position==="center"?(secondary?1070:both?850:960):
     1920-margin-(secondary?120:both?230:0);
   const offset=cue.position==="top"?0:cue.position==="center"?-50:-100;
-  return <div className="fc-caption" style={{top:y,transform:"translate(-50%,"+offset+"%)",
+  return <div className="fc-caption" style={{opacity,top:y,transform:"translate(-50%,"+offset+"%)",
     fontSize:.88*(secondary?46:cue.fontSize??52),color:cue.reverseStyle?contrast(bg):secondary?"#ffd700":"white",
     background:cue.reverseStyle?bg:undefined,padding:cue.reverseStyle?12:0,
     WebkitTextStroke:cue.reverseStyle?undefined:"8px black"}}>{content}</div>;
 }
 
-export function CompositionPreview({children,project,time,playing,enabled,simulateTransitions,guides,base,horizontal,onToggle}:Clock & {
-  onToggle:()=>void;children:ReactNode;project:Partial<VideoProject>;enabled:boolean;simulateTransitions:boolean;guides:boolean;base:string;horizontal:boolean;
+export function CompositionPreview({duration,children,project,time,playing,enabled,simulateTransitions,guides,base,horizontal,onToggle}:Clock & {
+  duration:number;onToggle:()=>void;children:ReactNode;project:Partial<VideoProject>;enabled:boolean;simulateTransitions:boolean;guides:boolean;base:string;horizontal:boolean;
 }){
   const box=useRef<HTMLDivElement>(null);
   const [scale,setScale]=useState(0);
@@ -82,20 +82,21 @@ export function CompositionPreview({children,project,time,playing,enabled,simula
     observer.observe(box.current!);
     return ()=>observer.disconnect();
   },[w,h]);
-  const layers=enabled?(project.imageOverlays??[]).map((item,id)=>({item,id}))
-    .filter(({item:i})=>i.timelineEnabled!==false&&visible(time,i.startSeconds,i.startSeconds+i.durationSeconds)):[];
+  const alpha=(item:Parameters<typeof elementAlpha>[0])=>elementAlpha(item,time,duration,simulateTransitions);
+  const layers=enabled?(project.imageOverlays??[]).map((item,id)=>({item,id,core:visible(time,item.startSeconds,item.startSeconds+item.durationSeconds)}))
+    .filter(({item})=>item.timelineEnabled!==false&&alpha(item)>0):[];
   // Each split rebuilds both panels from the source, replacing earlier layers.
-  const split=layers.map(({item})=>item.layout).lastIndexOf("split");
-  const {presenter,media}=panelLayout(horizontal,layers[split]?.item);
+  const split=layers.map(({item,core})=>core?item.layout:undefined).lastIndexOf("split");
+  const {presenter}=panelLayout(horizontal,layers[split]?.item);
   const zoom=enabled&&project.zoomClips?.find(z=>visible(time,z.startSeconds,z.startSeconds+z.durationSeconds));
   const camera=zoom?motionAt(zoom,time):undefined;
-  const hide=layers.some(({item})=>item.layout!=="split"&&item.layout!=="element");
+  const hide=layers.some(({item,core})=>core&&item.layout!=="split"&&item.layout!=="element");
   const indexed=useMemo(()=>{
     const all=project.correctedSubtitles??[];
     const selected=highlightedWords(all,project.script??"");
     return all.map((cue,id)=>({cue,highlight:selected.get(id)}));
   },[project.correctedSubtitles,project.script]);
-  const cues=enabled&&!hide?indexed.filter(({cue})=>visible(time,cue.start,cue.end)):[];
+  const cues=enabled&&!hide?indexed.filter(({cue})=>alpha(cue)>0):[];
   const area=project.subtitleSafeArea;
   const safe=!horizontal&&area&&area.preset!=="legacy"?area:undefined;
   const margins=safeMargins(safe);
@@ -108,27 +109,28 @@ export function CompositionPreview({children,project,time,playing,enabled,simula
         <div style={{width:"100%",height:"100%",transform:camera?"scale("+camera.scale+")":undefined,
           transformOrigin:camera?camera.x+"% "+camera.y+"%":undefined}}>{children}</div>
       </div>
-      {layers.slice(Math.max(0,split)).map(({item,id})=>
+      {layers.slice(Math.max(0,split)).map(({item,id,core})=>
         <Overlay key={id+":"+item.filename} item={item} url={base+encodeURIComponent(item.filename)}
-          time={time} playing={playing} w={w} h={h} panel={media}/>)}
+          time={time} playing={playing} w={w} h={h} core={core} alpha={alpha(item)} panel={panelLayout(horizontal,item.layout==="split"?item:undefined).media}/>)}
       {enabled&&<div className="fc-ass" style={{left:(w-1080*h/1920)/2,transform:"scale("+h/1920+")"}}>
         {safe?cues.flatMap(({cue,highlight},i)=>captionRows(cue,safe).map(({x,y,parts,size,secondary},line)=>{
           const bg=secondary?"#ffd700":cue.reverseBackgroundColor??"#000000";
-          return <div className="fc-caption" key={i+"-"+line} style={{left:x,top:y,transform:"translate(-50%,-50%)",
+          return <div className="fc-caption" key={i+"-"+line} style={{opacity:alpha(cue),left:x,top:y,transform:"translate(-50%,-50%)",
             fontSize:.88*size,color:cue.reverseStyle?contrast(bg):secondary?"#ffd700":"white",
             background:cue.reverseStyle?bg:undefined,padding:cue.reverseStyle?12:0,
             WebkitTextStroke:cue.reverseStyle?undefined:"8px black"}}>
             {parts.map(([index,word],j)=><span key={j} style={{color:!secondary&&!cue.reverseStyle&&highlight?.has(index)?"#ffd700":undefined}}>{j?" ":""}{word}</span>)}
           </div>;
         })):<>
-        {cues.map(({cue,highlight},i)=><Caption key={i} highlight={highlight} cue={cue} margin={margin}/>)}
-        {cues.map(({cue},i)=>cue.simultaneousText&&<Caption key={i} cue={cue} margin={margin} secondary/>)}
+        {cues.map(({cue,highlight},i)=><Caption opacity={alpha(cue)} key={i} highlight={highlight} cue={cue} margin={margin}/>)}
+        {cues.map(({cue},i)=>cue.simultaneousText&&<Caption opacity={alpha(cue)} key={i} cue={cue} margin={margin} secondary/>)}
         </>}
         {project.usagePattern?.trim()&&visible(time,start,start+(project.usagePatternDuration??5))&&
           <div className="fc-pattern">{project.usagePattern.replace(/[{}\\]/g,"").split("\n").slice(0,3).join("\n")}</div>}
       </div>}
-      {enabled&&project.textOverlays?.map((v,i)=>visible(time,v.startSeconds,v.endSeconds)&&
-        <div key={i} className="fc-banner" style={{...bannerLayout(v,w,h,bottom,time),color:v.textColor,
+      {enabled&&project.textOverlays?.map((v,i)=>alpha(v)>0&&
+        <div key={i} className="fc-banner" style={{...bannerLayout(v,w,h,bottom,time),
+          ...(v.transitions?.in?.scope==="element"||v.transitions?.out?.scope==="element"?{opacity:alpha(v)}:{}),color:v.textColor,
           background:v.backgroundColor}}>{v.text.replace(/[{}\\]/g,"")}</div>)}
       {enabled&&simulateTransitions&&project.transitionClips?.map((clip,i)=>{
         const opacity=clipOpacity(clip,time);

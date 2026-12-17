@@ -1,4 +1,4 @@
-import {transition,transitionPlan,validateEdges,validateTransitionClips} from "./bej-transitions.mjs";
+import {linkedClips,linkedSpans,linkedFields,transition,transitionPlan,validateEdges,validateTransitionClips} from "./bej-transitions.mjs";
 import {transitionArgs,clipFilters} from "./bej-transition-render.mjs";
 import {validateMotion,validateZooms} from "./bej-motion.mjs";
 import {motionFilter} from "./bej-motion-filter.mjs";
@@ -89,7 +89,7 @@ function validateTextOverlays(data){
    !Number.isFinite(item.fontSize)||item.fontSize<20||item.fontSize>100||
    (item.fadeMs!==undefined&&(!Number.isFinite(item.fadeMs)||item.fadeMs<0||item.fadeMs>1500)))
     throw Error("Frase sobreposta inválida na posição "+(index+1));
-  return {...item,text:item.text.trim()};
+  return {...item,...linkedFields(item),text:item.text.trim()};
  });
 }
 function assColor(hex){return "&H00"+hex.slice(5,7)+hex.slice(3,5)+hex.slice(1,3)+"&";}
@@ -105,7 +105,10 @@ function assFilterArgument(file){
 function overlayTextWidth(line,size){
  return [...line].reduce((sum,ch)=>sum+size*(ch===" "?0.35:/[ilI.,'!]/.test(ch)?0.32:/[MW@]/.test(ch)?0.9:0.62),0);
 }
-function writeTextOverlaysAss(id,items,area){
+function elementSpans(item,duration){
+ return linkedSpans(item,duration).filter(s=>s.effect.scope==="element");
+}
+function writeTextOverlaysAss(id,items,area,duration){
  const horizontal=id.startsWith("video-"),w=horizontal?1920:1080,h=horizontal?1080:1920;
  const bottom=horizontal?10:(area?.bottomPercent??28);
  const xMin=w*.10,xMax=w*.88,yMin=h*.12,yMax=h*(1-bottom/100);
@@ -120,9 +123,15 @@ function writeTextOverlaysAss(id,items,area){
   const x=Math.round(Math.max(xMin+boxWidth/2,Math.min(xMax-boxWidth/2,desiredX)));
   const y=Math.round(Math.max(yMin+boxHeight/2,Math.min(yMax-boxHeight/2,desiredY)));
   const fade=Math.min(v.fadeMs??0,Math.floor((v.endSeconds-v.startSeconds)*500));
-  const tags="{\\pos("+x+","+y+")\\q2\\fs"+size+(fade?"\\fad("+fade+","+fade+")":"")+"}";
+  const spans=elementSpans(v,duration);
+  const entry=spans.find(s=>s.side==="in"),exit=spans.find(s=>s.side==="out");
+  const a=entry?.start??v.startSeconds,b=exit?.end??v.endSeconds;
+  const ms=t=>Math.round((t-a)*1000);
+  const alpha=s=>Math.round((s?.effect.intensity??0)*2.55);
+  const linked=spans.length?"\\fade("+[alpha(entry),0,alpha(exit),0,ms(v.startSeconds),ms(v.endSeconds),ms(b)].join(",")+")":"";
+  const tags="{\\pos("+x+","+y+")\\q2\\fs"+size+(linked||(fade?"\\fad("+fade+","+fade+")":""))+"}";
   const safe=lines.map(line=>line.replace(/[{}\\\\]/g,"")).join("\\N");
-  return "Dialogue: 0,"+assTime(v.startSeconds)+","+assTime(v.endSeconds)+",Banner"+i+",,0,0,0,,"+tags+safe;
+  return "Dialogue: 0,"+assTime(a)+","+assTime(b)+",Banner"+i+",,0,0,0,,"+tags+safe;
  }).join("\n")+"\n";
  const file=join(productionPaths(id).work,".pilula-frases.ass");
  writeFileSync(file,head+style+events,"utf-8");
@@ -151,7 +160,7 @@ function validateImageOverlays(data){
   const file=join(videos,data.intentionId,item.filename);
   if(!existsSync(file)||!statSync(file).isFile())throw Error("Imagem não encontrada: "+data.intentionId+"/"+item.filename);
   if(statSync(file).size>(/\.(mp4|mov)$/i.test(item.filename)?500:20)*1024*1024)throw Error("Mídia excede o tamanho permitido: "+item.filename);
-  return {...item,file,...(item.effects!==undefined?{effects:validateMotion(item.effects)}:{})};
+  return {...item,...linkedFields(item),file,...(item.effects!==undefined?{effects:validateMotion(item.effects)}:{})};
  });
 }
 function validateTimelineCuts(value){
@@ -325,7 +334,8 @@ async function renderIntermediates(x){
  const {id,preview,subtitles,scriptFile,cues,overlays,textOverlays=[],pattern,patternStart,patternDuration,customCuts,timelineCuts,silence,skipSilenceCuts,approvedFile,manuallyCut,subtitleSafeArea}=x;
  const format=id.startsWith("video-")?"16:9":"9:16";
  const duration=await videoDuration(preview);
- const transitions=clipFilters(validateTransitionClips(x.transitionClips,duration));
+ const transitions=clipFilters([...validateTransitionClips(x.transitionClips,duration),
+  ...linkedClips({correctedSubtitles:cues,imageOverlays:overlays,textOverlays},duration)]);
  const zooms=validateZooms(x.zoomClips);
  if(zooms.some(z=>z.startSeconds+z.durationSeconds>duration+.1))throw Error("Zoom fora da gravação.");
  const {cache}=x;
@@ -363,16 +373,18 @@ async function renderIntermediates(x){
  const options=[...safeCaptionArgs(id,subtitleSafeArea),...traditionalBrollCaptionArgs(overlays)];
  if(x.visual&&!cues.length)options.push("--allow-empty-cues");
  const layout=options.includes("--safe-bottom-percent")?cues.map(c=>captionRows(c,subtitleSafeArea)):null;
+ const fades=cues.map(c=>elementSpans(c,duration));
  const captions=await cache.stage("captions",captionLabel,{
-  version:1,tool:await cache.hash(join(root,tool)),script:await cache.hash(scriptFile),cues,options,layout,
+  version:1,tool:await cache.hash(join(root,tool)),script:await cache.hash(scriptFile),cues,options,layout,fades,
   pattern:pattern?.trim()?[pattern.trim(),patternStart,patternDuration]:null,algorithm:String(addUsagePatternOverlay)
  },ass,async tmp=>{
   const plan=tmp+".layout.json";
   try{
+   writeFileSync(plan+".fades",JSON.stringify(fades));
    if(layout)writeFileSync(plan,JSON.stringify(layout));
-   await run(python,[tool,preview,"--output",tmp,"--script",scriptFile,"--cues-input",corrections,...options,
+   await run(python,[tool,preview,"--output",tmp,"--script",scriptFile,"--cues-input",corrections,...options,"--caption-fades",plan+".fades",
     ...(layout?["--caption-layout",plan]:[])],captionLabel);
-  }finally{if(layout)rmSync(plan,{force:true});}
+  }finally{rmSync(plan+".fades",{force:true});if(layout)rmSync(plan,{force:true});}
   if(pattern?.trim())addUsagePatternOverlay(tmp,pattern.trim(),patternStart,patternDuration);
  },file=>{
   if(!readFileSync(file,"utf8").includes("[Events]"))throw Error("Arquivo de legendas ASS inválido.");
@@ -390,8 +402,8 @@ async function renderIntermediates(x){
   area:textOverlays.length?subtitleSafeArea:null,algorithm:[String(imageRenderArgs),String(motionFilter),String(writeTextOverlaysAss)]
  },first,async tmp=>{
   copyFileSync(ass,subtitles);
-  const phraseFile=textOverlays.length?writeTextOverlaysAss(id,textOverlays,subtitleSafeArea):null;
-  const args=imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions);
+  const phraseFile=textOverlays.length?writeTextOverlaysAss(id,textOverlays,subtitleSafeArea,duration):null;
+  const args=imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions,duration);
   const estimate=x.imported&&format==="9:16";
   if(estimate)args.splice(4,0,"-progress","pipe:2");
   const start=Date.now();
@@ -466,7 +478,7 @@ async function assertVideoStream(file,label){
   throw Error(label+" não contém faixa de vídeo. Processamento interrompido para evitar gerar MP4 somente com áudio.");
  }
 }
-function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transitions){
+function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transitions,duration){
  const camera=zooms.map(z=>motionFilter(z,true)).join("");
  const args=["-hide_banner","-loglevel","error","-y","-nostdin","-i",source];
  const horizontal=intentionId.startsWith("video-");
@@ -485,7 +497,16 @@ function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transition
    args.push("-i",item.file);
    const end=item.startSeconds+item.durationSeconds;
    const enabled="gte(t,"+item.startSeconds+")*lt(t,"+end+")";
-   const fx=item.effects?(video?"":",loop=loop=-1:size=1:start=0")+",format=yuva420p"+motionFilter(item):"";
+   const spans=elementSpans(item,duration);
+   const a=spans.find(s=>s.side==="in")?.start??item.startSeconds;
+   const b=spans.find(s=>s.side==="out")?.end??end;
+   const mediaEnabled="gte(t,"+a+")*lt(t,"+b+")";
+   const alpha=spans.map(({side,start,end,effect})=>{
+    const p="clip((T-"+start+")/"+(end-start)+",0,1)";
+    const value="1-"+effect.intensity/100+"*("+(side==="in"?"1-"+p:p)+")";
+    return ",geq=lum='lum(X,Y)':cb='cb(X,Y)':cr='cr(X,Y)':a='alpha(X,Y)*("+value+")':enable='gte(t,"+start+")*lt(t,"+end+")'";
+   }).join("");
+   const fx=item.effects||spans.length?(video?"":",loop=loop=-1:size=1:start=0")+",format=yuva420p"+motionFilter(item)+alpha:"";
    const panelCamera=camera?",format=yuv420p"+camera:"";
    if(item.layout==="element"){
     // 100% scale means 20% of output width, independent of PNG source resolution.
@@ -494,7 +515,7 @@ function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transition
     filters.push("["+(i+1)+":v]format=rgba,scale="+width+":-2:flags=lanczos,format=rgba,colorchannelmixer=aa="+opacity+",setsar=1"+fx+"[el"+i+"]");
     const x="max(0,min(W-w,W*"+(item.elementX/100).toFixed(4)+"-w/2))";
     const y="max(0,min(H-h,H*"+(item.elementY/100).toFixed(4)+"-h/2))";
-    filters.push("["+current+"][el"+i+"]overlay=x='"+x+"':y='"+y+"':enable='"+enabled+"':eof_action=repeat:shortest=0[oe"+i+"]");
+    filters.push("["+current+"][el"+i+"]overlay=x='"+x+"':y='"+y+"':enable='"+mediaEnabled+"':eof_action=repeat:shortest=0[oe"+i+"]");
     current="oe"+i;
     continue;
    }
@@ -508,7 +529,7 @@ function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transition
      filters.push("[0:v]scale="+presenterWidth+":"+canvasH+":force_original_aspect_ratio=increase,crop="+presenterWidth+":"+canvasH+",setsar=1"+panelCamera+",format=yuva420p[p"+i+"]");
      filters.push("["+current+"][p"+i+"]overlay=x="+presenterX+":y=0:enable='"+enabled+"':eof_action=pass:shortest=0[sp"+i+"]");
      filters.push("["+(i+1)+":v]scale="+mediaWidth+":"+canvasH+":force_original_aspect_ratio=decrease,pad="+mediaWidth+":"+canvasH+":(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuva420p"+fx+"[m"+i+"]");
-     filters.push("[sp"+i+"][m"+i+"]overlay=x="+mediaX+":y=0:enable='"+enabled+"':eof_action=repeat:shortest=0[sm"+i+"]");
+     filters.push("[sp"+i+"][m"+i+"]overlay=x="+mediaX+":y=0:enable='"+mediaEnabled+"':eof_action=repeat:shortest=0[sm"+i+"]");
      current="sm"+i;
      continue;
     }
@@ -520,7 +541,7 @@ function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transition
     filters.push("[0:v]scale=1080:"+presenterHeight+":force_original_aspect_ratio=increase,crop=1080:"+presenterHeight+",setsar=1"+panelCamera+",format=yuva420p[p"+i+"]");
     filters.push("["+current+"][p"+i+"]overlay=x=0:y="+presenterY+":enable='"+enabled+"':eof_action=pass:shortest=0[sp"+i+"]");
     filters.push("["+(i+1)+":v]scale=1080:"+mediaHeight+":force_original_aspect_ratio=increase,crop=1080:"+mediaHeight+",setsar=1,format=yuva420p"+fx+"[m"+i+"]");
-    filters.push("[sp"+i+"][m"+i+"]overlay=x=0:y="+mediaY+":enable='"+enabled+"':eof_action=repeat:shortest=0[sm"+i+"]");
+    filters.push("[sp"+i+"][m"+i+"]overlay=x=0:y="+mediaY+":enable='"+mediaEnabled+"':eof_action=repeat:shortest=0[sm"+i+"]");
     current="sm"+i;
    }else{
     const width=Math.round(canvasW*item.widthPercent/100/2)*2;
@@ -537,7 +558,7 @@ function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transition
     }
     filters.push("["+(i+1)+":v]"+(horizontal?"scale="+width+":"+canvasH+":force_original_aspect_ratio=decrease:flags=fast_bilinear":"scale="+width+":-2:flags=fast_bilinear")+",format=yuva420p,setsar=1"+fx+"[img"+i+"]");
     const y=item.position==="top"?"80":item.position==="bottom"?"H-h-100":"(H-h)/2";
-    filters.push("["+current+"][img"+i+"]overlay=x=(W-w)/2:y="+y+":enable='"+enabled+"':eof_action=repeat:shortest=0[ov"+i+"]");
+    filters.push("["+current+"][img"+i+"]overlay=x=(W-w)/2:y="+y+":enable='"+mediaEnabled+"':eof_action=repeat:shortest=0[ov"+i+"]");
     current="ov"+i;
    }
   }
@@ -1052,7 +1073,7 @@ const server=createServer(async(req,res)=>{
      if(value.reverseBackgroundColor!==undefined&&(typeof value.reverseBackgroundColor!=="string"||!/^#[0-9a-fA-F]{6}$/.test(value.reverseBackgroundColor)))throw Error("Cor reversa inválida.");
      if(value.uppercase!==undefined&&typeof value.uppercase!=="boolean")throw Error("Maiúsculas inválidas.");
      if(value.fontSize!==undefined&&(!Number.isInteger(value.fontSize)||value.fontSize<28||value.fontSize>88))throw Error("Tamanho de fonte inválido.");
-     return {start:value.start,end:value.end,text:value.text.trim(),...(value.simultaneousText?.trim()?{simultaneousText:value.simultaneousText.trim()}:{}),...(value.position?{position:value.position}:{}),...(value.reverseStyle!==undefined?{reverseStyle:value.reverseStyle}:{}),...(value.reverseBackgroundColor?{reverseBackgroundColor:value.reverseBackgroundColor}:{}),...(value.uppercase!==undefined?{uppercase:value.uppercase}:{}),...(value.fontSize!==undefined?{fontSize:value.fontSize}:{})};
+     return {...linkedFields(value),start:value.start,end:value.end,text:value.text.trim(),...(value.simultaneousText?.trim()?{simultaneousText:value.simultaneousText.trim()}:{}),...(value.position?{position:value.position}:{}),...(value.reverseStyle!==undefined?{reverseStyle:value.reverseStyle}:{}),...(value.reverseBackgroundColor?{reverseBackgroundColor:value.reverseBackgroundColor}:{}),...(value.uppercase!==undefined?{uppercase:value.uppercase}:{}),...(value.fontSize!==undefined?{fontSize:value.fontSize}:{})};
    });
    if(corrected.some((cue,i)=>i>0&&cue.start<corrected[i-1].start))throw Error("Legendas importadas fora de ordem.");
    const renderedCues=corrected;
@@ -1126,7 +1147,7 @@ const server=createServer(async(req,res)=>{
      if(value.reverseBackgroundColor!==undefined&&(typeof value.reverseBackgroundColor!=="string"||!/^#[0-9a-fA-F]{6}$/.test(value.reverseBackgroundColor)))throw Error("Cor reversa inválida.");
      if(value.uppercase!==undefined&&typeof value.uppercase!=="boolean")throw Error("Maiúsculas inválidas.");
      if(value.fontSize!==undefined&&(!Number.isInteger(value.fontSize)||value.fontSize<28||value.fontSize>88))throw Error("Tamanho de fonte inválido.");
-     return {...cue,text:value.text.trim(),...(value.simultaneousText?.trim()?{simultaneousText:value.simultaneousText.trim()}:{simultaneousText:undefined}),position:value.position,reverseStyle:value.reverseStyle,reverseBackgroundColor:value.reverseBackgroundColor,uppercase:value.uppercase,fontSize:value.fontSize};
+     return {...cue,...linkedFields(value),text:value.text.trim(),...(value.simultaneousText?.trim()?{simultaneousText:value.simultaneousText.trim()}:{simultaneousText:undefined}),position:value.position,reverseStyle:value.reverseStyle,reverseBackgroundColor:value.reverseBackgroundColor,uppercase:value.uppercase,fontSize:value.fontSize};
    });
    writeFileSync(draftFile,JSON.stringify(corrected,null,2)+"\n","utf-8");
    if(req.url==="/save-subtitles"){res.end(JSON.stringify({ok:true,saved:true}));return;}
