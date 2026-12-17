@@ -187,7 +187,13 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
     if(fromStrip){
       setFilter(-1);setQuery("");setLimit(Math.max(80,id+1));
       requestAnimationFrame(()=>list.current?.querySelector('[aria-current="true"]')?.scrollIntoView({block:"nearest"}));
-    }else if(stack.current&&model){
+    }else if(stack.current&&scroll.current&&model){
+      // Keep the start visible even when the block is wider than the viewport.
+      const node=scroll.current;
+      const span=(Math.min(duration,item.end)-item.start)*scale;
+      const inset=Math.max(node.clientWidth*.05,(node.clientWidth-span)/2);
+      node.scrollLeft=Math.max(0,item.start*scale-inset);
+      setLeft(node.scrollLeft);
       const y=model.offsets[item.track]+item.row*29;
       if(y<stack.current.scrollTop||y+29>stack.current.scrollTop+stack.current.clientHeight)
         stack.current.scrollTop=y-stack.current.clientHeight/2;
@@ -637,7 +643,12 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
   const bounds=(cut:Cut)=>({left:cut.startSeconds*scale,width:(cut.endSeconds-cut.startSeconds)*scale});
   const player=<video ref={video} src={studio+(original?"/original-proxy/":"/final-proxy/")+encodeURIComponent(intentionId)+"?v="+source}
         playsInline preload="auto" onClick={original?undefined:toggle} onPlay={()=>setPlaying(true)}
-        onPause={e=>{setPlaying(false);setTime(times[frameAt(times,e.currentTarget.currentTime)]);}} onError={()=>notify("Falha ao carregar a prévia MP4. Reabra o editor.")}
+        onPause={e=>{
+          setPlaying(false);
+          // A queued pause event after seek must not round a cue start down to its frame.
+          const frame=frameAt(times,e.currentTarget.currentTime);
+          setTime(current=>frameAt(times,current)===frame?current:times[frame]);
+        }} onError={()=>notify("Falha ao carregar a prévia MP4. Reabra o editor.")}
         onEnded={()=>{if(audition?.repeat){video.current!.currentTime=audition.start;void video.current!.play();return;}setAudition(undefined);
           if(loop&&simulated&&plan.remaining>=.001){
             video.current!.currentTime=plan.at(0).next;
