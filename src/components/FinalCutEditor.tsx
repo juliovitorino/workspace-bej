@@ -1,3 +1,4 @@
+import {SilenceSliders,SilenceTools,type Settings} from "./SilenceControls";
 import {TransitionBar,TransitionControls,type Seam} from "./TransitionControls";
 import type {Edges,Transition} from "../../scripts/bej-transitions.mjs";
 import {validateZooms,type ZoomClip} from "../../scripts/bej-motion.mjs";
@@ -20,7 +21,7 @@ import { editorStyles } from "./finalCutStyles";
 type Cut = {startSeconds:number; endSeconds:number};
 type Edit = {cuts:Cut[]; splits:number[]};
 type Media = {analysis?:SilenceAnalysis;silenceReport?:SilenceReport;reused?:boolean; source:string; duration:number; frames:number[]; peaks:number[]; step:number; thumbs:string[]};
-type Props = {edgeFades?:Edges;onEdges?:(edges?:Edges)=>void;onArea?:(a:SubtitleSafeArea)=>void;originalMarks?:FinalMarks; intentionId:string; onClose:()=>void} & (
+type Props = {onSettings?:(settings:Settings)=>void;onSkipSilences?:(skip:boolean)=>void;edgeFades?:Edges;onEdges?:(edges?:Edges)=>void;onArea?:(a:SubtitleSafeArea)=>void;originalMarks?:FinalMarks; intentionId:string; onClose:()=>void} & (
   | {original:true; onMarks:(value?:FinalMarks)=>void; onSilences:(value?:SilenceReview)=>void; onReview:(patch:ReviewPatch)=>void; project:TrackProject; cuts?:never; onChange?:never; onJson:()=>boolean; onImages:(images:Image[],clips:ZoomClip[])=>void}
   | {original?:false; onMarks?:never; onSilences?:never; onReview?:never; onImages?:never; project?:never; cuts:Cut[]; onChange:(cuts:Cut[])=>void; onJson:()=>boolean}
 );
@@ -90,7 +91,7 @@ function Wave({peaks,left,width,scale}:{peaks:number[];left:number;width:number;
   return <canvas ref={canvas} width={width} height={58} style={{left}}/>;
 }
 
-function Timeline({edgeFades,onEdges,onArea,media,originalMarks,original,project:baseProject,onMarks,onSilences,onReview,onImages:commitMedia,cuts=noCuts,onChange,intentionId,onJson,busy,setBusy}:Props & {media:Media;busy:boolean;setBusy:(b:boolean)=>void}){
+function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,originalMarks,original,project:baseProject,onMarks,onSilences,onReview,onImages:commitMedia,cuts=noCuts,onChange,intentionId,onJson,busy,setBusy}:Props & {media:Media;busy:boolean;setBusy:(b:boolean)=>void}){
   const {duration,frames,source,thumbs,step,peaks}=media;
   const times=useMemo(()=>[...frames.filter(t=>t>=0&&t<duration),duration],[frames,duration]);
   const video=useRef<HTMLVideoElement>(null);
@@ -190,9 +191,12 @@ function Timeline({edgeFades,onEdges,onArea,media,originalMarks,original,project
     pointer?:{id:number;x:number;grip:Grip;targets:number[];moved:boolean}};
   const gesture=useRef<Gesture|undefined>(undefined);
   const [analysis,setAnalysis]=useState(media.analysis);
+  const [report,setReport]=useState(media.silenceReport);
+  const [hideSilences,setHideSilences]=useState(false);
+  const silencePanel=useRef<HTMLDetailsElement>(null);
   const [analyzing,setAnalyzing]=useState(false);
-  const model=useMemo(()=>project?buildTracks(project,duration,source,media.silenceReport,analysis):null,
-    [project,duration,source,media.silenceReport,analysis]);
+  const model=useMemo(()=>project?buildTracks(project,duration,source,report,analysis,hideSilences):null,
+    [project,duration,source,report,analysis,hideSilences]);
   const [simulateManual,setSimulateManual]=useState(false);
   const [simulateSilences,setSimulateSilences]=useState(false);
   const [simulateFinals,setSimulateFinals]=useState(false);
@@ -237,20 +241,39 @@ function Timeline({edgeFades,onEdges,onArea,media,originalMarks,original,project
     }catch(e){setCheckError(message(e));}
     finally{setAnalyzing(false);}
   }
-  async function analyzeSilences(){
+  async function clearSilences(){
+    if(analyzing||!onSilences||!window.confirm("Limpar a análise, as decisões e as transições de silêncio desta produção? Os outros elementos e cortes serão mantidos. Se a supressão estiver ativa, gerar o vídeo fará uma nova análise."))return;
+    video.current?.pause();setAudition(undefined);setAnalyzing(true);setBusy(true);
+    try{
+      await post("/clear-silences",{intentionId,source});
+      setAnalysis(undefined);setReport(undefined);onSilences(undefined);setSilenceDraft(undefined);
+      setSimulateSilences(false);
+      if(active?.track===5)setSelected(undefined);
+      if(filter===5)setFilter(-1);
+      for(const key of ["past","future"] as const)
+        history.current[key]=history.current[key].filter(action=>!("silence" in action));
+      notify("Fita de silêncios limpa. Exporte o JSON para guardar a alteração.");
+    }catch(e){notify(message(e));}
+    finally{setAnalyzing(false);setBusy(false);}
+  }
+  function showSilencePanel(){
+    if(silencePanel.current)silencePanel.current.open=true;
+    if(properties.current)properties.current.scrollTop=0;
+  }
+  async function analyzeSilences(force=false){
     if(analyzing||!project?.silenceSettings)return;
-    video.current?.pause();setAnalyzing(true);notify("Analisando o áudio da gravação original…");
+    video.current?.pause();setAudition(undefined);setAnalyzing(true);notify("Analisando o áudio da gravação original…");
     try{
       const result=await post<{analysis:SilenceAnalysis;reused:boolean}>("/analyze-silences",{
-        intentionId,source,minSilence:project.silenceSettings.minSilence});
-      setAnalysis(result.analysis);setSelected(undefined);setEditing(undefined);setCueIndex(undefined);
+        intentionId,source,force,minSilence:project.silenceSettings.minSilence});
+      setHideSilences(false);setAnalysis(result.analysis);setSelected(undefined);setEditing(undefined);setCueIndex(undefined);
       setFilter(5);setQuery("");setLimit(80);
       requestAnimationFrame(()=>{
         if(stack.current)stack.current.scrollTop=stack.current.scrollHeight;
         if(properties.current)properties.current.scrollTop=0;
         if(list.current)list.current.scrollTop=0;
       });
-      notify((result.reused?"Análise reutilizada":"Análise concluída")+" · "+result.analysis.intervals.length+" pausas detectadas.");
+      notify((result.reused?"Análise reutilizada":force?"Silêncios reanalisados":"Análise concluída")+" · "+result.analysis.intervals.length+" pausas detectadas.");
     }catch(e){notify(message(e));}
     finally{setAnalyzing(false);}
   }
@@ -919,6 +942,22 @@ function Timeline({edgeFades,onEdges,onArea,media,originalMarks,original,project
       </div>}
       </div>
       {model&&<aside ref={properties} aria-label="Propriedades">
+        {onSettings&&project?.silenceSettings&&<details ref={silencePanel} style={{fontSize:13,marginBottom:8}}>
+          <summary style={{cursor:"pointer",paddingBlock:6}}>Silêncios · parâmetros da produção</summary>
+          <div className="fc-properties">
+            <label><input type="checkbox" checked={!!project.skipSilenceCuts} disabled={analyzing}
+              onChange={e=>{onSkipSilences?.(e.target.checked);setSimulateSilences(false);}}/> Não cortar os silêncios</label>
+            <SilenceSliders settings={project.silenceSettings} disabled={analyzing} change={settings=>{
+              if(settings.minSilence!==project.silenceSettings!.minSilence){
+                setSimulateSilences(false);setAudition(undefined);
+                if(active?.track===5)setSelected(undefined);
+              }
+              onSettings(settings);
+            }}/>
+            <small>{analysis?.minimum===project.silenceSettings.minSilence?
+              "Tempo removível e margem atualizam a fita imediatamente.":"Clique em Analisar silêncios para detectar as pausas com este mínimo."}</small>
+          </div>
+        </details>}
         {onEdges&&<details ref={fadesPanel} style={{fontSize:13,marginBottom:8}}>
           <summary style={{cursor:"pointer",paddingBlock:6}}>Transições · abertura e encerramento</summary>
           {edgeKeys.map(edge=><TransitionControls key={edge} {...transitionProps} seam={edgeSeam(edge)}
@@ -1056,8 +1095,11 @@ function Timeline({edgeFades,onEdges,onArea,media,originalMarks,original,project
           </svg>
         </button>}
       </div>
-      {original&&<button disabled={analyzing||!project?.silenceSettings} onClick={analyzeSilences}>
-        {analyzing?"Analisando…":"Analisar silêncios"}</button>}
+      {original&&<SilenceTools busy={analyzing||!project?.silenceSettings} hidden={hideSilences} analyze={analyzeSilences}
+        clear={clearSilences} toggle={()=>{
+          setHideSilences(!hideSilences);
+          notify(hideSilences?"Fita de silêncios visível.":"Fita oculta. Simulação e renderização mantêm as configurações atuais.");
+        }}/>}
       {original&&<div className="fc-modes" role="group" aria-label="Prévia">
         <button aria-pressed={!composition} onClick={()=>setComposition(false)}>Original</button>
         <button aria-pressed={composition} onClick={()=>setComposition(true)}>Composição</button>
@@ -1096,7 +1138,9 @@ function Timeline({edgeFades,onEdges,onArea,media,originalMarks,original,project
     <div ref={stack} className={model?"fc-stack":undefined} style={model?undefined:{display:"contents"}}>
     {model&&<div className="fc-labels" style={{height:model.height}}>
       <div style={{top:38}}>Vídeo</div><div style={{top:104}}>Áudio</div>
-      {tracks.map(([name,color],i)=><div key={name} style={{top:model.offsets[i],color}}>{name}
+      {tracks.map(([name,color],i)=>i===5&&hideSilences?null:<div key={name} style={{top:model.offsets[i],color}}>
+        {i===5?<button title="Configurar silêncios" aria-label="Configurar silêncios" onClick={showSilencePanel}
+          style={{color,margin:0,fontSize:12}}>Silêncios ⚙</button>:name}
         {i===7&&<button aria-label="Configurar transições" onClick={openEdges} title="Abertura e encerramento">+</button>}
         {i===6&&<button aria-label="Inserir zoom" title="Inserir zoom na agulha" onClick={addZoom}>
           <svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="2"><path d="M10 2v16M2 10h16"/></svg>
@@ -1150,14 +1194,14 @@ function Timeline({edgeFades,onEdges,onArea,media,originalMarks,original,project
         {tiles.map(i=><img key={i} draggable={false} alt="" style={{left:i*84}}
           src={"data:image/jpeg;base64,"+thumbs[Math.min(thumbs.length-1,Math.floor(i*84/scale/step))]}/>)}
         {model&&<div className="fc-wave"><Wave peaks={peaks} left={left} width={width} scale={scale}/></div>}
-        {model?.offsets.map(y=><div key={y} className="fc-line" style={{top:y}}/>)}
+        {model?.offsets.map((y,i)=>i===5&&hideSilences?null:<div key={i} className="fc-line" style={{top:y}}/>)}
         {model&&drawing&&<div className="fc-draw" data-kind={drawing} style={{top:model.offsets[drawTrack],height:model.offsets[drawTrack+1]-model.offsets[drawTrack]}}
           onPointerDown={e=>beginMark(e)}/>}
         {model&&markDraft&&<div className="fc-mark" data-kind={drawing} style={{top:model.offsets[drawTrack]+2+(markDrag.current?.row??0)*29,
           left:markDraft.start*scale,width:(markDraft.end-markDraft.start)*scale}}/>}
         {model&&bars.map(({key,...bar})=><TransitionBar key={key} {...bar} scale={scale} top={model.offsets[7]}/>)}
         {model?.items.map((item,id)=>{
-          if(item.offTape)return null;
+          if(item.offTape||(hideSilences&&item.track===5))return null;
           if(drawing!=="cue"&&markDraft&&item.finalIndex!==undefined&&item.finalIndex===markDrag.current?.index)return null;
           const x=item.start*scale,end=Math.min(duration,item.end)*scale;
           if(end<left||x>left+width)return null;

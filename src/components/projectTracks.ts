@@ -76,7 +76,7 @@ function analyzeRanges(p:TrackProject,duration:number,analysis:SilenceAnalysis){
     projected:Math.max(0,duration-manualTime-saved)};
 }
 
-export function buildTracks(p:TrackProject,duration:number,source:string,report?:SilenceReport,analysis?:SilenceAnalysis){
+export function buildTracks(p:TrackProject,duration:number,source:string,report?:SilenceReport,analysis?:SilenceAnalysis,hideSilences=false){
   const items:Block[]=[];
   const notes:string[]=[];
   function add(track:number,start:number,end:number,label:string,detail="",file?:string,overlay?:number,cue?:number){
@@ -154,7 +154,10 @@ export function buildTracks(p:TrackProject,duration:number,source:string,report?
   }
   const offsets:number[]=[];
   let height=150;
-  ends.forEach(rows=>{offsets.push(height);height+=Math.max(1,rows.length)*29;});
+  ends.forEach((rows,i)=>{
+    offsets.push(height);
+    if(i!==5||!hideSilences)height+=Math.max(1,rows.length)*29;
+  });
   return {items,notes,offsets,height,silence,stats};
 }
 

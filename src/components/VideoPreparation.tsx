@@ -1,3 +1,4 @@
+import {SilenceSliders} from "./SilenceControls";
 import {CaptionMargins} from "./CaptionMargins";
 import {BrollLock,TapeButton} from "./BrollProperties";
 import {patchBroll} from "./brollTiming";
@@ -1095,7 +1096,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
           <button type="button" className="secondary-button" disabled={generating||transcribingOriginal}
             onClick={()=>setEditorOpen("original")}>Abrir editor visual (experimental)</button>
-          {editorOpen==="original"&&<FinalCutEditor original onEdges={setEdgeFades} onMarks={setFinalMarks} intentionId={intentionId} onSilences={setSilenceReview} onArea={setSubtitleSafeArea} onImages={(images,clips)=>{setImageOverlays(images);setZoomClips(clips);}} onJson={exportJson}
+          {editorOpen==="original"&&<FinalCutEditor original onSettings={setSilenceSettings} onSkipSilences={setSkipSilenceCuts} onEdges={setEdgeFades} onMarks={setFinalMarks} intentionId={intentionId} onSilences={setSilenceReview} onArea={setSubtitleSafeArea} onImages={(images,clips)=>{setImageOverlays(images);setZoomClips(clips);}} onJson={exportJson}
             onReview={patch=>{
               if(patch.correctedSubtitles){
                 if(!editingImportedSubtitles)resetSubtitleHistory();
@@ -1363,10 +1364,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           <h3>✂️ Cortes de silêncio — última etapa da edição</h3>
           <p>Ao gerar o vídeo, o Studio reutiliza as etapas sem alterações. O BEJ gera primeiro um MP4 intermediário com B-roll, padrão de uso, legendas revisadas e frases sobrepostas. Depois aplica os cortes personalizados e de tesoura juntos sobre a linha do tempo original, gerando o segundo intermediário. Só então remove os silêncios, preservando a sincronização entre áudio e elementos já incorporados ao vídeo.</p>
           <label style={{display:"flex",gap:"0.5rem",alignItems:"center",marginBottom:"0.9rem"}}><input type="checkbox" checked={skipSilenceCuts} onChange={event=>setSkipSilenceCuts(event.target.checked)} /> Não cortar os silêncios</label>
-          {!skipSilenceCuts&&([["minSilence","Silêncio mínimo detectado",0.2,1.5],["minCut","Tempo mínimo removível",0.1,3],["margin","Margem preservada por lado",0.05,0.6]] as const).map(([key,label,min,max])=><label key={key} style={{display:"block",marginBottom:"0.8rem"}}>
-            {label}: <strong>{silenceSettings[key].toFixed(2)} s</strong>
-            <input type="range" min={min} max={max} step={0.05} value={silenceSettings[key]} onChange={event=>setSilenceSettings(current=>({...current,[key]:Number(event.target.value)}))} style={{display:"block",width:"100%"}} />
-          </label>)}
+          {!skipSilenceCuts&&<SilenceSliders settings={silenceSettings} change={setSilenceSettings}/>}
           <button type="button" onClick={()=>setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)})}>Restaurar padrão recomendado</button>
         </section></details>
         <p>Entrada: <code>videos/{intentionId}/{intentionId}.mp4</code>. Saída: <code>videos/{intentionId}/pilula-editado.mp4</code>.</p>

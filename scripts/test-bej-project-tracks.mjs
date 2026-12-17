@@ -139,3 +139,15 @@ test("final marks retain boundaries in JSON and combine with earlier cuts only a
  assert.deepEqual(simulationPlan(view,20,true,true,true).at(6),{next:15,elapsed:3});
  assert.deepEqual(projectFinalMarks(finalMarks.intervals,[{start:10,end:15},{start:3,end:5}],20),[{start:3,end:8}]);
 });
+
+test("hiding the silence lane frees space without changing simulation or other tracks",()=>{
+ const analysis={source:"original",minimum:.5,intervals:[{start:1,end:8}]};
+ const visible=buildTracks(project,30,"original",report,analysis);
+ const hidden=buildTracks(project,30,"original",report,analysis,true);
+ assert.ok(visible.height>hidden.height);
+ assert.equal(hidden.offsets[5],hidden.offsets[6]);
+ assert.equal(hidden.offsets[4],visible.offsets[4]);
+ assert.deepEqual(hidden.items,visible.items);
+ assert.deepEqual(hidden.stats,visible.stats);
+ assert.deepEqual(simulationPlan(hidden,30,true,true).ranges,simulationPlan(visible,30,true,true).ranges);
+});

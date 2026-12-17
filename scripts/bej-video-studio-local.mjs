@@ -833,7 +833,7 @@ const server=createServer(async(req,res)=>{
    return;
   }
  }
- if(req.method!=="POST"||!["/transition-preview","/analyze-silences","/prepare-original-editor","/prepare-final-editor","/clear-render-cache","/transcribe-original","/generate","/review-cuts","/render-subtitles","/save-subtitles","/render-imported-subtitles","/render-visual","/prepare-imported-preview","/render-final-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
+ if(req.method!=="POST"||!["/clear-silences","/transition-preview","/analyze-silences","/prepare-original-editor","/prepare-final-editor","/clear-render-cache","/transcribe-original","/generate","/review-cuts","/render-subtitles","/save-subtitles","/render-imported-subtitles","/render-visual","/prepare-imported-preview","/render-final-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
  if(busy){res.writeHead(409);res.end(JSON.stringify({error:"Já existe uma renderização em andamento."}));return;}
  let body="";for await(const chunk of req){body+=chunk;if(body.length>1024*1024){res.writeHead(413);res.end();return;}}
  let data;try{data=JSON.parse(body);}catch{res.writeHead(400);res.end(JSON.stringify({error:"Roteiro inválido."}));return;}
@@ -867,7 +867,7 @@ const server=createServer(async(req,res)=>{
   return;
  }
  // Navigation must never recover legacy revisions or start production jobs.
- if(req.url==="/prepare-original-editor"||req.url==="/analyze-silences"){
+ if(req.url==="/prepare-original-editor"||req.url==="/analyze-silences"||req.url==="/clear-silences"){
   busy=true;
   try{
    const paths=productionPaths(data.intentionId);
@@ -879,11 +879,18 @@ const server=createServer(async(req,res)=>{
    }
    await assertVideoStream(paths.input,"Gravação original");
    mkdirSync(paths.work,{recursive:true});
-   const cache=new RenderCache(paths.work,false,log);
+   const cache=new RenderCache(paths.work,req.url==="/analyze-silences"&&data.force===true,log);
    const analysisFile=join(paths.work,".pilula-original-silences.json");
-   if(req.url==="/analyze-silences"){
+   if(req.url==="/analyze-silences"||req.url==="/clear-silences"){
     const source=await cache.hash(paths.input);
     if(source!==data.source)throw Error("A gravação mudou. Reabra o editor visual.");
+    if(req.url==="/clear-silences"){
+     // Missing output invalidates only the analysis stage on the next request.
+     rmSync(join(paths.work,".pilula-final-silence.cuts.json"),{force:true});
+     rmSync(analysisFile,{force:true});
+     res.end(JSON.stringify({ok:true}));
+     return;
+    }
     const minimum=data.minSilence;
     if(!Number.isFinite(minimum)||minimum<.2||minimum>1.5)throw Error("Duração mínima de silêncio inválida.");
     const analysis=await originalSilences(cache,paths,source,minimum);
