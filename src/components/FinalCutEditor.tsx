@@ -859,7 +859,7 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
             {canTrim&&active.decision?.action!=="keep"&&<p>Arraste as alças na faixa ou edite os tempos para definir a supressão manual.</p>}
             <button onClick={()=>listenPause(active,false)}>Ouvir original</button>
             <button disabled={!active.parts?.length} onClick={()=>listenPause(active,true)}>Ouvir emenda</button>
-          </section>:active.cue!==undefined&&project?<CueProperties key={"cue-"+active.cue+"-"+project.correctedSubtitles?.length} index={active.cue} project={project}
+          </section>:active.cue!==undefined&&project?<CueProperties mediaBase={studio+"/images/"+encodeURIComponent(intentionId)+"/"} key={"cue-"+active.cue+"-"+project.correctedSubtitles?.length} index={active.cue} project={project}
             change={review} remove={()=>removeCue(active.cue!)} notify={notify} duration={duration} listen={listen}
             playing={playing&&!!audition} repeat={!!audition?.repeat}/>:active.overlay!==undefined&&images[active.overlay]?<>
             <div className="fc-asset" key={"asset"+active.overlay}>{picture(active.file!)}{active.label}

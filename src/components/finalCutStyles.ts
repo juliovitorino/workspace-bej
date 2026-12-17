@@ -106,6 +106,15 @@ dialog.bej-final{width:100vw;height:100dvh;max-width:none;max-height:none;box-si
 .bej-final .fc-tools{display:flex;gap:4px;flex-wrap:wrap}
 .bej-final .fc-cue button{font-size:12px;padding:6px;white-space:normal;overflow-wrap:anywhere}
 .bej-final .fc-tools button{flex:auto}
+.bej-final .fc-options:has(.fc-media-option){max-height:min(42vh,330px);grid-template-columns:minmax(0,1fr)}
+.bej-final .fc-media-option{display:grid;grid-template-columns:68px minmax(0,1fr);gap:8px;align-items:center;text-align:left}
+.bej-final .fc-media-option small{display:block;color:#c6d6e9;margin-top:3px;font-size:11px}
+.bej-final .fc-media-option strong{color:#66dfcf}
+.bej-final .fc-thumb{display:grid;place-items:center;width:68px;height:62px;background:#080f19;border-radius:5px;text-align:center}
+.bej-final .fc-thumb :is(img,video){width:68px;height:62px;object-fit:contain;pointer-events:none}
+@media (hover:hover) and (min-width:800px){
+  .bej-final .fc-thumb:hover :is(img,video){position:fixed;z-index:100;left:50%;top:50%;transform:translate(-50%,-50%);width:min(38vw,420px);height:min(70vh,480px);background:#080f19;border:1px solid #71829a;border-radius:10px;box-shadow:0 12px 40px #0009}
+}
 .bej-final .fc-options{display:grid;gap:5px;font-size:12px;max-height:175px;overflow:auto}
 
 .bej-final .fc-cue-summary{font-size:12px;line-height:1.55;color:#d2def0}

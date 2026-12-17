@@ -6,12 +6,21 @@ import {ms} from "./brollTiming";
 export type ReviewPatch=Pick<VideoProject,"correctedSubtitles"|"textOverlays"|"timelineCuts"|"imageOverlays">;
 export type Cue=NonNullable<ReviewPatch["correctedSubtitles"]>[number];
 type Props={
-  project:ReviewPatch;index:number;duration:number;playing:boolean;repeat:boolean;
+  mediaBase:string;project:ReviewPatch;index:number;duration:number;playing:boolean;repeat:boolean;
   change:(patch:ReviewPatch,index:number,group?:symbol)=>void;
   remove:()=>void;listen:(loop:boolean)=>void;notify:(s:string)=>void;
 };
 const clock=(t:number)=>new Date(Math.round(t*1000)).toISOString().slice(11,23);
-export function CueProperties({project,index,duration,playing,repeat,change,remove,listen,notify}:Props){
+function BrollThumbnail({src}:{src:string}){
+  const [failed,setFailed]=useState(false);
+  const video=/\.(mp4|mov)$/i.test(src);
+  return <span className="fc-thumb">
+    {failed?"Sem prévia":video
+      ?<video muted playsInline preload="metadata" src={src+"#t=0,0.1"} onError={()=>setFailed(true)}/>
+      :<img loading="lazy" alt="" src={src} onError={()=>setFailed(true)}/>}
+  </span>;
+}
+export function CueProperties({mediaBase,project,index,duration,playing,repeat,change,remove,listen,notify}:Props){
   const {correctedSubtitles:cues=[],timelineCuts:cuts=[],imageOverlays:images=[],textOverlays:phrases=[]}=project;
   const cue=cues[index];
   const [picker,setPicker]=useState<"image"|"phrase">();
@@ -97,7 +106,15 @@ export function CueProperties({project,index,duration,playing,repeat,change,remo
     {picker&&<div className="fc-options">
       {options.length?"Mover para "+clock(cue.start)+" mantendo a duração":
         picker==="image"&&images.length?"Todos os B-rolls estão travados. Destrave um para associá-lo.":"Configure um item em Preparar vídeo para associá-lo."}
-      {options.map(({index,start,name})=><button key={index} onClick={()=>associate(index)}>{start===undefined?"Fora da fita":clock(start)} · {name}</button>)}
+      {options.map(({index,start,name})=>picker==="image"?
+        <button type="button" className="fc-media-option" key={index} onClick={()=>associate(index)}>
+          <BrollThumbnail key={name} src={mediaBase+encodeURIComponent(name)}/>
+          <span>{index+1}. {name}
+            <small>{clock(images[index].startSeconds)} · {images[index].durationSeconds} s</small>
+            {start===undefined?<strong>Fora da fita</strong>:start===cue.start?<strong>Já associado aqui</strong>:null}
+          </span>
+        </button>:
+        <button key={index} onClick={()=>associate(index)}>{clock(start!)} · {name}</button>)}
       <button onClick={()=>setPicker(undefined)}>Cancelar</button>
     </div>}
     <label>Texto principal<textarea rows={2} maxLength={500} value={cue.text}
