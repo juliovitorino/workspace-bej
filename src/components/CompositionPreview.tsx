@@ -1,3 +1,4 @@
+import {motionAt} from "../../scripts/bej-motion.mjs";
 import {captionRows,safeMargins} from "../../scripts/bej-caption-layout.mjs";
 import {useMemo,useLayoutEffect,useRef,useState,type CSSProperties,type ReactNode} from "react";
 import type {VideoImageOverlay,VideoProject} from "../services/videoProject";
@@ -37,14 +38,20 @@ function Overlay({item,url,time,playing,w,h,panel}:Clock & {
       left:free?place(width,w,item.elementX):(w-width)/2,
       top:free?place(height,h,item.elementY):item.position==="top"?80:item.position==="bottom"?h-height-100:(h-height)/2};
   }
+  const fx=motionAt(item,time);
+  const frame:CSSProperties={position:"absolute",overflow:"hidden",width:style.width,height:style.height,
+    top:style.top,left:style.left,opacity:fx.alpha};
+  style={...style,left:0,top:0,transform:"scale("+fx.scale+")",transformOrigin:fx.x+"% "+fx.y+"%"};
   const blur=!free&&item.layout!=="split"&&item.widthPercent<100&&item.blurBackground!==false?(item.blurIntensity??65):0;
   return <>
     {blur>0&&<div style={{position:"absolute",inset:0,backdropFilter:"blur("+blur*14/65+"px)"}}/>}
+    <div style={frame}>
     {/\.(mov|mp4)$/i.test(item.filename)?
       <video className="fc-overlay" ref={clip} style={style} src={url} muted playsInline loop preload="auto"
         onLoadedMetadata={e=>setRatio(e.currentTarget.videoWidth/e.currentTarget.videoHeight)} onError={()=>setFailed(true)}/>:
       <img className="fc-overlay" style={style} alt="" src={url}
         onLoad={e=>setRatio(e.currentTarget.naturalWidth/e.currentTarget.naturalHeight)} onError={()=>setFailed(true)}/>}
+    </div>
   </>;
 }
 
@@ -79,6 +86,8 @@ export function CompositionPreview({children,project,time,playing,enabled,guides
   // Each split rebuilds both panels from the source, replacing earlier layers.
   const split=layers.map(({item})=>item.layout).lastIndexOf("split");
   const {presenter,media}=panelLayout(horizontal,layers[split]?.item);
+  const zoom=enabled&&project.zoomClips?.find(z=>visible(time,z.startSeconds,z.startSeconds+z.durationSeconds));
+  const camera=zoom?motionAt(zoom,time):undefined;
   const hide=layers.some(({item})=>item.layout!=="split"&&item.layout!=="element");
   const indexed=useMemo(()=>{
     const all=project.correctedSubtitles??[];
@@ -94,7 +103,10 @@ export function CompositionPreview({children,project,time,playing,enabled,guides
   const start=project.usagePatternStart??0;
   return <div className="fc-monitor" ref={box} onClick={onToggle}>
     <div className="fc-stage" style={{width:w,height:h,transform:"translate(-50%,-50%) scale("+scale+")"}}>
-      <div className="fc-presenter" style={presenter} data-split={split>=0}>{children}</div>
+      <div className="fc-presenter" style={{...presenter,overflow:"hidden",background:"black"}} data-split={split>=0}>
+        <div style={{width:"100%",height:"100%",transform:camera?"scale("+camera.scale+")":undefined,
+          transformOrigin:camera?camera.x+"% "+camera.y+"%":undefined}}>{children}</div>
+      </div>
       {layers.slice(Math.max(0,split)).map(({item,id})=>
         <Overlay key={id+":"+item.filename} item={item} url={base+encodeURIComponent(item.filename)}
           time={time} playing={playing} w={w} h={h} panel={media}/>)}

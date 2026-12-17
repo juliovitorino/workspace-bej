@@ -1,3 +1,4 @@
+import {validateZooms,validateMotion,type ZoomClip,type Motion} from "../../scripts/bej-motion.mjs";
 import {validateFinalMarks,type FinalMarks,validateSilenceReview,type SilenceReview} from "../../scripts/bej-silence-plan.mjs";
 /** BEJ Video Studio 1.0 — portable project metadata only. Never embed media bytes. */
 export interface VideoHighlight {
@@ -11,6 +12,7 @@ export interface VideoCut {
   source: "automatic" | "manual";
 }
 export interface VideoImageOverlay {
+  effects?:Motion;
   filename: string;
   startSeconds: number;
   durationSeconds: number;
@@ -78,6 +80,7 @@ export interface VideoProject {
   revision: number;
   /** Filename hint only: video is always stored on the MacBook. */
   localVideoFilename?: string;
+  zoomClips?:ZoomClip[];
   imageOverlays?: VideoImageOverlay[];
   textOverlays?: VideoTextOverlay[];
   timelineCuts?: {startSeconds:number;endSeconds:number}[];
@@ -156,6 +159,7 @@ export function toVideoProject(value: unknown): VideoProject {
     createdAt: p.createdAt as string, updatedAt: p.updatedAt as string,
     revision: typeof p.revision === "number" && Number.isInteger(p.revision) && p.revision >= 1 ? p.revision : 1,
     localVideoFilename: typeof p.localVideoFilename === "string" ? p.localVideoFilename.split(/[\\/]/).pop() : undefined,
+    ...(p.zoomClips!==undefined?{zoomClips:validateZooms(p.zoomClips)}:{}),
     imageOverlays: Array.isArray(p.imageOverlays) ? p.imageOverlays.map((value: unknown) => {
       if (!value || typeof value !== "object") throw new Error("Imagem inválida");
       const image = value as Partial<VideoImageOverlay>;
@@ -175,6 +179,7 @@ export function toVideoProject(value: unknown): VideoProject {
         throw new Error("Configuração de imagem inválida");
       return { filename: image.filename, startSeconds: image.startSeconds!, durationSeconds: image.durationSeconds!,
         position: image.position!, widthPercent: image.widthPercent!,
+        ...(image.effects!==undefined?{effects:validateMotion(image.effects)}:{}),
         ...(image.layout ? {layout: image.layout} : {}),
          ...(image.layout === "element" ? {elementX:image.elementX!,elementY:image.elementY!,elementScale:image.elementScale!,elementOpacity:image.elementOpacity!} : {}),
         ...(image.blurBackground !== undefined ? {blurBackground: image.blurBackground} : {}),

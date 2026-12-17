@@ -32,7 +32,7 @@ test("incremental local Studio with real media",async t=>{
  const dir=mkdtempSync(join(tmpdir(),"bej-incremental-"));
  const folder=join(dir,"videos","sample"),work=join(folder,"work"),scripts=join(dir,"scripts");
  mkdirSync(work,{recursive:true});mkdirSync(scripts);
- for(const file of ["bej-caption-layout.mjs","bej-silence-plan.mjs","bej-video-captions.py","bej-video-silences.py","bej-video-studio-local.mjs","bej-render-cache.mjs","bej-review-cuts.mjs","bej-final-editor.mjs"]){
+ for(const file of ["bej-motion.mjs","bej-motion-filter.mjs","bej-caption-layout.mjs","bej-silence-plan.mjs","bej-video-captions.py","bej-video-silences.py","bej-video-studio-local.mjs","bej-render-cache.mjs","bej-review-cuts.mjs","bej-final-editor.mjs"]){
   copyFileSync(new URL(file,import.meta.url),join(scripts,file));
  }
  writeFileSync(join(scripts,"faster_whisper.py"),`
@@ -198,6 +198,11 @@ class WhisperModel:
  const image=color=>ff("-f","lavfi","-i","color="+color+":size=128x96","-frames:v","1",join(folder,"image.png"));
  image("red");
  data.imageOverlays=[{filename:"image.png",layout:"split",splitPosition:"top",splitPercent:50,startSeconds:0,durationSeconds:0.6,position:"center",widthPercent:80}];
+ await render("RGGGG",imported);
+ const effects={startScale:110,endScale:120,x:40,y:60,fadeInSeconds:.1,fadeOutSeconds:.2};
+ const motion={imageOverlays:[{...data.imageOverlays[0],effects}],zoomClips:[{startSeconds:.1,durationSeconds:.25,effects:{startScale:120}}]};
+ await render("RGGGG",imported,motion);
+ await render("RRRRR",imported,motion);
  await render("RGGGG",imported);
  data.imageOverlays[0].timelineLocked=true;
  await render("RRRRR",imported,{imageOverlays:[...data.imageOverlays,

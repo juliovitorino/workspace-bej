@@ -13,7 +13,7 @@ export type SilenceReport={
 };
 export const tracks=[
   ["Legendas","#f4cf72"],["B-roll","#82bfff"],["Frases","#c2a4ff"],
-  ["Padrão","#79ddb3"],["Cortes","#ff9198"],["Silêncios","#ffad67"]
+  ["Padrão","#79ddb3"],["Cortes","#ff9198"],["Silêncios","#ffad67"],["Zoom","#80caff"]
 ];
 export type Block=Range & {track:number;offTape?:boolean;finalIndex?:number;pause?:boolean;decision?:SilenceDecision;parts?:Range[];color?:string;background?:string;label:string;detail:string;file?:string;overlay?:number;cue?:number;row:number};
 
@@ -98,6 +98,11 @@ export function buildTracks(p:TrackProject,duration:number,source:string,report?
     add(1,i.startSeconds,i.startSeconds+i.durationSeconds,i.filename,
     [i.layout==="split"?"Tela dividida · "+(i.splitPercent??50)+"%":i.layout==="element"?"Elemento livre":"Sobreposição",
       i.protectFromSilenceCuts===false?"Sem proteção":"Protegido contra silêncios"].join(" · "),i.filename,index);
+  }
+  for(const [index,z] of (p.zoomClips??[]).entries()){
+    const a=z.effects.startScale??100,b=z.effects.endScale??a;
+    add(6,z.startSeconds,z.startSeconds+z.durationSeconds,"Zoom "+(index+1)+" · "+a+"%"+(a===b?"":" → "+b+"%"),
+      "Gravação original",undefined,(p.imageOverlays?.length??0)+index);
   }
   for(const f of p.textOverlays??[])add(2,f.startSeconds,f.endSeconds,f.text,
     (f.linkedToCue?"Vinculada · ":"")+f.fontSize+" px · X "+f.xPercent+"% · Y "+f.yPercent+"%");

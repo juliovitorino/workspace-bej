@@ -3,7 +3,7 @@ import type {VideoImageOverlay as Image} from "../services/videoProject";
 import {ms,parseBrollTime,validTiming} from "./brollTiming";
 
 type Props={
-  item:Image;duration:number;horizontal:boolean;
+  camera?:boolean;item:Image;duration:number;horizontal:boolean;
   change:(next:Image)=>void;begin:()=>void;finish:(cancel:boolean)=>void;
   notify:(message:string)=>void;
 };
@@ -52,7 +52,7 @@ export function Field({label,value,commit,disabled}:{disabled?:boolean;label:str
     }}/></label>;
 }
 const clock=(t:number)=>new Date(Math.round(t*1000)).toISOString().slice(11,23);
-export function BrollProperties({item:v,duration,horizontal,change,begin,finish,notify}:Props){
+export function BrollProperties({camera,item:v,duration,horizontal,change,begin,finish,notify}:Props){
   function patch(values:Partial<Image>){change({...v,...values});}
   function timing(values:Partial<Image>){
     if(!validTiming({...v,...values},duration)){
@@ -80,6 +80,7 @@ export function BrollProperties({item:v,duration,horizontal,change,begin,finish,
     <Field disabled={v.timelineLocked||v.timelineEnabled===false} label="Início" value={clock(v.startSeconds)} commit={startSeconds=>timing({startSeconds})}/>
     <Field disabled={v.timelineLocked||v.timelineEnabled===false} label="Fim" value={clock(v.startSeconds+v.durationSeconds)} commit={end=>timing({durationSeconds:ms(end-v.startSeconds)})}/>
     <Field disabled={v.timelineLocked||v.timelineEnabled===false} label="Duração (s)" value={v.durationSeconds.toFixed(3)} commit={durationSeconds=>timing({durationSeconds})}/>
+    {!camera&&<>
     <label>Modo<select aria-label="Modo" value={v.layout??"overlay"} onChange={e=>{
       const layout=e.target.value as Image["layout"];
       if(layout==="split")patch({layout,splitPosition:side,splitPercent:v.splitPercent??40});
@@ -110,6 +111,6 @@ export function BrollProperties({item:v,duration,horizontal,change,begin,finish,
         {v.blurBackground!==false&&slider("Desfoque","blurIntensity",0,100,65)}
       </>}
     </>}
-    <label><input type="checkbox" checked={v.protectFromSilenceCuts!==false} onChange={e=>patch({protectFromSilenceCuts:e.target.checked})}/> Proteger nos cortes de silêncio</label>
+    <label><input type="checkbox" checked={v.protectFromSilenceCuts!==false} onChange={e=>patch({protectFromSilenceCuts:e.target.checked})}/> Proteger nos cortes de silêncio</label></>}
   </div>;
 }

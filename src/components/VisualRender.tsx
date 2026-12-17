@@ -66,7 +66,7 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
         body:JSON.stringify({job:id,intentionId,editorSource:source,cues,approved,finalMarks,finalManualCuts:legacy,
           script:project.script??"",timelineCuts:project.timelineCuts,usagePattern:project.usagePattern,
           usagePatternStart:project.usagePatternStart,usagePatternDuration:project.usagePatternDuration,
-          imageOverlays:project.imageOverlays?.filter(i=>i.timelineEnabled!==false),textOverlays:project.textOverlays,subtitleSafeArea:project.subtitleSafeArea,
+          zoomClips:project.zoomClips,imageOverlays:project.imageOverlays?.filter(i=>i.timelineEnabled!==false),textOverlays:project.textOverlays,subtitleSafeArea:project.subtitleSafeArea,
           silenceSettings:project.silenceSettings,silenceReview:project.silenceReview,skipSilenceCuts:!!project.skipSilenceCuts})});
       if(response.status===413)throw Error("A configuração supera o limite de 1 MB do Studio.");
       const data=await response.json();
@@ -97,7 +97,7 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
     </div>:<>
       {problem?<p role="alert">{problem}</p>:<>
         <p>Duração estimada <strong>{clock(estimate)}</strong></p>
-        <p>{cues.length} legendas · {project.imageOverlays?.filter(i=>i.timelineEnabled!==false).length??0} B-rolls · {project.textOverlays?.length??0} frases</p>
+        <p>{cues.length} legendas · {project.imageOverlays?.filter(i=>i.timelineEnabled!==false).length??0} B-rolls · {project.zoomClips?.length??0} zooms · {project.textOverlays?.length??0} frases</p>
         <p>Cortes manuais · {(project.timelineCuts?.length??0)+approved.length}　 Marcas finais · {finalMarks?.intervals.length??0}</p>
         <p>Supressão de silêncios · {project.skipSilenceCuts?"desativada":clock(model.stats?.saved??0)}</p>
         {!!legacy.length&&<p>Inclui {legacy.length} corte(s) do MP4 editado, fora da simulação do rolo original.</p>}
