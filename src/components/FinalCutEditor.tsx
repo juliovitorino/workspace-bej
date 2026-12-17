@@ -7,10 +7,11 @@ import {MotionProperties} from "./MotionProperties";
 import {CaptionMargins} from "./CaptionMargins";
 import type {SubtitleSafeArea} from "../services/videoProject";
 import {VisualRender} from "./VisualRender";
-import {CueProperties,type Cue,type ReviewPatch} from "./CueProperties";
+import {CueProperties,type Cue,type ReviewPatch as CuePatch} from "./CueProperties";
+type ReviewPatch=CuePatch & Pick<TrackProject,"usagePattern"|"usagePatternStart"|"usagePatternDuration"|"usagePatternLocked">;
 import type {SilenceReview,SilenceDecision} from "../../scripts/bej-silence-plan.mjs";
 import { Field,BrollProperties,BrollLock,TapeButton,LockIcon } from "./BrollProperties";
-import { patchBroll,dragCue,dragTiming,validTiming,type Grip } from "./brollTiming";
+import { ms,patchBroll,dragCue,dragTiming,validTiming,type Grip } from "./brollTiming";
 import type { VideoImageOverlay } from "../services/videoProject";
 import { CompositionPreview } from "./CompositionPreview";
 import {LinkedControls,LinkedBar,type EditLink} from "./LinkedTransitions";
@@ -154,7 +155,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   const [draft,setDraft]=useState<Image[]>();
   const [cueDraft,setCueDraft]=useState<Cue>();
   const cueDrag=useRef<{id:number;index:number;x:number;scale:number;time:number;grip:Grip;targets:number[];
-    initial:Cue;next?:Cue}|undefined>(undefined);
+    pattern?:boolean;initial:Cue;next?:Cue}|undefined>(undefined);
   const [silenceDraft,setSilenceDraft]=useState<SilenceReview>();
   const silenceDrag=useRef<{id:number;block:Block;x:number;scale:number;time:number;side:"start"|"end";next?:SilenceReview}|undefined>(undefined);
   // Order matches the overlay indices assigned by buildTracks.
@@ -176,6 +177,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     if(silenceDraft)return {...baseProject,silenceReview:silenceDraft};
     if(draft)return {...baseProject,...splitMedia(draft)};
     if(cueDraft&&cueDrag.current){
+      if(cueDrag.current.pattern)return {...baseProject,usagePatternStart:cueDraft.start,usagePatternDuration:ms(cueDraft.end-cueDraft.start)};
       const index=cueDrag.current.index;
       return {...baseProject,correctedSubtitles:baseProject.correctedSubtitles?.map((v,i)=>i===index?cueDraft:v)};
     }
@@ -240,7 +242,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   const [markIndex,setMarkIndex]=useState<number>();
   function setSelected(id?:number){
     const block=id===undefined?undefined:model?.items[id];
-    setTarget(block?.linked||block?.phrase!==undefined?block:undefined);
+    setTarget(block?.track===3||block?.linked||block?.phrase!==undefined?block:undefined);
     setPicked(id);setMarkIndex(id===undefined?undefined:model?.items[id]?.finalIndex);
   }
   const anchored=target?model?.items.findIndex(b=>{
@@ -353,6 +355,12 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   function review(after:ReviewPatch,to?:number,group?:symbol){
     if(!project||!onReview)return;
     const before:ReviewPatch={};
+    if(after.usagePattern!==undefined)before.usagePattern=project.usagePattern??"";
+    if(after.usagePatternLocked!==undefined)before.usagePatternLocked=!!project.usagePatternLocked;
+    if(after.usagePatternStart!==undefined){
+      before.usagePatternStart=baseProject?.usagePatternStart??0;
+      before.usagePatternDuration=baseProject?.usagePatternDuration??5;
+    }
     if(after.correctedSubtitles)before.correctedSubtitles=baseProject?.correctedSubtitles??[];
     if(after.imageOverlays)before.imageOverlays=project.imageOverlays??[];
     if(after.textOverlays)before.textOverlays=project.textOverlays;
@@ -397,10 +405,36 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     review({correctedSubtitles});
     notify("Legenda excluída. O vídeo e os demais elementos foram mantidos.");
   }
+  const [blankPattern,setBlankPattern]=useState<string>();
+  const patternGroup=useRef<symbol>(Symbol());
+  function selectPattern(){
+    setEditing(undefined);setCueIndex(undefined);
+    setSelected(model?.items.findIndex(b=>b.track===3));
+    setProjectTab(false);
+  }
+  function patternTime(start:number,end:number){
+    if(project?.usagePatternLocked)return;
+    const length=ms(end-start);
+    if(!Number.isFinite(length)||start<0||end>duration+.0005||length<.01||length>120){
+      notify("Use um intervalo dentro da gravação, de 0,01 a 120 segundos.");return;
+    }
+    review({usagePatternStart:ms(start),usagePatternDuration:length});
+    selectPattern();
+  }
+  function patternLock(){
+    const locked=!!project?.usagePatternLocked;
+    const label=(locked?"Destravar":"Travar")+" tempos do padrão";
+    return <button className="fc-lock" title={label} aria-label={label} aria-pressed={locked}
+      onClick={()=>{review({usagePatternLocked:!locked});selectPattern();}}>
+      <LockIcon locked={locked}/>
+    </button>;
+  }
   function moveCue(id:number,x:number){
     const g=cueDrag.current;
     if(!g||id!==g.id||(!g.next&&Math.abs(x-g.x)<3))return;
     const next=dragCue(g.initial,g.grip,(x-g.x)/g.scale,duration,g.targets,7/g.scale);
+    if(g.pattern&&g.grip==="start")next.start=Math.max(next.start,ms(next.end-120));
+    if(g.pattern&&g.grip==="end")next.end=Math.min(next.end,ms(next.start+120));
     if(next.start<0||next.end>duration||next.start>=next.end)return;
     g.next=next;
     setCueDraft(next);
@@ -413,15 +447,16 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     setCueDraft(undefined);
     if(cancel){
       if(strip.current?.hasPointerCapture(g.id))strip.current.releasePointerCapture(g.id);
-      seek(g.time);notify("Ajuste de legenda cancelado.");return;
+      seek(g.time);notify(g.pattern?"Ajuste do padrão cancelado.":"Ajuste de legenda cancelado.");return;
     }
     const next=g.next;
     if(!next){
-      const id=model?.items.findIndex(v=>v.cue===g.index)??-1;
+      const id=model?.items.findIndex(v=>g.pattern?v.track===3:v.cue===g.index)??-1;
       if(model&&id>=0)pick(model.items[id],id,true);
       return;
     }
     if(next.start===g.initial.start&&next.end===g.initial.end)return;
+    if(g.pattern){patternTime(next.start,next.end);return;}
     // Sort only at commit so crossing another cue does not transfer the gesture.
     const cues=baseProject!.correctedSubtitles!.map((v,i)=>i===g.index?next:v).sort((a,b)=>a.start-b.start);
     review({correctedSubtitles:cues},cues.indexOf(next));
@@ -570,6 +605,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
       const patch=redo?change.after:change.before;
       const target=redo?change.to:change.from;
       onReview?.(patch);setSelected(undefined);setEditing(undefined);setCueIndex(target);
+      if(patch.usagePattern!==undefined||patch.usagePatternStart!==undefined||patch.usagePatternLocked!==undefined)selectPattern();
       const c=target===undefined?undefined:(patch.correctedSubtitles??project?.correctedSubtitles)?.[target];
       if(c)seek(c.start);
       notify(redo?"Alteração refeita.":"Alteração desfeita.");
@@ -1009,6 +1045,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           <button className="fc-entry" aria-current={id===selected}
           style={{borderLeftColor:item.color??tracks[item.track][1]}} onClick={()=>pick(item,id)}>
           <small>{item.offTape?"Fora da fita":clock(item.start)} · {tracks[item.track][0]}</small>{item.label}</button>
+          {item.track===3&&patternLock()}
           {item.track===1&&item.overlay!==undefined&&<BrollLock item={images[item.overlay]} index={item.overlay} toggle={()=>toggleLock(item.overlay!)}/>}
           {item.track===1&&item.overlay!==undefined&&<TapeButton item={images[item.overlay]} index={item.overlay} toggle={()=>toggleTape(item.overlay!)}/>}
         </div>)}
@@ -1041,7 +1078,23 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
         </div>
         <div hidden={showProject}>
         {active&&<>{active.cue===undefined&&<strong style={{color:active.color??tracks[active.track][1]}}>{tracks[active.track][0]}</strong>}
-          {active.finalIndex!==undefined?<section className="fc-properties" key={"mark-"+active.finalIndex}>
+          {active.track===3&&project?<section className="fc-properties fc-cue">
+            <div>Tempos do padrão {patternLock()}</div>
+            <label>Texto do padrão
+              <textarea aria-label="Texto do padrão" rows={5} maxLength={300} value={blankPattern??project.usagePattern} onBlur={()=>setBlankPattern(undefined)}
+                onFocus={()=>patternGroup.current=Symbol()}
+                onChange={e=>{
+                  if(!e.target.value.trim()){setBlankPattern(e.target.value);return;}
+                  setBlankPattern(undefined);review({usagePattern:e.target.value},undefined,patternGroup.current);selectPattern();}}/>
+            </label>
+            <small>A prévia e o MP4 exibem até três linhas.</small>
+            <Field label="Início do padrão" disabled={project.usagePatternLocked} value={clock(active.start)}
+              commit={start=>patternTime(start,start+active.end-active.start)}/>
+            <Field label="Fim do padrão" disabled={project.usagePatternLocked} value={clock(active.end)}
+              commit={end=>patternTime(active.start,end)}/>
+            <Field label="Duração do padrão" disabled={project.usagePatternLocked} value={clock(active.end-active.start)}
+              commit={length=>patternTime(active.start,active.start+length)}/>
+          </section>:active.finalIndex!==undefined?<section className="fc-properties" key={"mark-"+active.finalIndex}>
             <strong>{active.label} · Gravação original</strong>
             <Field label="Início do corte final" value={clock(active.start)} commit={start=>editMark(active.finalIndex!,{start,end:active.end})}/>
             <Field label="Fim do corte final" value={clock(active.end)} commit={end=>editMark(active.finalIndex!,{start:active.start,end})}/>
@@ -1332,15 +1385,23 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
               resize={seconds=>effect&&editLink(owner,side,{...effect,durationSeconds:seconds})}/>;
           }
           const fx=item.overlay===undefined?undefined:images[item.overlay].effects;
-          const locked=item.overlay!==undefined&&!!images[item.overlay].timelineLocked;
-          return <button data-locked={locked||undefined} key={item.overlay===undefined?id:"broll-"+item.overlay} className="fc-block" data-transition={item.track===7?item.overlay!-firstTransition:undefined} data-zoom={item.track===6?item.overlay!-mediaCount:undefined} data-broll={item.overlay} data-cue={item.cue} data-final={item.finalIndex} aria-current={selected===id}
-            title={locked?"B-roll travado — desbloqueie para alterar os tempos":item.label+" · "+clock(item.start)+" – "+clock(item.end)}
+          const locked=item.track===3?!!project?.usagePatternLocked:item.overlay!==undefined&&!!images[item.overlay].timelineLocked;
+          return <button data-pattern={item.track===3||undefined} data-locked={locked||undefined} key={item.overlay===undefined?id:"broll-"+item.overlay} className="fc-block" data-transition={item.track===7?item.overlay!-firstTransition:undefined} data-zoom={item.track===6?item.overlay!-mediaCount:undefined} data-broll={item.overlay} data-cue={item.cue} data-final={item.finalIndex} aria-current={selected===id}
+            title={locked&&item.track===3?"Padrão travado":locked?"B-roll travado — desbloqueie para alterar os tempos":item.label+" · "+clock(item.start)+" – "+clock(item.end)}
             style={{top:model.offsets[item.track]+2+item.row*29,left:x,width:Math.max(2,end-x),background:item.background??tracks[item.track][1]}}
             onPointerDown={e=>{
               e.stopPropagation();
               if(locked||e.button!==0||!e.isPrimary||gesture.current||cueDrag.current||silenceDrag.current)return;
               setProjectTab(false);
               const grip=(e.target as HTMLElement).dataset.grip as Grip|undefined;
+              if(item.track===3){
+                video.current?.pause();setAudition(undefined);selectPattern();
+                strip.current!.setPointerCapture(e.pointerId);
+                cueDrag.current={pattern:true,id:e.pointerId,index:-1,x:e.clientX,scale,time,grip:grip??"move",
+                  targets:snap?[time,...model.items.filter(b=>b.track===0).flatMap(b=>[b.start,b.end])]:[],
+                  initial:{start:item.start,end:item.end,text:item.label}};
+                return;
+              }
               if(item.finalIndex!==undefined){beginMark(e,item);return;}
               if(item.pause&&(grip==="start"||grip==="end")){
                 strip.current!.setPointerCapture(e.pointerId);
@@ -1356,7 +1417,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
                 cueDrag.current={id:e.pointerId,index:item.cue,x:e.clientX,scale,time,grip:grip??"move",targets,
                   initial:baseProject!.correctedSubtitles![item.cue]};
               }else if(item.overlay!==undefined)beginImage(item.overlay,{id:e.pointerId,x:e.clientX,grip:grip??"move",targets,moved:false});
-            }} onClick={e=>{if(locked||(item.overlay===undefined&&item.cue===undefined)||!e.detail)pick(item,id,true);}}>
+            }} onClick={e=>{if(locked||(item.track!==3&&item.overlay===undefined&&item.cue===undefined)||!e.detail)pick(item,id,true);}}>
             {locked&&<LockIcon locked/>}
             {fx&&<svg aria-label="Efeitos" style={{flex:"none",pointerEvents:"none"}} width="28" height="14" viewBox="0 0 28 14" stroke="currentColor" fill="none">
               {!!fx.fadeInSeconds&&<path d="M1 12L6 2V12Z" fill="currentColor"/>}
@@ -1369,7 +1430,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
               <b data-grip="start" title="Início da supressão" style={{left:100*(limits(item).from-item.start)/(item.end-item.start)+"%"}}/>
               <b data-grip="end" title="Fim da supressão" style={{right:100*(item.end-limits(item).to)/(item.end-item.start)+"%"}}/>
             </>}
-            {!locked&&(item.finalIndex!==undefined||item.overlay!==undefined||item.cue!==undefined)&&<><b data-grip="start" title="Ajustar início"/><b data-grip="end" title="Ajustar fim"/></>}
+            {!locked&&(item.track===3||item.finalIndex!==undefined||item.overlay!==undefined||item.cue!==undefined)&&<><b data-grip="start" title="Ajustar início"/><b data-grip="end" title="Ajustar fim"/></>}
           </button>;
         })}
         {!model&&<Wave peaks={peaks} left={left} width={width} scale={scale}/>}
