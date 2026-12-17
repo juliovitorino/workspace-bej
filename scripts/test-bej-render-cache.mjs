@@ -194,6 +194,8 @@ class WhisperModel:
  image("red");
  data.imageOverlays=[{filename:"image.png",layout:"split",splitPosition:"top",splitPercent:50,startSeconds:0,durationSeconds:0.6,position:"center",widthPercent:80}];
  await render("RGGGG",imported);
+ data.imageOverlays[0].timelineLocked=true;
+ await render("RRRRR",imported);
  image("green");
  await render("RGGGG",imported);
  await render("RRRRR",imported);

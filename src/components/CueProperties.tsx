@@ -58,6 +58,7 @@ export function CueProperties({project,index,duration,playing,repeat,change,remo
   }
   function associate(i:number){
     if(picker==="image"){
+      if(images[i].timelineLocked)return notify("Destrave o B-roll para alterar seu início.");
       if(cue.start+images[i].durationSeconds>duration+.001)return notify("O B-roll ultrapassaria a gravação. Reduza sua duração.");
       change({imageOverlays:images.map((v,j)=>i===j?{...v,startSeconds:cue.start}:v)},index);
     }else{
@@ -93,7 +94,7 @@ export function CueProperties({project,index,duration,playing,repeat,change,remo
     </div>
     {picker&&<div className="fc-options">
       {options.length?"Mover para "+clock(cue.start)+" mantendo a duração":"Configure um item em Preparar vídeo para associá-lo."}
-      {options.map((name,i)=><button key={i} onClick={()=>associate(i)}>{clock((picker==="image"?images:phrases)[i].startSeconds)} · {name}</button>)}
+      {options.map((name,i)=><button key={i} disabled={picker==="image"&&images[i].timelineLocked} onClick={()=>associate(i)}>{picker==="image"&&images[i].timelineLocked?"Travado · ":""}{clock((picker==="image"?images:phrases)[i].startSeconds)} · {name}</button>)}
       <button onClick={()=>setPicker(undefined)}>Cancelar</button>
     </div>}
     <label>Texto principal<textarea rows={2} maxLength={500} value={cue.text}

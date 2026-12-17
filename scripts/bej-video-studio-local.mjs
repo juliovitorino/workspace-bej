@@ -352,7 +352,7 @@ async function renderIntermediates(x){
   throw Error("Uma frase sobreposta ultrapassa a duração da gravação original ("+duration.toFixed(2)+"s).");
  }
  const media=[];
- for(const {file,protectFromSilenceCuts,...visual} of overlays)media.push({...visual,content:await cache.hash(file)});
+ for(const {file,protectFromSilenceCuts,timelineLocked,...visual} of overlays)media.push({...visual,content:await cache.hash(file)});
  const composition="Intermediário 1 · "+format+" · B-roll, textos e legendas";
  const composed=await cache.stage("composition",composition,{
   version:1,source:await cache.hash(preview),format,captions,media,textOverlays,

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {dragCue,dragTiming,parseBrollTime,validTiming} from "../src/components/brollTiming.ts";
+import {patchBroll,dragCue,dragTiming,parseBrollTime,validTiming} from "../src/components/brollTiming.ts";
 import {buildTracks} from "../src/components/projectTracks.ts";
 
 const item={filename:"same.jpg",startSeconds:2,durationSeconds:3};
@@ -47,4 +47,20 @@ test("cue handles keep the opposite edge fixed and support optional snapping",()
   assert.deepEqual(dragCue(cue,"end",.75,4,[],0),{start:1,end:3.75});
   assert.ok(dragCue(cue,"end",-4,4,[],0).end>1);
   assert.ok(dragCue(cue,"start",4,4,[],0).start<3);
+});
+
+import {toVideoProject} from "../src/services/videoProject.ts";
+test("timeline lock protects both edges without freezing appearance or other uses of the file",()=>{
+  const unlocked={...item,position:"center",widthPercent:70};
+  const locked={...unlocked,timelineLocked:true};
+  for(const grip of ["move","start","end"])assert.equal(dragTiming(locked,grip,1,10,[],0),locked);
+  assert.deepEqual(patchBroll(locked,{startSeconds:1,durationSeconds:4,widthPercent:50}),
+    {...locked,widthPercent:50});
+  const project={id:"id",title:"Test",script:"Test",intentionId:"test",createdAt:"",updatedAt:"",
+    imageOverlays:[locked,unlocked]};
+  const saved=toVideoProject(JSON.parse(JSON.stringify(toVideoProject(project))));
+  assert.deepEqual(saved.imageOverlays,[locked,unlocked]);
+  assert.equal(patchBroll(saved.imageOverlays[1],{startSeconds:1}).startSeconds,1);
+  assert.equal(patchBroll(patchBroll(locked,{timelineLocked:false}),{durationSeconds:2}).durationSeconds,2);
+  assert.throws(()=>toVideoProject({...project,imageOverlays:[{...locked,timelineLocked:"false"}]}));
 });

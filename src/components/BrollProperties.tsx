@@ -8,9 +8,28 @@ type Props={
   notify:(message:string)=>void;
 };
 
-export function Field({label,value,commit}:{label:string;value:string;commit:(n:number)=>void}){
+export function LockIcon({locked}:{locked:boolean}){
+  return <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="4" y="10" width="16" height="12" rx="3"/>
+    <path d={locked?"M7 10V7a5 5 0 0 1 10 0v3":"M7 10V7a5 5 0 0 1 10 0"}/>
+    <path d="M12 15v2"/>
+  </svg>;
+}
+export function BrollLock({item,index,toggle}:{item:Image;index:number;toggle:()=>void}){
+  const label=(item.timelineLocked?"Destravar":"Travar")+" tempos do B-roll "+(index+1)+" · "+item.filename;
+  return <button type="button" className="fc-lock" aria-label={label} title={label}
+    style={{display:"inline-grid",placeItems:"center",flex:"none",padding:6,borderRadius:6,cursor:"pointer",
+      color:item.timelineLocked?"#ffda81":"inherit",background:item.timelineLocked?"#493b21":"transparent",
+      border:"1px solid "+(item.timelineLocked?"#c69844":"#71829a")}}
+    aria-pressed={!!item.timelineLocked} onClick={toggle}>
+    <LockIcon locked={!!item.timelineLocked}/>
+  </button>;
+}
+
+export function Field({label,value,commit,disabled}:{disabled?:boolean;label:string;value:string;commit:(n:number)=>void}){
   const [draft,setDraft]=useState<string>();
-  return <label>{label}<input type="text" aria-label={label} value={draft??value}
+  return <label>{label}<input disabled={disabled} type="text" aria-label={label} value={draft??value}
     onChange={e=>setDraft(e.target.value)}
     onBlur={()=>{if(draft!==undefined&&draft!==value)commit(parseBrollTime(draft));setDraft(undefined);}}
     onKeyDown={e=>{
@@ -42,9 +61,10 @@ export function BrollProperties({item:v,duration,horizontal,change,begin,finish,
   }
   const side=horizontal?(v.splitPosition==="right"?"right":"left"):(v.splitPosition==="bottom"?"bottom":"top");
   return <div className="fc-properties">
-    <Field label="Início" value={clock(v.startSeconds)} commit={startSeconds=>timing({startSeconds})}/>
-    <Field label="Fim" value={clock(v.startSeconds+v.durationSeconds)} commit={end=>timing({durationSeconds:ms(end-v.startSeconds)})}/>
-    <Field label="Duração (s)" value={v.durationSeconds.toFixed(3)} commit={durationSeconds=>timing({durationSeconds})}/>
+    {v.timelineLocked&&<small>Tempos travados. Destrave o cadeado para mover ou redimensionar.</small>}
+    <Field disabled={v.timelineLocked} label="Início" value={clock(v.startSeconds)} commit={startSeconds=>timing({startSeconds})}/>
+    <Field disabled={v.timelineLocked} label="Fim" value={clock(v.startSeconds+v.durationSeconds)} commit={end=>timing({durationSeconds:ms(end-v.startSeconds)})}/>
+    <Field disabled={v.timelineLocked} label="Duração (s)" value={v.durationSeconds.toFixed(3)} commit={durationSeconds=>timing({durationSeconds})}/>
     <label>Modo<select aria-label="Modo" value={v.layout??"overlay"} onChange={e=>{
       const layout=e.target.value as Image["layout"];
       if(layout==="split")patch({layout,splitPosition:side,splitPercent:v.splitPercent??40});

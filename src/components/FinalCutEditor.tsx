@@ -1,8 +1,8 @@
 import {VisualRender} from "./VisualRender";
 import {CueProperties,type Cue,type ReviewPatch} from "./CueProperties";
 import type {SilenceReview,SilenceDecision} from "../../scripts/bej-silence-plan.mjs";
-import { Field,BrollProperties } from "./BrollProperties";
-import { dragCue,dragTiming,validTiming,type Grip } from "./brollTiming";
+import { Field,BrollProperties,BrollLock,LockIcon } from "./BrollProperties";
+import { patchBroll,dragCue,dragTiming,validTiming,type Grip } from "./brollTiming";
 import type { VideoImageOverlay as Image } from "../services/videoProject";
 import { CompositionPreview } from "./CompositionPreview";
 import { buildTracks,simulationPlan, tracks, type TrackProject,type FinalMarks, type SilenceAnalysis,type SilenceReport, type Block } from "./projectTracks";
@@ -487,11 +487,21 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
       notify(redo?"Alteração refeita.":"Alteração desfeita.");
       return;
     }
-    setCueIndex(undefined);
     const list=redo?change.after:change.before;
+    if(change.before[change.index].timelineLocked!==change.after[change.index].timelineLocked){
+      onImages(list);notify(redo?"Alteração refeita.":"Alteração desfeita.");return;
+    }
+    setCueIndex(undefined);
     onImages(list);setEditing(change.index);
     seek(list[change.index].startSeconds);
     notify(redo?"Alteração refeita.":"Alteração desfeita.");
+  }
+  function toggleLock(index:number){
+    if(gesture.current)return;
+    const locked=!images[index].timelineLocked;
+    const after=images.map((v,i)=>i===index?{...v,timelineLocked:locked}:v);
+    saveImages({index,before:images,after});
+    notify("B-roll "+(index+1)+(locked?" · Tempos travados.":" · Tempos destravados."));
   }
   function beginImage(index:number,pointer?:Gesture["pointer"]){
     video.current?.pause();
@@ -502,7 +512,7 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
   function changeImage(index:number,item:Image){
     const g=gesture.current;
     const before=g?.before??images;
-    const after=before.map((v,i)=>i===index?item:v);
+    const after=before.map((v,i)=>i===index?patchBroll(v,item):v);
     if(g){g.after=after;setDraft(after);}
     else saveImages({index,before,after});
     const end=item.startSeconds+item.durationSeconds;
@@ -772,9 +782,12 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
           <option value={-1}>Todas as faixas</option>
           {tracks.map(([name],i)=><option key={name} value={i}>{name}</option>)}
         </select>
-        {matches.slice(0,limit).map(({item,id})=><button key={id} className="fc-entry" aria-current={id===selected}
+        {matches.slice(0,limit).map(({item,id})=><div key={id} className="fc-entry-row">
+          <button className="fc-entry" aria-current={id===selected}
           style={{borderLeftColor:item.color??tracks[item.track][1]}} onClick={()=>pick(item,id)}>
-          <small>{clock(item.start)} · {tracks[item.track][0]}</small>{item.label}</button>)}
+          <small>{clock(item.start)} · {tracks[item.track][0]}</small>{item.label}</button>
+          {item.overlay!==undefined&&<BrollLock item={images[item.overlay]} index={item.overlay} toggle={()=>toggleLock(item.overlay!)}/>}
+        </div>)}
         {limit<matches.length&&<button onClick={()=>setLimit(limit+80)}>Mostrar mais</button>}
         {!matches.length&&<p>Nenhum elemento nesta seleção.</p>}
       </aside>}
@@ -837,7 +850,9 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
           </section>:active.cue!==undefined&&project?<CueProperties key={"cue-"+active.cue+"-"+project.correctedSubtitles?.length} index={active.cue} project={project}
             change={review} remove={()=>removeCue(active.cue!)} notify={notify} duration={duration} listen={listen}
             playing={playing&&!!audition} repeat={!!audition?.repeat}/>:active.overlay!==undefined&&images[active.overlay]?<>
-            <div className="fc-asset" key={"asset"+active.overlay}>{picture(active.file!)}{active.label}</div>
+            <div className="fc-asset" key={"asset"+active.overlay}>{picture(active.file!)}{active.label}
+              <BrollLock item={images[active.overlay]} index={active.overlay} toggle={()=>toggleLock(active.overlay!)}/>
+            </div>
             <BrollProperties key={active.overlay} item={images[active.overlay]} duration={duration}
               horizontal={intentionId.startsWith("video-")} notify={notify}
               begin={()=>beginImage(active.overlay!)} finish={finishImage}
@@ -1011,12 +1026,13 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
           if(drawing!=="cue"&&markDraft&&item.finalIndex!==undefined&&item.finalIndex===markDrag.current?.index)return null;
           const x=item.start*scale,end=Math.min(duration,item.end)*scale;
           if(end<left||x>left+width)return null;
-          return <button key={item.overlay===undefined?id:"broll-"+item.overlay} className="fc-block" data-broll={item.overlay} data-cue={item.cue} data-final={item.finalIndex} aria-current={selected===id}
-            title={item.label+" · "+clock(item.start)+" – "+clock(item.end)}
+          const locked=item.overlay!==undefined&&!!images[item.overlay].timelineLocked;
+          return <button data-locked={locked||undefined} key={item.overlay===undefined?id:"broll-"+item.overlay} className="fc-block" data-broll={item.overlay} data-cue={item.cue} data-final={item.finalIndex} aria-current={selected===id}
+            title={locked?"B-roll travado — desbloqueie para alterar os tempos":item.label+" · "+clock(item.start)+" – "+clock(item.end)}
             style={{top:model.offsets[item.track]+2+item.row*29,left:x,width:Math.max(2,end-x),background:item.background??tracks[item.track][1]}}
             onPointerDown={e=>{
               e.stopPropagation();
-              if(e.button!==0||!e.isPrimary||gesture.current||cueDrag.current||silenceDrag.current)return;
+              if(locked||e.button!==0||!e.isPrimary||gesture.current||cueDrag.current||silenceDrag.current)return;
               const grip=(e.target as HTMLElement).dataset.grip as Grip|undefined;
               if(item.finalIndex!==undefined){beginMark(e,item);return;}
               if(item.pause&&(grip==="start"||grip==="end")){
@@ -1033,13 +1049,13 @@ function Timeline({media,originalMarks,original,project:baseProject,onMarks,onSi
                 cueDrag.current={id:e.pointerId,index:item.cue,x:e.clientX,scale,time,grip:grip??"move",targets,
                   initial:baseProject!.correctedSubtitles![item.cue]};
               }else if(item.overlay!==undefined)beginImage(item.overlay,{id:e.pointerId,x:e.clientX,grip:grip??"move",targets,moved:false});
-            }} onClick={e=>{if((item.overlay===undefined&&item.cue===undefined)||!e.detail)pick(item,id,true);}}>
-            {item.file&&picture(item.file)}{item.label}
+            }} onClick={e=>{if(locked||(item.overlay===undefined&&item.cue===undefined)||!e.detail)pick(item,id,true);}}>
+            {locked&&<LockIcon locked/>}{item.file&&picture(item.file)}{item.label}
             {item.pause&&selected===id&&canTrim&&item.decision?.action!=="keep"&&<>
               <b data-grip="start" title="Início da supressão" style={{left:100*(limits(item).from-item.start)/(item.end-item.start)+"%"}}/>
               <b data-grip="end" title="Fim da supressão" style={{right:100*(item.end-limits(item).to)/(item.end-item.start)+"%"}}/>
             </>}
-            {(item.finalIndex!==undefined||item.overlay!==undefined||item.cue!==undefined)&&<><b data-grip="start" title="Ajustar início"/><b data-grip="end" title="Ajustar fim"/></>}
+            {!locked&&(item.finalIndex!==undefined||item.overlay!==undefined||item.cue!==undefined)&&<><b data-grip="start" title="Ajustar início"/><b data-grip="end" title="Ajustar fim"/></>}
           </button>;
         })}
         {!model&&<Wave peaks={peaks} left={left} width={width} scale={scale}/>}
