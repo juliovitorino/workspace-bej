@@ -58,7 +58,7 @@ export function validateTransitionClips(value=[],duration=Infinity){
      typeof kind!=="string"||!Object.hasOwn(clipNames,kind)||typeof color!=="string"||!/^#[a-f0-9]{6}$/i.test(color)||
      !Number.isFinite(intensity)||intensity<0||intensity>100||typeof audio!=="boolean")
     throw Error("Transição livre inválida ou fora da gravação.");
-  return {startSeconds,durationSeconds,kind,color,intensity,audio};
+  return {...(item.timelineLocked===true?{timelineLocked:true}:{}),startSeconds,durationSeconds,kind,color,intensity,audio};
  });
 }
 export function clipColor(clip){

@@ -55,3 +55,18 @@ export function dragCue<T extends {start:number;end:number}>(cue:T,grip:Grip,del
   const next=clamp(start+shift,0,duration-length);
   return {...cue,start:next,end:Math.min(duration,Math.round((next+length)*1e9)/1e9)};
 }
+
+type Phrase=import("../services/videoProject").VideoTextOverlay;
+
+export function retimePhrase(item:Phrase,start:number,end:number){
+  if(item.timelineLocked)return item;
+  return {...item,startSeconds:start,endSeconds:end,
+    linkedToCue:item.linkedToCue&&start===item.startSeconds};
+}
+
+export function copyPhrase(item:Phrase,start:number,duration:number,linkedToCue=false){
+  const end=start+(item.endSeconds-item.startSeconds);
+  if(start<0||end>duration+.000001||end<=start)return;
+  return {...item,startSeconds:start,endSeconds:Math.min(end,duration),timelineLocked:false,linkedToCue,
+    transitions:item.transitions?structuredClone(item.transitions):undefined};
+}
