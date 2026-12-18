@@ -1,3 +1,4 @@
+import {useTeleprompter} from "../teleprompter/useTeleprompter";
 import {createTake,takeName} from "./recorder";
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {captureConstraints, captureError, signalLevel, stopStream, type CameraOptions} from "./camera";
@@ -48,6 +49,33 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
     return ()=>window.removeEventListener("beforeunload",warn);
   },[busy,take]);
 
+  const reader=useTeleprompter();
+  const [font,setFont]=useState(26);
+  const [prompt,setPrompt]=useState(true);
+  const [rate,setRate]=useState(script?.wpm??130);
+  const content=useRef<HTMLDivElement>(null);
+  const reading=reader.state==="playing";
+  const {setSpeed}=reader;
+  useLayoutEffect(()=>{
+    const text=content.current;
+    const view=text?.parentElement;
+    if(!text||!view||!script)return;
+    const words=script.text.match(/\S+/gu)?.length||1;
+    let distance=0;
+    function resize(){
+      if(!view)return;
+      const next=view.scrollHeight-view.clientHeight;
+      if(distance>0&&next!==distance)view.scrollTop=view.scrollTop*next/distance;
+      distance=next;
+      setSpeed(distance*rate/(60*words));
+    }
+    resize();
+    const observer=new ResizeObserver(resize);
+    observer.observe(text);
+    observer.observe(view);
+    return ()=>observer.disconnect();
+  },[script,live,rate,setSpeed]);
+
   function record(){
     if(!video.current||!stream.current||recording.current||busy)return;
     setError("");
@@ -60,6 +88,11 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
         setSaving(false);
         if(blob.size)setTake({url:URL.createObjectURL(blob),name:takeName(script?.referenceId||script?.title||"BEJ",blob.type)});
       });
+      if(script&&prompt){
+        reader.reset();
+        reader.play();
+        modal.current?.scrollTo(0,0);
+      }
       setElapsed(0);
       setStarted(performance.now());
     } catch {setError("Não foi possível gravar. Tente outra resolução ou navegador.");}
@@ -84,6 +117,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
   }
 
   function stop(reason=""){
+    reader.pause();
     if(reason&&recording.current)interruptedTake.current=true;
     release();
     setPhase("off");setError(reason);setWarning("");setSize("");setActual("");
@@ -216,17 +250,21 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
       <a href={take.url} download={take.name}>Baixar vídeo ({take.name.split(".").pop()?.toUpperCase()})</a>
       <button type="button" onClick={discard}>Nova tomada</button>
     </section>}
-    <div className="rs-camera-layout" hidden={!!take}>
+    <div className="rs-camera-layout" data-recording={busy} hidden={!!take}>
       <div className="rs-monitor">
         <div className={"rs-frame "+(options.portrait?"rs-portrait":"rs-landscape")}>
           <video ref={video} muted playsInline autoPlay aria-label="Prévia da câmera"
             style={{transform:mirror?"scaleX(-1)":"none"}}/>
           {!live&&<span>{waiting?"Aguardando câmera e microfone…":"Câmera desligada"}</span>}
-          {live&&<small>Prévia · {size}</small>}
+          {live&&!busy&&<small>Prévia · {size}</small>}
         </div>
+        {script&&live&&<div ref={reader.viewportRef} className="rs-prompt" style={{visibility:prompt?"visible":"hidden"}}
+          tabIndex={0} aria-label="Roteiro do teleprompter">
+          <div ref={content} style={{fontSize:font}}>{script.text}</div>
+        </div>}
       </div>
       <div className="rs-camera-controls">
-        <div role="status">
+        <div role="status" hidden={busy}>
           {!supported?<p role="alert">Abra o BEJ por HTTPS ou em localhost em um navegador com suporte à câmera e ao microfone.</p>:
             error?<p role="alert">{error}</p>:live?<small>{actual}</small>:<small>A lista de dispositivos aparece após a autorização.</small>}
         </div>
@@ -234,6 +272,31 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
           <button type="button" className="rs-rec" onClick={()=>stop()}>■ STOP · {new Date(elapsed*1000).toISOString().slice(11,19)}</button>:
           live&&(typeof MediaRecorder==="undefined"?<p role="alert">Este navegador não suporta gravação.</p>:
             <button type="button" className="rs-rec" onClick={record}>● REC · Iniciar gravação</button>)}
+        {script&&live&&<div className="rs-reading">
+          <div className="rs-read-actions">
+            <button type="button" aria-pressed={prompt} onClick={()=>{
+              if(prompt)reader.pause();
+              else if(busy)reader.play();
+              setPrompt(!prompt);
+            }}>{prompt?"Ocultar texto":"Exibir texto"}</button>
+            {prompt&&<>
+              <button type="button" onClick={()=>{
+                if(reading)reader.pause();
+                else {if(reader.state==="ended")reader.reset();reader.play();}
+              }}>{reading?"Pausar leitura":reader.state==="ended"?"Reler":"Ler"}</button>
+              <button type="button" onClick={reader.reset}>Início</button>
+            </>}
+          </div>
+          {prompt&&<>
+            <label>Velocidade · ~{rate} palavras/min
+              <input type="range" min="30" max="400" value={rate} onChange={e=>setRate(+e.target.value)}/>
+            </label>
+            <label>Fonte · {font} px
+              <input type="range" min="16" max="56" value={font} onChange={e=>setFont(+e.target.value)}/>
+            </label>
+            <small>{busy?"Pausar a leitura mantém a gravação ativa.":"REC inicia a leitura do começo. O texto fica fora do vídeo."}</small>
+          </>}
+        </div>}
         <button type="button" hidden={busy} className={live||waiting?"":"rs-primary"} disabled={!supported}
           onClick={()=>live||waiting?stop():void start(options)}>
           {waiting?"Cancelar":live?"Desligar câmera e microfone":"Ativar câmera e microfone"}
