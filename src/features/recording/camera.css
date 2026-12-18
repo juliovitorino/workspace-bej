@@ -1,0 +1,30 @@
+.rs-library .rs-camera {
+  width:min(1060px,96vw);max-width:none;max-height:96dvh;margin:auto;
+  padding:clamp(12px,2vw,24px);color:var(--text);background:var(--surface);
+  border:1px solid var(--border);border-radius:18px;overscroll-behavior:contain;
+}
+.rs-camera::backdrop {background:#060f20ce}
+.rs-camera header {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.rs-camera .rs-selected {margin:0 0 12px;overflow-wrap:anywhere}
+.rs-camera-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:20px}
+.rs-monitor {background:#08111f;display:grid;place-items:center;min-width:0;border-radius:14px;overflow:hidden}
+.rs-frame {position:relative;overflow:hidden;display:grid;place-items:center;background:#111e32;color:#f0f6ff;outline:1px solid #ffffff50}
+.rs-frame.rs-portrait {height:min(70dvh,700px,65vw);aspect-ratio:9/16}
+.rs-frame.rs-landscape {width:100%;aspect-ratio:16/9}
+.rs-frame video {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-height:none}
+.rs-frame span {position:relative;text-align:center;padding:10px}
+.rs-camera .rs-frame small {position:absolute;top:10px;left:10px;background:#080f20c9;border-radius:12px;color:white;padding:4px 10px;font-variant-numeric:tabular-nums}
+.rs-camera-controls {display:flex;flex-direction:column;gap:12px;min-width:0;overflow-wrap:anywhere}
+.rs-camera-controls label {display:grid;gap:4px;font-size:.9rem;font-weight:600;min-width:0}
+.rs-camera-controls select {width:100%;min-width:0;color:var(--text);background:var(--surface-soft);border:1px solid var(--border-strong);border-radius:10px;font-size:16px;padding:8px;min-height:42px}
+.rs-camera-controls meter {width:100%;height:22px}
+.rs-camera-controls .rs-mirror {display:flex;align-items:center;gap:8px}
+.rs-mirror input[type=checkbox] {margin:0;min-height:20px;width:20px;accent-color:var(--accent)}
+.rs-camera-controls p {margin:0}
+@media(max-width:740px){
+  .rs-library .rs-camera {width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom))}
+  .rs-camera-layout {grid-template-columns:minmax(0,1fr);gap:12px}
+  .rs-camera header h2 {font-size:1.15rem}
+  .rs-frame.rs-portrait {height:min(43dvh,140vw)}
+  .rs-camera header {position:sticky;top:0;z-index:1;background:var(--surface);padding-block:6px}
+}

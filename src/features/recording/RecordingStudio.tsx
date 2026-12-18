@@ -1,3 +1,4 @@
+import {CameraPreview} from "./CameraPreview";
 import {useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {addScripts, changeScript, listScripts} from "./library";
 import {referenceFrom, defaultWpm, measure, parseScripts, searchable, serialize, validScript, type Script, type ScriptContent} from "./scripts";
@@ -160,6 +161,7 @@ function message(e:unknown){
 }
 
 export function RecordingStudio(){
+  const [preview,setPreview]=useState<Script|null|undefined>();
   const [items,setItems]=useState<Script[]>([]);
   const [editor,setEditor]=useState<Script|null|undefined>(undefined);
   const [focusReference,setFocusReference]=useState(false);
@@ -189,7 +191,10 @@ export function RecordingStudio(){
   return <section className="rs-library" aria-label="Recording Studio">
     <div className="rs-row">
       <div><div className="rs-brand">BEJ Recording Studio</div><h2>Biblioteca de roteiros</h2></div>
-      <button className="rs-primary" disabled={busy} onClick={()=>setEditor(null)}>+ Novo roteiro</button>
+      <div className="rs-actions">
+        <button type="button" onClick={()=>setPreview(null)}>Testar câmera e microfone</button>
+        <button className="rs-primary" disabled={busy} onClick={()=>setEditor(null)}>+ Novo roteiro</button>
+      </div>
     </div>
     <p>Os roteiros ficam neste navegador. Exporte a biblioteca para guardar uma cópia ou levá-la a outro dispositivo.</p>
     <div className="rs-tools">
@@ -223,6 +228,7 @@ export function RecordingStudio(){
         </div>
         <p>{item.text.slice(0,250)}</p>
         <Metrics {...item}/>
+        <button type="button" className="rs-primary" onClick={()=>setPreview(item)}>Preparar gravação</button>
         <div className="rs-actions">
           <button disabled={busy} onClick={()=>setEditor(item)}>Editar</button>
           <button disabled={busy} onClick={()=>run(()=>addScripts([{...item,title:item.title+" (cópia)"}]),"Cópia criada.")}>Duplicar</button>
@@ -235,6 +241,7 @@ export function RecordingStudio(){
         </div>
       </article>)}
     </div>
+    {preview!==undefined&&<CameraPreview script={preview??undefined} close={()=>setPreview(undefined)}/>}
     {editor!==undefined&&<Editor focusReference={focusReference} original={editor??undefined} close={()=>{setEditor(undefined);setFocusReference(false);}} save={async draft=>{
       setItems(await (editor?changeScript(editor,draft):addScripts([draft])));
       setError("");setSearch("");setStatus("Roteiro salvo.");
