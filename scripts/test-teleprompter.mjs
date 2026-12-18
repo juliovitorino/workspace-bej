@@ -109,3 +109,36 @@ test("font changes retain the relative reading position",()=>{
   assert.equal(restorePosition([{offsetTop:0,offsetHeight:150},{offsetTop:150,offsetHeight:400}],anchor),250);
   assert.equal(capturePosition([],0),null);
 });
+
+import {defaults, readPreferences, savePreferences} from "../src/features/teleprompter/preferences.ts";
+
+test("teleprompter preferences are isolated by use and exclude session data", t=>{
+  const entries=new Map();
+  Object.defineProperty(globalThis,"localStorage",{configurable:true,value:{
+    getItem:key=>entries.get(key), setItem:(key,value)=>entries.set(key,value)
+  }});
+  t.after(()=>delete globalThis.localStorage);
+  const choice={settings:{...defaults,font:54,autoHide:false,opacity:0,spacing:1.8},speed:43,mode:"left"};
+  assert.equal(savePreferences("interpretation",{...choice,text:"private",seconds:60}),true);
+  assert.deepEqual(readPreferences("interpretation",30),choice);
+  assert.deepEqual(readPreferences("demo",30),{settings:defaults,speed:30,mode:"both"});
+  savePreferences("recording",{...choice,speed:82,mode:"right"});
+  assert.equal(readPreferences("recording",30).speed,82);
+  assert.equal(readPreferences("interpretation",30).speed,43);
+  assert.ok([...entries.values()].every(value=>!value.includes("private")&&!value.includes("seconds")));
+});
+
+test("broken or unavailable storage does not prevent reading",t=>{
+  let raw="{";
+  Object.defineProperty(globalThis,"localStorage",{configurable:true,value:{
+    getItem:()=>raw, setItem:()=>{throw Error("quota");}
+  }});
+  t.after(()=>delete globalThis.localStorage);
+  const fallback={settings:defaults,speed:30,mode:"both"};
+  assert.deepEqual(readPreferences("interpretation",30),fallback);
+  raw=JSON.stringify({mode:"unknown",speed:"slow",settings:{font:-8,ink:"invalid",guide:false}});
+  assert.deepEqual(readPreferences("interpretation",30),{...fallback,settings:{...defaults,guide:false}});
+  assert.equal(savePreferences("demo",fallback),false);
+  delete globalThis.localStorage;
+  assert.deepEqual(readPreferences("demo",30),fallback);
+});

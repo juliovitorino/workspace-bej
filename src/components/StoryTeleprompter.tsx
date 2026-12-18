@@ -36,6 +36,7 @@ export function StoryTeleprompter({
     </button>
     {open && createPortal(
       <TeleprompterReader
+        profile="interpretation"
         title={title}
         paragraphs={paragraphs.map(({text, sourceText}, index) => ({
           id: String(index), text, translation: language === sourceLanguage ? undefined : sourceText

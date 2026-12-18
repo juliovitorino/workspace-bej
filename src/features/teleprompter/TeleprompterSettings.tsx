@@ -1,13 +1,10 @@
 import { speedLimits } from "./teleprompter";
 
-export const defaults = {
-  font: 36, spacing: 1.5, width: 92, margin: 16, align: "left" as "left"|"center"|"right",
-  ink: "#f4f7fb", paper: "#101722", opacity: 100, guide: true, line: 38, autoHide: true,
-};
-export type Settings = typeof defaults;
+import type { Settings } from "./preferences";
 export type Change = (patch: Partial<Settings>) => void;
 
-export function TeleprompterSettings({value, change, speed, setSpeed, close}: {
+export function TeleprompterSettings({value, change, speed, setSpeed, close, reset, saveFailed}: {
+  reset: ()=>void; saveFailed: boolean;
   value: Settings; change: Change; speed: number; setSpeed: (n:number)=>void; close: ()=>void;
 }) {
   function range(label:string, key:"font"|"spacing"|"width"|"margin"|"opacity"|"line"|"speed",
@@ -34,6 +31,9 @@ export function TeleprompterSettings({value, change, speed, setSpeed, close}: {
     <label>Linha-guia<input type="checkbox" checked={value.guide} onChange={e=>change({guide:e.target.checked})}/></label>
     {range("Posição de leitura","line",10,80,"%")}
     <label>Ocultar controles ao ler<input type="checkbox" checked={value.autoHide} onChange={e=>change({autoHide:e.target.checked})}/></label>
-    <button type="button" onClick={()=>{change(defaults);setSpeed(speedLimits.initial);}}>Restaurar ajustes</button>
+    <p role="status">{saveFailed
+      ? "Não foi possível salvar neste navegador. Os ajustes valem apenas nesta leitura."
+      : "Os ajustes são salvos automaticamente neste navegador para este modo."}</p>
+    <button type="button" onClick={reset}>Restaurar ajustes</button>
   </section>;
 }

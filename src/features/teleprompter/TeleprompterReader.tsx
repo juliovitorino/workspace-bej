@@ -1,13 +1,15 @@
 import {capturePosition,restorePosition,paragraphPosition} from "./readingPosition";
 import {useCallback,useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react";
 import {useTeleprompter} from "./useTeleprompter";
-import {defaults,TeleprompterSettings,type Change} from "./TeleprompterSettings";
+import {TeleprompterSettings,type Change} from "./TeleprompterSettings";
 import {TeleprompterControls} from "./TeleprompterControls";
 import "./teleprompter.css";
 
-type DisplayMode = "left" | "right" | "both";
+import {defaults, readPreferences, savePreferences, type ReaderProfile} from "./preferences";
+import {speedLimits} from "./teleprompter";
 export interface ReadingParagraph {id:string; text:string; translation?:string}
 export interface TeleprompterProps {
+  profile?: ReaderProfile;
   paragraphs: readonly ReadingParagraph[];
   onClose: ()=>void;
   background?: ReactNode;
@@ -17,16 +19,25 @@ export interface TeleprompterProps {
   languages?: Record<"left" | "right", {code: string; label: string}>;
 }
 
-export function TeleprompterReader({paragraphs,onClose,background,renderClock,onPlayingChange,languages,title="Teleprompter"}:TeleprompterProps){
-  const reader=useTeleprompter();
+export function TeleprompterReader(props: TeleprompterProps) {
+  return <ReaderSession key={props.profile ?? "demo"} {...props}/>;
+}
+
+function ReaderSession({profile="demo",paragraphs,onClose,background,renderClock,onPlayingChange,languages,title="Teleprompter"}:TeleprompterProps){
+  const [initial]=useState(()=>readPreferences(profile,speedLimits.initial));
+  const reader=useTeleprompter(initial.speed);
   const dialog=useRef<HTMLDialogElement>(null);
   const viewport=useRef<HTMLDivElement|null>(null);
   const bind=useCallback((node:HTMLDivElement|null)=>{
     viewport.current=node;
     reader.viewportRef(node);
   },[reader.viewportRef]);
-  const [prefs,setPrefs]=useState(defaults);
-  const [mode,setMode]=useState<DisplayMode>("both");
+  const [prefs,setPrefs]=useState(initial.settings);
+  const [mode,setMode]=useState(initial.mode);
+  const [saveFailed,setSaveFailed]=useState(false);
+  useEffect(()=>{
+    setSaveFailed(!savePreferences(profile,{settings:prefs,mode,speed:reader.speed}));
+  },[profile,prefs,mode,reader.speed]);
   const bilingual=paragraphs.some(p=>p.translation?.trim());
   const display=bilingual?mode:"both";
   const [settings,setSettings]=useState(false);
@@ -184,6 +195,8 @@ export function TeleprompterReader({paragraphs,onClose,background,renderClock,on
         open={settings} empty={!paragraphs.length}/>
     }
     {settings&&<TeleprompterSettings value={prefs} speed={reader.speed} change={change}
+      saveFailed={saveFailed}
+      reset={()=>{change(defaults);setMode("both");reader.setSpeed(speedLimits.initial);}}
       setSpeed={reader.setSpeed} close={()=>setSettings(false)}/>}
   </dialog>;
 }
