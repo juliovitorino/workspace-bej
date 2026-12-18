@@ -21,3 +21,16 @@ test("invalid or unrelated content is rejected as a whole",()=>{
 test("reading estimate and character counter include line breaks and emoji",()=>{
  assert.deepEqual(measure("💊\nHello",120),{characters:7,words:2,duration:"00:00:01"});
 });
+
+import {referenceFrom} from "../src/features/recording/scripts.ts";
+const uuid="7a3e91c2-5b84-4f60-9d17-e2c685a0b439";
+test("reference accepts standalone UUIDs and BEJ production IDs",()=>{
+ for(const id of [uuid,"  "+uuid.toUpperCase()+" ","me-disseram-que-"+uuid,"video-"+uuid+"-me-disseram"])
+  assert.equal(referenceFrom(id),uuid);
+ for(const id of ["",uuid+"x","video-"+uuid+"-"+uuid,"teste"]) assert.equal(referenceFrom(id),undefined);
+});
+test("backup preserves optional references without replacing local IDs",()=>{
+ const linked={...script,referenceUuid:uuid};
+ assert.deepEqual(parseScripts("backup.json",serialize([linked,script])),[linked,script]);
+ assert.throws(()=>parseScripts("bad.json",serialize([linked]).replace(uuid,"bad")));
+});

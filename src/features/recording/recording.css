@@ -43,3 +43,12 @@
   .rs-grid button {grid-column:span 2;padding-inline:4px}
   .rs-grid button:nth-child(-n+2) {grid-column:span 3}
 }
+.rs-library .rs-link,.rs-ref,.rs-ref button {display:flex;align-items:center;gap:6px}
+.rs-library .rs-link {justify-self:start;color:var(--accent)}
+.rs-ref input {flex:1;min-width:0;margin:0}
+.rs-ref input[aria-invalid=true] {border-color:var(--danger,#bc3737)}
+.rs-ref button {justify-content:center}
+@media(max-width:520px){
+  .rs-ref {flex-wrap:wrap}
+  .rs-ref input {flex-basis:100%}
+}

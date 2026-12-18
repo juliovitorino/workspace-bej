@@ -1,4 +1,4 @@
-import {validScript, type Script, type ScriptContent} from "./scripts";
+import {scriptContent, validScript, type Script, type ScriptContent} from "./scripts";
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve,reject)=>{
@@ -35,7 +35,7 @@ export function addScripts(items: ScriptContent[]) {
   if (!items.length || !items.every(validScript)) throw Error("Há um roteiro inválido.");
   return transact((store,done)=>{
     const updated=Date.now();
-    for (const {title,text,wpm} of items) store.add({title:title.trim(),text,wpm,updated});
+    for (const item of items) store.add({...scriptContent(item),updated});
     done();
   });
 }
@@ -46,7 +46,7 @@ export function changeScript(original:Script, value: ScriptContent | null) {
     const check=store.get(original.id);
     check.onsuccess=()=>{
       if (check.result?.updated!==original.updated) return store.transaction.abort();
-      if (value) store.put({id:original.id,title:value.title.trim(),text:value.text,wpm:value.wpm,
+      if (value) store.put({id:original.id,...scriptContent(value),
         updated:Math.max(Date.now(),original.updated+1)});
       else store.delete(original.id);
       done();

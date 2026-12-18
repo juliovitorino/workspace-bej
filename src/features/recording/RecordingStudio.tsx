@@ -1,6 +1,6 @@
 import {useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {addScripts, changeScript, listScripts} from "./library";
-import {defaultWpm, measure, parseScripts, searchable, serialize, validScript, type Script, type ScriptContent} from "./scripts";
+import {referenceFrom, defaultWpm, measure, parseScripts, searchable, serialize, validScript, type Script, type ScriptContent} from "./scripts";
 import "./recording.css";
 
 function download(items: Script[], name: string, plain=false) {
@@ -23,18 +23,50 @@ function Metrics({text,wpm}: ScriptContent) {
   </div>;
 }
 
-function Editor({original,close,save}:{original?:Script;close:()=>void;save:(draft:ScriptContent)=>Promise<void>}) {
+function ReferenceIcon({paste=false}:{paste?:boolean}) {
+  return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    {paste?<><rect x="8" y="2" width="8" height="5" rx="2"/>
+      <path d="M8 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h4M16 4h2a2 2 0 0 1 2 2v2"/>
+      <rect x="12" y="11" width="10" height="11" rx="2"/></>:<path d="M5 12h14M12 5v14"/>}
+  </svg>;
+}
+
+function Editor({original,close,save,focusReference}:{focusReference:boolean;original?:Script;close:()=>void;save:(draft:ScriptContent)=>Promise<void>}) {
   const modal=useRef<HTMLDialogElement>(null);
   const [title,setTitle]=useState(original?.title??"");
   const [text,setText]=useState(original?.text??"");
   const [rate,setRate]=useState(String(original?.wpm??defaultWpm));
-  const draft={title,text,wpm:Number(rate)};
-  const dirty=title!==(original?.title??"")||text!==(original?.text??"")||draft.wpm!==(original?.wpm??defaultWpm);
+  const [reference,setReference]=useState(original?.referenceUuid??"");
+  const [expanded,setExpanded]=useState(focusReference||!!original?.referenceUuid);
+  const input=useRef<HTMLInputElement>(null);
+  const [pasteHint,setPasteHint]=useState("");
+  const referenceUuid=referenceFrom(reference);
+  const invalid=!!reference.trim()&&!referenceUuid;
+  const draft={title,text,wpm:Number(rate),referenceUuid};
+  function updateReference(value:string){
+    setReference(referenceFrom(value)??value);
+    setPasteHint("");
+  }
+  async function paste(){
+    const field=input.current;
+    try {
+      const value=await navigator.clipboard.readText();
+      if(!field || field!==input.current)return;
+      if(referenceFrom(value)) updateReference(value);
+      else setPasteHint("A área de transferência não contém uma UUID válida.");
+    } catch {
+      setPasteHint("Cole diretamente no campo usando Ctrl+V ou mantenha o dedo pressionado.");
+    }
+    field?.focus();
+  }
+  const dirty=reference!==(original?.referenceUuid??"")||title!==(original?.title??"")||text!==(original?.text??"")||draft.wpm!==(original?.wpm??defaultWpm);
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState("");
   useLayoutEffect(()=>{
     const el=modal.current!;
     el.showModal();
+    if(focusReference)input.current?.focus();
     return ()=>el.close();
   },[]);
   useEffect(()=>{
@@ -50,13 +82,27 @@ function Editor({original,close,save}:{original?:Script;close:()=>void;save:(dra
     onCancel={e=>{e.preventDefault();cancel();}}>
     <form onSubmit={async e=>{
       e.preventDefault();
-      if (saving || !validScript(draft)) return;
+      if (saving || invalid || !validScript(draft)) return;
       setSaving(true);
       try {await save(draft);close();}
       catch (e) {setError(message(e));setSaving(false);}
     }}>
       <h2 id="rs-heading">{original?"Editar roteiro":"Novo roteiro"}</h2>
       <label>Título<input required autoFocus disabled={saving} value={title} onChange={e=>setTitle(e.target.value)}/></label>
+      {!expanded?<button className="rs-link" type="button" disabled={saving}
+        onClick={()=>setExpanded(true)}><ReferenceIcon/> Adicionar UUID de referência</button>:
+        <div>
+          <label htmlFor="rs-reference">UUID de referência (opcional)</label>
+          <div className="rs-ref">
+            <input id="rs-reference" ref={input} autoFocus={!focusReference&&!original?.referenceUuid}
+              value={reference} onChange={e=>updateReference(e.target.value)} disabled={saving}
+              autoComplete="off" spellCheck={false} placeholder="UUID ou ID da produção"
+              aria-invalid={invalid} aria-describedby="rs-reference-help"/>
+            <button type="button" disabled={saving} title="Colar UUID" aria-label="Colar UUID" onClick={paste}><ReferenceIcon paste/></button>
+            <button type="button" disabled={saving} onClick={()=>{updateReference("");setExpanded(false);}}>Remover</button>
+          </div>
+          <small id="rs-reference-help" role="status">{pasteHint||(invalid?"Informe uma UUID válida ou o ID completo da produção.":"Aceita a UUID ou o ID de um Short ou vídeo 16:9.")}</small>
+        </div>}
       <label className="rs-body">Texto do roteiro
         <textarea required disabled={saving} value={text} onChange={e=>setText(e.target.value)}
           placeholder="Escreva ou cole o roteiro completo aqui."/>
@@ -70,7 +116,7 @@ function Editor({original,close,save}:{original?:Script;close:()=>void;save:(dra
       {error&&<div role="alert">{error}</div>}
       <div className="rs-actions">
         <button type="button" disabled={saving} onClick={cancel}>Cancelar</button>
-        <button className="rs-primary" disabled={saving||!validScript(draft)}>{saving?"Salvando…":"Salvar roteiro"}</button>
+        <button className="rs-primary" disabled={saving||invalid||!validScript(draft)}>{saving?"Salvando…":"Salvar roteiro"}</button>
       </div>
     </form>
   </dialog>;
@@ -86,6 +132,7 @@ function message(e:unknown){
 export function RecordingStudio(){
   const [items,setItems]=useState<Script[]>([]);
   const [editor,setEditor]=useState<Script|null|undefined>(undefined);
+  const [focusReference,setFocusReference]=useState(false);
   const [search,setSearch]=useState("");
   const [busy,setBusy]=useState(true);
   const [error,setError]=useState("");
@@ -99,7 +146,7 @@ export function RecordingStudio(){
     return ()=>{alive=false;};
   },[]);
   const query=searchable(search.trim());
-  const filtered=items.filter(item=>!query||searchable(item.title+" "+item.text).includes(query));
+  const filtered=items.filter(item=>!query||item.referenceUuid?.includes(referenceFrom(query)??query)||searchable(item.title+" "+item.text).includes(query));
   async function run(action:()=>Promise<Script[]>,notice:string,clear=true){
     setBusy(true);setStatus("");setError("");
     try {
@@ -116,7 +163,7 @@ export function RecordingStudio(){
     </div>
     <p>Os roteiros ficam neste navegador. Exporte a biblioteca para guardar uma cópia ou levá-la a outro dispositivo.</p>
     <div className="rs-tools">
-      <input type="search" aria-label="Buscar roteiros" placeholder="Buscar por título ou texto" value={search} onChange={e=>setSearch(e.target.value)}/>
+      <input type="search" aria-label="Buscar roteiros" placeholder="Buscar por título, texto ou UUID" value={search} onChange={e=>setSearch(e.target.value)}/>
       <input hidden type="file" ref={file} accept=".txt,.json" onChange={async e=>{
         const selected=e.target.files?.[0];
         e.target.value="";
@@ -136,7 +183,14 @@ export function RecordingStudio(){
     <div className="rs-grid">
       {filtered.map(item=><article key={item.id}>
         <small>{new Date(item.updated).toLocaleString("pt-BR")} · {item.wpm} palavras/min</small>
-        <h3>{item.title}</h3>
+        <div className="rs-row">
+          <h3>{item.title}</h3>
+          <button className="rs-link" disabled={busy} title="UUID de referência"
+            aria-label={(item.referenceUuid?"Editar":"Adicionar")+" UUID de referência de "+item.title}
+            onClick={()=>{setFocusReference(true);setEditor(item);}}>
+            {item.referenceUuid?<span>UUID · {item.referenceUuid.slice(0,8)}…</span>:<><ReferenceIcon/> UUID</>}
+          </button>
+        </div>
         <p>{item.text.slice(0,250)}</p>
         <Metrics {...item}/>
         <div className="rs-actions">
@@ -151,7 +205,7 @@ export function RecordingStudio(){
         </div>
       </article>)}
     </div>
-    {editor!==undefined&&<Editor original={editor??undefined} close={()=>setEditor(undefined)} save={async draft=>{
+    {editor!==undefined&&<Editor focusReference={focusReference} original={editor??undefined} close={()=>{setEditor(undefined);setFocusReference(false);}} save={async draft=>{
       setItems(await (editor?changeScript(editor,draft):addScripts([draft])));
       setError("");setSearch("");setStatus("Roteiro salvo.");
     }}/>}
