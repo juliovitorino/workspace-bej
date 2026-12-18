@@ -46,3 +46,15 @@ test("download uses recording container and safe title",()=>{
  assert.equal(takeName("Pílula /1","video/mp4;codecs=avc1",date),"Pílula 1-20261218T150000Z.mp4");
  assert.match(takeName("","video/webm;codecs=vp8,opus"),/^BEJ-.*\.webm$/);
 });
+
+import {studioPreferences} from "../src/features/recording/studioPreferences.ts";
+test("restore camera and layout without starting a recording",()=>{
+ const saved={...options,facing:"environment",cameraId:"rear",microphoneId:"usb",portrait:false,resolution:720};
+ const data=studioPreferences(JSON.stringify({...saved,mirror:false,prompt:false,horizontal:0,autoFull:true,live:true}));
+ assert.deepEqual(data,{options:saved,mirror:false,prompt:false,horizontal:0,autoFull:true});
+});
+test("invalid preferences fall back to safe defaults",()=>{
+ const defaults=studioPreferences(null);
+ assert.deepEqual(studioPreferences("{"),defaults);
+ assert.deepEqual(studioPreferences('{"resolution":999,"horizontal":101,"cameraId":3,"autoFull":"true"}'),defaults);
+});

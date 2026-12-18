@@ -51,3 +51,31 @@
  .rs-camera-layout[data-recording=true] {grid-template-columns:minmax(0,1fr) 260px}
  .rs-camera-layout[data-recording=true] .rs-monitor {position:sticky;top:64px}
 }
+.rs-camera .rs-prompt {top:0;height:100%;border-radius:0}
+.rs-prompt::before {height:var(--reading-line)}
+.rs-prompt::after {height:calc(100% - var(--reading-line))}
+.rs-line {position:absolute;left:0;right:0;pointer-events:none;background:#36ffd21c;border-inline:5px solid #70ebce}
+.rs-screen-tools {display:flex;gap:6px;flex-wrap:wrap}
+.rs-screen-tools button {flex:auto}
+.rs-camera .tp-settings {position:fixed;z-index:6;--tp-accent:#70ebce;--tp-panel:#142235;color:white;max-height:85dvh}
+.rs-camera .tp-settings p {color:#ccdeef}
+.rs-camera .tp-settings input {padding:0}
+.rs-camera .tp-settings header {background:#142235;top:0}
+.rs-camera .tp-settings input[type=color] {height:36px}
+.rs-library dialog.rs-camera[data-full=true] {position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;width:100vw;height:100dvh;max-height:none;overflow:hidden;background:#000}
+.rs-camera[data-full=true]>header,.rs-camera[data-full=true]>.rs-selected {display:none}
+.rs-camera[data-full=true] .rs-camera-layout {display:block}
+.rs-camera[data-full=true] .rs-monitor {position:absolute;inset:0;height:100%;border-radius:0}
+.rs-camera[data-full=true] .rs-portrait {height:min(100dvh,177.7778vw)}
+.rs-camera[data-full=true] .rs-landscape {width:min(100vw,177.7778dvh)}
+.rs-camera[data-full=true] .rs-camera-controls {
+ position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ width:min(98%,850px);display:flex;flex-flow:row wrap;align-items:center;justify-content:center;gap:6px;
+}
+.rs-camera[data-full=true] .rs-camera-controls>:is(label,small,[role=status],.rs-settings-button,button:not(.rs-rec)),
+.rs-camera[data-full=true] .rs-reading>:not(.rs-read-actions),
+.rs-camera[data-quiet=true] .rs-reading {display:none}
+.rs-camera[data-full=true] .rs-camera-controls button {padding:6px 9px;font-size:14px;box-shadow:0 2px 8px #0006}
+.rs-camera[data-quiet=true] .rs-screen-tools button:first-child {display:none}
+.rs-camera[data-quiet=true] .rs-screen-tools button:last-child {display:block}
+.rs-camera-layout:fullscreen {width:100vw;height:100dvh;background:#000}

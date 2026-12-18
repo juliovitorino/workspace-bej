@@ -1,3 +1,7 @@
+import {loadStudio,studioKey} from "./studioPreferences";
+import {defaults,readPreferences,savePreferences} from "../teleprompter/preferences";
+import {TeleprompterSettings} from "../teleprompter/TeleprompterSettings";
+import "../teleprompter/teleprompter.css";
 import {useTeleprompter} from "../teleprompter/useTeleprompter";
 import {createTake,takeName} from "./recorder";
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
@@ -5,7 +9,7 @@ import {captureConstraints, captureError, signalLevel, stopStream, type CameraOp
 import type {Script} from "./scripts";
 import "./camera.css";
 
-const initial:CameraOptions={facing:"user",cameraId:"",microphoneId:"",portrait:true,resolution:1080};
+const baseline={...defaults,font:26,opacity:55,line:14,width:78,align:"center" as const,autoHide:false};
 
 export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
   const modal=useRef<HTMLDialogElement>(null);
@@ -15,12 +19,57 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
   const audio=useRef<AudioContext|null>(null);
   const frame=useRef<number>(0);
   const revision=useRef(0);
-  const [options,setOptions]=useState(initial);
+  const [saved]=useState(loadStudio);
+  const [autoFull,setAutoFull]=useState(saved.autoFull);
+  const [horizontal,setHorizontal]=useState(saved.horizontal);
+  const [full,setFull]=useState(false);
+  const stage=useRef<HTMLDivElement>(null);
+  const ownsScreen=useRef(false);
+  const [reveal,setReveal]=useState(false);
+  const [panel,setPanel]=useState(false);
+  const [failed,setFailed]=useState(false);
+  const [initialReader]=useState(()=>readPreferences("recording",script?.wpm??130,baseline));
+  const [settings,setSettings]=useState(initialReader.settings);
+  const [rate,setRate]=useState(Math.min(400,Math.max(30,initialReader.speed)));
+  const [prompt,setPrompt]=useState(saved.prompt);
+  const font=settings.font;
+  function leaveScreen(){
+    setFull(false);
+    if(ownsScreen.current&&document.fullscreenElement)
+      void document.exitFullscreen().catch(()=>{});
+    ownsScreen.current=false;
+  }
+  function enterScreen(){
+    setFull(true);
+    modal.current?.scrollTo(0,0);
+    if(!document.fullscreenElement&&document.fullscreenEnabled){
+      ownsScreen.current=true;
+      void stage.current!.requestFullscreen().catch(()=>{ownsScreen.current=false;});
+    }
+  }
+  useEffect(()=>{
+    const changed=()=>{
+      if(ownsScreen.current&&!document.fullscreenElement)leaveScreen();
+    };
+    document.addEventListener("fullscreenchange",changed);
+    return ()=>{
+      document.removeEventListener("fullscreenchange",changed);
+      if(ownsScreen.current&&document.fullscreenElement)
+        void document.exitFullscreen().catch(()=>{});
+    };
+  },[]);
+  const [options,setOptions]=useState(saved.options);
   const [devices,setDevices]=useState<MediaDeviceInfo[]>([]);
   const [phase,setPhase]=useState<"off"|"waiting"|"live">("off");
   const [error,setError]=useState("");
   const [warning,setWarning]=useState("");
-  const [mirror,setMirror]=useState(true);
+  const [mirror,setMirror]=useState(saved.mirror);
+  useEffect(()=>{
+    let ok=!script||savePreferences("recording",{settings,speed:rate,mode:"both"});
+    try {localStorage.setItem(studioKey,JSON.stringify({...options,mirror,prompt,autoFull,horizontal}));}
+    catch {ok=false;}
+    setFailed(!ok);
+  },[options,mirror,prompt,autoFull,horizontal,script,settings,rate]);
   const [size,setSize]=useState("");
   const [actual,setActual]=useState("");
   const live=phase==="live";
@@ -50,9 +99,6 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
   },[busy,take]);
 
   const reader=useTeleprompter();
-  const [font,setFont]=useState(26);
-  const [prompt,setPrompt]=useState(true);
-  const [rate,setRate]=useState(script?.wpm??130);
   const content=useRef<HTMLDivElement>(null);
   const reading=reader.state==="playing";
   const {setSpeed}=reader;
@@ -88,6 +134,9 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
         setSaving(false);
         if(blob.size)setTake({url:URL.createObjectURL(blob),name:takeName(script?.referenceId||script?.title||"BEJ",blob.type)});
       });
+      setReveal(false);
+      if(autoFull&&!full)enterScreen();
+      setPanel(false);
       if(script&&prompt){
         reader.reset();
         reader.play();
@@ -117,6 +166,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
   }
 
   function stop(reason=""){
+    leaveScreen();setPanel(false);
     reader.pause();
     if(reason&&recording.current)interruptedTake.current=true;
     release();
@@ -144,6 +194,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
     const dialog=modal.current!;
     mounted.current=true;
     dialog.showModal();
+    void refreshDevices();
     const leave=()=>{if(stream.current||audio.current||video.current?.srcObject)stop(recording.current?"Captura interrompida.":"");};
     const pageHide=leave;
     const visibility=()=>{if(document.hidden)leave();};
@@ -236,12 +287,13 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
   const cameras=devices.filter(d=>d.kind==="videoinput");
   const microphones=devices.filter(d=>d.kind==="audioinput");
   const facing=options.cameraId||options.facing;
-  return <dialog className="rs-camera" ref={modal} aria-labelledby="rs-camera-title"
-    onCancel={e=>{e.preventDefault();dismiss();}}>
+  return <dialog className="rs-camera" data-full={full} data-quiet={full&&reading&&settings.autoHide&&!reveal} ref={modal} aria-labelledby="rs-camera-title"
+    onCancel={e=>{e.preventDefault();if(panel)setPanel(false);else if(full)leaveScreen();else dismiss();}}>
     <header>
       <div><small>BEJ Recording Studio</small><h2 id="rs-camera-title">Câmera e microfone</h2></div>
       <button type="button" disabled={busy} onClick={dismiss}>Fechar</button>
     </header>
+    {failed&&<p role="alert">Não foi possível salvar as preferências neste navegador.</p>}
     {script&&<p className="rs-selected">Roteiro · {script.title}</p>}
     {take&&<section className="rs-review">
       <video controls playsInline src={take.url} aria-label="Rever tomada"/>
@@ -250,7 +302,11 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
       <a href={take.url} download={take.name}>Baixar vídeo ({take.name.split(".").pop()?.toUpperCase()})</a>
       <button type="button" onClick={discard}>Nova tomada</button>
     </section>}
-    <div className="rs-camera-layout" data-recording={busy} hidden={!!take}>
+    <div ref={stage} className="rs-camera-layout" data-recording={busy} hidden={!!take}>
+    {panel&&<TeleprompterSettings value={settings} speed={rate} setSpeed={setRate}
+      recording={{horizontal,setHorizontal}} saveFailed={failed}
+      change={patch=>setSettings(prev=>({...prev,...patch}))} close={()=>setPanel(false)}
+      reset={()=>{setSettings(baseline);setRate(script?.wpm??130);setHorizontal(50);}}/>}
       <div className="rs-monitor">
         <div className={"rs-frame "+(options.portrait?"rs-portrait":"rs-landscape")}>
           <video ref={video} muted playsInline autoPlay aria-label="Prévia da câmera"
@@ -258,12 +314,24 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
           {!live&&<span>{waiting?"Aguardando câmera e microfone…":"Câmera desligada"}</span>}
           {live&&!busy&&<small>Prévia · {size}</small>}
         </div>
-        {script&&live&&<div ref={reader.viewportRef} className="rs-prompt" style={{visibility:prompt?"visible":"hidden"}}
+        {script&&live&&<div ref={reader.viewportRef} className="rs-prompt" style={{visibility:prompt?"visible":"hidden",
+            width:settings.width+"%",left:(100-settings.width)*horizontal/100+"%",
+            backgroundColor:settings.paper+Math.round(settings.opacity*2.55).toString(16).padStart(2,"0"),
+            color:settings.ink,["--reading-line" as string]:settings.line+"%"}}
           tabIndex={0} aria-label="Roteiro do teleprompter">
-          <div ref={content} style={{fontSize:font}}>{script.text}</div>
+          <div ref={content} style={{fontSize:font,lineHeight:settings.spacing,textAlign:settings.align,
+            paddingInline:"min("+settings.margin+"px, 20%)"}}>{script.text}</div>
         </div>}
+        {script&&live&&prompt&&settings.guide&&<div className="rs-line" style={{top:settings.line+"%",height:font*settings.spacing}}/>}
       </div>
       <div className="rs-camera-controls">
+        {live&&<div className="rs-screen-tools">
+          <button type="button" onClick={full?leaveScreen:enterScreen}>{full?"Sair da tela cheia":"Tela cheia"}</button>
+          {full&&reading&&settings.autoHide&&<button type="button" onClick={()=>setReveal(!reveal)}>{reveal?"Ocultar controles":"Controles"}</button>}
+          {full&&script&&<button type="button" onClick={()=>setPanel(!panel)}>Ajustes</button>}
+        </div>}
+        {script&&<button type="button" className="rs-settings-button" onClick={()=>setPanel(true)}>Ajustes do teleprompter</button>}
+        {!busy&&<label className="rs-mirror rs-auto"><input type="checkbox" checked={autoFull} onChange={e=>setAutoFull(e.target.checked)}/> Tela cheia ao iniciar REC</label>}
         <div role="status" hidden={busy}>
           {!supported?<p role="alert">Abra o BEJ por HTTPS ou em localhost em um navegador com suporte à câmera e ao microfone.</p>:
             error?<p role="alert">{error}</p>:live?<small>{actual}</small>:<small>A lista de dispositivos aparece após a autorização.</small>}
@@ -292,7 +360,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
               <input type="range" min="30" max="400" value={rate} onChange={e=>setRate(+e.target.value)}/>
             </label>
             <label>Fonte · {font} px
-              <input type="range" min="16" max="56" value={font} onChange={e=>setFont(+e.target.value)}/>
+              <input type="range" min="16" max="120" value={font} onChange={e=>setSettings({...settings,font:+e.target.value})}/>
             </label>
             <small>{busy?"Pausar a leitura mantém a gravação ativa.":"REC inicia a leitura do começo. O texto fica fora do vídeo."}</small>
           </>}
@@ -311,12 +379,12 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
         }}>
           <option value="user">Frontal (preferencial)</option>
           <option value="environment">Traseira (preferencial)</option>
-          {options.cameraId&&!cameras.some(d=>d.deviceId===options.cameraId)&&<option disabled value={options.cameraId}>Câmera indisponível</option>}
+          {options.cameraId&&!cameras.some(d=>d.deviceId===options.cameraId)&&<option disabled value={options.cameraId}>Câmera salva (verificar acesso)</option>}
           {cameras.map((d,i)=><option key={d.deviceId} value={d.deviceId}>{d.label||"Câmera "+(i+1)}</option>)}
         </select></label>
         <label>Microfone<select disabled={waiting||busy} value={options.microphoneId} onChange={e=>configure({microphoneId:e.target.value})}>
           <option value="">Padrão do dispositivo</option>
-          {options.microphoneId&&!microphones.some(d=>d.deviceId===options.microphoneId)&&<option disabled value={options.microphoneId}>Microfone indisponível</option>}
+          {options.microphoneId&&!microphones.some(d=>d.deviceId===options.microphoneId)&&<option disabled value={options.microphoneId}>Microfone salvo (verificar acesso)</option>}
           {microphones.map((d,i)=><option key={d.deviceId} value={d.deviceId}>{d.label||"Microfone "+(i+1)}</option>)}
         </select></label>
         <label>Enquadramento<select disabled={waiting||busy} value={options.portrait?"portrait":"landscape"}

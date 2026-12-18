@@ -13,8 +13,8 @@ export interface Preferences {
 
 const key = (profile: ReaderProfile) => "bej.teleprompter.v1." + profile;
 
-export function readPreferences(profile: ReaderProfile, initialSpeed: number): Preferences {
-  const fallback: Preferences = {settings: {...defaults}, speed: initialSpeed, mode: "both"};
+export function readPreferences(profile: ReaderProfile, initialSpeed: number, initialSettings: Settings = defaults): Preferences {
+  const fallback: Preferences = {settings: {...initialSettings}, speed: initialSpeed, mode: "both"};
   try {
     const raw = JSON.parse(localStorage.getItem(key(profile)) ?? "null");
     if (!raw || typeof raw !== "object") return fallback;

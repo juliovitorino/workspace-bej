@@ -3,7 +3,8 @@ import { speedLimits } from "./teleprompter";
 import type { Settings } from "./preferences";
 export type Change = (patch: Partial<Settings>) => void;
 
-export function TeleprompterSettings({value, change, speed, setSpeed, close, reset, saveFailed}: {
+export function TeleprompterSettings({value, change, speed, setSpeed, close, reset, saveFailed, recording}: {
+  recording?: {horizontal:number; setHorizontal:(n:number)=>void};
   reset: ()=>void; saveFailed: boolean;
   value: Settings; change: Change; speed: number; setSpeed: (n:number)=>void; close: ()=>void;
 }) {
@@ -17,7 +18,11 @@ export function TeleprompterSettings({value, change, speed, setSpeed, close, res
   }
   return <section className="tp-settings" aria-label="Configurações de leitura">
     <header><strong>Ajustes de leitura</strong><button type="button" onClick={close}>Concluir</button></header>
-    {range("Velocidade","speed",speedLimits.min,speedLimits.max," px/s")}
+    {recording?range("Velocidade","speed",30,400," palavras/min"):range("Velocidade","speed",speedLimits.min,speedLimits.max," px/s")}
+    {recording&&<label>Posição horizontal <output>{recording.horizontal}%</output>
+      <input type="range" aria-label="Posição horizontal" min={0} max={100} value={recording.horizontal}
+        onChange={e=>recording.setHorizontal(e.target.valueAsNumber)}/>
+    </label>}
     {range("Fonte","font",16,120," px")}
     {range("Entrelinhas","spacing",1,2.5,"",0.1)}
     {range("Largura","width",30,100,"%")}
