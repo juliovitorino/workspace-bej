@@ -1,3 +1,4 @@
+import {useEditingTake} from "../features/recording/useEditingTake";
 import {SilenceSliders} from "./SilenceControls";
 import {CaptionMargins} from "./CaptionMargins";
 import {GreenKey} from "./GreenKey";
@@ -410,6 +411,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [environmentOpen,setEnvironmentOpen]=useState(true);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const editingTake=useEditingTake(intentionId);
   const [generating, setGenerating] = useState(false);
   const [timings,setTimings] = useState<{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}|null>(null);
   const [proposals, setProposals] = useState<CutProposal[]>([]);
@@ -863,8 +865,9 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       setGenerating(true);setTimings(null);setError("");setMessage("Renderizando diretamente com as legendas revisadas do JSON, sem Whisper...");
       try{
         const response=await requestReviewedRender(true,{forceRender,intentionId,script,cues:importedCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,visualEffects,transitionClips,zoomClips,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,edgeFades,finalMarks,silenceSettings,silenceReview,skipSilenceCuts});
-        const result:{ok?:boolean;file?:string;note?:string;error?:string;summary?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
+        const result:{youtube?:{file?:string}} & {ok?:boolean;file?:string;note?:string;error?:string;summary?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização com legendas importadas.");
+        if(result.youtube?.file)editingTake.recordEdit();
         setTimings(result.timings??null);
         setMessage("Vídeo gerado: "+result.file+". "+(result.summary??result.note??""));
       }catch(cause){setError(cause instanceof Error?cause.message:"Falha na renderização com legendas importadas.");setMessage("");}
@@ -885,8 +888,9 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ forceRender, intentionId, script, customCuts:selections.length?customCuts:"", selections, usagePattern, usagePatternStart, usagePatternDuration, visualEffects,transitionClips,zoomClips,imageOverlays, textOverlays, ...safeAreaForRender, timelineCuts, finalManualCuts, edgeFades, finalMarks, silenceSettings, reviewSubtitles,silenceReview,skipSilenceCuts })
       });
-      const result: { ok?: boolean; review?: boolean; cues?: SubtitleCue[]; previewUrl?: string; error?: string; file?: string; note?: string; summary?:string;timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
+      const result:{youtube?:{file?:string}} &  { ok?: boolean; review?: boolean; cues?: SubtitleCue[]; previewUrl?: string; error?: string; file?: string; note?: string; summary?:string;timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
+      if(!reviewSubtitles&&!result.review&&result.youtube?.file)editingTake.recordEdit();
       if(result.review&&result.cues&&result.previewUrl){
         const saved=productions.find(item=>item.id===selectedId)?.correctedSubtitles;
         const compatible=!!saved&&saved.length===result.cues.length&&saved.every((cue,i)=>Math.abs(cue.start-result.cues![i].start)<0.15&&Math.abs(cue.end-result.cues![i].end)<0.15);
@@ -943,8 +947,9 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     setGenerating(true);setTimings(null);setError("");setMessage("Renderizando com as legendas revisadas (sem repetir Whisper)...");
     try{
       const response=await requestReviewedRender(editingImportedSubtitles,{forceRender,intentionId,script,cues:subtitleCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,visualEffects,transitionClips,zoomClips,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,edgeFades,finalMarks,silenceSettings,silenceReview,skipSilenceCuts});
-      const result:{ok?:boolean;file?:string;error?:string;corrections?:string;summary?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
+      const result:{youtube?:{file?:string}} & {ok?:boolean;file?:string;error?:string;corrections?:string;summary?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
+      if(result.youtube?.file)editingTake.recordEdit();
       try{persistCorrectedSubtitles(subtitleCues);}catch(error){
         setError(error instanceof Error?error.message:"Não foi possível atualizar as legendas no navegador.");
       }
@@ -1391,6 +1396,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           {!skipSilenceCuts&&<SilenceSliders settings={silenceSettings} change={setSilenceSettings}/>}
           <button type="button" onClick={()=>setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)})}>Restaurar padrão recomendado</button>
         </section></details>
+        {editingTake.picker}
+        {editingTake.warning&&<p role="alert">{editingTake.warning}</p>}
         <p>Entrada: <code>videos/{intentionId}/{intentionId}.mp4</code>. Saída: <code>videos/{intentionId}/pilula-editado.mp4</code>.</p>
         <button type="button" className="primary-button" disabled={generating || !script.trim()} onClick={() => void generateVideo(false)}>
           {generating ? "⏳ Gerando vídeo..." : "🎬 Gerar vídeo"}

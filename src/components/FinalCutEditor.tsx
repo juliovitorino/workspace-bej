@@ -1,3 +1,4 @@
+import {useEditingTake} from "../features/recording/useEditingTake";
 import {SilenceSliders,SilenceTools,type Settings} from "./SilenceControls";
 import {TransitionBar,TransitionControls,type Seam} from "./TransitionControls";
 import {FreeTransition} from "./FreeTransition";
@@ -978,11 +979,13 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     if(mark===undefined||time<=mark){notify("Marque a entrada com I antes da saída.");return;}
     select({startSeconds:mark,endSeconds:time});setMark(undefined);notify("");
   }
+  const editingTake=useEditingTake(intentionId);
   async function render(){
     if(original)return;
     video.current!.pause();setBusy(true);notify("Gerando MP4 em resolução original…");
     try{
       const result=await post<{file:string;duration:number}>("/render-final-cuts",{intentionId,editorSource:source,edgeFades,finalMarks:originalMarks,finalManualCuts:cuts});
+      if(result.file)editingTake.recordEdit();
       notify("Gerado · "+clock(result.duration)+" · "+result.file);
     }catch(e){notify(message(e));}finally{setBusy(false);}
   }
@@ -1623,6 +1626,8 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
       </>:<>
       <span role="status">{status||"Cortes aplicados ao Studio. Exporte o JSON para guardá-los. Divisões sem exclusão são temporárias."}</span>
       <button disabled={busy} onClick={()=>notify(onJson()?"JSON exportado com os cortes.":"Confira o título, roteiro e campos do projeto no Studio.")}>Exportar JSON</button>
+      {editingTake.picker}
+      {editingTake.warning&&<span role="alert">{editingTake.warning}</span>}
       <button disabled={busy||cuts.some(c=>c.endSeconds>duration)} className="fc-primary" onClick={render}>Gerar MP4 final</button>
       </>}
     </footer>

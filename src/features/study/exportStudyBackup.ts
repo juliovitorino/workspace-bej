@@ -1,3 +1,4 @@
+import {recordingSnapshot} from "../recording/recordingStore";
 import { serializeStudyBackup, backupOf, readStudyStore } from "./studyStorage";
 import { studyTracker } from "./studyTrackingService";
 import { backupReminder } from "../../utils/backupReminder";
@@ -5,7 +6,8 @@ import { backupReminder } from "../../utils/backupReminder";
 /** Resolves after generation and download initiation, not physical file storage. */
 export async function exportStudyBackup() {
     await studyTracker.seal();
-    const backup = backupOf(readStudyStore());
+    const recording=await recordingSnapshot();
+    const backup = {...backupOf(readStudyStore()),recording};
     const stamp = backup.exportedAt.replace(/[-:]/g, "").replace("T", "-").slice(0, 15);
     const mobile = window.matchMedia("(pointer: coarse) and (max-width: 820px)").matches;
     const device = mobile ? "mobile" : "desktop";

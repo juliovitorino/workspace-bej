@@ -145,6 +145,7 @@ export function StudyDriveSync({ allSectionsExpanded }: { allSectionsExpanded?: 
     <StudyCollapseToggle expanded={open} onToggle={() => setOpen(v => !v)} title={t("driveSync.title")} />
     {open && <>
     <p>{t("driveSync.description")}</p>
+    <p className="study-note">O backup inclui roteiros e histórico do BEJ Recording Studio. Vídeos e preferências de gravação ficam neste dispositivo.</p>
     {!GOOGLE_CLIENT_ID && <p className="study-note" role="note">{t("driveSync.notConfigured")}</p>}
     <label htmlFor="bej-drive-folder-id">{t("driveSync.folderLabel")}</label>
     <div className="bej-drive-folder-controls" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
@@ -193,6 +194,7 @@ export function StudyDriveSync({ allSectionsExpanded }: { allSectionsExpanded?: 
         {t("driveSync.recoveredNote", { time: formatSeconds(preview.recoveredSeconds) })}
       </p>}
       <dl>
+        {preview.merged.recording&&<div><dt>BEJ Recording Studio</dt><dd>{preview.merged.recording.scripts.length} roteiros · {preview.merged.recording.takes.length} tomadas · {preview.merged.recording.deleted.length} exclusões</dd></div>}
         <div><dt>{t("driveSync.files")}</dt><dd>{preview.remoteCount}</dd></div>
         <div><dt>{t("study.newSessions")}</dt><dd>{preview.merged.newSessions}</dd></div>
         <div><dt>{t("study.newAdjustments")}</dt><dd>{preview.merged.newAdjustments}</dd></div>

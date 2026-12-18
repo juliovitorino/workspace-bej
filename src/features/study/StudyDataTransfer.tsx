@@ -1,3 +1,5 @@
+import {applyRecording} from "../recording/recordingStore";
+import {validateRecording,type RecordingData} from "../recording/recordingSync";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { languageName } from "../../i18n";
@@ -19,7 +21,7 @@ export function StudyDataTransfer({ settings = false, mode = "consolidate", disa
   const replacing = mode === "restore";
   const [consolidationStep, setConsolidationStep] = useState<"intro" | "file">("intro");
   const [store, setStore] = useState<StudyStore | null>(null);
-  const [pending, setPending] = useState<{ backup: StudyBackup; baseline: string } | null>(null);
+  const [pending, setPending] = useState<{ backup: StudyBackup; recording?:RecordingData; baseline: string } | null>(null);
   const [incomingGoals, setIncomingGoals] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -86,7 +88,7 @@ export function StudyDataTransfer({ settings = false, mode = "consolidate", disa
       if (!mounted.current) return;
       const backup = parseStudyBackup(text), current = readStudyStore();
       if (current.extraActivity) throw new StudyError("extraActive");
-      setStore(current); setPending({ backup, baseline: JSON.stringify(current) });
+      setStore(current); setPending({ backup, recording:backup.recording===undefined?undefined:validateRecording(backup.recording), baseline: JSON.stringify(current) });
     });
   }
   const icon = (upload: boolean) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -124,6 +126,7 @@ export function StudyDataTransfer({ settings = false, mode = "consolidate", disa
         onChange={e => { selectFile(e.target.files?.[0]); e.target.value = ""; }} />
     </div>}
     {store?.extraActivity && <p role="status">{t("study.errors.extraActive")}</p>}
+    {pending?.recording&&<p>BEJ Recording Studio · {pending.recording.scripts.length} roteiros · {pending.recording.takes.length} tomadas · {pending.recording.deleted.length} exclusões. O histórico e os roteiros serão mesclados.</p>}
     {replacing && pending && store && <section className="study-preview" aria-label={t("studyRestore.preview")}>
       <h4>{t("studyRestore.preview")}</h4>
       <p role="alert">{t("studyRestore.warning")}</p>
@@ -138,6 +141,7 @@ export function StudyDataTransfer({ settings = false, mode = "consolidate", disa
       <div className="study-actions">
         <button type="button" className="study-danger-button" disabled={blocked || stale || !confirmed} onClick={() => void action(async () => {
           const next = await restoreStudyBackup(pending.backup, pending.baseline);
+          await applyRecording(pending.recording);
           if (mounted.current) { setStore(next); setPending(null); setConfirmed(false); setMessage(t("studyRestore.success")); }
         })}>{t("studyRestore.replace")}</button>
         <button type="button" className="secondary-button" disabled={blocked} onClick={() => { setPending(null); setConfirmed(false); }}>{t("study.cancel")}</button>
@@ -158,6 +162,7 @@ export function StudyDataTransfer({ settings = false, mode = "consolidate", disa
       <label className="study-check"><input type="checkbox" checked={confirmed} disabled={blocked || stale || !!preview.conflicts.length} onChange={e => setConfirmed(e.target.checked)} />{t("study.confirmMerge")}</label>
       <div className="study-actions"><button type="button" className="study-danger-button" disabled={blocked || !confirmed || stale || !!preview.conflicts.length} onClick={() => void action(async () => {
         const next = await updateStudyStore(current => consolidateStudyBackup(current, pending.backup, pending.baseline, incomingGoals));
+        await applyRecording(pending.recording);
         if (mounted.current) { setStore(next); setPending(null); setConfirmed(false); setMessage(t("study.restored")); }
       })}>{t("study.merge")}</button><button type="button" className="secondary-button" disabled={blocked} onClick={() => { setPending(null); setConfirmed(false); }}>{t("study.cancel")}</button></div>
     </section>}

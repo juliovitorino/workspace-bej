@@ -1,0 +1,51 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {measure,searchable,serialize,parseScripts,validScript} from "../src/features/recording/scripts.ts";
+
+const script={title:"Pílula",text:"Hello world!\n".repeat(1200),wpm:120};
+test("long scripts survive backup without local database IDs",()=>{
+ const backup=serialize([{...script,id:5,updated:123}]);
+ assert.deepEqual(parseScripts("backup.JSON",backup),[script]);
+ assert.deepEqual(measure(script.text,120),{characters:15600,words:2400,duration:"00:20:00"});
+});
+test("UTF-8 TXT import keeps line breaks and strips the BOM",()=>{
+ assert.deepEqual(parseScripts("Pílula.txt","\uFEFFOlá\nBEJ"),[{title:"Pílula",text:"Olá\nBEJ",wpm:130}]);
+ assert.equal(searchable("PÍLULA"),"pilula");
+});
+test("invalid or unrelated content is rejected as a whole",()=>{
+ for(const input of ["{","{}",serialize([script,{...script,text:"  "}]),serialize([])])
+  assert.throws(()=>parseScripts("arquivo.json",input));
+ assert.throws(()=>parseScripts("vazio.txt","   "));
+ for(const wpm of [0,29,401,130.5,"130"])assert.equal(validScript({...script,wpm}),false);
+});
+test("reading estimate and character counter include line breaks and emoji",()=>{
+ assert.deepEqual(measure("💊\nHello",120),{characters:7,words:2,duration:"00:00:01"});
+});
+
+import {referenceFrom} from "../src/features/recording/scripts.ts";
+const uuid="7a3e91c2-5b84-4f60-9d17-e2c685a0b439";
+test("reference accepts standalone UUIDs and BEJ production IDs",()=>{
+ for(const id of [uuid,"  "+uuid.toUpperCase()+" ","me-disseram-que-"+uuid,"video-"+uuid+"-me-disseram"])
+  assert.equal(referenceFrom(id),uuid);
+ for(const id of ["",uuid+"x","video-"+uuid+"-"+uuid,"teste"]) assert.equal(referenceFrom(id),undefined);
+});
+test("backup preserves optional references without replacing local IDs",()=>{
+ const linked={...script,referenceUuid:uuid};
+ assert.deepEqual(parseScripts("backup.json",serialize([linked,script])),[linked,script]);
+ assert.throws(()=>parseScripts("bad.json",serialize([linked]).replace(uuid,"bad")));
+});
+test("full Short and landscape IDs survive JSON alongside the lookup UUID",()=>{
+ const id="como-era-antigamente-like-it-used-to-be-6a9c2f17-4e83-4d50-9b26-1f7a8c3e9045";
+ for(const referenceId of [id,"video-"+uuid+"-meu-video"]){
+  const linked={...script,referenceId,referenceUuid:referenceFrom(referenceId)};
+  assert.deepEqual(parseScripts("backup.json",serialize([linked])),[linked]);
+  assert.equal(validScript({...linked,referenceUuid:"00000000-0000-0000-0000-000000000000"}),false);
+ }
+});
+
+test("optional publishing date survives JSON and rejects invalid calendar dates",()=>{
+ const planned={...script,scheduled:"2027-01-05"};
+ assert.deepEqual(parseScripts("agenda.json",serialize([planned,script])),[planned,script]);
+ assert.equal(validScript({...script,scheduled:"2027-02-29"}),false);
+ assert.equal(validScript({...script,scheduled:"2028-02-29"}),true);
+});

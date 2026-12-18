@@ -142,3 +142,15 @@ test("broken or unavailable storage does not prevent reading",t=>{
   delete globalThis.localStorage;
   assert.deepEqual(readPreferences("demo",30),fallback);
 });
+
+test("recording accepts a guide at the top and falls back to its own default",t=>{
+  let raw=null;
+  Object.defineProperty(globalThis,"localStorage",{configurable:true,value:{getItem:()=>raw}});
+  t.after(()=>delete globalThis.localStorage);
+  const read=()=>readPreferences("recording",130,{...defaults,line:10}).settings.line;
+  assert.equal(read(),10);
+  for(const line of [0,1,9,14,80,-1,81]){
+    raw=JSON.stringify({settings:{line}});
+    assert.equal(read(),line<0||line>80?10:line);
+  }
+});
