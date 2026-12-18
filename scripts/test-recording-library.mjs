@@ -66,3 +66,11 @@ test("free-form references survive idea backups without a UUID",()=>{
   assert.equal(validScript({...idea,referenceId:42}),false);
  }
 });
+
+test("manual production dates survive backup independently",()=>{
+ for(const key of ["manualRecordedOn","manualEditedOn"]){
+  const idea={...script,[key]:"2026-12-18"};
+  assert.deepEqual(parseScripts("backup.json",serialize([idea])),[idea]);
+  assert.equal(validScript({...idea,[key]:"2026-02-29"}),false);
+ }
+});

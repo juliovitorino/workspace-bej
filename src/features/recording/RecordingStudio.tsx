@@ -4,7 +4,7 @@ import {TakeHistory,listTakes,belongsTo} from "./TakeHistory";
 import {CameraPreview} from "./CameraPreview";
 import {useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {addScripts, changeScript, listScripts} from "./library";
-import {referenceFrom, defaultWpm, measure, parseScripts, searchable, serialize, validScript, type Script, type ScriptContent} from "./scripts";
+import {manualDate, referenceFrom, defaultWpm, measure, parseScripts, searchable, serialize, validScript, type Script, type ScriptContent} from "./scripts";
 import "./recording.css";
 
 function download(items: Script[], name: string, plain=false) {
@@ -47,7 +47,8 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
   const input=useRef<HTMLInputElement>(null);
   const [pasteHint,setPasteHint]=useState("");
   const referenceUuid=referenceFrom(reference);
-  const draft={title,text:text.trim()?text:"",scheduled:scheduled||undefined,wpm:Number(rate),referenceUuid,referenceId:reference.trim()||undefined};
+  const draft={manualRecordedOn:original?.manualRecordedOn,manualEditedOn:original?.manualEditedOn,
+    title,text:text.trim()?text:"",scheduled:scheduled||undefined,wpm:Number(rate),referenceUuid,referenceId:reference.trim()||undefined};
   function updateReference(value:string){
     setReference(value);
     setPasteHint("");
@@ -283,13 +284,13 @@ export function RecordingStudio(){
         <p>{item.text.trim() ? item.text.slice(0,250) : "Ideia planejada · roteiro pendente"}</p>
         <Metrics {...item}/>
         {item.scheduled&&<strong>Publicação prevista · {item.scheduled.split("-").reverse().join("/")}</strong>}
-        <strong>Última gravação · {historyError?"Histórico indisponível":latest?new Date(latest.started).toLocaleString("pt-BR"):"Sem registro"}</strong>
-        <strong>Última edição do vídeo · {historyError?"Histórico indisponível":edited?new Date(edited).toLocaleString("pt-BR"):"Sem registro"}</strong>
+        <strong>Última gravação · {historyError?"Histórico indisponível":latest?new Date(latest.started).toLocaleString("pt-BR"):manualDate(item.manualRecordedOn)}</strong>
+        <strong>Última edição do vídeo · {historyError?"Histórico indisponível":edited?new Date(edited).toLocaleString("pt-BR"):manualDate(item.manualEditedOn)}</strong>
         <button type="button" className="rs-primary" disabled={!item.text.trim()} onClick={()=>setPreview(item)}>Preparar gravação</button>
         <button type="button" onClick={()=>setHistory(item)}>Histórico de tomadas</button>
         <div className="rs-actions">
           <button disabled={busy} onClick={()=>setEditor(item)}>Editar</button>
-          <button disabled={busy} onClick={()=>run(()=>addScripts([{...item,title:item.title+" (cópia)"}]),"Cópia criada.")}>Duplicar</button>
+          <button disabled={busy} onClick={()=>run(()=>addScripts([{...item,manualRecordedOn:undefined,manualEditedOn:undefined,title:item.title+" (cópia)"}]),"Cópia criada.")}>Duplicar</button>
           <button disabled={busy||!item.text.trim()} aria-label={"Exportar TXT de "+item.title} onClick={()=>download([item],item.title,true)}>TXT</button>
           <button disabled={busy} aria-label={"Exportar JSON de "+item.title} onClick={()=>download([item],item.title)}>JSON</button>
           <button disabled={busy} className="rs-delete" onClick={()=>{
@@ -304,7 +305,7 @@ export function RecordingStudio(){
     {preview!==undefined&&<CameraPreview script={preview??undefined} close={()=>setPreview(undefined)}/>}
     {planning&&<PublicationCalendar takes={takes} historyError={historyError} items={items} close={()=>setPlanning(false)} edit={setEditor}
       refreshHistory={setTakes}
-      reschedule={async (item,scheduled)=>setItems(await changeScript(item,{...item,scheduled}))}/>}
+      updateItem={async (item,patch)=>setItems(await changeScript(item,{...item,...patch}))}/>}
     {editor!==undefined&&<Editor focusReference={focusReference} original={editor??undefined} close={()=>{setEditor(undefined);setFocusReference(false);}} save={async draft=>{
       setItems(await (editor?changeScript(editor,draft):addScripts([draft])));
       setError("");setSearch("");setStatus("Roteiro salvo.");

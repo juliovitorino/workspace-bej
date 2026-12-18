@@ -1,6 +1,7 @@
 import {useLayoutEffect, useMemo, useRef, useState} from "react";
 import {belongsTo, listTakes} from "./TakeHistory";
-import {referenceFrom, searchable, type Script} from "./scripts";
+import {manualDate, referenceFrom, searchable, type Script} from "./scripts";
+import {listScripts} from "./library";
 import "./publicationCalendar.css";
 
 const months = new Intl.DateTimeFormat("pt-BR", {month:"long", year:"numeric"});
@@ -30,6 +31,8 @@ function milestones(item:Script, takes:Takes|undefined, today:string) {
   const date = (time?:number)=>time ? new Date(time).toLocaleString("pt-BR") : "";
   const result:Milestones = {P:date(item.created)};
   if (item.text.trim()) result.R = item.clocks?.text ? "Texto atualizado em "+date(item.clocks.text) : "";
+  if (item.manualRecordedOn) result.G = manualDate(item.manualRecordedOn);
+  if (item.manualEditedOn) result.E = manualDate(item.manualEditedOn);
   const linked = takes?.filter(take=>belongsTo(take,item)) ?? [];
   if (!linked.length) return result;
   result.G = date(linked[0].started);
@@ -54,8 +57,8 @@ export function todayKey(now:Date) {
   return now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
 }
 
-export function PublicationCalendar({items,takes,historyError,close,edit,reschedule,refreshHistory}:{
-  reschedule: (item:Script,date:string)=>Promise<void>;
+export function PublicationCalendar({items,takes,historyError,close,edit,updateItem,refreshHistory}:{
+  updateItem: (item:Script,patch:Pick<Script,"scheduled"|"manualRecordedOn"|"manualEditedOn">)=>Promise<void>;
   refreshHistory: (takes:Takes)=>void;
   takes: Takes | undefined;
   historyError: boolean;
@@ -100,6 +103,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,resched
     else byDate.set(date,[row]);
   }
 
+  const [activeId,setActiveId] = useState<number|null>(null);
   const [drag,setDrag] = useState<Script|null>(null);
   const [target,setTarget] = useState("");
   const [saving,setSaving] = useState(false);
@@ -134,12 +138,36 @@ export function PublicationCalendar({items,takes,historyError,close,edit,resched
         setNotice("Este conteúdo já foi publicado. A data foi mantida.");
         return;
       }
-      await reschedule(drag,date);
+      await updateItem(drag,{scheduled:date});
       setNotice("Publicação reagendada para "+date.split("-").reverse().join("/")+".");
     } catch {
       setNotice("Não foi possível reagendar. Atualize a biblioteca e tente novamente.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  // Temporary shortcuts for initializing historical productions.
+  const pending = useRef(Promise.resolve());
+  async function initialize(id:number,code:"G"|"E") {
+    if (saving || drag || !takes || historyError) return;
+    const label = code==="G" ? "Gravação" : "Edição";
+    try {
+      const [scripts,current] = await Promise.all([listScripts(),listTakes()]);
+      const item = scripts.find(row=>row.id===id);
+      if (!item) throw Error("Roteiro indisponível");
+      refreshHistory(current.sort((a,b)=>b.started-a.started));
+      const today = todayKey(new Date());
+      const existing = milestones(item,current,today)[code];
+      if (existing) {
+        setNotice(label+" já registrada em "+existing+".");
+        return;
+      }
+      await updateItem(item,code==="G" ? {manualRecordedOn:today} : {manualEditedOn:today});
+      setNotice(label+" registrada em "+manualDate(today)+" · "+item.title);
+    } catch {
+      setNotice("Não foi possível registrar a data. Reabra a biblioteca e tente novamente.");
+
     }
   }
 
@@ -174,7 +202,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,resched
         </button>)}
     </div>
     {historyError || !takes ? <p role="status">{historyError?"Histórico indisponível":"Carregando histórico…"}</p> : null}
-    <p role="status">{notice || "Arraste para hoje ou uma data futura. Clique para editar. Publicações com Y, I ou T ficam bloqueadas para arraste."}</p>
+    <p role="status">{notice || "Arraste para hoje ou uma data futura. Um clique seleciona, dois abrem. G registra gravação e E registra edição hoje. Publicações com Y, I ou T ficam bloqueadas para arraste."}</p>
     <div className="rs-plan-grid">
       {weekdays.map(day=><strong key={day}>{day}</strong>)}
       {Array.from({length:days},(_,i)=>{
@@ -195,23 +223,38 @@ export function PublicationCalendar({items,takes,historyError,close,edit,resched
           <time dateTime={date}>{day}</time>
           {entries?.map(({item,marks,format})=><button type="button" key={item.id} disabled={saving}
             draggable={canMove(marks)}
-            title={published(marks)?"Já publicado · clique para editar":"Clique para editar"}
+            aria-pressed={activeId===item.id}
+            aria-keyshortcuts="G E Enter"
+            title={published(marks)?"Já publicado · clique duas vezes para editar":"Clique duas vezes para editar"}
+            onDoubleClick={()=>edit(item)}
+            onKeyDown={event=>{
+              if (event.altKey || event.metaKey || event.ctrlKey || event.repeat || event.nativeEvent.isComposing) return;
+              const key = event.key.toUpperCase();
+              if (key==="ENTER") {
+                event.preventDefault();
+                edit(item);
+              } else if (activeId===item.id && (key==="G" || key==="E")) {
+                event.preventDefault();
+                pending.current = pending.current.then(()=>initialize(item.id,key));
+              }
+            }}
             onDragStart={event=>{
               if (!canMove(marks)) return event.preventDefault();
               event.dataTransfer.effectAllowed="move";
               event.dataTransfer.setData("text/plain",item.title);
               setDrag(item);
-              setNotice("");
             }}
             onDragEnd={cancelDrag}
-            onClick={()=>edit(item)}>
+            onClick={event=>{
+              event.currentTarget.focus({preventScroll:true});
+              setActiveId(item.id);
+            }}>
             {canMove(marks) && <span className="rs-move" aria-hidden="true"
               onClick={event=>event.stopPropagation()}
               onPointerDown={event=>{
                 if (event.pointerType==="mouse") return;
                 event.currentTarget.setPointerCapture(event.pointerId);
                 setDrag(item);
-                setNotice("");
               }}
               onPointerMove={event=>{
                 if (event.currentTarget.hasPointerCapture(event.pointerId))
