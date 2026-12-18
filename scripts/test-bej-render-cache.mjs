@@ -32,7 +32,7 @@ test("incremental local Studio with real media",async t=>{
  const dir=mkdtempSync(join(tmpdir(),"bej-incremental-"));
  const folder=join(dir,"videos","sample"),work=join(folder,"work"),scripts=join(dir,"scripts");
  mkdirSync(work,{recursive:true});mkdirSync(scripts);
- for(const file of ["bej-transitions.mjs","bej-transition-render.mjs","bej-motion.mjs","bej-motion-filter.mjs","bej-caption-layout.mjs","bej-silence-plan.mjs","bej-video-captions.py","bej-video-silences.py","bej-video-studio-local.mjs","bej-render-cache.mjs","bej-review-cuts.mjs","bej-final-editor.mjs"]){
+ for(const file of ["bej-effects.mjs","bej-transitions.mjs","bej-transition-render.mjs","bej-motion.mjs","bej-motion-filter.mjs","bej-caption-layout.mjs","bej-silence-plan.mjs","bej-video-captions.py","bej-video-silences.py","bej-video-studio-local.mjs","bej-render-cache.mjs","bej-review-cuts.mjs","bej-final-editor.mjs"]){
   copyFileSync(new URL(file,import.meta.url),join(scripts,file));
  }
  writeFileSync(join(scripts,"faster_whisper.py"),`
@@ -229,9 +229,28 @@ class WhisperModel:
  data.imageOverlays=[{filename:"image.png",layout:"split",splitPosition:"top",splitPercent:50,startSeconds:0,durationSeconds:0.6,position:"center",widthPercent:80}];
  await render("RGGGG",imported);
  const effects={startScale:110,endScale:120,x:40,y:60,fadeInSeconds:.1,fadeOutSeconds:.2};
- const motion={transitionClips:[{kind:"dip",startSeconds:.1,durationSeconds:.6,intensity:70,color:"#000000",audio:true}],imageOverlays:[{...data.imageOverlays[0],startSeconds:.2,transitions:{in:attached,out:{...attached,scope:"frame",audio:true}},effects}],zoomClips:[{startSeconds:.1,durationSeconds:.25,effects:{startScale:120}}]};
+ const motion={visualEffects:["recording","media","frame"].map((scope,i)=>({scope,kind:"monochrome",startSeconds:i*.3,durationSeconds:.3,intensity:80})),transitionClips:[{kind:"dip",startSeconds:.1,durationSeconds:.6,intensity:70,color:"#000000",audio:true}],imageOverlays:[{...data.imageOverlays[0],startSeconds:.2,transitions:{in:attached,out:{...attached,scope:"frame",audio:true}},effects}],zoomClips:[{startSeconds:.1,durationSeconds:.25,effects:{startScale:120}}]};
  await render("RGGGG",imported,motion);
  await render("RRRRR",imported,motion);
+ // Red split-screen media, blue recording and green banner distinguish the three scopes.
+ const scopes={
+  visualEffects:["recording","media","frame"].map((scope,i)=>({scope,kind:"monochrome",startSeconds:i*.4,durationSeconds:.4,intensity:100})),
+  imageOverlays:[{...data.imageOverlays[0],durationSeconds:1.4}],
+  textOverlays:[{...safe.textOverlays[0],startSeconds:0,endSeconds:1.4,backgroundColor:"#00ff00",transitions:undefined}]
+ };
+ await render("RGGGG",imported,scopes);
+ function colors(t){
+  const pixels=ff("-ss",String(t),"-i",join(work,"pilula-intermediario-01.mp4"),"-frames:v","1","-vf","scale=270:480","-pix_fmt","rgb24","-f","rawvideo","-");
+  const rgb=[false,false,false];
+  for(let i=0;i<pixels.length;i+=3)for(let c=0;c<3;c++){
+   if(pixels[i+c]>Math.max(pixels[i+(c+1)%3],pixels[i+(c+2)%3])+65)rgb[c]=true;
+  }
+  return rgb;
+ }
+ assert.deepEqual(colors(.2),[true,true,false]);
+ assert.deepEqual(colors(.6),[false,true,false]);
+ assert.deepEqual(colors(1),[false,false,false]);
+ assert.deepEqual(colors(1.3),[true,true,true]);
  await render("RGGGG",imported);
  data.imageOverlays[0].timelineLocked=true;
  await render("RRRRR",imported,{imageOverlays:[...data.imageOverlays,

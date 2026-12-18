@@ -1,3 +1,4 @@
+import {previewEffects} from "../../scripts/bej-effects.mjs";
 import {elementAlpha,clipColor,clipOpacity} from "../../scripts/bej-transitions.mjs";
 import {motionAt} from "../../scripts/bej-motion.mjs";
 import {captionRows,safeMargins} from "../../scripts/bej-caption-layout.mjs";
@@ -71,8 +72,8 @@ function Caption({cue,opacity,margin,secondary=false,highlight}:{cue:Cue;opacity
     WebkitTextStroke:cue.reverseStyle?undefined:"8px black"}}>{content}</div>;
 }
 
-export function CompositionPreview({duration,children,project,time,playing,enabled,simulateTransitions,guides,base,horizontal,onToggle}:Clock & {
-  duration:number;onToggle:()=>void;children:ReactNode;project:Partial<VideoProject>;enabled:boolean;simulateTransitions:boolean;guides:boolean;base:string;horizontal:boolean;
+export function CompositionPreview({duration,children,project,time,playing,enabled,simulateEffects,simulateTransitions,guides,base,horizontal,onToggle}:Clock & {
+  duration:number;onToggle:()=>void;children:ReactNode;project:Partial<VideoProject>;enabled:boolean;simulateEffects:boolean;simulateTransitions:boolean;guides:boolean;base:string;horizontal:boolean;
 }){
   const box=useRef<HTMLDivElement>(null);
   const [scale,setScale]=useState(0);
@@ -102,16 +103,20 @@ export function CompositionPreview({duration,children,project,time,playing,enabl
   const margins=safeMargins(safe);
   const bottom=horizontal?10:area?.bottomPercent??28;
   const margin=horizontal||!area||area.preset==="legacy"?245:Math.round(19.2*bottom);
+  const effects=enabled&&simulateEffects?project.visualEffects:undefined;
   const start=project.usagePatternStart??0;
   return <div className="fc-monitor" ref={box} onClick={onToggle}>
     <div className="fc-stage" style={{width:w,height:h,transform:"translate(-50%,-50%) scale("+scale+")"}}>
-      <div className="fc-presenter" style={{...presenter,overflow:"hidden",background:"black"}} data-split={split>=0}>
+      <div data-effect-scope="frame" style={{position:"absolute",inset:0,filter:previewEffects(effects,"frame",time)}}>
+      <div data-effect-scope="media" style={{position:"absolute",inset:0,filter:previewEffects(effects,"media",time)}}>
+      <div className="fc-presenter" data-effect-scope="recording" style={{...presenter,filter:previewEffects(effects,"recording",time),overflow:"hidden",background:"black"}} data-split={split>=0}>
         <div style={{width:"100%",height:"100%",transform:camera?"scale("+camera.scale+")":undefined,
           transformOrigin:camera?camera.x+"% "+camera.y+"%":undefined}}>{children}</div>
       </div>
       {layers.slice(Math.max(0,split)).map(({item,id,core})=>
         <Overlay key={id+":"+item.filename} item={item} url={base+encodeURIComponent(item.filename)}
           time={time} playing={playing} w={w} h={h} core={core} alpha={alpha(item)} panel={panelLayout(horizontal,item.layout==="split"?item:undefined).media}/>)}
+      </div>
       {enabled&&<div className="fc-ass" style={{left:(w-1080*h/1920)/2,transform:"scale("+h/1920+")"}}>
         {safe?cues.flatMap(({cue,highlight},i)=>captionRows(cue,safe).map(({x,y,parts,size,secondary},line)=>{
           const bg=secondary?"#ffd700":cue.reverseBackgroundColor??"#000000";
@@ -137,6 +142,7 @@ export function CompositionPreview({duration,children,project,time,playing,enabl
         return opacity>0?<div key={i} data-transition-layer={i} aria-hidden="true"
           style={{position:"absolute",inset:0,background:clipColor(clip),opacity,pointerEvents:"none"}}/>:null;
       })}
+      </div>
       {guides&&enabled&&<div className="fc-guides" style={safe?{left:margins.leftPercent+"%",right:margins.rightPercent+"%",top:margins.topPercent+"%",bottom:bottom+"%"}:{bottom:bottom+"%"}}/>}
     </div>
   </div>;

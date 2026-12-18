@@ -1,3 +1,4 @@
+import {effectCatalog,effectProtection,effectScopes} from "../../scripts/bej-effects.mjs";
 import {clipNames,transitionRanges,linkedSpans,type Side} from "../../scripts/bej-transitions.mjs";
 import {silencePlan,union,type SilenceDecision} from "../../scripts/bej-silence-plan.mjs";
 import type { VideoProject } from "../services/videoProject";
@@ -14,7 +15,7 @@ export type SilenceReport={
 };
 export const tracks=[
   ["Legendas","#f4cf72"],["B-roll","#82bfff"],["Frases","#c2a4ff"],
-  ["Padrão","#79ddb3"],["Cortes","#ff9198"],["Silêncios","#ffad67"],["Zoom","#80caff"],["Transições","#c5a2ff"]
+  ["Padrão","#79ddb3"],["Cortes","#ff9198"],["Silêncios","#ffad67"],["Zoom","#80caff"],["Transições","#c5a2ff"],["Efeitos","#b5dce5"]
 ];
 export type Block=Range & {track:number;isExample?:boolean;phrase?:number;linked?:{owner:Block;side:Side;frame:boolean};offTape?:boolean;finalIndex?:number;pause?:boolean;decision?:SilenceDecision;parts?:Range[];color?:string;background?:string;label:string;detail:string;file?:string;overlay?:number;cue?:number;row:number};
 
@@ -41,13 +42,14 @@ function analyzeRanges(p:TrackProject,duration:number,analysis:SilenceAnalysis){
   const brolls=union((p.imageOverlays??[]).filter(i=>i.timelineEnabled!==false&&i.protectFromSilenceCuts!==false)
     .map(i=>({start:i.startSeconds,end:i.startSeconds+i.durationSeconds})),duration);
   const transitions=union(transitionRanges(p,duration),duration);
-  const protectedRanges=union([...brolls,...transitions],duration);
+  const effects=union(effectProtection(p.visualEffects),duration);
+  const protectedRanges=union([...brolls,...transitions,...effects],duration);
   const {rows,pending}=silencePlan(analysis,duration,p.silenceSettings!,manual,protectedRanges,p.silenceReview,p.skipSilenceCuts);
   const candidates:Range[]=[];
   let eligible=0,protectedCount=0;
   const blocks=rows.map(({pause,parts,decision},i)=>{
     const overlaps=(r:Range)=>r.start<pause.end&&pause.start<r.end;
-    const reasons=[brolls.some(overlaps)&&"B-roll",transitions.some(overlaps)&&"transição"].filter(Boolean);
+    const reasons=[brolls.some(overlaps)&&"B-roll",transitions.some(overlaps)&&"transição",effects.some(overlaps)&&"efeito"].filter(Boolean);
     const safe=reasons.length>0;
     if(safe)protectedCount++;
     if(parts.length)eligible++;
@@ -119,6 +121,11 @@ export function buildTracks(p:TrackProject,duration:number,source:string,report?
   for(const [index,clip] of (p.transitionClips??[]).entries()){
     add(7,clip.startSeconds,clip.startSeconds+clip.durationSeconds,clipNames[clip.kind]+" · "+clip.intensity+"%",
       "Transição livre",undefined,(p.imageOverlays?.length??0)+(p.zoomClips?.length??0)+index);
+  }
+  const firstEffect=(p.imageOverlays?.length??0)+(p.zoomClips?.length??0)+(p.transitionClips?.length??0);
+  for(const [index,e] of (p.visualEffects??[]).entries()){
+    add(8,e.startSeconds,e.startSeconds+e.durationSeconds,effectCatalog[e.kind].label+" · "+e.intensity+"%",
+      effectScopes[e.scope],undefined,firstEffect+index);
   }
   for(const [index,f] of (p.textOverlays??[]).entries())add(2,f.startSeconds,f.endSeconds,f.text,
     (f.linkedToCue?"Vinculada · ":"")+f.fontSize+" px · X "+f.xPercent+"% · Y "+f.yPercent+"%",undefined,undefined,undefined,index);
