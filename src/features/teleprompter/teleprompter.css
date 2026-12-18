@@ -53,9 +53,16 @@ html:has(dialog.tp-reader[open]) {overflow:hidden}
   .tp-reader button {padding:0 5px;min-height:34px;min-width:32px;font-size:13px}
   .tp-controls>div {gap:3px}
 }
-.tp-header select {flex:none;max-width:42%;color:var(--tp-accent)}
-@media(max-width:480px){
-  .tp-header:has(select) strong {display:none}
-  .tp-header select {margin-right:auto}
-  .tp-header button {white-space:nowrap}
+.tp-languages {display:flex;gap:3px;max-width:100%;flex-wrap:wrap}
+.tp-reader .tp-languages button[aria-pressed=true] {background:var(--tp-accent);color:#082221;font-weight:700}
+.tp-reader .tp-header {flex-wrap:wrap}
+.tp-reader .tp-header button {white-space:nowrap}
+@media(max-width:600px){
+  .tp-header:has(.tp-languages) strong {display:none}
+  .tp-header:has(.tp-languages) {justify-content:center}
+  .tp-header .tp-languages {justify-content:center}
+}
+@media(max-width:470px){
+  .tp-header .tp-languages {flex-basis:100%}
+  .tp-reader .tp-header button {min-height:36px}
 }

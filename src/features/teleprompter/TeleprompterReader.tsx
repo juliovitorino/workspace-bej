@@ -138,9 +138,9 @@ export function TeleprompterReader({paragraphs,onClose,background,languages,titl
       <div className="tp-copy" style={{width:prefs.width+"%"}}>
         {paragraphs.length===0&&"Nenhum texto para leitura."}
         {paragraphs.map((p,index)=>display==="right"&&!p.translation?.trim()?null:
-          <div key={p.id} data-index={index} className="tp-row">
-          {display!=="right"&&<span lang={languages?.left.code}>{p.text}</span>}
-          {display!=="left"&&p.translation?.trim()&&<span lang={languages?.right.code}>{p.translation}</span>}
+          <div key={display+":"+p.id} data-index={index} className="tp-row">
+          {(display==="left"||display==="both")&&<span lang={languages?.left.code}>{p.text}</span>}
+          {(display==="right"||display==="both")&&p.translation?.trim()&&<span lang={languages?.right.code}>{p.translation}</span>}
         </div>)}
       </div>
     </div>
@@ -148,12 +148,17 @@ export function TeleprompterReader({paragraphs,onClose,background,languages,titl
     {hidden?<button type="button" className="tp-reveal" onClick={reveal}>Mostrar controles</button>:<>
       <header className="tp-header">
         <strong>{title}</strong>
-        {bilingual&&<select aria-label="Texto exibido" value={display}
-          onChange={e=>{rememberPosition();setMode(e.target.value as DisplayMode);reveal();}}>
-          <option value="left">{languages?.left.label ?? "Esquerda"}</option>
-          <option value="right">{languages?.right.label ?? "Direita"}</option>
-          <option value="both">Ambos</option>
-        </select>}
+        {bilingual&&<div className="tp-languages" role="group" aria-label="Texto exibido">
+          {(["left","right","both"] as const).map(side=>
+            <button key={side} type="button" aria-pressed={display===side}
+              onClick={()=>{
+                if(side!==display){rememberPosition();setMode(side);}
+                reveal();
+              }}>
+              {side==="both"?"Ambos":languages?.[side].label??(side==="left"?"Esquerda":"Direita")}
+            </button>
+          )}
+        </div>}
         {nativeAvailable&&<button type="button" onClick={fullscreen}>{full?"Restaurar":"Tela cheia"}</button>}
         <button type="button" onClick={close}>Fechar</button>
       </header>
