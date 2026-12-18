@@ -12,9 +12,10 @@ export interface TeleprompterProps {
   onClose: ()=>void;
   background?: ReactNode;
   title?: string;
+  languages?: Record<"left" | "right", {code: string; label: string}>;
 }
 
-export function TeleprompterReader({paragraphs,onClose,background,title="Teleprompter"}:TeleprompterProps){
+export function TeleprompterReader({paragraphs,onClose,background,languages,title="Teleprompter"}:TeleprompterProps){
   const reader=useTeleprompter();
   const dialog=useRef<HTMLDialogElement>(null);
   const viewport=useRef<HTMLDivElement|null>(null);
@@ -138,8 +139,8 @@ export function TeleprompterReader({paragraphs,onClose,background,title="Telepro
         {paragraphs.length===0&&"Nenhum texto para leitura."}
         {paragraphs.map((p,index)=>display==="right"&&!p.translation?.trim()?null:
           <div key={p.id} data-index={index} className="tp-row">
-          {display!=="right"&&<span>{p.text}</span>}
-          {display!=="left"&&p.translation?.trim()&&<span>{p.translation}</span>}
+          {display!=="right"&&<span lang={languages?.left.code}>{p.text}</span>}
+          {display!=="left"&&p.translation?.trim()&&<span lang={languages?.right.code}>{p.translation}</span>}
         </div>)}
       </div>
     </div>
@@ -149,8 +150,8 @@ export function TeleprompterReader({paragraphs,onClose,background,title="Telepro
         <strong>{title}</strong>
         {bilingual&&<select aria-label="Texto exibido" value={display}
           onChange={e=>{rememberPosition();setMode(e.target.value as DisplayMode);reveal();}}>
-          <option value="left">Esquerda</option>
-          <option value="right">Direita</option>
+          <option value="left">{languages?.left.label ?? "Esquerda"}</option>
+          <option value="right">{languages?.right.label ?? "Direita"}</option>
           <option value="both">Ambos</option>
         </select>}
         {nativeAvailable&&<button type="button" onClick={fullscreen}>{full?"Restaurar":"Tela cheia"}</button>}

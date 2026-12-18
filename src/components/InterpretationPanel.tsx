@@ -1,3 +1,4 @@
+import { StoryTeleprompter } from "./StoryTeleprompter";
 import { speakStudyAudio, cancelStudyAudio } from "../features/study/studyAudio";
 import { t, languageName as localizedLanguageName } from "../i18n";
 import { useTranslation } from "react-i18next";
@@ -1927,6 +1928,22 @@ export function InterpretationPanel({
                 style={{ borderRadius: "999px", width: "3.5rem", minWidth: "3.5rem", height: "3rem", minHeight: "3rem", padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
                 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4M8 8l3 3 5-5"/></svg>
               </button>
+
+              <StoryTeleprompter
+                key={JSON.stringify([story.id, language, sourceLanguage])}
+                title={story.title}
+                paragraphs={story.paragraphs}
+                language={language}
+                sourceLanguage={sourceLanguage}
+                languageLabel={languageName}
+                sourceLabel={localizedLanguageName(sourceLanguage)}
+                beforeOpen={() => {
+                  cancelSpeech();
+                  recognitionRef.current?.stop();
+                  recognitionRef.current = null;
+                  setListeningIndex(null);
+                }}
+              />
 
               <button type="button" className="secondary-button"
                 onClick={clearAnswers}
