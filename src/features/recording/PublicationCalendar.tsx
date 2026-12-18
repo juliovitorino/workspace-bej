@@ -50,7 +50,7 @@ function published(marks:Milestones) {
   return !!(marks.Y || marks.I || marks.T);
 }
 
-function todayKey(now:Date) {
+export function todayKey(now:Date) {
   return now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
 }
 
@@ -115,13 +115,22 @@ export function PublicationCalendar({items,takes,historyError,close,edit,resched
   async function drop(date:string) {
     cancelDrag();
     if (!drag || !date || drag.scheduled===date || saving || historyError || !takes) return;
+    if (date<todayKey(new Date())) {
+      setNotice("Escolha hoje ou uma data futura. A data original foi mantida.");
+      return;
+    }
     setSaving(true);
     setNotice("Verificando publicações…");
     try {
       // Another tab may have registered a publication since the calendar opened.
       const current = await listTakes();
       refreshHistory(current.sort((a,b)=>b.started-a.started));
-      if (published(milestones(drag,current,todayKey(new Date())))) {
+      const today = todayKey(new Date());
+      if (date<today) {
+        setNotice("Escolha hoje ou uma data futura. A data original foi mantida.");
+        return;
+      }
+      if (published(milestones(drag,current,today))) {
         setNotice("Este conteúdo já foi publicado. A data foi mantida.");
         return;
       }
@@ -165,18 +174,18 @@ export function PublicationCalendar({items,takes,historyError,close,edit,resched
         </button>)}
     </div>
     {historyError || !takes ? <p role="status">{historyError?"Histórico indisponível":"Carregando histórico…"}</p> : null}
-    <p role="status">{notice || "Arraste para outro dia ou clique para editar. Publicações com Y, I ou T ficam bloqueadas para arraste."}</p>
+    <p role="status">{notice || "Arraste para hoje ou uma data futura. Clique para editar. Publicações com Y, I ou T ficam bloqueadas para arraste."}</p>
     <div className="rs-plan-grid">
       {weekdays.map(day=><strong key={day}>{day}</strong>)}
       {Array.from({length:days},(_,i)=>{
         const day = i+1;
         const date = prefix+pad(day);
         const entries = byDate.get(date);
-        return <section key={date} data-date={date} data-target={target===date && drag?.scheduled!==date}
+        return <section key={date} data-date={date} data-target={target===date && date>=localDate && drag?.scheduled!==date}
           onDragOver={event=>{
             if (!drag) return;
             event.preventDefault();
-            event.dataTransfer.dropEffect="move";
+            event.dataTransfer.dropEffect=date<todayKey(new Date())?"none":"move";
             setTarget(date);
           }}
           onDragLeave={event=>{if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setTarget("");}}

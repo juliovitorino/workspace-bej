@@ -1,4 +1,4 @@
-import {PublicationCalendar} from "./PublicationCalendar";
+import {PublicationCalendar, todayKey} from "./PublicationCalendar";
 import {RecoveryDialog} from "./RecoveryDialog";
 import {TakeHistory,listTakes,belongsTo} from "./TakeHistory";
 import {CameraPreview} from "./CameraPreview";
@@ -110,6 +110,10 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
     <form onSubmit={async e=>{
       e.preventDefault();
       if (saving || !validScript(draft)) return;
+      if (original && scheduled && scheduled!==original.scheduled && scheduled<todayKey(new Date())) {
+        setError("Para reagendar, escolha hoje ou uma data futura.");
+        return;
+      }
       setSaving(true);
       try {await save(draft);close();}
       catch (e) {setError(message(e));setSaving(false);}
