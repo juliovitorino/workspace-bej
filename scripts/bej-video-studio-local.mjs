@@ -1,3 +1,4 @@
+import {renderProgress,keptSeconds} from "./bej-render-progress.mjs";
 import {validateEffects,effectProtection,renderEffects} from "./bej-effects.mjs";
 import {transitionRanges,linkedClips,linkedSpans,linkedFields,transition,transitionPlan,validateEdges,validateTransitionClips} from "./bej-transitions.mjs";
 import {transitionArgs,clipFilters} from "./bej-transition-render.mjs";
@@ -228,12 +229,12 @@ async function publishYoutubeVideo(intentionId,finalManualCuts,cache,finalMarks,
   if(!cuts.length&&!effects.length)return copyFileSync(paths.output,tmp);
   const duration=await videoDuration(paths.output);
   if(cuts.some(c=>c.endSeconds>duration+0.001))throw Error("Corte final fora da duração de pilula-editado.mp4 ("+duration.toFixed(3)+"s).");
-  if(!effects.length)return applyTimelineCuts(paths.output,tmp,cuts,duration,label);
+  if(!effects.length)return applyTimelineCuts(paths.output,tmp,cuts,duration,label,cache);
   const intermediate=tmp+".cuts.mp4";
   const input=cuts.length?intermediate:paths.output;
   try{
-   if(cuts.length)await applyTimelineCuts(paths.output,intermediate,cuts,duration,label);
-   await run("ffmpeg",transitionArgs(input,tmp,effects,await reviewFrameRate(input)),label);
+   if(cuts.length)await applyTimelineCuts(paths.output,intermediate,cuts,duration,label,cache,"Cortes · 1/2");
+   await run("ffmpeg",transitionArgs(input,tmp,effects,await reviewFrameRate(input)),label,null,cache,keptSeconds(duration,cuts),cuts.length?"Transições · 2/2":"Transições");
   }finally{rmSync(intermediate,{force:true});}
  },assertVideoStream);
  return {file:"videos/"+intentionId+"/output/pilula-liberada-youtube.mp4",duration:elapsed(Date.now()-started),cutCount:cuts.length};
@@ -258,11 +259,12 @@ function remapImages(images,cuts){
   return intervals.filter(p=>p.end-p.start>0.01).map(p=>({...image,startSeconds:mapTime(p.start,cuts),durationSeconds:p.end-p.start}));
  });
 }
-async function applyTimelineCuts(source,destination,cuts,duration,label){
- const args=reviewCutArgs(source,destination,reviewCuts([],cuts,duration),duration,null);
- await withReviewGraph(args, argv => run("ffmpeg",argv,label));
+async function applyTimelineCuts(source,destination,cuts,duration,label,cache,pass){
+ const merged=reviewCuts([],cuts,duration);
+ const args=reviewCutArgs(source,destination,merged,duration,null);
+ await withReviewGraph(args, argv => run("ffmpeg",argv,label,null,cache,keptSeconds(duration,merged),pass));
 }
-async function finalSilence(source,destination,settings,id,skipSilenceCuts=false,protectedOverlays=[],timeline){
+async function finalSilence(source,destination,settings,id,skipSilenceCuts=false,protectedOverlays=[],timeline,cache){
  if(skipSilenceCuts){copyFileSync(source,destination);log("⏭️ Corte automático de silêncios desativado nesta produção");return []; }
  const folder=productionPaths(id).work,report=join(folder,".pilula-final-silence.cuts.json"),temp=join(folder,".pilula-final-silence.tmp.mp4");
  rmSync(temp,{force:true});rmSync(report,{force:true});
@@ -272,7 +274,7 @@ async function finalSilence(source,destination,settings,id,skipSilenceCuts=false
   try{
    const args=["scripts/bej-video-silences.py",source,"--output",temp,"--report",report,"--min-silence",String(settings.minSilence),"--min-cut",String(settings.minCut),"--margin",String(settings.margin)];
    if(protectedRanges.length){writeFileSync(rangesFile,JSON.stringify(protectedRanges),"utf-8");args.push("--protected-ranges",rangesFile);log("🛡️ Protegendo "+protectedRanges.length+" intervalo(s) de B-roll ou transição");}
-   await run(python,args,"Corte final de silêncios");
+   await run(python,[...args,"--progress"],"Corte final de silêncios",null,cache);
   }finally{rmSync(rangesFile,{force:true});}
   const analysis=JSON.parse(readFileSync(report,"utf-8"));
   // Keep the original clock alongside this analysis, never inside the project.
@@ -327,11 +329,11 @@ async function originalSilences(cache,paths,source,minimum){
     return readSilenceAnalysis(analysisFile,source);
 }
 
-async function renderReviewedSilences(second,tmp,intervals){
+async function renderReviewedSilences(second,tmp,intervals,cache){
  const duration=await videoDuration(second);
  const cuts=union(intervals,duration).map(r=>({startSeconds:r.start,endSeconds:r.end}));
  if(!cuts.length)return copyFileSync(second,tmp);
- await applyTimelineCuts(second,tmp,cuts,duration,"Supressão dos silêncios revisados");
+ await applyTimelineCuts(second,tmp,cuts,duration,"Supressão dos silêncios revisados",cache);
 }
 
 async function renderIntermediates(x){
@@ -416,9 +418,8 @@ async function renderIntermediates(x){
   const phraseFile=textOverlays.length?writeTextOverlaysAss(id,textOverlays,subtitleSafeArea,duration):null;
   const args=await imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions,duration,look);
   const estimate=x.imported&&format==="9:16";
-  if(estimate)args.splice(4,0,"-progress","pipe:2");
   const start=Date.now();
-  await run("ffmpeg",[...args,"-t",String(duration),tmp],composition,estimate?describeEstimate("Renderização com legendas revisadas",duration):undefined);
+  await run("ffmpeg",[...args,"-t",String(duration),tmp],composition,estimate?describeEstimate("Renderização com legendas revisadas",duration):undefined,cache,duration);
   if(estimate)recordStage("Renderização com legendas revisadas",Date.now()-start,duration);
  },assertVideoStream);
 
@@ -427,7 +428,7 @@ async function renderIntermediates(x){
   version:1,composed,cuts,tool:await cache.hash(join(root,"scripts/bej-review-cuts.mjs"))
  },second,async tmp=>{
   if(!cuts.length)return copyFileSync(first,tmp);
-  await withReviewGraph(reviewCutArgs(first,tmp,cuts,duration,await reviewFrameRate(first)), argv => run("ffmpeg",argv,"Cortes na linha do tempo original"));
+  await withReviewGraph(reviewCutArgs(first,tmp,cuts,duration,await reviewFrameRate(first)), argv => run("ffmpeg",argv,"Cortes na linha do tempo original",null,cache,keptSeconds(duration,cuts)));
  },assertVideoStream);
  if(approved.length){
   const report=approved.map(c=>({start:c.startSeconds,end:c.endSeconds,phrase:c.phrase}));
@@ -458,10 +459,10 @@ async function renderIntermediates(x){
   const intervals=parts.map(r=>({start:mapTime(r.start,cuts),end:mapTime(r.end,cuts)}));
   await cache.stage("silence","Silêncios revisados",{cutVideo,review,intervals,
     algorithm:String(renderReviewedSilences),tool:await cache.hash(join(root,"scripts","bej-review-cuts.mjs"))},
-    output,tmp=>renderReviewedSilences(second,tmp,intervals),assertVideoStream);
+    output,tmp=>renderReviewedSilences(second,tmp,intervals,cache),assertVideoStream);
  }else await cache.stage("silence",skipSilenceCuts?"Silêncios preservados":"Corte final de silêncios",{
   version:1,cutVideo,settings,algorithm:String(finalSilence)
- },output,tmp=>finalSilence(second,tmp,silence,id,skipSilenceCuts,ranges,timeline),assertVideoStream);
+ },output,tmp=>finalSilence(second,tmp,silence,id,skipSilenceCuts,ranges,timeline,cache),assertVideoStream);
  if(!previewSeconds){
   const file=finalMapPath(productionPaths(id));
   if(marks||anchors.length){
@@ -712,24 +713,21 @@ function describeEstimate(label,videoSeconds){
  return estimate;
 }
 
-function run(command,args,label,estimate=null){
+function run(command,args,label,estimate=null,cache,total,pass){
  return new Promise((ok,fail)=>{
   const started=Date.now();
   log("▶ "+label+" — iniciando");
+  const tracker=renderProgress(cache,total,pass);
+  if(cache&&command==="ffmpeg")args=["-progress","pipe:1","-nostats",...args];
   const p=spawn(command,args,{cwd:root,stdio:["ignore","pipe","pipe"]});
+  p.stdout.on("data",chunk=>{if(cache)tracker.read(chunk.toString());});
   let err="";
-  let lastProgress="";
-  p.stderr.on("data",d=>{
-   const chunk=d.toString();
-   err=(err+chunk).slice(-4000);
-   // FFmpeg progress is emitted as key/value lines when -progress is enabled.
-   const time=[...chunk.matchAll(/out_time=(\d\d:\d\d:\d\d\.\d+)/g)].at(-1);
-   const speed=[...chunk.matchAll(/speed=([^\s]+)/g)].at(-1);
-   if(time)lastProgress=" | vídeo "+time[1]+(speed?" | velocidade "+speed[1]:"");
-  });
+  p.stderr.on("data",d=>{err=(err+d.toString()).slice(-4000);});
   const heartbeat=setInterval(()=>{
    const spent=Date.now()-started;
    const remaining=estimate?" | restante estimado "+(spent>=estimate.ms?"acima da previsão":elapsed(estimate.ms-spent)):" | calculando estimativa (sem histórico desta etapa)";
+   const report=cache?.progress;
+   const lastProgress=report?" | vídeo "+elapsed(report.seconds*1000)+" ("+report.percent.toFixed(1).replace(".",",")+"%)"+(report.speed?" | velocidade "+report.speed:""):"";
    log("⏳ "+label+" — em andamento há "+elapsed(spent)+remaining+lastProgress+" (PID "+p.pid+")");
   },15000);
   let settled=false;
@@ -737,7 +735,7 @@ function run(command,args,label,estimate=null){
     if(settled)return;
     settled=true;clearInterval(heartbeat);
     if(error){log("❌ "+label+" — falhou após "+elapsed(Date.now()-started));fail(error);}
-    else{log("✅ "+label+" — concluído em "+elapsed(Date.now()-started));ok();}
+    else{tracker.finish();log("✅ "+label+" — concluído em "+elapsed(Date.now()-started));ok();}
   };
   p.on("error",error=>finish(error));
   p.on("close",code=>finish(code===0?null:new Error(label+" falhou (código "+code+"): "+err)));
@@ -838,7 +836,7 @@ const server=createServer(async(req,res)=>{
    res.setHeader("Cache-Control","no-store");
    const job=visualJob;
    if(!job||url.searchParams.get("job")!==job.id){res.end(JSON.stringify({active:false}));return;}
-   res.end(JSON.stringify({active:true,current:job.cache.currentStage,stages:job.cache.stages.map(s=>s.label)}));
+   res.end(JSON.stringify({active:true,current:job.cache.currentStage,media:job.cache.progress,stages:job.cache.stages.map(s=>s.label)}));
    return;
   }
   if(url.pathname==="/environment-check"){
