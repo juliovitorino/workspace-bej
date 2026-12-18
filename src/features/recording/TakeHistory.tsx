@@ -68,7 +68,7 @@ export function markEdited(id:string,editedAt:number,project:string){
   });
 }
 
-function Publication({entry}:{entry:Entry}){
+function Publication({entry,scheduled}:{entry:Entry;scheduled?:string}){
   const [dates,setDates]=useState(entry.dates);
   const [status,setStatus]=useState("");
   const [dirty,setDirty]=useState(false);
@@ -100,7 +100,7 @@ function Publication({entry}:{entry:Entry}){
     <div className="rs-dates">
       {(Object.keys(fields) as (keyof Dates)[]).map(key=><label key={key}>
         {key==="scheduled"?fields[key]:"Publicado · "+fields[key]}
-        <input type="date" disabled={saving} value={dates[key]??""}
+        <input type="date" disabled={saving} value={dates[key]??(key==="scheduled"?scheduled??"":"")}
           onChange={e=>{setDates({...dates,[key]:e.target.value});setDirty(true);setStatus("Alterações pendentes");}}/>
       </label>)}
     </div>
@@ -109,7 +109,7 @@ function Publication({entry}:{entry:Entry}){
   </form>;
 }
 
-export function TakeHistory({script,close}:{script:Script|null;close:()=>void}){
+export function TakeHistory({script,scripts,close}:{script:Script|null;scripts:Script[];close:()=>void}){
   const dialog=useRef<HTMLDialogElement>(null);
   const [refresh,setRefresh]=useState(0);
   const [notice,setNotice]=useState("");
@@ -163,6 +163,10 @@ export function TakeHistory({script,close}:{script:Script|null;close:()=>void}){
       {notice&&<p role="status">{notice}</p>}
     </details>}
     {status&&<p role="status">{status}</p>}
-    {entries.map(entry=><Publication key={entry.id} entry={entry}/>)}
+    {entries.map(entry=>{
+      const linked=script??scripts.find(item=>item.id===entry.scriptId&&belongsTo(entry,item))
+        ??scripts.find(item=>belongsTo(entry,item));
+      return <Publication key={entry.id} entry={entry} scheduled={linked?.scheduled}/>;
+    })}
   </dialog>;
 }

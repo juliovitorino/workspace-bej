@@ -1,4 +1,4 @@
-export type ScriptContent = { title: string; text: string; wpm: number; referenceId?: string; referenceUuid?: string };
+export type ScriptContent = { scheduled?: string; title: string; text: string; wpm: number; referenceId?: string; referenceUuid?: string };
 export type Script = ScriptContent & { id: number; updated: number };
 export const defaultWpm = 130;
 
@@ -27,16 +27,19 @@ export function referenceFrom(value: string): string | undefined {
   if (id.endsWith("-"+uuid) || id.startsWith("video-"+uuid+"-")) return uuid;
 }
 
-export function scriptContent({title,text,wpm,referenceId,referenceUuid}:ScriptContent):ScriptContent {
+export function scriptContent({title,text,wpm,scheduled,referenceId,referenceUuid}:ScriptContent):ScriptContent {
   const id=referenceId?.trim();
   const uuid=id ? referenceFrom(id) : referenceUuid?.toLowerCase();
-  return {title:title.trim(),text,wpm,...(id?{referenceId:id}:{}),...(uuid?{referenceUuid:uuid}:{})};
+  return {title:title.trim(),text,wpm,...(scheduled?{scheduled}:{}),...(id?{referenceId:id}:{}),...(uuid?{referenceUuid:uuid}:{})};
 }
 
 export function validScript(value: unknown): value is ScriptContent {
   const item = value as Partial<ScriptContent> | null;
   return !!item && typeof item.title === "string" && !!item.title.trim() &&
     typeof item.text === "string" && !!item.text.trim() &&
+    (item.scheduled===undefined || (typeof item.scheduled==="string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(item.scheduled) && Number.isFinite(Date.parse(item.scheduled)) &&
+      new Date(item.scheduled).toISOString().slice(0,10)===item.scheduled)) &&
     (item.referenceUuid===undefined || (typeof item.referenceUuid==="string" && uuidPattern.test(item.referenceUuid))) &&
     (item.referenceId===undefined || (typeof item.referenceId==="string" &&
       !!referenceFrom(item.referenceId) && (item.referenceUuid===undefined ||

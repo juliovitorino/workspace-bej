@@ -42,3 +42,10 @@ test("full Short and landscape IDs survive JSON alongside the lookup UUID",()=>{
   assert.equal(validScript({...linked,referenceUuid:"00000000-0000-0000-0000-000000000000"}),false);
  }
 });
+
+test("optional publishing date survives JSON and rejects invalid calendar dates",()=>{
+ const planned={...script,scheduled:"2027-01-05"};
+ assert.deepEqual(parseScripts("agenda.json",serialize([planned,script])),[planned,script]);
+ assert.equal(validScript({...script,scheduled:"2027-02-29"}),false);
+ assert.equal(validScript({...script,scheduled:"2028-02-29"}),true);
+});

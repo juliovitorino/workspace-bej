@@ -38,6 +38,7 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
   const modal=useRef<HTMLDialogElement>(null);
   const [title,setTitle]=useState(original?.title??"");
   const [text,setText]=useState(original?.text??"");
+  const [scheduled,setScheduled]=useState(original?.scheduled??"");
   const [rate,setRate]=useState(String(original?.wpm??defaultWpm));
   const [reference,setReference]=useState(original?.referenceId??original?.referenceUuid??"");
   const [expanded,setExpanded]=useState(focusReference||!!original?.referenceUuid);
@@ -45,7 +46,7 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
   const [pasteHint,setPasteHint]=useState("");
   const referenceUuid=referenceFrom(reference);
   const invalid=!!reference.trim()&&!referenceUuid;
-  const draft={title,text,wpm:Number(rate),referenceUuid,referenceId:reference.trim()||undefined};
+  const draft={title,text,scheduled:scheduled||undefined,wpm:Number(rate),referenceUuid,referenceId:reference.trim()||undefined};
   function updateReference(value:string){
     setReference(value);
     setPasteHint("");
@@ -85,7 +86,7 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
       setBodyHint("Cole diretamente no campo com Ctrl+V, ⌘V ou um toque prolongado.");
     }
   }
-  const dirty=reference!==(original?.referenceId??original?.referenceUuid??"")||title!==(original?.title??"")||text!==(original?.text??"")||draft.wpm!==(original?.wpm??defaultWpm);
+  const dirty=scheduled!==(original?.scheduled??"")||reference!==(original?.referenceId??original?.referenceUuid??"")||title!==(original?.title??"")||text!==(original?.text??"")||draft.wpm!==(original?.wpm??defaultWpm);
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState("");
   useLayoutEffect(()=>{
@@ -114,6 +115,9 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
     }}>
       <h2 id="rs-heading">{original?"Editar roteiro":"Novo roteiro"}</h2>
       <label>Título<input required autoFocus disabled={saving} value={title} onChange={e=>setTitle(e.target.value)}/></label>
+      <label>Previsão de publicação
+        <input type="date" max="9999-12-31" value={scheduled} disabled={saving} onChange={e=>setScheduled(e.target.value)}/>
+      </label>
       {!expanded?<button className="rs-link" type="button" disabled={saving}
         onClick={()=>setExpanded(true)}><ReferenceIcon/> Adicionar ID de referência</button>:
         <div>
@@ -243,6 +247,7 @@ export function RecordingStudio(){
         </div>
         <p>{item.text.slice(0,250)}</p>
         <Metrics {...item}/>
+        {item.scheduled&&<strong>Publicação prevista · {item.scheduled.split("-").reverse().join("/")}</strong>}
         <strong>Última gravação · {historyError?"Histórico indisponível":latest?new Date(latest.started).toLocaleString("pt-BR"):"Sem registro"}</strong>
         <button type="button" className="rs-primary" onClick={()=>setPreview(item)}>Preparar gravação</button>
         <button type="button" onClick={()=>setHistory(item)}>Histórico de tomadas</button>
@@ -258,7 +263,7 @@ export function RecordingStudio(){
         </div>
       </article>;})}
     </div>
-    {history!==undefined&&<TakeHistory script={history} close={()=>setHistory(undefined)}/>}
+    {history!==undefined&&<TakeHistory scripts={items} script={history} close={()=>setHistory(undefined)}/>}
     {preview!==undefined&&<CameraPreview script={preview??undefined} close={()=>setPreview(undefined)}/>}
     {editor!==undefined&&<Editor focusReference={focusReference} original={editor??undefined} close={()=>{setEditor(undefined);setFocusReference(false);}} save={async draft=>{
       setItems(await (editor?changeScript(editor,draft):addScripts([draft])));
