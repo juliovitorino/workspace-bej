@@ -53,3 +53,9 @@ dialog.tp-full,dialog.tp-reader:fullscreen {width:100vw;height:100dvh;border-rad
   .tp-reader button {padding:0 5px;min-height:34px;min-width:32px;font-size:13px}
   .tp-controls>div {gap:3px}
 }
+.tp-header select {flex:none;max-width:42%;color:var(--tp-accent)}
+@media(max-width:480px){
+  .tp-header:has(select) strong {display:none}
+  .tp-header select {margin-right:auto}
+  .tp-header button {white-space:nowrap}
+}

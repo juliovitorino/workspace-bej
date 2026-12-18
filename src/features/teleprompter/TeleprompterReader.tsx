@@ -5,6 +5,7 @@ import {defaults,TeleprompterSettings,type Change} from "./TeleprompterSettings"
 import {TeleprompterControls} from "./TeleprompterControls";
 import "./teleprompter.css";
 
+type DisplayMode = "left" | "right" | "both";
 export interface ReadingParagraph {id:string; text:string; translation?:string}
 export interface TeleprompterProps {
   paragraphs: readonly ReadingParagraph[];
@@ -22,6 +23,9 @@ export function TeleprompterReader({paragraphs,onClose,background,title="Telepro
     reader.viewportRef(node);
   },[reader.viewportRef]);
   const [prefs,setPrefs]=useState(defaults);
+  const [mode,setMode]=useState<DisplayMode>("both");
+  const bilingual=paragraphs.some(p=>p.translation?.trim());
+  const display=bilingual?mode:"both";
   const [settings,setSettings]=useState(false);
   const [hidden,setHidden]=useState(false);
   const [full,setFull]=useState(false);
@@ -58,17 +62,26 @@ export function TeleprompterReader({paragraphs,onClose,background,title="Telepro
   function rows(){
     return Array.from(viewport.current!.querySelectorAll<HTMLElement>(".tp-row"));
   }
+  function rememberPosition(){
+    const list=rows();
+    const saved=capturePosition(list,viewport.current!.scrollTop);
+    anchor.current=saved?{...saved,index:Number(list[saved.index].dataset.index)}:null;
+  }
   const change:Change=patch=>{
-    anchor.current=capturePosition(rows(),viewport.current!.scrollTop);
+    rememberPosition();
     setPrefs(old=>({...old,...patch}));
   };
   useLayoutEffect(()=>{
     const saved=anchor.current;
     if(!saved)return;
     anchor.current=null;
-    const target=restorePosition(rows(),saved);
+    const list=rows();
+    const next=list.findIndex(row=>Number(row.dataset.index)>=saved.index);
+    const index=next<0?list.length-1:next;
+    const fraction=Number(list[index]?.dataset.index)===saved.index?saved.fraction:0;
+    const target=restorePosition(list,{index,fraction});
     if(target!==undefined)reader.seek(target);
-  },[prefs,guide,reader.seek]);
+  },[prefs,guide,display,reader.seek]);
 
   function jump(direction:1|-1){
     const target=paragraphPosition(rows(),viewport.current!.scrollTop,direction);
@@ -106,8 +119,10 @@ export function TeleprompterReader({paragraphs,onClose,background,title="Telepro
         paddingInline:prefs.margin,paddingTop:guide,paddingBottom:Math.max(0,height-guide-prefs.font*prefs.spacing*0.5)}}>
       <div className="tp-copy" style={{width:prefs.width+"%"}}>
         {paragraphs.length===0&&"Nenhum texto para leitura."}
-        {paragraphs.map(p=><div key={p.id} className="tp-row">
-          <span>{p.text}</span>{p.translation&&<span>{p.translation}</span>}
+        {paragraphs.map((p,index)=>display==="right"&&!p.translation?.trim()?null:
+          <div key={p.id} data-index={index} className="tp-row">
+          {display!=="right"&&<span>{p.text}</span>}
+          {display!=="left"&&p.translation?.trim()&&<span>{p.translation}</span>}
         </div>)}
       </div>
     </div>
@@ -115,6 +130,12 @@ export function TeleprompterReader({paragraphs,onClose,background,title="Telepro
     {hidden?<button type="button" className="tp-reveal" onClick={reveal}>Mostrar controles</button>:<>
       <header className="tp-header">
         <strong>{title}</strong>
+        {bilingual&&<select aria-label="Texto exibido" value={display}
+          onChange={e=>{rememberPosition();setMode(e.target.value as DisplayMode);reveal();}}>
+          <option value="left">Esquerda</option>
+          <option value="right">Direita</option>
+          <option value="both">Ambos</option>
+        </select>}
         <button type="button" onClick={fullscreen}>{full?"Restaurar":"Tela cheia"}</button>
         <button type="button" onClick={close}>Fechar</button>
       </header>
