@@ -1,8 +1,10 @@
+import { StoryTeleprompter } from "./StoryTeleprompter";
 import { speakStudyAudio, cancelStudyAudio } from "../features/study/studyAudio";
 import { t, languageName as localizedLanguageName } from "../i18n";
 import { useTranslation } from "react-i18next";
 import { isAuthorMode } from "../utils/authorMode";
-import { useTrainingStudy, type TrainingStudyReporter } from "../features/study/useTrainingStudy";
+import { useInterpretationStudy } from "../features/study/useInterpretationStudy";
+import { type TrainingStudyReporter } from "../features/study/useTrainingStudy";
 import { InterpretationPaperTimer } from "../features/study/InterpretationPaperTimer";
 import type { StudentLanguage } from "../config/languages";
 import {
@@ -300,11 +302,11 @@ export function InterpretationPanel({
     } catch { recognitionRef.current = null; setListeningIndex(null); setAnswerError("Não foi possível iniciar o microfone."); }
   }
   const [generating, setGenerating] = useState(false);
-  const { recordActivity, studyPaused: _studyPaused, toggleStudyPause: _toggleStudyPause, ...studyEvents } =
-    useTrainingStudy(`${language}:${sourceLanguage}:${story?.id ?? "library"}`, !!story && !generating, generating, false, onStudyState);
+  const { setReading, readerOpen, recordActivity, studyPaused: _studyPaused, toggleStudyPause: _toggleStudyPause, ...studyEvents } =
+    useInterpretationStudy(`${language}:${sourceLanguage}:${story?.id ?? "library"}`, !!story && !generating, generating, onStudyState);
   const studyContent = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    if (!story || generating) return;
+    if (!story || generating || readerOpen) return;
     // Page/ancestor scrolling does not bubble through the article's React handlers.
     const onScroll = (event: Event) => {
       const content = studyContent.current;
@@ -314,7 +316,7 @@ export function InterpretationPanel({
     };
     window.addEventListener("scroll", onScroll, { capture: true, passive: true });
     return () => window.removeEventListener("scroll", onScroll, { capture: true });
-  }, [story, language, sourceLanguage, generating]);
+  }, [story, language, sourceLanguage, generating, readerOpen]);
   const [error, setError] = useState<string | null>(null);
   const [exportJson, setExportJson] = useState<string | null>(null);
   const [exportFileName, setExportFileName] = useState<string>("");
@@ -1927,6 +1929,23 @@ export function InterpretationPanel({
                 style={{ borderRadius: "999px", width: "3.5rem", minWidth: "3.5rem", height: "3rem", minHeight: "3rem", padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
                 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4M8 8l3 3 5-5"/></svg>
               </button>
+
+              <StoryTeleprompter
+                key={JSON.stringify([story.id, language, sourceLanguage])}
+                title={story.title}
+                paragraphs={story.paragraphs}
+                language={language}
+                sourceLanguage={sourceLanguage}
+                languageLabel={languageName}
+                sourceLabel={localizedLanguageName(sourceLanguage)}
+                onReadingChange={setReading}
+                beforeOpen={() => {
+                  cancelSpeech();
+                  recognitionRef.current?.stop();
+                  recognitionRef.current = null;
+                  setListeningIndex(null);
+                }}
+              />
 
               <button type="button" className="secondary-button"
                 onClick={clearAnswers}
