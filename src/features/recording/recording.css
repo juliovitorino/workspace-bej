@@ -53,3 +53,5 @@
   .rs-ref input {flex-basis:100%}
 }
 .rs-library .rs-link span {min-width:0;overflow-wrap:anywhere;text-align:left}
+.rs-caption,.rs-caption button {display:flex;align-items:center;gap:8px}
+.rs-caption button {justify-content:center;padding:8px;min-width:42px;color:var(--accent)}

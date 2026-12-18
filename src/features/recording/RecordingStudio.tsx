@@ -60,6 +60,29 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
     }
     field?.focus();
   }
+  const body=useRef<HTMLTextAreaElement>(null);
+  const [bodyHint,setBodyHint]=useState("");
+  async function pasteScript(){
+    const field=body.current;
+    if(!field)return;
+    try {
+      const value=(await navigator.clipboard.readText()).replace(/\r\n?/g,"\n");
+      if(field!==body.current || field.disabled)return;
+      field.focus();
+      if(!value){
+        setBodyHint("A área de transferência não contém texto.");
+        return;
+      }
+      const start=field.selectionStart;
+      field.setRangeText(value,start,field.selectionEnd,"end");
+      setText(field.value);
+      setBodyHint("");
+    } catch {
+      if(field!==body.current)return;
+      field.focus();
+      setBodyHint("Cole diretamente no campo com Ctrl+V, ⌘V ou um toque prolongado.");
+    }
+  }
   const dirty=reference!==(original?.referenceId??original?.referenceUuid??"")||title!==(original?.title??"")||text!==(original?.text??"")||draft.wpm!==(original?.wpm??defaultWpm);
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState("");
@@ -103,10 +126,17 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
           </div>
           <small id="rs-reference-help" role="status">{pasteHint||(invalid?"Informe uma UUID válida ou o ID completo da produção.":"Aceita a UUID ou o ID de um Short ou vídeo 16:9.")}</small>
         </div>}
-      <label className="rs-body">Texto do roteiro
-        <textarea required disabled={saving} value={text} onChange={e=>setText(e.target.value)}
+      <div className="rs-body">
+        <div className="rs-caption">
+          <label htmlFor="rs-script-text">Texto do roteiro</label>
+          <button type="button" disabled={saving} title="Colar texto do roteiro" aria-label="Colar texto do roteiro"
+            onClick={pasteScript}><ReferenceIcon paste/></button>
+        </div>
+        {bodyHint&&<small role="status">{bodyHint}</small>}
+        <textarea id="rs-script-text" ref={body} required disabled={saving} value={text}
+          onChange={e=>{setText(e.target.value);setBodyHint("");}}
           placeholder="Escreva ou cole o roteiro completo aqui."/>
-      </label>
+      </div>
       <div className="rs-row">
         <label className="rs-rate">Palavras por minuto
           <input type="number" min="30" max="400" required disabled={saving} value={rate} onChange={e=>setRate(e.target.value)}/>
