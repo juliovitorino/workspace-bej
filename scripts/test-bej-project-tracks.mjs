@@ -208,3 +208,27 @@ test("example markers follow captions across JSON and chronological sorting",asy
  saved.correctedSubtitles[0].isExample=false;
  assert.deepEqual(rows(toVideoProject(saved)),[]);
 });
+
+test("phrase copies, timing locks and associations survive editing and JSON",async()=>{
+ const {copyPhrase,retimePhrase}=await import("../src/components/brollTiming.ts");
+ const {toVideoProject}=await import("../src/services/videoProject.ts");
+ const fade={type:"fade",scope:"element",color:"#000000",intensity:100,durationSeconds:.5,audio:false};
+ const phrase={text:"💥 ERRADO !",startSeconds:1,endSeconds:3,fontSize:100,xPercent:50,yPercent:20,
+  backgroundColor:"#000000",textColor:"#ffffff",linkedToCue:true,timelineLocked:true,transitions:{in:fade}};
+ const copy=copyPhrase(phrase,4,8,true);
+ assert.equal(copy.endSeconds,6);
+ assert.equal(copy.timelineLocked,false);
+ assert.equal(copyPhrase(phrase,7,8),undefined);
+ assert.equal(retimePhrase(phrase,2,4),phrase);
+ assert.equal(retimePhrase(copy,4,7).linkedToCue,true);
+ assert.equal(retimePhrase(copy,5,7).linkedToCue,false);
+ copy.transitions.in.intensity=10;
+ assert.equal(phrase.transitions.in.intensity,100);
+ const saved=toVideoProject(JSON.parse(JSON.stringify({id:"id",intentionId:"sample",title:"Test",script:"Hi",createdAt:"",updatedAt:"",
+  textOverlays:[phrase,copy],correctedSubtitles:[{start:0,end:1,text:"Hi",timelineLocked:true}],
+  zoomClips:[{startSeconds:1,durationSeconds:1,effects:{startScale:120},timelineLocked:true}],
+  transitionClips:[{...fade,startSeconds:0,kind:"in",timelineLocked:true}]})));
+ for(const list of [saved.textOverlays,saved.correctedSubtitles,saved.zoomClips,saved.transitionClips])
+  assert.equal(list[0].timelineLocked,true);
+ assert.ok(!saved.textOverlays[1].timelineLocked);
+});

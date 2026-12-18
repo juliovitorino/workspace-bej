@@ -15,12 +15,12 @@ export function validateMotion(value){
 }
 export function validateZooms(clips=[]){
   if(!Array.isArray(clips)||clips.length>100)throw Error("Máximo de 100 blocos de zoom.");
-  return clips.map(({startSeconds,durationSeconds,effects},i)=>{
+  return clips.map(({startSeconds,durationSeconds,effects,timelineLocked},i)=>{
     if(!Number.isFinite(startSeconds)||startSeconds<0||!Number.isFinite(durationSeconds)||durationSeconds<=0||durationSeconds>600)
       throw Error("Intervalo de zoom inválido.");
     if(clips.slice(0,i).some(c=>startSeconds<c.startSeconds+c.durationSeconds-1e-7&&c.startSeconds<startSeconds+durationSeconds-1e-7))
       throw Error("Os blocos de zoom não podem se sobrepor.");
-    return {startSeconds,durationSeconds,effects:validateMotion(effects)};
+    return {...(timelineLocked===true?{timelineLocked:true}:{}),startSeconds,durationSeconds,effects:validateMotion(effects)};
   });
 }
 export function fades({effects:e={},durationSeconds:d,transitions}){

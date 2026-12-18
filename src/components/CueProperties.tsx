@@ -1,7 +1,7 @@
 import {useRef,useState,useEffect} from "react";
 import type {VideoProject} from "../services/videoProject";
 import {Field} from "./BrollProperties";
-import {ms} from "./brollTiming";
+import {copyPhrase,ms} from "./brollTiming";
 
 export type ReviewPatch=Pick<VideoProject,"correctedSubtitles"|"textOverlays"|"timelineCuts"|"imageOverlays">;
 export type Cue=NonNullable<ReviewPatch["correctedSubtitles"]>[number];
@@ -30,6 +30,7 @@ export function CueProperties({mediaBase,project,index,duration,playing,repeat,c
   const cut=cuts.find(c=>Math.abs(c.startSeconds-cue.start)<.005&&Math.abs(c.endSeconds-cue.end)<.005);
   const overlap=cues.some((c,i)=>i!==index&&c.start<cue.end&&c.end>cue.start);
   function patch(values:Partial<Cue>,merge=false){
+    if(cue.timelineLocked&&("start" in values||"end" in values))return;
     const next={...cue,...values};
     if(!(next.start>=0&&next.end>next.start&&next.end<=duration+1e-6)&&("start" in values||"end" in values)){
       notify("Intervalo inválido. O fim deve vir depois do início e ficar dentro da gravação.");return;
@@ -65,15 +66,17 @@ export function CueProperties({mediaBase,project,index,duration,playing,repeat,c
       patch({text:combined});
     }catch{notify("Não foi possível colar. Confira a permissão do navegador.");}
   }
-  function associate(i:number){
+  function associate(i:number,reuse=false){
     if(picker==="image"){
       if(images[i].timelineLocked)return notify("Destrave o B-roll para alterar seu início.");
       if(cue.start+images[i].durationSeconds>duration+.001)return notify("O B-roll ultrapassaria a gravação. Reduza sua duração.");
       change({imageOverlays:images.map((v,j)=>i===j?{...v,startSeconds:cue.start,timelineEnabled:true}:v)},index);
     }else{
-      const endSeconds=cue.start+(phrases[i].endSeconds-phrases[i].startSeconds);
-      if(endSeconds>duration+.001)return notify("A frase ultrapassaria a gravação. Reduza sua duração.");
-      change({textOverlays:phrases.map((v,j)=>i===j?{...v,linkedToCue:true,startSeconds:cue.start,endSeconds}:v)},index);
+      if(!reuse&&phrases[i].timelineLocked)return;
+      if(reuse&&phrases.length>=50)return notify("Máximo de 50 frases.");
+      const next=copyPhrase(phrases[i],cue.start,duration,true);
+      if(!next)return notify("A frase ultrapassaria a gravação. Reduza sua duração.");
+      change({textOverlays:reuse?[...phrases,next]:phrases.map((v,j)=>i===j?next:v)},index);
     }
     setPicker(undefined);
   }
@@ -106,7 +109,7 @@ export function CueProperties({mediaBase,project,index,duration,playing,repeat,c
     <label><input type="checkbox" checked={cue.isExample===true}
       onChange={e=>patch({isExample:e.target.checked||undefined})}/> Marcar como exemplo</label>
     {picker&&<div className="fc-options">
-      {options.length?"Mover para "+clock(cue.start)+" mantendo a duração":
+      {options.length?(picker==="image"?"Mover para ":"Associar em " )+clock(cue.start)+" mantendo a duração":
         picker==="image"&&images.length?"Todos os B-rolls estão travados. Destrave um para associá-lo.":"Configure um item em Preparar vídeo para associá-lo."}
       {options.map(({index,start,name})=>picker==="image"?
         <button type="button" className="fc-media-option" key={index} onClick={()=>associate(index)}>
@@ -116,7 +119,15 @@ export function CueProperties({mediaBase,project,index,duration,playing,repeat,c
             {start===undefined?<strong>Fora da fita</strong>:start===cue.start?<strong>Já associado aqui</strong>:null}
           </span>
         </button>:
-        <button key={index} onClick={()=>associate(index)}>{clock(start!)} · {name}</button>)}
+        <div key={index}>
+          <small>{clock(start!)} · {name}</small>
+          <div className="fc-tools">
+            <button onClick={()=>associate(index,true)}>Reutilizar</button>
+            <button disabled={phrases[index].timelineLocked} onClick={()=>associate(index)}>
+              {phrases[index].timelineLocked?"Tempos travados":"Mover"}
+            </button>
+          </div>
+        </div>)}
       <button onClick={()=>setPicker(undefined)}>Cancelar</button>
     </div>}
     <label>Texto principal<textarea rows={2} maxLength={500} value={cue.text}
@@ -138,9 +149,9 @@ export function CueProperties({mediaBase,project,index,duration,playing,repeat,c
       value={cue.fontSize??52} onPointerDown={()=>{group.current=Symbol();}} onChange={e=>patch({fontSize:Number(e.target.value)},true)}/></label>
     {cue.fontSize!==undefined&&<button onClick={()=>patch({fontSize:undefined})}>Restaurar fonte padrão</button>}
     {overlap&&<small>Há outra legenda neste intervalo. Confira os tempos ou a posição.</small>}
-    <Field label="Início" value={clock(cue.start)} commit={start=>patch({start})}/>
-    <Field label="Fim" value={clock(cue.end)} commit={end=>patch({end})}/>
-    <Field label="Duração (s)" value={(cue.end-cue.start).toFixed(3)} commit={n=>patch({end:ms(cue.start+n)})}/>
+    <Field disabled={cue.timelineLocked} label="Início" value={clock(cue.start)} commit={start=>patch({start})}/>
+    <Field disabled={cue.timelineLocked} label="Fim" value={clock(cue.end)} commit={end=>patch({end})}/>
+    <Field disabled={cue.timelineLocked} label="Duração (s)" value={(cue.end-cue.start).toFixed(3)} commit={n=>patch({end:ms(cue.start+n)})}/>
     <small>Ajustar a fala mantém os cortes, as frases e os B-rolls nos tempos atuais.</small>
   </section>;
 }

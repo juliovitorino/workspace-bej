@@ -20,9 +20,9 @@ export function FreeTransition({clip,duration,change,begin,finish,play,remove,no
       onChange={e=>patch({kind:e.target.value as TransitionClip["kind"]})}>
       {Object.entries(clipNames).map(([key,name])=><option key={key} value={key}>{name}</option>)}
     </select></label>
-    <Field label="Início" value={clock(start)} commit={startSeconds=>patch({startSeconds})}/>
-    <Field label="Fim" value={clock(start+length)} commit={end=>patch({durationSeconds:ms(end-start)})}/>
-    <Field label="Duração (s)" value={length.toFixed(3)} commit={durationSeconds=>patch({durationSeconds})}/>
+    <Field disabled={clip.timelineLocked} label="Início" value={clock(start)} commit={startSeconds=>patch({startSeconds})}/>
+    <Field disabled={clip.timelineLocked} label="Fim" value={clock(start+length)} commit={end=>patch({durationSeconds:ms(end-start)})}/>
+    <Field disabled={clip.timelineLocked} label="Duração (s)" value={length.toFixed(3)} commit={durationSeconds=>patch({durationSeconds})}/>
     {clip.kind==="color"&&<label>Cor<input type="color" value={clip.color} onChange={e=>patch({color:e.target.value})}/></label>}
     <label>Intensidade · {clip.intensity}%
       <input type="range" aria-label="Intensidade da transição" min="0" max="100" value={clip.intensity}
