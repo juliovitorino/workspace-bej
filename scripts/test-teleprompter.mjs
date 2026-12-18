@@ -92,3 +92,20 @@ test("long scripts and estimated reading rate",()=>{
   assert.equal(view.scrollTop,120000);
   assert.equal(reader.state,"ended");
 });
+
+import {capturePosition,restorePosition,paragraphPosition} from "../src/features/teleprompter/readingPosition.ts";
+
+const rows=[{offsetTop:0,offsetHeight:120},{offsetTop:120,offsetHeight:240},{offsetTop:360,offsetHeight:60}];
+test("paragraph jumps respect variable bilingual heights and boundaries",()=>{
+  assert.equal(paragraphPosition(rows,0,-1),0);
+  assert.equal(paragraphPosition(rows,0,1),120);
+  assert.equal(paragraphPosition(rows,120,-1),0);
+  assert.equal(paragraphPosition(rows,119.7,1),360);
+  assert.equal(paragraphPosition(rows,360,1),undefined);
+});
+test("font changes retain the relative reading position",()=>{
+  const anchor=capturePosition(rows,180);
+  assert.deepEqual(anchor,{index:1,fraction:0.25});
+  assert.equal(restorePosition([{offsetTop:0,offsetHeight:150},{offsetTop:150,offsetHeight:400}],anchor),250);
+  assert.equal(capturePosition([],0),null);
+});
