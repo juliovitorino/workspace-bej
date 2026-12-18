@@ -29,6 +29,8 @@ export function TeleprompterReader({paragraphs,onClose,background,title="Telepro
   const [settings,setSettings]=useState(false);
   const [hidden,setHidden]=useState(false);
   const [full,setFull]=useState(false);
+  const [nativeAvailable,setNativeAvailable]=useState(false);
+  const ownsFullscreen=useRef(false);
   const [activity,setActivity]=useState(0);
   const reveal=()=>{setHidden(false);setActivity(n=>n+1);};
   const [height,setHeight]=useState(0);
@@ -42,12 +44,18 @@ export function TeleprompterReader({paragraphs,onClose,background,title="Telepro
     measure();
     const observer=new ResizeObserver(measure);
     observer.observe(view);
-    const sync=()=>setFull(document.fullscreenElement===modal);
+    // A modal dialog cannot itself be a fullscreen target.
+    const sync=()=>{
+      if(!document.fullscreenElement)ownsFullscreen.current=false;
+      setFull(ownsFullscreen.current && document.fullscreenElement===document.documentElement);
+      setNativeAvailable(Boolean(document.fullscreenEnabled && (!document.fullscreenElement || ownsFullscreen.current)));
+    };
+    sync();
     document.addEventListener("fullscreenchange",sync);
     return ()=>{
       observer.disconnect();
       document.removeEventListener("fullscreenchange",sync);
-      if(document.fullscreenElement===modal) void document.exitFullscreen().catch(()=>{});
+      if(ownsFullscreen.current && document.fullscreenElement===document.documentElement) void document.exitFullscreen().catch(()=>{});
       modal.close();
     };
   },[]);
@@ -94,15 +102,24 @@ export function TeleprompterReader({paragraphs,onClose,background,title="Telepro
     reader.play();
   }
   async function fullscreen(){
-    const modal=dialog.current!;
     try {
-      if(document.fullscreenElement===modal)await document.exitFullscreen();
-      else if(full)setFull(false);
-      else await modal.requestFullscreen();
-    }catch{setFull(true);}
+      if(full) {
+        await document.exitFullscreen();
+      } else {
+        ownsFullscreen.current=true;
+        await document.documentElement.requestFullscreen();
+        if(!dialog.current && document.fullscreenElement===document.documentElement)
+          await document.exitFullscreen();
+      }
+    } catch {
+      if(!document.fullscreenElement){
+        ownsFullscreen.current=false;
+        setNativeAvailable(false);
+      }
+    }
   }
   function close(){reader.pause();onClose();}
-  return <dialog ref={dialog} className={"tp-reader"+(full?" tp-full":"")} aria-label={title}
+  return <dialog ref={dialog} className="tp-reader" aria-label={title}
     onCancel={e=>{e.preventDefault();if(settings)setSettings(false);else close();}}
     onPointerDown={()=>setActivity(n=>n+1)}
     onKeyDown={e=>{
@@ -136,7 +153,7 @@ export function TeleprompterReader({paragraphs,onClose,background,title="Telepro
           <option value="right">Direita</option>
           <option value="both">Ambos</option>
         </select>}
-        <button type="button" onClick={fullscreen}>{full?"Restaurar":"Tela cheia"}</button>
+        {nativeAvailable&&<button type="button" onClick={fullscreen}>{full?"Restaurar":"Tela cheia"}</button>}
         <button type="button" onClick={close}>Fechar</button>
       </header>
       <TeleprompterControls reader={reader} font={prefs.font} change={change} toggle={toggle}

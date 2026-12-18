@@ -1,13 +1,13 @@
 dialog.tp-reader {
   --tp-accent:#70ebce;
   --tp-panel:#142235f7;
-  position:fixed; inset:0; margin:auto; padding:0; overflow:hidden;
-  width:min(1100px,96vw); height:94dvh; max-width:none; max-height:none;
-  border:0; border-radius:20px; background:#101722; color:#f3f7ff;
+  position:fixed; inset:0; margin:0; padding:0; overflow:hidden;
+  box-sizing:border-box; width:100vw; height:100vh; height:100dvh; max-width:none; max-height:none;
+  border:0; border-radius:0; background:#101722; color:#f3f7ff;
   font:500 15px/1.35 system-ui,sans-serif; color-scheme:dark;
 }
 .tp-reader::backdrop {background:#030b18d9}
-dialog.tp-full,dialog.tp-reader:fullscreen {width:100vw;height:100dvh;border-radius:0}
+html:has(dialog.tp-reader[open]) {overflow:hidden}
 .tp-reader * {box-sizing:border-box}
 .tp-reader .tp-background,.tp-reader .tp-view {position:absolute;inset:0}
 .tp-reader .tp-view {overflow:auto;overscroll-behavior:contain;scroll-behavior:auto;overflow-anchor:none;outline-offset:-3px}
@@ -29,7 +29,7 @@ dialog.tp-full,dialog.tp-reader:fullscreen {width:100vw;height:100dvh;border-rad
   position:absolute; background:var(--tp-panel);border:1px solid #ffffff24;
   border-radius:15px; padding:8px;box-shadow:0 8px 32px #0003;
 }
-.tp-reader .tp-header {top:max(8px,env(safe-area-inset-top));left:2%;right:2%}
+.tp-reader .tp-header {top:max(8px,env(safe-area-inset-top));left:max(2%,env(safe-area-inset-left));right:max(2%,env(safe-area-inset-right))}
 .tp-header strong {flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:8px}
 .tp-controls,.tp-reader .tp-reveal {bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
 .tp-controls {width:max-content;max-width:98%;justify-content:center;flex-wrap:wrap;gap:8px 18px}
@@ -48,8 +48,8 @@ dialog.tp-full,dialog.tp-reader:fullscreen {width:100vw;height:100dvh;border-rad
 }
 .tp-row:last-child {padding-bottom:0}
 @media(max-height:460px){
-  .tp-reader .tp-header {top:2px;padding:2px}
-  .tp-controls {bottom:2px;padding:3px;gap:4px}
+  .tp-reader .tp-header {top:max(2px,env(safe-area-inset-top));padding:2px}
+  .tp-controls {bottom:max(2px,env(safe-area-inset-bottom));padding:3px;gap:4px}
   .tp-reader button {padding:0 5px;min-height:34px;min-width:32px;font-size:13px}
   .tp-controls>div {gap:3px}
 }
