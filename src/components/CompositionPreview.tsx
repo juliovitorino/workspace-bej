@@ -1,3 +1,4 @@
+import {GreenKey} from "./GreenKey";
 import {previewEffects} from "../../scripts/bej-effects.mjs";
 import {elementAlpha,clipColor,clipOpacity} from "../../scripts/bej-transitions.mjs";
 import {motionAt} from "../../scripts/bej-motion.mjs";
@@ -29,12 +30,11 @@ function Overlay({gain,item,url,time,playing,w,h,panel,alpha,core}:Clock & {
   useLayoutEffect(()=>{
     const v=clip.current;
     if(!v||!ratio||!Number.isFinite(v.duration)||!v.duration)return;
-    // FFmpeg loops each input from project zero and gates its visibility.
-    const target=time%v.duration;
+    const target=Math.max(0,time-item.startSeconds)%v.duration;
     if(!playing)v.pause();
     if(Math.abs(v.currentTime-target)>(playing ? .10 : .001))v.currentTime=target;
     if(playing&&v.paused)void v.play().catch(e=>{if(e.name!=="AbortError")setFailed(true);});
-  },[time,playing,ratio]);
+  },[time,playing,ratio,item.startSeconds]);
   if(failed)return <div className="fc-media-error">Mídia indisponível na prévia · {item.filename}</div>;
   let style:CSSProperties;
   const horizontal=w>h;
@@ -58,11 +58,13 @@ function Overlay({gain,item,url,time,playing,w,h,panel,alpha,core}:Clock & {
   return <>
     {core&&blur>0&&<div style={{position:"absolute",inset:0,backdropFilter:"blur("+blur*14/65+"px)"}}/>}
     <div style={frame}>
-    {/\.(mov|mp4)$/i.test(item.filename)?
+    <GreenKey enabled={item.chromaKey}>
+    {/\.(mov|mp4|webm)$/i.test(item.filename)?
       <video className="fc-overlay" ref={clip} style={style} src={url} playsInline loop preload="auto"
         onLoadedMetadata={e=>setRatio(e.currentTarget.videoWidth/e.currentTarget.videoHeight)} onError={()=>setFailed(true)}/>:
       <img className="fc-overlay" style={style} alt="" src={url}
         onLoad={e=>setRatio(e.currentTarget.naturalWidth/e.currentTarget.naturalHeight)} onError={()=>setFailed(true)}/>}
+    </GreenKey>
     </div>
   </>;
 }

@@ -2,7 +2,7 @@ import {useState} from "react";
 import type {VideoImageOverlay as Image} from "../services/videoProject";
 import {ms,parseBrollTime,validTiming} from "./brollTiming";
 
-export const videoBroll=(item:Image)=>/\.(mp4|mov)$/i.test(item.filename);
+export const videoBroll=(item:Image)=>/\.(mp4|mov|webm)$/i.test(item.filename);
 export function Speaker({item}:{item:Image}){
   if(!videoBroll(item))return null;
   const muted=item.audioMuted!==false||item.audioVolume===0;
@@ -104,6 +104,8 @@ export function BrollProperties({hasAudio,camera,item:v,duration,horizontal,chan
         </>}
       </>}
     </fieldset>}
+    {videoBroll(v)&&<label><input type="checkbox" checked={v.chromaKey===true}
+      onChange={e=>patch({chromaKey:e.target.checked})}/> Chroma key · remover verde</label>}
     <label>Modo<select aria-label="Modo" value={v.layout??"overlay"} onChange={e=>{
       const layout=e.target.value as Image["layout"];
       if(layout==="split")patch({layout,splitPosition:side,splitPercent:v.splitPercent??40});
@@ -111,7 +113,7 @@ export function BrollProperties({hasAudio,camera,item:v,duration,horizontal,chan
       else patch({layout});
     }}>
       <option value="overlay">Tradicional</option><option value="split">Tela dividida</option>
-      {/\.png$/i.test(v.filename)&&<option value="element">Elemento livre</option>}
+      {/\.(png|mp4|mov|webm)$/i.test(v.filename)&&<option value="element">Elemento livre</option>}
     </select></label>
     {v.layout==="split"?<>
       <label>Posição da mídia<select aria-label="Posição da mídia" value={side} onChange={e=>patch({splitPosition:e.target.value as Image["splitPosition"]})}>
@@ -122,7 +124,7 @@ export function BrollProperties({hasAudio,camera,item:v,duration,horizontal,chan
     </>:v.layout==="element"?<>
       {(["elementX","elementY"] as const).map(key=><Field key={key} label={key.slice(-1)+" (%)"} value={String(v[key]??50)}
         commit={n=>n>=0&&n<=100?patch({[key]:n}):notify("Informe uma coordenada entre 0 e 100%.")}/>)}
-      {slider("Escala","elementScale",5,200,100)}
+      {slider("Escala","elementScale",5,500,100)}
       {slider("Opacidade","elementOpacity",0,100,100)}
     </>:<>
       <label>Posição<select aria-label="Posição" value={v.position} onChange={e=>patch({position:e.target.value as Image["position"]})}>

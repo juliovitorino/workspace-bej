@@ -1,6 +1,7 @@
 import {SilenceSliders} from "./SilenceControls";
 import {CaptionMargins} from "./CaptionMargins";
-import {BrollLock,TapeButton} from "./BrollProperties";
+import {GreenKey} from "./GreenKey";
+import {BrollLock,TapeButton,videoBroll} from "./BrollProperties";
 import {patchBroll} from "./brollTiming";
 import type {FinalMarks} from "./projectTracks";
 import { FinalCutEditor } from "./FinalCutEditor";
@@ -1275,7 +1276,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         </section></details>
         <details className="bej-studio-fold"><summary><span>🎬 B-roll — Imagens e vídeos</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Biblioteca local de imagens" style={{ margin: "1rem 0", padding: "1rem", border: "1px solid #888", borderRadius: "8px" }}>
           <h3>🎬 B-roll: imagens e vídeos da pasta videos/{intentionId}/</h3>
-          <p>Prepare no Windows ou no MacBook. Apenas nomes e configurações entram no projeto JSON; os arquivos de mídia não são enviados ao GitHub. Use JPG, PNG, MP4 ou MOV. O Split Screen mantém sua narração e permite escolher a proporção e a posição da mídia.</p>
+          <p>Prepare no Windows ou no MacBook. Apenas nomes e configurações entram no projeto JSON; os arquivos de mídia não são enviados ao GitHub. Use JPG, PNG, MP4, MOV ou WebM. O Split Screen mantém sua narração e permite escolher a proporção e a posição da mídia.</p>
           <p style={{ overflowWrap: "anywhere" }}><code>videos/{intentionId}/</code></p>
           <button type="button" className="secondary-button" disabled={imagesLoading} onClick={() => void refreshImages()}>{imagesLoading ? "⏳ Lendo..." : "🔄 Listar mídias locais"}</button>
           <div style={{display:"flex",alignItems:"center",gap:"0.55rem",flexWrap:"wrap",marginTop:"0.85rem"}}>
@@ -1294,11 +1295,11 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           {imageLibraryError && <p role="alert">{imageLibraryError}</p>}
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "1rem" }}>
             {visibleMedia.map(name => <div key={name} style={{ width: "140px", border: "1px solid #888", borderRadius: "8px", padding: "0.5rem" }}>
-              {/\.(mp4|mov)$/i.test(name) ? <div style={{height:"100px",display:"grid",placeItems:"center",fontSize:"2rem"}} aria-label="Arquivo de vídeo">🎬</div> : <img src={"http://127.0.0.1:4789/images/" + encodeURIComponent(intentionId) + "/" + encodeURIComponent(name)} alt={name} loading="lazy" style={{ width: "100%", height: "100px", objectFit: "contain" }} />}
+              {/\.(mp4|mov|webm)$/i.test(name) ? <div style={{height:"100px",display:"grid",placeItems:"center",fontSize:"2rem"}} aria-label="Arquivo de vídeo">🎬</div> : <img src={"http://127.0.0.1:4789/images/" + encodeURIComponent(intentionId) + "/" + encodeURIComponent(name)} alt={name} loading="lazy" style={{ width: "100%", height: "100px", objectFit: "contain" }} />}
               <p style={{ overflowWrap: "anywhere", fontSize: "0.8rem" }}>{name}</p>
               {mediaUseCounts.has(name)&&<div style={{marginBottom:"0.5rem"}}><small style={{display:"inline-block",borderRadius:"6px",padding:"0.18rem 0.4rem",background:"#14532d",color:"#dcfce7"}}>✓ Em uso · {mediaUseCounts.get(name)}×</small></div>}
               <button type="button" className="secondary-button" onClick={() => addOverlay(name)}>+ Usar</button>
-               {/\.png$/i.test(name) && <button type="button" className="secondary-button" onClick={() => addOverlay(name, true)} style={{marginTop:"0.4rem"}}>+ Pos(X,Y)</button>}
+               {/\.(png|mp4|mov|webm)$/i.test(name) && <button type="button" className="secondary-button" onClick={() => addOverlay(name, true)} style={{marginTop:"0.4rem"}}>+ Pos(X,Y)</button>}
             </div>)}
           </div>
           {imageOverlays.length>0&&<div style={{display:"flex",alignItems:"center",gap:"0.5rem",marginTop:"1rem"}}>
@@ -1338,22 +1339,28 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "0.5rem" }}>
               <label>Início (hh:mm:ss)<OverlayStartTime disabled={overlay.timelineLocked||overlay.timelineEnabled===false} seconds={overlay.startSeconds} onCommit={seconds => { updateOverlay(index, { startSeconds: seconds }); setError(""); }} onInvalid={() => setError("Início do B-roll inválido. Use hh:mm:ss, por exemplo 00:03:15.")}/></label>
               <label>Duração (s)<input type="number" min={0.1} max={600} step={0.1} disabled={overlay.timelineLocked||overlay.timelineEnabled===false} value={overlay.durationSeconds} onChange={event => updateOverlay(index, { durationSeconds: Number(event.target.value) })} style={{ display: "block", width: "6rem" }}/></label>
-              <label>Modo<select value={overlay.layout ?? "overlay"} onChange={event => updateOverlay(index, { layout: event.target.value as "overlay" | "split" | "element", elementX: overlay.elementX ?? 50, elementY: overlay.elementY ?? 50, elementScale: overlay.elementScale ?? 100, elementOpacity: overlay.elementOpacity ?? 100, splitPercent: overlay.splitPercent ?? 40, splitPosition: horizontal ? (overlay.splitPosition === "left" || overlay.splitPosition === "right" ? overlay.splitPosition : "left") : (overlay.splitPosition === "top" || overlay.splitPosition === "bottom" ? overlay.splitPosition : "top") })} style={{display:"block"}}><option value="split">Split Screen</option><option value="overlay">B-roll tradicional</option>{/\.png$/i.test(overlay.filename) && <option value="element">Pos(X,Y)</option>}</select></label>
+              {videoBroll(overlay)&&<>
+                <label><input type="checkbox" checked={overlay.chromaKey===true} onChange={e=>updateOverlay(index,{chromaKey:e.target.checked})}/> Chroma key · remover verde</label>
+                <label><input type="checkbox" checked={overlay.audioMuted!==false} onChange={e=>updateOverlay(index,{audioMuted:e.target.checked})}/> Modo mudo</label>
+              </>}
+              <label>Modo<select value={overlay.layout ?? "overlay"} onChange={event => updateOverlay(index, { layout: event.target.value as "overlay" | "split" | "element", elementX: overlay.elementX ?? 50, elementY: overlay.elementY ?? 50, elementScale: overlay.elementScale ?? 100, elementOpacity: overlay.elementOpacity ?? 100, splitPercent: overlay.splitPercent ?? 40, splitPosition: horizontal ? (overlay.splitPosition === "left" || overlay.splitPosition === "right" ? overlay.splitPosition : "left") : (overlay.splitPosition === "top" || overlay.splitPosition === "bottom" ? overlay.splitPosition : "top") })} style={{display:"block"}}><option value="split">Split Screen</option><option value="overlay">B-roll tradicional</option>{/\.(png|mp4|mov|webm)$/i.test(overlay.filename) && <option value="element">Pos(X,Y)</option>}</select></label>
               {<label style={{display:"flex",alignItems:"center",gap:"0.4rem",alignSelf:"end"}}><input type="checkbox" checked={overlay.protectFromSilenceCuts !== false} onChange={event=>updateOverlay(index,{protectFromSilenceCuts:event.target.checked})}/> Preservar durante cortes de silêncio</label>}
                {overlay.layout === "element" ? <>
                  <div style={{width:"100%",maxWidth:horizontal?"640px":"310px"}}>
                    <label style={{display:"flex",gap:"0.4rem",alignItems:"center"}}><input type="checkbox" checked={overlayGridVisible} onChange={event=>setOverlayGridVisible(event.target.checked)}/> Exibir grade 10 × 10</label>
-                   <div role="group" aria-label="Prévia de posicionamento do PNG" style={{position:"relative",width:"100%",aspectRatio:horizontal?"16 / 9":"9 / 16",background:"#25313d",border:"1px solid #777",overflow:"hidden",touchAction:"none",cursor:"crosshair"}}
+                   <div role="group" aria-label="Prévia de posicionamento do elemento" style={{position:"relative",width:"100%",aspectRatio:horizontal?"16 / 9":"9 / 16",background:"#25313d",border:"1px solid #777",overflow:"hidden",touchAction:"none",cursor:"crosshair"}}
                      onPointerDown={event=>{const rect=event.currentTarget.getBoundingClientRect();updateOverlay(index,{elementX:Math.round(Math.max(0,Math.min(100,(event.clientX-rect.left)/rect.width*100))*10)/10,elementY:Math.round(Math.max(0,Math.min(100,(event.clientY-rect.top)/rect.height*100))*10)/10});event.currentTarget.setPointerCapture(event.pointerId);}}
                      onPointerMove={event=>{if(!event.currentTarget.hasPointerCapture(event.pointerId))return;const rect=event.currentTarget.getBoundingClientRect();updateOverlay(index,{elementX:Math.round(Math.max(0,Math.min(100,(event.clientX-rect.left)/rect.width*100))*10)/10,elementY:Math.round(Math.max(0,Math.min(100,(event.clientY-rect.top)/rect.height*100))*10)/10});}}>
                      {overlayGridVisible && <div aria-hidden="true" style={{position:"absolute",inset:0,pointerEvents:"none",backgroundImage:"linear-gradient(to right,#ffffff35 1px,transparent 1px),linear-gradient(to bottom,#ffffff35 1px,transparent 1px)",backgroundSize:"10% 10%"}}/>}
-                     <img draggable={false} src={"http://127.0.0.1:4789/images/"+encodeURIComponent(intentionId)+"/"+encodeURIComponent(overlay.filename)} alt="Posição do elemento" style={{position:"absolute",left:(overlay.elementX??50)+"%",top:(overlay.elementY??50)+"%",transform:"translate(-50%,-50%)",width:((overlay.elementScale??100)*0.2)+"%",height:"auto",opacity:(overlay.elementOpacity??100)/100,pointerEvents:"none",userSelect:"none"}}/>
+                     <GreenKey enabled={overlay.chromaKey}>{videoBroll(overlay)?
+                       <video muted autoPlay loop playsInline draggable={false} src={"http://127.0.0.1:4789/images/"+encodeURIComponent(intentionId)+"/"+encodeURIComponent(overlay.filename)} aria-label="Posição do elemento" style={{position:"absolute",left:(overlay.elementX??50)+"%",top:(overlay.elementY??50)+"%",transform:"translate(-50%,-50%)",width:((overlay.elementScale??100)*0.2)+"%",height:"auto",opacity:(overlay.elementOpacity??100)/100,pointerEvents:"none",userSelect:"none"}}/>:
+                       <img draggable={false} src={"http://127.0.0.1:4789/images/"+encodeURIComponent(intentionId)+"/"+encodeURIComponent(overlay.filename)} alt="Posição do elemento" style={{position:"absolute",left:(overlay.elementX??50)+"%",top:(overlay.elementY??50)+"%",transform:"translate(-50%,-50%)",width:((overlay.elementScale??100)*0.2)+"%",height:"auto",opacity:(overlay.elementOpacity??100)/100,pointerEvents:"none",userSelect:"none"}}/>}</GreenKey>
                    </div>
                    <small>Arraste na prévia para posicionar. A imagem representa a área do vídeo, não um frame real.</small>
                  </div>
                  <label>X (%)<input type="number" min={0} max={100} step={0.1} value={overlay.elementX??50} onChange={event=>updateOverlay(index,{elementX:Number(event.target.value)})} style={{display:"block",width:"6rem"}}/></label>
                  <label>Y (%)<input type="number" min={0} max={100} step={0.1} value={overlay.elementY??50} onChange={event=>updateOverlay(index,{elementY:Number(event.target.value)})} style={{display:"block",width:"6rem"}}/></label>
-                 <label>Escala: {overlay.elementScale??100}%<input type="range" min={5} max={200} step={5} value={overlay.elementScale??100} onChange={event=>updateOverlay(index,{elementScale:Number(event.target.value)})} style={{display:"block",width:"11rem"}}/></label>
+                 <label>Escala: {overlay.elementScale??100}%<input type="range" min={5} max={500} step={5} value={overlay.elementScale??100} onChange={event=>updateOverlay(index,{elementScale:Number(event.target.value)})} style={{display:"block",width:"11rem"}}/></label>
                  <label>Opacidade: {overlay.elementOpacity??100}%<input type="range" min={0} max={100} step={5} value={overlay.elementOpacity??100} onChange={event=>updateOverlay(index,{elementOpacity:Number(event.target.value)})} style={{display:"block",width:"11rem"}}/></label>
                </> : overlay.layout === "split" ? <>
                 <label>Mídia (%)<input type="range" min={20} max={80} step={5} value={overlay.splitPercent ?? 40} onChange={event => updateOverlay(index, { splitPercent: Number(event.target.value) })} style={{display:"block",width:"9rem"}}/><strong>{overlay.splitPercent ?? 40}% mídia / {100-(overlay.splitPercent ?? 40)}% apresentador</strong></label>
@@ -1477,7 +1484,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               return <button key={i} type="button" disabled={generating}
                 onClick={()=>{updateOverlay(i,{startSeconds:brollStart,timelineEnabled:true});brollPicker.current?.close();}}
                 style={{display:"flex",alignItems:"center",gap:"0.75rem",width:"100%",padding:"0.6rem",marginTop:"0.45rem",borderRadius:"8px",textAlign:"left",cursor:"pointer",color:"inherit",background:"#0f172a",border:selected?"2px solid #4ade80":"1px solid #475569"}}>
-                {/\.(mp4|mov)$/i.test(item.filename)?<span style={{minWidth:"60px"}}>Vídeo</span>:
+                {/\.(mp4|mov|webm)$/i.test(item.filename)?<span style={{minWidth:"60px"}}>Vídeo</span>:
                   <img alt="" width="60" height="48" style={{objectFit:"contain"}} src={"http://127.0.0.1:4789/images/"+encodeURIComponent(intentionId)+"/"+encodeURIComponent(item.filename)}/>}
                 <span style={{overflowWrap:"anywhere",minWidth:0}}>
                   <strong>{i+1}. {item.filename}</strong><br/>

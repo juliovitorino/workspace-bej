@@ -152,8 +152,9 @@ function validateImageOverlays(data){
      !["top","center","bottom"].includes(item.position)||
      !Number.isFinite(item.widthPercent)||item.widthPercent<10||item.widthPercent>100||
      (item.layout!==undefined&&!["overlay","split","element"].includes(item.layout))||
-      (item.layout==="element"&&(!/\.png$/i.test(item.filename)||!Number.isFinite(item.elementX)||item.elementX<0||item.elementX>100||!Number.isFinite(item.elementY)||item.elementY<0||item.elementY>100||!Number.isFinite(item.elementScale)||item.elementScale<5||item.elementScale>200||!Number.isFinite(item.elementOpacity)||item.elementOpacity<0||item.elementOpacity>100))||
+      (item.layout==="element"&&(!/\.(png|mp4|mov|webm)$/i.test(item.filename)||!Number.isFinite(item.elementX)||item.elementX<0||item.elementX>100||!Number.isFinite(item.elementY)||item.elementY<0||item.elementY>100||!Number.isFinite(item.elementScale)||item.elementScale<5||item.elementScale>500||!Number.isFinite(item.elementOpacity)||item.elementOpacity<0||item.elementOpacity>100))||
      (item.blurBackground!==undefined&&typeof item.blurBackground!=="boolean")||
+      (item.chromaKey!==undefined&&(typeof item.chromaKey!=="boolean"||! /\.(mp4|mov|webm)$/i.test(item.filename)))||
       (item.audioMuted!==undefined&&typeof item.audioMuted!=="boolean")||
       [item.audioVolume,item.originalVolume].some(n=>n!==undefined&&(!Number.isInteger(n)||n<0||n>100))||
       (item.blurIntensity!==undefined&&(!Number.isInteger(item.blurIntensity)||item.blurIntensity<0||item.blurIntensity>100))||
@@ -162,7 +163,7 @@ function validateImageOverlays(data){
    throw Error("Configuração inválida para imagem "+(index+1)+".");
   const file=join(videos,data.intentionId,item.filename);
   if(!existsSync(file)||!statSync(file).isFile())throw Error("Imagem não encontrada: "+data.intentionId+"/"+item.filename);
-  if(statSync(file).size>(/\.(mp4|mov)$/i.test(item.filename)?500:20)*1024*1024)throw Error("Mídia excede o tamanho permitido: "+item.filename);
+  if(statSync(file).size>(/\.(mp4|mov|webm)$/i.test(item.filename)?500:20)*1024*1024)throw Error("Mídia excede o tamanho permitido: "+item.filename);
   return {...item,...linkedFields(item),file,...(item.effects!==undefined?{effects:validateMotion(item.effects)}:{})};
  });
 }
@@ -501,6 +502,18 @@ function hasAudio(file){
   probe.on("close",code=>code===0?resolve(Boolean(out.trim())):reject(Error("Falha ao verificar o áudio do B-roll.")));
  });
 }
+async function webmDecoder(file){
+ const codec=await new Promise((resolve,reject)=>{
+  const p=spawn("ffprobe",["-v","error","-select_streams","v:0","-show_entries","stream=codec_name","-of","csv=p=0",file]);
+  let out="";
+  p.stdout.on("data",chunk=>out+=chunk);
+  p.stderr.resume();
+  p.on("error",reject);
+  p.on("close",code=>code===0?resolve(out.trim()):reject(Error("WebM inválido: "+file)));
+ });
+ // Native FFmpeg VP8/9 decoders discard the auxiliary alpha stream.
+ return codec==="vp9"?["-c:v","libvpx-vp9"]:codec==="vp8"?["-c:v","libvpx"]:[];
+}
 async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transitions,duration,look){
  const suffix=filter=>filter?","+filter:"";
  const camera=zooms.map(z=>motionFilter(z,true)).join("")+suffix(look.recording);
@@ -517,9 +530,12 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
   const sounds=[];
   let current="v0";
   for(let i=0;i<overlays.length;i++){
-   const item=overlays[i],video=/\.(mp4|mov)$/i.test(item.filename);
-   if(video)args.push("-stream_loop","-1");
+   const item=overlays[i],video=/\.(mp4|mov|webm)$/i.test(item.filename);
+   if(video)args.push("-stream_loop","-1","-t",String(item.durationSeconds));
+   if(/\.webm$/i.test(item.filename))args.push(...await webmDecoder(item.file));
    args.push("-i",item.file);
+   const media="["+(i+1)+":v]"+(video?"setpts=PTS-STARTPTS+"+item.startSeconds+"/TB,":"")+
+    (item.chromaKey?"format=rgba,colorkey=0x00ff00:0.22:0.10,":"");
    const end=item.startSeconds+item.durationSeconds;
    const enabled="gte(t,"+item.startSeconds+")*lt(t,"+end+")";
    if(video&&item.audioMuted===false&&item.startSeconds<duration&&await hasAudio(item.file)){
@@ -537,10 +553,10 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
    const fx=item.effects||spans.length?(video?"":",loop=loop=-1:size=1:start=0")+",format=yuva420p"+motionFilter(item)+alpha:"";
    const panelCamera=camera?",format=yuv420p"+camera:"";
    if(item.layout==="element"){
-    // 100% scale means 20% of output width, independent of PNG source resolution.
+    // 100% scale means 20% of output width, independent of media source resolution.
     const width=Math.max(2,Math.round(canvasW*0.2*item.elementScale/100/2)*2);
     const opacity=(item.elementOpacity/100).toFixed(3);
-    filters.push("["+(i+1)+":v]format=rgba,scale="+width+":-2:flags=lanczos,format=rgba,colorchannelmixer=aa="+opacity+",setsar=1"+fx+"[el"+i+"]");
+    filters.push(media+"format=rgba,scale="+width+":-2:flags=lanczos,format=rgba,colorchannelmixer=aa="+opacity+",setsar=1"+fx+"[el"+i+"]");
     const x="max(0,min(W-w,W*"+(item.elementX/100).toFixed(4)+"-w/2))";
     const y="max(0,min(H-h,H*"+(item.elementY/100).toFixed(4)+"-h/2))";
     filters.push("["+current+"][el"+i+"]overlay=x='"+x+"':y='"+y+"':enable='"+mediaEnabled+"':eof_action=repeat:shortest=0[oe"+i+"]");
@@ -556,7 +572,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
      // Preserve all details of a vertical screen recording by fitting inside its panel.
      filters.push("[0:v]scale="+presenterWidth+":"+canvasH+":force_original_aspect_ratio=increase,crop="+presenterWidth+":"+canvasH+",setsar=1"+panelCamera+",format=yuva420p[p"+i+"]");
      filters.push("["+current+"][p"+i+"]overlay=x="+presenterX+":y=0:enable='"+enabled+"':eof_action=pass:shortest=0[sp"+i+"]");
-     filters.push("["+(i+1)+":v]scale="+mediaWidth+":"+canvasH+":force_original_aspect_ratio=decrease,pad="+mediaWidth+":"+canvasH+":(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuva420p"+fx+"[m"+i+"]");
+     filters.push(media+"scale="+mediaWidth+":"+canvasH+":force_original_aspect_ratio=decrease,pad="+mediaWidth+":"+canvasH+":(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuva420p"+fx+"[m"+i+"]");
      filters.push("[sp"+i+"][m"+i+"]overlay=x="+mediaX+":y=0:enable='"+mediaEnabled+"':eof_action=repeat:shortest=0[sm"+i+"]");
      current="sm"+i;
      continue;
@@ -568,7 +584,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
     // Reframe the speaker in their panel, instead of squeezing the full original frame.
     filters.push("[0:v]scale=1080:"+presenterHeight+":force_original_aspect_ratio=increase,crop=1080:"+presenterHeight+",setsar=1"+panelCamera+",format=yuva420p[p"+i+"]");
     filters.push("["+current+"][p"+i+"]overlay=x=0:y="+presenterY+":enable='"+enabled+"':eof_action=pass:shortest=0[sp"+i+"]");
-    filters.push("["+(i+1)+":v]scale=1080:"+mediaHeight+":force_original_aspect_ratio=increase,crop=1080:"+mediaHeight+",setsar=1,format=yuva420p"+fx+"[m"+i+"]");
+    filters.push(media+"scale=1080:"+mediaHeight+":force_original_aspect_ratio=increase,crop=1080:"+mediaHeight+",setsar=1,format=yuva420p"+fx+"[m"+i+"]");
     filters.push("[sp"+i+"][m"+i+"]overlay=x=0:y="+mediaY+":enable='"+mediaEnabled+"':eof_action=repeat:shortest=0[sm"+i+"]");
     current="sm"+i;
    }else{
@@ -584,7 +600,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
      filters.push("[clear"+i+"][blur"+i+"]overlay=x=0:y=0:enable='"+enabled+"':eof_action=pass[bg"+i+"]");
      current="bg"+i;
     }
-    filters.push("["+(i+1)+":v]"+(horizontal?"scale="+width+":"+canvasH+":force_original_aspect_ratio=decrease:flags=fast_bilinear":"scale="+width+":-2:flags=fast_bilinear")+",format=yuva420p,setsar=1"+fx+"[img"+i+"]");
+    filters.push(media+(horizontal?"scale="+width+":"+canvasH+":force_original_aspect_ratio=decrease:flags=fast_bilinear":"scale="+width+":-2:flags=fast_bilinear")+",format=yuva420p,setsar=1"+fx+"[img"+i+"]");
     const y=item.position==="top"?"80":item.position==="bottom"?"H-h-100":"(H-h)/2";
     filters.push("["+current+"][img"+i+"]overlay=x=(W-w)/2:y="+y+":enable='"+mediaEnabled+"':eof_action=repeat:shortest=0[ov"+i+"]");
     current="ov"+i;
@@ -598,7 +614,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
    for(const {item,input,end,enabled} of sounds){
     const start=item.startSeconds,volume=(item.originalVolume??100)/100;
     if(volume<1)level="min("+level+",1-"+(1-volume)+"*("+enabled+"))";
-    filters.push("["+input+":a:0]atrim=start="+start+":end="+end+
+    filters.push("["+input+":a:0]atrim=duration="+(end-start)+
      ",asetpts=PTS-STARTPTS,volume="+(item.audioVolume??100)/100+
      ",adelay="+Math.round(start*1000)+":all=1[clip"+input+"]");
     inputs.push("[clip"+input+"]");
@@ -737,7 +753,7 @@ function readSilenceAnalysis(file,source){
 }
 function streamVideo(req,res,file){
    const size=statSync(file).size,range=req.headers.range;
-   res.setHeader("Content-Type","video/mp4");
+   res.setHeader("Content-Type",/\.webm$/i.test(file)?"video/webm":"video/mp4");
    res.setHeader("Accept-Ranges","bytes");
    res.setHeader("Cache-Control","no-store");
    if(range){
@@ -753,7 +769,7 @@ function streamVideo(req,res,file){
     createReadStream(file).pipe(res);
    }
 }
-const imageFilename=/^[\p{L}\p{Nd}][\p{L}\p{M}\p{Nd}._ -]{0,199}\.(?:png|jpe?g|mp4|mov)$/iu;
+const imageFilename=/^[\p{L}\p{Nd}][\p{L}\p{M}\p{Nd}._ -]{0,199}\.(?:png|jpe?g|mp4|mov|webm)$/iu;
 const intentionFolder=/^[a-z0-9][a-z0-9-]{0,199}$/i;
 function listImages(intentionId){
  const folder=join(videos,intentionId);
@@ -895,7 +911,7 @@ const server=createServer(async(req,res)=>{
    }
    const file=join(videos,intentionId,name);
    if(!existsSync(file)||!statSync(file).isFile()){res.writeHead(404);res.end(JSON.stringify({error:"Imagem não encontrada."}));return;}
-   const isVideo=/\.(mp4|mov)$/i.test(name);
+   const isVideo=/\.(mp4|mov|webm)$/i.test(name);
    if(statSync(file).size>(isVideo?500:20)*1024*1024){res.writeHead(413);res.end(JSON.stringify({error:"Mídia muito grande."}));return;}
    if(isVideo&&url.searchParams.get("audio")==="1"){
     res.setHeader("Cache-Control","no-store");
