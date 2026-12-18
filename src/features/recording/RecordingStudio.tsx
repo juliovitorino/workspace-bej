@@ -1,3 +1,4 @@
+import {PublicationCalendar} from "./PublicationCalendar";
 import {RecoveryDialog} from "./RecoveryDialog";
 import {TakeHistory,listTakes,belongsTo,type TakeInfo} from "./TakeHistory";
 import {CameraPreview} from "./CameraPreview";
@@ -168,6 +169,7 @@ function message(e:unknown){
 
 export function RecordingStudio(){
   const [recovery,setRecovery]=useState(false);
+  const [planning,setPlanning]=useState(false);
   const [history,setHistory]=useState<Script|null|undefined>();
   const [preview,setPreview]=useState<Script|null|undefined>();
   const [takes,setTakes]=useState<TakeInfo[]>([]);
@@ -231,6 +233,13 @@ export function RecordingStudio(){
         <button type="button" onClick={()=>setRecovery(true)}>Gravações temporárias</button>
         <button type="button" onClick={()=>setHistory(null)}>Tomadas e publicações</button>
         <button type="button" onClick={()=>setPreview(null)}>Testar câmera e microfone</button>
+        <button type="button" className="rs-caption" aria-haspopup="dialog" disabled={busy} onClick={()=>setPlanning(true)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="3"/>
+            <path d="M7 3v4m10-4v4M3 10h18M8 14h1m4 0h1m-6 3h1"/>
+          </svg>
+          Planejamento
+        </button>
         <button className="rs-primary" disabled={busy} onClick={()=>setEditor(null)}>+ Novo roteiro</button>
       </div>
     </div>
@@ -290,6 +299,7 @@ export function RecordingStudio(){
     {recovery&&<RecoveryDialog close={()=>setRecovery(false)}/>}
     {history!==undefined&&<TakeHistory scripts={items} script={history} close={()=>setHistory(undefined)}/>}
     {preview!==undefined&&<CameraPreview script={preview??undefined} close={()=>setPreview(undefined)}/>}
+    {planning&&<PublicationCalendar items={items} close={()=>setPlanning(false)} edit={setEditor}/>}
     {editor!==undefined&&<Editor focusReference={focusReference} original={editor??undefined} close={()=>{setEditor(undefined);setFocusReference(false);}} save={async draft=>{
       setItems(await (editor?changeScript(editor,draft):addScripts([draft])));
       setError("");setSearch("");setStatus("Roteiro salvo.");

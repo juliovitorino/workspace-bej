@@ -1,0 +1,29 @@
+.rs-plan {
+  width:min(1160px,96vw);
+  max-width:96vw;
+  max-height:94dvh;
+  padding:clamp(12px,2vw,26px);
+  background:var(--surface);
+  color:var(--text);
+  border:1px solid var(--border-strong);
+  border-radius:18px;
+}
+.rs-plan::backdrop {background:rgb(0 0 0 / 65%)}
+.rs-plan-nav {margin:18px 0}
+.rs-plan-nav h3::first-letter {text-transform:uppercase}
+.rs-plan-nav button {min-width:42px}
+.rs-plan-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.rs-plan-grid strong {text-align:center;color:var(--text-secondary);padding:6px 0}
+.rs-plan-grid section {border:1px solid var(--border);border-radius:9px;padding:6px;min-height:84px}
+.rs-plan-grid [aria-current] {border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
+.rs-plan-grid time {display:block;font-weight:700}
+.rs-library .rs-plan-grid button {
+  display:block;width:100%;text-align:left;overflow-wrap:anywhere;white-space:normal;
+  color:var(--text);background:color-mix(in srgb,var(--accent) 16%,var(--surface));
+  font-size:.82rem;padding:6px;margin-top:4px;line-height:1.35;
+}
+@media(max-width:700px) {
+  .rs-plan-grid {gap:2px;font-size:.8rem}
+  .rs-plan-grid section {padding:3px;min-height:50px}
+  .rs-library .rs-plan-grid button {font-size:.75rem;padding:3px}
+}
