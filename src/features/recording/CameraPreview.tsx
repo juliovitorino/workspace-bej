@@ -1,3 +1,4 @@
+import {registerTake,type TakeInfo} from "./TakeHistory";
 import {loadStudio,studioKey} from "./studioPreferences";
 import {defaults,readPreferences,savePreferences} from "../teleprompter/preferences";
 import {TeleprompterSettings} from "../teleprompter/TeleprompterSettings";
@@ -82,7 +83,8 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
   const [started,setStarted]=useState<number|null>(null);
   const [elapsed,setElapsed]=useState(0);
   const [saving,setSaving]=useState(false);
-  const [take,setTake]=useState<{url:string;name:string}|null>(null);
+  const [take,setTake]=useState<{url:string;info:TakeInfo}|null>(null);
+  const [notice,setNotice]=useState("");
   const busy=started!==null||saving;
 
   useEffect(()=>{
@@ -127,12 +129,18 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
     setError("");
     try {
       interruptedTake.current=false;
+      const startedAt=new Date();
+      setNotice("");
       recording.current=createTake(video.current,stream.current,options.portrait,(blob,interrupted)=>{
         if(!mounted.current)return;
         recording.current=null;
         stop(!blob.size?"Gravação vazia. Tente novamente.":(interrupted||interruptedTake.current)?"Gravação interrompida. Confira o vídeo antes de baixar.":"");
         setSaving(false);
-        if(blob.size)setTake({url:URL.createObjectURL(blob),name:takeName(script?.referenceId||script?.title||"BEJ",blob.type)});
+        if(blob.size)setTake({url:URL.createObjectURL(blob),info:{
+          id:startedAt.getTime()+"-"+Math.random().toString(36).slice(2),started:startedAt.getTime(),
+          title:script?.title||"Gravação sem roteiro",scriptId:script?.id,
+          name:takeName(script?.referenceId||script?.title||"BEJ",blob.type,startedAt)
+        }});
       });
       setReveal(false);
       if(autoFull&&!full)enterScreen();
@@ -299,7 +307,13 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
       <video controls playsInline src={take.url} aria-label="Rever tomada"/>
       {error&&<p role="alert">{error}</p>}
       <p>Baixe a tomada antes de sair. O vídeo está apenas nesta tela.</p>
-      <a href={take.url} download={take.name}>Baixar vídeo ({take.name.split(".").pop()?.toUpperCase()})</a>
+      <p>Gravado em {new Date(take.info.started).toLocaleString("pt-BR")}</p>
+      <a href={take.url} download={take.info.name} onClick={()=>{
+        setNotice("Registrando tomada…");
+        void registerTake(take.info).then(()=>setNotice("Tomada registrada em Tomadas e publicações."))
+          .catch(()=>setNotice("Falha ao registrar o histórico. Clique em baixar para tentar novamente."));
+      }}>Baixar vídeo ({take.info.name.split(".").pop()?.toUpperCase()})</a>
+      {notice&&<p role="status">{notice}</p>}
       <button type="button" onClick={discard}>Nova tomada</button>
     </section>}
     <div ref={stage} className="rs-camera-layout" data-recording={busy} hidden={!!take}>

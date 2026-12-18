@@ -1,3 +1,4 @@
+import {TakeHistory} from "./TakeHistory";
 import {CameraPreview} from "./CameraPreview";
 import {useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {addScripts, changeScript, listScripts} from "./library";
@@ -161,6 +162,7 @@ function message(e:unknown){
 }
 
 export function RecordingStudio(){
+  const [history,setHistory]=useState<Script|null|undefined>();
   const [preview,setPreview]=useState<Script|null|undefined>();
   const [items,setItems]=useState<Script[]>([]);
   const [editor,setEditor]=useState<Script|null|undefined>(undefined);
@@ -192,6 +194,7 @@ export function RecordingStudio(){
     <div className="rs-row">
       <div><div className="rs-brand">BEJ Recording Studio</div><h2>Biblioteca de roteiros</h2></div>
       <div className="rs-actions">
+        <button type="button" onClick={()=>setHistory(null)}>Tomadas e publicações</button>
         <button type="button" onClick={()=>setPreview(null)}>Testar câmera e microfone</button>
         <button className="rs-primary" disabled={busy} onClick={()=>setEditor(null)}>+ Novo roteiro</button>
       </div>
@@ -229,6 +232,7 @@ export function RecordingStudio(){
         <p>{item.text.slice(0,250)}</p>
         <Metrics {...item}/>
         <button type="button" className="rs-primary" onClick={()=>setPreview(item)}>Preparar gravação</button>
+        <button type="button" onClick={()=>setHistory(item)}>Histórico de tomadas</button>
         <div className="rs-actions">
           <button disabled={busy} onClick={()=>setEditor(item)}>Editar</button>
           <button disabled={busy} onClick={()=>run(()=>addScripts([{...item,title:item.title+" (cópia)"}]),"Cópia criada.")}>Duplicar</button>
@@ -241,6 +245,7 @@ export function RecordingStudio(){
         </div>
       </article>)}
     </div>
+    {history!==undefined&&<TakeHistory script={history} close={()=>setHistory(undefined)}/>}
     {preview!==undefined&&<CameraPreview script={preview??undefined} close={()=>setPreview(undefined)}/>}
     {editor!==undefined&&<Editor focusReference={focusReference} original={editor??undefined} close={()=>{setEditor(undefined);setFocusReference(false);}} save={async draft=>{
       setItems(await (editor?changeScript(editor,draft):addScripts([draft])));
