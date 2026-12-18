@@ -982,10 +982,10 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   const editingTake=useEditingTake(intentionId);
   async function render(){
     if(original)return;
-    editingTake.recordEdit();
     video.current!.pause();setBusy(true);notify("Gerando MP4 em resolução original…");
     try{
       const result=await post<{file:string;duration:number}>("/render-final-cuts",{intentionId,editorSource:source,edgeFades,finalMarks:originalMarks,finalManualCuts:cuts});
+      if(result.file)editingTake.recordEdit();
       notify("Gerado · "+clock(result.duration)+" · "+result.file);
     }catch(e){notify(message(e));}finally{setBusy(false);}
   }

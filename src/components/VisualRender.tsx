@@ -68,7 +68,6 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
     (estimate<.001?"Os cortes removeriam o vídeo inteiro. Revise os intervalos.":"");
   async function generate(){
     if(running||problem)return;
-    editingTake.recordEdit();
     const id=crypto.randomUUID();
     setJob(id);setError("");setProgress({stages:[]});setSeconds(0);
     try{
@@ -81,6 +80,7 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
       if(response.status===413)throw Error("A configuração supera o limite de 1 MB do Studio.");
       const data=await response.json();
       if(!response.ok||!data.ok||!data.youtube?.file)throw Error(data.error||"Reinicie o servidor local do Studio e tente novamente.");
+      editingTake.recordEdit();
       setResult(data);
     }catch(cause){
       setError(cause instanceof TypeError?"Sem conexão com o Studio local. Confira o terminal antes de tentar novamente.":

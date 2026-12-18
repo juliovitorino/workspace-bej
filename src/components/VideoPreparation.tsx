@@ -862,12 +862,12 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     const importedCues = !reviewSubtitles ? importedSubtitleReview ?? productions.find(item=>item.id===selectedId)?.correctedSubtitles : undefined;
     if(importedCues?.length){
       if(importedCues.some(cue=>!cue.text.trim())){setError("Há legendas importadas vazias. Revise o JSON antes de gerar.");return;}
-      editingTake.recordEdit();
       setGenerating(true);setTimings(null);setError("");setMessage("Renderizando diretamente com as legendas revisadas do JSON, sem Whisper...");
       try{
         const response=await requestReviewedRender(true,{forceRender,intentionId,script,cues:importedCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,visualEffects,transitionClips,zoomClips,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,edgeFades,finalMarks,silenceSettings,silenceReview,skipSilenceCuts});
-        const result:{ok?:boolean;file?:string;note?:string;error?:string;summary?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
+        const result:{youtube?:{file?:string}} & {ok?:boolean;file?:string;note?:string;error?:string;summary?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização com legendas importadas.");
+        if(result.youtube?.file)editingTake.recordEdit();
         setTimings(result.timings??null);
         setMessage("Vídeo gerado: "+result.file+". "+(result.summary??result.note??""));
       }catch(cause){setError(cause instanceof Error?cause.message:"Falha na renderização com legendas importadas.");setMessage("");}
@@ -882,15 +882,15 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     if(timelineCuts.some(c=>!Number.isFinite(c.startSeconds)||!Number.isFinite(c.endSeconds)||c.startSeconds<0||c.endSeconds<=c.startSeconds)){setError("Confira início e fim dos cortes na linha do tempo.");return;}
     const ordered=[...timelineCuts].sort((a,b)=>a.startSeconds-b.startSeconds);
     if(ordered.some((c,i)=>i>0&&c.startSeconds<ordered[i-1].endSeconds)){setError("Os cortes não podem se sobrepor.");return;}
-    if(!reviewSubtitles)editingTake.recordEdit();
     setGenerating(true); setTimings(null); setError(""); setMessage(reviewSubtitles ? "Preparando cortes e transcrição para revisão..." : "Gerando vídeo no computador local...");
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ forceRender, intentionId, script, customCuts:selections.length?customCuts:"", selections, usagePattern, usagePatternStart, usagePatternDuration, visualEffects,transitionClips,zoomClips,imageOverlays, textOverlays, ...safeAreaForRender, timelineCuts, finalManualCuts, edgeFades, finalMarks, silenceSettings, reviewSubtitles,silenceReview,skipSilenceCuts })
       });
-      const result: { ok?: boolean; review?: boolean; cues?: SubtitleCue[]; previewUrl?: string; error?: string; file?: string; note?: string; summary?:string;timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
+      const result:{youtube?:{file?:string}} &  { ok?: boolean; review?: boolean; cues?: SubtitleCue[]; previewUrl?: string; error?: string; file?: string; note?: string; summary?:string;timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
+      if(!reviewSubtitles&&!result.review&&result.youtube?.file)editingTake.recordEdit();
       if(result.review&&result.cues&&result.previewUrl){
         const saved=productions.find(item=>item.id===selectedId)?.correctedSubtitles;
         const compatible=!!saved&&saved.length===result.cues.length&&saved.every((cue,i)=>Math.abs(cue.start-result.cues![i].start)<0.15&&Math.abs(cue.end-result.cues![i].end)<0.15);
@@ -944,12 +944,12 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
 
   async function renderReviewedSubtitles(forceRender = false){
     if(!subtitleCues.length)return;
-    editingTake.recordEdit();
     setGenerating(true);setTimings(null);setError("");setMessage("Renderizando com as legendas revisadas (sem repetir Whisper)...");
     try{
       const response=await requestReviewedRender(editingImportedSubtitles,{forceRender,intentionId,script,cues:subtitleCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,visualEffects,transitionClips,zoomClips,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,edgeFades,finalMarks,silenceSettings,silenceReview,skipSilenceCuts});
-      const result:{ok?:boolean;file?:string;error?:string;corrections?:string;summary?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
+      const result:{youtube?:{file?:string}} & {ok?:boolean;file?:string;error?:string;corrections?:string;summary?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
+      if(result.youtube?.file)editingTake.recordEdit();
       try{persistCorrectedSubtitles(subtitleCues);}catch(error){
         setError(error instanceof Error?error.message:"Não foi possível atualizar as legendas no navegador.");
       }
