@@ -1,0 +1,94 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createTeleprompter, readingEstimate} from "../src/features/teleprompter/teleprompter.ts";
+
+function fixture(max = 1000) {
+  let time = 0, id = 0, top = 0;
+  const queue = new Map(), states = [];
+  const clock = {
+    now: () => time,
+    requestAnimationFrame(fn) { queue.set(++id, fn); return id; },
+    cancelAnimationFrame(key) { queue.delete(key); }
+  };
+  const view = Object.assign(new EventTarget(), {scrollHeight: max + 100, clientHeight: 100});
+  Object.defineProperty(view,"scrollTop",{get:()=>top, set:n=>{top=Math.round(n);}});
+  const reader = createTeleprompter(view,{clock,onState:s=>states.push(s)});
+  function step(ms) {
+    time += ms;
+    const callbacks = [...queue.values()];
+    queue.clear();
+    callbacks.forEach(fn=>fn(time));
+    view.dispatchEvent(new Event("scroll"));
+  }
+  return {reader,view,step,queue,states};
+}
+
+for (const hz of [30,60,120]) test("subpixel speed at "+hz+" Hz",()=>{
+  const {reader,view,step,queue} = fixture();
+  reader.setSpeed(1);
+  reader.play(); reader.play();
+  assert.equal(queue.size,1);
+  for(let i=0;i<3*hz;i++) step(1000/hz);
+  assert.equal(view.scrollTop,3);
+});
+
+test("live speed changes, fine and quick limits",()=>{
+  const {reader,step,view} = fixture();
+  reader.play(); step(1000);
+  assert.equal(view.scrollTop,30);
+  assert.equal(reader.adjustSpeed(1),31);
+  assert.equal(reader.adjustSpeed(-1,true),26);
+  step(500);
+  assert.equal(view.scrollTop,43);
+  assert.equal(reader.setSpeed(900),200);
+  assert.equal(reader.setSpeed(-1),1);
+  assert.equal(reader.setSpeed(NaN),30);
+});
+
+test("pause, native seek, resume and reset",()=>{
+  const {reader,view,step,queue}=fixture();
+  reader.play();step(500);reader.pause();step(10000);
+  assert.equal(view.scrollTop,15);
+  view.scrollTop=240;step(0);reader.play();step(1000);
+  assert.equal(view.scrollTop,270);
+  view.scrollTop=40;step(10);step(500);
+  assert.equal(view.scrollTop,55);
+  reader.reset();
+  assert.equal(reader.state,"paused");
+  assert.equal(view.scrollTop,0);
+  assert.equal(queue.size,0);
+});
+
+test("end fires once, seeking back allows another run, cleanup stops frames",()=>{
+  const {reader,step,view,queue,states}=fixture(90);
+  reader.play();step(4000);step(500);reader.play();
+  assert.deepEqual(states,["playing","ended"]);
+  assert.equal(view.scrollTop,90);
+  assert.equal(queue.size,0);
+  reader.seek(-10);reader.play();step(1000);
+  reader.destroy();step(1000);
+  assert.equal(view.scrollTop,30);
+  assert.equal(queue.size,0);
+});
+
+test("no overflow and content resize",()=>{
+  const {reader,view,step,queue}=fixture(0);
+  reader.play();
+  assert.equal(reader.state,"ended");
+  assert.equal(queue.size,0);
+  view.scrollHeight=300;
+  reader.play();step(1000);
+  assert.equal(view.scrollTop,30);
+  view.scrollHeight=110;step(100);
+  assert.equal(reader.state,"ended");
+});
+
+test("long scripts and estimated reading rate",()=>{
+  const text="uma palavra ".repeat(6000);
+  assert.deepEqual(readingEstimate(text,120000,30),{seconds:4000,wordsPerMinute:180});
+  assert.equal(readingEstimate(text,0,30),null);
+  const {reader,view,step}=fixture(120000);
+  reader.play();step(4000000);
+  assert.equal(view.scrollTop,120000);
+  assert.equal(reader.state,"ended");
+});
