@@ -1,9 +1,25 @@
 import {useEffect,useRef,useState} from "react";
-import type {Script} from "./scripts";
+import {referenceFrom,type Script} from "./scripts";
 
 const fields={scheduled:"Publicação prevista",youtube:"YouTube",instagram:"Instagram",tiktok:"TikTok"};
 type Dates=Partial<Record<keyof typeof fields,string>>;
 export type TakeInfo={id:string;started:number;name:string;title:string;scriptId?:number;referenceId?:string;editedAt?:number};
+const suffix=/-(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z(?: \(\d+\))?\.(mp4|webm)$/i;
+export function takeReference(take:TakeInfo){
+  if(take.referenceId)return take.referenceId;
+  const legacy=take.name.replace(suffix,"");
+  return referenceFrom(legacy)?legacy:undefined;
+}
+export function matches(take:TakeInfo,project:string){
+  const ref=takeReference(take);
+  if(!ref)return false;
+  const uuid=referenceFrom(project);
+  return ref.toLowerCase()===project.toLowerCase()||!!uuid&&referenceFrom(ref)===uuid;
+}
+export function belongsTo(take:TakeInfo,script:Script){
+  const ref=script.referenceId||script.referenceUuid;
+  return takeReference(take)?!!ref&&matches(take,ref):take.scriptId===script.id;
+}
 type Entry=TakeInfo & {dates:Dates};
 
 async function historyTransaction<T>(write:boolean,run:(store:IDBObjectStore,done:(value:T)=>void)=>void){
@@ -42,11 +58,11 @@ export function listTakes(){
   });
 }
 
-export function markEdited(id:string,editedAt:number){
+export function markEdited(id:string,editedAt:number,project:string){
   return historyTransaction<void>(true,(store,done)=>{
     const req=store.get(id);
     req.onsuccess=()=>{
-      if(!req.result)return store.transaction.abort();
+      if(!req.result||!matches(req.result,project))return store.transaction.abort();
       store.put({...req.result,editedAt});done();
     };
   });
@@ -73,7 +89,10 @@ function Publication({entry}:{entry:Entry}){
     finally{setSaving(false);}
   }}>
     <h3>{entry.title}</h3>
-    <strong>Gravado em {new Date(entry.started).toLocaleString("pt-BR")}</strong>
+    <label>Data e hora da gravação
+      <input readOnly value={new Date(entry.started).toLocaleString("pt-BR")}/>
+    </label>
+    {takeReference(entry)&&<small>ID de referência · {takeReference(entry)}</small>}
     <small>{entry.name}</small>
     <label>Data da edição do vídeo
       <input readOnly value={entry.editedAt?new Date(entry.editedAt).toLocaleString("pt-BR"):"Ainda não registrada"}/>
@@ -92,6 +111,27 @@ function Publication({entry}:{entry:Entry}){
 
 export function TakeHistory({script,close}:{script:Script|null;close:()=>void}){
   const dialog=useRef<HTMLDialogElement>(null);
+  const [refresh,setRefresh]=useState(0);
+  const [notice,setNotice]=useState("");
+  async function recover(name:string){
+    const match=name.match(suffix);
+    if(!match||!script)return setNotice("Selecione o MP4 ou WebM com o nome original baixado pelo BEJ.");
+    const [,y,m,d,h,min,sec]=match;
+    const started=Date.parse(y+"-"+m+"-"+d+"T"+h+":"+min+":"+sec+"Z");
+    const referenceId=script.referenceId||script.referenceUuid;
+    const info={id:"file:"+name,name,started,title:script.title,scriptId:script.id,referenceId};
+    const fromName=takeReference({...info,referenceId:undefined});
+    if(!Number.isFinite(started)||!referenceId||!fromName||!matches(info,fromName))
+      return setNotice("Confira o ID de referência do roteiro e o nome original do vídeo.");
+    try{
+      const rows=await listTakes();
+      if(rows.some(row=>matches(row,referenceId)&&Math.floor(row.started/1000)===started/1000))
+        return setNotice("Esta tomada já está registrada.");
+      await registerTake(info);
+      setNotice("Data recuperada do nome do arquivo.");
+      setRefresh(n=>n+1);
+    }catch{setNotice("Erro ao recuperar a data da tomada.");}
+  }
   const [entries,setEntries]=useState<Entry[]>([]);
   const [status,setStatus]=useState("Carregando…");
   useEffect(()=>{
@@ -100,12 +140,12 @@ export function TakeHistory({script,close}:{script:Script|null;close:()=>void}){
     let active=true;
     listTakes().then(rows=>{
       if(!active)return;
-      const filtered=rows.filter(row=>!script||row.scriptId===script.id).sort((a,b)=>b.started-a.started);
+      const filtered=rows.filter(row=>!script||belongsTo(row,script)).sort((a,b)=>b.started-a.started);
       setEntries(filtered);
       setStatus(filtered.length?"":"Nenhuma tomada registrada. Baixe uma tomada para registrá-la.");
     }).catch(()=>setStatus("Não foi possível carregar o histórico."));
     return ()=>{active=false;modal.close();};
-  },[script]);
+  },[script,refresh]);
   function dismiss(){
     if(!dialog.current?.querySelector("form[data-dirty=true]")||window.confirm("Descartar alterações de datas não salvas?"))close();
   }
@@ -113,6 +153,15 @@ export function TakeHistory({script,close}:{script:Script|null;close:()=>void}){
     onCancel={e=>{e.preventDefault();dismiss();}}>
     <div className="rs-row"><h2>Tomadas e publicações</h2><button type="button" onClick={dismiss}>Fechar</button></div>
     <p>{script?script.title+" · ":""}Histórico local deste navegador. As datas servem para acompanhamento manual.</p>
+    {script&&(script.referenceId||script.referenceUuid)&&<details>
+      <summary>Recuperar data de um vídeo baixado</summary>
+      <p>Escolha o arquivo original com o ID de referência. Apenas o nome será lido.</p>
+      <input type="file" accept=".mp4,.webm" aria-label="Vídeo baixado" onChange={e=>{
+        const name=e.target.files?.[0]?.name;e.target.value="";
+        if(name)void recover(name);
+      }}/>
+      {notice&&<p role="status">{notice}</p>}
+    </details>}
     {status&&<p role="status">{status}</p>}
     {entries.map(entry=><Publication key={entry.id} entry={entry}/>)}
   </dialog>;

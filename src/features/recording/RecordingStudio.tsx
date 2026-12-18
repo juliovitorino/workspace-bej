@@ -1,4 +1,4 @@
-import {TakeHistory} from "./TakeHistory";
+import {TakeHistory,listTakes,belongsTo,type TakeInfo} from "./TakeHistory";
 import {CameraPreview} from "./CameraPreview";
 import {useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {addScripts, changeScript, listScripts} from "./library";
@@ -164,6 +164,16 @@ function message(e:unknown){
 export function RecordingStudio(){
   const [history,setHistory]=useState<Script|null|undefined>();
   const [preview,setPreview]=useState<Script|null|undefined>();
+  const [takes,setTakes]=useState<TakeInfo[]>([]);
+  const [historyError,setHistoryError]=useState(false);
+  useEffect(()=>{
+    if(preview!==undefined||history!==undefined)return;
+    let active=true;
+    void listTakes().then(rows=>{
+      if(active){setTakes(rows.sort((a,b)=>b.started-a.started));setHistoryError(false);}
+    }).catch(()=>{if(active)setHistoryError(true);});
+    return ()=>{active=false;};
+  },[preview,history]);
   const [items,setItems]=useState<Script[]>([]);
   const [editor,setEditor]=useState<Script|null|undefined>(undefined);
   const [focusReference,setFocusReference]=useState(false);
@@ -219,8 +229,10 @@ export function RecordingStudio(){
     <div className="rs-status" role="status">{busy?"Carregando…":status}</div>
     {!busy&&!error&&!filtered.length&&<div className="rs-empty">{items.length?"Nenhum roteiro encontrado.":"Crie seu primeiro roteiro ou importe um arquivo."}</div>}
     <div className="rs-grid">
-      {filtered.map(item=><article key={item.id}>
-        <small>{new Date(item.updated).toLocaleString("pt-BR")} · {item.wpm} palavras/min</small>
+      {filtered.map(item=>{
+        const latest=takes.find(row=>belongsTo(row,item));
+        return <article key={item.id}>
+        <small>Roteiro atualizado em {new Date(item.updated).toLocaleString("pt-BR")} · {item.wpm} palavras/min</small>
         <div className="rs-row">
           <h3>{item.title}</h3>
           <button className="rs-link" disabled={busy} title="ID de referência"
@@ -231,6 +243,7 @@ export function RecordingStudio(){
         </div>
         <p>{item.text.slice(0,250)}</p>
         <Metrics {...item}/>
+        <strong>Última gravação · {historyError?"Histórico indisponível":latest?new Date(latest.started).toLocaleString("pt-BR"):"Sem registro"}</strong>
         <button type="button" className="rs-primary" onClick={()=>setPreview(item)}>Preparar gravação</button>
         <button type="button" onClick={()=>setHistory(item)}>Histórico de tomadas</button>
         <div className="rs-actions">
@@ -243,7 +256,7 @@ export function RecordingStudio(){
               void run(()=>changeScript(item,null),"Roteiro excluído.",false);
           }}>Excluir</button>
         </div>
-      </article>)}
+      </article>;})}
     </div>
     {history!==undefined&&<TakeHistory script={history} close={()=>setHistory(undefined)}/>}
     {preview!==undefined&&<CameraPreview script={preview??undefined} close={()=>setPreview(undefined)}/>}

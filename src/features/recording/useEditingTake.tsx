@@ -1,15 +1,8 @@
 import {useEffect,useState} from "react";
-import {listTakes,markEdited,type TakeInfo} from "./TakeHistory";
-import {referenceFrom} from "./scripts";
+import {listTakes,markEdited,matches,type TakeInfo} from "./TakeHistory";
+
 
 const choices=new Map<string,string>();
-function matches(take:TakeInfo,project:string){
-  // Older records only carry the reference in the downloaded file name.
-  const ref=(take.referenceId||take.name.replace(/-\d{8}T\d{6}Z\.(mp4|webm)$/i,"")).toLowerCase();
-  const uuid=referenceFrom(project);
-  return ref===project.toLowerCase()||!!uuid&&referenceFrom(ref)===uuid;
-}
-
 export function useEditingTake(project:string){
   const [rows,setRows]=useState<TakeInfo[]>([]);
   const [selected,setSelected]=useState<string>();
@@ -24,8 +17,8 @@ export function useEditingTake(project:string){
       items.sort((a,b)=>b.started-a.started);
       const related=items.filter(item=>matches(item,project));
       const saved=choices.get(project);
-      setRows([...related,...items.filter(item=>!matches(item,project))]);
-      setSelected(saved!==undefined&&(!saved||items.some(t=>t.id===saved))?saved:related[0]?.id??"");
+      setRows(related);
+      setSelected(saved!==undefined&&(!saved||related.some(t=>t.id===saved))?saved:related[0]?.id??"");
     }).catch(()=>{if(active)setWarning("Histórico indisponível. A geração continua sem salvar a data de edição.");});
     return ()=>{active=false;};
   },[project]);
@@ -40,7 +33,7 @@ export function useEditingTake(project:string){
         const takes=await listTakes();
         id=takes.filter(t=>matches(t,project)).sort((a,b)=>b.started-a.started)[0]?.id;
       }
-      if(id)await markEdited(id,when);
+      if(id)await markEdited(id,when,project);
     })().catch(()=>setWarning("Não foi possível registrar a data de edição da tomada."));
   }
 
@@ -52,7 +45,7 @@ export function useEditingTake(project:string){
     }}>
       <option value="">Sem vínculo com uma tomada</option>
       {rows.map(item=><option key={item.id} value={item.id}>
-        {matches(item,project)?"✓ ":""}{new Date(item.started).toLocaleString("pt-BR")} · {item.title}
+        Gravado em {new Date(item.started).toLocaleString("pt-BR")} · {item.title}
       </option>)}
     </select>
   </label>:null;

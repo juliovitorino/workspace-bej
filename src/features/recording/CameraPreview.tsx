@@ -84,6 +84,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
   const [elapsed,setElapsed]=useState(0);
   const [saving,setSaving]=useState(false);
   const [take,setTake]=useState<{url:string;info:TakeInfo}|null>(null);
+  const [registering,setRegistering]=useState(false);
   const [notice,setNotice]=useState("");
   const busy=started!==null||saving;
 
@@ -139,7 +140,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
         if(blob.size)setTake({url:URL.createObjectURL(blob),info:{
           id:startedAt.getTime()+"-"+Math.random().toString(36).slice(2),started:startedAt.getTime(),
           title:script?.title||"Gravação sem roteiro",scriptId:script?.id,referenceId:script?.referenceId||script?.referenceUuid,
-          name:takeName(script?.referenceId||script?.title||"BEJ",blob.type,startedAt)
+          name:takeName(script?.referenceId||script?.referenceUuid||script?.title||"BEJ",blob.type,startedAt)
         }});
       });
       setReveal(false);
@@ -186,7 +187,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
     return true;
   }
   function dismiss(){
-    if(busy||take&&!discard())return;
+    if(busy||registering||take&&!discard())return;
     release();close();
   }
 
@@ -299,7 +300,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
     onCancel={e=>{e.preventDefault();if(panel)setPanel(false);else if(full)leaveScreen();else dismiss();}}>
     <header>
       <div><small>BEJ Recording Studio</small><h2 id="rs-camera-title">Câmera e microfone</h2></div>
-      <button type="button" disabled={busy} onClick={dismiss}>Fechar</button>
+      <button type="button" disabled={busy||registering} onClick={dismiss}>Fechar</button>
     </header>
     {failed&&<p role="alert">Não foi possível salvar as preferências neste navegador.</p>}
     {script&&<p className="rs-selected">Roteiro · {script.title}</p>}
@@ -309,12 +310,14 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
       <p>Baixe a tomada antes de sair. O vídeo está apenas nesta tela.</p>
       <p>Gravado em {new Date(take.info.started).toLocaleString("pt-BR")}</p>
       <a href={take.url} download={take.info.name} onClick={()=>{
-        setNotice("Registrando tomada…");
+        if(registering)return;
+        setRegistering(true);setNotice("Registrando tomada…");
         void registerTake(take.info).then(()=>setNotice("Tomada registrada em Tomadas e publicações."))
-          .catch(()=>setNotice("Falha ao registrar o histórico. Clique em baixar para tentar novamente."));
+          .catch(()=>setNotice("Falha ao registrar o histórico. Clique em baixar para tentar novamente."))
+          .finally(()=>setRegistering(false));
       }}>Baixar vídeo ({take.info.name.split(".").pop()?.toUpperCase()})</a>
       {notice&&<p role="status">{notice}</p>}
-      <button type="button" onClick={discard}>Nova tomada</button>
+      <button type="button" disabled={registering} onClick={discard}>Nova tomada</button>
     </section>}
     <div ref={stage} className="rs-camera-layout" data-recording={busy} hidden={!!take}>
     {panel&&<TeleprompterSettings value={settings} speed={rate} setSpeed={setRate}
