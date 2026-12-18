@@ -232,3 +232,18 @@ test("phrase copies, timing locks and associations survive editing and JSON",asy
   assert.equal(list[0].timelineLocked,true);
  assert.ok(!saved.textOverlays[1].timelineLocked);
 });
+
+test("B-roll volumes are per occurrence, validated and opt-in on old projects",async()=>{
+ const {toVideoProject}=await import("../src/services/videoProject.ts");
+ const file={filename:"test.mp4",position:"top",widthPercent:60,startSeconds:0,durationSeconds:2};
+ const input={id:"id",intentionId:"sample",title:"Test",script:"Hi",createdAt:"",updatedAt:"",
+  imageOverlays:[file,{...file,startSeconds:3,audioMuted:false,audioVolume:35,originalVolume:0}]};
+ const [old,clip]=toVideoProject(JSON.parse(JSON.stringify(toVideoProject(input)))).imageOverlays;
+ assert.equal(old.audioMuted,undefined);
+ assert.equal(clip.audioMuted,false);
+ assert.equal(clip.audioVolume,35);
+ assert.equal(clip.originalVolume,0);
+ for(const bad of [{audioMuted:"false"},{audioVolume:-1},{originalVolume:101},{audioVolume:0.25}]){
+  assert.throws(()=>toVideoProject({...input,imageOverlays:[{...file,...bad}]}));
+ }
+});

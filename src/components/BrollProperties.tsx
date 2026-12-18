@@ -2,8 +2,19 @@ import {useState} from "react";
 import type {VideoImageOverlay as Image} from "../services/videoProject";
 import {ms,parseBrollTime,validTiming} from "./brollTiming";
 
+export const videoBroll=(item:Image)=>/\.(mp4|mov)$/i.test(item.filename);
+export function Speaker({item}:{item:Image}){
+  if(!videoBroll(item))return null;
+  const muted=item.audioMuted!==false||item.audioVolume===0;
+  return <svg width="16" height="16" viewBox="0 0 24 24" style={{flex:"none",pointerEvents:"none"}}
+    aria-label={muted?"B-roll mudo":"B-roll com som"} stroke="currentColor" strokeWidth="2" fill="none">
+    <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+    <path d={muted?"M16 9l6 6m0-6-6 6":"M15 8q4 4 0 8m3-11q7 7 0 14"}/>
+  </svg>;
+}
+
 type Props={
-  camera?:boolean;item:Image;duration:number;horizontal:boolean;
+  hasAudio?:boolean;camera?:boolean;item:Image;duration:number;horizontal:boolean;
   change:(next:Image)=>void;begin:()=>void;finish:(cancel:boolean)=>void;
   notify:(message:string)=>void;
 };
@@ -52,7 +63,7 @@ export function Field({label,value,commit,disabled}:{disabled?:boolean;label:str
     }}/></label>;
 }
 const clock=(t:number)=>new Date(Math.round(t*1000)).toISOString().slice(11,23);
-export function BrollProperties({camera,item:v,duration,horizontal,change,begin,finish,notify}:Props){
+export function BrollProperties({hasAudio,camera,item:v,duration,horizontal,change,begin,finish,notify}:Props){
   function patch(values:Partial<Image>){change({...v,...values});}
   function timing(values:Partial<Image>){
     if(!validTiming({...v,...values},duration)){
@@ -61,7 +72,7 @@ export function BrollProperties({camera,item:v,duration,horizontal,change,begin,
     }
     patch(values);
   }
-  function slider(label:string,key:"widthPercent"|"splitPercent"|"blurIntensity"|"elementScale"|"elementOpacity",min:number,max:number,fallback:number){
+  function slider(label:string,key:"audioVolume"|"originalVolume"|"widthPercent"|"splitPercent"|"blurIntensity"|"elementScale"|"elementOpacity",min:number,max:number,fallback:number){
     const value=v[key]??fallback;
     return <label>{label} · {value}%<input type="range" aria-label={label} min={min} max={max} value={value}
       onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);begin();}}
@@ -81,6 +92,18 @@ export function BrollProperties({camera,item:v,duration,horizontal,change,begin,
     <Field disabled={v.timelineLocked||v.timelineEnabled===false} label="Fim" value={clock(v.startSeconds+v.durationSeconds)} commit={end=>timing({durationSeconds:ms(end-v.startSeconds)})}/>
     <Field disabled={v.timelineLocked||v.timelineEnabled===false} label="Duração (s)" value={v.durationSeconds.toFixed(3)} commit={durationSeconds=>timing({durationSeconds})}/>
     {!camera&&<>
+    {videoBroll(v)&&<fieldset>
+      <legend><Speaker item={v}/> Áudio do B-roll</legend>
+      {hasAudio===false?<small>Vídeo sem faixa de áudio. A narração será mantida.</small>:<>
+        <label><input type="checkbox" checked={v.audioMuted!==false}
+          onChange={e=>patch({audioMuted:e.target.checked})}/> Modo mudo</label>
+        {v.audioMuted===false&&<>
+          {slider("Volume do B-roll","audioVolume",0,100,100)}
+          {slider("Volume da gravação original","originalVolume",0,100,100)}
+          <small>Ajuste válido apenas neste intervalo. Em sobreposições vale o menor volume da gravação.</small>
+        </>}
+      </>}
+    </fieldset>}
     <label>Modo<select aria-label="Modo" value={v.layout??"overlay"} onChange={e=>{
       const layout=e.target.value as Image["layout"];
       if(layout==="split")patch({layout,splitPosition:side,splitPercent:v.splitPercent??40});

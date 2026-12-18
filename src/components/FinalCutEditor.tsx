@@ -10,7 +10,7 @@ import {VisualRender} from "./VisualRender";
 import {CueProperties,type Cue,type ReviewPatch as CuePatch} from "./CueProperties";
 type ReviewPatch=CuePatch & Pick<TrackProject,"usagePattern"|"usagePatternStart"|"usagePatternDuration"|"usagePatternLocked">;
 import type {SilenceReview,SilenceDecision} from "../../scripts/bej-silence-plan.mjs";
-import { Field,BrollProperties,BrollLock,TapeButton,LockIcon } from "./BrollProperties";
+import { Speaker,videoBroll,Field,BrollProperties,BrollLock,TapeButton,LockIcon } from "./BrollProperties";
 import {EffectProperties} from "./EffectProperties";
 import {validateEffects,type VisualEffect} from "../../scripts/bej-effects.mjs";
 import {PhraseProperties} from "./PhraseProperties";
@@ -204,19 +204,44 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   const [simulateTransitions,setSimulateTransitions]=useState(true);
   const attached=useMemo(()=>linkedClips(project??{},duration),[project,duration]);
   const clips=useMemo(()=>[...project?.transitionClips??[],...attached],[project?.transitionClips,attached]);
+  const mediaBase=studio+"/images/"+encodeURIComponent(intentionId)+"/";
+  const [streams,setStreams]=useState<Record<string,boolean>>({});
+  const filenames=JSON.stringify([...new Set(project?.imageOverlays?.filter(videoBroll).map(v=>v.filename))]);
+  useEffect(()=>{
+    const controller=new AbortController();
+    const files:string[]=JSON.parse(filenames);
+    void (async()=>{
+      for(const file of files){
+        const url=mediaBase+encodeURIComponent(file);
+        try{
+          const response=await fetch(url+"?audio=1",{signal:controller.signal});
+          if(response.ok){
+            const {audio}=await response.json();
+            setStreams(old=>({...old,[url]:audio}));
+          }
+        }catch{if(controller.signal.aborted)return;}
+      }
+    })();
+    return ()=>controller.abort();
+  },[mediaBase,filenames]);
+  const transitionGain=composition&&simulateTransitions?clips.reduce((gain,clip)=>
+    clip.audio?gain*(1-clipOpacity(clip,time)):gain,1):1;
+  const originalGain=composition?(project?.imageOverlays??[]).reduce((gain,item)=>
+    item.timelineEnabled!==false&&item.audioMuted===false&&streams[mediaBase+encodeURIComponent(item.filename)]&&
+    time>=item.startSeconds&&time<item.startSeconds+item.durationSeconds?
+    Math.min(gain,(item.originalVolume??100)/100):gain,1):1;
   const volume=useRef<number|undefined>(undefined);
   useLayoutEffect(()=>{
     const player=video.current;
     if(!player)return;
-    const gain=composition&&simulateTransitions?clips.reduce((gain,clip)=>
-      clip.audio?gain*(1-clipOpacity(clip,time)):gain,1):1;
+    const gain=transitionGain*originalGain;
     if(gain<1){
       volume.current??=player.volume;
       player.volume=volume.current*gain;
     }else if(volume.current!==undefined){
       player.volume=volume.current;volume.current=undefined;
     }
-  },[time,composition,simulateTransitions,clips]);
+  },[transitionGain,originalGain]);
   type Change={index:number;before:Image[];after:Image[]};
   type Mark=FinalMarks["intervals"][number];
   const marks=baseProject?.finalMarks?.source===source?baseProject.finalMarks.intervals:[];
@@ -1145,7 +1170,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
         onPointerMove={expanded?revealControls:undefined} onPointerDown={expanded?revealControls:undefined}
         onFocus={expanded?revealControls:undefined}>
       {project?<CompositionPreview duration={duration} project={{...project,transitionClips:[...project.transitionClips??[],...attached.filter(c=>!c.audioOnly)]}} horizontal={intentionId.startsWith("video-")}
-        base={studio+"/images/"+encodeURIComponent(intentionId)+"/"} time={time} playing={playing}
+        base={mediaBase} audioGain={transitionGain} time={time} playing={playing}
         enabled={composition} simulateEffects={simulateEffects} simulateTransitions={simulateTransitions} guides={guides} onToggle={toggle}>{player}</CompositionPreview>:player}
       {expanded&&<div className="fc-floating" data-visible={controls||!playing} role="group" aria-label="Controles de tela cheia">
         <button onClick={toggle}>{playing?"Ⅱ Pausar":"▶ Reproduzir"}</button>
@@ -1241,7 +1266,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
               begin={()=>beginImage(active.overlay!)} finish={finishImage} notify={notify}
               play={()=>playEffect(images[active.overlay!])}
               change={effects=>changeImage(active.overlay!,{...images[active.overlay!],effects})}/>
-            <BrollProperties camera={active.track===6} key={active.overlay} item={images[active.overlay]} duration={duration}
+            <BrollProperties hasAudio={streams[mediaBase+encodeURIComponent(images[active.overlay].filename)]} camera={active.track===6} key={active.overlay} item={images[active.overlay]} duration={duration}
               horizontal={intentionId.startsWith("video-")} notify={notify}
               begin={()=>beginImage(active.overlay!)} finish={finishImage}
               change={v=>changeImage(active.overlay!,v)}/>
@@ -1532,6 +1557,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
               }else if(item.overlay!==undefined)beginImage(item.overlay,{id:e.pointerId,x:e.clientX,grip:grip??"move",targets,moved:false});
             }} onClick={e=>{if(locked||(item.phrase===undefined&&item.track!==3&&item.overlay===undefined&&item.cue===undefined)||!e.detail)pick(item,id,true);}}>
             {locked&&<LockIcon locked/>}
+            {item.overlay!==undefined&&item.overlay<mediaCount&&<Speaker item={images[item.overlay]}/>}
             {fx&&<svg aria-label="Efeitos" style={{flex:"none",pointerEvents:"none"}} width="28" height="14" viewBox="0 0 28 14" stroke="currentColor" fill="none">
               {!!fx.fadeInSeconds&&<path d="M1 12L6 2V12Z" fill="currentColor"/>}
               <circle cx="13" cy="6" r="4"/><path d="M16 9l4 4M11 6h4"/>

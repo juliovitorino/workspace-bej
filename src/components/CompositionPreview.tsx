@@ -10,12 +10,22 @@ type Cue=NonNullable<VideoProject["correctedSubtitles"]>[number];
 type Clock={time:number;playing:boolean};
 type Panel=ReturnType<typeof panelLayout>["media"];
 
-function Overlay({item,url,time,playing,w,h,panel,alpha,core}:Clock & {
-  item:VideoImageOverlay;url:string;w:number;h:number;panel:Panel;alpha:number;core:boolean;
+function Overlay({gain,item,url,time,playing,w,h,panel,alpha,core}:Clock & {
+  gain:number;item:VideoImageOverlay;url:string;w:number;h:number;panel:Panel;alpha:number;core:boolean;
 }){
   const [ratio,setRatio]=useState(0);
   const [failed,setFailed]=useState(false);
   const clip=useRef<HTMLVideoElement>(null);
+  useLayoutEffect(()=>{
+    const v=clip.current;
+    return ()=>v?.pause();
+  },[]);
+  useLayoutEffect(()=>{
+    if(clip.current){
+      clip.current.volume=gain;
+      clip.current.muted=gain===0;
+    }
+  },[gain]);
   useLayoutEffect(()=>{
     const v=clip.current;
     if(!v||!ratio||!Number.isFinite(v.duration)||!v.duration)return;
@@ -49,7 +59,7 @@ function Overlay({item,url,time,playing,w,h,panel,alpha,core}:Clock & {
     {core&&blur>0&&<div style={{position:"absolute",inset:0,backdropFilter:"blur("+blur*14/65+"px)"}}/>}
     <div style={frame}>
     {/\.(mov|mp4)$/i.test(item.filename)?
-      <video className="fc-overlay" ref={clip} style={style} src={url} muted playsInline loop preload="auto"
+      <video className="fc-overlay" ref={clip} style={style} src={url} playsInline loop preload="auto"
         onLoadedMetadata={e=>setRatio(e.currentTarget.videoWidth/e.currentTarget.videoHeight)} onError={()=>setFailed(true)}/>:
       <img className="fc-overlay" style={style} alt="" src={url}
         onLoad={e=>setRatio(e.currentTarget.naturalWidth/e.currentTarget.naturalHeight)} onError={()=>setFailed(true)}/>}
@@ -72,8 +82,8 @@ function Caption({cue,opacity,margin,secondary=false,highlight}:{cue:Cue;opacity
     WebkitTextStroke:cue.reverseStyle?undefined:"8px black"}}>{content}</div>;
 }
 
-export function CompositionPreview({duration,children,project,time,playing,enabled,simulateEffects,simulateTransitions,guides,base,horizontal,onToggle}:Clock & {
-  duration:number;onToggle:()=>void;children:ReactNode;project:Partial<VideoProject>;enabled:boolean;simulateEffects:boolean;simulateTransitions:boolean;guides:boolean;base:string;horizontal:boolean;
+export function CompositionPreview({audioGain=1,duration,children,project,time,playing,enabled,simulateEffects,simulateTransitions,guides,base,horizontal,onToggle}:Clock & {
+  audioGain?:number;duration:number;onToggle:()=>void;children:ReactNode;project:Partial<VideoProject>;enabled:boolean;simulateEffects:boolean;simulateTransitions:boolean;guides:boolean;base:string;horizontal:boolean;
 }){
   const box=useRef<HTMLDivElement>(null);
   const [scale,setScale]=useState(0);
@@ -113,9 +123,12 @@ export function CompositionPreview({duration,children,project,time,playing,enabl
         <div style={{width:"100%",height:"100%",transform:camera?"scale("+camera.scale+")":undefined,
           transformOrigin:camera?camera.x+"% "+camera.y+"%":undefined}}>{children}</div>
       </div>
-      {layers.slice(Math.max(0,split)).map(({item,id,core})=>
-        <Overlay key={id+":"+item.filename} item={item} url={base+encodeURIComponent(item.filename)}
-          time={time} playing={playing} w={w} h={h} core={core} alpha={alpha(item)} panel={panelLayout(horizontal,item.layout==="split"?item:undefined).media}/>)}
+      {layers.map(({item,id,core},index)=>{
+        const gain=core&&item.audioMuted===false?audioGain*(item.audioVolume??100)/100:0;
+        if(index<split&&!gain)return null;
+        return <div key={id+":"+item.filename} style={{display:index<split?"none":"contents"}}>
+        <Overlay gain={gain} item={item} url={base+encodeURIComponent(item.filename)}
+          time={time} playing={playing} w={w} h={h} core={core} alpha={alpha(item)} panel={panelLayout(horizontal,item.layout==="split"?item:undefined).media}/></div>;})}
       </div>
       {enabled&&<div className="fc-ass" style={{left:(w-1080*h/1920)/2,transform:"scale("+h/1920+")"}}>
         {safe?cues.flatMap(({cue,highlight},i)=>captionRows(cue,safe).map(({x,y,parts,size,secondary},line)=>{
