@@ -247,3 +247,17 @@ test("B-roll volumes are per occurrence, validated and opt-in on old projects",a
   assert.throws(()=>toVideoProject({...input,imageOverlays:[{...file,...bad}]}));
  }
 });
+
+test("WebM alpha and keyed video elements round-trip per occurrence",()=>{
+ const clip={filename:"CTA.WEBM",position:"center",widthPercent:70,startSeconds:5,durationSeconds:7,
+  layout:"element",elementX:50,elementY:65,elementScale:400,elementOpacity:95,audioMuted:false};
+ const input={id:"id",intentionId:"sample",title:"Test",script:"Hi",createdAt:"",updatedAt:"",
+  imageOverlays:[clip,{...clip,filename:"green.mp4",chromaKey:true},{...clip,filename:"green.mp4",chromaKey:false}]};
+ const saved=toVideoProject(JSON.parse(JSON.stringify(toVideoProject(input))));
+ assert.deepEqual(saved.imageOverlays.map(x=>x.chromaKey),[undefined,true,false]);
+ assert.equal(saved.imageOverlays[0].elementScale,400);
+ assert.equal(saved.imageOverlays[0].audioMuted,false);
+ for(const patch of [{filename:"clip.exe"},{chromaKey:1},{filename:"a.png",chromaKey:true},{elementScale:501}]){
+  assert.throws(()=>toVideoProject({...input,imageOverlays:[{...clip,...patch}]}));
+ }
+});

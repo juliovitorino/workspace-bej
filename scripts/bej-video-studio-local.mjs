@@ -1,3 +1,4 @@
+import {renderProgress,keptSeconds} from "./bej-render-progress.mjs";
 import {validateEffects,effectProtection,renderEffects} from "./bej-effects.mjs";
 import {transitionRanges,linkedClips,linkedSpans,linkedFields,transition,transitionPlan,validateEdges,validateTransitionClips} from "./bej-transitions.mjs";
 import {transitionArgs,clipFilters} from "./bej-transition-render.mjs";
@@ -152,8 +153,9 @@ function validateImageOverlays(data){
      !["top","center","bottom"].includes(item.position)||
      !Number.isFinite(item.widthPercent)||item.widthPercent<10||item.widthPercent>100||
      (item.layout!==undefined&&!["overlay","split","element"].includes(item.layout))||
-      (item.layout==="element"&&(!/\.png$/i.test(item.filename)||!Number.isFinite(item.elementX)||item.elementX<0||item.elementX>100||!Number.isFinite(item.elementY)||item.elementY<0||item.elementY>100||!Number.isFinite(item.elementScale)||item.elementScale<5||item.elementScale>200||!Number.isFinite(item.elementOpacity)||item.elementOpacity<0||item.elementOpacity>100))||
+      (item.layout==="element"&&(!/\.(png|mp4|mov|webm)$/i.test(item.filename)||!Number.isFinite(item.elementX)||item.elementX<0||item.elementX>100||!Number.isFinite(item.elementY)||item.elementY<0||item.elementY>100||!Number.isFinite(item.elementScale)||item.elementScale<5||item.elementScale>500||!Number.isFinite(item.elementOpacity)||item.elementOpacity<0||item.elementOpacity>100))||
      (item.blurBackground!==undefined&&typeof item.blurBackground!=="boolean")||
+      (item.chromaKey!==undefined&&(typeof item.chromaKey!=="boolean"||! /\.(mp4|mov|webm)$/i.test(item.filename)))||
       (item.audioMuted!==undefined&&typeof item.audioMuted!=="boolean")||
       [item.audioVolume,item.originalVolume].some(n=>n!==undefined&&(!Number.isInteger(n)||n<0||n>100))||
       (item.blurIntensity!==undefined&&(!Number.isInteger(item.blurIntensity)||item.blurIntensity<0||item.blurIntensity>100))||
@@ -162,7 +164,7 @@ function validateImageOverlays(data){
    throw Error("Configuração inválida para imagem "+(index+1)+".");
   const file=join(videos,data.intentionId,item.filename);
   if(!existsSync(file)||!statSync(file).isFile())throw Error("Imagem não encontrada: "+data.intentionId+"/"+item.filename);
-  if(statSync(file).size>(/\.(mp4|mov)$/i.test(item.filename)?500:20)*1024*1024)throw Error("Mídia excede o tamanho permitido: "+item.filename);
+  if(statSync(file).size>(/\.(mp4|mov|webm)$/i.test(item.filename)?500:20)*1024*1024)throw Error("Mídia excede o tamanho permitido: "+item.filename);
   return {...item,...linkedFields(item),file,...(item.effects!==undefined?{effects:validateMotion(item.effects)}:{})};
  });
 }
@@ -227,12 +229,12 @@ async function publishYoutubeVideo(intentionId,finalManualCuts,cache,finalMarks,
   if(!cuts.length&&!effects.length)return copyFileSync(paths.output,tmp);
   const duration=await videoDuration(paths.output);
   if(cuts.some(c=>c.endSeconds>duration+0.001))throw Error("Corte final fora da duração de pilula-editado.mp4 ("+duration.toFixed(3)+"s).");
-  if(!effects.length)return applyTimelineCuts(paths.output,tmp,cuts,duration,label);
+  if(!effects.length)return applyTimelineCuts(paths.output,tmp,cuts,duration,label,cache);
   const intermediate=tmp+".cuts.mp4";
   const input=cuts.length?intermediate:paths.output;
   try{
-   if(cuts.length)await applyTimelineCuts(paths.output,intermediate,cuts,duration,label);
-   await run("ffmpeg",transitionArgs(input,tmp,effects,await reviewFrameRate(input)),label);
+   if(cuts.length)await applyTimelineCuts(paths.output,intermediate,cuts,duration,label,cache,"Cortes · 1/2");
+   await run("ffmpeg",transitionArgs(input,tmp,effects,await reviewFrameRate(input)),label,null,cache,keptSeconds(duration,cuts),cuts.length?"Transições · 2/2":"Transições");
   }finally{rmSync(intermediate,{force:true});}
  },assertVideoStream);
  return {file:"videos/"+intentionId+"/output/pilula-liberada-youtube.mp4",duration:elapsed(Date.now()-started),cutCount:cuts.length};
@@ -257,11 +259,12 @@ function remapImages(images,cuts){
   return intervals.filter(p=>p.end-p.start>0.01).map(p=>({...image,startSeconds:mapTime(p.start,cuts),durationSeconds:p.end-p.start}));
  });
 }
-async function applyTimelineCuts(source,destination,cuts,duration,label){
- const args=reviewCutArgs(source,destination,reviewCuts([],cuts,duration),duration,null);
- await withReviewGraph(args, argv => run("ffmpeg",argv,label));
+async function applyTimelineCuts(source,destination,cuts,duration,label,cache,pass){
+ const merged=reviewCuts([],cuts,duration);
+ const args=reviewCutArgs(source,destination,merged,duration,null);
+ await withReviewGraph(args, argv => run("ffmpeg",argv,label,null,cache,keptSeconds(duration,merged),pass));
 }
-async function finalSilence(source,destination,settings,id,skipSilenceCuts=false,protectedOverlays=[],timeline){
+async function finalSilence(source,destination,settings,id,skipSilenceCuts=false,protectedOverlays=[],timeline,cache){
  if(skipSilenceCuts){copyFileSync(source,destination);log("⏭️ Corte automático de silêncios desativado nesta produção");return []; }
  const folder=productionPaths(id).work,report=join(folder,".pilula-final-silence.cuts.json"),temp=join(folder,".pilula-final-silence.tmp.mp4");
  rmSync(temp,{force:true});rmSync(report,{force:true});
@@ -271,7 +274,7 @@ async function finalSilence(source,destination,settings,id,skipSilenceCuts=false
   try{
    const args=["scripts/bej-video-silences.py",source,"--output",temp,"--report",report,"--min-silence",String(settings.minSilence),"--min-cut",String(settings.minCut),"--margin",String(settings.margin)];
    if(protectedRanges.length){writeFileSync(rangesFile,JSON.stringify(protectedRanges),"utf-8");args.push("--protected-ranges",rangesFile);log("🛡️ Protegendo "+protectedRanges.length+" intervalo(s) de B-roll ou transição");}
-   await run(python,args,"Corte final de silêncios");
+   await run(python,[...args,"--progress"],"Corte final de silêncios",null,cache);
   }finally{rmSync(rangesFile,{force:true});}
   const analysis=JSON.parse(readFileSync(report,"utf-8"));
   // Keep the original clock alongside this analysis, never inside the project.
@@ -326,11 +329,11 @@ async function originalSilences(cache,paths,source,minimum){
     return readSilenceAnalysis(analysisFile,source);
 }
 
-async function renderReviewedSilences(second,tmp,intervals){
+async function renderReviewedSilences(second,tmp,intervals,cache){
  const duration=await videoDuration(second);
  const cuts=union(intervals,duration).map(r=>({startSeconds:r.start,endSeconds:r.end}));
  if(!cuts.length)return copyFileSync(second,tmp);
- await applyTimelineCuts(second,tmp,cuts,duration,"Supressão dos silêncios revisados");
+ await applyTimelineCuts(second,tmp,cuts,duration,"Supressão dos silêncios revisados",cache);
 }
 
 async function renderIntermediates(x){
@@ -415,9 +418,8 @@ async function renderIntermediates(x){
   const phraseFile=textOverlays.length?writeTextOverlaysAss(id,textOverlays,subtitleSafeArea,duration):null;
   const args=await imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions,duration,look);
   const estimate=x.imported&&format==="9:16";
-  if(estimate)args.splice(4,0,"-progress","pipe:2");
   const start=Date.now();
-  await run("ffmpeg",[...args,"-t",String(duration),tmp],composition,estimate?describeEstimate("Renderização com legendas revisadas",duration):undefined);
+  await run("ffmpeg",[...args,"-t",String(duration),tmp],composition,estimate?describeEstimate("Renderização com legendas revisadas",duration):undefined,cache,duration);
   if(estimate)recordStage("Renderização com legendas revisadas",Date.now()-start,duration);
  },assertVideoStream);
 
@@ -426,7 +428,7 @@ async function renderIntermediates(x){
   version:1,composed,cuts,tool:await cache.hash(join(root,"scripts/bej-review-cuts.mjs"))
  },second,async tmp=>{
   if(!cuts.length)return copyFileSync(first,tmp);
-  await withReviewGraph(reviewCutArgs(first,tmp,cuts,duration,await reviewFrameRate(first)), argv => run("ffmpeg",argv,"Cortes na linha do tempo original"));
+  await withReviewGraph(reviewCutArgs(first,tmp,cuts,duration,await reviewFrameRate(first)), argv => run("ffmpeg",argv,"Cortes na linha do tempo original",null,cache,keptSeconds(duration,cuts)));
  },assertVideoStream);
  if(approved.length){
   const report=approved.map(c=>({start:c.startSeconds,end:c.endSeconds,phrase:c.phrase}));
@@ -457,10 +459,10 @@ async function renderIntermediates(x){
   const intervals=parts.map(r=>({start:mapTime(r.start,cuts),end:mapTime(r.end,cuts)}));
   await cache.stage("silence","Silêncios revisados",{cutVideo,review,intervals,
     algorithm:String(renderReviewedSilences),tool:await cache.hash(join(root,"scripts","bej-review-cuts.mjs"))},
-    output,tmp=>renderReviewedSilences(second,tmp,intervals),assertVideoStream);
+    output,tmp=>renderReviewedSilences(second,tmp,intervals,cache),assertVideoStream);
  }else await cache.stage("silence",skipSilenceCuts?"Silêncios preservados":"Corte final de silêncios",{
   version:1,cutVideo,settings,algorithm:String(finalSilence)
- },output,tmp=>finalSilence(second,tmp,silence,id,skipSilenceCuts,ranges,timeline),assertVideoStream);
+ },output,tmp=>finalSilence(second,tmp,silence,id,skipSilenceCuts,ranges,timeline,cache),assertVideoStream);
  if(!previewSeconds){
   const file=finalMapPath(productionPaths(id));
   if(marks||anchors.length){
@@ -501,6 +503,18 @@ function hasAudio(file){
   probe.on("close",code=>code===0?resolve(Boolean(out.trim())):reject(Error("Falha ao verificar o áudio do B-roll.")));
  });
 }
+async function webmDecoder(file){
+ const codec=await new Promise((resolve,reject)=>{
+  const p=spawn("ffprobe",["-v","error","-select_streams","v:0","-show_entries","stream=codec_name","-of","csv=p=0",file]);
+  let out="";
+  p.stdout.on("data",chunk=>out+=chunk);
+  p.stderr.resume();
+  p.on("error",reject);
+  p.on("close",code=>code===0?resolve(out.trim()):reject(Error("WebM inválido: "+file)));
+ });
+ // Native FFmpeg VP8/9 decoders discard the auxiliary alpha stream.
+ return codec==="vp9"?["-c:v","libvpx-vp9"]:codec==="vp8"?["-c:v","libvpx"]:[];
+}
 async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transitions,duration,look){
  const suffix=filter=>filter?","+filter:"";
  const camera=zooms.map(z=>motionFilter(z,true)).join("")+suffix(look.recording);
@@ -517,9 +531,12 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
   const sounds=[];
   let current="v0";
   for(let i=0;i<overlays.length;i++){
-   const item=overlays[i],video=/\.(mp4|mov)$/i.test(item.filename);
-   if(video)args.push("-stream_loop","-1");
+   const item=overlays[i],video=/\.(mp4|mov|webm)$/i.test(item.filename);
+   if(video)args.push("-stream_loop","-1","-t",String(item.durationSeconds));
+   if(/\.webm$/i.test(item.filename))args.push(...await webmDecoder(item.file));
    args.push("-i",item.file);
+   const media="["+(i+1)+":v]"+(video?"setpts=PTS-STARTPTS+"+item.startSeconds+"/TB,":"")+
+    (item.chromaKey?"format=rgba,colorkey=0x00ff00:0.22:0.10,":"");
    const end=item.startSeconds+item.durationSeconds;
    const enabled="gte(t,"+item.startSeconds+")*lt(t,"+end+")";
    if(video&&item.audioMuted===false&&item.startSeconds<duration&&await hasAudio(item.file)){
@@ -537,10 +554,10 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
    const fx=item.effects||spans.length?(video?"":",loop=loop=-1:size=1:start=0")+",format=yuva420p"+motionFilter(item)+alpha:"";
    const panelCamera=camera?",format=yuv420p"+camera:"";
    if(item.layout==="element"){
-    // 100% scale means 20% of output width, independent of PNG source resolution.
+    // 100% scale means 20% of output width, independent of media source resolution.
     const width=Math.max(2,Math.round(canvasW*0.2*item.elementScale/100/2)*2);
     const opacity=(item.elementOpacity/100).toFixed(3);
-    filters.push("["+(i+1)+":v]format=rgba,scale="+width+":-2:flags=lanczos,format=rgba,colorchannelmixer=aa="+opacity+",setsar=1"+fx+"[el"+i+"]");
+    filters.push(media+"format=rgba,scale="+width+":-2:flags=lanczos,format=rgba,colorchannelmixer=aa="+opacity+",setsar=1"+fx+"[el"+i+"]");
     const x="max(0,min(W-w,W*"+(item.elementX/100).toFixed(4)+"-w/2))";
     const y="max(0,min(H-h,H*"+(item.elementY/100).toFixed(4)+"-h/2))";
     filters.push("["+current+"][el"+i+"]overlay=x='"+x+"':y='"+y+"':enable='"+mediaEnabled+"':eof_action=repeat:shortest=0[oe"+i+"]");
@@ -556,7 +573,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
      // Preserve all details of a vertical screen recording by fitting inside its panel.
      filters.push("[0:v]scale="+presenterWidth+":"+canvasH+":force_original_aspect_ratio=increase,crop="+presenterWidth+":"+canvasH+",setsar=1"+panelCamera+",format=yuva420p[p"+i+"]");
      filters.push("["+current+"][p"+i+"]overlay=x="+presenterX+":y=0:enable='"+enabled+"':eof_action=pass:shortest=0[sp"+i+"]");
-     filters.push("["+(i+1)+":v]scale="+mediaWidth+":"+canvasH+":force_original_aspect_ratio=decrease,pad="+mediaWidth+":"+canvasH+":(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuva420p"+fx+"[m"+i+"]");
+     filters.push(media+"scale="+mediaWidth+":"+canvasH+":force_original_aspect_ratio=decrease,pad="+mediaWidth+":"+canvasH+":(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuva420p"+fx+"[m"+i+"]");
      filters.push("[sp"+i+"][m"+i+"]overlay=x="+mediaX+":y=0:enable='"+mediaEnabled+"':eof_action=repeat:shortest=0[sm"+i+"]");
      current="sm"+i;
      continue;
@@ -568,7 +585,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
     // Reframe the speaker in their panel, instead of squeezing the full original frame.
     filters.push("[0:v]scale=1080:"+presenterHeight+":force_original_aspect_ratio=increase,crop=1080:"+presenterHeight+",setsar=1"+panelCamera+",format=yuva420p[p"+i+"]");
     filters.push("["+current+"][p"+i+"]overlay=x=0:y="+presenterY+":enable='"+enabled+"':eof_action=pass:shortest=0[sp"+i+"]");
-    filters.push("["+(i+1)+":v]scale=1080:"+mediaHeight+":force_original_aspect_ratio=increase,crop=1080:"+mediaHeight+",setsar=1,format=yuva420p"+fx+"[m"+i+"]");
+    filters.push(media+"scale=1080:"+mediaHeight+":force_original_aspect_ratio=increase,crop=1080:"+mediaHeight+",setsar=1,format=yuva420p"+fx+"[m"+i+"]");
     filters.push("[sp"+i+"][m"+i+"]overlay=x=0:y="+mediaY+":enable='"+mediaEnabled+"':eof_action=repeat:shortest=0[sm"+i+"]");
     current="sm"+i;
    }else{
@@ -584,7 +601,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
      filters.push("[clear"+i+"][blur"+i+"]overlay=x=0:y=0:enable='"+enabled+"':eof_action=pass[bg"+i+"]");
      current="bg"+i;
     }
-    filters.push("["+(i+1)+":v]"+(horizontal?"scale="+width+":"+canvasH+":force_original_aspect_ratio=decrease:flags=fast_bilinear":"scale="+width+":-2:flags=fast_bilinear")+",format=yuva420p,setsar=1"+fx+"[img"+i+"]");
+    filters.push(media+(horizontal?"scale="+width+":"+canvasH+":force_original_aspect_ratio=decrease:flags=fast_bilinear":"scale="+width+":-2:flags=fast_bilinear")+",format=yuva420p,setsar=1"+fx+"[img"+i+"]");
     const y=item.position==="top"?"80":item.position==="bottom"?"H-h-100":"(H-h)/2";
     filters.push("["+current+"][img"+i+"]overlay=x=(W-w)/2:y="+y+":enable='"+mediaEnabled+"':eof_action=repeat:shortest=0[ov"+i+"]");
     current="ov"+i;
@@ -598,7 +615,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
    for(const {item,input,end,enabled} of sounds){
     const start=item.startSeconds,volume=(item.originalVolume??100)/100;
     if(volume<1)level="min("+level+",1-"+(1-volume)+"*("+enabled+"))";
-    filters.push("["+input+":a:0]atrim=start="+start+":end="+end+
+    filters.push("["+input+":a:0]atrim=duration="+(end-start)+
      ",asetpts=PTS-STARTPTS,volume="+(item.audioVolume??100)/100+
      ",adelay="+Math.round(start*1000)+":all=1[clip"+input+"]");
     inputs.push("[clip"+input+"]");
@@ -696,24 +713,21 @@ function describeEstimate(label,videoSeconds){
  return estimate;
 }
 
-function run(command,args,label,estimate=null){
+function run(command,args,label,estimate=null,cache,total,pass){
  return new Promise((ok,fail)=>{
   const started=Date.now();
   log("▶ "+label+" — iniciando");
+  const tracker=renderProgress(cache,total,pass);
+  if(cache&&command==="ffmpeg")args=["-progress","pipe:1","-nostats",...args];
   const p=spawn(command,args,{cwd:root,stdio:["ignore","pipe","pipe"]});
+  p.stdout.on("data",chunk=>{if(cache)tracker.read(chunk.toString());});
   let err="";
-  let lastProgress="";
-  p.stderr.on("data",d=>{
-   const chunk=d.toString();
-   err=(err+chunk).slice(-4000);
-   // FFmpeg progress is emitted as key/value lines when -progress is enabled.
-   const time=[...chunk.matchAll(/out_time=(\d\d:\d\d:\d\d\.\d+)/g)].at(-1);
-   const speed=[...chunk.matchAll(/speed=([^\s]+)/g)].at(-1);
-   if(time)lastProgress=" | vídeo "+time[1]+(speed?" | velocidade "+speed[1]:"");
-  });
+  p.stderr.on("data",d=>{err=(err+d.toString()).slice(-4000);});
   const heartbeat=setInterval(()=>{
    const spent=Date.now()-started;
    const remaining=estimate?" | restante estimado "+(spent>=estimate.ms?"acima da previsão":elapsed(estimate.ms-spent)):" | calculando estimativa (sem histórico desta etapa)";
+   const report=cache?.progress;
+   const lastProgress=report?" | vídeo "+elapsed(report.seconds*1000)+" ("+report.percent.toFixed(1).replace(".",",")+"%)"+(report.speed?" | velocidade "+report.speed:""):"";
    log("⏳ "+label+" — em andamento há "+elapsed(spent)+remaining+lastProgress+" (PID "+p.pid+")");
   },15000);
   let settled=false;
@@ -721,7 +735,7 @@ function run(command,args,label,estimate=null){
     if(settled)return;
     settled=true;clearInterval(heartbeat);
     if(error){log("❌ "+label+" — falhou após "+elapsed(Date.now()-started));fail(error);}
-    else{log("✅ "+label+" — concluído em "+elapsed(Date.now()-started));ok();}
+    else{tracker.finish();log("✅ "+label+" — concluído em "+elapsed(Date.now()-started));ok();}
   };
   p.on("error",error=>finish(error));
   p.on("close",code=>finish(code===0?null:new Error(label+" falhou (código "+code+"): "+err)));
@@ -737,7 +751,7 @@ function readSilenceAnalysis(file,source){
 }
 function streamVideo(req,res,file){
    const size=statSync(file).size,range=req.headers.range;
-   res.setHeader("Content-Type","video/mp4");
+   res.setHeader("Content-Type",/\.webm$/i.test(file)?"video/webm":"video/mp4");
    res.setHeader("Accept-Ranges","bytes");
    res.setHeader("Cache-Control","no-store");
    if(range){
@@ -753,7 +767,7 @@ function streamVideo(req,res,file){
     createReadStream(file).pipe(res);
    }
 }
-const imageFilename=/^[\p{L}\p{Nd}][\p{L}\p{M}\p{Nd}._ -]{0,199}\.(?:png|jpe?g|mp4|mov)$/iu;
+const imageFilename=/^[\p{L}\p{Nd}][\p{L}\p{M}\p{Nd}._ -]{0,199}\.(?:png|jpe?g|mp4|mov|webm)$/iu;
 const intentionFolder=/^[a-z0-9][a-z0-9-]{0,199}$/i;
 function listImages(intentionId){
  const folder=join(videos,intentionId);
@@ -822,7 +836,7 @@ const server=createServer(async(req,res)=>{
    res.setHeader("Cache-Control","no-store");
    const job=visualJob;
    if(!job||url.searchParams.get("job")!==job.id){res.end(JSON.stringify({active:false}));return;}
-   res.end(JSON.stringify({active:true,current:job.cache.currentStage,stages:job.cache.stages.map(s=>s.label)}));
+   res.end(JSON.stringify({active:true,current:job.cache.currentStage,media:job.cache.progress,stages:job.cache.stages.map(s=>s.label)}));
    return;
   }
   if(url.pathname==="/environment-check"){
@@ -895,7 +909,7 @@ const server=createServer(async(req,res)=>{
    }
    const file=join(videos,intentionId,name);
    if(!existsSync(file)||!statSync(file).isFile()){res.writeHead(404);res.end(JSON.stringify({error:"Imagem não encontrada."}));return;}
-   const isVideo=/\.(mp4|mov)$/i.test(name);
+   const isVideo=/\.(mp4|mov|webm)$/i.test(name);
    if(statSync(file).size>(isVideo?500:20)*1024*1024){res.writeHead(413);res.end(JSON.stringify({error:"Mídia muito grande."}));return;}
    if(isVideo&&url.searchParams.get("audio")==="1"){
     res.setHeader("Cache-Control","no-store");

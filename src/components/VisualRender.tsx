@@ -12,7 +12,8 @@ type Result={
   youtube:{file:string;seconds:number;cutCount:number};summary:string;
   timings:{total:string;stages:{label:string;duration:string}[]};
 };
-type Progress={current?:string;stages:string[]};
+type Progress={current?:string;stages:string[];
+  media?:{pass?:string;seconds:number;total:number;percent:number;speed:string}};
 
 export function VisualRender({project,model,duration,source,intentionId,studio,clock,checking,checkError,close}:Props){
   const dialog=useRef<HTMLDialogElement>(null);
@@ -22,6 +23,7 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
   const [result,setResult]=useState<Result>();
   const [error,setError]=useState("");
   const running=checking||!!job;
+  const media=job?progress.media:undefined;
   useEffect(()=>{
     const node=dialog.current!;
     node.showModal();
@@ -95,8 +97,10 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
         {result.timings.stages.map((s,i)=><p key={i}>{s.label} · {s.duration}</p>)}
       </details>
     </div>:running?<div role="status">
-      <progress aria-label="Processamento em andamento"/>
+      <progress aria-label="Progresso da etapa atual" max={100} value={media?.percent}/>
       {job&&<><p>{progress.current||"Verificando a produção"} · {clock(seconds).slice(0,8)}</p>
+        {media&&<p>{media.pass&&<>{media.pass} · </>}Vídeo processado {clock(media.seconds)} de {clock(media.total)} <strong>({media.percent.toFixed(1).replace(".",",")}%)</strong>
+          {media.speed&&<> · Velocidade {media.speed}</>}</p>}
         {progress.stages.map((label,i)=><div key={i}>{label}</div>)}</>}
       <p>Mantenha o Studio e esta janela abertos.</p>
     </div>:<>

@@ -846,7 +846,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     if(validTiming(next,duration))changeImage(g.index,next);
   }
   function picture(file:string){
-    if(/\.(mp4|mov)$/i.test(file))return <b>▶ </b>;
+    if(/\.(mp4|mov|webm)$/i.test(file))return <b>▶ </b>;
     return <img key={file} loading="lazy" alt={file} src={studio+"/images/"+encodeURIComponent(intentionId)+"/"+encodeURIComponent(file)}
       onError={e=>{e.currentTarget.hidden=true;e.currentTarget.parentElement?.setAttribute("data-missing","true");}}/>;
   }

@@ -52,6 +52,7 @@ export class RenderCache {
   }
 
   async stage(id, label, inputs, file, produce, validate) {
+    this.progress = undefined;
     this.currentStage = label;
     const start = Date.now();
     const signature = fingerprint({inputs,recipe:String(produce),validation:String(validate)});
@@ -85,6 +86,7 @@ export class RenderCache {
     const ms = Date.now()-start;
     const status = reused ? "♻️ Reutilizado" : "✅ Gerado";
     this.log(status+" · "+label+" ("+ms+" ms)");
+    this.progress = undefined;
     this.currentStage = null;
     this.stages.push({label:status+" · "+label,ms,reused});
     return this.#entries[id].sha256;
