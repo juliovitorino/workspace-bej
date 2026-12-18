@@ -179,12 +179,18 @@ export function RecordingStudio(){
       }).catch(()=>{if(active)setHistoryError(true);});
     }
     refresh();
+    function synced(){
+      refresh();
+      void listScripts().then(rows=>{if(active)setItems(rows);}).catch(e=>{if(active)setError(message(e));});
+    }
+    window.addEventListener("bej-recording-synced",synced);
     window.addEventListener("focus",refresh);
     window.addEventListener("bej-take-edited",refresh);
     const channel=typeof BroadcastChannel==="function"?new BroadcastChannel("bej-take-edited"):null;
     if(channel)channel.onmessage=refresh;
     return ()=>{
       active=false;
+      window.removeEventListener("bej-recording-synced",synced);
       window.removeEventListener("focus",refresh);
       window.removeEventListener("bej-take-edited",refresh);
       channel?.close();

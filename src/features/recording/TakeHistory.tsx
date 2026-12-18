@@ -1,3 +1,5 @@
+import {openRecordingStore} from "./recordingStore";
+import {recordingId,changedClocks,dateFields} from "./recordingSync";
 import {listScripts} from "./library";
 import {useEffect,useRef,useState} from "react";
 import {referenceFrom,type Script} from "./scripts";
@@ -24,12 +26,7 @@ export function belongsTo(take:TakeInfo,script:Script){
 type Entry=TakeInfo & {dates:Dates};
 
 async function historyTransaction<T>(write:boolean,run:(store:IDBObjectStore,done:(value:T)=>void)=>void){
-  const db=await new Promise<IDBDatabase>((resolve,reject)=>{
-    const req=indexedDB.open("bej-recording-history",1);
-    req.onupgradeneeded=()=>req.result.createObjectStore("takes",{keyPath:"id"});
-    req.onerror=()=>reject(req.error);
-    req.onsuccess=()=>resolve(req.result);
-  });
+  const db=await openRecordingStore("takes");
   try{
     return await new Promise<T>((resolve,reject)=>{
       const tx=db.transaction("takes",write?"readwrite":"readonly");
@@ -46,7 +43,7 @@ export function registerTake(info:TakeInfo){
   return historyTransaction<void>(true,(store,done)=>{
     const req=store.get(info.id);
     req.onsuccess=()=>{
-      if(!req.result)store.add({...info,dates:{}});
+      if(!req.result)store.add({...info,uid:recordingId(),dates:{},clocks:{}});
       done();
     };
   });
@@ -97,6 +94,7 @@ export async function markEdited(id:string,editedAt:number,project:string){
 
 function Publication({entry,scheduled}:{entry:Entry;scheduled?:string}){
   const [dates,setDates]=useState(entry.dates);
+  const saved=useRef(entry.dates);
   const [status,setStatus]=useState("");
   const [dirty,setDirty]=useState(false);
   const [saving,setSaving]=useState(false);
@@ -108,10 +106,14 @@ function Publication({entry,scheduled}:{entry:Entry;scheduled?:string}){
         const req=store.get(entry.id);
         req.onsuccess=()=>{
           if(!req.result)return store.transaction.abort();
-          store.put({...req.result,dates});done();
+          const current=req.result;
+          const next:Dates={...current.dates};
+          for(const key of dateFields)if(dates[key]!==saved.current[key])next[key]=dates[key];
+          const clocks=changedClocks<Dates>(current.dates,next,dateFields,current.clocks);
+          store.put({...current,dates:next,clocks});done();
         };
       });
-      setDirty(false);setStatus("Datas salvas.");
+      saved.current=dates;setDirty(false);setStatus("Datas salvas.");
     }catch{setStatus("Falha ao salvar. Tente novamente.");}
     finally{setSaving(false);}
   }}>

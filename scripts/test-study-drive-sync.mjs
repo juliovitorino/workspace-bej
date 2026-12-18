@@ -445,3 +445,53 @@ try {
   assert.equal(storage.totalSeconds(remote.study.studyData),10800000);
   console.log('PASS 3000 hours transferred via compact Drive payload');
 } finally { globalThis.fetch = originalFetch; }
+
+{
+  const studio=load("src/features/recording/recordingSync.ts");
+  const uid="43000c5c-4017-48ab-981f-c22ecbc9fd85";
+  const takeId="2eaad450-4ff7-4293-ba7c-031603c89283";
+  const script={uid,title:"Pílula",text:"Hello".repeat(1200),wpm:130,created:10,updated:10,clocks:{}};
+  const take={uid:takeId,scriptUid:uid,started:15,name:"video.mp4",title:"Pílula",dates:{},clocks:{}};
+  const a={version:1,deleted:[],scripts:[{...script,text:"New text",updated:40,clocks:{text:40}}],
+    takes:[{...take,editedAt:60,dates:{youtube:"2026-12-20"},clocks:{youtube:70}}]};
+  const b={version:1,deleted:[],scripts:[{...script,scheduled:"2026-12-25",updated:50,clocks:{scheduled:50}}],
+    takes:[{...take,dates:{instagram:"2026-12-23"},clocks:{instagram:80}}]};
+  const local={...mobileSnapshot,recording:a},remote={...desktopSnapshot,recording:b};
+  try{
+    let uploaded;
+    const file={name:"bej-study-"+remote.deviceId+".json",id:"studio"};
+    globalThis.fetch=async(url,init={})=>{
+      if(init.method==="PATCH"){uploaded=init.body;return new Response("{}");}
+      return new Response(uploaded);
+    };
+    await sync.uploadSnapshot("mock","folder",[file],remote);
+    const received=await sync.readSyncFile("mock",file);
+    assert.deepEqual(received.recording,studio.validateRecording(b));
+  }finally{globalThis.fetch=originalFetch;}
+  const result=sync.combineSyncFiles(local,[remote,remote]).recording;
+  assert.deepEqual(result,sync.combineSyncFiles(remote,[local]).recording);
+  assert.deepEqual(studio.mergeRecording(result,result),result);
+  assert.equal(result.scripts[0].text,"New text");
+  assert.equal(result.scripts[0].scheduled,"2026-12-25");
+  assert.equal(result.takes[0].editedAt,60);
+  assert.deepEqual(result.takes[0].dates,{youtube:"2026-12-20",instagram:"2026-12-23"});
+  const clear=structuredClone(result);
+  delete clear.scripts[0].scheduled;
+  clear.scripts[0].clocks.scheduled=100;
+  clear.scripts[0].updated=100;
+  clear.takes[0].dates.youtube="";
+  clear.takes[0].clocks.youtube=100;
+  const replay=studio.mergeRecording(clear,result);
+  assert.equal(replay.scripts[0].scheduled,undefined);
+  assert.equal(replay.takes[0].dates.youtube,"");
+  const deleted={...studio.emptyRecording(),deleted:[{uid,deleted:110}]};
+  const after=studio.mergeRecording(studio.mergeRecording(result,deleted),a);
+  assert.equal(after.scripts.length,0);
+  assert.equal(after.takes.length,1);
+  assert.throws(()=>studio.validateRecording({...a,scripts:[script,script]}));
+  assert.throws(()=>studio.validateRecording({...b,takes:[{...take,dates:{youtube:"bad"}}]}));
+  const backup=storage.serializeStudyBackup({...local.study,recording:result});
+  assert.deepEqual(storage.parseStudyBackup(backup).recording,JSON.parse(JSON.stringify(result)));
+  assert.deepEqual(sync.combineSyncFiles(local,[desktopSnapshot]).recording,studio.validateRecording(a));
+  console.log("PASS Recording Studio backups, concurrent changes, clearing, legacy imports and deletion replay");
+}
