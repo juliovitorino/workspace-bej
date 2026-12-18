@@ -49,3 +49,11 @@ test("optional publishing date survives JSON and rejects invalid calendar dates"
  assert.equal(validScript({...script,scheduled:"2027-02-29"}),false);
  assert.equal(validScript({...script,scheduled:"2028-02-29"}),true);
 });
+
+test("planned ideas survive JSON backup with or without a date",()=>{
+ const idea={title:"Pílula",text:"",wpm:130};
+ const items=[idea,{...idea,scheduled:"2026-12-26"}];
+ assert.deepEqual(parseScripts("ideas.json",serialize(items)),items);
+ assert.equal(validScript({...idea,title:"  "}),false);
+ assert.equal(validScript({...idea,text:undefined}),false);
+});

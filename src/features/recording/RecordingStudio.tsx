@@ -48,7 +48,7 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
   const [pasteHint,setPasteHint]=useState("");
   const referenceUuid=referenceFrom(reference);
   const invalid=!!reference.trim()&&!referenceUuid;
-  const draft={title,text,scheduled:scheduled||undefined,wpm:Number(rate),referenceUuid,referenceId:reference.trim()||undefined};
+  const draft={title,text:text.trim()?text:"",scheduled:scheduled||undefined,wpm:Number(rate),referenceUuid,referenceId:reference.trim()||undefined};
   function updateReference(value:string){
     setReference(value);
     setPasteHint("");
@@ -141,9 +141,9 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
             onClick={pasteScript}><ReferenceIcon paste/></button>
         </div>
         {bodyHint&&<small role="status">{bodyHint}</small>}
-        <textarea id="rs-script-text" ref={body} required disabled={saving} value={text}
+        <textarea id="rs-script-text" ref={body} disabled={saving} value={text}
           onChange={e=>{setText(e.target.value);setBodyHint("");}}
-          placeholder="Escreva ou cole o roteiro completo aqui."/>
+          placeholder="Deixe em branco para salvar apenas a ideia."/>
       </div>
       <div className="rs-row">
         <label className="rs-rate">Palavras por minuto
@@ -154,7 +154,7 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
       {error&&<div role="alert">{error}</div>}
       <div className="rs-actions">
         <button type="button" disabled={saving} onClick={cancel}>Cancelar</button>
-        <button className="rs-primary" disabled={saving||invalid||!validScript(draft)}>{saving?"Salvando…":"Salvar roteiro"}</button>
+        <button className="rs-primary" disabled={saving||invalid||!validScript(draft)}>{saving?"Salvando…":text.trim()?"Salvar roteiro":"Salvar ideia"}</button>
       </div>
     </form>
   </dialog>;
@@ -277,17 +277,17 @@ export function RecordingStudio(){
             {item.referenceUuid?<span>ID · {item.referenceId??item.referenceUuid}</span>:<><ReferenceIcon/> ID</>}
           </button>
         </div>
-        <p>{item.text.slice(0,250)}</p>
+        <p>{item.text.trim() ? item.text.slice(0,250) : "Ideia planejada · roteiro pendente"}</p>
         <Metrics {...item}/>
         {item.scheduled&&<strong>Publicação prevista · {item.scheduled.split("-").reverse().join("/")}</strong>}
         <strong>Última gravação · {historyError?"Histórico indisponível":latest?new Date(latest.started).toLocaleString("pt-BR"):"Sem registro"}</strong>
         <strong>Última edição do vídeo · {historyError?"Histórico indisponível":edited?new Date(edited).toLocaleString("pt-BR"):"Sem registro"}</strong>
-        <button type="button" className="rs-primary" onClick={()=>setPreview(item)}>Preparar gravação</button>
+        <button type="button" className="rs-primary" disabled={!item.text.trim()} onClick={()=>setPreview(item)}>Preparar gravação</button>
         <button type="button" onClick={()=>setHistory(item)}>Histórico de tomadas</button>
         <div className="rs-actions">
           <button disabled={busy} onClick={()=>setEditor(item)}>Editar</button>
           <button disabled={busy} onClick={()=>run(()=>addScripts([{...item,title:item.title+" (cópia)"}]),"Cópia criada.")}>Duplicar</button>
-          <button disabled={busy} aria-label={"Exportar TXT de "+item.title} onClick={()=>download([item],item.title,true)}>TXT</button>
+          <button disabled={busy||!item.text.trim()} aria-label={"Exportar TXT de "+item.title} onClick={()=>download([item],item.title,true)}>TXT</button>
           <button disabled={busy} aria-label={"Exportar JSON de "+item.title} onClick={()=>download([item],item.title)}>JSON</button>
           <button disabled={busy} className="rs-delete" onClick={()=>{
             if(window.confirm("Excluir o roteiro “"+item.title+"” deste navegador?"))

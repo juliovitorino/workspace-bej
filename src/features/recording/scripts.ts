@@ -1,5 +1,5 @@
 export type ScriptContent = { scheduled?: string; title: string; text: string; wpm: number; referenceId?: string; referenceUuid?: string };
-export type Script = ScriptContent & { id: number; updated: number };
+export type Script = ScriptContent & { id: number; created?: number; clocks?: Partial<Record<"text", number>>; updated: number };
 export const defaultWpm = 130;
 
 export function measure(text: string, wpm: number) {
@@ -36,7 +36,7 @@ export function scriptContent({title,text,wpm,scheduled,referenceId,referenceUui
 export function validScript(value: unknown): value is ScriptContent {
   const item = value as Partial<ScriptContent> | null;
   return !!item && typeof item.title === "string" && !!item.title.trim() &&
-    typeof item.text === "string" && !!item.text.trim() &&
+    typeof item.text === "string" && (item.text==="" || !!item.text.trim()) &&
     (item.scheduled===undefined || (typeof item.scheduled==="string" &&
       /^\d{4}-\d{2}-\d{2}$/.test(item.scheduled) && Number.isFinite(Date.parse(item.scheduled)) &&
       new Date(item.scheduled).toISOString().slice(0,10)===item.scheduled)) &&
