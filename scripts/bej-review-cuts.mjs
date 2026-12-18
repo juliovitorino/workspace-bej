@@ -1,3 +1,6 @@
+import {mkdtemp, rm, writeFile} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
 import {execFile} from "node:child_process";
 import {promisify} from "node:util";
 
@@ -26,6 +29,29 @@ export function reviewCuts(approved, scissors, duration) {
   return result;
 }
 
+// Limit FFmpeg expression depth while retaining the original short sums.
+function sum(terms) {
+  if (terms.length <= 32) return terms.join("+") || "0";
+  const mid = Math.floor(terms.length / 2);
+  return "(" + sum(terms.slice(0, mid)) + ")+(" + sum(terms.slice(mid)) + ")";
+}
+
+// Large filter graphs can exceed the Windows process command line limit.
+export async function withReviewGraph(args, render) {
+  const index = args.indexOf("-filter_complex");
+  if (index < 0 || args[index + 1].length < 24000) return render(args);
+  const dir = await mkdtemp(join(tmpdir(), "bej-cuts-"));
+  try {
+    const file = join(dir, "graph.txt");
+    await writeFile(file, args[index + 1]);
+    const shortArgs = [...args];
+    shortArgs.splice(index, 2, "-filter_complex_script", file);
+    return await render(shortArgs);
+  } finally {
+    await rm(dir, {recursive:true, force:true});
+  }
+}
+
 export function reviewCutArgs(source, destination, cuts, duration, fps) {
   const keep = [];
   let cursor = 0;
@@ -41,8 +67,8 @@ export function reviewCutArgs(source, destination, cuts, duration, fps) {
   // Final editor uses FFprobe timestamps with microsecond precision. Align
   // comparisons at the same resolution and preserve variable presentation times.
   const boundary=t=>fps?t:Math.max(0,t-0.00000051).toFixed(8);
-  const removed = cuts.map(c => "gte(t,"+boundary(c.startSeconds)+")*lt(t,"+boundary(c.endSeconds)+")").join("+");
-  const elapsed = cuts.map(c => "gte(T,"+boundary(c.endSeconds)+")*"+(c.endSeconds-c.startSeconds)).join("+");
+  const removed = sum(cuts.map(c => "gte(t,"+boundary(c.startSeconds)+")*lt(t,"+boundary(c.endSeconds)+")"));
+  const elapsed = sum(cuts.map(c => "gte(T,"+boundary(c.endSeconds)+")*"+(c.endSeconds-c.startSeconds)));
   const filters = [
     "[0:v]select='not("+removed+")',settb=AVTB,setpts='PTS-round(("+elapsed+")/TB)'"+(fps?",fps="+fps:"")+"[v]",
     ...keep.map(([start,end],i) => "[0:a]atrim=start="+start+":end="+end+",asetpts=PTS-STARTPTS[a"+i+"]"),
