@@ -74,6 +74,7 @@ interface Production {
   revision?: number;
   cuts?: VideoProject["cuts"];
   localVideoFilename?: string;
+  visualEffects?:VideoProject["visualEffects"];
   transitionClips?:VideoProject["transitionClips"];
   zoomClips?:VideoProject["zoomClips"];
   imageOverlays?: VideoImageOverlay[];
@@ -332,6 +333,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [usagePatternStart, setUsagePatternStart] = useState(0);
   const [usagePatternStartText, setUsagePatternStartText] = useState("00:00");
   const [usagePatternDuration, setUsagePatternDuration] = useState(5);
+  const [visualEffects,setVisualEffects]=useState<NonNullable<VideoProject["visualEffects"]>>([]);
   const [transitionClips,setTransitionClips]=useState<NonNullable<VideoProject["transitionClips"]>>([]);
   const [zoomClips,setZoomClips]=useState<NonNullable<VideoProject["zoomClips"]>>([]);
   const [imageOverlays, setImageOverlays] = useState<VideoImageOverlay[]>([]);
@@ -738,7 +740,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       usagePatternLocked,usagePattern,
       usagePatternStart,
       usagePatternDuration,
-      transitionClips,zoomClips,imageOverlays,
+      visualEffects,transitionClips,zoomClips,imageOverlays,
       textOverlays,
       ...safeAreaForRender,
       timelineCuts: validCuts,
@@ -776,7 +778,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     setUsagePatternStart(entry.usagePatternStart ?? 0);
     setUsagePatternStartText(formatMinutesSeconds(entry.usagePatternStart ?? 0));
     setUsagePatternDuration(entry.usagePatternDuration ?? 5);
-    setTransitionClips(entry.transitionClips??[]);setZoomClips(entry.zoomClips??[]);loadBrolls(entry.imageOverlays ?? []);
+    setVisualEffects(entry.visualEffects??[]);setTransitionClips(entry.transitionClips??[]);setZoomClips(entry.zoomClips??[]);loadBrolls(entry.imageOverlays ?? []);
     setTextOverlays(entry.textOverlays ?? []);
     setSubtitleSafeArea(entry.subtitleSafeArea ?? {preset:"legacy",bottomPercent:13});
     setTimelineCuts(entry.timelineCuts ?? []);
@@ -859,7 +861,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       if(importedCues.some(cue=>!cue.text.trim())){setError("Há legendas importadas vazias. Revise o JSON antes de gerar.");return;}
       setGenerating(true);setTimings(null);setError("");setMessage("Renderizando diretamente com as legendas revisadas do JSON, sem Whisper...");
       try{
-        const response=await requestReviewedRender(true,{forceRender,intentionId,script,cues:importedCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,transitionClips,zoomClips,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,edgeFades,finalMarks,silenceSettings,silenceReview,skipSilenceCuts});
+        const response=await requestReviewedRender(true,{forceRender,intentionId,script,cues:importedCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,visualEffects,transitionClips,zoomClips,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,edgeFades,finalMarks,silenceSettings,silenceReview,skipSilenceCuts});
         const result:{ok?:boolean;file?:string;note?:string;error?:string;summary?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização com legendas importadas.");
         setTimings(result.timings??null);
@@ -880,7 +882,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ forceRender, intentionId, script, customCuts:selections.length?customCuts:"", selections, usagePattern, usagePatternStart, usagePatternDuration, transitionClips,zoomClips,imageOverlays, textOverlays, ...safeAreaForRender, timelineCuts, finalManualCuts, edgeFades, finalMarks, silenceSettings, reviewSubtitles,silenceReview,skipSilenceCuts })
+        body: JSON.stringify({ forceRender, intentionId, script, customCuts:selections.length?customCuts:"", selections, usagePattern, usagePatternStart, usagePatternDuration, visualEffects,transitionClips,zoomClips,imageOverlays, textOverlays, ...safeAreaForRender, timelineCuts, finalManualCuts, edgeFades, finalMarks, silenceSettings, reviewSubtitles,silenceReview,skipSilenceCuts })
       });
       const result: { ok?: boolean; review?: boolean; cues?: SubtitleCue[]; previewUrl?: string; error?: string; file?: string; note?: string; summary?:string;timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
@@ -939,7 +941,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     if(!subtitleCues.length)return;
     setGenerating(true);setTimings(null);setError("");setMessage("Renderizando com as legendas revisadas (sem repetir Whisper)...");
     try{
-      const response=await requestReviewedRender(editingImportedSubtitles,{forceRender,intentionId,script,cues:subtitleCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,transitionClips,zoomClips,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,edgeFades,finalMarks,silenceSettings,silenceReview,skipSilenceCuts});
+      const response=await requestReviewedRender(editingImportedSubtitles,{forceRender,intentionId,script,cues:subtitleCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,visualEffects,transitionClips,zoomClips,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,edgeFades,finalMarks,silenceSettings,silenceReview,skipSilenceCuts});
       const result:{ok?:boolean;file?:string;error?:string;corrections?:string;summary?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
       try{persistCorrectedSubtitles(subtitleCues);}catch(error){
@@ -1000,7 +1002,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       ?importedSubtitleReview:subtitleCues.length?subtitleCues:importedSubtitleReview??entry?.correctedSubtitles;
     const data={
       ...entry,...identity(entry),intentionId,title:title.trim(),script,customCuts,usagePattern,usagePatternStart,
-      usagePatternLocked,usagePatternDuration,transitionClips,zoomClips,imageOverlays,textOverlays,subtitleSafeArea:horizontal?undefined:subtitleSafeArea,
+      usagePatternLocked,usagePatternDuration,visualEffects,transitionClips,zoomClips,imageOverlays,textOverlays,subtitleSafeArea:horizontal?undefined:subtitleSafeArea,
       timelineCuts:validCuts,finalManualCuts,edgeFades,finalMarks,silenceSettings,silenceReview,skipSilenceCuts,correctedSubtitles
     };
     if(!entry||Object.entries(data).some(([key,value])=>JSON.stringify(value)!==JSON.stringify(entry[key as keyof Production]))){
@@ -1042,7 +1044,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       setUsagePatternStart(incoming.usagePatternStart ?? 0);
       setUsagePatternStartText(formatMinutesSeconds(incoming.usagePatternStart ?? 0));
       setUsagePatternDuration(incoming.usagePatternDuration ?? 5);
-      setTransitionClips(incoming.transitionClips??[]);setZoomClips(incoming.zoomClips??[]);loadBrolls(incoming.imageOverlays ?? []);
+      setVisualEffects(incoming.visualEffects??[]);setTransitionClips(incoming.transitionClips??[]);setZoomClips(incoming.zoomClips??[]);loadBrolls(incoming.imageOverlays ?? []);
       setTextOverlays(incoming.textOverlays ?? []);
     setSubtitleSafeArea(incoming.subtitleSafeArea ?? {preset:"legacy",bottomPercent:13});
       setTimelineCuts(incoming.timelineCuts ?? []);
@@ -1102,7 +1104,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
           <button type="button" className="secondary-button" disabled={generating||transcribingOriginal}
             onClick={()=>setEditorOpen("original")}>Abrir editor visual (experimental)</button>
-          {editorOpen==="original"&&<FinalCutEditor original onSettings={setSilenceSettings} onSkipSilences={setSkipSilenceCuts} onEdges={setEdgeFades} onMarks={setFinalMarks} intentionId={intentionId} onSilences={setSilenceReview} onArea={setSubtitleSafeArea} onImages={(images,clips,transitions)=>{setImageOverlays(images);setZoomClips(clips);setTransitionClips(transitions);}} onJson={exportJson}
+          {editorOpen==="original"&&<FinalCutEditor original onSettings={setSilenceSettings} onSkipSilences={setSkipSilenceCuts} onEdges={setEdgeFades} onMarks={setFinalMarks} intentionId={intentionId} onSilences={setSilenceReview} onArea={setSubtitleSafeArea} onImages={(images,clips,transitions,effects)=>{setVisualEffects(effects);setImageOverlays(images);setZoomClips(clips);setTransitionClips(transitions);}} onJson={exportJson}
             onReview={patch=>{
               if(patch.usagePattern!==undefined)setUsagePattern(patch.usagePattern);
               if(patch.usagePatternLocked!==undefined)setUsagePatternLocked(patch.usagePatternLocked);
@@ -1121,7 +1123,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               if(patch.textOverlays)setTextOverlays(patch.textOverlays);
               if(patch.imageOverlays)setImageOverlays(patch.imageOverlays);
             }}
-            project={{title,script,subtitleSafeArea,transitionClips,zoomClips,imageOverlays,textOverlays,usagePatternLocked,usagePattern,usagePatternStart,usagePatternDuration,
+            project={{title,script,subtitleSafeArea,visualEffects,transitionClips,zoomClips,imageOverlays,textOverlays,usagePatternLocked,usagePattern,usagePatternStart,usagePatternDuration,
               correctedSubtitles:editingImportedSubtitles?subtitleCues:importedSubtitleReview??subtitleCues,
               edgeFades,finalMarks,timelineCuts,finalManualCuts,customCuts,silenceSettings,silenceReview,skipSilenceCuts,
               cuts:relevant.find(item=>item.id===selectedId)?.cuts,
@@ -1162,7 +1164,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <p>{horizontal ? "Cole o roteiro do vídeo horizontal ou gere um roteiro a partir da gravação com Whisper." : "Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção."}</p>
         <label htmlFor="bej-video-existing">{horizontal ? "Produções deste vídeo" : "Produções desta intenção"}</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
-          if (!event.target.value) { draftIdentity.current=null; resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);setImportedSubtitleReview(null);setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false);setSilenceReview(undefined); setCustomCuts(""); setUsagePatternLocked(false); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setTransitionClips([]);setZoomClips([]);loadBrolls([]); setTextOverlays([]); setSubtitleSafeArea({preset:"universal",bottomPercent:25}); setTimelineCuts([]); setEdgeFades(undefined);setFinalMarks(undefined);setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
+          if (!event.target.value) { draftIdentity.current=null; resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);setImportedSubtitleReview(null);setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false);setSilenceReview(undefined); setCustomCuts(""); setUsagePatternLocked(false); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setVisualEffects([]);setTransitionClips([]);setZoomClips([]);loadBrolls([]); setTextOverlays([]); setSubtitleSafeArea({preset:"universal",bottomPercent:25}); setTimelineCuts([]); setEdgeFades(undefined);setFinalMarks(undefined);setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
         }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
           <option value="">Nova produção</option>

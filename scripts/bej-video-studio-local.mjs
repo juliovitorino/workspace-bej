@@ -1,3 +1,4 @@
+import {validateEffects,effectProtection,renderEffects} from "./bej-effects.mjs";
 import {transitionRanges,linkedClips,linkedSpans,linkedFields,transition,transitionPlan,validateEdges,validateTransitionClips} from "./bej-transitions.mjs";
 import {transitionArgs,clipFilters} from "./bej-transition-render.mjs";
 import {validateMotion,validateZooms} from "./bej-motion.mjs";
@@ -334,6 +335,12 @@ async function renderIntermediates(x){
  const {id,preview,subtitles,scriptFile,cues,overlays,textOverlays=[],pattern,patternStart,patternDuration,customCuts,timelineCuts,silence,skipSilenceCuts,approvedFile,manuallyCut,subtitleSafeArea}=x;
  const format=id.startsWith("video-")?"16:9":"9:16";
  const duration=await videoDuration(preview);
+ const visualEffects=validateEffects(x.visualEffects,duration);
+ const look={
+  recording:renderEffects(visualEffects,"recording"),
+  media:renderEffects(visualEffects,"media"),
+  frame:renderEffects(visualEffects,"frame")
+ };
  const transitionClips=validateTransitionClips(x.transitionClips,duration);
  const project={correctedSubtitles:cues,imageOverlays:overlays,textOverlays,transitionClips};
  const transitions=clipFilters([...transitionClips,...linkedClips(project,duration)]);
@@ -399,12 +406,12 @@ async function renderIntermediates(x){
  for(const {file,protectFromSilenceCuts,timelineLocked,timelineEnabled,...visual} of overlays)media.push({...visual,content:await cache.hash(file)});
  const composition="Intermediário 1 · "+format+" · B-roll, textos e legendas";
  const composed=await cache.stage("composition",composition,{
-  version:1,source:await cache.hash(preview),format,captions,media,textOverlays,zooms,transitions,
+  version:1,source:await cache.hash(preview),format,captions,media,textOverlays,zooms,transitions,look,
   area:textOverlays.length?subtitleSafeArea:null,algorithm:[String(imageRenderArgs),String(motionFilter),String(writeTextOverlaysAss)]
  },first,async tmp=>{
   copyFileSync(ass,subtitles);
   const phraseFile=textOverlays.length?writeTextOverlaysAss(id,textOverlays,subtitleSafeArea,duration):null;
-  const args=imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions,duration);
+  const args=imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions,duration,look);
   const estimate=x.imported&&format==="9:16";
   if(estimate)args.splice(4,0,"-progress","pipe:2");
   const start=Date.now();
@@ -426,7 +433,7 @@ async function renderIntermediates(x){
  const protectedRanges=union([
   ...overlays.filter(v=>v.protectFromSilenceCuts!==false)
     .map(v=>({start:v.startSeconds,end:v.startSeconds+v.durationSeconds})),
-  ...transitionRanges(project,duration)
+  ...effectProtection(visualEffects),...transitionRanges(project,duration)
  ],duration);
  const ranges=remapImages(protectedRanges.map(({start,end})=>({startSeconds:start,durationSeconds:end-start})),cuts)
    .map(({startSeconds,durationSeconds})=>({startSeconds,durationSeconds}));
@@ -482,15 +489,16 @@ async function assertVideoStream(file,label){
   throw Error(label+" não contém faixa de vídeo. Processamento interrompido para evitar gerar MP4 somente com áudio.");
  }
 }
-function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transitions,duration){
- const camera=zooms.map(z=>motionFilter(z,true)).join("");
+function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transitions,duration,look){
+ const suffix=filter=>filter?","+filter:"";
+ const camera=zooms.map(z=>motionFilter(z,true)).join("")+suffix(look.recording);
  const args=["-hide_banner","-loglevel","error","-y","-nostdin","-i",source];
  const horizontal=intentionId.startsWith("video-");
  const canvasW=horizontal?1920:1080,canvasH=horizontal?1080:1920;
  const base="scale="+canvasW+":"+canvasH+":force_original_aspect_ratio=decrease,pad="+canvasW+":"+canvasH+":(ow-iw)/2:(oh-ih)/2,setsar=1";
- const captions="ass=videos/"+intentionId+"/work/.pilula-legendas.ass"+(phraseFile?","+assFilterArgument(phraseFile):"");
+ const captions=(look.media?look.media+",":"")+"ass=videos/"+intentionId+"/work/.pilula-legendas.ass"+(phraseFile?","+assFilterArgument(phraseFile):"");
  if(overlays.length===0&&!transitions.video){
-  args.push("-vf",base+",format=yuv420p"+camera+","+captions,"-map","0:v:0");
+  args.push("-vf",base+",format=yuv420p"+camera+","+captions+suffix(look.frame),"-map","0:v:0");
  }else{
   // Composite first, then burn subtitles so split-screen panels cannot hide them.
   const filters=["[0:v]"+base+",format=yuv420p"+camera+"[v0]"];
@@ -566,7 +574,7 @@ function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transition
     current="ov"+i;
    }
   }
-  filters.push("["+current+"]"+captions+",format=yuv420p"+transitions.video+"[final]");
+  filters.push("["+current+"]"+captions+",format=yuv420p"+transitions.video+suffix(look.frame)+"[final]");
   args.push("-filter_complex",filters.join(";"),"-map","[final]");
  }
  if(transitions.audio)args.push("-af",transitions.audio);
@@ -1108,7 +1116,7 @@ const server=createServer(async(req,res)=>{
     if(!visual)writeFileSync(draftFile,JSON.stringify(corrected,null,2)+"\n","utf-8");
     writeFileSync(scriptFile,data.script,"utf-8");
     const silence=data.silenceSettings??state?.silenceSettings??{minSilence:0.55,minCut:2,margin:0.30};
-    await renderIntermediates({cache,transitionClips:data.transitionClips??state?.transitionClips,zoomClips:data.zoomClips??state?.zoomClips,finalMarks:data.finalMarks,silenceReview:data.silenceReview,
+    await renderIntermediates({cache,visualEffects:data.visualEffects??state?.visualEffects,transitionClips:data.transitionClips??state?.transitionClips,zoomClips:data.zoomClips??state?.zoomClips,finalMarks:data.finalMarks,silenceReview:data.silenceReview,
       id:data.intentionId,preview:reviewSource,subtitles,scriptFile,cues:corrected,overlays,textOverlays,
       pattern:usagePattern,patternStart:usagePatternStart,patternDuration:usagePatternDuration,
       customCuts:data.customCuts??state?.customCuts,timelineCuts:cuts,silence,
@@ -1157,7 +1165,7 @@ const server=createServer(async(req,res)=>{
    if(req.url==="/save-subtitles"){res.end(JSON.stringify({ok:true,saved:true}));return;}
    if(!state.silenceSettings)throw Error("Revisão antiga: transcreva novamente.");
     writeFileSync(scriptFile,state.script,"utf-8");
-    await renderIntermediates({cache,transitionClips:data.transitionClips??state.transitionClips,zoomClips:data.zoomClips??state.zoomClips,finalMarks:data.finalMarks,silenceReview:data.silenceReview,id:data.intentionId,preview,subtitles,scriptFile,cues:corrected,overlays:validateImageOverlays({intentionId:data.intentionId,imageOverlays:data.imageOverlays!==undefined?data.imageOverlays:state.imageOverlays}),textOverlays:validateTextOverlays({textOverlays:data.textOverlays??state.textOverlays}),pattern:data.usagePattern??state.usagePattern,
+    await renderIntermediates({cache,visualEffects:data.visualEffects??state.visualEffects,transitionClips:data.transitionClips??state.transitionClips,zoomClips:data.zoomClips??state.zoomClips,finalMarks:data.finalMarks,silenceReview:data.silenceReview,id:data.intentionId,preview,subtitles,scriptFile,cues:corrected,overlays:validateImageOverlays({intentionId:data.intentionId,imageOverlays:data.imageOverlays!==undefined?data.imageOverlays:state.imageOverlays}),textOverlays:validateTextOverlays({textOverlays:data.textOverlays??state.textOverlays}),pattern:data.usagePattern??state.usagePattern,
       patternStart:data.usagePatternStart??state.usagePatternStart,patternDuration:data.usagePatternDuration??state.usagePatternDuration,
       customCuts:data.customCuts??state.customCuts,timelineCuts:validateTimelineCuts(data.timelineCuts??state.timelineCuts),silence:data.silenceSettings??state.silenceSettings,skipSilenceCuts:data.skipSilenceCuts===true,approvedFile,manuallyCut,subtitleSafeArea:data.subtitleSafeArea??state.subtitleSafeArea});
     const youtube=await publishYoutubeVideo(data.intentionId,data.finalManualCuts,cache,data.finalMarks,data.edgeFades);
@@ -1258,13 +1266,13 @@ const server=createServer(async(req,res)=>{
     renameSync(preview+".tmp",preview);
    }
    copyFileSync(transcript,cuesFile);
-   writeFileSync(reviewState,JSON.stringify({script:data.script,transitionClips:data.transitionClips,zoomClips:data.zoomClips,imageOverlays:imageOverlays.map(({file,...item})=>item),textOverlays,usagePattern:data.usagePattern||"",usagePatternStart:data.usagePatternStart||0,usagePatternDuration:data.usagePatternDuration||0,silenceSettings:silence,skipSilenceCuts:data.skipSilenceCuts===true,customCuts:data.customCuts||"",timelineCuts,subtitleSafeArea:data.subtitleSafeArea,sourceHash:await cache.hash(input),previewHash:await cache.hash(source),inputSize:stat.size,inputMtime:stat.mtimeMs,preparationStages:stages,preparationMs:Date.now()-productionStarted},null,2),"utf-8");
+   writeFileSync(reviewState,JSON.stringify({script:data.script,visualEffects:data.visualEffects,transitionClips:data.transitionClips,zoomClips:data.zoomClips,imageOverlays:imageOverlays.map(({file,...item})=>item),textOverlays,usagePattern:data.usagePattern||"",usagePatternStart:data.usagePatternStart||0,usagePatternDuration:data.usagePatternDuration||0,silenceSettings:silence,skipSilenceCuts:data.skipSilenceCuts===true,customCuts:data.customCuts||"",timelineCuts,subtitleSafeArea:data.subtitleSafeArea,sourceHash:await cache.hash(input),previewHash:await cache.hash(source),inputSize:stat.size,inputMtime:stat.mtimeMs,preparationStages:stages,preparationMs:Date.now()-productionStarted},null,2),"utf-8");
    saveLastExecution(data.intentionId,stages,"awaiting-subtitle-review");
 
    res.end(JSON.stringify({ok:true,review:true,cues:JSON.parse(readFileSync(cuesFile,"utf-8")),previewUrl:"/subtitle-preview/"+data.intentionId,note:"Revise as legendas e confirme a renderização."}));
    return;
   }
-  await renderIntermediates({cache,transitionClips:data.transitionClips,zoomClips:data.zoomClips,finalMarks:data.finalMarks,silenceReview:data.silenceReview,transcript,id:data.intentionId,preview:source,subtitles,scriptFile,cues:JSON.parse(readFileSync(transcript,"utf-8")),overlays:imageOverlays,textOverlays,pattern:data.usagePattern,patternStart:data.usagePatternStart,patternDuration:data.usagePatternDuration,customCuts:data.customCuts,timelineCuts,silence,skipSilenceCuts:data.skipSilenceCuts===true,approvedFile,manuallyCut,subtitleSafeArea:data.subtitleSafeArea});
+  await renderIntermediates({cache,visualEffects:data.visualEffects,transitionClips:data.transitionClips,zoomClips:data.zoomClips,finalMarks:data.finalMarks,silenceReview:data.silenceReview,transcript,id:data.intentionId,preview:source,subtitles,scriptFile,cues:JSON.parse(readFileSync(transcript,"utf-8")),overlays:imageOverlays,textOverlays,pattern:data.usagePattern,patternStart:data.usagePatternStart,patternDuration:data.usagePatternDuration,customCuts:data.customCuts,timelineCuts,silence,skipSilenceCuts:data.skipSilenceCuts===true,approvedFile,manuallyCut,subtitleSafeArea:data.subtitleSafeArea});
   const youtube=await publishYoutubeVideo(data.intentionId,data.finalManualCuts,cache,data.finalMarks,data.edgeFades);
   const finalFile=previewSeconds>0?join(work,"pilula-teste.mp4"):output;
   saveLastExecution(data.intentionId,stages,"completed");

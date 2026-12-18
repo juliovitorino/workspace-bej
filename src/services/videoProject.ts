@@ -1,3 +1,4 @@
+import {validateEffects,type VisualEffect} from "../../scripts/bej-effects.mjs";
 import {validateTransitionClips,type TransitionClip,validateEdges,type Edges} from "../../scripts/bej-transitions.mjs";
 import {validateZooms,validateMotion,type ZoomClip,type Motion} from "../../scripts/bej-motion.mjs";
 import {validateFinalMarks,type FinalMarks,validateSilenceReview,type SilenceReview} from "../../scripts/bej-silence-plan.mjs";
@@ -86,6 +87,7 @@ export interface VideoProject {
   revision: number;
   /** Filename hint only: video is always stored on the MacBook. */
   localVideoFilename?: string;
+  visualEffects?:VisualEffect[];
   transitionClips?:TransitionClip[];
   zoomClips?:ZoomClip[];
   imageOverlays?: VideoImageOverlay[];
@@ -168,6 +170,7 @@ export function toVideoProject(value: unknown): VideoProject {
     createdAt: p.createdAt as string, updatedAt: p.updatedAt as string,
     revision: typeof p.revision === "number" && Number.isInteger(p.revision) && p.revision >= 1 ? p.revision : 1,
     localVideoFilename: typeof p.localVideoFilename === "string" ? p.localVideoFilename.split(/[\\/]/).pop() : undefined,
+    ...(p.visualEffects!==undefined?{visualEffects:validateEffects(p.visualEffects)}:{}),
     ...(p.transitionClips!==undefined?{transitionClips:validateTransitionClips(p.transitionClips)}:{}),
     ...(p.zoomClips!==undefined?{zoomClips:validateZooms(p.zoomClips)}:{}),
     imageOverlays: Array.isArray(p.imageOverlays) ? p.imageOverlays.map((value: unknown) => {

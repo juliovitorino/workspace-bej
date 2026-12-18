@@ -71,7 +71,7 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
         body:JSON.stringify({job:id,intentionId,editorSource:source,cues,approved,edgeFades:project.edgeFades,finalMarks,finalManualCuts:legacy,
           script:project.script??"",timelineCuts:project.timelineCuts,usagePattern:project.usagePattern,
           usagePatternStart:project.usagePatternStart,usagePatternDuration:project.usagePatternDuration,
-          transitionClips:project.transitionClips,zoomClips:project.zoomClips,imageOverlays:project.imageOverlays?.filter(i=>i.timelineEnabled!==false),textOverlays:project.textOverlays,subtitleSafeArea:project.subtitleSafeArea,
+          visualEffects:project.visualEffects,transitionClips:project.transitionClips,zoomClips:project.zoomClips,imageOverlays:project.imageOverlays?.filter(i=>i.timelineEnabled!==false),textOverlays:project.textOverlays,subtitleSafeArea:project.subtitleSafeArea,
           silenceSettings:project.silenceSettings,silenceReview:project.silenceReview,skipSilenceCuts:!!project.skipSilenceCuts})});
       if(response.status===413)throw Error("A configuração supera o limite de 1 MB do Studio.");
       const data=await response.json();
@@ -101,6 +101,7 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
       <p>Mantenha o Studio e esta janela abertos.</p>
     </div>:<>
       {problem?<p role="alert">{problem}</p>:<>
+        {!!project.visualEffects?.length&&<p>Efeitos visuais · {project.visualEffects.length} · Incluídos mesmo com a simulação desligada.</p>}
         {!!project.transitionClips?.length&&<p>Transições livres · {project.transitionClips.length} · Incluídas mesmo com a simulação desligada.</p>}
         {!!plan.effects.length&&<p>Transições na cópia final · {plan.effects.length} · Duração limitada pelo espaço entre emendas.</p>}
         <p>Duração estimada <strong>{clock(estimate)}</strong></p>
