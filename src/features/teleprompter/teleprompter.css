@@ -66,3 +66,12 @@ html:has(dialog.tp-reader[open]) {overflow:hidden}
   .tp-header .tp-languages {flex-basis:100%}
   .tp-reader .tp-header button {min-height:36px}
 }
+.tp-reader .tp-header[hidden] {display:none}
+.tp-header .tp-clock {order:1;flex:1 0 100%;display:flex;justify-content:center}
+.tp-clock .bej-presentation-study-clock {cursor:pointer}
+.tp-clock .bej-presentation-study-clock-size-1 {font-size:1.1rem}
+.tp-clock .bej-presentation-study-clock-size-2 {font-size:1.4rem}
+.tp-header .tp-clock strong {display:inline;flex:none;padding:0}
+@media(min-width:940px), (max-height:460px){
+  .tp-header .tp-clock {order:0;flex:0 0 auto}
+}

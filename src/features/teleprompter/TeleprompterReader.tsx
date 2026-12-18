@@ -11,11 +11,13 @@ export interface TeleprompterProps {
   paragraphs: readonly ReadingParagraph[];
   onClose: ()=>void;
   background?: ReactNode;
+  renderClock?: (playing: boolean) => ReactNode;
+  onPlayingChange?: (playing: boolean) => void;
   title?: string;
   languages?: Record<"left" | "right", {code: string; label: string}>;
 }
 
-export function TeleprompterReader({paragraphs,onClose,background,languages,title="Teleprompter"}:TeleprompterProps){
+export function TeleprompterReader({paragraphs,onClose,background,renderClock,onPlayingChange,languages,title="Teleprompter"}:TeleprompterProps){
   const reader=useTeleprompter();
   const dialog=useRef<HTMLDialogElement>(null);
   const viewport=useRef<HTMLDivElement|null>(null);
@@ -38,6 +40,20 @@ export function TeleprompterReader({paragraphs,onClose,background,languages,titl
   const anchor=useRef<{index:number;fraction:number}|null>(null);
   const guide=height*prefs.line/100;
   const playing=reader.state==="playing";
+  useEffect(()=>{onPlayingChange?.(playing);},[playing,onPlayingChange]);
+  useEffect(()=>{
+    if(!playing || !navigator.wakeLock) return;
+    let cancelled=false;
+    let lock: WakeLockSentinel | undefined;
+    void navigator.wakeLock.request("screen").then(result=>{
+      if(cancelled) return result.release();
+      lock=result;
+    }).catch(()=>{ /* Reading also works without screen wake lock. */ });
+    return ()=>{
+      cancelled=true;
+      void lock?.release().catch(()=>{});
+    };
+  },[playing]);
   useLayoutEffect(()=>{
     const modal=dialog.current!, view=viewport.current!;
     modal.showModal();
@@ -145,8 +161,8 @@ export function TeleprompterReader({paragraphs,onClose,background,languages,titl
       </div>
     </div>
     {prefs.guide&&<div className="tp-guide" aria-hidden="true" style={{top:guide,height:prefs.font*prefs.spacing}}/>}
-    {hidden?<button type="button" className="tp-reveal" onClick={reveal}>Mostrar controles</button>:<>
-      <header className="tp-header">
+    <header className="tp-header" hidden={hidden}>
+        {renderClock&&<div className="tp-clock">{renderClock(playing)}</div>}
         <strong>{title}</strong>
         {bilingual&&<div className="tp-languages" role="group" aria-label="Texto exibido">
           {(["left","right","both"] as const).map(side=>
@@ -161,11 +177,12 @@ export function TeleprompterReader({paragraphs,onClose,background,languages,titl
         </div>}
         {nativeAvailable&&<button type="button" onClick={fullscreen}>{full?"Restaurar":"Tela cheia"}</button>}
         <button type="button" onClick={close}>Fechar</button>
-      </header>
+    </header>
+    {hidden?<button type="button" className="tp-reveal" onClick={reveal}>Mostrar controles</button>:
       <TeleprompterControls reader={reader} font={prefs.font} change={change} toggle={toggle}
         jump={jump} hide={()=>{setSettings(false);setHidden(true);}} settings={()=>setSettings(!settings)}
         open={settings} empty={!paragraphs.length}/>
-    </>}
+    }
     {settings&&<TeleprompterSettings value={prefs} speed={reader.speed} change={change}
       setSpeed={reader.setSpeed} close={()=>setSettings(false)}/>}
   </dialog>;

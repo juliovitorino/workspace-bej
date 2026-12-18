@@ -15,8 +15,12 @@ export function useTeleprompter(initialSpeed: number = speedLimits.initial) {
     engine.current = reader;
     const onVisibility = () => { if (document.hidden) reader.pause(); };
     document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("blur", reader.pause);
+    window.addEventListener("pagehide", reader.pause);
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("blur", reader.pause);
+      window.removeEventListener("pagehide", reader.pause);
       reader.destroy();
       engine.current = null;
     };

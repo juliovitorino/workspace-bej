@@ -3,7 +3,8 @@ import { speakStudyAudio, cancelStudyAudio } from "../features/study/studyAudio"
 import { t, languageName as localizedLanguageName } from "../i18n";
 import { useTranslation } from "react-i18next";
 import { isAuthorMode } from "../utils/authorMode";
-import { useTrainingStudy, type TrainingStudyReporter } from "../features/study/useTrainingStudy";
+import { useInterpretationStudy } from "../features/study/useInterpretationStudy";
+import { type TrainingStudyReporter } from "../features/study/useTrainingStudy";
 import { InterpretationPaperTimer } from "../features/study/InterpretationPaperTimer";
 import type { StudentLanguage } from "../config/languages";
 import {
@@ -301,11 +302,11 @@ export function InterpretationPanel({
     } catch { recognitionRef.current = null; setListeningIndex(null); setAnswerError("Não foi possível iniciar o microfone."); }
   }
   const [generating, setGenerating] = useState(false);
-  const { recordActivity, studyPaused: _studyPaused, toggleStudyPause: _toggleStudyPause, ...studyEvents } =
-    useTrainingStudy(`${language}:${sourceLanguage}:${story?.id ?? "library"}`, !!story && !generating, generating, false, onStudyState);
+  const { setReading, readerOpen, recordActivity, studyPaused: _studyPaused, toggleStudyPause: _toggleStudyPause, ...studyEvents } =
+    useInterpretationStudy(`${language}:${sourceLanguage}:${story?.id ?? "library"}`, !!story && !generating, generating, onStudyState);
   const studyContent = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    if (!story || generating) return;
+    if (!story || generating || readerOpen) return;
     // Page/ancestor scrolling does not bubble through the article's React handlers.
     const onScroll = (event: Event) => {
       const content = studyContent.current;
@@ -315,7 +316,7 @@ export function InterpretationPanel({
     };
     window.addEventListener("scroll", onScroll, { capture: true, passive: true });
     return () => window.removeEventListener("scroll", onScroll, { capture: true });
-  }, [story, language, sourceLanguage, generating]);
+  }, [story, language, sourceLanguage, generating, readerOpen]);
   const [error, setError] = useState<string | null>(null);
   const [exportJson, setExportJson] = useState<string | null>(null);
   const [exportFileName, setExportFileName] = useState<string>("");
@@ -1937,6 +1938,7 @@ export function InterpretationPanel({
                 sourceLanguage={sourceLanguage}
                 languageLabel={languageName}
                 sourceLabel={localizedLanguageName(sourceLanguage)}
+                onReadingChange={setReading}
                 beforeOpen={() => {
                   cancelSpeech();
                   recognitionRef.current?.stop();
