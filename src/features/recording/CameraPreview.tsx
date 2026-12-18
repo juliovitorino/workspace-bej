@@ -138,7 +138,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
         setSaving(false);
         if(blob.size)setTake({url:URL.createObjectURL(blob),info:{
           id:startedAt.getTime()+"-"+Math.random().toString(36).slice(2),started:startedAt.getTime(),
-          title:script?.title||"Gravação sem roteiro",scriptId:script?.id,
+          title:script?.title||"Gravação sem roteiro",scriptId:script?.id,referenceId:script?.referenceId||script?.referenceUuid,
           name:takeName(script?.referenceId||script?.title||"BEJ",blob.type,startedAt)
         }});
       });

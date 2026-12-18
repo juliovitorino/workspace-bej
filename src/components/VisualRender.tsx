@@ -1,3 +1,4 @@
+import {useEditingTake} from "../features/recording/useEditingTake";
 import {useEffect,useRef,useState} from "react";
 import {transitionPlan} from "../../scripts/bej-transitions.mjs";
 import {projectFinalMarks,union} from "../../scripts/bej-silence-plan.mjs";
@@ -16,6 +17,7 @@ type Progress={current?:string;stages:string[];
   media?:{pass?:string;seconds:number;total:number;percent:number;speed:string}};
 
 export function VisualRender({project,model,duration,source,intentionId,studio,clock,checking,checkError,close}:Props){
+  const editingTake=useEditingTake(intentionId);
   const dialog=useRef<HTMLDialogElement>(null);
   const [job,setJob]=useState("");
   const [seconds,setSeconds]=useState(0);
@@ -66,6 +68,7 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
     (estimate<.001?"Os cortes removeriam o vídeo inteiro. Revise os intervalos.":"");
   async function generate(){
     if(running||problem)return;
+    editingTake.recordEdit();
     const id=crypto.randomUUID();
     setJob(id);setError("");setProgress({stages:[]});setSeconds(0);
     try{
@@ -87,6 +90,8 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
   return <dialog ref={dialog} className="fc-render" aria-label="Geração do vídeo final"
     onCancel={e=>{e.preventDefault();e.stopPropagation();if(!running)close();}}>
     <h2>{result?"Vídeo final gerado":checking?"Analisando silêncios…":job?"Gerando vídeo final…":"Gerar vídeo final"}</h2>
+    {!running&&!result&&editingTake.picker}
+    {editingTake.warning&&<p role="alert">{editingTake.warning}</p>}
     {result?<div role="status">
       <p>Duração do vídeo <strong>{clock(result.youtube.seconds)}</strong></p>
       <p>Tempo de processamento · {result.timings.total}</p>

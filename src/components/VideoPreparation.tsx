@@ -1,3 +1,4 @@
+import {useEditingTake} from "../features/recording/useEditingTake";
 import {SilenceSliders} from "./SilenceControls";
 import {CaptionMargins} from "./CaptionMargins";
 import {GreenKey} from "./GreenKey";
@@ -410,6 +411,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [environmentOpen,setEnvironmentOpen]=useState(true);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const editingTake=useEditingTake(intentionId);
   const [generating, setGenerating] = useState(false);
   const [timings,setTimings] = useState<{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}|null>(null);
   const [proposals, setProposals] = useState<CutProposal[]>([]);
@@ -860,6 +862,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     const importedCues = !reviewSubtitles ? importedSubtitleReview ?? productions.find(item=>item.id===selectedId)?.correctedSubtitles : undefined;
     if(importedCues?.length){
       if(importedCues.some(cue=>!cue.text.trim())){setError("Há legendas importadas vazias. Revise o JSON antes de gerar.");return;}
+      editingTake.recordEdit();
       setGenerating(true);setTimings(null);setError("");setMessage("Renderizando diretamente com as legendas revisadas do JSON, sem Whisper...");
       try{
         const response=await requestReviewedRender(true,{forceRender,intentionId,script,cues:importedCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,visualEffects,transitionClips,zoomClips,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,edgeFades,finalMarks,silenceSettings,silenceReview,skipSilenceCuts});
@@ -879,6 +882,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     if(timelineCuts.some(c=>!Number.isFinite(c.startSeconds)||!Number.isFinite(c.endSeconds)||c.startSeconds<0||c.endSeconds<=c.startSeconds)){setError("Confira início e fim dos cortes na linha do tempo.");return;}
     const ordered=[...timelineCuts].sort((a,b)=>a.startSeconds-b.startSeconds);
     if(ordered.some((c,i)=>i>0&&c.startSeconds<ordered[i-1].endSeconds)){setError("Os cortes não podem se sobrepor.");return;}
+    if(!reviewSubtitles)editingTake.recordEdit();
     setGenerating(true); setTimings(null); setError(""); setMessage(reviewSubtitles ? "Preparando cortes e transcrição para revisão..." : "Gerando vídeo no computador local...");
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
@@ -940,6 +944,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
 
   async function renderReviewedSubtitles(forceRender = false){
     if(!subtitleCues.length)return;
+    editingTake.recordEdit();
     setGenerating(true);setTimings(null);setError("");setMessage("Renderizando com as legendas revisadas (sem repetir Whisper)...");
     try{
       const response=await requestReviewedRender(editingImportedSubtitles,{forceRender,intentionId,script,cues:subtitleCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,visualEffects,transitionClips,zoomClips,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,edgeFades,finalMarks,silenceSettings,silenceReview,skipSilenceCuts});
@@ -1391,6 +1396,8 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           {!skipSilenceCuts&&<SilenceSliders settings={silenceSettings} change={setSilenceSettings}/>}
           <button type="button" onClick={()=>setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)})}>Restaurar padrão recomendado</button>
         </section></details>
+        {editingTake.picker}
+        {editingTake.warning&&<p role="alert">{editingTake.warning}</p>}
         <p>Entrada: <code>videos/{intentionId}/{intentionId}.mp4</code>. Saída: <code>videos/{intentionId}/pilula-editado.mp4</code>.</p>
         <button type="button" className="primary-button" disabled={generating || !script.trim()} onClick={() => void generateVideo(false)}>
           {generating ? "⏳ Gerando vídeo..." : "🎬 Gerar vídeo"}
