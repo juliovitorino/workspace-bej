@@ -173,10 +173,22 @@ export function RecordingStudio(){
   useEffect(()=>{
     if(preview!==undefined||history!==undefined)return;
     let active=true;
-    void listTakes().then(rows=>{
-      if(active){setTakes(rows.sort((a,b)=>b.started-a.started));setHistoryError(false);}
-    }).catch(()=>{if(active)setHistoryError(true);});
-    return ()=>{active=false;};
+    function refresh(){
+      void listTakes().then(rows=>{
+        if(active){setTakes(rows.sort((a,b)=>b.started-a.started));setHistoryError(false);}
+      }).catch(()=>{if(active)setHistoryError(true);});
+    }
+    refresh();
+    window.addEventListener("focus",refresh);
+    window.addEventListener("bej-take-edited",refresh);
+    const channel=typeof BroadcastChannel==="function"?new BroadcastChannel("bej-take-edited"):null;
+    if(channel)channel.onmessage=refresh;
+    return ()=>{
+      active=false;
+      window.removeEventListener("focus",refresh);
+      window.removeEventListener("bej-take-edited",refresh);
+      channel?.close();
+    };
   },[preview,history]);
   const [items,setItems]=useState<Script[]>([]);
   const [editor,setEditor]=useState<Script|null|undefined>(undefined);
@@ -234,7 +246,9 @@ export function RecordingStudio(){
     {!busy&&!error&&!filtered.length&&<div className="rs-empty">{items.length?"Nenhum roteiro encontrado.":"Crie seu primeiro roteiro ou importe um arquivo."}</div>}
     <div className="rs-grid">
       {filtered.map(item=>{
-        const latest=takes.find(row=>belongsTo(row,item));
+        const linked=takes.filter(row=>belongsTo(row,item));
+        const latest=linked[0];
+        const edited=linked.reduce((date,row)=>Math.max(date,row.editedAt??0),0);
         return <article key={item.id}>
         <small>Roteiro atualizado em {new Date(item.updated).toLocaleString("pt-BR")} · {item.wpm} palavras/min</small>
         <div className="rs-row">
@@ -249,6 +263,7 @@ export function RecordingStudio(){
         <Metrics {...item}/>
         {item.scheduled&&<strong>Publicação prevista · {item.scheduled.split("-").reverse().join("/")}</strong>}
         <strong>Última gravação · {historyError?"Histórico indisponível":latest?new Date(latest.started).toLocaleString("pt-BR"):"Sem registro"}</strong>
+        <strong>Última edição do vídeo · {historyError?"Histórico indisponível":edited?new Date(edited).toLocaleString("pt-BR"):"Sem registro"}</strong>
         <button type="button" className="rs-primary" onClick={()=>setPreview(item)}>Preparar gravação</button>
         <button type="button" onClick={()=>setHistory(item)}>Histórico de tomadas</button>
         <div className="rs-actions">

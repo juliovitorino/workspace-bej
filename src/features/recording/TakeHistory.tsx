@@ -1,3 +1,4 @@
+import {listScripts} from "./library";
 import {useEffect,useRef,useState} from "react";
 import {referenceFrom,type Script} from "./scripts";
 
@@ -58,14 +59,40 @@ export function listTakes(){
   });
 }
 
-export function markEdited(id:string,editedAt:number,project:string){
-  return historyTransaction<void>(true,(store,done)=>{
+// Earlier recordings can predate the reference being added to their script.
+export async function projectTakes(project:string){
+  const takes=await listTakes();
+  const direct=takes.filter(t=>matches(t,project));
+  const legacy=takes.filter(t=>!takeReference(t)&&t.scriptId!==undefined);
+  if(legacy.length){
+    const scripts=await listScripts();
+    for(const take of legacy){
+      const script=scripts.find(s=>s.id===take.scriptId);
+      const referenceId=script?.referenceId||script?.referenceUuid;
+      if(referenceId&&matches({...take,referenceId},project))direct.push({...take,referenceId});
+    }
+  }
+  return direct.sort((a,b)=>b.started-a.started);
+}
+
+export async function markEdited(id:string,editedAt:number,project:string){
+  const linked=(await projectTakes(project)).find(t=>t.id===id);
+  if(!linked)throw Error("Tomada sem vínculo com o projeto.");
+  await historyTransaction<void>(true,(store,done)=>{
     const req=store.get(id);
     req.onsuccess=()=>{
-      if(!req.result||!matches(req.result,project))return store.transaction.abort();
-      store.put({...req.result,editedAt});done();
+      if(!req.result)return store.transaction.abort();
+      const referenceId=takeReference(req.result)||linked.referenceId;
+      if(!matches({...req.result,referenceId},project))return store.transaction.abort();
+      store.put({...req.result,referenceId,editedAt});done();
     };
   });
+  window.dispatchEvent(new Event("bej-take-edited"));
+  if(typeof BroadcastChannel==="function"){
+    const channel=new BroadcastChannel("bej-take-edited");
+    channel.postMessage(id);
+    channel.close();
+  }
 }
 
 function Publication({entry,scheduled}:{entry:Entry;scheduled?:string}){
