@@ -298,7 +298,9 @@ export function RecordingStudio(){
     {recovery&&<RecoveryDialog close={()=>setRecovery(false)}/>}
     {history!==undefined&&<TakeHistory scripts={items} script={history} close={()=>setHistory(undefined)}/>}
     {preview!==undefined&&<CameraPreview script={preview??undefined} close={()=>setPreview(undefined)}/>}
-    {planning&&<PublicationCalendar takes={takes} historyError={historyError} items={items} close={()=>setPlanning(false)} edit={setEditor}/>}
+    {planning&&<PublicationCalendar takes={takes} historyError={historyError} items={items} close={()=>setPlanning(false)} edit={setEditor}
+      refreshHistory={setTakes}
+      reschedule={async (item,scheduled)=>setItems(await changeScript(item,{...item,scheduled}))}/>}
     {editor!==undefined&&<Editor focusReference={focusReference} original={editor??undefined} close={()=>{setEditor(undefined);setFocusReference(false);}} save={async draft=>{
       setItems(await (editor?changeScript(editor,draft):addScripts([draft])));
       setError("");setSearch("");setStatus("Roteiro salvo.");

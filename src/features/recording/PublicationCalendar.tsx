@@ -1,5 +1,5 @@
 import {useLayoutEffect, useMemo, useRef, useState} from "react";
-import {belongsTo, type listTakes} from "./TakeHistory";
+import {belongsTo, listTakes} from "./TakeHistory";
 import {referenceFrom, searchable, type Script} from "./scripts";
 import "./publicationCalendar.css";
 
@@ -46,7 +46,17 @@ function milestones(item:Script, takes:Takes|undefined, today:string) {
   return result;
 }
 
-export function PublicationCalendar({items,takes,historyError,close,edit}:{
+function published(marks:Milestones) {
+  return !!(marks.Y || marks.I || marks.T);
+}
+
+function todayKey(now:Date) {
+  return now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+}
+
+export function PublicationCalendar({items,takes,historyError,close,edit,reschedule,refreshHistory}:{
+  reschedule: (item:Script,date:string)=>Promise<void>;
+  refreshHistory: (takes:Takes)=>void;
   takes: Takes | undefined;
   historyError: boolean;
   items: Script[];
@@ -72,7 +82,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit}:{
   const [stage,setStage] = useState<Stage>("P");
   const [format,setFormat] = useState("");
   const [query,setQuery] = useState("");
-  const localDate = now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+  const localDate = todayKey(now);
   const rows = useMemo(()=>items.filter(item=>item.scheduled?.startsWith(prefix)).map(item=>({
     item, format:formatOf(item), marks:milestones(item,historyError?undefined:takes,localDate),
     search:searchable([item.title,item.referenceId,item.referenceUuid,item.id].join(" "))
@@ -88,6 +98,40 @@ export function PublicationCalendar({items,takes,historyError,close,edit}:{
     const group = byDate.get(date);
     if (group) group.push(row);
     else byDate.set(date,[row]);
+  }
+
+  const [drag,setDrag] = useState<Script|null>(null);
+  const [target,setTarget] = useState("");
+  const [saving,setSaving] = useState(false);
+  const [notice,setNotice] = useState("");
+  const canMove = (marks:Milestones)=>!!takes && !historyError && !saving && !published(marks);
+  function cancelDrag() {
+    setDrag(null);
+    setTarget("");
+  }
+  function touchDate(x:number,y:number) {
+    return document.elementFromPoint(x,y)?.closest<HTMLElement>(".rs-plan-grid section")?.dataset.date ?? "";
+  }
+  async function drop(date:string) {
+    cancelDrag();
+    if (!drag || !date || drag.scheduled===date || saving || historyError || !takes) return;
+    setSaving(true);
+    setNotice("Verificando publicações…");
+    try {
+      // Another tab may have registered a publication since the calendar opened.
+      const current = await listTakes();
+      refreshHistory(current.sort((a,b)=>b.started-a.started));
+      if (published(milestones(drag,current,todayKey(new Date())))) {
+        setNotice("Este conteúdo já foi publicado. A data foi mantida.");
+        return;
+      }
+      await reschedule(drag,date);
+      setNotice("Publicação reagendada para "+date.split("-").reverse().join("/")+".");
+    } catch {
+      setNotice("Não foi possível reagendar. Atualize a biblioteca e tente novamente.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return <dialog ref={dialog} className="rs-plan" aria-labelledby="rs-plan-title" onCancel={close}>
@@ -121,16 +165,52 @@ export function PublicationCalendar({items,takes,historyError,close,edit}:{
         </button>)}
     </div>
     {historyError || !takes ? <p role="status">{historyError?"Histórico indisponível":"Carregando histórico…"}</p> : null}
+    <p role="status">{notice || "Arraste para outro dia ou clique para editar. Publicações com Y, I ou T ficam bloqueadas para arraste."}</p>
     <div className="rs-plan-grid">
       {weekdays.map(day=><strong key={day}>{day}</strong>)}
       {Array.from({length:days},(_,i)=>{
         const day = i+1;
         const date = prefix+pad(day);
         const entries = byDate.get(date);
-        return <section key={date} style={i===0?{gridColumnStart:offset+1}:undefined}
+        return <section key={date} data-date={date} data-target={target===date && drag?.scheduled!==date}
+          onDragOver={event=>{
+            if (!drag) return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect="move";
+            setTarget(date);
+          }}
+          onDragLeave={event=>{if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setTarget("");}}
+          onDrop={event=>{event.preventDefault();void drop(date);}}
+          style={i===0?{gridColumnStart:offset+1}:undefined}
           aria-label={day+" de "+months.format(month)} aria-current={today===day?"date":undefined}>
           <time dateTime={date}>{day}</time>
-          {entries?.map(({item,marks,format})=><button type="button" key={item.id} onClick={()=>edit(item)}>
+          {entries?.map(({item,marks,format})=><button type="button" key={item.id} disabled={saving}
+            draggable={canMove(marks)}
+            title={published(marks)?"Já publicado · clique para editar":"Clique para editar"}
+            onDragStart={event=>{
+              if (!canMove(marks)) return event.preventDefault();
+              event.dataTransfer.effectAllowed="move";
+              event.dataTransfer.setData("text/plain",item.title);
+              setDrag(item);
+              setNotice("");
+            }}
+            onDragEnd={cancelDrag}
+            onClick={()=>edit(item)}>
+            {canMove(marks) && <span className="rs-move" aria-hidden="true"
+              onClick={event=>event.stopPropagation()}
+              onPointerDown={event=>{
+                if (event.pointerType==="mouse") return;
+                event.currentTarget.setPointerCapture(event.pointerId);
+                setDrag(item);
+                setNotice("");
+              }}
+              onPointerMove={event=>{
+                if (event.currentTarget.hasPointerCapture(event.pointerId))
+                  setTarget(touchDate(event.clientX,event.clientY));
+              }}
+              onPointerCancel={cancelDrag}
+              onPointerUp={event=>{if (event.currentTarget.hasPointerCapture(event.pointerId))
+                void drop(touchDate(event.clientX,event.clientY));}}>✥</span>}
             <small>{format}</small>
             {item.title}
             <span className="rs-badges">
@@ -140,6 +220,6 @@ export function PublicationCalendar({items,takes,historyError,close,edit}:{
         </section>;
       })}
     </div>
-    <p>{byDate.size ? "Selecione um título para editar o roteiro." : rows.length ? "Nenhum resultado para os filtros." : "Nenhuma publicação prevista neste mês."}</p>
+    {!byDate.size && <p>{rows.length ? "Nenhum resultado para os filtros." : "Nenhuma publicação prevista neste mês."}</p>}
   </dialog>;
 }

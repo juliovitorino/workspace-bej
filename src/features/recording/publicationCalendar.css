@@ -53,3 +53,16 @@
   .rs-plan-counts {grid-template-columns:repeat(3,minmax(0,1fr))}
   .rs-plan-counts button {padding:6px 2px;font-size:.76rem;overflow-wrap:anywhere}
 }
+.rs-plan-grid button[draggable="true"] {cursor:grab}
+.rs-plan-grid button[draggable="true"]:active {cursor:grabbing}
+.rs-plan-grid section[data-target="true"] {
+  outline:2px dashed var(--accent);
+  background:color-mix(in srgb,var(--accent) 18%,var(--surface));
+}
+.rs-move {display:none}
+@media (any-pointer:coarse) {
+  .rs-move {
+    display:grid;place-items:center;float:right;width:32px;height:32px;
+    touch-action:none;user-select:none;font-size:20px;color:var(--accent);
+  }
+}
