@@ -62,3 +62,5 @@
 .rs-dates {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px}
 .rs-dates label {display:grid;gap:6px;min-width:0}
 .rs-dates input {width:100%;min-width:0}
+.rs-copy {padding:16px 0;border-top:1px solid var(--border);display:grid;gap:10px;min-width:0}
+.rs-copy-status {font-size:.85rem;border-radius:8px;padding:6px 10px;background:#101d31;color:white}

@@ -58,3 +58,25 @@ test("invalid preferences fall back to safe defaults",()=>{
  assert.deepEqual(studioPreferences("{"),defaults);
  assert.deepEqual(studioPreferences('{"resolution":999,"horizontal":101,"cameraId":3,"autoFull":"true"}'),defaults);
 });
+
+import {available,recoveryWriter} from "../src/features/recording/recovery.ts";
+test("insufficient quota stops temporary writes without throwing or blocking the recorder",async t=>{
+ const original=Object.getOwnPropertyDescriptor(globalThis,"navigator");
+ Object.defineProperty(globalThis,"navigator",{configurable:true,value:{storage:{estimate:async()=>({quota:1024,usage:1020})}}});
+ t.after(()=>{if(original)Object.defineProperty(globalThis,"navigator",original);else delete globalThis.navigator;});
+ assert.equal(await available(),4);
+ const notices=[];
+ const writer=recoveryWriter(()=>({id:"test"}),s=>notices.push(s));
+ writer.append(new Blob(["first"]));
+ writer.append(new Blob(["second"]));
+ await writer.finish(false);
+ assert.equal(notices.length,1);
+ assert.match(notices[0],/baixe o vídeo/);
+});
+test("unavailable storage does not prevent finalizing the in-memory recording",async()=>{
+ const notices=[];
+ const writer=recoveryWriter(()=>({id:"test"}),s=>notices.push(s));
+ writer.append(new Blob(["bytes"]));
+ await writer.finish(true);
+ assert.match(notices.at(-1),/incompleta/);
+});

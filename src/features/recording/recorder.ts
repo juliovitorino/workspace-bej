@@ -12,7 +12,7 @@ export function takeName(title:string,mime:string,date=new Date()){
 }
 
 export function createTake(video:HTMLVideoElement,source:MediaStream,portrait:boolean,
-  finish:(blob:Blob,interrupted:boolean)=>void){
+  finish:(blob:Blob,interrupted:boolean)=>void,saveChunk?:(chunk:Blob)=>void){
   const size=framing(video.videoWidth,video.videoHeight,portrait);
   let output=source;
   let cleanup=()=>{};
@@ -45,7 +45,12 @@ export function createTake(video:HTMLVideoElement,source:MediaStream,portrait:bo
       try {recorder=new MediaRecorder(output,{mimeType});break;} catch { /* Try next codec. */ }
     }
     const active=recorder??new MediaRecorder(output);
-    active.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+    active.ondataavailable=e=>{
+      if(!e.data.size)return;
+      const part=e.data.type?e.data:new Blob([e.data],{type:active.mimeType});
+      chunks.push(part);
+      saveChunk?.(part);
+    };
     active.onerror=()=>{interrupted=true;};
     active.onstop=()=>{
       cleanup();

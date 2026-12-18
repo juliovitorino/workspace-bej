@@ -1,3 +1,4 @@
+import {recoveryWriter} from "./recovery";
 import {registerTake,type TakeInfo} from "./TakeHistory";
 import {loadStudio,studioKey} from "./studioPreferences";
 import {defaults,readPreferences,savePreferences} from "../teleprompter/preferences";
@@ -85,6 +86,8 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
   const [saving,setSaving]=useState(false);
   const [take,setTake]=useState<{url:string;info:TakeInfo}|null>(null);
   const [registering,setRegistering]=useState(false);
+  const [copyStatus,setCopyStatus]=useState("");
+  const currentCopy=useRef("");
   const [notice,setNotice]=useState("");
   const busy=started!==null||saving;
 
@@ -132,17 +135,25 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
       interruptedTake.current=false;
       const startedAt=new Date();
       setNotice("");
+      const id=startedAt.getTime()+"-"+Math.random().toString(36).slice(2);
+      currentCopy.current=id;
+      setCopyStatus("Aguardando o primeiro trecho…");
+      const infoFor=(type:string):TakeInfo=>({
+        id,started:startedAt.getTime(),title:script?.title||"Gravação sem roteiro",
+        scriptId:script?.id,referenceId:script?.referenceId||script?.referenceUuid,
+        name:takeName(script?.referenceId||script?.referenceUuid||script?.title||"BEJ",type,startedAt)
+      });
+      const writer=recoveryWriter(infoFor,message=>{
+        if(mounted.current&&currentCopy.current===id)setCopyStatus(message);
+      });
       recording.current=createTake(video.current,stream.current,options.portrait,(blob,interrupted)=>{
+        void writer.finish(interrupted||interruptedTake.current);
         if(!mounted.current)return;
         recording.current=null;
         stop(!blob.size?"Gravação vazia. Tente novamente.":(interrupted||interruptedTake.current)?"Gravação interrompida. Confira o vídeo antes de baixar.":"");
         setSaving(false);
-        if(blob.size)setTake({url:URL.createObjectURL(blob),info:{
-          id:startedAt.getTime()+"-"+Math.random().toString(36).slice(2),started:startedAt.getTime(),
-          title:script?.title||"Gravação sem roteiro",scriptId:script?.id,referenceId:script?.referenceId||script?.referenceUuid,
-          name:takeName(script?.referenceId||script?.referenceUuid||script?.title||"BEJ",blob.type,startedAt)
-        }});
-      });
+        if(blob.size)setTake({url:URL.createObjectURL(blob),info:infoFor(blob.type)});
+      },writer.append);
       setReveal(false);
       if(autoFull&&!full)enterScreen();
       setPanel(false);
@@ -182,7 +193,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
     setPhase("off");setError(reason);setWarning("");setSize("");setActual("");
   }
   function discard(){
-    if(!window.confirm("Descartar esta tomada? Baixe o vídeo antes se quiser guardá-lo."))return false;
+    if(!window.confirm("Sair da revisão? Baixe o vídeo para garantir sua cópia. As gravações temporárias permanecem no navegador."))return false;
     setTake(null);setError("");
     return true;
   }
@@ -307,7 +318,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
     {take&&<section className="rs-review">
       <video controls playsInline src={take.url} aria-label="Rever tomada"/>
       {error&&<p role="alert">{error}</p>}
-      <p>Baixe a tomada antes de sair. O vídeo está apenas nesta tela.</p>
+      <p role="status">{copyStatus}</p>
       <p>Gravado em {new Date(take.info.started).toLocaleString("pt-BR")}</p>
       <a href={take.url} download={take.info.name} onClick={()=>{
         if(registering)return;
@@ -353,6 +364,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
           {!supported?<p role="alert">Abra o BEJ por HTTPS ou em localhost em um navegador com suporte à câmera e ao microfone.</p>:
             error?<p role="alert">{error}</p>:live?<small>{actual}</small>:<small>A lista de dispositivos aparece após a autorização.</small>}
         </div>
+        {started!==null&&<span className="rs-copy-status">{copyStatus}</span>}
         {saving?<strong role="status">Finalizando vídeo…</strong>:started!==null?
           <button type="button" className="rs-rec" onClick={()=>stop()}>■ STOP · {new Date(elapsed*1000).toISOString().slice(11,19)}</button>:
           live&&(typeof MediaRecorder==="undefined"?<p role="alert">Este navegador não suporta gravação.</p>:
@@ -387,6 +399,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
           {waiting?"Cancelar":live?"Desligar câmera e microfone":"Ativar câmera e microfone"}
         </button>
         <label>Nível do microfone<meter ref={meter} aria-label="Nível do microfone" min={0} max={100} value={0}/></label>
+        {!busy&&<small>Ao gravar, os trechos ficam em Gravações temporárias neste navegador até você excluir as cópias ou limpar os dados do site.</small>}
         {warning&&<small>{warning}</small>}
         <label>Câmera<select disabled={waiting||busy} value={facing} onChange={e=>{
           const id=e.target.value;

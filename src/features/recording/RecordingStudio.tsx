@@ -1,3 +1,4 @@
+import {RecoveryDialog} from "./RecoveryDialog";
 import {TakeHistory,listTakes,belongsTo,type TakeInfo} from "./TakeHistory";
 import {CameraPreview} from "./CameraPreview";
 import {useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
@@ -166,12 +167,13 @@ function message(e:unknown){
 }
 
 export function RecordingStudio(){
+  const [recovery,setRecovery]=useState(false);
   const [history,setHistory]=useState<Script|null|undefined>();
   const [preview,setPreview]=useState<Script|null|undefined>();
   const [takes,setTakes]=useState<TakeInfo[]>([]);
   const [historyError,setHistoryError]=useState(false);
   useEffect(()=>{
-    if(preview!==undefined||history!==undefined)return;
+    if(preview!==undefined||history!==undefined||recovery)return;
     let active=true;
     function refresh(){
       void listTakes().then(rows=>{
@@ -195,7 +197,7 @@ export function RecordingStudio(){
       window.removeEventListener("bej-take-edited",refresh);
       channel?.close();
     };
-  },[preview,history]);
+  },[preview,history,recovery]);
   const [items,setItems]=useState<Script[]>([]);
   const [editor,setEditor]=useState<Script|null|undefined>(undefined);
   const [focusReference,setFocusReference]=useState(false);
@@ -226,6 +228,7 @@ export function RecordingStudio(){
     <div className="rs-row">
       <div><div className="rs-brand">BEJ Recording Studio</div><h2>Biblioteca de roteiros</h2></div>
       <div className="rs-actions">
+        <button type="button" onClick={()=>setRecovery(true)}>Gravações temporárias</button>
         <button type="button" onClick={()=>setHistory(null)}>Tomadas e publicações</button>
         <button type="button" onClick={()=>setPreview(null)}>Testar câmera e microfone</button>
         <button className="rs-primary" disabled={busy} onClick={()=>setEditor(null)}>+ Novo roteiro</button>
@@ -284,6 +287,7 @@ export function RecordingStudio(){
         </div>
       </article>;})}
     </div>
+    {recovery&&<RecoveryDialog close={()=>setRecovery(false)}/>}
     {history!==undefined&&<TakeHistory scripts={items} script={history} close={()=>setHistory(undefined)}/>}
     {preview!==undefined&&<CameraPreview script={preview??undefined} close={()=>setPreview(undefined)}/>}
     {editor!==undefined&&<Editor focusReference={focusReference} original={editor??undefined} close={()=>{setEditor(undefined);setFocusReference(false);}} save={async draft=>{
