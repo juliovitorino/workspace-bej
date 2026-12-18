@@ -34,3 +34,11 @@ test("backup preserves optional references without replacing local IDs",()=>{
  assert.deepEqual(parseScripts("backup.json",serialize([linked,script])),[linked,script]);
  assert.throws(()=>parseScripts("bad.json",serialize([linked]).replace(uuid,"bad")));
 });
+test("full Short and landscape IDs survive JSON alongside the lookup UUID",()=>{
+ const id="como-era-antigamente-like-it-used-to-be-6a9c2f17-4e83-4d50-9b26-1f7a8c3e9045";
+ for(const referenceId of [id,"video-"+uuid+"-meu-video"]){
+  const linked={...script,referenceId,referenceUuid:referenceFrom(referenceId)};
+  assert.deepEqual(parseScripts("backup.json",serialize([linked])),[linked]);
+  assert.equal(validScript({...linked,referenceUuid:"00000000-0000-0000-0000-000000000000"}),false);
+ }
+});

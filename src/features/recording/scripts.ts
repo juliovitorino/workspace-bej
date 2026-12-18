@@ -1,4 +1,4 @@
-export type ScriptContent = { title: string; text: string; wpm: number; referenceUuid?: string };
+export type ScriptContent = { title: string; text: string; wpm: number; referenceId?: string; referenceUuid?: string };
 export type Script = ScriptContent & { id: number; updated: number };
 export const defaultWpm = 130;
 
@@ -27,8 +27,10 @@ export function referenceFrom(value: string): string | undefined {
   if (id.endsWith("-"+uuid) || id.startsWith("video-"+uuid+"-")) return uuid;
 }
 
-export function scriptContent({title,text,wpm,referenceUuid}:ScriptContent):ScriptContent {
-  return {title:title.trim(),text,wpm,...(referenceUuid?{referenceUuid:referenceUuid.toLowerCase()}:{})};
+export function scriptContent({title,text,wpm,referenceId,referenceUuid}:ScriptContent):ScriptContent {
+  const id=referenceId?.trim();
+  const uuid=id ? referenceFrom(id) : referenceUuid?.toLowerCase();
+  return {title:title.trim(),text,wpm,...(id?{referenceId:id}:{}),...(uuid?{referenceUuid:uuid}:{})};
 }
 
 export function validScript(value: unknown): value is ScriptContent {
@@ -36,6 +38,9 @@ export function validScript(value: unknown): value is ScriptContent {
   return !!item && typeof item.title === "string" && !!item.title.trim() &&
     typeof item.text === "string" && !!item.text.trim() &&
     (item.referenceUuid===undefined || (typeof item.referenceUuid==="string" && uuidPattern.test(item.referenceUuid))) &&
+    (item.referenceId===undefined || (typeof item.referenceId==="string" &&
+      !!referenceFrom(item.referenceId) && (item.referenceUuid===undefined ||
+      referenceFrom(item.referenceId)===item.referenceUuid?.toLowerCase()))) &&
     typeof item.wpm === "number" && Number.isInteger(item.wpm) && item.wpm >= 30 && item.wpm <= 400;
 }
 

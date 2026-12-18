@@ -37,15 +37,15 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
   const [title,setTitle]=useState(original?.title??"");
   const [text,setText]=useState(original?.text??"");
   const [rate,setRate]=useState(String(original?.wpm??defaultWpm));
-  const [reference,setReference]=useState(original?.referenceUuid??"");
+  const [reference,setReference]=useState(original?.referenceId??original?.referenceUuid??"");
   const [expanded,setExpanded]=useState(focusReference||!!original?.referenceUuid);
   const input=useRef<HTMLInputElement>(null);
   const [pasteHint,setPasteHint]=useState("");
   const referenceUuid=referenceFrom(reference);
   const invalid=!!reference.trim()&&!referenceUuid;
-  const draft={title,text,wpm:Number(rate),referenceUuid};
+  const draft={title,text,wpm:Number(rate),referenceUuid,referenceId:reference.trim()||undefined};
   function updateReference(value:string){
-    setReference(referenceFrom(value)??value);
+    setReference(value);
     setPasteHint("");
   }
   async function paste(){
@@ -53,14 +53,14 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
     try {
       const value=await navigator.clipboard.readText();
       if(!field || field!==input.current)return;
-      if(referenceFrom(value)) updateReference(value);
-      else setPasteHint("A área de transferência não contém uma UUID válida.");
+      if(referenceFrom(value)) updateReference(value.trim());
+      else setPasteHint("A área de transferência não contém um ID ou uma UUID válida.");
     } catch {
       setPasteHint("Cole diretamente no campo usando Ctrl+V ou mantenha o dedo pressionado.");
     }
     field?.focus();
   }
-  const dirty=reference!==(original?.referenceUuid??"")||title!==(original?.title??"")||text!==(original?.text??"")||draft.wpm!==(original?.wpm??defaultWpm);
+  const dirty=reference!==(original?.referenceId??original?.referenceUuid??"")||title!==(original?.title??"")||text!==(original?.text??"")||draft.wpm!==(original?.wpm??defaultWpm);
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState("");
   useLayoutEffect(()=>{
@@ -90,15 +90,15 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
       <h2 id="rs-heading">{original?"Editar roteiro":"Novo roteiro"}</h2>
       <label>Título<input required autoFocus disabled={saving} value={title} onChange={e=>setTitle(e.target.value)}/></label>
       {!expanded?<button className="rs-link" type="button" disabled={saving}
-        onClick={()=>setExpanded(true)}><ReferenceIcon/> Adicionar UUID de referência</button>:
+        onClick={()=>setExpanded(true)}><ReferenceIcon/> Adicionar ID de referência</button>:
         <div>
-          <label htmlFor="rs-reference">UUID de referência (opcional)</label>
+          <label htmlFor="rs-reference">ID de referência (opcional)</label>
           <div className="rs-ref">
             <input id="rs-reference" ref={input} autoFocus={!focusReference&&!original?.referenceUuid}
               value={reference} onChange={e=>updateReference(e.target.value)} disabled={saving}
               autoComplete="off" spellCheck={false} placeholder="UUID ou ID da produção"
               aria-invalid={invalid} aria-describedby="rs-reference-help"/>
-            <button type="button" disabled={saving} title="Colar UUID" aria-label="Colar UUID" onClick={paste}><ReferenceIcon paste/></button>
+            <button type="button" disabled={saving} title="Colar ID" aria-label="Colar ID" onClick={paste}><ReferenceIcon paste/></button>
             <button type="button" disabled={saving} onClick={()=>{updateReference("");setExpanded(false);}}>Remover</button>
           </div>
           <small id="rs-reference-help" role="status">{pasteHint||(invalid?"Informe uma UUID válida ou o ID completo da produção.":"Aceita a UUID ou o ID de um Short ou vídeo 16:9.")}</small>
@@ -146,7 +146,7 @@ export function RecordingStudio(){
     return ()=>{alive=false;};
   },[]);
   const query=searchable(search.trim());
-  const filtered=items.filter(item=>!query||item.referenceUuid?.includes(referenceFrom(query)??query)||searchable(item.title+" "+item.text).includes(query));
+  const filtered=items.filter(item=>!query||searchable(item.referenceId??"").includes(query)||item.referenceUuid?.includes(referenceFrom(query)??query)||searchable(item.title+" "+item.text).includes(query));
   async function run(action:()=>Promise<Script[]>,notice:string,clear=true){
     setBusy(true);setStatus("");setError("");
     try {
@@ -163,7 +163,7 @@ export function RecordingStudio(){
     </div>
     <p>Os roteiros ficam neste navegador. Exporte a biblioteca para guardar uma cópia ou levá-la a outro dispositivo.</p>
     <div className="rs-tools">
-      <input type="search" aria-label="Buscar roteiros" placeholder="Buscar por título, texto ou UUID" value={search} onChange={e=>setSearch(e.target.value)}/>
+      <input type="search" aria-label="Buscar roteiros" placeholder="Buscar por título, texto ou ID" value={search} onChange={e=>setSearch(e.target.value)}/>
       <input hidden type="file" ref={file} accept=".txt,.json" onChange={async e=>{
         const selected=e.target.files?.[0];
         e.target.value="";
@@ -185,10 +185,10 @@ export function RecordingStudio(){
         <small>{new Date(item.updated).toLocaleString("pt-BR")} · {item.wpm} palavras/min</small>
         <div className="rs-row">
           <h3>{item.title}</h3>
-          <button className="rs-link" disabled={busy} title="UUID de referência"
-            aria-label={(item.referenceUuid?"Editar":"Adicionar")+" UUID de referência de "+item.title}
+          <button className="rs-link" disabled={busy} title="ID de referência"
+            aria-label={(item.referenceUuid?"Editar":"Adicionar")+" ID de referência de "+item.title}
             onClick={()=>{setFocusReference(true);setEditor(item);}}>
-            {item.referenceUuid?<span>UUID · {item.referenceUuid.slice(0,8)}…</span>:<><ReferenceIcon/> UUID</>}
+            {item.referenceUuid?<span>ID · {item.referenceId??item.referenceUuid}</span>:<><ReferenceIcon/> ID</>}
           </button>
         </div>
         <p>{item.text.slice(0,250)}</p>
