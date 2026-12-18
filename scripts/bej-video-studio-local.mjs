@@ -154,6 +154,8 @@ function validateImageOverlays(data){
      (item.layout!==undefined&&!["overlay","split","element"].includes(item.layout))||
       (item.layout==="element"&&(!/\.png$/i.test(item.filename)||!Number.isFinite(item.elementX)||item.elementX<0||item.elementX>100||!Number.isFinite(item.elementY)||item.elementY<0||item.elementY>100||!Number.isFinite(item.elementScale)||item.elementScale<5||item.elementScale>200||!Number.isFinite(item.elementOpacity)||item.elementOpacity<0||item.elementOpacity>100))||
      (item.blurBackground!==undefined&&typeof item.blurBackground!=="boolean")||
+      (item.audioMuted!==undefined&&typeof item.audioMuted!=="boolean")||
+      [item.audioVolume,item.originalVolume].some(n=>n!==undefined&&(!Number.isInteger(n)||n<0||n>100))||
       (item.blurIntensity!==undefined&&(!Number.isInteger(item.blurIntensity)||item.blurIntensity<0||item.blurIntensity>100))||
       (item.protectFromSilenceCuts!==undefined&&typeof item.protectFromSilenceCuts!=="boolean")||
      (item.layout==="split"&&(!Number.isFinite(item.splitPercent)||item.splitPercent<20||item.splitPercent>80||!["top","bottom","left","right"].includes(item.splitPosition))))
@@ -411,7 +413,7 @@ async function renderIntermediates(x){
  },first,async tmp=>{
   copyFileSync(ass,subtitles);
   const phraseFile=textOverlays.length?writeTextOverlaysAss(id,textOverlays,subtitleSafeArea,duration):null;
-  const args=imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions,duration,look);
+  const args=await imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions,duration,look);
   const estimate=x.imported&&format==="9:16";
   if(estimate)args.splice(4,0,"-progress","pipe:2");
   const start=Date.now();
@@ -489,7 +491,17 @@ async function assertVideoStream(file,label){
   throw Error(label+" não contém faixa de vídeo. Processamento interrompido para evitar gerar MP4 somente com áudio.");
  }
 }
-function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transitions,duration,look){
+function hasAudio(file){
+ return new Promise((resolve,reject)=>{
+  const probe=spawn("ffprobe",["-v","error","-select_streams","a:0","-show_entries","stream=index","-of","csv=p=0",file]);
+  let out="";
+  probe.stdout.on("data",chunk=>out+=chunk);
+  probe.stderr.resume();
+  probe.on("error",reject);
+  probe.on("close",code=>code===0?resolve(Boolean(out.trim())):reject(Error("Falha ao verificar o áudio do B-roll.")));
+ });
+}
+async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transitions,duration,look){
  const suffix=filter=>filter?","+filter:"";
  const camera=zooms.map(z=>motionFilter(z,true)).join("")+suffix(look.recording);
  const args=["-hide_banner","-loglevel","error","-y","-nostdin","-i",source];
@@ -502,6 +514,7 @@ function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transition
  }else{
   // Composite first, then burn subtitles so split-screen panels cannot hide them.
   const filters=["[0:v]"+base+",format=yuv420p"+camera+"[v0]"];
+  const sounds=[];
   let current="v0";
   for(let i=0;i<overlays.length;i++){
    const item=overlays[i],video=/\.(mp4|mov)$/i.test(item.filename);
@@ -509,6 +522,9 @@ function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transition
    args.push("-i",item.file);
    const end=item.startSeconds+item.durationSeconds;
    const enabled="gte(t,"+item.startSeconds+")*lt(t,"+end+")";
+   if(video&&item.audioMuted===false&&item.startSeconds<duration&&await hasAudio(item.file)){
+    sounds.push({item,input:i+1,end:Math.min(end,duration),enabled});
+   }
    const spans=elementSpans(item,duration);
    const a=spans.find(s=>s.side==="in")?.start??item.startSeconds;
    const b=spans.find(s=>s.side==="out")?.end??end;
@@ -575,10 +591,30 @@ function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transition
    }
   }
   filters.push("["+current+"]"+captions+",format=yuv420p"+transitions.video+suffix(look.frame)+"[final]");
+  if(sounds.length){
+   // Match the video loop clock. Keep narration at the lowest requested level during overlaps.
+   let level="1";
+   const inputs=["[voice]"];
+   for(const {item,input,end,enabled} of sounds){
+    const start=item.startSeconds,volume=(item.originalVolume??100)/100;
+    if(volume<1)level="min("+level+",1-"+(1-volume)+"*("+enabled+"))";
+    filters.push("["+input+":a:0]atrim=start="+start+":end="+end+
+     ",asetpts=PTS-STARTPTS,volume="+(item.audioVolume??100)/100+
+     ",adelay="+Math.round(start*1000)+":all=1[clip"+input+"]");
+    inputs.push("[clip"+input+"]");
+   }
+   filters.push("[0:a:0]volume='"+level+"':eval=frame[voice]");
+   filters.push(inputs.join("")+"amix=inputs="+inputs.length+":duration=first:normalize=0"+
+    suffix(transitions.audio)+",alimiter=limit=0.98:level=false:latency=true[mix]");
+  }
   args.push("-filter_complex",filters.join(";"),"-map","[final]");
+  if(sounds.length)args.push("-map","[mix]");
  }
- if(transitions.audio)args.push("-af",transitions.audio);
- args.push("-map","0:a?","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart");
+ if(!args.includes("[mix]")){
+  if(transitions.audio)args.push("-af",transitions.audio);
+  args.push("-map","0:a?");
+ }
+ args.push("-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart");
  return args;
 }
 const startedAt=()=>new Date().toLocaleTimeString("pt-BR");
@@ -861,6 +897,10 @@ const server=createServer(async(req,res)=>{
    if(!existsSync(file)||!statSync(file).isFile()){res.writeHead(404);res.end(JSON.stringify({error:"Imagem não encontrada."}));return;}
    const isVideo=/\.(mp4|mov)$/i.test(name);
    if(statSync(file).size>(isVideo?500:20)*1024*1024){res.writeHead(413);res.end(JSON.stringify({error:"Mídia muito grande."}));return;}
+   if(isVideo&&url.searchParams.get("audio")==="1"){
+    res.setHeader("Cache-Control","no-store");
+    res.end(JSON.stringify({audio:await hasAudio(file)}));return;
+   }
    if(isVideo){streamVideo(req,res,file);return;}
    res.setHeader("Content-Type",/\.png$/i.test(name)?"image/png":"image/jpeg");
    res.setHeader("Cache-Control","no-store");
