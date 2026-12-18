@@ -28,3 +28,21 @@ test("permission, missing devices and busy hardware have distinct messages",()=>
  const messages=["NotAllowedError","NotFoundError","NotReadableError"].map(name=>captureError({name}));
  assert.equal(new Set(messages).size,3);
 });
+
+import {framing,takeName} from "../src/features/recording/recorder.ts";
+test("output matches preview aspect with even dimensions and no upscaling",()=>{
+ for(const [w,h] of [[1920,1080],[1080,1920],[640,480],[3840,2160]]){
+  for(const vertical of [true,false]){
+   const {width,height}=framing(w,h,vertical);
+   assert.equal(width/height,vertical?9/16:16/9);
+   assert.ok(width<=w&&height<=h&&width%2===0&&height%2===0);
+  }
+ }
+ assert.deepEqual(framing(1080,1920,true),{width:1080,height:1920});
+ assert.throws(()=>framing(0,0,true));
+});
+test("download uses recording container and safe title",()=>{
+ const date=new Date("2026-12-18T15:00:00Z");
+ assert.equal(takeName("Pílula /1","video/mp4;codecs=avc1",date),"Pílula 1-20261218T150000Z.mp4");
+ assert.match(takeName("","video/webm;codecs=vp8,opus"),/^BEJ-.*\.webm$/);
+});

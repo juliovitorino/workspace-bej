@@ -1,3 +1,4 @@
+import {createTake,takeName} from "./recorder";
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {captureConstraints, captureError, signalLevel, stopStream, type CameraOptions} from "./camera";
 import type {Script} from "./scripts";
@@ -25,7 +26,52 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
   const waiting=phase==="waiting";
   const supported=window.isSecureContext && !!navigator.mediaDevices?.getUserMedia;
 
+  const recording=useRef<null|(()=>void)>(null);
+  const interruptedTake=useRef(false);
+  const mounted=useRef(false);
+  const [started,setStarted]=useState<number|null>(null);
+  const [elapsed,setElapsed]=useState(0);
+  const [saving,setSaving]=useState(false);
+  const [take,setTake]=useState<{url:string;name:string}|null>(null);
+  const busy=started!==null||saving;
+
+  useEffect(()=>{
+    if(started===null)return;
+    const timer=setInterval(()=>setElapsed(Math.floor((performance.now()-started)/1000)),250);
+    return ()=>clearInterval(timer);
+  },[started]);
+  useEffect(()=>()=>{if(take)URL.revokeObjectURL(take.url);},[take]);
+  useEffect(()=>{
+    if(!busy&&!take)return;
+    const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=true;};
+    window.addEventListener("beforeunload",warn);
+    return ()=>window.removeEventListener("beforeunload",warn);
+  },[busy,take]);
+
+  function record(){
+    if(!video.current||!stream.current||recording.current||busy)return;
+    setError("");
+    try {
+      interruptedTake.current=false;
+      recording.current=createTake(video.current,stream.current,options.portrait,(blob,interrupted)=>{
+        if(!mounted.current)return;
+        recording.current=null;
+        stop(!blob.size?"Gravação vazia. Tente novamente.":(interrupted||interruptedTake.current)?"Gravação interrompida. Confira o vídeo antes de baixar.":"");
+        setSaving(false);
+        if(blob.size)setTake({url:URL.createObjectURL(blob),name:takeName(script?.referenceId||script?.title||"BEJ",blob.type)});
+      });
+      setElapsed(0);
+      setStarted(performance.now());
+    } catch {setError("Não foi possível gravar. Tente outra resolução ou navegador.");}
+  }
+
   function release(){
+    if(recording.current){
+      recording.current();
+      recording.current=null;
+      setSaving(true);
+      setStarted(null);
+    }
     revision.current++;
     cancelAnimationFrame(frame.current);
     if(meter.current)meter.current.value=0;
@@ -38,10 +84,19 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
   }
 
   function stop(reason=""){
+    if(reason&&recording.current)interruptedTake.current=true;
     release();
     setPhase("off");setError(reason);setWarning("");setSize("");setActual("");
   }
-  function dismiss(){release();close();}
+  function discard(){
+    if(!window.confirm("Descartar esta tomada? Baixe o vídeo antes se quiser guardá-lo."))return false;
+    setTake(null);setError("");
+    return true;
+  }
+  function dismiss(){
+    if(busy||take&&!discard())return;
+    release();close();
+  }
 
   async function refreshDevices(){
     const token=revision.current;
@@ -53,9 +108,10 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
 
   useLayoutEffect(()=>{
     const dialog=modal.current!;
+    mounted.current=true;
     dialog.showModal();
-    const leave=()=>{if(stream.current||audio.current||video.current?.srcObject)stop();};
-    const pageHide=()=>stop();
+    const leave=()=>{if(stream.current||audio.current||video.current?.srcObject)stop(recording.current?"Captura interrompida.":"");};
+    const pageHide=leave;
     const visibility=()=>{if(document.hidden)leave();};
     const changed=()=>{void refreshDevices();};
     navigator.mediaDevices?.addEventListener?.("devicechange",changed);
@@ -66,6 +122,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
       window.removeEventListener("pagehide",pageHide);
       document.removeEventListener("visibilitychange",visibility);
       release();
+      mounted.current=false;
       dialog.close();
     };
   },[]);
@@ -149,10 +206,17 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
     onCancel={e=>{e.preventDefault();dismiss();}}>
     <header>
       <div><small>BEJ Recording Studio</small><h2 id="rs-camera-title">Câmera e microfone</h2></div>
-      <button type="button" onClick={dismiss}>Fechar</button>
+      <button type="button" disabled={busy} onClick={dismiss}>Fechar</button>
     </header>
     {script&&<p className="rs-selected">Roteiro · {script.title}</p>}
-    <div className="rs-camera-layout">
+    {take&&<section className="rs-review">
+      <video controls playsInline src={take.url} aria-label="Rever tomada"/>
+      {error&&<p role="alert">{error}</p>}
+      <p>Baixe a tomada antes de sair. O vídeo está apenas nesta tela.</p>
+      <a href={take.url} download={take.name}>Baixar vídeo ({take.name.split(".").pop()?.toUpperCase()})</a>
+      <button type="button" onClick={discard}>Nova tomada</button>
+    </section>}
+    <div className="rs-camera-layout" hidden={!!take}>
       <div className="rs-monitor">
         <div className={"rs-frame "+(options.portrait?"rs-portrait":"rs-landscape")}>
           <video ref={video} muted playsInline autoPlay aria-label="Prévia da câmera"
@@ -166,13 +230,17 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
           {!supported?<p role="alert">Abra o BEJ por HTTPS ou em localhost em um navegador com suporte à câmera e ao microfone.</p>:
             error?<p role="alert">{error}</p>:live?<small>{actual}</small>:<small>A lista de dispositivos aparece após a autorização.</small>}
         </div>
-        <button type="button" className={live||waiting?"":"rs-primary"} disabled={!supported}
+        {saving?<strong role="status">Finalizando vídeo…</strong>:started!==null?
+          <button type="button" className="rs-rec" onClick={()=>stop()}>■ STOP · {new Date(elapsed*1000).toISOString().slice(11,19)}</button>:
+          live&&(typeof MediaRecorder==="undefined"?<p role="alert">Este navegador não suporta gravação.</p>:
+            <button type="button" className="rs-rec" onClick={record}>● REC · Iniciar gravação</button>)}
+        <button type="button" hidden={busy} className={live||waiting?"":"rs-primary"} disabled={!supported}
           onClick={()=>live||waiting?stop():void start(options)}>
           {waiting?"Cancelar":live?"Desligar câmera e microfone":"Ativar câmera e microfone"}
         </button>
         <label>Nível do microfone<meter ref={meter} aria-label="Nível do microfone" min={0} max={100} value={0}/></label>
         {warning&&<small>{warning}</small>}
-        <label>Câmera<select disabled={waiting} value={facing} onChange={e=>{
+        <label>Câmera<select disabled={waiting||busy} value={facing} onChange={e=>{
           const id=e.target.value;
           if(id==="user"||id==="environment"){
             setMirror(id==="user");configure({cameraId:"",facing:id});
@@ -183,23 +251,23 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
           {options.cameraId&&!cameras.some(d=>d.deviceId===options.cameraId)&&<option disabled value={options.cameraId}>Câmera indisponível</option>}
           {cameras.map((d,i)=><option key={d.deviceId} value={d.deviceId}>{d.label||"Câmera "+(i+1)}</option>)}
         </select></label>
-        <label>Microfone<select disabled={waiting} value={options.microphoneId} onChange={e=>configure({microphoneId:e.target.value})}>
+        <label>Microfone<select disabled={waiting||busy} value={options.microphoneId} onChange={e=>configure({microphoneId:e.target.value})}>
           <option value="">Padrão do dispositivo</option>
           {options.microphoneId&&!microphones.some(d=>d.deviceId===options.microphoneId)&&<option disabled value={options.microphoneId}>Microfone indisponível</option>}
           {microphones.map((d,i)=><option key={d.deviceId} value={d.deviceId}>{d.label||"Microfone "+(i+1)}</option>)}
         </select></label>
-        <label>Enquadramento<select disabled={waiting} value={options.portrait?"portrait":"landscape"}
+        <label>Enquadramento<select disabled={waiting||busy} value={options.portrait?"portrait":"landscape"}
           onChange={e=>configure({portrait:e.target.value==="portrait"})}>
           <option value="portrait">Vertical · 9:16</option><option value="landscape">Horizontal · 16:9</option>
         </select></label>
-        <label>Resolução desejada<select disabled={waiting} value={options.resolution}
+        <label>Resolução desejada<select disabled={waiting||busy} value={options.resolution}
           onChange={e=>configure({resolution:Number(e.target.value)})}>
           <option value="0">Automática</option><option value="720">HD · 720p</option>
           <option value="1080">Full HD · 1080p</option><option value="2160">4K · 2160p</option>
         </select></label>
-        <label className="rs-mirror"><input type="checkbox" checked={mirror}
+        <label className="rs-mirror"><input type="checkbox" disabled={busy} checked={mirror}
           onChange={e=>setMirror(e.target.checked)}/> Espelhar prévia</label>
-        <small>A prévia recorta a imagem para o enquadramento escolhido. A resolução exibida é a recebida da câmera. Nenhum vídeo é gravado.</small>
+        <small>A prévia recorta a imagem para o enquadramento escolhido. A resolução exibida é a recebida da câmera. O espelhamento afeta apenas a prévia.</small>
       </div>
     </div>
   </dialog>;
