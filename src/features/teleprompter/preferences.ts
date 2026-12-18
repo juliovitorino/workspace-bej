@@ -22,7 +22,7 @@ export function readPreferences(profile: ReaderProfile, initialSpeed: number, in
     const number = (name: keyof Settings, min: number, max: number, step = 1) => {
       const n = s[name];
       return Number.isFinite(n) && n >= min && n <= max
-        ? Math.round(n * step) / step : Number(defaults[name]);
+        ? Math.round(n * step) / step : Number(initialSettings[name]);
     };
     const color = (name: "ink" | "paper") =>
       typeof s[name] === "string" && /^#[a-f0-9]{6}$/i.test(s[name]) ? s[name] : defaults[name];
@@ -32,7 +32,7 @@ export function readPreferences(profile: ReaderProfile, initialSpeed: number, in
       settings: {
         font: number("font",16,120), spacing: number("spacing",1,2.5,10),
         width: number("width",30,100), margin: number("margin",0,80),
-        opacity: number("opacity",0,100), line: number("line",10,80),
+        opacity: number("opacity",0,100), line: number("line",profile==="recording"?0:10,80),
         align: s.align === "center" || s.align === "right" ? s.align : defaults.align,
         ink: color("ink"), paper: color("paper"),
         guide: typeof s.guide === "boolean" ? s.guide : defaults.guide,

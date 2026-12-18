@@ -9,7 +9,7 @@ import {captureConstraints, captureError, signalLevel, stopStream, type CameraOp
 import type {Script} from "./scripts";
 import "./camera.css";
 
-const baseline={...defaults,font:26,opacity:55,line:14,width:78,align:"center" as const,autoHide:false};
+const baseline={...defaults,font:26,opacity:55,line:10,width:78,align:"center" as const,autoHide:false};
 
 export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
   const modal=useRef<HTMLDialogElement>(null);

@@ -34,7 +34,7 @@ export function TeleprompterSettings({value, change, speed, setSpeed, close, res
     <label>Cor do fundo<input type="color" value={value.paper} onChange={e=>change({paper:e.target.value})}/></label>
     {range("Opacidade do fundo","opacity",0,100,"%")}
     <label>Linha-guia<input type="checkbox" checked={value.guide} onChange={e=>change({guide:e.target.checked})}/></label>
-    {range("Posição de leitura","line",10,80,"%")}
+    {range("Posição de leitura","line",recording?0:10,80,"%")}
     <label>Ocultar controles ao ler<input type="checkbox" checked={value.autoHide} onChange={e=>change({autoHide:e.target.checked})}/></label>
     <p role="status">{saveFailed
       ? "Não foi possível salvar neste navegador. Os ajustes valem apenas nesta leitura."
