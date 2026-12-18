@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 const SIDEBAR_COLLAPSED_KEY = "bej-sidebar-collapsed";
 import type { ThemePreference } from "../theme";
-export type AppView = "settings" | "study-dashboard" | "extra-activities" | "personal-flashcards" | "memory-flashcards" | "daily-phrases" | "hashmap" | "exercises" | "speaking-game" | "would-you-rather" | "chunk-flashcards" | "favorite-chunks" | "interpretation" | "shadowing" | "youtube-shadowing" | "youtube-listening" | "small-talk" | "brain-learning" | "donation" | "video-studio";
+export type AppView = "settings" | "study-dashboard" | "extra-activities" | "personal-flashcards" | "memory-flashcards" | "daily-phrases" | "hashmap" | "exercises" | "speaking-game" | "would-you-rather" | "chunk-flashcards" | "favorite-chunks" | "interpretation" | "shadowing" | "youtube-shadowing" | "youtube-listening" | "small-talk" | "brain-learning" | "donation" | "video-studio" | "recording-studio";
 interface SidebarProps {
   theme: ThemePreference;
   onThemeChange: (theme: ThemePreference) => void;
@@ -168,6 +168,15 @@ const menuItems: Array<{
             </button>
           );
         })}
+        {authorMode && (
+          <button type="button" className={`sidebar-menu-item${currentView === "recording-studio" ? " active" : ""}`}
+            aria-current={currentView === "recording-studio" ? "page" : undefined}
+            aria-label="Recording Studio" title={collapsed ? "Recording Studio" : undefined}
+            onClick={() => { setMenuOpen(false); onViewChange("recording-studio"); }}>
+            <span className="sidebar-menu-icon" aria-hidden="true">🎥</span>
+            <span className="sidebar-menu-label">Recording Studio</span>
+          </button>
+        )}
         {authorMode && (
           <button type="button" className={`sidebar-menu-item${currentView === "video-studio" ? " active" : ""}`}
             aria-current={currentView === "video-studio" ? "page" : undefined}
