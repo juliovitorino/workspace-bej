@@ -1,6 +1,6 @@
 import {PublicationCalendar} from "./PublicationCalendar";
 import {RecoveryDialog} from "./RecoveryDialog";
-import {TakeHistory,listTakes,belongsTo,type TakeInfo} from "./TakeHistory";
+import {TakeHistory,listTakes,belongsTo} from "./TakeHistory";
 import {CameraPreview} from "./CameraPreview";
 import {useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {addScripts, changeScript, listScripts} from "./library";
@@ -172,7 +172,7 @@ export function RecordingStudio(){
   const [planning,setPlanning]=useState(false);
   const [history,setHistory]=useState<Script|null|undefined>();
   const [preview,setPreview]=useState<Script|null|undefined>();
-  const [takes,setTakes]=useState<TakeInfo[]>([]);
+  const [takes,setTakes]=useState<Awaited<ReturnType<typeof listTakes>>>();
   const [historyError,setHistoryError]=useState(false);
   useEffect(()=>{
     if(preview!==undefined||history!==undefined||recovery)return;
@@ -264,7 +264,7 @@ export function RecordingStudio(){
     {!busy&&!error&&!filtered.length&&<div className="rs-empty">{items.length?"Nenhum roteiro encontrado.":"Crie seu primeiro roteiro ou importe um arquivo."}</div>}
     <div className="rs-grid">
       {filtered.map(item=>{
-        const linked=takes.filter(row=>belongsTo(row,item));
+        const linked=(takes??[]).filter(row=>belongsTo(row,item));
         const latest=linked[0];
         const edited=linked.reduce((date,row)=>Math.max(date,row.editedAt??0),0);
         return <article key={item.id}>
@@ -299,7 +299,7 @@ export function RecordingStudio(){
     {recovery&&<RecoveryDialog close={()=>setRecovery(false)}/>}
     {history!==undefined&&<TakeHistory scripts={items} script={history} close={()=>setHistory(undefined)}/>}
     {preview!==undefined&&<CameraPreview script={preview??undefined} close={()=>setPreview(undefined)}/>}
-    {planning&&<PublicationCalendar items={items} close={()=>setPlanning(false)} edit={setEditor}/>}
+    {planning&&<PublicationCalendar takes={takes} historyError={historyError} items={items} close={()=>setPlanning(false)} edit={setEditor}/>}
     {editor!==undefined&&<Editor focusReference={focusReference} original={editor??undefined} close={()=>{setEditor(undefined);setFocusReference(false);}} save={async draft=>{
       setItems(await (editor?changeScript(editor,draft):addScripts([draft])));
       setError("");setSearch("");setStatus("Roteiro salvo.");
