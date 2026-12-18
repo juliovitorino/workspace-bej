@@ -1,4 +1,4 @@
-import {referenceFrom,scriptContent,validScript,type ScriptContent} from "./scripts";
+import {scriptContent,validScript,type ScriptContent} from "./scripts";
 
 // crypto.randomUUID is unavailable on some LAN origins.
 export function recordingId(){
@@ -58,7 +58,7 @@ export function validateRecording(raw:unknown):RecordingData{
   const takes=data.takes.map(t=>{
     if(!time(t.started)||typeof t.title!=="string"||typeof t.name!=="string"||
       (t.scriptUid!==undefined&&!uuid(t.scriptUid))||(t.editedAt!==undefined&&!time(t.editedAt))||
-      (t.referenceId!==undefined&&(typeof t.referenceId!=="string"||!referenceFrom(t.referenceId)))||
+      (t.referenceId!==undefined&&(typeof t.referenceId!=="string"||!t.referenceId.trim()))||
       !t.dates||typeof t.dates!=="object"||Array.isArray(t.dates))invalid();
     const dates:SyncTake["dates"]={};
     for(const k of dateFields){

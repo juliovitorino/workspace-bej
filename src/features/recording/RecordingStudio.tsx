@@ -43,11 +43,10 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
   const [scheduled,setScheduled]=useState(original?.scheduled??"");
   const [rate,setRate]=useState(String(original?.wpm??defaultWpm));
   const [reference,setReference]=useState(original?.referenceId??original?.referenceUuid??"");
-  const [expanded,setExpanded]=useState(focusReference||!!original?.referenceUuid);
+  const [expanded,setExpanded]=useState(focusReference||!!reference);
   const input=useRef<HTMLInputElement>(null);
   const [pasteHint,setPasteHint]=useState("");
   const referenceUuid=referenceFrom(reference);
-  const invalid=!!reference.trim()&&!referenceUuid;
   const draft={title,text:text.trim()?text:"",scheduled:scheduled||undefined,wpm:Number(rate),referenceUuid,referenceId:reference.trim()||undefined};
   function updateReference(value:string){
     setReference(value);
@@ -58,8 +57,8 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
     try {
       const value=await navigator.clipboard.readText();
       if(!field || field!==input.current)return;
-      if(referenceFrom(value)) updateReference(value.trim());
-      else setPasteHint("A área de transferência não contém um ID ou uma UUID válida.");
+      if(value.trim()) updateReference(value.trim().replace(/[\r\n]+/g," "));
+      else setPasteHint("A área de transferência está vazia.");
     } catch {
       setPasteHint("Cole diretamente no campo usando Ctrl+V ou mantenha o dedo pressionado.");
     }
@@ -110,7 +109,7 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
     onCancel={e=>{e.preventDefault();cancel();}}>
     <form onSubmit={async e=>{
       e.preventDefault();
-      if (saving || invalid || !validScript(draft)) return;
+      if (saving || !validScript(draft)) return;
       setSaving(true);
       try {await save(draft);close();}
       catch (e) {setError(message(e));setSaving(false);}
@@ -125,14 +124,14 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
         <div>
           <label htmlFor="rs-reference">ID de referência (opcional)</label>
           <div className="rs-ref">
-            <input id="rs-reference" ref={input} autoFocus={!focusReference&&!original?.referenceUuid}
+            <input id="rs-reference" ref={input} autoFocus={!focusReference&&!original?.referenceUuid&&!original?.referenceId}
               value={reference} onChange={e=>updateReference(e.target.value)} disabled={saving}
-              autoComplete="off" spellCheck={false} placeholder="UUID ou ID da produção"
-              aria-invalid={invalid} aria-describedby="rs-reference-help"/>
+              autoComplete="off" spellCheck={false} placeholder="Ex.: ainda-bem-que"
+              aria-describedby="rs-reference-help"/>
             <button type="button" disabled={saving} title="Colar ID" aria-label="Colar ID" onClick={paste}><ReferenceIcon paste/></button>
             <button type="button" disabled={saving} onClick={()=>{updateReference("");setExpanded(false);}}>Remover</button>
           </div>
-          <small id="rs-reference-help" role="status">{pasteHint||(invalid?"Informe uma UUID válida ou o ID completo da produção.":"Aceita a UUID ou o ID de um Short ou vídeo 16:9.")}</small>
+          <small id="rs-reference-help" role="status">{pasteHint||"Aceita texto livre, UUID ou ID completo da produção."}</small>
         </div>}
       <div className="rs-body">
         <div className="rs-caption">
@@ -154,7 +153,7 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
       {error&&<div role="alert">{error}</div>}
       <div className="rs-actions">
         <button type="button" disabled={saving} onClick={cancel}>Cancelar</button>
-        <button className="rs-primary" disabled={saving||invalid||!validScript(draft)}>{saving?"Salvando…":text.trim()?"Salvar roteiro":"Salvar ideia"}</button>
+        <button className="rs-primary" disabled={saving||!validScript(draft)}>{saving?"Salvando…":text.trim()?"Salvar roteiro":"Salvar ideia"}</button>
       </div>
     </form>
   </dialog>;
@@ -272,9 +271,9 @@ export function RecordingStudio(){
         <div className="rs-row">
           <h3>{item.title}</h3>
           <button className="rs-link" disabled={busy} title="ID de referência"
-            aria-label={(item.referenceUuid?"Editar":"Adicionar")+" ID de referência de "+item.title}
+            aria-label={((item.referenceId||item.referenceUuid)?"Editar":"Adicionar")+" ID de referência de "+item.title}
             onClick={()=>{setFocusReference(true);setEditor(item);}}>
-            {item.referenceUuid?<span>ID · {item.referenceId??item.referenceUuid}</span>:<><ReferenceIcon/> ID</>}
+            {(item.referenceId||item.referenceUuid)?<span>ID · {item.referenceId??item.referenceUuid}</span>:<><ReferenceIcon/> ID</>}
           </button>
         </div>
         <p>{item.text.trim() ? item.text.slice(0,250) : "Ideia planejada · roteiro pendente"}</p>

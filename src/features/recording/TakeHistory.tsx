@@ -149,7 +149,7 @@ export function TakeHistory({script,scripts,close}:{script:Script|null;scripts:S
     const started=Date.parse(y+"-"+m+"-"+d+"T"+h+":"+min+":"+sec+"Z");
     const referenceId=script.referenceId||script.referenceUuid;
     const info={id:"file:"+name,name,started,title:script.title,scriptId:script.id,referenceId};
-    const fromName=takeReference({...info,referenceId:undefined});
+    const fromName=name.replace(suffix,"");
     if(!Number.isFinite(started)||!referenceId||!fromName||!matches(info,fromName))
       return setNotice("Confira o ID de referência do roteiro e o nome original do vídeo.");
     try{

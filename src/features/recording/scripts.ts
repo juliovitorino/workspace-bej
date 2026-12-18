@@ -42,7 +42,7 @@ export function validScript(value: unknown): value is ScriptContent {
       new Date(item.scheduled).toISOString().slice(0,10)===item.scheduled)) &&
     (item.referenceUuid===undefined || (typeof item.referenceUuid==="string" && uuidPattern.test(item.referenceUuid))) &&
     (item.referenceId===undefined || (typeof item.referenceId==="string" &&
-      !!referenceFrom(item.referenceId) && (item.referenceUuid===undefined ||
+      !!item.referenceId.trim() && (item.referenceUuid===undefined ||
       referenceFrom(item.referenceId)===item.referenceUuid?.toLowerCase()))) &&
     typeof item.wpm === "number" && Number.isInteger(item.wpm) && item.wpm >= 30 && item.wpm <= 400;
 }

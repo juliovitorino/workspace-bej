@@ -57,3 +57,12 @@ test("planned ideas survive JSON backup with or without a date",()=>{
  assert.equal(validScript({...idea,title:"  "}),false);
  assert.equal(validScript({...idea,text:undefined}),false);
 });
+
+test("free-form references survive idea backups without a UUID",()=>{
+ for(const referenceId of ["ainda-bem-que","Pílula 12 • ideia A"]){
+  const idea={title:"Ainda bem que",text:"",wpm:130,scheduled:"2026-12-26",referenceId};
+  assert.deepEqual(parseScripts("ideas.json",serialize([idea])),[idea]);
+  assert.equal(validScript({...idea,referenceUuid:uuid}),false);
+  assert.equal(validScript({...idea,referenceId:42}),false);
+ }
+});
