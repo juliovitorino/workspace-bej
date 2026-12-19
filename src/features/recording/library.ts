@@ -1,6 +1,6 @@
 import {openRecordingStore} from "./recordingStore";
 import {recordingId,changedClocks,scriptFields} from "./recordingSync";
-import {scriptContent, validScript, type Script, type ScriptContent} from "./scripts";
+import {defaultWpm, scriptContent, validScript, type Script, type ScriptContent} from "./scripts";
 
 // Read the resulting list inside the same transaction and publish it only on commit.
 async function transact(write?: (store:IDBObjectStore, done:()=>void)=>void): Promise<Script[]> {
@@ -24,13 +24,48 @@ async function transact(write?: (store:IDBObjectStore, done:()=>void)=>void): Pr
 
 export const listScripts = () => transact();
 
+function insertScript(store:IDBObjectStore, item:ScriptContent, updated:number) {
+  store.add({...scriptContent(item),uid:recordingId(),created:updated,updated,
+    clocks:Object.fromEntries(scriptFields.map(k=>[k,updated]))});
+}
+
 export function addScripts(items: ScriptContent[]) {
   if (!items.length || !items.every(validScript)) throw Error("Há um roteiro inválido.");
   return transact((store,done)=>{
     const updated=Date.now();
-    for (const item of items) store.add({...scriptContent(item),uid:recordingId(),created:updated,updated,clocks:Object.fromEntries(scriptFields.map(k=>[k,updated]))});
+    for (const item of items) insertScript(store,item,updated);
     done();
   });
+}
+
+// Check and write in one transaction so simultaneous clicks in two tabs cannot duplicate the pill.
+export async function saveYoutubePill(referenceId:string, intention:string, text:string) {
+  const pill=scriptContent({title:"Pílula de Inglês — "+intention.trim(),referenceId,text,wpm:defaultWpm});
+  if (!pill.referenceId || !text.trim() || !validScript(pill)) throw Error("Pílula inválida.");
+  let message="Já existe um roteiro com essa referência. Nenhum texto foi alterado.";
+  await transact((store,done)=>{
+    const request=store.getAll();
+    request.onsuccess=()=>{
+      const matches=request.result.filter(row=>!row.deleted && (
+        row.referenceId?.toLowerCase()===pill.referenceId?.toLowerCase() ||
+        (pill.referenceUuid && row.referenceUuid===pill.referenceUuid)
+      ));
+      if (!matches.length) {
+        insertScript(store,pill,Date.now());
+        message="Roteiro cadastrado na biblioteca.";
+      } else if (matches.length===1 && !matches[0].text.trim()) {
+        const row=matches[0];
+        const updated=Math.max(Date.now(),row.updated+1);
+        const next=scriptContent({...row,text,referenceId:pill.referenceId});
+        const clocks=changedClocks(scriptContent(row),next,scriptFields,row.clocks,updated);
+        store.put({...row,...next,uid:row.uid??recordingId(),created:row.created??row.updated,updated,clocks});
+        message="Roteiro adicionado à ideia já planejada.";
+      }
+      done();
+    };
+  });
+  window.dispatchEvent(new Event("bej-recording-synced"));
+  return message;
 }
 
 export function changeScript(original:Script, value: ScriptContent | null) {
