@@ -9,6 +9,7 @@ export function studioPreferences(raw:string|null){
     cameraId:typeof data.cameraId==="string"?data.cameraId:"",
     microphoneId:typeof data.microphoneId==="string"?data.microphoneId:"",
     portrait:data.portrait!==false,
+    fit:data.fit==="cover"||data.fit==="contain"?data.fit:"natural",
     resolution:typeof data.resolution==="number"&&[0,720,1080,2160].includes(data.resolution)?data.resolution:1080,
   };
   return {options,mirror:data.mirror!==false,prompt:data.prompt!==false,autoFull:data.autoFull===true,
