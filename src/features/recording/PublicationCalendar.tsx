@@ -27,13 +27,22 @@ function formatOf(item:Script) {
   return id.startsWith("video-"+uuid+"-") ? "Vídeo" : "Short";
 }
 
+export function MilestoneBadges({marks}:{marks:Milestones}) {
+  return <span className="rs-badges">
+    {order.map(code=>code in marks && <Badge key={code} code={code} detail={marks[code]}/>)}
+  </span>;
+}
+
 function milestones(item:Script, takes:Takes|undefined, today:string) {
+  return linkedMilestones(item,takes?.filter(take=>belongsTo(take,item)) ?? [],today);
+}
+
+export function linkedMilestones(item:Script, linked:Takes, today:string) {
   const date = (time?:number)=>time ? new Date(time).toLocaleString("pt-BR") : "";
   const result:Milestones = {P:date(item.created)};
   if (item.text.trim()) result.R = item.clocks?.text ? "Texto atualizado em "+date(item.clocks.text) : "";
   if (item.manualRecordedOn) result.G = manualDate(item.manualRecordedOn);
   if (item.manualEditedOn) result.E = manualDate(item.manualEditedOn);
-  const linked = takes?.filter(take=>belongsTo(take,item)) ?? [];
   if (!linked.length) return result;
   result.G = date(linked[0].started);
   const edited = linked.reduce((last,take)=>Math.max(last,take.editedAt??0),0);
@@ -265,9 +274,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
                 void drop(touchDate(event.clientX,event.clientY));}}>✥</span>}
             <small>{format}</small>
             {item.title}
-            <span className="rs-badges">
-              {order.map(code=>code in marks && <Badge key={code} code={code} detail={marks[code]}/>)}
-            </span>
+            <MilestoneBadges marks={marks}/>
           </button>)}
         </section>;
       })}

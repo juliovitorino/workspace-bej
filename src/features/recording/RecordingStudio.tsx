@@ -1,4 +1,4 @@
-import {PublicationCalendar, todayKey} from "./PublicationCalendar";
+import {PublicationCalendar, todayKey, linkedMilestones, MilestoneBadges} from "./PublicationCalendar";
 import {RecoveryDialog} from "./RecoveryDialog";
 import {TakeHistory,listTakes,belongsTo} from "./TakeHistory";
 import {CameraPreview} from "./CameraPreview";
@@ -25,6 +25,14 @@ function Metrics({text,wpm}: ScriptContent) {
     <span>{stats.words.toLocaleString("pt-BR")} palavras</span>
     <strong>≈ {wpm>=30 && wpm<=400 ? stats.duration : "—"}</strong>
   </div>;
+}
+
+function EyeIcon({expanded}:{expanded:boolean}) {
+  return <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    {expanded ? <path d="M3 3l18 18M10 5.2A11 11 0 0 1 22 12a17 17 0 0 1-3 4M6 6.5A15 15 0 0 0 2 12q4 7 10 7a11 11 0 0 0 5.5-1.5M10 10a3 3 0 0 0 4 4"/>
+      : <><path d="M2 12Q6 5 12 5t10 7q-4 7-10 7T2 12Z"/><circle cx="12" cy="12" r="3"/></>}
+  </svg>;
 }
 
 function ReferenceIcon({paste=false}:{paste?:boolean}) {
@@ -221,6 +229,20 @@ export function RecordingStudio(){
   },[]);
   const query=searchable(search.trim());
   const filtered=items.filter(item=>!query||searchable(item.referenceId??"").includes(query)||item.referenceUuid?.includes(referenceFrom(query)??query)||searchable(item.title+" "+item.text).includes(query));
+  const [expandedIds,setExpandedIds]=useState(()=>new Set<number>());
+  const allOpen=filtered.length>0 && filtered.every(item=>expandedIds.has(item.id));
+  const toggleLabel=allOpen?"Recolher todos os roteiros visíveis":"Expandir todos os roteiros visíveis";
+  const today=todayKey(new Date());
+  function showDetails(rows:Script[],open:boolean) {
+    setExpandedIds(current=>{
+      const next=new Set(current);
+      for (const row of rows) {
+        if (open) next.add(row.id);
+        else next.delete(row.id);
+      }
+      return next;
+    });
+  }
   async function run(action:()=>Promise<Script[]>,notice:string,clear=true){
     setBusy(true);setStatus("");setError("");
     try {
@@ -249,7 +271,13 @@ export function RecordingStudio(){
     </div>
     <p>Os roteiros ficam neste navegador. Exporte a biblioteca para guardar uma cópia ou levá-la a outro dispositivo.</p>
     <div className="rs-tools">
-      <input type="search" aria-label="Buscar roteiros" placeholder="Buscar por título, texto ou ID" value={search} onChange={e=>setSearch(e.target.value)}/>
+      <div className="rs-search-row">
+        <input type="search" aria-label="Buscar roteiros" placeholder="Buscar por título, texto ou ID" value={search} onChange={e=>setSearch(e.target.value)}/>
+        <button type="button" className="rs-eye" disabled={!filtered.length} aria-label={toggleLabel}
+          title={toggleLabel} aria-expanded={allOpen} onClick={()=>showDetails(filtered,!allOpen)}>
+          <EyeIcon expanded={allOpen}/>
+        </button>
+      </div>
       <input hidden type="file" ref={file} accept=".txt,.json" onChange={async e=>{
         const selected=e.target.files?.[0];
         e.target.value="";
@@ -271,33 +299,50 @@ export function RecordingStudio(){
         const linked=(takes??[]).filter(row=>belongsTo(row,item));
         const latest=linked[0];
         const edited=linked.reduce((date,row)=>Math.max(date,row.editedAt??0),0);
-        return <article key={item.id}>
-        <small>Roteiro atualizado em {new Date(item.updated).toLocaleString("pt-BR")} · {item.wpm} palavras/min</small>
-        <div className="rs-row">
-          <h3>{item.title}</h3>
-          <button className="rs-link" disabled={busy} title="ID de referência"
-            aria-label={((item.referenceId||item.referenceUuid)?"Editar":"Adicionar")+" ID de referência de "+item.title}
-            onClick={()=>{setFocusReference(true);setEditor(item);}}>
-            {(item.referenceId||item.referenceUuid)?<span>ID · {item.referenceId??item.referenceUuid}</span>:<><ReferenceIcon/> ID</>}
-          </button>
-        </div>
-        <p>{item.text.trim() ? item.text.slice(0,250) : "Ideia planejada · roteiro pendente"}</p>
-        <Metrics {...item}/>
-        {item.scheduled&&<strong>Publicação prevista · {item.scheduled.split("-").reverse().join("/")}</strong>}
-        <strong>Última gravação · {historyError?"Histórico indisponível":latest?new Date(latest.started).toLocaleString("pt-BR"):manualDate(item.manualRecordedOn)}</strong>
-        <strong>Última edição do vídeo · {historyError?"Histórico indisponível":edited?new Date(edited).toLocaleString("pt-BR"):manualDate(item.manualEditedOn)}</strong>
-        <button type="button" className="rs-primary" disabled={!item.text.trim()} onClick={()=>setPreview(item)}>Preparar gravação</button>
-        <button type="button" onClick={()=>setHistory(item)}>Histórico de tomadas</button>
-        <div className="rs-actions">
-          <button disabled={busy} onClick={()=>setEditor(item)}>Editar</button>
-          <button disabled={busy} onClick={()=>run(()=>addScripts([{...item,manualRecordedOn:undefined,manualEditedOn:undefined,title:item.title+" (cópia)"}]),"Cópia criada.")}>Duplicar</button>
-          <button disabled={busy||!item.text.trim()} aria-label={"Exportar TXT de "+item.title} onClick={()=>download([item],item.title,true)}>TXT</button>
-          <button disabled={busy} aria-label={"Exportar JSON de "+item.title} onClick={()=>download([item],item.title)}>JSON</button>
-          <button disabled={busy} className="rs-delete" onClick={()=>{
-            if(window.confirm("Excluir o roteiro “"+item.title+"” deste navegador?"))
-              void run(()=>changeScript(item,null),"Roteiro excluído.",false);
-          }}>Excluir</button>
-        </div>
+        const open=expandedIds.has(item.id);
+        const label=open?"Ocultar detalhes":"Mostrar detalhes";
+        const duration=item.text.trim()?measure(item.text,item.wpm).duration.replace(/^00:/,""):"";
+        return <article key={item.id} data-open={open}>
+          <div className="rs-script-heading">
+            <h3 title={item.title}>{item.title}</h3>
+            <button type="button" className="rs-eye" aria-label={label+" de "+item.title}
+              title={label} aria-expanded={open} aria-controls={"rs-details-"+item.id}
+              onClick={()=>showDetails([item],!open)}>
+              <EyeIcon expanded={open}/>
+            </button>
+          </div>
+          {!open && <div className="rs-summary">
+            <small>{item.scheduled ? <time dateTime={item.scheduled}>Prevista em {item.scheduled.split("-").reverse().join("/")}</time> : "Sem data"}
+              {duration ? " · ≈ "+duration : " · Ideia"}</small>
+            <MilestoneBadges marks={linkedMilestones(item,historyError?[]:linked,today)}/>
+          </div>}
+          <div className="rs-details" id={"rs-details-"+item.id} aria-hidden={!open}>
+            <div className="rs-details-body">
+              <small>Roteiro atualizado em {new Date(item.updated).toLocaleString("pt-BR")} · {item.wpm} palavras/min</small>
+              <button className="rs-link" disabled={busy} title="ID de referência"
+                  aria-label={((item.referenceId||item.referenceUuid)?"Editar":"Adicionar")+" ID de referência de "+item.title}
+                  onClick={()=>{setFocusReference(true);setEditor(item);}}>
+                  {(item.referenceId||item.referenceUuid)?<span>ID · {item.referenceId??item.referenceUuid}</span>:<><ReferenceIcon/> ID</>}
+                </button>
+              <p>{item.text.trim() ? item.text.slice(0,250) : "Ideia planejada · roteiro pendente"}</p>
+              <Metrics {...item}/>
+              {item.scheduled&&<strong>Publicação prevista · {item.scheduled.split("-").reverse().join("/")}</strong>}
+              <strong>Última gravação · {historyError?"Histórico indisponível":latest?new Date(latest.started).toLocaleString("pt-BR"):manualDate(item.manualRecordedOn)}</strong>
+              <strong>Última edição do vídeo · {historyError?"Histórico indisponível":edited?new Date(edited).toLocaleString("pt-BR"):manualDate(item.manualEditedOn)}</strong>
+              <button type="button" className="rs-primary" disabled={!item.text.trim()} onClick={()=>setPreview(item)}>Preparar gravação</button>
+              <button type="button" onClick={()=>setHistory(item)}>Histórico de tomadas</button>
+              <div className="rs-actions">
+                <button disabled={busy} onClick={()=>setEditor(item)}>Editar</button>
+                <button disabled={busy} onClick={()=>run(()=>addScripts([{...item,manualRecordedOn:undefined,manualEditedOn:undefined,title:item.title+" (cópia)"}]),"Cópia criada.")}>Duplicar</button>
+                <button disabled={busy||!item.text.trim()} aria-label={"Exportar TXT de "+item.title} onClick={()=>download([item],item.title,true)}>TXT</button>
+                <button disabled={busy} aria-label={"Exportar JSON de "+item.title} onClick={()=>download([item],item.title)}>JSON</button>
+                <button disabled={busy} className="rs-delete" onClick={()=>{
+                  if(window.confirm("Excluir o roteiro “"+item.title+"” deste navegador?"))
+                    void run(()=>changeScript(item,null),"Roteiro excluído.",false);
+                }}>Excluir</button>
+              </div>
+            </div>
+          </div>
       </article>;})}
     </div>
     {recovery&&<RecoveryDialog close={()=>setRecovery(false)}/>}
