@@ -1,3 +1,4 @@
+import {useTextCopy} from "../../components/useTextCopy";
 import {PublicationCalendar, todayKey, discardReasons, VersionLabel, linkedMilestones, MilestoneBadges} from "./PublicationCalendar";
 import {RecoveryDialog} from "./RecoveryDialog";
 import {TakeHistory,listTakes,belongsTo} from "./TakeHistory";
@@ -75,6 +76,12 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
   }
   const body=useRef<HTMLTextAreaElement>(null);
   const [bodyHint,setBodyHint]=useState("");
+  const {copyText,copyDialog}=useTextCopy(original?.uid,"pt-BR");
+  async function copyScript(){
+    setBodyHint("");
+    const copied=await copyText(text);
+    if(copied && body.current?.value===text) setBodyHint("Roteiro copiado!");
+  }
   async function pasteScript(){
     const field=body.current;
     if(!field)return;
@@ -114,7 +121,7 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
   function cancel(){
     if (!saving && (!dirty || window.confirm("Descartar as alterações deste roteiro?"))) close();
   }
-  return <dialog ref={modal} className="rs-editor" aria-labelledby="rs-heading"
+  return <><dialog ref={modal} className="rs-editor" aria-labelledby="rs-heading"
     onCancel={e=>{e.preventDefault();cancel();}}>
     <form onSubmit={async e=>{
       e.preventDefault();
@@ -149,6 +156,14 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
       <div className="rs-body">
         <div className="rs-caption">
           <label htmlFor="rs-script-text">Texto do roteiro</label>
+          <button type="button" disabled={saving||!text.trim()} title="Copiar texto do roteiro" aria-label="Copiar texto do roteiro"
+            onClick={copyScript}>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+          </button>
           <button type="button" disabled={saving} title="Colar texto do roteiro" aria-label="Colar texto do roteiro"
             onClick={pasteScript}><ReferenceIcon paste/></button>
         </div>
@@ -169,7 +184,7 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
         <button className="rs-primary" disabled={saving||!validScript(draft)}>{saving?"Salvando…":text.trim()?"Salvar roteiro":"Salvar ideia"}</button>
       </div>
     </form>
-  </dialog>;
+  </dialog>{copyDialog}</>;
 }
 
 function message(e:unknown){
