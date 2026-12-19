@@ -1,3 +1,4 @@
+import {splitWindows,splitFilter} from "./bej-split.mjs";
 import {renderProgress,keptSeconds} from "./bej-render-progress.mjs";
 import {validateEffects,effectProtection,renderEffects} from "./bej-effects.mjs";
 import {transitionRanges,linkedClips,linkedSpans,linkedFields,transition,transitionPlan,validateEdges,validateTransitionClips} from "./bej-transitions.mjs";
@@ -157,7 +158,7 @@ function validateImageOverlays(data){
      (item.blurBackground!==undefined&&typeof item.blurBackground!=="boolean")||
       (item.chromaKey!==undefined&&(typeof item.chromaKey!=="boolean"||! /\.(mp4|mov|webm)$/i.test(item.filename)))||
       (item.audioMuted!==undefined&&typeof item.audioMuted!=="boolean")||
-      [item.audioVolume,item.originalVolume].some(n=>n!==undefined&&(!Number.isInteger(n)||n<0||n>100))||
+      [item.audioVolume,item.originalVolume,item.featherPercent].some(n=>n!==undefined&&(!Number.isInteger(n)||n<0||n>100))||
       (item.blurIntensity!==undefined&&(!Number.isInteger(item.blurIntensity)||item.blurIntensity<0||item.blurIntensity>100))||
       (item.protectFromSilenceCuts!==undefined&&typeof item.protectFromSilenceCuts!=="boolean")||
      (item.layout==="split"&&(!Number.isFinite(item.splitPercent)||item.splitPercent<20||item.splitPercent>80||!["top","bottom","left","right"].includes(item.splitPosition))))
@@ -411,7 +412,7 @@ async function renderIntermediates(x){
  for(const {file,protectFromSilenceCuts,timelineLocked,timelineEnabled,...visual} of overlays)media.push({...visual,content:await cache.hash(file)});
  const composition="Intermediário 1 · "+format+" · B-roll, textos e legendas";
  const composed=await cache.stage("composition",composition,{
-  version:1,source:await cache.hash(preview),format,captions,media,textOverlays,zooms,transitions,look,
+  version:2,source:await cache.hash(preview),format,captions,media,textOverlays,zooms,transitions,look,
   area:textOverlays.length?subtitleSafeArea:null,algorithm:[String(imageRenderArgs),String(motionFilter),String(writeTextOverlaysAss)]
  },first,async tmp=>{
   copyFileSync(ass,subtitles);
@@ -528,6 +529,8 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
  }else{
   // Composite first, then burn subtitles so split-screen panels cannot hide them.
   const filters=["[0:v]"+base+",format=yuv420p"+camera+"[v0]"];
+  const pairs=splitWindows(overlays,horizontal);
+  const sources=[];
   const sounds=[];
   let current="v0";
   for(let i=0;i<overlays.length;i++){
@@ -538,14 +541,14 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
    const media="["+(i+1)+":v]"+(video?"setpts=PTS-STARTPTS+"+item.startSeconds+"/TB,":"")+
     (item.chromaKey?"format=rgba,colorkey=0x00ff00:0.22:0.10,":"");
    const end=item.startSeconds+item.durationSeconds;
-   const enabled="gte(t,"+item.startSeconds+")*lt(t,"+end+")";
+   let enabled="gte(t,"+item.startSeconds+")*lt(t,"+end+")";
    if(video&&item.audioMuted===false&&item.startSeconds<duration&&await hasAudio(item.file)){
     sounds.push({item,input:i+1,end:Math.min(end,duration),enabled});
    }
    const spans=elementSpans(item,duration);
    const a=spans.find(s=>s.side==="in")?.start??item.startSeconds;
    const b=spans.find(s=>s.side==="out")?.end??end;
-   const mediaEnabled="gte(t,"+a+")*lt(t,"+b+")";
+   let mediaEnabled="gte(t,"+a+")*lt(t,"+b+")";
    const alpha=spans.map(({side,start,end,effect})=>{
     const p="clip((T-"+start+")/"+(end-start)+",0,1)";
     const value="1-"+effect.intensity/100+"*("+(side==="in"?"1-"+p:p)+")";
@@ -565,6 +568,21 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
     continue;
    }
    if(item.layout==="split"){
+    sources[i]={media,fx};
+    const windows=pairs.filter(p=>p.front===i);
+    for(const pair of windows){
+     const active="gte(t,"+pair.start+")*lt(t,"+pair.end+")";
+     for(const [index,panel] of [[pair.back,pair.rear],[i,pair.face]]){
+      const input=sources[index],label="pair"+filters.length;
+      filters.push(input.media+splitFilter(panel,horizontal,input.fx,index===i?pair:undefined)+"["+label+"]");
+      filters.push("["+current+"]["+label+"]overlay=x="+panel.left+":y="+panel.top+
+       ":enable='"+active+"':eof_action=repeat:shortest=0["+label+"out]");
+      current=label+"out";
+     }
+     enabled+="*not("+active+")";
+     mediaEnabled+="*not("+active+")";
+    }
+    if(windows.some(p=>p.start<=a&&p.end>=b))continue;
     if(horizontal){
      const mediaWidth=Math.round(canvasW*item.splitPercent/100/2)*2;
      const presenterWidth=canvasW-mediaWidth;

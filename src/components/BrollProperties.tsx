@@ -72,7 +72,7 @@ export function BrollProperties({hasAudio,camera,item:v,duration,horizontal,chan
     }
     patch(values);
   }
-  function slider(label:string,key:"audioVolume"|"originalVolume"|"widthPercent"|"splitPercent"|"blurIntensity"|"elementScale"|"elementOpacity",min:number,max:number,fallback:number){
+  function slider(label:string,key:"audioVolume"|"originalVolume"|"widthPercent"|"splitPercent"|"featherPercent"|"blurIntensity"|"elementScale"|"elementOpacity",min:number,max:number,fallback:number){
     const value=v[key]??fallback;
     return <label>{label} · {value}%<input type="range" aria-label={label} min={min} max={max} value={value}
       onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);begin();}}
@@ -121,6 +121,8 @@ export function BrollProperties({hasAudio,camera,item:v,duration,horizontal,chan
           <><option value="top">Superior</option><option value="bottom">Inferior</option></>}
       </select></label>
       {slider("Divisão","splitPercent",20,80,40)}
+      {slider("Mistura suave","featherPercent",0,100,10)}
+      <small>Use duas mídias simultâneas em lados opostos. A última da lista controla a divisão e a mistura. Use 0% para uma emenda reta.</small>
     </>:v.layout==="element"?<>
       {(["elementX","elementY"] as const).map(key=><Field key={key} label={key.slice(-1)+" (%)"} value={String(v[key]??50)}
         commit={n=>n>=0&&n<=100?patch({[key]:n}):notify("Informe uma coordenada entre 0 e 100%.")}/>)}
