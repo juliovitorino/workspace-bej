@@ -5,11 +5,13 @@ import {TeleprompterSettings,type Change} from "./TeleprompterSettings";
 import {TeleprompterControls} from "./TeleprompterControls";
 import "./teleprompter.css";
 
-import {defaults, readPreferences, savePreferences, type ReaderProfile} from "./preferences";
-import {speedLimits} from "./teleprompter";
+import type {ReaderFormat, ReaderProfile} from "./preferences";
+import {useReaderPreferences} from "./useReaderPreferences";
+import {normalizeSpeed,speedLimits} from "./teleprompter";
 export interface ReadingParagraph {id:string; text:string; translation?:string}
 export interface TeleprompterProps {
   profile?: ReaderProfile;
+  format?: ReaderFormat;
   paragraphs: readonly ReadingParagraph[];
   onClose: ()=>void;
   background?: ReactNode;
@@ -23,21 +25,23 @@ export function TeleprompterReader(props: TeleprompterProps) {
   return <ReaderSession key={props.profile ?? "demo"} {...props}/>;
 }
 
-function ReaderSession({profile="demo",paragraphs,onClose,background,renderClock,onPlayingChange,languages,title="Teleprompter"}:TeleprompterProps){
-  const [initial]=useState(()=>readPreferences(profile,speedLimits.initial));
-  const reader=useTeleprompter(initial.speed);
+function ReaderSession({profile="demo",format,paragraphs,onClose,background,renderClock,onPlayingChange,languages,title="Teleprompter"}:TeleprompterProps){
+  const preferences=useReaderPreferences(profile,speedLimits.initial,{format});
+  const {settings:prefs,mode,speed}=preferences.value;
+  const engine=useTeleprompter(speed);
+  useLayoutEffect(()=>{engine.setSpeed(speed);},[speed,engine.setSpeed]);
+  const reader={...engine,speed,
+    setSpeed:(value:number)=>preferences.update({speed:normalizeSpeed(value)}),
+    adjustSpeed:(direction:1|-1,quick=false)=>preferences.update({
+      speed:normalizeSpeed(speed+direction*(quick?speedLimits.quick:speedLimits.fine))
+    })
+  };
   const dialog=useRef<HTMLDialogElement>(null);
   const viewport=useRef<HTMLDivElement|null>(null);
   const bind=useCallback((node:HTMLDivElement|null)=>{
     viewport.current=node;
     reader.viewportRef(node);
   },[reader.viewportRef]);
-  const [prefs,setPrefs]=useState(initial.settings);
-  const [mode,setMode]=useState(initial.mode);
-  const [saveFailed,setSaveFailed]=useState(false);
-  useEffect(()=>{
-    setSaveFailed(!savePreferences(profile,{settings:prefs,mode,speed:reader.speed}));
-  },[profile,prefs,mode,reader.speed]);
   const bilingual=paragraphs.some(p=>p.translation?.trim());
   const display=bilingual?mode:"both";
   const [settings,setSettings]=useState(false);
@@ -105,7 +109,7 @@ function ReaderSession({profile="demo",paragraphs,onClose,background,renderClock
   }
   const change:Change=patch=>{
     rememberPosition();
-    setPrefs(old=>({...old,...patch}));
+    preferences.change(patch);
   };
   useLayoutEffect(()=>{
     const saved=anchor.current;
@@ -179,7 +183,7 @@ function ReaderSession({profile="demo",paragraphs,onClose,background,renderClock
           {(["left","right","both"] as const).map(side=>
             <button key={side} type="button" aria-pressed={display===side}
               onClick={()=>{
-                if(side!==display){rememberPosition();setMode(side);}
+                if(side!==display){rememberPosition();preferences.update({mode:side});}
                 reveal();
               }}>
               {side==="both"?"Ambos":languages?.[side].label??(side==="left"?"Esquerda":"Direita")}
@@ -194,9 +198,9 @@ function ReaderSession({profile="demo",paragraphs,onClose,background,renderClock
         jump={jump} hide={()=>{setSettings(false);setHidden(true);}} settings={()=>setSettings(!settings)}
         open={settings} empty={!paragraphs.length}/>
     }
-    {settings&&<TeleprompterSettings value={prefs} speed={reader.speed} change={change}
-      saveFailed={saveFailed}
-      reset={()=>{change(defaults);setMode("both");reader.setSpeed(speedLimits.initial);}}
+    {settings&&<TeleprompterSettings format={preferences.format} value={prefs} speed={reader.speed} change={change}
+      saveFailed={preferences.saveFailed}
+      reset={()=>{rememberPosition();preferences.reset();}}
       setSpeed={reader.setSpeed} close={()=>setSettings(false)}/>}
   </dialog>;
 }

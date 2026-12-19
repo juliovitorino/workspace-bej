@@ -1,9 +1,10 @@
 import { speedLimits } from "./teleprompter";
 
-import type { Settings } from "./preferences";
+import type { Settings, ReaderFormat } from "./preferences";
 export type Change = (patch: Partial<Settings>) => void;
 
-export function TeleprompterSettings({value, change, speed, setSpeed, close, reset, saveFailed, recording}: {
+export function TeleprompterSettings({format, value, change, speed, setSpeed, close, reset, saveFailed, recording}: {
+  format: ReaderFormat;
   recording?: {horizontal:number; setHorizontal:(n:number)=>void};
   reset: ()=>void; saveFailed: boolean;
   value: Settings; change: Change; speed: number; setSpeed: (n:number)=>void; close: ()=>void;
@@ -17,7 +18,7 @@ export function TeleprompterSettings({value, change, speed, setSpeed, close, res
     </label>;
   }
   return <section className="tp-settings" aria-label="Configurações de leitura">
-    <header><strong>Ajustes de leitura</strong><button type="button" onClick={close}>Concluir</button></header>
+    <header><strong>Ajustes de leitura<br/><span className="tp-format">{format} · {format==="9:16"?"Vertical":"Horizontal"}</span></strong><button type="button" onClick={close}>Concluir</button></header>
     {recording?range("Velocidade","speed",30,400," palavras/min"):range("Velocidade","speed",speedLimits.min,speedLimits.max," px/s")}
     {recording&&<label>Posição horizontal <output>{recording.horizontal}%</output>
       <input type="range" aria-label="Posição horizontal" min={0} max={100} value={recording.horizontal}
@@ -38,7 +39,7 @@ export function TeleprompterSettings({value, change, speed, setSpeed, close, res
     <label>Ocultar controles ao ler<input type="checkbox" checked={value.autoHide} onChange={e=>change({autoHide:e.target.checked})}/></label>
     <p role="status">{saveFailed
       ? "Não foi possível salvar neste navegador. Os ajustes valem apenas nesta leitura."
-      : "Os ajustes são salvos automaticamente neste navegador para este modo."}</p>
+      : `Os ajustes são salvos automaticamente neste navegador para o formato ${format}.`}</p>
     <button type="button" onClick={reset}>Restaurar ajustes</button>
   </section>;
 }
