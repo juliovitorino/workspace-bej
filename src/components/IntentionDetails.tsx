@@ -1,3 +1,4 @@
+import { useTextCopy } from "./useTextCopy";
 import { DailyPhraseButton } from "../features/daily-phrases/DailyPhraseButton";
 import { GoogleTranslateIcon } from "./GoogleTranslateIcon";
 import { DailyPhrasesPresentation, type PresentationCard } from "../features/daily-phrases/DailyPhrasesPresentation";
@@ -259,6 +260,7 @@ export function IntentionDetails({
   const [showMetadataModal, setShowMetadataModal] = useState(false);
   const [metadataSearchTermsCopyState, setMetadataSearchTermsCopyState] = useState<"copied" | "error" | null>(null);
   const [shareError, setShareError] = useState<string | null>(null);
+  const {copyText, copyDialog} = useTextCopy(item?.id, language);
   const [pillCopyStatus, setPillCopyStatus] = useState<"copied" | "error" | null>(null);
   const previousPillOpening = useRef<number | null>(null);
   const previousYoutubePillOpening = useRef<number | null>(null);
@@ -441,15 +443,7 @@ export function IntentionDetails({
     if (!text) return;
 
     try {
-      if (navigator.clipboard?.writeText) {
-        try {
-          await navigator.clipboard.writeText(text);
-        } catch {
-          copyIntentionIdFallback(text);
-        }
-      } else {
-        copyIntentionIdFallback(text);
-      }
+      if (!await copyText(text)) return;
 
       setCopyIntentionError(null);
       setCopiedIntentionLanguage(languageKind);
@@ -514,15 +508,7 @@ export function IntentionDetails({
 
     try {
       // Mesmo fallback de cópia já utilizado neste componente.
-      if (navigator.clipboard?.writeText) {
-        try {
-          await navigator.clipboard.writeText(item.id);
-        } catch {
-          copyIntentionIdFallback(item.id);
-        }
-      } else {
-        copyIntentionIdFallback(item.id);
-      }
+      if (!await copyText(item.id)) return;
       setCopiedIntentionId(item.id);
       setCopyIntentionIdError(null);
     } catch {
@@ -535,15 +521,7 @@ export function IntentionDetails({
     if (!isAuthorMode() || !exampleId) return;
 
     try {
-      if (navigator.clipboard?.writeText) {
-        try {
-          await navigator.clipboard.writeText(exampleId);
-        } catch {
-          copyIntentionIdFallback(exampleId);
-        }
-      } else {
-        copyIntentionIdFallback(exampleId);
-      }
+      if (!await copyText(exampleId)) return;
       setCopyExampleIdError(null);
       setCopiedExampleId(exampleId);
       window.setTimeout(() => {
@@ -555,56 +533,30 @@ export function IntentionDetails({
     }
   }
 
-  function copyIntentionIdFallback(id: string) {
-    const textarea = document.createElement("textarea");
-    textarea.value = id;
-    textarea.setAttribute("readonly", "");
-    textarea.style.position = "fixed";
-    textarea.style.opacity = "0";
-    document.body.appendChild(textarea);
-    try {
-      textarea.focus();
-      textarea.select();
-      textarea.setSelectionRange(0, id.length);
-      if (!document.execCommand("copy")) {
-        throw new Error(t("common.failedToCopyId"));
-      }
-    } finally {
-      document.body.removeChild(textarea);
-    }
-  }
 
   async function handleCopyEnglishPill() {
     if (!isAuthorMode() || !item) return;
-    // Choose a fresh opening each time, without immediately repeating the last one.
-    const openingIndex = nextPillVariation(ENGLISH_PILL_OPENINGS.length, previousPillOpening.current);
-    previousPillOpening.current = openingIndex;
-    const sections = [
-      ENGLISH_PILL_OPENINGS[openingIndex],
-      `${LANGUAGES[sourceLanguage].flag} *${item.intention.trim()}*`,
-      sourceLanguage === "pt-BR" && language === "en-US" ? nextPillIntentionTransition() : null,
-      `${LANGUAGES[language].flag} *${(item.targetIntention ?? item.english ?? "").trim()}*`,
-      item.description?.trim() ? `📖 Descrição\n${item.description.trim()}` : null,
-      item.pattern?.trim() ? `🧩 Padrão\n${item.pattern.trim()}` : null,
-      ...(item.examples ?? []).flatMap((example, index) => [
-        `${index === 0 ? "💬 Exemplos\n\n" : ""}${index + 1}.`,
-        example.pt?.trim() ? `${LANGUAGES[sourceLanguage].flag} ${highlightSharedIntention(example.pt.trim(), example.ptIntent)}` : null,
-        targetSentence(example).trim() ? `${LANGUAGES[language].flag} ${highlightSharedIntention(targetSentence(example).trim(), targetIntent(example))}` : null
-      ]),
-      "📚 Brazilian English Journey",
-      createStudyDeepLink({ module: "intention", id: item.id, source: sourceLanguage, target: language }),
-      ENGLISH_PILL_COMMUNITY_INVITE
-    ].filter((section): section is string => Boolean(section)).join("\n\n");
     try {
-      if (navigator.clipboard?.writeText) {
-        try {
-          await navigator.clipboard.writeText(sections);
-        } catch {
-          copyIntentionIdFallback(sections);
-        }
-      } else {
-        copyIntentionIdFallback(sections);
-      }
+      // Choose a fresh opening each time, without immediately repeating the last one.
+      const openingIndex = nextPillVariation(ENGLISH_PILL_OPENINGS.length, previousPillOpening.current);
+      previousPillOpening.current = openingIndex;
+      const sections = [
+        ENGLISH_PILL_OPENINGS[openingIndex],
+        `${LANGUAGES[sourceLanguage].flag} *${item.intention.trim()}*`,
+        sourceLanguage === "pt-BR" && language === "en-US" ? nextPillIntentionTransition() : null,
+        `${LANGUAGES[language].flag} *${(item.targetIntention ?? item.english ?? "").trim()}*`,
+        item.description?.trim() ? `📖 Descrição\n${item.description.trim()}` : null,
+        item.pattern?.trim() ? `🧩 Padrão\n${item.pattern.trim()}` : null,
+        ...(item.examples ?? []).flatMap((example, index) => [
+          `${index === 0 ? "💬 Exemplos\n\n" : ""}${index + 1}.`,
+          example.pt?.trim() ? `${LANGUAGES[sourceLanguage].flag} ${highlightSharedIntention(example.pt.trim(), example.ptIntent)}` : null,
+          targetSentence(example).trim() ? `${LANGUAGES[language].flag} ${highlightSharedIntention(targetSentence(example).trim(), targetIntent(example))}` : null
+        ]),
+        "📚 Brazilian English Journey",
+        createStudyDeepLink({ module: "intention", id: item.id, source: sourceLanguage, target: language }),
+        ENGLISH_PILL_COMMUNITY_INVITE
+      ].filter((section): section is string => Boolean(section)).join("\n\n");
+      if (!await copyText(sections)) return;
       showTemporaryPillCopyStatus("whatsapp", "copied");
     } catch {
       showTemporaryPillCopyStatus("whatsapp", "error");
@@ -708,15 +660,10 @@ export function IntentionDetails({
   async function handleCopyYoutubePill() {
     if (!isAuthorMode() || !item) return;
     setShowYoutubePrintOption(false);
-    const youtubePillText = generateYoutubePillScript();
     youtubePillScript.current = null;
     try {
-      if (navigator.clipboard?.writeText) {
-        try { await navigator.clipboard.writeText(youtubePillText); }
-        catch { copyIntentionIdFallback(youtubePillText); }
-      } else {
-        copyIntentionIdFallback(youtubePillText);
-      }
+      const youtubePillText = generateYoutubePillScript();
+      if (!await copyText(youtubePillText)) return;
       youtubePillScript.current = youtubePillText;
       setShowYoutubePrintOption(true);
       showTemporaryPillCopyStatus("youtube", "copied");
@@ -784,27 +731,7 @@ export function IntentionDetails({
     if (!content.trim()) return;
 
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(content);
-      } else {
-        const textarea = document.createElement("textarea");
-        textarea.value = content;
-        textarea.setAttribute("readonly", "");
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
-        textarea.style.pointerEvents = "none";
-        document.body.appendChild(textarea);
-
-        try {
-          textarea.select();
-          textarea.setSelectionRange(0, textarea.value.length);
-          if (!document.execCommand("copy")) {
-            throw new Error(t("details.failedToCopyText"));
-          }
-        } finally {
-          document.body.removeChild(textarea);
-        }
-      }
+      if (!await copyText(content)) return;
 
       setCopySectionError(null);
       setCopiedSection(section);
@@ -833,15 +760,7 @@ export function IntentionDetails({
     ].join("\n");
 
     try {
-      if (navigator.clipboard?.writeText) {
-        try {
-          await navigator.clipboard.writeText(content);
-        } catch {
-          copyIntentionIdFallback(content);
-        }
-      } else {
-        copyIntentionIdFallback(content);
-      }
+      if (!await copyText(content)) return;
       setMetadataSearchTermsCopyState("copied");
     } catch {
       setMetadataSearchTermsCopyState("error");
@@ -856,27 +775,7 @@ export function IntentionDetails({
     }
 
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(targetText);
-      } else {
-        const textarea = document.createElement("textarea");
-        textarea.value = targetText;
-        textarea.setAttribute("readonly", "");
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
-        textarea.style.pointerEvents = "none";
-
-        document.body.appendChild(textarea);
-        textarea.select();
-        textarea.setSelectionRange(0, textarea.value.length);
-
-        const copied = document.execCommand("copy");
-        document.body.removeChild(textarea);
-
-        if (!copied) {
-          throw new Error(t("details.couldNotCopyTheExample"));
-        }
-      }
+      if (!await copyText(targetText)) return;
 
       setCopiedExampleIndex(index);
 
@@ -912,27 +811,7 @@ Mandatório:
 - destaque o termo "${intention}" em toda a história;`;
 
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(hqPrompt);
-      } else {
-        const textarea = document.createElement("textarea");
-        textarea.value = hqPrompt;
-        textarea.setAttribute("readonly", "");
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
-        textarea.style.pointerEvents = "none";
-
-        document.body.appendChild(textarea);
-        textarea.select();
-        textarea.setSelectionRange(0, textarea.value.length);
-
-        const copied = document.execCommand("copy");
-        document.body.removeChild(textarea);
-
-        if (!copied) {
-          throw new Error(t("details.couldNotCopyTheComicPrompt"));
-        }
-      }
+      if (!await copyText(hqPrompt)) return;
 
       setCopiedHqPromptExampleIndex(index);
 
@@ -1363,6 +1242,7 @@ Mandatório:
         aria-label={t("details.detailsForIntention", { intention: (item.intention) })}
         onMouseDown={(event) => event.stopPropagation()}
       >
+        {copyDialog}
         <button
           className="close-button"
           type="button"
@@ -1522,7 +1402,7 @@ Mandatório:
                 <path d="M10.5 3.5a6 6 0 0 1 8.5 8.5l-7 7a6 6 0 0 1-8.5-8.5z" />
                 <path d="m7.5 8.5 8 8" />
               </svg>
-              <span>{pillCopyStatus === "copied" ? "✓ Copiada" : "Pílula WhatsApp"}</span>
+              <span>{pillCopyStatus === "copied" ? "✓ Copiada" : pillCopyStatus === "error" ? "Erro ao gerar pílula" : "Pílula WhatsApp"}</span>
             </button>
           )}
           {isAuthorMode() && (
@@ -1535,7 +1415,7 @@ Mandatório:
                 <path d="M10.5 3.5a6 6 0 0 1 8.5 8.5l-7 7a6 6 0 0 1-8.5-8.5z" />
                 <path d="m7.5 8.5 8 8" />
               </svg>
-              <span>{youtubePillCopyStatus === "copied" ? "✓ Copiada" : "Pílula YouTube"}</span>
+              <span>{youtubePillCopyStatus === "copied" ? "✓ Copiada" : youtubePillCopyStatus === "error" ? "Erro ao gerar pílula" : "Pílula YouTube"}</span>
             </button>
           )}
           {isAuthorMode() && showYoutubePrintOption && (
