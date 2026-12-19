@@ -154,3 +154,32 @@ test("recording accepts a guide at the top and falls back to its own default",t=
     assert.equal(read(),line<0||line>80?10:line);
   }
 });
+
+test("each reader seeds both formats from its legacy settings and keeps subsequent changes isolated",t=>{
+  const data=new Map();
+  Object.defineProperty(globalThis,"localStorage",{configurable:true,value:{
+    getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)
+  }});
+  t.after(()=>delete globalThis.localStorage);
+  const profiles=["recording","interpretation","demo"];
+  profiles.forEach((profile,i)=>{
+    const legacy={settings:{...defaults,font:32+i},mode:"left",speed:50+i};
+    savePreferences(profile,legacy);
+    const read=format=>readPreferences(profile,30,defaults,format);
+    assert.deepEqual(read("9:16"),legacy);
+    savePreferences(profile,{...legacy,speed:60+i,horizontal:13,prompt:false},"9:16");
+    assert.deepEqual(read("16:9"),legacy);
+    savePreferences(profile,{...legacy,speed:70+i,horizontal:86,prompt:true},"16:9");
+    assert.deepEqual(readPreferences(profile,30),legacy);
+  });
+  profiles.forEach((profile,i)=>{
+    const vertical=readPreferences(profile,30,defaults,"9:16");
+    const horizontal=readPreferences(profile,30,defaults,"16:9");
+    assert.equal(vertical.speed,60+i);
+    assert.equal(horizontal.speed,70+i);
+    assert.equal(vertical.horizontal,i===0?13:undefined);
+    assert.equal(horizontal.horizontal,i===0?86:undefined);
+    assert.equal(vertical.prompt,i===0?false:undefined);
+    assert.equal(horizontal.prompt,i===0?true:undefined);
+  });
+});

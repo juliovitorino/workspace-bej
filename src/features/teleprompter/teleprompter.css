@@ -75,3 +75,7 @@ html:has(dialog.tp-reader[open]) {overflow:hidden}
 @media(min-width:940px), (max-height:460px){
   .tp-header .tp-clock {order:0;flex:0 0 auto}
 }
+.tp-settings .tp-format {
+  display:inline-block;margin-top:4px;padding:3px 9px;border-radius:999px;
+  background:#273c60;color:#dbe8ff;font:600 13px/1.4 system-ui;
+}

@@ -1,3 +1,5 @@
+import {deviceId} from "./deviceId";
+import {profileSnapshot} from "../teleprompter/profileBackup";
 import {recordingSnapshot} from "../recording/recordingStore";
 import { serializeStudyBackup, backupOf, readStudyStore } from "./studyStorage";
 import { studyTracker } from "./studyTrackingService";
@@ -7,7 +9,7 @@ import { backupReminder } from "../../utils/backupReminder";
 export async function exportStudyBackup() {
     await studyTracker.seal();
     const recording=await recordingSnapshot();
-    const backup = {...backupOf(readStudyStore()),recording};
+    const backup = {...backupOf(readStudyStore()),recording,teleprompter:profileSnapshot(deviceId())};
     const stamp = backup.exportedAt.replace(/[-:]/g, "").replace("T", "-").slice(0, 15);
     const mobile = window.matchMedia("(pointer: coarse) and (max-width: 820px)").matches;
     const device = mobile ? "mobile" : "desktop";

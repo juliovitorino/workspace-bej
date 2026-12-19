@@ -1,7 +1,8 @@
 import {recoveryWriter} from "./recovery";
 import {registerTake,type TakeInfo} from "./TakeHistory";
 import {loadStudio,studioKey} from "./studioPreferences";
-import {defaults,readPreferences,savePreferences} from "../teleprompter/preferences";
+import {useReaderPreferences} from "../teleprompter/useReaderPreferences";
+import {defaults} from "../teleprompter/preferences";
 import {TeleprompterSettings} from "../teleprompter/TeleprompterSettings";
 import "../teleprompter/teleprompter.css";
 import {useTeleprompter} from "../teleprompter/useTeleprompter";
@@ -23,17 +24,19 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
   const revision=useRef(0);
   const [saved]=useState(loadStudio);
   const [autoFull,setAutoFull]=useState(saved.autoFull);
-  const [horizontal,setHorizontal]=useState(saved.horizontal);
   const [full,setFull]=useState(false);
   const stage=useRef<HTMLDivElement>(null);
   const ownsScreen=useRef(false);
   const [reveal,setReveal]=useState(false);
   const [panel,setPanel]=useState(false);
   const [failed,setFailed]=useState(false);
-  const [initialReader]=useState(()=>readPreferences("recording",script?.wpm??130,baseline));
-  const [settings,setSettings]=useState(initialReader.settings);
-  const [rate,setRate]=useState(Math.min(400,Math.max(30,initialReader.speed)));
-  const [prompt,setPrompt]=useState(saved.prompt);
+  const [options,setOptions]=useState(saved.options);
+  const preferences=useReaderPreferences("recording",script?.wpm??130,{
+    format:options.portrait?"9:16":"16:9",initialSettings:baseline,enabled:!!script,
+    horizontal:saved.horizontal,prompt:saved.prompt
+  });
+  const {settings,speed:rate,horizontal=50,prompt=true}=preferences.value;
+  const setRate=(speed:number)=>preferences.update({speed});
   const font=settings.font;
   function leaveScreen(){
     setFull(false);
@@ -60,18 +63,17 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
         void document.exitFullscreen().catch(()=>{});
     };
   },[]);
-  const [options,setOptions]=useState(saved.options);
   const [devices,setDevices]=useState<MediaDeviceInfo[]>([]);
   const [phase,setPhase]=useState<"off"|"waiting"|"live">("off");
   const [error,setError]=useState("");
   const [warning,setWarning]=useState("");
   const [mirror,setMirror]=useState(saved.mirror);
   useEffect(()=>{
-    let ok=!script||savePreferences("recording",{settings,speed:rate,mode:"both"});
-    try {localStorage.setItem(studioKey,JSON.stringify({...options,mirror,prompt,autoFull,horizontal}));}
+    let ok=true;
+    try {localStorage.setItem(studioKey,JSON.stringify({...options,mirror,autoFull,prompt:saved.prompt,horizontal:saved.horizontal}));}
     catch {ok=false;}
     setFailed(!ok);
-  },[options,mirror,prompt,autoFull,horizontal,script,settings,rate]);
+  },[options,mirror,autoFull,saved]);
   const [size,setSize]=useState({width:0,height:0});
   const fit=frameFit(size.width,size.height,options.portrait,options.fit);
   const output=size.width>=32 && size.height>=32
@@ -339,7 +341,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
       <div><small>BEJ Recording Studio</small><h2 id="rs-camera-title">Câmera e microfone</h2></div>
       <button type="button" disabled={busy||registering} onClick={dismiss}>Fechar</button>
     </header>
-    {failed&&<p role="alert">Não foi possível salvar as preferências neste navegador.</p>}
+    {(failed||preferences.saveFailed)&&<p role="alert">Não foi possível salvar as preferências neste navegador.</p>}
     {script&&<p className="rs-selected">Roteiro · {script.revision && "V"+script.revision+" · "}{script.title}</p>}
     {take&&<section className="rs-review">
       <video controls playsInline src={take.url} aria-label="Rever tomada"/>
@@ -357,10 +359,10 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
       <button type="button" disabled={registering} onClick={discard}>Nova tomada</button>
     </section>}
     <div ref={stage} className="rs-camera-layout" data-recording={busy} hidden={!!take}>
-    {panel&&<TeleprompterSettings value={settings} speed={rate} setSpeed={setRate}
-      recording={{horizontal,setHorizontal}} saveFailed={failed}
-      change={patch=>setSettings(prev=>({...prev,...patch}))} close={()=>setPanel(false)}
-      reset={()=>{setSettings(baseline);setRate(script?.wpm??130);setHorizontal(50);}}/>}
+    {panel&&<TeleprompterSettings format={preferences.format} value={settings} speed={rate} setSpeed={setRate}
+      recording={{horizontal,setHorizontal:n=>preferences.update({horizontal:n})}} saveFailed={failed||preferences.saveFailed}
+      change={preferences.change} close={()=>setPanel(false)}
+      reset={preferences.reset}/>}
       <div className="rs-monitor">
         <div className={"rs-frame "+(options.portrait?"rs-portrait":"rs-landscape")}>
           <video ref={video} muted playsInline autoPlay aria-label="Prévia da câmera"
@@ -400,7 +402,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
             <button type="button" aria-pressed={prompt} onClick={()=>{
               if(prompt)reader.pause();
               else if(busy)reader.play();
-              setPrompt(!prompt);
+              preferences.update({prompt:!prompt});
             }}>{prompt?"Ocultar texto":"Exibir texto"}</button>
             {prompt&&<>
               <button type="button" onClick={()=>{
@@ -415,7 +417,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
               <input type="range" min="30" max="400" value={rate} onChange={e=>setRate(+e.target.value)}/>
             </label>
             <label>Fonte · {font} px
-              <input type="range" min="16" max="120" value={font} onChange={e=>setSettings({...settings,font:+e.target.value})}/>
+              <input type="range" min="16" max="120" value={font} onChange={e=>preferences.change({font:+e.target.value})}/>
             </label>
             <small>{busy?"Pausar a leitura mantém a gravação ativa.":"REC inicia a leitura do começo. O texto fica fora do vídeo."}</small>
           </>}

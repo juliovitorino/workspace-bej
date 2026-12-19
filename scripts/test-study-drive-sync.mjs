@@ -495,3 +495,43 @@ try {
   assert.deepEqual(sync.combineSyncFiles(local,[desktopSnapshot]).recording,studio.validateRecording(a));
   console.log("PASS Recording Studio backups, concurrent changes, clearing, legacy imports and deletion replay");
 }
+
+{
+  const prefs = load("src/features/teleprompter/preferences.ts");
+  const profiles = load("src/features/teleprompter/profileBackup.ts");
+  const setup = async (id, font) => {
+    disk.clear();
+    disk.set("bej-sync-device-v1", id);
+    disk.set("bej.recording.preferences.v1", JSON.stringify({cameraId:"private-camera", horizontal:71}));
+    for (const profile of ["recording","interpretation","demo"]) {
+      for (const format of ["9:16","16:9"]) {
+        prefs.savePreferences(profile,{settings:{...prefs.defaults,font:font++},mode:"both",speed:100},format);
+      }
+    }
+    return sync.createSnapshot();
+  };
+  const phone = await setup("phone",40);
+  const backup = storage.serializeStudyBackup(phone.study);
+  assert.ok(!backup.includes("private-camera"));
+  const restored = storage.parseStudyBackup(backup).teleprompter;
+  assert.equal(restored.length,6);
+  assert.equal(restored[0].value.horizontal,71);
+  const desktop = await setup("desktop",60);
+  profiles.applyProfiles(sync.deviceId(),profiles.mergeProfiles(restored));
+  assert.equal(prefs.readPreferences("recording",130,undefined,"9:16").settings.font,60);
+  const combined = sync.combineSyncFiles(desktop,[phone,phone]);
+  await sync.applySync(combined,sync.syncBaseline());
+  const both = await sync.createSnapshot();
+  assert.equal(both.study.teleprompter.length,12);
+  disk.clear();
+  disk.set("bej-sync-device-v1","phone");
+  await sync.applySync(sync.combineSyncFiles(await sync.createSnapshot(),[both]),sync.syncBaseline());
+  assert.equal(prefs.readPreferences("recording",130,undefined,"16:9").settings.font,41);
+  assert.equal(prefs.readPreferences("demo",130,undefined,"16:9").settings.font,45);
+  prefs.savePreferences("demo",{settings:{...prefs.defaults,font:80},mode:"both",speed:100},"16:9");
+  profiles.applyProfiles("phone",restored);
+  assert.equal(prefs.readPreferences("demo",130,undefined,"16:9").settings.font,80);
+  assert.equal(profiles.mergeProfiles(undefined).length,0);
+  assert.throws(()=>profiles.mergeProfiles([{...restored[0],format:"4:3"}]));
+  console.log("PASS six teleprompter profiles per device, compact backup, bidirectional sync and stale import");
+}
