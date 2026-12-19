@@ -58,8 +58,35 @@ export async function minimizeFrontZoom(track:MediaStreamTrack, options:CameraOp
     const caps=track.getCapabilities?.() as (MediaTrackCapabilities & {zoom?:{min:number}}) | undefined;
     const min=caps?.zoom?.min;
     if (typeof min!=="number" || !Number.isFinite(min) || min<0) return;
-    await track.applyConstraints({advanced:[{zoom:min} as MediaTrackConstraintSet]});
+    const current={...track.getConstraints?.(),...captureConstraints(options).video as MediaTrackConstraints};
+    await track.applyConstraints({...current,advanced:[...(current.advanced??[]),{zoom:min} as MediaTrackConstraintSet]});
   } catch {
     // Keep the working stream if the browser rejects camera controls.
+  }
+}
+
+// Some mobile cameras negotiate sensor dimensions before the browser applies rotation.
+// Inspect decoded frames, not track settings, and never rotate an already upright face.
+export async function alignCamera(video:HTMLVideoElement,track:MediaStreamTrack,options:CameraOptions,
+  active:()=>boolean, settle=()=>new Promise<void>(resolve=>setTimeout(resolve,350))) {
+  const matches=()=>video.videoWidth>0 && video.videoHeight>0 &&
+    (options.portrait ? video.videoWidth<video.videoHeight : video.videoWidth>video.videoHeight);
+  if (!active() || matches() || !track.applyConstraints) return;
+  await settle();
+  if (!active() || matches() || !video.videoWidth || !video.videoHeight) return;
+
+  const requested=captureConstraints(options).video as MediaTrackConstraints;
+  const alternate=captureConstraints({...options,portrait:!options.portrait}).video as MediaTrackConstraints;
+  const current=track.getConstraints?.() ?? {};
+  try {
+    await track.applyConstraints({...current,...alternate});
+    if (!active()) return;
+    await settle();
+    if (!active() || matches()) return;
+    // A fixed-orientation camera cannot be forced. Restore the original request.
+    await track.applyConstraints({...current,...requested});
+    if (active()) await settle();
+  } catch {
+    // Unsupported constraints leave the current stream available for normal framing.
   }
 }

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {minimizeFrontZoom,captureConstraints,signalLevel,stopStream,captureError} from "../src/features/recording/camera.ts";
+import {alignCamera,minimizeFrontZoom,captureConstraints,signalLevel,stopStream,captureError} from "../src/features/recording/camera.ts";
 const options={fit:"natural",portrait:true,resolution:1080,facing:"user",cameraId:"",microphoneId:""};
 test("9:16 and 16:9 prefer sizes without requiring hardware support",()=>{
  assert.deepEqual(captureConstraints(options),{audio:true,video:{aspectRatio:{ideal:9/16},width:{ideal:1080},height:{ideal:1920},facingMode:{ideal:"user"}}});
@@ -103,5 +103,35 @@ test("minimum zoom is optional and only requested for front cameras",async()=>{
  await minimizeFrontZoom({...track,getSettings:()=>({facingMode:"environment"})},options);
  await minimizeFrontZoom({},options);
  await minimizeFrontZoom({...track,applyConstraints:async()=>{throw Error("unsupported");}},options);
- assert.deepEqual(calls,[{advanced:[{zoom:0.5}]}]);
+ assert.deepEqual(calls,[{...captureConstraints(options).video,advanced:[{zoom:0.5}]}]);
+});
+
+test("retry reversed sensor axes only when decoded Full HD frames disagree",async()=>{
+ for(const portrait of [true,false]){
+  const video={videoWidth:portrait?1920:1080,videoHeight:portrait?1080:1920};
+  const calls=[];
+  const track={getConstraints:()=>({advanced:[{zoom:1}]}),applyConstraints:async c=>{
+    calls.push(c);
+    video.videoWidth=c.height.ideal;
+    video.videoHeight=c.width.ideal;
+  }};
+  const config={...options,portrait,cameraId:"front"};
+  await alignCamera(video,track,config,()=>true,async()=>{});
+  assert.equal(video.videoWidth,portrait?1080:1920);
+  assert.equal(video.videoHeight,portrait?1920:1080);
+  assert.equal(calls[0].deviceId.exact,"front");
+  assert.deepEqual(calls[0].advanced,[{zoom:1}]);
+  await alignCamera(video,track,config,()=>true,async()=>{});
+  assert.equal(calls.length,1);
+ }
+});
+test("fixed cameras restore requested constraints and stale streams are ignored",async()=>{
+ const video={videoWidth:1920,videoHeight:1080};
+ const widths=[];
+ const track={applyConstraints:async c=>widths.push(c.width.ideal)};
+ await alignCamera(video,track,options,()=>true,async()=>{});
+ assert.deepEqual(widths,[1920,1080]);
+ await alignCamera(video,track,options,()=>false,async()=>{});
+ await alignCamera(video,track,options,()=>true,async()=>{video.videoWidth=1080;video.videoHeight=1920;});
+ assert.equal(widths.length,2);
 });

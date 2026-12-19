@@ -7,7 +7,7 @@ import "../teleprompter/teleprompter.css";
 import {useTeleprompter} from "../teleprompter/useTeleprompter";
 import {createTake,takeName,frameFit,outputFrame} from "./recorder";
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
-import {minimizeFrontZoom, captureConstraints, captureError, signalLevel, stopStream, type CameraOptions} from "./camera";
+import {alignCamera, minimizeFrontZoom, captureConstraints, captureError, signalLevel, stopStream, type CameraOptions} from "./camera";
 import type {Script} from "./scripts";
 import "./camera.css";
 
@@ -291,6 +291,8 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
       element.srcObject=media;
       await element.play();
       if(token!==revision.current)return;
+      await alignCamera(element,camera,next,()=>token===revision.current);
+      if(token!==revision.current)return;
       setSize({width:element.videoWidth,height:element.videoHeight});
       setActual([camera.label,mic.label].filter(Boolean).join(" · "));
       setPhase("live");
@@ -432,10 +434,13 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
           <option value="cover">Preencher · recorte central</option>
           <option value="contain">Ajustar · imagem inteira</option>
         </select></label>
-        {live&&output&&<small role="status">Gravação · {output.width} × {output.height}
+        {live&&output&&<small role="status">Câmera · {size.width} × {size.height}
+          <br/>Gravação · {output.width} × {output.height}
           {size.width*output.height!==size.height*output.width &&
             (fit==="contain"?" · Imagem inteira com faixas pretas":" · Recorte central")}
         </small>}
+        {live && output && (options.portrait ? size.width>size.height : size.height>size.width) &&
+          <small role="status">A câmera ainda entrega imagem {options.portrait?"horizontal":"vertical"}. Para preencher o quadro sem recorte, coloque o aparelho na {options.portrait?"vertical":"horizontal"} e reative a câmera.</small>}
         <label>Resolução desejada<select disabled={waiting||busy} value={options.resolution}
           onChange={e=>configure({resolution:Number(e.target.value)})}>
           <option value="0">Automática</option><option value="720">HD · 720p</option>
