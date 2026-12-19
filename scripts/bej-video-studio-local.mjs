@@ -1,3 +1,5 @@
+import {sceneFields,scenePlan,sceneMarks,sceneTime} from "./bej-scenes.mjs";
+import {sceneArgs} from "./bej-scene-render.mjs";
 import {splitWindows,splitFilter} from "./bej-split.mjs";
 import {renderProgress,keptSeconds} from "./bej-render-progress.mjs";
 import {validateEffects,effectProtection,renderEffects} from "./bej-effects.mjs";
@@ -13,7 +15,7 @@ import {reviewCuts,reviewCutArgs,withReviewGraph,reviewFrameRate} from "./bej-re
 import {createServer} from "node:http";
 import {spawn} from "node:child_process";
 import {existsSync,mkdirSync,renameSync,rmSync,statSync,writeFileSync,readFileSync,readdirSync,createReadStream,statfsSync,copyFileSync} from "node:fs";
-import {resolve,join,relative} from "node:path";
+import {resolve,join,relative,basename} from "node:path";
 import {fileURLToPath} from "node:url";
 const root=resolve(fileURLToPath(new URL("..",import.meta.url)));
 const videos=join(root,"videos");
@@ -166,7 +168,7 @@ function validateImageOverlays(data){
   const file=join(videos,data.intentionId,item.filename);
   if(!existsSync(file)||!statSync(file).isFile())throw Error("Imagem não encontrada: "+data.intentionId+"/"+item.filename);
   if(statSync(file).size>(/\.(mp4|mov|webm)$/i.test(item.filename)?500:20)*1024*1024)throw Error("Mídia excede o tamanho permitido: "+item.filename);
-  return {...item,...linkedFields(item),file,...(item.effects!==undefined?{effects:validateMotion(item.effects)}:{})};
+  return {...item,...sceneFields(item),...linkedFields(item),file,...(item.effects!==undefined?{effects:validateMotion(item.effects)}:{})};
  });
 }
 function validateTimelineCuts(value){
@@ -216,9 +218,11 @@ async function publishYoutubeVideo(intentionId,finalManualCuts,cache,finalMarks,
      map.source!==await cache.hash(paths.input))
     throw Error("Gere novamente o vídeo completo para sincronizar as marcas de corte final.");
   const marks=validateFinalMarks(finalMarks,map.duration);
-  const projected=projectFinalMarks(marks?.intervals??[],map.removed,map.duration);
-  effects=transitionPlan(map.duration,map.removed,union([...projected,...legacy],map.duration),
-    [...(map.anchors??[]),...(marks?.intervals??[])],edges).effects;
+  const scenes=map.scenes??[];
+  const projected=scenes.length?sceneMarks(marks?.intervals??[],map.removed,scenes):projectFinalMarks(marks?.intervals??[],map.removed,map.duration);
+  const length=sceneTime(map.duration,map.removed,[])+scenes.reduce((n,s)=>n+s.seconds,0);
+  const anchors=[...(map.anchors??[]),...(marks?.intervals??[])].map(a=>({...a,start:sceneTime(a.start,map.removed,scenes)}));
+  effects=transitionPlan(length,[],union([...projected,...legacy],length),anchors,edges).effects;
   const duration=await videoDuration(paths.output);
   if(cuts.some(c=>c.endSeconds>duration+.001))throw Error("Corte final fora da duração de pilula-editado.mp4.");
   cuts=union([...projected,...cuts.map(c=>({start:c.startSeconds,end:c.endSeconds}))],duration)
@@ -338,9 +342,32 @@ async function renderReviewedSilences(second,tmp,intervals,cache){
 }
 
 async function renderIntermediates(x){
- const {id,preview,subtitles,scriptFile,cues,overlays,textOverlays=[],pattern,patternStart,patternDuration,customCuts,timelineCuts,silence,skipSilenceCuts,approvedFile,manuallyCut,subtitleSafeArea}=x;
+ const {id,preview,subtitles,scriptFile,cues,overlays:originalItems,textOverlays=[],pattern,patternStart,patternDuration,customCuts,timelineCuts,silence,skipSilenceCuts,approvedFile,manuallyCut,subtitleSafeArea}=x;
  const format=id.startsWith("video-")?"16:9":"9:16";
  const duration=await videoDuration(preview);
+ const scenes=scenePlan(originalItems);
+ if(scenes.some((s,i)=>i>0&&s.at===scenes[i-1].at))throw Error("Escolha pontos diferentes para inserir as cenas comentadas.");
+ const overlays=[];
+ for(const [index,item] of originalItems.entries()){
+  if(!item.scene){overlays.push(item);continue;}
+  const {offset,seconds,hold}=item.scene;
+  if(seconds>await videoDuration(item.file)+.04)throw Error("A cena excede a duração de "+item.filename+". Reduza a duração da cena.");
+  item.sceneAudio=await hasAudio(item.file);
+  const hash=await x.cache.hash(item.file);
+  for(const last of [false,true]){
+   const length=last?item.durationSeconds-offset:offset;
+   if(length<.001||(last&&!hold))continue;
+   const file=join(productionPaths(id).work,".scene-"+index+(last?"-end":"-start")+".png");
+   const label="Quadro da cena "+(index+1)+(last?" · final":" · inicial");
+   const stamp=last?Math.max(0,seconds-.5):0;
+   await x.cache.stage("still"+index+last,label,{hash,seconds,last},file,tmp=>
+    run("ffmpeg",["-loglevel","error","-y","-ss",String(stamp),"-i",item.file,"-an",
+      ...(last?["-t",String(seconds-stamp)]:["-frames:v","1"]),"-update","1",tmp],label),
+    async path=>{if(!statSync(path).size)throw Error("Quadro indisponível.");});
+   overlays.push({...item,scene:undefined,file,filename:basename(file),audioMuted:true,chromaKey:false,
+    effects:undefined,transitions:undefined,startSeconds:item.startSeconds+(last?offset:0),durationSeconds:length});
+  }
+ }
  const visualEffects=validateEffects(x.visualEffects,duration);
  const look={
   recording:renderEffects(visualEffects,"recording"),
@@ -436,19 +463,20 @@ async function renderIntermediates(x){
   writeFileSync(manuallyCut.replace(/\.mp4$/, ".manual-cuts.json"),JSON.stringify(report,null,2),"utf-8");
  }
  const protectedRanges=union([
-  ...overlays.filter(v=>v.protectFromSilenceCuts!==false)
+  ...originalItems.filter(v=>v.protectFromSilenceCuts!==false)
     .map(v=>({start:v.startSeconds,end:v.startSeconds+v.durationSeconds})),
   ...effectProtection(visualEffects),...transitionRanges(project,duration)
  ],duration);
  const ranges=remapImages(protectedRanges.map(({start,end})=>({startSeconds:start,durationSeconds:end-start})),cuts)
    .map(({startSeconds,durationSeconds})=>({startSeconds,durationSeconds}));
- const output=previewSeconds>0?join(folder,"pilula-teste.mp4"):productionPaths(id).output;
+ const destination=previewSeconds>0?join(folder,"pilula-teste.mp4"):productionPaths(id).output;
+ const output=scenes.length?join(folder,".pilula-before-scenes.mp4"):destination;
  const settings=skipSilenceCuts?null:{silence,ranges,tool:await cache.hash(join(root,"scripts/bej-video-silences.py"))};
  const timeline={source:await cache.hash(preview),cuts};
  const manual=cuts.map(c=>({start:c.startSeconds,end:c.endSeconds}));
  const removed=[...manual];
  const anchors=[];
- if((x.visual||review||marks)&&!skipSilenceCuts){
+ if((scenes.length||x.visual||review||marks)&&!skipSilenceCuts){
   const analysis=await originalSilences(cache,{input:preview,work:folder},timeline.source,silence.minSilence);
   const plan=silencePlan(analysis,duration,silence,manual,protectedRanges,review);
   if(plan.pending.length)throw Error("Há decisões de silêncio sem correspondência. Reanalise e confira as pausas no editor visual.");
@@ -464,10 +492,23 @@ async function renderIntermediates(x){
  }else await cache.stage("silence",skipSilenceCuts?"Silêncios preservados":"Corte final de silêncios",{
   version:1,cutVideo,settings,algorithm:String(finalSilence)
  },output,tmp=>finalSilence(second,tmp,silence,id,skipSilenceCuts,ranges,timeline,cache),assertVideoStream);
+ if(scenes.length){
+  const gaps=union(removed,duration);
+  const signature=await Promise.all(scenes.map(async s=>{
+   const {file,...item}=originalItems[s.index];
+   return {...item,hash:await cache.hash(file)};
+  }));
+  const label="Inserir cenas comentadas";
+  const rate=await reviewFrameRate(preview);
+  await cache.stage("scenes",label,{signature,rate,gaps,source:timeline.source,base:await cache.hash(output),
+   code:String(sceneArgs)+String(sceneTime)},destination,tmp=>
+    run("ffmpeg",sceneArgs(output,preview,tmp,originalItems,scenes,gaps,format==="16:9",rate),label,null,cache,
+      sceneTime(duration,gaps,[])+scenes.reduce((n,s)=>n+s.seconds,0)),assertVideoStream);
+ }
  if(!previewSeconds){
   const file=finalMapPath(productionPaths(id));
   if(marks||anchors.length){
-   const map={source:timeline.source,anchors,output:await cache.hash(output),duration,removed:union(removed,duration)};
+   const map={source:timeline.source,anchors,scenes,output:await cache.hash(destination),duration,removed:union(removed,duration)};
    writeFileSync(file+".tmp",JSON.stringify(map));
    renameSync(file+".tmp",file);
   }else rmSync(file,{force:true});

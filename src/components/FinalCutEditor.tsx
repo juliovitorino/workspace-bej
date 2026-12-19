@@ -1,3 +1,4 @@
+import {scenePlan} from "../../scripts/bej-scenes.mjs";
 import {useEditingTake} from "../features/recording/useEditingTake";
 import {SilenceSliders,SilenceTools,type Settings} from "./SilenceControls";
 import {TransitionBar,TransitionControls,type Seam} from "./TransitionControls";
@@ -228,7 +229,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   const transitionGain=composition&&simulateTransitions?clips.reduce((gain,clip)=>
     clip.audio?gain*(1-clipOpacity(clip,time)):gain,1):1;
   const originalGain=composition?(project?.imageOverlays??[]).reduce((gain,item)=>
-    item.timelineEnabled!==false&&item.audioMuted===false&&streams[mediaBase+encodeURIComponent(item.filename)]&&
+    !item.scene&&item.timelineEnabled!==false&&item.audioMuted===false&&streams[mediaBase+encodeURIComponent(item.filename)]&&
     time>=item.startSeconds&&time<item.startSeconds+item.durationSeconds?
     Math.min(gain,(item.originalVolume??100)/100):gain,1):1;
   const volume=useRef<number|undefined>(undefined);
@@ -311,7 +312,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   const [checkError,setCheckError]=useState("");
   async function openRender(){
     if(!project||analyzing||renderOpen)return;
-    video.current?.pause();setAudition(undefined);
+    sceneVideo.current?.pause();video.current?.pause();setAudition(undefined);
     setCheckError("");setRenderOpen(true);
     if(project.skipSilenceCuts||model?.stats||!project.silenceSettings)return;
     setAnalyzing(true);
@@ -879,7 +880,35 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     setTime(cue.start);
     void v.play().catch(()=>{setAudition(undefined);notify("Não foi possível tocar a fala.");});
   }
+  // Only the inserted player advances while the recording clock is stopped.
+  const sceneVideo=useRef<HTMLVideoElement>(null);
+  const [insert,setInsert]=useState<VideoImageOverlay>();
+  const lastPosition=useRef(0);
+  const playedThrough=useRef(-1);
+  const sceneQueue=useMemo(()=>scenePlan(project?.imageOverlays),[project?.imageOverlays]);
+  function finishScene(){
+    sceneVideo.current?.pause();
+    setInsert(undefined);
+    void video.current?.play().catch(()=>notify("Pressione reproduzir para continuar a explicação."));
+  }
+  useEffect(()=>{
+    const clip=sceneVideo.current;
+    if(!clip||!insert?.scene)return;
+    const seconds=insert.scene.seconds;
+    clip.volume=(insert.audioVolume??100)/100;
+    let raf=0;
+    function tickScene(){
+      if(!clip)return;
+      if(clip.currentTime>=seconds){finishScene();return;}
+      raf=requestAnimationFrame(tickScene);
+    }
+    raf=requestAnimationFrame(tickScene);
+    void clip.play().catch(e=>{if(e.name!=="AbortError")notify("Toque em reproduzir para iniciar a cena.");});
+    return ()=>{cancelAnimationFrame(raf);clip.pause();};
+  },[insert]);
   function seek(t:number){
+    setInsert(undefined);
+    lastPosition.current=t;playedThrough.current=-1;
     setAudition(undefined);
     const v=video.current!;
     v.pause();
@@ -901,6 +930,12 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   }
   function advance(n:number){seek(times[Math.max(0,Math.min(times.length-1,index+n))]);}
   function toggle(){
+    if(insert&&sceneVideo.current){
+      const clip=sceneVideo.current;
+      if(clip.paused)void clip.play().catch(()=>notify("Não foi possível tocar a cena."));
+      else clip.pause();
+      return;
+    }
     const v=video.current!;
     if(!v.paused){v.pause();setAudition(undefined);return;}
     if(loop&&selection&&!contains(selection,time))seek(selection.startSeconds);
@@ -913,7 +948,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     void v.play().catch(()=>notify("Não foi possível reproduzir a prévia. Confira o servidor local."));
   }
   useEffect(()=>{
-    if(!playing)return;
+    if(!playing||insert)return;
     const v=video.current!,node=scroll.current!;
     let raf=0;
     function tick(){
@@ -938,6 +973,15 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
       if(loop&&selection&&t>=selection.endSeconds)t=selection.startSeconds;
       const cut=skip&&cuts.find(c=>contains(c,t));
       if(cut)t=cut.endSeconds;
+      if(t<lastPosition.current-.001){lastPosition.current=t;playedThrough.current=-1;}
+      const point=composition&&!audition&&sceneQueue.find(p=>p.at>playedThrough.current&&p.at>=lastPosition.current&&p.at<=t);
+      if(point&&project?.imageOverlays){
+        lastPosition.current=point.at;playedThrough.current=point.at;
+        v.pause();v.currentTime=point.at;setTime(point.at);
+        setInsert(project.imageOverlays[point.index]);
+        return;
+      }
+      lastPosition.current=t;
       if(t!==current)v.currentTime=t;
       setTime(times[frameAt(times,t)]);
       if(t*scale>node.scrollLeft+width||t*scale<node.scrollLeft)node.scrollLeft=t*scale-width/4;
@@ -945,7 +989,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     }
     raf=requestAnimationFrame(tick);
     return ()=>cancelAnimationFrame(raf);
-  },[playing,skip,loop,selection,cuts,times,scale,width,audition,plan,simulated]);
+  },[playing,skip,loop,selection,cuts,times,scale,width,audition,plan,simulated,composition,sceneQueue,insert]);
 
   function apply(edit:Edit){
     if(!onChange)return;
@@ -1131,7 +1175,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   const tiles=Array.from({length:Math.ceil(width/84)+1},(_,i)=>Math.floor(left/84)+i);
   const bounds=(cut:Cut)=>({left:cut.startSeconds*scale,width:(cut.endSeconds-cut.startSeconds)*scale});
   const player=<video ref={video} src={studio+(original?"/original-proxy/":"/final-proxy/")+encodeURIComponent(intentionId)+"?v="+source}
-        playsInline preload="auto" onClick={original?undefined:toggle} onPlay={()=>setPlaying(true)}
+        playsInline preload="auto" onClick={original?undefined:toggle} onPlay={()=>{setInsert(undefined);setPlaying(true);}}
         onPause={e=>{
           setPlaying(false);
           // A queued pause event after seek must not round a cue start down to its frame.
@@ -1172,7 +1216,10 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
       <div ref={screen} tabIndex={-1} className="fc-screen" data-expanded={expanded}
         onPointerMove={expanded?revealControls:undefined} onPointerDown={expanded?revealControls:undefined}
         onFocus={expanded?revealControls:undefined}>
-      {project?<CompositionPreview duration={duration} project={{...project,transitionClips:[...project.transitionClips??[],...attached.filter(c=>!c.audioOnly)]}} horizontal={intentionId.startsWith("video-")}
+      {project?<CompositionPreview insert={insert} scenePlayer={insert&&<video className="fc-overlay" playsInline
+        style={{width:"100%",height:"100%",left:0,top:0,objectFit:intentionId.startsWith("video-")?"contain":"cover"}} ref={sceneVideo} src={mediaBase+encodeURIComponent(insert.filename)} muted={insert.audioMuted!==false}
+        onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={finishScene}
+        onError={()=>{notify("Mídia da cena indisponível.");finishScene();}}/>} duration={duration} project={{...project,transitionClips:[...project.transitionClips??[],...attached.filter(c=>!c.audioOnly)]}} horizontal={intentionId.startsWith("video-")}
         base={mediaBase} audioGain={transitionGain} time={time} playing={playing}
         enabled={composition} simulateEffects={simulateEffects} simulateTransitions={simulateTransitions} guides={guides} onToggle={toggle}>{player}</CompositionPreview>:player}
       {expanded&&<div className="fc-floating" data-visible={controls||!playing} role="group" aria-label="Controles de tela cheia">
@@ -1269,7 +1316,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
               begin={()=>beginImage(active.overlay!)} finish={finishImage} notify={notify}
               play={()=>playEffect(images[active.overlay!])}
               change={effects=>changeImage(active.overlay!,{...images[active.overlay!],effects})}/>
-            <BrollProperties hasAudio={streams[mediaBase+encodeURIComponent(images[active.overlay].filename)]} camera={active.track===6} key={active.overlay} item={images[active.overlay]} duration={duration}
+            <BrollProperties playhead={time} hasAudio={streams[mediaBase+encodeURIComponent(images[active.overlay].filename)]} camera={active.track===6} key={active.overlay} item={images[active.overlay]} duration={duration}
               horizontal={intentionId.startsWith("video-")} notify={notify}
               begin={()=>beginImage(active.overlay!)} finish={finishImage}
               change={v=>changeImage(active.overlay!,v)}/>
@@ -1393,7 +1440,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           notify(hideSilences?"Fita de silêncios visível.":"Fita oculta. Simulação e renderização mantêm as configurações atuais.");
         }}/>}
       {original&&<div className="fc-modes" role="group" aria-label="Prévia">
-        <button aria-pressed={!composition} onClick={()=>setComposition(false)}>Original</button>
+        <button aria-pressed={!composition} onClick={()=>{if(insert)seek(time);setComposition(false);}}>Original</button>
         <button aria-pressed={composition} onClick={()=>setComposition(true)}>Composição</button>
         <button disabled={!composition} aria-pressed={composition&&guides} onClick={()=>setGuides(!guides)} title="Mostrar ou ocultar área segura"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true" style={{verticalAlign:"middle"}}><rect x="1" y="1" width="18" height="18" rx="2"/><rect x="4" y="4" width="10" height="11" strokeDasharray="2 1"/></svg> Área segura</button>
       </div>}

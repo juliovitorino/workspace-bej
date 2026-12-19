@@ -109,7 +109,7 @@ export function buildTracks(p:TrackProject,duration:number,source:string,report?
         label:i.filename,file:i.filename,detail:"Fora da fita",offTape:true,row:0});
       continue;
     }
-    add(1,i.startSeconds,i.startSeconds+i.durationSeconds,i.filename,
+    add(1,i.startSeconds,i.startSeconds+i.durationSeconds,i.scene?"❄ +"+i.scene.seconds+"s · "+i.filename:i.filename,
     [i.layout==="split"?"Tela dividida · "+(i.splitPercent??50)+"%":i.layout==="element"?"Elemento livre":"Sobreposição",
       i.protectFromSilenceCuts===false?"Sem proteção":"Protegido contra silêncios"].join(" · "),i.filename,index);
   }

@@ -31,11 +31,16 @@ function Overlay({gain,item,url,time,playing,w,h,panel,alpha,core,mask,paired}:C
   useLayoutEffect(()=>{
     const v=clip.current;
     if(!v||!ratio||!Number.isFinite(v.duration)||!v.duration)return;
-    const target=Math.max(0,time-item.startSeconds)%v.duration;
+    const target=item.scene?(time<item.startSeconds+item.scene.offset?0:Math.max(0,Math.min(v.duration,item.scene.seconds)-.001)):Math.max(0,time-item.startSeconds)%v.duration;
+    if(item.scene){
+      v.pause();
+      if(Math.abs(v.currentTime-target)>.0001)v.currentTime=target;
+      return;
+    }
     if(!playing)v.pause();
     if(Math.abs(v.currentTime-target)>(playing ? .10 : .001))v.currentTime=target;
     if(playing&&v.paused)void v.play().catch(e=>{if(e.name!=="AbortError")setFailed(true);});
-  },[time,playing,ratio,item.startSeconds]);
+  },[time,playing,ratio,item.startSeconds,item.scene]);
   if(failed)return <div className="fc-media-error">Mídia indisponível na prévia · {item.filename}</div>;
   let style:CSSProperties;
   const horizontal=w>h;
@@ -85,8 +90,8 @@ function Caption({cue,opacity,margin,secondary=false,highlight}:{cue:Cue;opacity
     WebkitTextStroke:cue.reverseStyle?undefined:"8px black"}}>{content}</div>;
 }
 
-export function CompositionPreview({audioGain=1,duration,children,project,time,playing,enabled,simulateEffects,simulateTransitions,guides,base,horizontal,onToggle}:Clock & {
-  audioGain?:number;duration:number;onToggle:()=>void;children:ReactNode;project:Partial<VideoProject>;enabled:boolean;simulateEffects:boolean;simulateTransitions:boolean;guides:boolean;base:string;horizontal:boolean;
+export function CompositionPreview({insert,scenePlayer,audioGain=1,duration,children,project,time,playing,enabled,simulateEffects,simulateTransitions,guides,base,horizontal,onToggle}:Clock & {
+  insert?:VideoImageOverlay;scenePlayer?:ReactNode;audioGain?:number;duration:number;onToggle:()=>void;children:ReactNode;project:Partial<VideoProject>;enabled:boolean;simulateEffects:boolean;simulateTransitions:boolean;guides:boolean;base:string;horizontal:boolean;
 }){
   const box=useRef<HTMLDivElement>(null);
   const [scale,setScale]=useState(0);
@@ -97,12 +102,14 @@ export function CompositionPreview({audioGain=1,duration,children,project,time,p
     return ()=>observer.disconnect();
   },[w,h]);
   const alpha=(item:Parameters<typeof elementAlpha>[0])=>elementAlpha(item,time,duration,simulateTransitions);
-  const layers=enabled?(project.imageOverlays??[]).map((item,id)=>({item,id,core:visible(time,item.startSeconds,item.startSeconds+item.durationSeconds)}))
+  const visibleItems=(project.imageOverlays??[]).map(item=>item.scene&&!item.scene.hold&&time>=item.startSeconds+item.scene.offset
+    ? {...item,timelineEnabled:false}:item);
+  const layers=enabled?visibleItems.map((item,id)=>({item,id,core:visible(time,item.startSeconds,item.startSeconds+item.durationSeconds)}))
     .filter(({item})=>item.timelineEnabled!==false&&alpha(item)>0):[];
-  const pair=enabled?splitPair(project.imageOverlays??[],horizontal,time):undefined;
+  const pair=enabled?splitPair(visibleItems,horizontal,time):undefined;
   const split=layers.map(({item,core})=>core?item.layout:undefined).lastIndexOf("split");
-  const {presenter}=panelLayout(horizontal,layers[split]?.item);
-  const zoom=enabled&&project.zoomClips?.find(z=>visible(time,z.startSeconds,z.startSeconds+z.durationSeconds));
+  const {presenter,media:scenePanel}=panelLayout(horizontal,insert??layers[split]?.item);
+  const zoom=!insert&&enabled&&project.zoomClips?.find(z=>visible(time,z.startSeconds,z.startSeconds+z.durationSeconds));
   const camera=zoom?motionAt(zoom,time):undefined;
   const hide=layers.some(({item,core})=>core&&item.layout!=="split"&&item.layout!=="element");
   const indexed=useMemo(()=>{
@@ -116,7 +123,7 @@ export function CompositionPreview({audioGain=1,duration,children,project,time,p
   const margins=safeMargins(safe);
   const bottom=horizontal?10:area?.bottomPercent??28;
   const margin=horizontal||!area||area.preset==="legacy"?245:Math.round(19.2*bottom);
-  const effects=enabled&&simulateEffects?project.visualEffects:undefined;
+  const effects=!insert&&enabled&&simulateEffects?project.visualEffects:undefined;
   const start=project.usagePatternStart??0;
   return <div className="fc-monitor" ref={box} onClick={onToggle}>
     <div className="fc-stage" style={{width:w,height:h,transform:"translate(-50%,-50%) scale("+scale+")"}}>
@@ -126,8 +133,11 @@ export function CompositionPreview({audioGain=1,duration,children,project,time,p
         <div style={{width:"100%",height:"100%",transform:camera?"scale("+camera.scale+")":undefined,
           transformOrigin:camera?camera.x+"% "+camera.y+"%":undefined}}>{children}</div>
       </div>
-      {layers.map(({item,id,core},index)=>{
-        const gain=core&&item.audioMuted===false?audioGain*(item.audioVolume??100)/100:0;
+      {insert&&<div style={{...scenePanel,position:"absolute",overflow:"hidden",background:"black"}}>
+        {scenePlayer}
+      </div>}
+      {!insert&&layers.map(({item,id,core},index)=>{
+        const gain=core&&!item.scene&&item.audioMuted===false?audioGain*(item.audioVolume??100)/100:0;
         const rear=id===pair?.back,face=id===pair?.front;
         const hidden=index<split&&!rear;
         if(hidden&&!gain)return null;
@@ -136,7 +146,7 @@ export function CompositionPreview({audioGain=1,duration,children,project,time,p
           time={time} playing={playing} w={w} h={h} core={core} alpha={alpha(item)} paired={face||rear} mask={face?pair?.mask:undefined}
           panel={pair&&rear?pair.rear:pair&&face?pair.face:panelLayout(horizontal,item.layout==="split"?item:undefined).media}/></div>;})}
       </div>
-      {enabled&&<div className="fc-ass" style={{left:(w-1080*h/1920)/2,transform:"scale("+h/1920+")"}}>
+      {!insert&&enabled&&<div className="fc-ass" style={{left:(w-1080*h/1920)/2,transform:"scale("+h/1920+")"}}>
         {safe?cues.flatMap(({cue,highlight},i)=>captionRows(cue,safe).map(({x,y,parts,size,secondary},line)=>{
           const bg=secondary?"#ffd700":cue.reverseBackgroundColor??"#000000";
           return <div className="fc-caption" key={i+"-"+line} style={{opacity:alpha(cue),left:x,top:y,transform:"translate(-50%,-50%)",
@@ -152,11 +162,11 @@ export function CompositionPreview({audioGain=1,duration,children,project,time,p
         {project.usagePattern?.trim()&&visible(time,start,start+(project.usagePatternDuration??5))&&
           <div className="fc-pattern">{project.usagePattern.replace(/[{}\\]/g,"").split("\n").slice(0,3).join("\n")}</div>}
       </div>}
-      {enabled&&project.textOverlays?.map((v,i)=>alpha(v)>0&&
+      {!insert&&enabled&&project.textOverlays?.map((v,i)=>alpha(v)>0&&
         <div key={i} className="fc-banner" style={{...bannerLayout(v,w,h,bottom,time),
           ...(v.transitions?.in?.scope==="element"||v.transitions?.out?.scope==="element"?{opacity:alpha(v)}:{}),color:v.textColor,
           background:v.backgroundColor}}>{v.text.replace(/[{}\\]/g,"")}</div>)}
-      {enabled&&simulateTransitions&&project.transitionClips?.map((clip,i)=>{
+      {!insert&&enabled&&simulateTransitions&&project.transitionClips?.map((clip,i)=>{
         const opacity=clipOpacity(clip,time);
         return opacity>0?<div key={i} data-transition-layer={i} aria-hidden="true"
           style={{position:"absolute",inset:0,background:clipColor(clip),opacity,pointerEvents:"none"}}/>:null;

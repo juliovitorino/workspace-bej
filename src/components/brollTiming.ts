@@ -20,6 +20,9 @@ export function patchBroll(item:VideoImageOverlay,patch:Partial<VideoImageOverla
     next.startSeconds=item.startSeconds;
     next.durationSeconds=item.durationSeconds;
   }
+  if(next.layout!=="split")delete next.scene;
+  else if(next.scene&&next.scene.offset>next.durationSeconds)
+    next.scene={...next.scene,offset:next.durationSeconds};
   return next;
 }
 export function dragTiming(item:VideoImageOverlay,grip:Grip,delta:number,duration:number,targets:number[],radius:number){
