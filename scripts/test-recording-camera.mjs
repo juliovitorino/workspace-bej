@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {alignCamera,minimizeFrontZoom,captureConstraints,signalLevel,stopStream,captureError} from "../src/features/recording/camera.ts";
+import {watchPreviewOrientation,alignCamera,minimizeFrontZoom,captureConstraints,signalLevel,stopStream,captureError} from "../src/features/recording/camera.ts";
 const options={fit:"natural",portrait:true,resolution:1080,facing:"user",cameraId:"",microphoneId:""};
 test("9:16 and 16:9 prefer sizes without requiring hardware support",()=>{
  assert.deepEqual(captureConstraints(options),{audio:true,video:{aspectRatio:{ideal:9/16},width:{ideal:1080},height:{ideal:1920},facingMode:{ideal:"user"}}});
@@ -134,4 +134,45 @@ test("fixed cameras restore requested constraints and stale streams are ignored"
  await alignCamera(video,track,options,()=>false,async()=>{});
  await alignCamera(video,track,options,()=>true,async()=>{video.videoWidth=1080;video.videoHeight=1920;});
  assert.equal(widths.length,2);
+});
+
+test("rotation after startup or fullscreen renegotiates the live preview without touching REC",async t=>{
+ const events=Object.assign(new EventTarget(),{screen:{orientation:new EventTarget()},setTimeout,clearTimeout});
+ globalThis.window=events;
+ globalThis.document=new EventTarget();
+ t.after(()=>{delete globalThis.window;delete globalThis.document;});
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ for (const portrait of [false,true]){
+   const video=Object.assign(new EventTarget(),{videoWidth:portrait?1080:1920,videoHeight:portrait?1920:1080});
+   let calls=0,recording=false,pending=false;
+   const track={applyConstraints:async c=>{
+     calls++;
+     video.videoWidth=c.width.ideal;
+     video.videoHeight=c.height.ideal;
+     video.dispatchEvent(new Event("resize"));
+   }};
+   const watcher=watchPreviewOrientation(video,track,{...options,portrait},()=>!recording,value=>{pending=value;});
+   function rotate(){
+     [video.videoWidth,video.videoHeight]=[video.videoHeight,video.videoWidth];
+     video.dispatchEvent(new Event("resize"));
+   }
+   rotate();
+   events.dispatchEvent(new Event("orientationchange"));
+   document.dispatchEvent(new Event("fullscreenchange"));
+   assert.equal(pending,true);
+   await wait(720);
+   assert.equal(pending,false);
+   assert.equal(calls,1);
+   assert.equal(video.videoWidth,portrait?1080:1920);
+   assert.equal(video.videoHeight,portrait?1920:1080);
+   recording=true;
+   rotate();
+   await wait(300);
+   assert.equal(calls,1);
+   recording=false;
+   watcher.schedule();
+   watcher.dispose();
+   await wait(300);
+   assert.equal(calls,1);
+ }
 });

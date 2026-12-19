@@ -7,7 +7,7 @@ import "../teleprompter/teleprompter.css";
 import {useTeleprompter} from "../teleprompter/useTeleprompter";
 import {createTake,takeName,frameFit,outputFrame} from "./recorder";
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
-import {alignCamera, minimizeFrontZoom, captureConstraints, captureError, signalLevel, stopStream, type CameraOptions} from "./camera";
+import {watchPreviewOrientation, alignCamera, minimizeFrontZoom, captureConstraints, captureError, signalLevel, stopStream, type CameraOptions} from "./camera";
 import type {Script} from "./scripts";
 import "./camera.css";
 
@@ -132,7 +132,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
   },[script,live,rate,setSpeed]);
 
   function record(){
-    if(!video.current||!stream.current||recording.current||busy)return;
+    if(!video.current||!stream.current||recording.current||busy||adjusting)return;
     setError("");
     try {
       interruptedTake.current=false;
@@ -244,6 +244,25 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
     element.addEventListener("resize",resize);
     return ()=>element.removeEventListener("resize",resize);
   },[]);
+
+  const [adjusting,setAdjusting]=useState(false);
+  const orientation=useRef<ReturnType<typeof watchPreviewOrientation>|null>(null);
+  useEffect(()=>{
+    setAdjusting(false);
+    const element=video.current;
+    const track=stream.current?.getVideoTracks()[0];
+    if (!live || busy || !element || !track) return;
+    const token=revision.current;
+    const watcher=watchPreviewOrientation(element,track,options,
+      ()=>token===revision.current && !recording.current,
+      pending=>{
+        setAdjusting(pending);
+        setSize({width:element.videoWidth,height:element.videoHeight});
+      });
+    orientation.current=watcher;
+    return ()=>{watcher.dispose();orientation.current=null;};
+  },[live,busy,options]);
+  useEffect(()=>{orientation.current?.schedule();},[full]);
 
   function monitor(ctx:AudioContext, media:MediaStream, token:number){
     const analyser=ctx.createAnalyser();
@@ -375,7 +394,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
         {saving?<strong role="status">Finalizando vídeo…</strong>:started!==null?
           <button type="button" className="rs-rec" onClick={()=>stop()}>■ STOP · {new Date(elapsed*1000).toISOString().slice(11,19)}</button>:
           live&&(typeof MediaRecorder==="undefined"?<p role="alert">Este navegador não suporta gravação.</p>:
-            <button type="button" className="rs-rec" onClick={record}>● REC · Iniciar gravação</button>)}
+            <button type="button" className="rs-rec" disabled={adjusting} onClick={record}>{adjusting?"Ajustando orientação…":"● REC · Iniciar gravação"}</button>)}
         {script&&live&&<div className="rs-reading">
           <div className="rs-read-actions">
             <button type="button" aria-pressed={prompt} onClick={()=>{
@@ -439,8 +458,8 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
           {size.width*output.height!==size.height*output.width &&
             (fit==="contain"?" · Imagem inteira com faixas pretas":" · Recorte central")}
         </small>}
-        {live && output && (options.portrait ? size.width>size.height : size.height>size.width) &&
-          <small role="status">A câmera ainda entrega imagem {options.portrait?"horizontal":"vertical"}. Para preencher o quadro sem recorte, coloque o aparelho na {options.portrait?"vertical":"horizontal"} e reative a câmera.</small>}
+        {live && !adjusting && output && (options.portrait ? size.width>size.height : size.height>size.width) &&
+          <small role="status">A câmera entrega imagem {options.portrait?"horizontal":"vertical"}. Se o aparelho já estiver na posição desejada, tente reiniciar a prévia.</small>}
         <label>Resolução desejada<select disabled={waiting||busy} value={options.resolution}
           onChange={e=>configure({resolution:Number(e.target.value)})}>
           <option value="0">Automática</option><option value="720">HD · 720p</option>

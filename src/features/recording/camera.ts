@@ -90,3 +90,68 @@ export async function alignCamera(video:HTMLVideoElement,track:MediaStreamTrack,
     // Unsupported constraints leave the current stream available for normal framing.
   }
 }
+
+// Recheck after a physical rotation or fullscreen transition. The decoded dimensions
+// can change after play() resolves, even if the track settings never change.
+export function watchPreviewOrientation(video:HTMLVideoElement,track:MediaStreamTrack,
+  options:CameraOptions,active:()=>boolean,report:(adjusting:boolean)=>void) {
+  let disposed=false;
+  let running=false;
+  let pending=false;
+  let timer:number|undefined;
+  const valid=()=>!disposed && active();
+  const mismatch=()=>video.videoWidth>0 && video.videoHeight>0 &&
+    (options.portrait ? video.videoWidth>video.videoHeight : video.videoHeight>video.videoWidth);
+  const settle=()=>new Promise<void>(resolve=>window.setTimeout(resolve,350));
+
+  async function correct(){
+    if (!valid() || running) return;
+    if (!mismatch()) {report(false);return;}
+    running=true;
+    report(true);
+    try {
+      // A request with swapped axes that worked in portrait may now be wrong.
+      const requested=captureConstraints(options).video as MediaTrackConstraints;
+      try {
+        await track.applyConstraints({...track.getConstraints?.(),...requested});
+        await settle();
+      } catch { /* Try the sensor-axis fallback below. */ }
+      if (valid() && mismatch()) await alignCamera(video,track,options,valid,settle);
+    } finally {
+      running=false;
+      if (valid()) {
+        report(false);
+        if (pending) {pending=false;schedule();}
+      }
+    }
+  }
+
+  function schedule(){
+    if (!valid()) return;
+    if (running) {pending=true;return;}
+    window.clearTimeout(timer);
+    report(mismatch());
+    timer=window.setTimeout(()=>void correct(),250);
+  }
+  function decodedResize(){
+    // Ignore resize events caused by our own applyConstraints calls.
+    if (!running) schedule();
+  }
+  video.addEventListener("resize",decodedResize);
+  window.addEventListener("orientationchange",schedule);
+  window.addEventListener("resize",schedule);
+  window.screen.orientation?.addEventListener?.("change",schedule);
+  document.addEventListener("fullscreenchange",schedule);
+  return {
+    schedule,
+    dispose(){
+      disposed=true;
+      window.clearTimeout(timer);
+      video.removeEventListener("resize",decodedResize);
+      window.removeEventListener("orientationchange",schedule);
+      window.removeEventListener("resize",schedule);
+      window.screen.orientation?.removeEventListener?.("change",schedule);
+      document.removeEventListener("fullscreenchange",schedule);
+    }
+  };
+}
