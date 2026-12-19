@@ -49,3 +49,28 @@ test("optional publishing date survives JSON and rejects invalid calendar dates"
  assert.equal(validScript({...script,scheduled:"2027-02-29"}),false);
  assert.equal(validScript({...script,scheduled:"2028-02-29"}),true);
 });
+
+test("planned ideas survive JSON backup with or without a date",()=>{
+ const idea={title:"Pílula",text:"",wpm:130};
+ const items=[idea,{...idea,scheduled:"2026-12-26"}];
+ assert.deepEqual(parseScripts("ideas.json",serialize(items)),items);
+ assert.equal(validScript({...idea,title:"  "}),false);
+ assert.equal(validScript({...idea,text:undefined}),false);
+});
+
+test("free-form references survive idea backups without a UUID",()=>{
+ for(const referenceId of ["ainda-bem-que","Pílula 12 • ideia A"]){
+  const idea={title:"Ainda bem que",text:"",wpm:130,scheduled:"2026-12-26",referenceId};
+  assert.deepEqual(parseScripts("ideas.json",serialize([idea])),[idea]);
+  assert.equal(validScript({...idea,referenceUuid:uuid}),false);
+  assert.equal(validScript({...idea,referenceId:42}),false);
+ }
+});
+
+test("manual production dates survive backup independently",()=>{
+ for(const key of ["manualRecordedOn","manualEditedOn"]){
+  const idea={...script,[key]:"2026-12-18"};
+  assert.deepEqual(parseScripts("backup.json",serialize([idea])),[idea]);
+  assert.equal(validScript({...idea,[key]:"2026-02-29"}),false);
+ }
+});

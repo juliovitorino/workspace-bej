@@ -1,9 +1,10 @@
+import {PublicationCalendar, todayKey} from "./PublicationCalendar";
 import {RecoveryDialog} from "./RecoveryDialog";
-import {TakeHistory,listTakes,belongsTo,type TakeInfo} from "./TakeHistory";
+import {TakeHistory,listTakes,belongsTo} from "./TakeHistory";
 import {CameraPreview} from "./CameraPreview";
 import {useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {addScripts, changeScript, listScripts} from "./library";
-import {referenceFrom, defaultWpm, measure, parseScripts, searchable, serialize, validScript, type Script, type ScriptContent} from "./scripts";
+import {manualDate, referenceFrom, defaultWpm, measure, parseScripts, searchable, serialize, validScript, type Script, type ScriptContent} from "./scripts";
 import "./recording.css";
 
 function download(items: Script[], name: string, plain=false) {
@@ -42,12 +43,12 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
   const [scheduled,setScheduled]=useState(original?.scheduled??"");
   const [rate,setRate]=useState(String(original?.wpm??defaultWpm));
   const [reference,setReference]=useState(original?.referenceId??original?.referenceUuid??"");
-  const [expanded,setExpanded]=useState(focusReference||!!original?.referenceUuid);
+  const [expanded,setExpanded]=useState(focusReference||!!reference);
   const input=useRef<HTMLInputElement>(null);
   const [pasteHint,setPasteHint]=useState("");
   const referenceUuid=referenceFrom(reference);
-  const invalid=!!reference.trim()&&!referenceUuid;
-  const draft={title,text,scheduled:scheduled||undefined,wpm:Number(rate),referenceUuid,referenceId:reference.trim()||undefined};
+  const draft={manualRecordedOn:original?.manualRecordedOn,manualEditedOn:original?.manualEditedOn,
+    title,text:text.trim()?text:"",scheduled:scheduled||undefined,wpm:Number(rate),referenceUuid,referenceId:reference.trim()||undefined};
   function updateReference(value:string){
     setReference(value);
     setPasteHint("");
@@ -57,8 +58,8 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
     try {
       const value=await navigator.clipboard.readText();
       if(!field || field!==input.current)return;
-      if(referenceFrom(value)) updateReference(value.trim());
-      else setPasteHint("A área de transferência não contém um ID ou uma UUID válida.");
+      if(value.trim()) updateReference(value.trim().replace(/[\r\n]+/g," "));
+      else setPasteHint("A área de transferência está vazia.");
     } catch {
       setPasteHint("Cole diretamente no campo usando Ctrl+V ou mantenha o dedo pressionado.");
     }
@@ -109,7 +110,11 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
     onCancel={e=>{e.preventDefault();cancel();}}>
     <form onSubmit={async e=>{
       e.preventDefault();
-      if (saving || invalid || !validScript(draft)) return;
+      if (saving || !validScript(draft)) return;
+      if (original && scheduled && scheduled!==original.scheduled && scheduled<todayKey(new Date())) {
+        setError("Para reagendar, escolha hoje ou uma data futura.");
+        return;
+      }
       setSaving(true);
       try {await save(draft);close();}
       catch (e) {setError(message(e));setSaving(false);}
@@ -124,14 +129,14 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
         <div>
           <label htmlFor="rs-reference">ID de referência (opcional)</label>
           <div className="rs-ref">
-            <input id="rs-reference" ref={input} autoFocus={!focusReference&&!original?.referenceUuid}
+            <input id="rs-reference" ref={input} autoFocus={!focusReference&&!original?.referenceUuid&&!original?.referenceId}
               value={reference} onChange={e=>updateReference(e.target.value)} disabled={saving}
-              autoComplete="off" spellCheck={false} placeholder="UUID ou ID da produção"
-              aria-invalid={invalid} aria-describedby="rs-reference-help"/>
+              autoComplete="off" spellCheck={false} placeholder="Ex.: ainda-bem-que"
+              aria-describedby="rs-reference-help"/>
             <button type="button" disabled={saving} title="Colar ID" aria-label="Colar ID" onClick={paste}><ReferenceIcon paste/></button>
             <button type="button" disabled={saving} onClick={()=>{updateReference("");setExpanded(false);}}>Remover</button>
           </div>
-          <small id="rs-reference-help" role="status">{pasteHint||(invalid?"Informe uma UUID válida ou o ID completo da produção.":"Aceita a UUID ou o ID de um Short ou vídeo 16:9.")}</small>
+          <small id="rs-reference-help" role="status">{pasteHint||"Aceita texto livre, UUID ou ID completo da produção."}</small>
         </div>}
       <div className="rs-body">
         <div className="rs-caption">
@@ -140,9 +145,9 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
             onClick={pasteScript}><ReferenceIcon paste/></button>
         </div>
         {bodyHint&&<small role="status">{bodyHint}</small>}
-        <textarea id="rs-script-text" ref={body} required disabled={saving} value={text}
+        <textarea id="rs-script-text" ref={body} disabled={saving} value={text}
           onChange={e=>{setText(e.target.value);setBodyHint("");}}
-          placeholder="Escreva ou cole o roteiro completo aqui."/>
+          placeholder="Deixe em branco para salvar apenas a ideia."/>
       </div>
       <div className="rs-row">
         <label className="rs-rate">Palavras por minuto
@@ -153,7 +158,7 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
       {error&&<div role="alert">{error}</div>}
       <div className="rs-actions">
         <button type="button" disabled={saving} onClick={cancel}>Cancelar</button>
-        <button className="rs-primary" disabled={saving||invalid||!validScript(draft)}>{saving?"Salvando…":"Salvar roteiro"}</button>
+        <button className="rs-primary" disabled={saving||!validScript(draft)}>{saving?"Salvando…":text.trim()?"Salvar roteiro":"Salvar ideia"}</button>
       </div>
     </form>
   </dialog>;
@@ -168,9 +173,10 @@ function message(e:unknown){
 
 export function RecordingStudio(){
   const [recovery,setRecovery]=useState(false);
+  const [planning,setPlanning]=useState(false);
   const [history,setHistory]=useState<Script|null|undefined>();
   const [preview,setPreview]=useState<Script|null|undefined>();
-  const [takes,setTakes]=useState<TakeInfo[]>([]);
+  const [takes,setTakes]=useState<Awaited<ReturnType<typeof listTakes>>>();
   const [historyError,setHistoryError]=useState(false);
   useEffect(()=>{
     if(preview!==undefined||history!==undefined||recovery)return;
@@ -231,6 +237,13 @@ export function RecordingStudio(){
         <button type="button" onClick={()=>setRecovery(true)}>Gravações temporárias</button>
         <button type="button" onClick={()=>setHistory(null)}>Tomadas e publicações</button>
         <button type="button" onClick={()=>setPreview(null)}>Testar câmera e microfone</button>
+        <button type="button" className="rs-caption" aria-haspopup="dialog" disabled={busy} onClick={()=>setPlanning(true)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="3"/>
+            <path d="M7 3v4m10-4v4M3 10h18M8 14h1m4 0h1m-6 3h1"/>
+          </svg>
+          Planejamento
+        </button>
         <button className="rs-primary" disabled={busy} onClick={()=>setEditor(null)}>+ Novo roteiro</button>
       </div>
     </div>
@@ -255,7 +268,7 @@ export function RecordingStudio(){
     {!busy&&!error&&!filtered.length&&<div className="rs-empty">{items.length?"Nenhum roteiro encontrado.":"Crie seu primeiro roteiro ou importe um arquivo."}</div>}
     <div className="rs-grid">
       {filtered.map(item=>{
-        const linked=takes.filter(row=>belongsTo(row,item));
+        const linked=(takes??[]).filter(row=>belongsTo(row,item));
         const latest=linked[0];
         const edited=linked.reduce((date,row)=>Math.max(date,row.editedAt??0),0);
         return <article key={item.id}>
@@ -263,22 +276,22 @@ export function RecordingStudio(){
         <div className="rs-row">
           <h3>{item.title}</h3>
           <button className="rs-link" disabled={busy} title="ID de referência"
-            aria-label={(item.referenceUuid?"Editar":"Adicionar")+" ID de referência de "+item.title}
+            aria-label={((item.referenceId||item.referenceUuid)?"Editar":"Adicionar")+" ID de referência de "+item.title}
             onClick={()=>{setFocusReference(true);setEditor(item);}}>
-            {item.referenceUuid?<span>ID · {item.referenceId??item.referenceUuid}</span>:<><ReferenceIcon/> ID</>}
+            {(item.referenceId||item.referenceUuid)?<span>ID · {item.referenceId??item.referenceUuid}</span>:<><ReferenceIcon/> ID</>}
           </button>
         </div>
-        <p>{item.text.slice(0,250)}</p>
+        <p>{item.text.trim() ? item.text.slice(0,250) : "Ideia planejada · roteiro pendente"}</p>
         <Metrics {...item}/>
         {item.scheduled&&<strong>Publicação prevista · {item.scheduled.split("-").reverse().join("/")}</strong>}
-        <strong>Última gravação · {historyError?"Histórico indisponível":latest?new Date(latest.started).toLocaleString("pt-BR"):"Sem registro"}</strong>
-        <strong>Última edição do vídeo · {historyError?"Histórico indisponível":edited?new Date(edited).toLocaleString("pt-BR"):"Sem registro"}</strong>
-        <button type="button" className="rs-primary" onClick={()=>setPreview(item)}>Preparar gravação</button>
+        <strong>Última gravação · {historyError?"Histórico indisponível":latest?new Date(latest.started).toLocaleString("pt-BR"):manualDate(item.manualRecordedOn)}</strong>
+        <strong>Última edição do vídeo · {historyError?"Histórico indisponível":edited?new Date(edited).toLocaleString("pt-BR"):manualDate(item.manualEditedOn)}</strong>
+        <button type="button" className="rs-primary" disabled={!item.text.trim()} onClick={()=>setPreview(item)}>Preparar gravação</button>
         <button type="button" onClick={()=>setHistory(item)}>Histórico de tomadas</button>
         <div className="rs-actions">
           <button disabled={busy} onClick={()=>setEditor(item)}>Editar</button>
-          <button disabled={busy} onClick={()=>run(()=>addScripts([{...item,title:item.title+" (cópia)"}]),"Cópia criada.")}>Duplicar</button>
-          <button disabled={busy} aria-label={"Exportar TXT de "+item.title} onClick={()=>download([item],item.title,true)}>TXT</button>
+          <button disabled={busy} onClick={()=>run(()=>addScripts([{...item,manualRecordedOn:undefined,manualEditedOn:undefined,title:item.title+" (cópia)"}]),"Cópia criada.")}>Duplicar</button>
+          <button disabled={busy||!item.text.trim()} aria-label={"Exportar TXT de "+item.title} onClick={()=>download([item],item.title,true)}>TXT</button>
           <button disabled={busy} aria-label={"Exportar JSON de "+item.title} onClick={()=>download([item],item.title)}>JSON</button>
           <button disabled={busy} className="rs-delete" onClick={()=>{
             if(window.confirm("Excluir o roteiro “"+item.title+"” deste navegador?"))
@@ -290,6 +303,9 @@ export function RecordingStudio(){
     {recovery&&<RecoveryDialog close={()=>setRecovery(false)}/>}
     {history!==undefined&&<TakeHistory scripts={items} script={history} close={()=>setHistory(undefined)}/>}
     {preview!==undefined&&<CameraPreview script={preview??undefined} close={()=>setPreview(undefined)}/>}
+    {planning&&<PublicationCalendar takes={takes} historyError={historyError} items={items} close={()=>setPlanning(false)} edit={setEditor}
+      refreshHistory={setTakes}
+      updateItem={async (item,patch)=>setItems(await changeScript(item,{...item,...patch}))}/>}
     {editor!==undefined&&<Editor focusReference={focusReference} original={editor??undefined} close={()=>{setEditor(undefined);setFocusReference(false);}} save={async draft=>{
       setItems(await (editor?changeScript(editor,draft):addScripts([draft])));
       setError("");setSearch("");setStatus("Roteiro salvo.");
