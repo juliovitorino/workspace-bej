@@ -1,6 +1,6 @@
 import {useLayoutEffect, useMemo, useRef, useState} from "react";
 import {belongsTo, listTakes} from "./TakeHistory";
-import {manualDate, referenceFrom, searchable, type Script} from "./scripts";
+import {family, manualDate, referenceFrom, searchable, type Script} from "./scripts";
 import {listScripts} from "./library";
 import "./publicationCalendar.css";
 
@@ -62,6 +62,37 @@ function published(marks:Milestones) {
   return !!(marks.Y || marks.I || marks.T);
 }
 
+// Include unscheduled versions and other months, even when the calendar is filtered.
+export function discardReasons(items:Script[],takes:Takes|undefined,today:string) {
+  const reasons=new Map<number,string>();
+  if (!takes) return reasons;
+  const publishedByFamily=new Map<string,string>();
+  const publishedIds=new Set<number>();
+  for (const item of items) {
+    const key=family(item);
+    if (!key) continue;
+    const marks=milestones(item,takes,today);
+    if (!published(marks)) continue;
+    publishedIds.add(item.id);
+    const networks=(["Y","I","T"] as const).filter(code=>marks[code]).map(code=>stages[code]);
+    publishedByFamily.set(key,"V"+(item.revision??1)+" já publicada em "+networks.join(", ")+".");
+  }
+  for (const item of items) {
+    const reason=publishedByFamily.get(family(item)??"");
+    if (reason && !publishedIds.has(item.id)) reasons.set(item.id,reason);
+  }
+  return reasons;
+}
+
+export function VersionLabel({item,reason}:{item:Script;reason?:string}) {
+  if (!family(item)) return null;
+  return <span className="rs-versions">
+    <span className="rs-version">V{item.revision??1}</span>
+    {reason && <span className="rs-discard" title={"Descartável · "+reason}
+      aria-label={"Descartável · "+reason} role="img">D</span>}
+  </span>;
+}
+
 export function todayKey(now:Date) {
   return now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
 }
@@ -95,6 +126,8 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
   const [format,setFormat] = useState("");
   const [query,setQuery] = useState("");
   const localDate = todayKey(now);
+  const reasons=useMemo(()=>discardReasons(items,historyError?undefined:takes,localDate),
+    [items,historyError,takes,localDate]);
   const rows = useMemo(()=>items.filter(item=>item.scheduled?.startsWith(prefix)).map(item=>({
     item, format:formatOf(item), marks:milestones(item,historyError?undefined:takes,localDate),
     search:searchable([item.title,item.referenceId,item.referenceUuid,item.id].join(" "))
@@ -255,6 +288,8 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
             }}
             onDragEnd={cancelDrag}
             onClick={event=>{
+              const reason=reasons.get(item.id);
+              if (reason && (event.target as Element).closest(".rs-discard")) setNotice("Descartável · "+reason);
               event.currentTarget.focus({preventScroll:true});
               setActiveId(item.id);
             }}>
@@ -272,6 +307,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
               onPointerCancel={cancelDrag}
               onPointerUp={event=>{if (event.currentTarget.hasPointerCapture(event.pointerId))
                 void drop(touchDate(event.clientX,event.clientY));}}>✥</span>}
+            <VersionLabel item={item} reason={reasons.get(item.id)}/>
             <small>{format}</small>
             {item.title}
             <MilestoneBadges marks={marks}/>

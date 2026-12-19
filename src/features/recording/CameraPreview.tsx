@@ -143,7 +143,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
       setCopyStatus("Aguardando o primeiro trecho…");
       const infoFor=(type:string):TakeInfo=>({
         id,started:startedAt.getTime(),title:script?.title||"Gravação sem roteiro",
-        scriptId:script?.id,referenceId:script?.referenceId||script?.referenceUuid,
+        scriptId:script?.id,scriptUid:script?.uid,referenceId:script?.referenceId||script?.referenceUuid,
         name:takeName(script?.referenceId||script?.referenceUuid||script?.title||"BEJ",type,startedAt)
       });
       const writer=recoveryWriter(infoFor,message=>{
@@ -321,7 +321,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
       <button type="button" disabled={busy||registering} onClick={dismiss}>Fechar</button>
     </header>
     {failed&&<p role="alert">Não foi possível salvar as preferências neste navegador.</p>}
-    {script&&<p className="rs-selected">Roteiro · {script.title}</p>}
+    {script&&<p className="rs-selected">Roteiro · {script.revision && "V"+script.revision+" · "}{script.title}</p>}
     {take&&<section className="rs-review">
       <video controls playsInline src={take.url} aria-label="Rever tomada"/>
       {error&&<p role="alert">{error}</p>}

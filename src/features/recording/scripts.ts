@@ -1,5 +1,5 @@
-export type ScriptContent = { scheduled?: string; manualRecordedOn?: string; manualEditedOn?: string; title: string; text: string; wpm: number; referenceId?: string; referenceUuid?: string };
-export type Script = ScriptContent & { id: number; created?: number; clocks?: Partial<Record<"text", number>>; updated: number };
+export type ScriptContent = { revision?: number; scheduled?: string; manualRecordedOn?: string; manualEditedOn?: string; title: string; text: string; wpm: number; referenceId?: string; referenceUuid?: string };
+export type Script = ScriptContent & { id: number; uid?:string; created?: number; clocks?: Partial<Record<"text", number>>; updated: number };
 export const defaultWpm = 130;
 
 export function measure(text: string, wpm: number) {
@@ -27,17 +27,17 @@ export function referenceFrom(value: string): string | undefined {
   if (id.endsWith("-"+uuid) || id.startsWith("video-"+uuid+"-")) return uuid;
 }
 
-export function scriptContent({title,text,wpm,scheduled,manualRecordedOn,manualEditedOn,referenceId,referenceUuid}:ScriptContent):ScriptContent {
+export function scriptContent({title,text,wpm,revision,scheduled,manualRecordedOn,manualEditedOn,referenceId,referenceUuid}:ScriptContent):ScriptContent {
   const id=referenceId?.trim();
   const uuid=id ? referenceFrom(id) : referenceUuid?.toLowerCase();
-  return {title:title.trim(),text,wpm,...(scheduled?{scheduled}:{}),
+  return {title:title.trim(),text,wpm,...(revision?{revision}:{}),...(scheduled?{scheduled}:{}),
     ...(manualRecordedOn?{manualRecordedOn}:{}),...(manualEditedOn?{manualEditedOn}:{}),
     ...(id?{referenceId:id}:{}),...(uuid?{referenceUuid:uuid}:{})};
 }
 
 export function validScript(value: unknown): value is ScriptContent {
   const item = value as Partial<ScriptContent> | null;
-  return !!item && typeof item.title === "string" && !!item.title.trim() &&
+  return !!item && (item.revision===undefined || (Number.isSafeInteger(item.revision) && item.revision>0)) && typeof item.title === "string" && !!item.title.trim() &&
     typeof item.text === "string" && (item.text==="" || !!item.text.trim()) &&
     [item.scheduled,item.manualRecordedOn,item.manualEditedOn].every(day=>day===undefined ||
       (typeof day==="string" && /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(Date.parse(day)) &&
@@ -73,4 +73,32 @@ export function parseScripts(name:string, contents:string): ScriptContent[] {
 
 export function manualDate(day?:string) {
   return day ? day.split("-").reverse().join("/")+" (manual)" : "Sem registro";
+}
+
+export function family(item:Pick<ScriptContent,"referenceId"|"referenceUuid">) {
+  const id=item.referenceId?.trim().toLowerCase();
+  return item.referenceUuid?.toLowerCase() || (id && (referenceFrom(id) || id));
+}
+
+// On a sync collision keep both UIDs. Reserve existing numbers before assigning new ones.
+export function numberVersions<T extends ScriptContent & {uid?:string;created?:number}>(items:T[]) {
+  const groups=new Map<string,T[]>();
+  for (const item of items) {
+    const key=family(item);
+    if (!key) continue;
+    const group=groups.get(key)??[];
+    group.push(item);
+    groups.set(key,group);
+  }
+  for (const group of groups.values()) {
+    const used=new Set<number>();
+    let last=group.reduce((n,row)=>Math.max(n,row.revision??1),1);
+    group.sort((a,b)=>(a.created??0)-(b.created??0) || ((a.uid??"")<(b.uid??"")?-1:(a.uid??"")>(b.uid??"")?1:0));
+    for (const row of group) {
+      const n=row.revision??1;
+      row.revision=used.has(n)?++last:n;
+      used.add(row.revision);
+    }
+  }
+  return items;
 }

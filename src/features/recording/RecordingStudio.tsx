@@ -1,4 +1,4 @@
-import {PublicationCalendar, todayKey, linkedMilestones, MilestoneBadges} from "./PublicationCalendar";
+import {PublicationCalendar, todayKey, discardReasons, VersionLabel, linkedMilestones, MilestoneBadges} from "./PublicationCalendar";
 import {RecoveryDialog} from "./RecoveryDialog";
 import {TakeHistory,listTakes,belongsTo} from "./TakeHistory";
 import {CameraPreview} from "./CameraPreview";
@@ -228,11 +228,13 @@ export function RecordingStudio(){
     return ()=>{alive=false;};
   },[]);
   const query=searchable(search.trim());
-  const filtered=items.filter(item=>!query||searchable(item.referenceId??"").includes(query)||item.referenceUuid?.includes(referenceFrom(query)??query)||searchable(item.title+" "+item.text).includes(query));
+  const today=todayKey(new Date());
+  const [onlyDiscard,setOnlyDiscard]=useState(false);
+  const reasons=useMemo(()=>discardReasons(items,historyError?undefined:takes,today),[items,takes,historyError,today]);
+  const filtered=items.filter(item=>!onlyDiscard||reasons.has(item.id)).filter(item=>!query||searchable(item.referenceId??"").includes(query)||item.referenceUuid?.includes(referenceFrom(query)??query)||searchable(item.title+" "+item.text).includes(query));
   const [expandedIds,setExpandedIds]=useState(()=>new Set<number>());
   const allOpen=filtered.length>0 && filtered.every(item=>expandedIds.has(item.id));
   const toggleLabel=allOpen?"Recolher todos os roteiros visíveis":"Expandir todos os roteiros visíveis";
-  const today=todayKey(new Date());
   function showDetails(rows:Script[],open:boolean) {
     setExpandedIds(current=>{
       const next=new Set(current);
@@ -291,6 +293,10 @@ export function RecordingStudio(){
       <button disabled={busy} onClick={()=>file.current?.click()}>Importar TXT ou JSON</button>
       <button disabled={busy||!items.length} onClick={()=>download(items,"BEJ-Roteiros")}>Exportar biblioteca</button>
     </div>
+    {(reasons.size>0 || onlyDiscard) && <label className="rs-discard-filter">
+      <input type="checkbox" checked={onlyDiscard} onChange={e=>setOnlyDiscard(e.target.checked)}/>
+      Somente versões descartáveis ({reasons.size})
+    </label>}
     {error&&<div role="alert">{error} <button disabled={busy} onClick={()=>run(listScripts,"Biblioteca atualizada.",false)}>Recarregar</button></div>}
     <div className="rs-status" role="status">{busy?"Carregando…":status}</div>
     {!busy&&!error&&!filtered.length&&<div className="rs-empty">{items.length?"Nenhum roteiro encontrado.":"Crie seu primeiro roteiro ou importe um arquivo."}</div>}
@@ -304,7 +310,14 @@ export function RecordingStudio(){
         const duration=item.text.trim()?measure(item.text,item.wpm).duration.replace(/^00:/,""):"";
         return <article key={item.id} data-open={open}>
           <div className="rs-script-heading">
-            <h3 title={item.title}>{item.title}</h3>
+            <div className="rs-script-title">
+              {reasons.has(item.id) ?
+                <button type="button" className="rs-reason" aria-label={"Por que V"+item.revision+" é descartável?"}
+                  onClick={()=>window.alert("Versão descartável. "+reasons.get(item.id))}>
+                  <VersionLabel item={item} reason={reasons.get(item.id)}/>
+                </button> : <VersionLabel item={item}/>}
+              <h3 title={item.title}>{item.title}</h3>
+            </div>
             <button type="button" className="rs-eye" aria-label={label+" de "+item.title}
               title={label} aria-expanded={open} aria-controls={"rs-details-"+item.id}
               onClick={()=>showDetails([item],!open)}>
@@ -337,7 +350,7 @@ export function RecordingStudio(){
                 <button disabled={busy||!item.text.trim()} aria-label={"Exportar TXT de "+item.title} onClick={()=>download([item],item.title,true)}>TXT</button>
                 <button disabled={busy} aria-label={"Exportar JSON de "+item.title} onClick={()=>download([item],item.title)}>JSON</button>
                 <button disabled={busy} className="rs-delete" onClick={()=>{
-                  if(window.confirm("Excluir o roteiro “"+item.title+"” deste navegador?"))
+                  if(window.confirm("Excluir o roteiro "+(item.revision?"V"+item.revision+" ":"")+"“"+item.title+"” deste navegador?"))
                     void run(()=>changeScript(item,null),"Roteiro excluído.",false);
                 }}>Excluir</button>
               </div>

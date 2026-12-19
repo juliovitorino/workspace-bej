@@ -29,7 +29,7 @@ async function reconcile(name:"scripts"|"takes",visit:(store:IDBObjectStore,rows
   }finally{db.close();}
 }
 
-type StoredScript=SyncScript & {id:number;deleted?:number};
+type StoredScript=SyncScript & {id:number;deleted?:number;versionFamily?:string};
 type StoredTake=SyncTake & {id:string;scriptId?:number};
 async function synchronize(incoming:RecordingData){
   const local=emptyRecording();
@@ -42,7 +42,7 @@ async function synchronize(incoming:RecordingData){
       if(!row.uid)migrate.add(uid);
       localIds.set(uid,row.id);
       globalIds.set(row.id,uid);
-      if(row.deleted){local.deleted.push({uid,deleted:row.deleted});continue;}
+      if(row.deleted){local.deleted.push({uid,deleted:row.deleted,versionFamily:row.versionFamily,revision:row.revision});continue;}
       const created=row.created??row.updated;
       local.scripts.push({...scriptContent(row),uid,created,updated:row.updated,
         clocks:row.clocks??Object.fromEntries(scriptFields.map(k=>[k,row.updated]))});
@@ -90,3 +90,4 @@ export async function applyRecording(data?:RecordingData){
   await synchronize(validateRecording(data));
   window.dispatchEvent(new Event("bej-recording-synced"));
 }
+

@@ -88,3 +88,13 @@
 @media (prefers-reduced-motion:no-preference) {
   .rs-details {transition:grid-template-rows .18s ease,visibility .18s}
 }
+
+.rs-script-title {display:flex;align-items:center;gap:8px;min-width:0;align-self:center}
+.rs-versions {display:inline-flex;align-items:center;gap:4px;flex-shrink:0;vertical-align:middle}
+.rs-version,.rs-discard {display:inline-block;padding:3px 7px;border-radius:20px;font:700 .76rem/1.25 system-ui}
+.rs-version {color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,var(--surface))}
+.rs-discard {color:#3c1800;background:#ffab48}
+.rs-library button.rs-reason {padding:0;min-height:40px;flex-shrink:0;background:transparent;border:0}
+.rs-discard-filter {display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer}
+.rs-library .rs-discard-filter input {min-height:20px;width:20px;height:20px;accent-color:var(--accent)}
+.rs-plan-grid .rs-versions {margin:3px 0;flex-wrap:wrap}

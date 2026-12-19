@@ -6,7 +6,7 @@ import {referenceFrom,type Script} from "./scripts";
 
 const fields={scheduled:"Publicação prevista",youtube:"YouTube",instagram:"Instagram",tiktok:"TikTok"};
 type Dates=Partial<Record<keyof typeof fields,string>>;
-export type TakeInfo={id:string;started:number;name:string;title:string;scriptId?:number;referenceId?:string;editedAt?:number};
+export type TakeInfo={id:string;started:number;name:string;title:string;scriptId?:number;scriptUid?:string;referenceId?:string;editedAt?:number};
 const suffix=/-(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z(?: \(\d+\))?\.(mp4|webm)$/i;
 export function takeReference(take:TakeInfo){
   if(take.referenceId)return take.referenceId;
@@ -20,8 +20,11 @@ export function matches(take:TakeInfo,project:string){
   return ref.toLowerCase()===project.toLowerCase()||!!uuid&&referenceFrom(ref)===uuid;
 }
 export function belongsTo(take:TakeInfo,script:Script){
+  if(take.scriptUid && script.uid)return take.scriptUid===script.uid;
+  if(take.scriptId!==undefined)return take.scriptId===script.id;
+  if(take.scriptUid)return false;
   const ref=script.referenceId||script.referenceUuid;
-  return takeReference(take)?!!ref&&matches(take,ref):take.scriptId===script.id;
+  return (script.revision??1)===1 && !!ref && matches(take,ref);
 }
 type Entry=TakeInfo & {dates:Dates};
 
@@ -58,18 +61,20 @@ export function listTakes(){
 
 // Earlier recordings can predate the reference being added to their script.
 export async function projectTakes(project:string){
-  const takes=await listTakes();
+  const [takes,scripts]=await Promise.all([listTakes(),listScripts()]);
   const direct=takes.filter(t=>matches(t,project));
   const legacy=takes.filter(t=>!takeReference(t)&&t.scriptId!==undefined);
   if(legacy.length){
-    const scripts=await listScripts();
     for(const take of legacy){
       const script=scripts.find(s=>s.id===take.scriptId);
       const referenceId=script?.referenceId||script?.referenceUuid;
       if(referenceId&&matches({...take,referenceId},project))direct.push({...take,referenceId});
     }
   }
-  return direct.sort((a,b)=>b.started-a.started);
+  return direct.sort((a,b)=>b.started-a.started).map(take=>{
+    const row=scripts.find(script=>belongsTo(take,script));
+    return row?.revision ? {...take,title:"V"+row.revision+" · "+take.title} : take;
+  });
 }
 
 export async function markEdited(id:string,editedAt:number,project:string){
@@ -92,7 +97,7 @@ export async function markEdited(id:string,editedAt:number,project:string){
   }
 }
 
-function Publication({entry,scheduled}:{entry:Entry;scheduled?:string}){
+function Publication({entry,scheduled,revision}:{entry:Entry;scheduled?:string;revision?:number}){
   const [dates,setDates]=useState(entry.dates);
   const saved=useRef(entry.dates);
   const [status,setStatus]=useState("");
@@ -117,7 +122,7 @@ function Publication({entry,scheduled}:{entry:Entry;scheduled?:string}){
     }catch{setStatus("Falha ao salvar. Tente novamente.");}
     finally{setSaving(false);}
   }}>
-    <h3>{entry.title}</h3>
+    <h3>{revision && "V"+revision+" · "}{entry.title}</h3>
     <label>Data e hora da gravação
       <input readOnly value={new Date(entry.started).toLocaleString("pt-BR")}/>
     </label>
@@ -148,7 +153,7 @@ export function TakeHistory({script,scripts,close}:{script:Script|null;scripts:S
     const [,y,m,d,h,min,sec]=match;
     const started=Date.parse(y+"-"+m+"-"+d+"T"+h+":"+min+":"+sec+"Z");
     const referenceId=script.referenceId||script.referenceUuid;
-    const info={id:"file:"+name,name,started,title:script.title,scriptId:script.id,referenceId};
+    const info={id:"file:"+name,name,started,title:script.title,scriptId:script.id,scriptUid:script.uid,referenceId};
     const fromName=name.replace(suffix,"");
     if(!Number.isFinite(started)||!referenceId||!fromName||!matches(info,fromName))
       return setNotice("Confira o ID de referência do roteiro e o nome original do vídeo.");
@@ -181,7 +186,7 @@ export function TakeHistory({script,scripts,close}:{script:Script|null;scripts:S
   return <dialog ref={dialog} className="rs-history" aria-label="Tomadas e publicações"
     onCancel={e=>{e.preventDefault();dismiss();}}>
     <div className="rs-row"><h2>Tomadas e publicações</h2><button type="button" onClick={dismiss}>Fechar</button></div>
-    <p>{script?script.title+" · ":""}Histórico local deste navegador. As datas servem para acompanhamento manual.</p>
+    <p>{script?(script.revision?"V"+script.revision+" · ":"")+script.title+" · ":""}Histórico local deste navegador. As datas servem para acompanhamento manual.</p>
     {script&&(script.referenceId||script.referenceUuid)&&<details>
       <summary>Recuperar data de um vídeo baixado</summary>
       <p>Escolha o arquivo original com o ID de referência. Apenas o nome será lido.</p>
@@ -195,7 +200,7 @@ export function TakeHistory({script,scripts,close}:{script:Script|null;scripts:S
     {entries.map(entry=>{
       const linked=script??scripts.find(item=>item.id===entry.scriptId&&belongsTo(entry,item))
         ??scripts.find(item=>belongsTo(entry,item));
-      return <Publication key={entry.id} entry={entry} scheduled={linked?.scheduled}/>;
+      return <Publication key={entry.id} entry={entry} revision={linked?.revision} scheduled={linked?.scheduled}/>;
     })}
   </dialog>;
 }
