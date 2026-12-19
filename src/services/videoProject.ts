@@ -27,6 +27,7 @@ export interface VideoImageOverlay {
   elementY?: number;
   elementScale?: number;
   elementOpacity?: number;
+  featherPercent?: number;
   splitPercent?: number;
   splitPosition?: "top" | "bottom" | "left" | "right";
   blurBackground?: boolean;
@@ -188,6 +189,7 @@ export function toVideoProject(value: unknown): VideoProject {
           (image.layout !== undefined && !["overlay", "split", "element"].includes(image.layout)) ||
           (image.layout === "element" && (!/\.(png|mp4|mov|webm)$/i.test(image.filename) || !Number.isFinite(image.elementX) || image.elementX! < 0 || image.elementX! > 100 || !Number.isFinite(image.elementY) || image.elementY! < 0 || image.elementY! > 100 || !Number.isFinite(image.elementScale) || image.elementScale! < 5 || image.elementScale! > 500 || !Number.isFinite(image.elementOpacity) || image.elementOpacity! < 0 || image.elementOpacity! > 100)) ||
            (image.blurBackground !== undefined && typeof image.blurBackground !== "boolean") ||
+          (image.featherPercent !== undefined && (!Number.isInteger(image.featherPercent) || image.featherPercent < 0 || image.featherPercent > 100)) ||
            (image.blurIntensity !== undefined && (!Number.isInteger(image.blurIntensity) || image.blurIntensity < 0 || image.blurIntensity > 100)) ||
           (image.chromaKey !== undefined && (typeof image.chromaKey !== "boolean" || !/\.(mp4|mov|webm)$/i.test(image.filename))) ||
           (image.audioMuted !== undefined && typeof image.audioMuted !== "boolean") ||
@@ -204,6 +206,7 @@ export function toVideoProject(value: unknown): VideoProject {
         ...(image.layout ? {layout: image.layout} : {}),
          ...(image.layout === "element" ? {elementX:image.elementX!,elementY:image.elementY!,elementScale:image.elementScale!,elementOpacity:image.elementOpacity!} : {}),
         ...(image.blurBackground !== undefined ? {blurBackground: image.blurBackground} : {}),
+         ...(image.featherPercent !== undefined ? {featherPercent: image.featherPercent} : {}),
          ...(image.blurIntensity !== undefined ? {blurIntensity: image.blurIntensity} : {}),
         ...(image.chromaKey!==undefined?{chromaKey:image.chromaKey}:{}),
         ...(image.audioMuted!==undefined?{audioMuted:image.audioMuted}:{}),

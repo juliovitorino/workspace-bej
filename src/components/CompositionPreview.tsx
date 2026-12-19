@@ -1,3 +1,4 @@
+import {splitPair} from "../../scripts/bej-split.mjs";
 import {GreenKey} from "./GreenKey";
 import {previewEffects} from "../../scripts/bej-effects.mjs";
 import {elementAlpha,clipColor,clipOpacity} from "../../scripts/bej-transitions.mjs";
@@ -11,8 +12,8 @@ type Cue=NonNullable<VideoProject["correctedSubtitles"]>[number];
 type Clock={time:number;playing:boolean};
 type Panel=ReturnType<typeof panelLayout>["media"];
 
-function Overlay({gain,item,url,time,playing,w,h,panel,alpha,core}:Clock & {
-  gain:number;item:VideoImageOverlay;url:string;w:number;h:number;panel:Panel;alpha:number;core:boolean;
+function Overlay({gain,item,url,time,playing,w,h,panel,alpha,core,mask,paired}:Clock & {
+  gain:number;item:VideoImageOverlay;url:string;w:number;h:number;panel:Panel;paired:boolean;mask?:string;alpha:number;core:boolean;
 }){
   const [ratio,setRatio]=useState(0);
   const [failed,setFailed]=useState(false);
@@ -40,7 +41,7 @@ function Overlay({gain,item,url,time,playing,w,h,panel,alpha,core}:Clock & {
   const horizontal=w>h;
   const free=item.layout==="element";
   if(item.layout==="split"){
-    style={...panel,objectFit:horizontal?"contain":"cover",background:"black"};
+    style={...panel,objectFit:horizontal&&!paired?"contain":"cover",background:"black"};
   }else{
     const target=free?w*.2*(item.elementScale??100)/100:w*item.widthPercent/100;
     const width=Math.min(Math.round(target/2)*2,horizontal&&!free&&ratio?h*ratio:Infinity);
@@ -52,7 +53,7 @@ function Overlay({gain,item,url,time,playing,w,h,panel,alpha,core}:Clock & {
   }
   const fx=motionAt(item,time);
   const frame:CSSProperties={position:"absolute",overflow:"hidden",width:style.width,height:style.height,
-    top:style.top,left:style.left,opacity:fx.alpha*alpha};
+    top:style.top,left:style.left,maskImage:mask,WebkitMaskImage:mask,opacity:fx.alpha*alpha};
   style={...style,left:0,top:0,transform:"scale("+fx.scale+")",transformOrigin:fx.x+"% "+fx.y+"%"};
   const blur=!free&&item.layout!=="split"&&item.widthPercent<100&&item.blurBackground!==false?(item.blurIntensity??65):0;
   return <>
@@ -98,7 +99,7 @@ export function CompositionPreview({audioGain=1,duration,children,project,time,p
   const alpha=(item:Parameters<typeof elementAlpha>[0])=>elementAlpha(item,time,duration,simulateTransitions);
   const layers=enabled?(project.imageOverlays??[]).map((item,id)=>({item,id,core:visible(time,item.startSeconds,item.startSeconds+item.durationSeconds)}))
     .filter(({item})=>item.timelineEnabled!==false&&alpha(item)>0):[];
-  // Each split rebuilds both panels from the source, replacing earlier layers.
+  const pair=enabled?splitPair(project.imageOverlays??[],horizontal,time):undefined;
   const split=layers.map(({item,core})=>core?item.layout:undefined).lastIndexOf("split");
   const {presenter}=panelLayout(horizontal,layers[split]?.item);
   const zoom=enabled&&project.zoomClips?.find(z=>visible(time,z.startSeconds,z.startSeconds+z.durationSeconds));
@@ -127,10 +128,13 @@ export function CompositionPreview({audioGain=1,duration,children,project,time,p
       </div>
       {layers.map(({item,id,core},index)=>{
         const gain=core&&item.audioMuted===false?audioGain*(item.audioVolume??100)/100:0;
-        if(index<split&&!gain)return null;
-        return <div key={id+":"+item.filename} style={{display:index<split?"none":"contents"}}>
+        const rear=id===pair?.back,face=id===pair?.front;
+        const hidden=index<split&&!rear;
+        if(hidden&&!gain)return null;
+        return <div key={id+":"+item.filename} style={{display:hidden?"none":"contents"}}>
         <Overlay gain={gain} item={item} url={base+encodeURIComponent(item.filename)}
-          time={time} playing={playing} w={w} h={h} core={core} alpha={alpha(item)} panel={panelLayout(horizontal,item.layout==="split"?item:undefined).media}/></div>;})}
+          time={time} playing={playing} w={w} h={h} core={core} alpha={alpha(item)} paired={face||rear} mask={face?pair?.mask:undefined}
+          panel={pair&&rear?pair.rear:pair&&face?pair.face:panelLayout(horizontal,item.layout==="split"?item:undefined).media}/></div>;})}
       </div>
       {enabled&&<div className="fc-ass" style={{left:(w-1080*h/1920)/2,transform:"scale("+h/1920+")"}}>
         {safe?cues.flatMap(({cue,highlight},i)=>captionRows(cue,safe).map(({x,y,parts,size,secondary},line)=>{
