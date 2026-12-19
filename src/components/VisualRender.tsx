@@ -1,3 +1,4 @@
+import {scenePlan,sceneMarks,sceneTime} from "../../scripts/bej-scenes.mjs";
 import {useEditingTake} from "../features/recording/useEditingTake";
 import {useEffect,useRef,useState} from "react";
 import {transitionPlan} from "../../scripts/bej-transitions.mjs";
@@ -53,14 +54,17 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
   const {correctedSubtitles:cues=[],finalManualCuts:legacy=[],approved,finalMarks}=project;
   // First project the recording marks, then merge with cuts already in edited time.
   const before=simulationPlan(model,duration,true,!project.skipSilenceCuts);
-  const projected=projectFinalMarks(finalMarks?.intervals??[],before.ranges,duration);
-  const cuts=union([...projected,...legacy.map(c=>({start:c.startSeconds,end:c.endSeconds}))],before.remaining);
+  const scenes=scenePlan(project.imageOverlays);
+  const length=before.remaining+scenes.reduce((sum,s)=>sum+s.seconds,0);
+  const projected=scenes.length?sceneMarks(finalMarks?.intervals??[],before.ranges,scenes):projectFinalMarks(finalMarks?.intervals??[],before.ranges,duration);
+  const cuts=union([...projected,...legacy.map(c=>({start:c.startSeconds,end:c.endSeconds}))],length);
   const anchors=model.items.flatMap(b=>b.pause&&b.decision?.transition?
     (b.parts??[]).map(p=>({start:p.start,transition:b.decision?.transition})):[]);
-  const plan=transitionPlan(duration,before.ranges,cuts,[...anchors,...(finalMarks?.intervals??[])],project.edgeFades);
+  const plan=transitionPlan(length,[],cuts,[...anchors,...(finalMarks?.intervals??[])].map(a=>({...a,start:sceneTime(a.start,before.ranges,scenes)})),project.edgeFades);
   const estimate=plan.length;
   const invalid=cues.findIndex(c=>!c.text.trim()||c.end>duration+.15);
   const problem=checkError||
+    (scenes.some((s,i)=>i>0&&s.at===scenes[i-1].at)?"Escolha pontos diferentes para inserir as cenas comentadas.":"")||
     (plan.effects.length>100?"Máximo de 100 transições por produção.":"")||
     (invalid>=0?"Confira o texto e o intervalo da legenda "+(invalid+1)+".":"")||
     (finalMarks&&finalMarks.source!==source?"As marcas de corte final pertencem a outra gravação.":"")||
@@ -113,6 +117,7 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
         {!!project.visualEffects?.length&&<p>Efeitos visuais · {project.visualEffects.length} · Incluídos mesmo com a simulação desligada.</p>}
         {!!project.transitionClips?.length&&<p>Transições livres · {project.transitionClips.length} · Incluídas mesmo com a simulação desligada.</p>}
         {!!plan.effects.length&&<p>Transições na cópia final · {plan.effects.length} · Duração limitada pelo espaço entre emendas.</p>}
+        {!!scenes.length&&<p>Cenas comentadas · {scenes.length} · +{clock(scenes.reduce((n,s)=>n+s.seconds,0))}</p>}
         <p>Duração estimada <strong>{clock(estimate)}</strong></p>
         <p>{cues.length} legendas · {project.imageOverlays?.filter(i=>i.timelineEnabled!==false).length??0} B-rolls · {project.zoomClips?.length??0} zooms · {project.textOverlays?.length??0} frases</p>
         <p>Cortes manuais · {(project.timelineCuts?.length??0)+approved.length}　 Marcas finais · {finalMarks?.intervals.length??0}</p>

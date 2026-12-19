@@ -14,7 +14,7 @@ export function Speaker({item}:{item:Image}){
 }
 
 type Props={
-  hasAudio?:boolean;camera?:boolean;item:Image;duration:number;horizontal:boolean;
+  playhead?:number;hasAudio?:boolean;camera?:boolean;item:Image;duration:number;horizontal:boolean;
   change:(next:Image)=>void;begin:()=>void;finish:(cancel:boolean)=>void;
   notify:(message:string)=>void;
 };
@@ -63,7 +63,7 @@ export function Field({label,value,commit,disabled}:{disabled?:boolean;label:str
     }}/></label>;
 }
 const clock=(t:number)=>new Date(Math.round(t*1000)).toISOString().slice(11,23);
-export function BrollProperties({hasAudio,camera,item:v,duration,horizontal,change,begin,finish,notify}:Props){
+export function BrollProperties({playhead,hasAudio,camera,item:v,duration,horizontal,change,begin,finish,notify}:Props){
   function patch(values:Partial<Image>){change({...v,...values});}
   function timing(values:Partial<Image>){
     if(!validTiming({...v,...values},duration)){
@@ -94,13 +94,13 @@ export function BrollProperties({hasAudio,camera,item:v,duration,horizontal,chan
     {!camera&&<>
     {videoBroll(v)&&<fieldset>
       <legend><Speaker item={v}/> Áudio do B-roll</legend>
-      {hasAudio===false?<small>Vídeo sem faixa de áudio. A narração será mantida.</small>:<>
+      {hasAudio===false?<small>{v.scene?"Cena sem áudio. A explicação será pausada.":"Vídeo sem faixa de áudio. A narração será mantida."}</small>:<>
         <label><input type="checkbox" checked={v.audioMuted!==false}
           onChange={e=>patch({audioMuted:e.target.checked})}/> Modo mudo</label>
         {v.audioMuted===false&&<>
           {slider("Volume do B-roll","audioVolume",0,100,100)}
-          {slider("Volume da gravação original","originalVolume",0,100,100)}
-          <small>Ajuste válido apenas neste intervalo. Em sobreposições vale o menor volume da gravação.</small>
+          {!v.scene&&slider("Volume da gravação original","originalVolume",0,100,100)}
+          {!v.scene&&<small>Ajuste válido apenas neste intervalo. Em sobreposições vale o menor volume da gravação.</small>}
         </>}
       </>}
     </fieldset>}
@@ -121,6 +121,24 @@ export function BrollProperties({hasAudio,camera,item:v,duration,horizontal,chan
           <><option value="top">Superior</option><option value="bottom">Inferior</option></>}
       </select></label>
       {slider("Divisão","splitPercent",20,80,40)}
+      {videoBroll(v)&&<fieldset>
+        <legend>Cena comentada</legend>
+        <label><input type="checkbox" checked={!!v.scene} onChange={e=>patch(e.target.checked?
+          {scene:{offset:v.durationSeconds/2,seconds:Math.max(.1,Math.min(5,v.durationSeconds)),hold:true},audioMuted:false}:
+          {scene:undefined,audioMuted:true})}/> Inserir cena e congelar apresentador</label>
+        {v.scene&&<>
+          <small>A faixa marca sua explicação. O primeiro quadro aparece até a inserção. A cena pausa sua voz e acrescenta tempo ao vídeo.</small>
+          <Field label="Inserir em (tempo original)" value={clock(v.startSeconds+v.scene.offset)} disabled={v.timelineLocked}
+            commit={t=>t>=v.startSeconds&&t<=v.startSeconds+v.durationSeconds?
+              patch({scene:{...v.scene!,offset:Math.min(v.durationSeconds,ms(t-v.startSeconds))}}):notify("Escolha um ponto dentro da faixa do B-roll.")}/>
+          {playhead!==undefined&&<button type="button" disabled={v.timelineLocked||playhead<v.startSeconds||playhead>v.startSeconds+v.durationSeconds}
+            onClick={()=>patch({scene:{...v.scene!,offset:Math.min(v.durationSeconds,playhead-v.startSeconds)}})}>Usar posição da agulha</button>}
+          <Field label="Duração da cena (s)" value={String(v.scene.seconds)} disabled={v.timelineLocked}
+            commit={n=>n>=.1&&n<=600?patch({scene:{...v.scene!,seconds:ms(n)}}):notify("Use de 0,1 a 600 segundos.")}/>
+          <label><input type="checkbox" checked={v.scene.hold} onChange={e=>patch({scene:{...v.scene!,hold:e.target.checked}})}/> Manter último quadro até o fim da faixa</label>
+          <small>O exemplo começa no início do arquivo. Sua fala e suas legendas voltam após a cena.</small>
+        </>}
+      </fieldset>}
       {slider("Mistura suave","featherPercent",0,100,10)}
       <small>Use duas mídias simultâneas em lados opostos. A última da lista controla a divisão e a mistura. Use 0% para uma emenda reta.</small>
     </>:v.layout==="element"?<>
