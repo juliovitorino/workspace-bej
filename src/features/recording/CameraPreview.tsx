@@ -5,9 +5,9 @@ import {defaults,readPreferences,savePreferences} from "../teleprompter/preferen
 import {TeleprompterSettings} from "../teleprompter/TeleprompterSettings";
 import "../teleprompter/teleprompter.css";
 import {useTeleprompter} from "../teleprompter/useTeleprompter";
-import {createTake,takeName} from "./recorder";
+import {createTake,takeName,frameFit,outputFrame} from "./recorder";
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
-import {captureConstraints, captureError, signalLevel, stopStream, type CameraOptions} from "./camera";
+import {minimizeFrontZoom, captureConstraints, captureError, signalLevel, stopStream, type CameraOptions} from "./camera";
 import type {Script} from "./scripts";
 import "./camera.css";
 
@@ -72,7 +72,10 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
     catch {ok=false;}
     setFailed(!ok);
   },[options,mirror,prompt,autoFull,horizontal,script,settings,rate]);
-  const [size,setSize]=useState("");
+  const [size,setSize]=useState({width:0,height:0});
+  const fit=frameFit(size.width,size.height,options.portrait,options.fit);
+  const output=size.width>=32 && size.height>=32
+    ? outputFrame(size.width,size.height,options.portrait,options.fit) : null;
   const [actual,setActual]=useState("");
   const live=phase==="live";
   const waiting=phase==="waiting";
@@ -153,7 +156,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
         stop(!blob.size?"Gravação vazia. Tente novamente.":(interrupted||interruptedTake.current)?"Gravação interrompida. Confira o vídeo antes de baixar.":"");
         setSaving(false);
         if(blob.size)setTake({url:URL.createObjectURL(blob),info:infoFor(blob.type)});
-      },writer.append);
+      },writer.append,options.fit);
       setReveal(false);
       if(autoFull&&!full)enterScreen();
       setPanel(false);
@@ -190,7 +193,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
     reader.pause();
     if(reason&&recording.current)interruptedTake.current=true;
     release();
-    setPhase("off");setError(reason);setWarning("");setSize("");setActual("");
+    setPhase("off");setError(reason);setWarning("");setSize({width:0,height:0});setActual("");
   }
   function discard(){
     if(!window.confirm("Sair da revisão? Baixe o vídeo para garantir sua cópia. As gravações temporárias permanecem no navegador."))return false;
@@ -236,7 +239,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
     const element=video.current!;
     function resize(){
       if(element.videoWidth && element.srcObject)
-        setSize(element.videoWidth+" × "+element.videoHeight);
+        setSize({width:element.videoWidth,height:element.videoHeight});
     }
     element.addEventListener("resize",resize);
     return ()=>element.removeEventListener("resize",resize);
@@ -281,12 +284,14 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
           if(token===revision.current)stop("Captura interrompida. Confira os dispositivos e reative a prévia.");
         },{once:true});
       }
+      await minimizeFrontZoom(camera,next);
+      if(token!==revision.current)return;
       const element=video.current!;
       element.muted=true;
       element.srcObject=media;
       await element.play();
       if(token!==revision.current)return;
-      setSize(element.videoWidth+" × "+element.videoHeight);
+      setSize({width:element.videoWidth,height:element.videoHeight});
       setActual([camera.label,mic.label].filter(Boolean).join(" · "));
       setPhase("live");
       void refreshDevices();
@@ -338,9 +343,9 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
       <div className="rs-monitor">
         <div className={"rs-frame "+(options.portrait?"rs-portrait":"rs-landscape")}>
           <video ref={video} muted playsInline autoPlay aria-label="Prévia da câmera"
-            style={{transform:mirror?"scaleX(-1)":"none"}}/>
+            style={{objectFit:fit,backgroundColor:"#000",transform:mirror?"scaleX(-1)":"none"}}/>
           {!live&&<span>{waiting?"Aguardando câmera e microfone…":"Câmera desligada"}</span>}
-          {live&&!busy&&<small>Prévia · {size}</small>}
+          {live&&!busy&&<small>Câmera · {size.width} × {size.height}</small>}
         </div>
         {script&&live&&<div ref={reader.viewportRef} className="rs-prompt" style={{visibility:prompt?"visible":"hidden",
             width:settings.width+"%",left:(100-settings.width)*horizontal/100+"%",
@@ -421,6 +426,16 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
           onChange={e=>configure({portrait:e.target.value==="portrait"})}>
           <option value="portrait">Vertical · 9:16</option><option value="landscape">Horizontal · 16:9</option>
         </select></label>
+        <label>Ajuste da imagem<select disabled={waiting||busy} value={options.fit}
+          onChange={e=>setOptions({...options,fit:e.target.value as CameraOptions["fit"]})}>
+          <option value="natural">Natural · automático</option>
+          <option value="cover">Preencher · recorte central</option>
+          <option value="contain">Ajustar · imagem inteira</option>
+        </select></label>
+        {live&&output&&<small role="status">Gravação · {output.width} × {output.height}
+          {size.width*output.height!==size.height*output.width &&
+            (fit==="contain"?" · Imagem inteira com faixas pretas":" · Recorte central")}
+        </small>}
         <label>Resolução desejada<select disabled={waiting||busy} value={options.resolution}
           onChange={e=>configure({resolution:Number(e.target.value)})}>
           <option value="0">Automática</option><option value="720">HD · 720p</option>
@@ -428,7 +443,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
         </select></label>
         <label className="rs-mirror"><input type="checkbox" disabled={busy} checked={mirror}
           onChange={e=>setMirror(e.target.checked)}/> Espelhar prévia</label>
-        <small>A prévia recorta a imagem para o enquadramento escolhido. A resolução exibida é a recebida da câmera. O espelhamento afeta apenas a prévia.</small>
+        <small>Natural preserva a imagem inteira quando a orientação da câmera difere da escolhida. A gravação segue o enquadramento da prévia. O espelhamento afeta apenas a prévia.</small>
       </div>
     </div>
   </dialog>;

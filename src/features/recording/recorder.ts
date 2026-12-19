@@ -1,3 +1,17 @@
+import type {CameraOptions} from "./camera";
+
+// Avoid the severe center crop when the camera and output have different orientations.
+export function frameFit(width:number,height:number,portrait:boolean,mode:CameraOptions["fit"]) {
+  if (mode!=="natural") return mode;
+  return (portrait ? width>=height : height>=width) ? "contain" : "cover";
+}
+
+export function outputFrame(width:number,height:number,portrait:boolean,mode:CameraOptions["fit"]) {
+  const fit=frameFit(width,height,portrait,mode);
+  const swap=fit==="contain" && (width<height)!==portrait;
+  return framing(swap?height:width,swap?width:height,portrait);
+}
+
 export function framing(width:number,height:number,portrait:boolean){
   const x=portrait?9:16, y=portrait?16:9;
   const unit=2*Math.floor(Math.min(width/x,height/y)/2);
@@ -12,19 +26,26 @@ export function takeName(title:string,mime:string,date=new Date()){
 }
 
 export function createTake(video:HTMLVideoElement,source:MediaStream,portrait:boolean,
-  finish:(blob:Blob,interrupted:boolean)=>void,saveChunk?:(chunk:Blob)=>void){
-  const size=framing(video.videoWidth,video.videoHeight,portrait);
+  finish:(blob:Blob,interrupted:boolean)=>void,saveChunk?:((chunk:Blob)=>void),mode:CameraOptions["fit"]="natural"){
+  const size=outputFrame(video.videoWidth,video.videoHeight,portrait,mode);
   let output=source;
   let cleanup=()=>{};
-  // Keep native capture when possible. Otherwise match the centered object-fit:cover crop.
+  // Keep native capture when possible. Otherwise reproduce the preview with the same centered fit.
   if(size.width!==video.videoWidth||size.height!==video.videoHeight){
     const canvas=Object.assign(document.createElement("canvas"),size);
     const ctx=canvas.getContext("2d",{alpha:false})!;
     let frame=0;
     const draw=()=>{
-      const scale=Math.max(size.width/video.videoWidth,size.height/video.videoHeight);
-      const w=video.videoWidth*scale,h=video.videoHeight*scale;
-      if(video.readyState>=2)ctx.drawImage(video,(size.width-w)/2,(size.height-h)/2,w,h);
+      const {videoWidth:w,videoHeight:h}=video;
+      if(video.readyState>=2 && w && h){
+        const fit=frameFit(w,h,portrait,mode);
+        const scale=(fit==="contain"?Math.min:Math.max)(size.width/w,size.height/h);
+        if(fit==="contain"){
+          ctx.fillStyle="#000";
+          ctx.fillRect(0,0,size.width,size.height);
+        }
+        ctx.drawImage(video,(size.width-w*scale)/2,(size.height-h*scale)/2,w*scale,h*scale);
+      }
       frame=requestAnimationFrame(draw);
     };
     output=canvas.captureStream(30);

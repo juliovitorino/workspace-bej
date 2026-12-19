@@ -1,15 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {captureConstraints,signalLevel,stopStream,captureError} from "../src/features/recording/camera.ts";
-const options={portrait:true,resolution:1080,facing:"user",cameraId:"",microphoneId:""};
+import {minimizeFrontZoom,captureConstraints,signalLevel,stopStream,captureError} from "../src/features/recording/camera.ts";
+const options={fit:"natural",portrait:true,resolution:1080,facing:"user",cameraId:"",microphoneId:""};
 test("9:16 and 16:9 prefer sizes without requiring hardware support",()=>{
- assert.deepEqual(captureConstraints(options),{audio:true,video:{width:{ideal:1080},height:{ideal:1920},facingMode:{ideal:"user"}}});
+ assert.deepEqual(captureConstraints(options),{audio:true,video:{aspectRatio:{ideal:9/16},width:{ideal:1080},height:{ideal:1920},facingMode:{ideal:"user"}}});
  const {video}=captureConstraints({...options,portrait:false,resolution:2160,facing:"environment"});
- assert.deepEqual(video,{width:{ideal:3840},height:{ideal:2160},facingMode:{ideal:"environment"}});
+ assert.deepEqual(video,{aspectRatio:{ideal:16/9},width:{ideal:3840},height:{ideal:2160},facingMode:{ideal:"environment"}});
 });
 test("specific cameras and microphones take priority over defaults",()=>{
  assert.deepEqual(captureConstraints({...options,cameraId:"c",microphoneId:"m",resolution:0}),
-   {video:{deviceId:{exact:"c"}},audio:{deviceId:{exact:"m"}}});
+   {video:{aspectRatio:{ideal:9/16},deviceId:{exact:"c"}},audio:{deviceId:{exact:"m"}}});
 });
 test("level meter distinguishes silence, speech and clipping",()=>{
  const level=n=>signalLevel(new Uint8Array([128-n,128+n]));
@@ -29,7 +29,7 @@ test("permission, missing devices and busy hardware have distinct messages",()=>
  assert.equal(new Set(messages).size,3);
 });
 
-import {framing,takeName} from "../src/features/recording/recorder.ts";
+import {framing,takeName,frameFit,outputFrame} from "../src/features/recording/recorder.ts";
 test("output matches preview aspect with even dimensions and no upscaling",()=>{
  for(const [w,h] of [[1920,1080],[1080,1920],[640,480],[3840,2160]]){
   for(const vertical of [true,false]){
@@ -79,4 +79,29 @@ test("unavailable storage does not prevent finalizing the in-memory recording",a
  writer.append(new Blob(["bytes"]));
  await writer.finish(true);
  assert.match(notices.at(-1),/incompleta/);
+});
+
+test("natural preserves the entire landscape input on a portrait iPhone",()=>{
+ assert.equal(frameFit(1920,1080,true,"natural"),"contain");
+ assert.deepEqual(outputFrame(1920,1080,true,"natural"),{width:1080,height:1920});
+ assert.deepEqual(outputFrame(1080,1920,true,"natural"),{width:1080,height:1920});
+ assert.deepEqual(outputFrame(1920,1080,false,"natural"),{width:1920,height:1080});
+ assert.equal(frameFit(1080,1920,false,"natural"),"contain");
+ assert.equal(frameFit(640,480,false,"natural"),"cover");
+ assert.equal(frameFit(640,480,false,"contain"),"contain");
+ assert.deepEqual(outputFrame(1920,1080,true,"cover"),framing(1920,1080,true));
+});
+test("framing preference defaults to natural and respects explicit choices",()=>{
+ for(const fit of ["natural","cover","contain"])
+   assert.equal(studioPreferences(JSON.stringify({fit})).options.fit,fit);
+ assert.equal(studioPreferences('{"fit":"invalid"}').options.fit,"natural");
+});
+test("minimum zoom is optional and only requested for front cameras",async()=>{
+ const calls=[];
+ const track={getCapabilities:()=>({zoom:{min:0.5}}),applyConstraints:async c=>calls.push(c)};
+ await minimizeFrontZoom(track,options);
+ await minimizeFrontZoom({...track,getSettings:()=>({facingMode:"environment"})},options);
+ await minimizeFrontZoom({},options);
+ await minimizeFrontZoom({...track,applyConstraints:async()=>{throw Error("unsupported");}},options);
+ assert.deepEqual(calls,[{advanced:[{zoom:0.5}]}]);
 });
