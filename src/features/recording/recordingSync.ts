@@ -1,4 +1,4 @@
-import {scriptContent,validScript,type ScriptContent} from "./scripts";
+import {numberVersions,scriptContent,validScript,type ScriptContent} from "./scripts";
 
 // crypto.randomUUID is unavailable on some LAN origins.
 export function recordingId(){
@@ -15,7 +15,7 @@ export const dateFields=["scheduled","youtube","instagram","tiktok"] as const;
 export const scriptFields=["title","text","wpm","scheduled","referenceId","manualRecordedOn","manualEditedOn"] as const;
 type Identity={uid:string;clocks:Clocks};
 export type SyncScript=Identity & ScriptContent & {created:number;updated:number};
-type Tombstone={uid:string;deleted:number};
+type Tombstone={uid:string;deleted:number;versionFamily?:string;revision?:number};
 export type SyncTake=Identity & {started:number;title:string;name:string;scriptUid?:string;referenceId?:string;
   editedAt?:number;dates:Partial<Record<typeof dateFields[number],string>>};
 export type RecordingData={version:1;scripts:SyncScript[];takes:SyncTake[];deleted:Tombstone[]};
@@ -53,7 +53,9 @@ export function validateRecording(raw:unknown):RecordingData{
   });
   const deleted=data.deleted.map(d=>{
     if(!time(d.deleted))invalid();
-    return {uid:d.uid,deleted:d.deleted};
+    if (d.versionFamily!==undefined && typeof d.versionFamily!=="string") invalid();
+    if (d.revision!==undefined && (!Number.isSafeInteger(d.revision)||d.revision<1)) invalid();
+    return {uid:d.uid,deleted:d.deleted,...(d.versionFamily && d.revision?{versionFamily:d.versionFamily,revision:d.revision}:{})};
   });
   const takes=data.takes.map(t=>{
     if(!time(t.started)||typeof t.title!=="string"||typeof t.name!=="string"||
@@ -78,7 +80,7 @@ function pick<T>(a:T,b:T,ta:number,tb:number){
   return tb>ta||(ta===tb&&(JSON.stringify(b)??"")>(JSON.stringify(a)??""))?b:a;
 }
 function mergeScript(a:SyncScript,b:SyncScript):SyncScript{
-  const value:ScriptContent={title:a.title,text:a.text,wpm:a.wpm};
+  const value:ScriptContent={title:a.title,text:a.text,wpm:a.wpm,revision:Math.max(a.revision??0,b.revision??0)||undefined};
   const clocks:Clocks={};
   for(const key of scriptFields){
     const x=a.clocks[key]??a.created,y=b.clocks[key]??b.created;
@@ -109,9 +111,9 @@ export function mergeRecording(local:RecordingData,remote:RecordingData):Recordi
     }
     return [...map.values()].sort((a,b)=>a.uid.localeCompare(b.uid));
   }
-  // Deletions win over stale device snapshots. Keep only the identity and deletion time.
+  // Deletions win over stale device snapshots. Reserve retired version numbers without retaining the script text.
   const deleted=union([...left.deleted,...right.deleted],(a,b)=>a.deleted>b.deleted?a:b);
   const removed=new Set(deleted.map(d=>d.uid));
   const scripts=union([...left.scripts,...right.scripts],mergeScript).filter(s=>!removed.has(s.uid));
-  return validateRecording({version:1,scripts,deleted,takes:union([...left.takes,...right.takes],mergeTake)});
+  return validateRecording({version:1,scripts:numberVersions(scripts),deleted,takes:union([...left.takes,...right.takes],mergeTake)});
 }

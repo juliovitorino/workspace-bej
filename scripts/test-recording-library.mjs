@@ -74,3 +74,19 @@ test("manual production dates survive backup independently",()=>{
   assert.equal(validScript({...idea,[key]:"2026-02-29"}),false);
  }
 });
+
+import {numberVersions} from "../src/features/recording/scripts.ts";
+test("versions are grouped by intention UUID and survive a library backup",()=>{
+ const group=numberVersions([{...script,referenceUuid:uuid},{...script,referenceId:"tema-"+uuid,revision:2},
+  {...script,referenceId:"outro"}]);
+ assert.deepEqual(group.map(row=>row.revision),[1,2,1]);
+ assert.deepEqual(parseScripts("library.json",serialize(group)).map(row=>row.revision),[1,2,1]);
+ for (const revision of [0,-1,1.2,"1"]) assert.equal(validScript({...script,revision}),false);
+});
+test("independent offline versions converge in either order without renumbering V3",()=>{
+ const items=["b","a","c"].map(uid=>({...script,uid,created:2,referenceId:"tema",revision:uid==="c"?3:2}));
+ for(const rows of [items,items.slice().reverse()]){
+  const result=numberVersions(rows.map(row=>({...row})));
+  assert.deepEqual(Object.fromEntries(result.map(row=>[row.uid,row.revision])),{a:2,b:4,c:3});
+ }
+});

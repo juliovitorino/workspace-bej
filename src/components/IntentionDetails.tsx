@@ -1,3 +1,4 @@
+import { SavePillButton } from "../features/recording/SavePillButton";
 import { useTextCopy } from "./useTextCopy";
 import { DailyPhraseButton } from "../features/daily-phrases/DailyPhraseButton";
 import { GoogleTranslateIcon } from "./GoogleTranslateIcon";
@@ -266,8 +267,7 @@ export function IntentionDetails({
   const previousYoutubePillOpening = useRef<number | null>(null);
   const previousYoutubeTermsIntro = useRef<number | null>(null);
   const previousYoutubeEnding = useRef<number | null>(null);
-  const youtubePillScript = useRef<string | null>(null);
-  const [showYoutubePrintOption, setShowYoutubePrintOption] = useState(false);
+  const [youtubePill, setYoutubePill] = useState<{text:string; copied:boolean} | null>(null);
   const [youtubePillCopyStatus, setYoutubePillCopyStatus] = useState<"copied" | "error" | null>(null);
   const [videoPreparationOpen, setVideoPreparationOpen] = useState(false);
   const pillCopyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -323,8 +323,7 @@ export function IntentionDetails({
     youtubePillCopyTimer.current = null;
     setPillCopyStatus(null);
     setYoutubePillCopyStatus(null);
-    youtubePillScript.current = null;
-    setShowYoutubePrintOption(false);
+    setYoutubePill(null);
     setVideoPreparationOpen(false);
     setExamplesPresentationOpen(false);
     setHqZoom(1);
@@ -659,24 +658,24 @@ export function IntentionDetails({
 
   async function handleCopyYoutubePill() {
     if (!isAuthorMode() || !item) return;
-    setShowYoutubePrintOption(false);
-    youtubePillScript.current = null;
+    setYoutubePill(null);
     try {
       const youtubePillText = generateYoutubePillScript();
-      if (!await copyText(youtubePillText)) return;
-      youtubePillScript.current = youtubePillText;
-      setShowYoutubePrintOption(true);
-      showTemporaryPillCopyStatus("youtube", "copied");
+      setYoutubePill({text:youtubePillText, copied:false});
+      if (await copyText(youtubePillText)) {
+        setYoutubePill(current => current && current.text===youtubePillText ? {...current, copied:true} : current);
+        showTemporaryPillCopyStatus("youtube", "copied");
+      }
     } catch {
-      setShowYoutubePrintOption(false);
+      setYoutubePill(null);
       showTemporaryPillCopyStatus("youtube", "error");
     }
   }
 
   function handlePrintYoutubePill() {
     if (!isAuthorMode() || !item) return;
-    const script = youtubePillScript.current;
-    if (!showYoutubePrintOption || !script) return;
+    const script = youtubePill?.text;
+    if (!script) return;
     const printWindow = window.open("", "_blank");
     if (!printWindow) {
       window.alert("Permita pop-ups para imprimir o roteiro da Pílula YouTube.");
@@ -1418,16 +1417,19 @@ Mandatório:
               <span>{youtubePillCopyStatus === "copied" ? "✓ Copiada" : youtubePillCopyStatus === "error" ? "Erro ao gerar pílula" : "Pílula YouTube"}</span>
             </button>
           )}
-          {isAuthorMode() && showYoutubePrintOption && (
-            <div role="group" aria-label="Impressão do roteiro da Pílula YouTube">
-              <span>Roteiro copiado! Deseja imprimir este mesmo roteiro para ensaiar?</span>
+          {isAuthorMode() && youtubePill && (
+            <div role="group" aria-label="Roteiro da Pílula YouTube"
+              style={{display:"flex",flexWrap:"wrap",gap:8,maxWidth:"100%"}}>
+              <span>{youtubePill.copied ? "Roteiro copiado!" : "Roteiro gerado."}</span>
+              <SavePillButton key={JSON.stringify([item.id,youtubePill.text])}
+                referenceId={item.id} intention={item.intention} text={youtubePill.text}/>
               <button type="button" className="secondary-button"
                 onClick={handlePrintYoutubePill}>
                 🖨️ Imprimir roteiro
               </button>
               <button type="button" className="secondary-button"
-                onClick={() => setShowYoutubePrintOption(false)}>
-                Não imprimir
+                onClick={() => setYoutubePill(null)}>
+                Fechar
               </button>
             </div>
           )}

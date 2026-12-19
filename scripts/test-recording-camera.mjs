@@ -1,15 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {captureConstraints,signalLevel,stopStream,captureError} from "../src/features/recording/camera.ts";
-const options={portrait:true,resolution:1080,facing:"user",cameraId:"",microphoneId:""};
+import {watchPreviewOrientation,alignCamera,minimizeFrontZoom,captureConstraints,signalLevel,stopStream,captureError} from "../src/features/recording/camera.ts";
+const options={fit:"natural",portrait:true,resolution:1080,facing:"user",cameraId:"",microphoneId:""};
 test("9:16 and 16:9 prefer sizes without requiring hardware support",()=>{
- assert.deepEqual(captureConstraints(options),{audio:true,video:{width:{ideal:1080},height:{ideal:1920},facingMode:{ideal:"user"}}});
+ assert.deepEqual(captureConstraints(options),{audio:true,video:{aspectRatio:{ideal:9/16},width:{ideal:1080},height:{ideal:1920},facingMode:{ideal:"user"}}});
  const {video}=captureConstraints({...options,portrait:false,resolution:2160,facing:"environment"});
- assert.deepEqual(video,{width:{ideal:3840},height:{ideal:2160},facingMode:{ideal:"environment"}});
+ assert.deepEqual(video,{aspectRatio:{ideal:16/9},width:{ideal:3840},height:{ideal:2160},facingMode:{ideal:"environment"}});
 });
 test("specific cameras and microphones take priority over defaults",()=>{
  assert.deepEqual(captureConstraints({...options,cameraId:"c",microphoneId:"m",resolution:0}),
-   {video:{deviceId:{exact:"c"}},audio:{deviceId:{exact:"m"}}});
+   {video:{aspectRatio:{ideal:9/16},deviceId:{exact:"c"}},audio:{deviceId:{exact:"m"}}});
 });
 test("level meter distinguishes silence, speech and clipping",()=>{
  const level=n=>signalLevel(new Uint8Array([128-n,128+n]));
@@ -29,7 +29,7 @@ test("permission, missing devices and busy hardware have distinct messages",()=>
  assert.equal(new Set(messages).size,3);
 });
 
-import {framing,takeName} from "../src/features/recording/recorder.ts";
+import {framing,takeName,frameFit,outputFrame} from "../src/features/recording/recorder.ts";
 test("output matches preview aspect with even dimensions and no upscaling",()=>{
  for(const [w,h] of [[1920,1080],[1080,1920],[640,480],[3840,2160]]){
   for(const vertical of [true,false]){
@@ -79,4 +79,100 @@ test("unavailable storage does not prevent finalizing the in-memory recording",a
  writer.append(new Blob(["bytes"]));
  await writer.finish(true);
  assert.match(notices.at(-1),/incompleta/);
+});
+
+test("natural preserves the entire landscape input on a portrait iPhone",()=>{
+ assert.equal(frameFit(1920,1080,true,"natural"),"contain");
+ assert.deepEqual(outputFrame(1920,1080,true,"natural"),{width:1080,height:1920});
+ assert.deepEqual(outputFrame(1080,1920,true,"natural"),{width:1080,height:1920});
+ assert.deepEqual(outputFrame(1920,1080,false,"natural"),{width:1920,height:1080});
+ assert.equal(frameFit(1080,1920,false,"natural"),"contain");
+ assert.equal(frameFit(640,480,false,"natural"),"cover");
+ assert.equal(frameFit(640,480,false,"contain"),"contain");
+ assert.deepEqual(outputFrame(1920,1080,true,"cover"),framing(1920,1080,true));
+});
+test("framing preference defaults to natural and respects explicit choices",()=>{
+ for(const fit of ["natural","cover","contain"])
+   assert.equal(studioPreferences(JSON.stringify({fit})).options.fit,fit);
+ assert.equal(studioPreferences('{"fit":"invalid"}').options.fit,"natural");
+});
+test("minimum zoom is optional and only requested for front cameras",async()=>{
+ const calls=[];
+ const track={getCapabilities:()=>({zoom:{min:0.5}}),applyConstraints:async c=>calls.push(c)};
+ await minimizeFrontZoom(track,options);
+ await minimizeFrontZoom({...track,getSettings:()=>({facingMode:"environment"})},options);
+ await minimizeFrontZoom({},options);
+ await minimizeFrontZoom({...track,applyConstraints:async()=>{throw Error("unsupported");}},options);
+ assert.deepEqual(calls,[{...captureConstraints(options).video,advanced:[{zoom:0.5}]}]);
+});
+
+test("retry reversed sensor axes only when decoded Full HD frames disagree",async()=>{
+ for(const portrait of [true,false]){
+  const video={videoWidth:portrait?1920:1080,videoHeight:portrait?1080:1920};
+  const calls=[];
+  const track={getConstraints:()=>({advanced:[{zoom:1}]}),applyConstraints:async c=>{
+    calls.push(c);
+    video.videoWidth=c.height.ideal;
+    video.videoHeight=c.width.ideal;
+  }};
+  const config={...options,portrait,cameraId:"front"};
+  await alignCamera(video,track,config,()=>true,async()=>{});
+  assert.equal(video.videoWidth,portrait?1080:1920);
+  assert.equal(video.videoHeight,portrait?1920:1080);
+  assert.equal(calls[0].deviceId.exact,"front");
+  assert.deepEqual(calls[0].advanced,[{zoom:1}]);
+  await alignCamera(video,track,config,()=>true,async()=>{});
+  assert.equal(calls.length,1);
+ }
+});
+test("fixed cameras restore requested constraints and stale streams are ignored",async()=>{
+ const video={videoWidth:1920,videoHeight:1080};
+ const widths=[];
+ const track={applyConstraints:async c=>widths.push(c.width.ideal)};
+ await alignCamera(video,track,options,()=>true,async()=>{});
+ assert.deepEqual(widths,[1920,1080]);
+ await alignCamera(video,track,options,()=>false,async()=>{});
+ await alignCamera(video,track,options,()=>true,async()=>{video.videoWidth=1080;video.videoHeight=1920;});
+ assert.equal(widths.length,2);
+});
+
+test("rotation after startup or fullscreen renegotiates the live preview without touching REC",async t=>{
+ const events=Object.assign(new EventTarget(),{screen:{orientation:new EventTarget()},setTimeout,clearTimeout});
+ globalThis.window=events;
+ globalThis.document=new EventTarget();
+ t.after(()=>{delete globalThis.window;delete globalThis.document;});
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ for (const portrait of [false,true]){
+   const video=Object.assign(new EventTarget(),{videoWidth:portrait?1080:1920,videoHeight:portrait?1920:1080});
+   let calls=0,recording=false,pending=false;
+   const track={applyConstraints:async c=>{
+     calls++;
+     video.videoWidth=c.width.ideal;
+     video.videoHeight=c.height.ideal;
+     video.dispatchEvent(new Event("resize"));
+   }};
+   const watcher=watchPreviewOrientation(video,track,{...options,portrait},()=>!recording,value=>{pending=value;});
+   function rotate(){
+     [video.videoWidth,video.videoHeight]=[video.videoHeight,video.videoWidth];
+     video.dispatchEvent(new Event("resize"));
+   }
+   rotate();
+   events.dispatchEvent(new Event("orientationchange"));
+   document.dispatchEvent(new Event("fullscreenchange"));
+   assert.equal(pending,true);
+   await wait(720);
+   assert.equal(pending,false);
+   assert.equal(calls,1);
+   assert.equal(video.videoWidth,portrait?1080:1920);
+   assert.equal(video.videoHeight,portrait?1920:1080);
+   recording=true;
+   rotate();
+   await wait(300);
+   assert.equal(calls,1);
+   recording=false;
+   watcher.schedule();
+   watcher.dispose();
+   await wait(300);
+   assert.equal(calls,1);
+ }
 });
