@@ -25,7 +25,7 @@ interface Props {
 type Phase = 'idle' | 'question' | 'thinking' | 'answer' | 'between' | 'paused' | 'complete' | 'error';
 interface Progress { itemId: string; repetition: number; completed: number; updatedAt: string }
 
-function speak(text: string, onEnd: () => void, onError: () => void): () => void {
+function speakNow(text: string, onEnd: () => void, onError: () => void): () => void {
   if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
     onError(); return () => undefined;
   }
@@ -161,6 +161,11 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
     const wait = (ms: number, then: () => void) => {
       timer = setTimeout(() => { if (live()) then(); }, ms);
     };
+    const speak = (text: string, onEnd: () => void, onError: () => void) => {
+      const start = () => { cancelCurrent.current = speakNow(text, onEnd, onError); };
+      if (settings.speechDelayMs > 0) wait(settings.speechDelayMs, start);
+      else start();
+    };
     const startThinking = (then: () => void) => {
       const duration = resumeThinking.current && thinkingRemainingRef.current !== null
         ? thinkingRemainingRef.current
@@ -202,7 +207,7 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
         setPhase('between'); wait(settings.pauseBetweenRepetitionsSeconds * 1000, next); return;
       }
       setPhase('answer');
-      cancelCurrent.current = speak(original.join(' '), () => {
+      speak(original.join(' '), () => {
         if (live()) { setPhase('between'); wait(settings.pauseBetweenRepetitionsSeconds * 1000, next); }
       }, () => { if (live()) { setError('Não foi possível reproduzir a resposta.'); setPhase('error'); } });
     };
@@ -213,7 +218,7 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
       thinkingRemainingRef.current = null;
       setThinkingRemainingMs(null);
       setPhase('question');
-      cancelCurrent.current = speak(current.question?.text ?? '', () => {
+      speak(current.question?.text ?? '', () => {
         if (!live()) return;
         startThinking(playAnswer);
         // Wait for the question's actual speech-end event, not a fixed delay.
@@ -232,7 +237,7 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
       cancelCurrent.current = () => undefined;
       window.speechSynthesis?.cancel();
     };
-  }, [started, paused, index, repetition, settings.playDefaultAnswer, settings.pauseAfterQuestionSeconds, settings.pauseBetweenRepetitionsSeconds]);
+  }, [started, paused, index, repetition, settings.playDefaultAnswer, settings.pauseAfterQuestionSeconds, settings.pauseBetweenRepetitionsSeconds, settings.speechDelayMs]);
 
   useEffect(() => {
     if (!started || paused || phase !== 'thinking' || thinkingDeadline.current === null) return;

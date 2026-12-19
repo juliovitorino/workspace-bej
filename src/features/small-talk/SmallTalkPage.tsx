@@ -7,7 +7,7 @@ import { buildSmallTalkAnalysisPrompt } from './smallTalkAiPrompt';
 import { loadSmallTalkIndex, loadSmallTalkTopic, loadSmallTalkItems } from '../../services/smallTalkCatalogService';
 import { readSmallTalkPersonalAnswers } from '../../services/smallTalkPersonalAnswersService';
 import type { SmallTalkItem, SmallTalkTopic, SmallTalkTopicIndexEntry, SmallTalkWalkingSettings } from '../../types/smallTalk';
-import { MAX_WALKING_REPEATS, normalizeWalkingRepeats, readLocalJson, readWalkingSettings, saveLocalJson, SMALL_TALK_FAVORITES_KEY, SMALL_TALK_WALKING_SETTINGS_KEY } from './smallTalkPreferences';
+import { SPEECH_DELAY, MAX_WALKING_REPEATS, normalizeWalkingRepeats, readLocalJson, readWalkingSettings, saveLocalJson, SMALL_TALK_FAVORITES_KEY, SMALL_TALK_WALKING_SETTINGS_KEY } from './smallTalkPreferences';
 import { SmallTalkWalking } from './SmallTalkWalking';
 import { SmallTalkIcon } from './SmallTalkIcon';
 import { ShareStudyButton, studyShareText } from '../../components/ShareStudyButton';
@@ -1383,6 +1383,13 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       <label>Repetições <input type="number" min="1" max={MAX_WALKING_REPEATS} step="1" value={settings.repeatCount} onChange={e => updateWalking('repeatCount', normalizeWalkingRepeats(e.target.valueAsNumber))} /></label>
       <label>Pausa para responder (segundos) <input type="number" min="1" max="90" value={settings.pauseAfterQuestionSeconds} onChange={e => updateWalking('pauseAfterQuestionSeconds', Math.max(1, Math.min(90, Number(e.target.value) || 10)))} /></label>
       <label>Intervalo entre repetições (segundos) <input type="number" min="0" max="10" value={settings.pauseBetweenRepetitionsSeconds} onChange={e => updateWalking('pauseBetweenRepetitionsSeconds', Math.max(0, Math.min(10, Number(e.target.value) || 0)))} /></label>
+      <label>Atraso antes da fala · <strong>{settings.speechDelayMs} ms</strong>
+        <input type="range" min={0} max={SPEECH_DELAY.max} step={SPEECH_DELAY.step}
+          style={{ width: '100%', minHeight: 44, padding: 0 }}
+          aria-label="Atraso antes da fala" aria-valuetext={`${settings.speechDelayMs} milissegundos`}
+          value={settings.speechDelayMs} onChange={e => updateWalking('speechDelayMs', e.target.valueAsNumber)} />
+      </label>
+      <small>Antes de cada pergunta e resposta sintetizada. Use 0 ms para desativar.</small>
       <label><input type="checkbox" checked={settings.answeredOnly === true} onChange={e => updateWalking('answeredOnly', e.target.checked)} /> Somente respostas preenchidas</label>
       <label><input type="checkbox" checked={settings.shuffle} onChange={e => updateWalking('shuffle', e.target.checked)} /> Embaralhar perguntas</label>
       <label><input type="checkbox" checked={settings.keepScreenAwake} onChange={e => updateWalking('keepScreenAwake', e.target.checked)} /> Manter tela ligada quando possível</label>
