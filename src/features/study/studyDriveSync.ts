@@ -1,3 +1,6 @@
+import {deviceId} from "./deviceId";
+import {profileSnapshot, mergeProfiles, applyProfiles} from "../teleprompter/profileBackup";
+export {deviceId};
 import {applyRecording,recordingSnapshot} from "../recording/recordingStore";
 import {emptyRecording,mergeRecording,validateRecording,type RecordingData} from "../recording/recordingSync";
 import { readYouTubeListeningLibrary, writeYouTubeListeningLibrary, validateYouTubeListeningLibrary, mergeYouTubeListeningLibraries, type YouTubeListeningLibrary } from "../youtube-listening/youtubeListeningStorage";
@@ -12,7 +15,6 @@ import { mergeWyrAnswers, readWyrAnswers, saveWyrAnswers, validateWyrAnswers, re
 import { readSmallTalkSync, validateSmallTalkSync, mergeSmallTalkSync, writeSmallTalkSync, type SmallTalkSyncData } from "./smallTalkDriveSync";
 import { mergeChunkLikes, readChunkLikes, validateChunkLikes, writeChunkLikes, type ChunkLikes } from "../../utils/chunkLikes";
 
-const DEVICE_KEY = "bej-sync-device-v1";
 const FOLDER_KEY = "bej-sync-folder-v1";
 const PENDING_PUBLICATION_KEY = "bej-sync-pending-publication-v1";
 const API = "https://www.googleapis.com/drive/v3/files";
@@ -64,11 +66,6 @@ export function studySyncDiagnostics(): { rows: { language: StudentLanguage; com
   })) };
 }
 
-export function deviceId(): string {
-  let id = localStorage.getItem(DEVICE_KEY);
-  if (!id) { id = crypto.randomUUID(); localStorage.setItem(DEVICE_KEY, id); }
-  return id;
-}
 export function folderId(): string { return localStorage.getItem(FOLDER_KEY) ?? ""; }
 export function saveFolder(input: string): string {
   const value = input.trim();
@@ -171,7 +168,7 @@ export async function createSnapshot(): Promise<SyncFile> {
   assertNoUncommittedCheckpoints();
   const recording=await recordingSnapshot();
   return { schemaVersion: 1, kind: "bej-study-sync", deviceId: deviceId(), recording,
-    exportedAt: new Date().toISOString(), study: backupOf(readStudyStore()), favorites: readFavoriteChunks(), wyrAnswers: readWyrAnswers(), wyrProgress: readWyrProgress(), smallTalk: readSmallTalkSync(), likes: readChunkLikes(), dailyPhrases: readDailyPhrases(), youtubeShadowing: readYouTubeShadowingLibrary(), youtubeListening: readYouTubeListeningLibrary() };
+    exportedAt: new Date().toISOString(), study: {...backupOf(readStudyStore()), teleprompter: profileSnapshot(deviceId())}, favorites: readFavoriteChunks(), wyrAnswers: readWyrAnswers(), wyrProgress: readWyrProgress(), smallTalk: readSmallTalkSync(), likes: readChunkLikes(), dailyPhrases: readDailyPhrases(), youtubeShadowing: readYouTubeShadowingLibrary(), youtubeListening: readYouTubeListeningLibrary() };
 }
 /** Protect all locally editable sync domains during the preview/confirmation interval. */
 export function syncBaseline(): SyncBaseline {
@@ -239,7 +236,8 @@ export async function publishCurrentSnapshot(token: string, folder: string, insp
   if (JSON.stringify(syncBaseline()) !== JSON.stringify(baseline))
     throw new Error("Local study data changed during Drive upload. Publish again.");
 }
-export function combineSyncFiles(local: SyncFile, incoming: SyncFile[]): { recording?:RecordingData; study: StudyData; favorites: FavoriteChunk[]; newSessions: number; newAdjustments: number; conflicts: string[]; wyrAnswers: WyrCustomAnswers; wyrProgress: WyrProgressSync; smallTalk: SmallTalkSyncData; likes: ChunkLikes; dailyPhrases: DailyPhraseData; youtubeShadowing: YouTubeShadowingLibrary; youtubeListening: YouTubeListeningLibrary } {
+export function combineSyncFiles(local: SyncFile, incoming: SyncFile[]): { teleprompter: ReturnType<typeof mergeProfiles>; recording?:RecordingData; study: StudyData; favorites: FavoriteChunk[]; newSessions: number; newAdjustments: number; conflicts: string[]; wyrAnswers: WyrCustomAnswers; wyrProgress: WyrProgressSync; smallTalk: SmallTalkSyncData; likes: ChunkLikes; dailyPhrases: DailyPhraseData; youtubeShadowing: YouTubeShadowingLibrary; youtubeListening: YouTubeListeningLibrary } {
+  const teleprompter = mergeProfiles(local.study.teleprompter, ...incoming.map(file => file.study.teleprompter));
   let recording=local.recording&&validateRecording(local.recording);
   let study = local.study.studyData;
   let newSessions = 0, newAdjustments = 0;
@@ -268,7 +266,7 @@ export function combineSyncFiles(local: SyncFile, incoming: SyncFile[]): { recor
     conflicts.push(...merged.conflicts.map(c => `${remote.deviceId}: ${c}`));
     for (const favorite of remote.favorites) favoriteMap.set(`${favorite.language}:${favorite.type ?? "chunk"}:${favorite.id}`, favorite);
   }
-  return { recording, study, favorites: [...favoriteMap.values()], wyrAnswers, wyrProgress, smallTalk, likes, dailyPhrases, youtubeShadowing, youtubeListening, newSessions, newAdjustments, conflicts };
+  return { teleprompter, recording, study, favorites: [...favoriteMap.values()], wyrAnswers, wyrProgress, smallTalk, likes, dailyPhrases, youtubeShadowing, youtubeListening, newSessions, newAdjustments, conflicts };
 }
 export async function applySync(merged: ReturnType<typeof combineSyncFiles>, baseline: SyncBaseline): Promise<void> {
   if (merged.conflicts.length) throw new Error("Conflicting records: synchronization cancelled.");
@@ -301,6 +299,7 @@ export async function applySync(merged: ReturnType<typeof combineSyncFiles>, bas
   writeYouTubeShadowingLibrary(merged.youtubeShadowing);
   writeYouTubeListeningLibrary(merged.youtubeListening);
   await applyRecording(merged.recording);
+  applyProfiles(deviceId(), merged.teleprompter);
   window.dispatchEvent(new Event(STUDY_CHANGED));
   window.dispatchEvent(new StorageEvent("storage", { key: FAVORITE_CHUNKS_KEY }));
 }

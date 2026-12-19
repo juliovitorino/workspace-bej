@@ -41,7 +41,7 @@ export interface StudyData {
   manualAdjustments: ManualAdjustment[];
 }
 export interface StudyStore { schemaVersion: 1; studyData: StudyData; activeSession: StudySession | null; extraActivity?: ExtraActivityDraft | null; resetGeneration?: Record<string, string> }
-export interface StudyBackup { recording?: unknown; schemaVersion: 1; application: typeof APPLICATION; exportedAt: string; studyData: StudyData }
+export interface StudyBackup { teleprompter?: unknown; recording?: unknown; schemaVersion: 1; application: typeof APPLICATION; exportedAt: string; studyData: StudyData }
 export type StudyErrorCode = "invalid" | "version" | "storage" | "conflict" | "stale" | "tooLarge" | "duplicate" | "extraActive" | "otherTab" | "zero" | "unsupported" | "resetActive";
 export class StudyError extends Error { constructor(public code: StudyErrorCode) { super(code); } }
 type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem" | "key" | "length">;
@@ -637,7 +637,7 @@ function validateBackup(v: unknown): StudyBackup {
   // Legacy exports can repeat identical IDs. records() already rejects divergent payloads.
   studyData.sessions = [...new Map(studyData.sessions.map(row => [row.id, row])).values()];
   studyData.manualAdjustments = [...new Map(studyData.manualAdjustments.map(row => [row.id, row])).values()];
-  return { schemaVersion: 1, application: APPLICATION, exportedAt: v.exportedAt, studyData, ...(v.recording===undefined?{}:{recording:v.recording}) };
+  return { schemaVersion: 1, application: APPLICATION, exportedAt: v.exportedAt, studyData, ...(v.teleprompter===undefined?{}:{teleprompter:v.teleprompter}), ...(v.recording===undefined?{}:{recording:v.recording}) };
 }
 
 export function parseStudyBackup(text: string): StudyBackup {
