@@ -340,6 +340,66 @@
         }
       ],
       "intentionsUsed": []
+    },
+    {
+      "id": "b2-prayer-1d5b760e-58cc-4d90-8c70-35e8a1279c14",
+      "englishLevel": "B2",
+      "topic": "prayer",
+      "titlePt": "Deus, mostra-me o propósito da minha vida",
+      "titleEn": "God, Show Me My Life's Purpose",
+      "titleEs": "Dios, muéstrame el propósito de mi vida",
+      "titleFr": "Dieu, montre-moi le but de ma vie",
+      "paragraphs": [
+        {
+          "pt": "Sei que nada acontece por acaso, mas às vezes me sinto perdido, sem compreender o motivo de certas coisas.",
+          "en": "I know that nothing happens by chance, but sometimes I feel lost, without understanding the reason for certain things.",
+          "es": "Sé que nada sucede por casualidad, pero a veces me siento perdido, sin comprender el motivo de ciertas cosas.",
+          "fr": "Je sais que rien n'arrive par hasard, mais il m'arrive parfois de me sentir perdu, sans comprendre la raison de certaines choses.",
+          "intentions": [],
+          "id": "a21b6c03-24d1-4a98-b101-772c9e610101"
+        },
+        {
+          "pt": "Ajuda-me a enxergar o caminho que queres que eu siga. Dá-me sabedoria para compreender os sinais, paciência para esperar o momento certo e fé para continuar, mesmo quando não vejo uma saída.",
+          "en": "Help me to see the path that you want me to follow. Give me wisdom to understand the signs, patience to wait for the right time, and faith to keep going even when I see no way out.",
+          "es": "Ayúdame a ver el camino que quieres que siga. Dame sabiduría para comprender las señales, paciencia para esperar el momento adecuado y fe para seguir adelante incluso cuando no vea una salida.",
+          "fr": "Aide-moi à voir le chemin que Tu veux que je suive. Donne-moi la sagesse de comprendre les signes, la patience d'attendre le bon moment et la foi de continuer même lorsque je ne vois aucune issue.",
+          "intentions": [],
+          "id": "a21b6c03-24d1-4a98-b101-772c9e610102"
+        },
+        {
+          "pt": "Senhor, ensina-me a não viver apenas pela rotina, mas com um propósito que venha do Teu coração, para que eu compreenda que cada dor, cada espera e cada recomeço fazem parte do plano que preparaste para mim.",
+          "en": "Lord, teach me not to live just by routine, but with a purpose that comes from Your heart so that I may understand that every pain, every wait, and every new beginning is part of the plan You have prepared for me.",
+          "es": "Señor, enséñame a no vivir solo por rutina, sino con un propósito que nazca de Tu corazón, para que pueda comprender que cada dolor, cada espera y cada nuevo comienzo forman parte del plan que has preparado para mí.",
+          "fr": "Seigneur, apprends-moi à ne pas vivre simplement par habitude, mais avec un but qui vient de Ton cœur, afin que je comprenne que chaque douleur, chaque attente et chaque nouveau départ font partie du plan que Tu as préparé pour moi.",
+          "intentions": [],
+          "id": "a21b6c03-24d1-4a98-b101-772c9e610103"
+        },
+        {
+          "pt": "Tira do meu coração o medo de errar, a comparação com os outros e a dúvida que tenta me paralisar.",
+          "en": "Take from my heart the fear of making mistakes, the comparison with others, and the doubt that tries to paralyze me.",
+          "es": "Quita de mi corazón el miedo a equivocarme, la comparación con los demás y la duda que intenta paralizarme.",
+          "fr": "Ôte de mon cœur la peur de me tromper, la tendance à me comparer aux autres et le doute qui cherche à me paralyser.",
+          "intentions": [],
+          "id": "a21b6c03-24d1-4a98-b101-772c9e610104"
+        },
+        {
+          "pt": "Dá-me coragem para sonhar alto, força para lutar e humildade para reconhecer que tudo vem de Ti.",
+          "en": "Give me courage to dream big, strength to fight, and humility to recognize that everything comes from You.",
+          "es": "Dame valor para soñar en grande, fuerza para luchar y humildad para reconocer que todo viene de Ti.",
+          "fr": "Donne-moi le courage de rêver grand, la force de me battre et l'humilité de reconnaître que tout vient de Toi.",
+          "intentions": [],
+          "id": "a21b6c03-24d1-4a98-b101-772c9e610105"
+        },
+        {
+          "pt": "Que meu propósito seja abençoar, servir e viver de uma maneira que Te agrade. Em nome poderoso de Jesus, eu oro. Amém.",
+          "en": "May my purpose be to bless, to serve, and to live in a way that pleases You. In Jesus' mighty name I pray, amen.",
+          "es": "Que mi propósito sea bendecir, servir y vivir de una manera que Te agrade. En el poderoso nombre de Jesús, oro. Amén.",
+          "fr": "Que mon but soit de bénir, de servir et de vivre d'une manière qui Te plaise. Au nom puissant de Jésus, je prie. Amen.",
+          "intentions": [],
+          "id": "a21b6c03-24d1-4a98-b101-772c9e610106"
+        }
+      ],
+      "intentionsUsed": []
     }
   ]
 }
