@@ -21,6 +21,13 @@ test("Recortador local · limites, duração, áudio e limpeza",async t=>{
   execFileSync("ffmpeg",["-v","error","-f","lavfi","-i","testsrc2=s=160x120:r=20:d=2",
     ...(silent?[]:["-f","lavfi","-i","sine=frequency=440:duration=2"]),
     "-c:v",ext==="webm"?"libvpx":"libx264",src]);
+  mkdirSync(join(dir,"_clips"),{recursive:true});
+  const name="exemplo."+ext;
+  writeFileSync(join(dir,"_clips",name),readFileSync(src));
+  const thumb=await fetch(base+"library?thumb=1&filename="+name);
+  assert.equal(thumb.headers.get("content-type"),"image/png");
+  assert.equal(Buffer.from(await thumb.arrayBuffer()).toString("ascii",1,4),"PNG");
+  rmSync(join(dir,"_clips",name));
   const {id,frames,audio,peaks,error}=await (await post("open",readFileSync(src))).json();
   assert.ok(id,error);
   assert.equal(frames.length,41);

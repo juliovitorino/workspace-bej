@@ -236,6 +236,32 @@ async function copyBroll(source,name,root,id,extension=".mp4"){
   throw Error("Escolha outro nome para o clipe.");
 }
 
+export async function webmDecoder(file){
+  const {stdout}=await execute("ffprobe",["-v","error",...input,"-select_streams","v:0",
+    "-show_entries","stream=codec_name","-of","csv=p=0",file],{timeout:15000});
+  // Native FFmpeg VP8/9 decoders discard the auxiliary alpha stream.
+  const codec=stdout.trim();
+  return codec==="vp9"?["-c:v","libvpx-vp9"]:codec==="vp8"?["-c:v","libvpx"]:[];
+}
+
+// Limit simultaneous decoders when a large grid enters the viewport.
+const thumbnailSlots=[Promise.resolve(),Promise.resolve()];
+function thumbnail(file,res){
+  const next=thumbnailSlots.shift().then(async()=>{
+    if(res.destroyed)return;
+    const decoder=/\.webm$/i.test(file)?await webmDecoder(file):[];
+    const {stdout}=await execute("ffmpeg",["-v","error","-nostdin","-protocol_whitelist","file",
+      "-format_whitelist",input[3]+",png_pipe,jpeg_pipe",...decoder,"-threads","2","-i",file,
+      "-map","0:v:0","-frames:v","1","-vf","scale=360:240:force_original_aspect_ratio=decrease,format=rgba,thumbnail=12",
+      "-threads","1","-c:v","png","-f","image2pipe","pipe:1"],{encoding:"buffer",timeout:15000});
+    if(!stdout.length)throw Error("Miniatura indisponível.");
+    res.setHeader("Content-Type","image/png");
+    res.end(stdout);
+  });
+  thumbnailSlots.push(next.catch(()=>{}));
+  return next;
+}
+
 export async function clipRoute(req,res,streamVideo,videos){
   const url=new URL(req.url,"http://localhost");
   let session,owned=false,upload=false;
@@ -254,6 +280,7 @@ export async function clipRoute(req,res,streamVideo,videos){
       if(!(await lstat(folder).catch(()=>null))?.isDirectory())return fail(404,"Biblioteca indisponível.");
       const source=join(folder,filename);
       if(!(await lstat(source).catch(()=>null))?.isFile())return fail(404,"Clipe indisponível. Atualize a biblioteca.");
+      if(req.method==="GET"&&url.searchParams.get("thumb")==="1")return await thumbnail(source,res);
       if(req.method==="GET")return streamVideo(req,res,source);
       if(req.method==="DELETE")return fail(403,"Acervo protegido. O Studio não exclui os originais da biblioteca.");
       if(req.method!=="POST")return fail(405,"Método inválido.");

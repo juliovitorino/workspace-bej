@@ -262,9 +262,25 @@ export function ClipLinkIcon(){
 }
 
 type Clip={links?:string[];projects:string[];filename:string};
+const libraryViews=[
+  {id:"list",label:"Lista",path:"M3 5h3v3H3z M10 6h11 M3 11h3v3H3z M10 12h11 M3 17h3v3H3z M10 18h11"},
+  {id:"tiles",label:"Mosaico",path:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"},
+  {id:"compact",label:"Reduzida",path:"M3 5h18 M3 10h18 M3 15h18 M3 20h18"}
+] as const;
+
+function MediaThumb({filename}:{filename:string}){
+  const [failed,setFailed]=useState(false);
+  return <span className="media-thumb" aria-hidden="true">
+    {failed?filename.split(".").pop()?.toUpperCase():
+      <img alt="" loading="lazy" decoding="async" onError={()=>setFailed(true)}
+        src={server+"library?thumb=1&filename="+encodeURIComponent(filename)}/>}
+  </span>;
+}
+
 function ClipLibrary({project,onSaved,close}:Destination & {close:()=>void}){
   const dialog=useRef<HTMLDialogElement>(null);
   const [folders,setFolders]=useState<string[]>([]);
+  const [view,setView]=useState<typeof libraryViews[number]["id"]>("tiles");
   const [clips,setClips]=useState<Clip[]>([]);
   const [destination,setDestination]=useState(project??"");
   const [filter,setFilter]=useState("");
@@ -309,7 +325,7 @@ function ClipLibrary({project,onSaved,close}:Destination & {close:()=>void}){
     }catch(e){setError(e instanceof TypeError?"Confira o servidor local do Studio.":String((e as Error).message));}
     finally{setSaving(false);}
   }
-  return <dialog className="bej-clip" aria-labelledby="library-title" ref={dialog}
+  return <dialog className="bej-clip media-library" aria-labelledby="library-title" ref={dialog}
     onCancel={e=>{if(saving)e.preventDefault();else close();}}
     onMouseDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()}>
     <header><h2 id="library-title">Biblioteca de mídias compartilhadas</h2>
@@ -317,19 +333,30 @@ function ClipLibrary({project,onSaved,close}:Destination & {close:()=>void}){
     <p>Copie arquivos WebM, MP4, MOV, PNG ou JPG/JPEG para <code>videos/_clips/</code> e clique em Atualizar lista. Use Importar das produções para incluir também os recortes salvos apenas como B-roll.</p>
     <fieldset disabled={saving}>
       <div><input type="search" aria-label="Buscar mídias" placeholder="Nome da mídia ou produção" value={filter}
-        onChange={e=>{setFilter(e.target.value);setSelected(undefined);setSaved("");}}/>
+        onChange={e=>{setError("");setFilter(e.target.value);setSelected(undefined);setSaved("");}}/>
+        <div className="media-views" role="group" aria-label="Visualização">
+          {libraryViews.map(v=><button type="button" key={v.id} aria-pressed={view===v.id} onClick={()=>setView(v.id)}>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d={v.path}/></svg>
+            {v.label}
+          </button>)}
+        </div>
         <button type="button" disabled={loading} onClick={()=>setRefresh({importClips:false})}>Atualizar lista</button>
         <button type="button" disabled={loading} onClick={()=>setRefresh({importClips:true})}>Importar das produções</button></div>
       {loading?<p role="status">Atualizando o acervo local…</p>:<>
-        <section className="clip-list" aria-label="Mídias disponíveis">
+        <section className="media-browser">
+        <section className="clip-list" data-view={view} aria-label="Mídias disponíveis">
           {results.map(c=><button type="button" key={c.filename} aria-pressed={selected===c}
             onClick={()=>{setSelected(c);setSaved("");setError("");}}>
+            <MediaThumb filename={c.filename}/>
+            <span className="media-caption" title={[c.filename,...c.projects,...c.links??[]].join(" · ")}>
             {c.filename}<small>{c.projects.join(" · ")||(!c.links?.length&&"Somente na biblioteca")}
-              {!!c.links?.length&&<span style={{display:"block"}}><ClipLinkIcon/> {c.links.join(" · ")}</span>}</small>
+              {!!c.links?.length&&<span style={{display:"block"}}><ClipLinkIcon/> {c.links.join(" · ")}</span>}</small></span>
           </button>)}
           {!results.length&&!error&&<p>{clips.length?"Nenhum resultado.":"Nenhuma mídia encontrada em videos/_clips/."}</p>}
         </section>
-        {selected&&<>
+        <aside className="media-detail">
+        {!selected?<p>Selecione uma mídia para visualizar, vincular ou copiar.</p>:<>
+          <strong>{selected.filename}</strong>
           {/\.(png|jpe?g)$/i.test(selected.filename)?
             <img className="clip-preview" key={query} alt={selected.filename} src={server+"library?"+query}
               onError={()=>setError("Prévia da imagem indisponível.")}/>:
@@ -353,8 +380,10 @@ function ClipLibrary({project,onSaved,close}:Destination & {close:()=>void}){
           {!!selected.links?.length&&<p>Original protegido no Studio. Mantenha o arquivo em videos/_clips/ para as produções vinculadas.</p>}
           {saved&&<p role="status" className="clip-saved">✓ {saved}</p>}
         </>}
+        {error&&<p role="alert">{error}</p>}
+        </aside>
+        </section>
       </>}
-      {error&&<p role="alert">{error}</p>}
     </fieldset>
   </dialog>;
 }
