@@ -1,5 +1,5 @@
 import {editorCaptions} from "./bej-editor-captions.mjs";
-import {clipRoute,linkedName,mediaPath} from "./bej-clips.mjs";
+import {clipRoute,linkedName,mediaPath,webmDecoder} from "./bej-clips.mjs";
 import {sceneFields,scenePlan,sceneMarks,sceneTime} from "./bej-scenes.mjs";
 import {sceneArgs} from "./bej-scene-render.mjs";
 import {splitWindows,splitFilter} from "./bej-split.mjs";
@@ -548,18 +548,7 @@ function hasAudio(file){
   probe.on("close",code=>code===0?resolve(Boolean(out.trim())):reject(Error("Falha ao verificar o áudio do B-roll.")));
  });
 }
-async function webmDecoder(file){
- const codec=await new Promise((resolve,reject)=>{
-  const p=spawn("ffprobe",["-v","error","-select_streams","v:0","-show_entries","stream=codec_name","-of","csv=p=0",file]);
-  let out="";
-  p.stdout.on("data",chunk=>out+=chunk);
-  p.stderr.resume();
-  p.on("error",reject);
-  p.on("close",code=>code===0?resolve(out.trim()):reject(Error("WebM inválido: "+file)));
- });
- // Native FFmpeg VP8/9 decoders discard the auxiliary alpha stream.
- return codec==="vp9"?["-c:v","libvpx-vp9"]:codec==="vp8"?["-c:v","libvpx"]:[];
-}
+
 async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transitions,duration,look){
  const suffix=filter=>filter?","+filter:"";
  const camera=zooms.map(z=>motionFilter(z,true)).join("")+suffix(look.recording);
@@ -813,7 +802,9 @@ function readSilenceAnalysis(file,source){
 }
 function streamVideo(req,res,file){
    const size=statSync(file).size,range=req.headers.range;
-   res.setHeader("Content-Type",/\.webm$/i.test(file)?"video/webm":"video/mp4");
+   const mime=/\.png$/i.test(file)?"image/png":/\.jpe?g$/i.test(file)?"image/jpeg":
+     /\.mov$/i.test(file)?"video/quicktime":/\.webm$/i.test(file)?"video/webm":"video/mp4";
+   res.setHeader("Content-Type",mime);
    res.setHeader("Accept-Ranges","bytes");
    res.setHeader("Cache-Control","no-store");
    if(range){
@@ -829,7 +820,7 @@ function streamVideo(req,res,file){
     createReadStream(file).pipe(res);
    }
 }
-const imageFilename=/^[\p{L}\p{Nd}][\p{L}\p{M}\p{Nd}._ -]{0,199}\.(?:png|jpe?g|mp4|mov|webm)$/iu;
+const imageFilename=/^[\p{L}\p{Nd}][\p{L}\p{M}\p{Nd}._ ()-]{0,199}\.(?:png|jpe?g|mp4|mov|webm)$/iu;
 const intentionFolder=/^[a-z0-9][a-z0-9-]{0,199}$/i;
 function listImages(intentionId){
  const folder=join(videos,intentionId);
