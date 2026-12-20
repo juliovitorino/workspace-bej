@@ -333,6 +333,7 @@ export function InterpretationPanel({
   const [searchLevel, setSearchLevel] =
     useState<EnglishLevel>("B1");
   const [searchTitle, setSearchTitle] = useState("");
+  const [searchCategory, setSearchCategory] = useState("all");
   const [showHqImage, setShowHqImage] = useState(false);
   const [shareError, setShareError] = useState<string | null>(null);
   const [hqZoom, setHqZoom] = useState(1);
@@ -498,10 +499,34 @@ export function InterpretationPanel({
     [intentions, englishLevel]
   );
 
-  const searchResults = useMemo(
-    () => searchLocalStories(searchLevel, searchTitle, language).filter(localStory => isStoryAvailable(localStory, sourceLanguage)),
-    [searchLevel, searchTitle, language, sourceLanguage]
+  const categoryStories = useMemo(
+    () => searchLocalStories(searchLevel, "", language).filter(localStory => isStoryAvailable(localStory, sourceLanguage)),
+    [searchLevel, language, sourceLanguage]
   );
+  const availableCategories = useMemo(
+    () => [...new Set(categoryStories.map(localStory => localStory.topic?.trim()).filter((topic): topic is string => Boolean(topic)))].sort((a, b) => a.localeCompare(b)),
+    [categoryStories]
+  );
+  const searchResults = useMemo(
+    () => searchLocalStories(searchLevel, searchTitle, language)
+      .filter(localStory => isStoryAvailable(localStory, sourceLanguage))
+      .filter(localStory => searchCategory === "all" || localStory.topic === searchCategory),
+    [searchLevel, searchTitle, searchCategory, language, sourceLanguage]
+  );
+  const categoryLabels: Record<string, Record<string, string>> = {
+    prayer: { "pt-BR": "Orações", "en-US": "Prayers", "es-ES": "Oraciones", "fr-FR": "Prières" },
+    family: { "pt-BR": "Família", "en-US": "Family", "es-ES": "Familia", "fr-FR": "Famille" },
+    "daily-life": { "pt-BR": "Cotidiano", "en-US": "Daily life", "es-ES": "Vida cotidiana", "fr-FR": "Vie quotidienne" },
+    work: { "pt-BR": "Trabalho", "en-US": "Work", "es-ES": "Trabajo", "fr-FR": "Travail" },
+    travel: { "pt-BR": "Viagem", "en-US": "Travel", "es-ES": "Viajes", "fr-FR": "Voyages" },
+    technology: { "pt-BR": "Tecnologia", "en-US": "Technology", "es-ES": "Tecnología", "fr-FR": "Technologie" },
+    friendship: { "pt-BR": "Amizade", "en-US": "Friendship", "es-ES": "Amistad", "fr-FR": "Amitié" },
+    surprise: { "pt-BR": "Surpresa", "en-US": "Surprise", "es-ES": "Sorpresa", "fr-FR": "Surprise" },
+    decision: { "pt-BR": "Decisão", "en-US": "Decision", "es-ES": "Decisión", "fr-FR": "Décision" }
+  };
+  const categoryLabel = (topic: string) => categoryLabels[topic]?.[language] ?? topic.replace(/[-_]/g, " ");
+  const categoryHeading = { "pt-BR": "Categoria", "en-US": "Category", "es-ES": "Categoría", "fr-FR": "Catégorie" }[language] ?? "Categoria";
+  const allCategoriesLabel = { "pt-BR": "Todas as categorias", "en-US": "All categories", "es-ES": "Todas las categorías", "fr-FR": "Toutes les catégories" }[language] ?? "Todas as categorias";
 
   useEffect(() => {
     setCopiedParagraphIndex(null);
@@ -1636,6 +1661,20 @@ export function InterpretationPanel({
             <option value="B2">B2</option>
             <option value="C1">C1</option>
             <option value="C2">C2</option>
+          </select>
+        </div>
+
+        <div className="field">
+          <label htmlFor="story-search-category">{categoryHeading}</label>
+          <select
+            id="story-search-category"
+            value={availableCategories.includes(searchCategory) ? searchCategory : "all"}
+            onChange={(event) => setSearchCategory(event.target.value)}
+          >
+            <option value="all">{allCategoriesLabel}</option>
+            {availableCategories.map(topic => (
+              <option key={topic} value={topic}>{categoryLabel(topic)}</option>
+            ))}
           </select>
         </div>
 
