@@ -73,3 +73,18 @@ export function copyPhrase(item:Phrase,start:number,duration:number,linkedToCue=
   return {...item,startSeconds:start,endSeconds:Math.min(end,duration),timelineLocked:false,linkedToCue,
     transitions:item.transitions?structuredClone(item.transitions):undefined};
 }
+
+// Duplicate only the timeline entry. Both occurrences point to the same media.
+export function duplicateBroll(items:VideoImageOverlay[],index:number,start:number,duration=Infinity){
+  const source=items[index];
+  if(items.filter(v=>v.timelineEnabled!==false).length>=20)
+    throw Error("Limite de 20 mídias na fita. Retire uma antes de duplicar.");
+  const copy={...structuredClone(source),startSeconds:start,timelineEnabled:true,timelineLocked:false};
+  if(!Number.isFinite(start)||!validTiming(copy,duration))
+    throw Error("A cópia ultrapassaria o fim do vídeo. Escolha um ponto anterior ou reduza a duração.");
+  const scene=copy.scene;
+  if(scene&&items.some(v=>v.timelineEnabled!==false&&v.scene&&
+    Math.abs(v.startSeconds+v.scene.offset-start-scene.offset)<.000001))
+    throw Error("Já existe uma cena comentada nesse instante. Escolha outro ponto.");
+  return [...items,copy];
+}

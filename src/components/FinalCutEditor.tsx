@@ -1,3 +1,4 @@
+import {BatchCaptions} from "./BatchCaptions";
 import {scenePlan} from "../../scripts/bej-scenes.mjs";
 import {useEditingTake} from "../features/recording/useEditingTake";
 import {SilenceSliders,SilenceTools,type Settings} from "./SilenceControls";
@@ -16,7 +17,7 @@ import { Speaker,videoBroll,Field,BrollProperties,BrollLock,TapeButton,LockIcon 
 import {EffectProperties} from "./EffectProperties";
 import {validateEffects,type VisualEffect} from "../../scripts/bej-effects.mjs";
 import {PhraseProperties} from "./PhraseProperties";
-import { copyPhrase,retimePhrase,ms,patchBroll,dragCue,dragTiming,validTiming,type Grip } from "./brollTiming";
+import { duplicateBroll,copyPhrase,retimePhrase,ms,patchBroll,dragCue,dragTiming,validTiming,type Grip } from "./brollTiming";
 import type { VideoImageOverlay } from "../services/videoProject";
 import { CompositionPreview } from "./CompositionPreview";
 import {LinkedControls,LinkedBar,type EditLink} from "./LinkedTransitions";
@@ -300,7 +301,23 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   const [picked,setPicked]=useState<number>();
   const [target,setTarget]=useState<Block>();
   const [markIndex,setMarkIndex]=useState<number>();
+  const [batch,setBatch]=useState<Set<number>>(new Set());
+  const [box,setBox]=useState<{left:number;top:number;width:number;height:number}>();
+  const marquee=useRef<{id:number;x:number;y:number;previous:Set<number>}|null>(null);
+  const [crosshair,setCrosshair]=useState(false);
+  useEffect(()=>{
+    const key=(e:KeyboardEvent)=>setCrosshair(e.shiftKey);
+    const reset=()=>setCrosshair(false);
+    window.addEventListener("keydown",key);window.addEventListener("keyup",key);window.addEventListener("blur",reset);
+    return ()=>{window.removeEventListener("keydown",key);window.removeEventListener("keyup",key);window.removeEventListener("blur",reset);};
+  },[]);
+  function clearBatch(){
+    const drag=marquee.current;
+    marquee.current=null;setBox(undefined);setBatch(new Set());
+    if(drag&&strip.current?.hasPointerCapture(drag.id))strip.current.releasePointerCapture(drag.id);
+  }
   function setSelected(id?:number){
+    if(id!==undefined&&batch.size)clearBatch();
     const block=id===undefined?undefined:model?.items[id];
     setTarget(block?.track===3||block?.linked||block?.phrase!==undefined?block:undefined);
     setPicked(id);setMarkIndex(id===undefined?undefined:model?.items[id]?.finalIndex);
@@ -319,7 +336,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   const editingImage=editing===undefined?undefined:images[editing];
   const properties=useRef<HTMLElement>(null);
   const [projectTab,setProjectTab]=useState(false);
-  const showProject=!active||projectTab;
+  const showProject=(!active&&!batch.size)||projectTab;
   useLayoutEffect(()=>setProjectTab(false),[editing,picked,cueIndex,markIndex,target]);
   useLayoutEffect(()=>{
     if(properties.current)properties.current.scrollTop=0;
@@ -436,6 +453,20 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     const c=to===undefined?undefined:after.correctedSubtitles?.[to];
     if(c&&(cueIndex===undefined||c.start!==project.correctedSubtitles?.[cueIndex]?.start||time<c.start||time>=c.end||audition))seek(c.start);
     notify("Revisão atualizada no Studio. Exporte o JSON para guardar as alterações.");
+  }
+  function duplicateMedia(index:number,atPlayhead:boolean){
+    const items=project?.imageOverlays;
+    if(!items?.[index]||draft||gesture.current)return;
+    const start=atPlayhead?time:ms(items[index].startSeconds+items[index].durationSeconds);
+    try{
+      const imageOverlays=duplicateBroll(items,index,start,duration);
+      review({imageOverlays});
+      setEditing(items.length);
+      setFilter(-1);setQuery("");setLimit(Math.max(80,(model?.items.length??0)+1));
+      seek(start);
+      notify("Nova ocorrência em "+clock(start)+". A mídia original foi mantida.");
+      requestAnimationFrame(()=>list.current?.querySelector('[aria-current="true"]')?.scrollIntoView({block:"nearest"}));
+    }catch(e){notify(message(e));}
   }
   function insertCue(range:Mark){
     const current=baseProject?.correctedSubtitles??[];
@@ -700,6 +731,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     const {past,future}=history.current;
     const change=(redo?future:past).pop();
     if(!change)return;
+    if(batch.size&&(!("review" in change)||change.before.correctedSubtitles?.length!==change.after.correctedSubtitles?.length))clearBatch();
     (redo?past:future).push(change);
     if("edges" in change){onEdges?.(redo?change.after:change.before);return;}
     if("marks" in change){
@@ -1061,6 +1093,19 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     }catch(e){notify(message(e));}finally{setBusy(false);}
   }
   useEffect(()=>{
+    function playbackKey(e:KeyboardEvent){
+      if(renderOpen||busy||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||
+         (e.key!==" "&&e.code!=="Space"))return;
+      const target=e.target;
+      if(!(target instanceof HTMLElement)||target.closest("dialog")!==strip.current?.closest("dialog"))return;
+      if(target.isContentEditable||target instanceof HTMLTextAreaElement||
+         (target instanceof HTMLInputElement&&!["range","checkbox","radio","color","button"].includes(target.type)))return;
+      e.preventDefault();
+      e.stopPropagation();
+      if(e.repeat)return;
+      if(expanded)revealControls();
+      toggle();
+    }
     function key(e:KeyboardEvent){
       if(renderOpen)return;
       if(expanded){
@@ -1072,12 +1117,15 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           e.preventDefault();
           buttons[index===0?1:index===1?0:e.shiftKey?1:0]?.focus();
         }
-        else if(e.key===" "){e.preventDefault();toggle();}
         else if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
           e.preventDefault();advance((e.key==="ArrowLeft"?-1:1)*(e.shiftKey?10:1));
         }
         return;
       }
+      if(e.key==="Escape"&&(batch.size||marquee.current)){
+        e.preventDefault();e.stopPropagation();clearBatch();return;
+      }
+      if(marquee.current){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z")e.preventDefault();return;}
       if(drawing||markDrag.current){
         if(e.key==="Escape"){e.preventDefault();e.stopPropagation();finishMark(true);notify("Marcação cancelada.");}
         return;
@@ -1113,10 +1161,9 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
       if(active?.finalIndex!==undefined&&e.key==="Delete"){
         e.preventDefault();e.stopPropagation();if(!e.repeat)editMark(active.finalIndex);return;
       }
-      if(original&&(e.ctrlKey||e.metaKey||e.altKey||![" ","ArrowLeft","ArrowRight"].includes(e.key)))return;
+      if(original&&(e.ctrlKey||e.metaKey||e.altKey||!["ArrowLeft","ArrowRight"].includes(e.key)))return;
       const k=e.key.toLowerCase();
       if(e.ctrlKey||e.metaKey){if(k!=="z")return;undo(e.shiftKey);}
-      else if(k===" ")toggle();
       else if(k==="arrowleft"||k==="arrowright")advance((k==="arrowleft"?-1:1)*(e.shiftKey?10:1));
       else if(k==="s")split();
       else if(k==="i")markIn();
@@ -1125,8 +1172,12 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
       else return;
       e.preventDefault();e.stopPropagation();
     }
+    window.addEventListener("keydown",playbackKey,true);
     window.addEventListener("keydown",key);
-    return ()=>window.removeEventListener("keydown",key);
+    return ()=>{
+      window.removeEventListener("keydown",playbackKey,true);
+      window.removeEventListener("keydown",key);
+    };
   });
 
   function position(x:number){
@@ -1197,6 +1248,45 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     }
   });
   const extraLane=bars.length&&model?.items.some(b=>b.track===7)?29:0;
+  function selectBatch(next:Set<number>){
+    setSelected(undefined);setCueIndex(undefined);setEditing(undefined);setProjectTab(false);
+    setBatch(next);
+  }
+  function updateBox(e:React.PointerEvent<HTMLDivElement>){
+    const drag=marquee.current;
+    if(!model||!drag||drag.id!==e.pointerId)return;
+    const rect=e.currentTarget.getBoundingClientRect();
+    const x=Math.max(0,Math.min(rect.width,e.clientX-rect.left));
+    const y=Math.max(model.offsets[0],Math.min(model.offsets[1],e.clientY-rect.top));
+    const left=Math.min(x,drag.x),right=Math.max(x,drag.x);
+    const top=Math.min(y,drag.y),bottom=Math.max(y,drag.y);
+    setBox({left,top,width:Math.max(2,right-left),height:Math.max(3,bottom-top)});
+    const next=new Set<number>();
+    for(const b of model.items){
+      if(b.track!==0||b.cue===undefined)continue;
+      const row=model.offsets[0]+b.row*29;
+      if(row<=bottom&&row+29>top&&b.start*scale<=right&&b.end*scale>=left)next.add(b.cue);
+    }
+    setBatch(next);
+  }
+  function startSelection(e:React.PointerEvent<HTMLDivElement>){
+    if(!model||drawing||e.button!==0||!e.isPrimary||gesture.current||cueDrag.current||markDrag.current||silenceDrag.current)return;
+    const rect=e.currentTarget.getBoundingClientRect(),y=e.clientY-rect.top;
+    const button=(e.target as HTMLElement).closest<HTMLElement>("[data-cue]");
+    if(e.shiftKey&&y>=model.offsets[0]&&y<model.offsets[1]){
+      e.preventDefault();e.stopPropagation();
+      marquee.current={id:e.pointerId,x:e.clientX-rect.left,y,previous:batch};
+      e.currentTarget.setPointerCapture(e.pointerId);
+      selectBatch(new Set());updateBox(e);
+    }else if(button&&(e.ctrlKey||e.metaKey)){
+      e.preventDefault();e.stopPropagation();
+      const index=Number(button.dataset.cue);
+      const next=new Set(batch);
+      if(cueIndex!==undefined)next.add(cueIndex);
+      if(next.has(index))next.delete(index);else next.add(index);
+      selectBatch(next);
+    }else if(batch.size)clearBatch();
+  }
   const stripHeight=model?model.height+extraLane:undefined;
   const tick=[.05,.1,.2,.5,1,2,5,10,15,30,60,120,300,600].find(s=>s*scale>=94)??1200;
   const tiles=Array.from({length:Math.ceil(width/84)+1},(_,i)=>Math.floor(left/84)+i);
@@ -1226,7 +1316,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           {tracks.map(([name],i)=><option key={name} value={i}>{name}</option>)}
         </select>
         {matches.slice(0,limit).map(({item,id})=><div key={id} className="fc-entry-row" data-off={item.offTape}>
-          <button className="fc-entry" aria-current={id===selected}
+          <button className="fc-entry" aria-current={id===selected} data-batch={item.cue!==undefined&&batch.has(item.cue)||undefined}
           style={{borderLeftColor:item.color??tracks[item.track][1]}} onClick={()=>pick(item,id)}>
           <small>{item.offTape?"Fora da fita":clock(item.start)} · {tracks[item.track][0]}
             {item.isExample&&<strong style={{marginLeft:6,padding:"1px 5px",borderRadius:4,background:"#f4cf72",color:"#192537"}}>Exemplo</strong>}
@@ -1264,7 +1354,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
       </div>
       {model&&<aside ref={properties} aria-label="Propriedades">
         <div className="fc-property-tabs" role="group" aria-label="Exibir propriedades">
-          <button aria-pressed={!showProject} disabled={!active} onClick={()=>setProjectTab(false)}>Elemento</button>
+          <button aria-pressed={!showProject} disabled={!active&&!batch.size} onClick={()=>setProjectTab(false)}>Elemento</button>
           <button aria-pressed={showProject} onClick={()=>setProjectTab(true)}>Projeto</button>
           <button type="button" className="fc-sidebar-toggle" title={panelLabel} aria-label={panelLabel}
             aria-expanded={widePanel} onClick={()=>{
@@ -1278,7 +1368,13 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           </button>
         </div>
         <div hidden={showProject}>
-        {active&&<>{active.cue===undefined&&<strong style={{color:active.color??tracks[active.track][1]}}>{tracks[active.track][0]}</strong>}
+        {batch.size>0&&project&&<BatchCaptions rows={(project.correctedSubtitles??[]).filter((_,i)=>batch.has(i))}
+          clear={clearBatch} change={(patch,group)=>{
+            const cues=project.correctedSubtitles??[];
+            const correctedSubtitles=cues.map((cue,i)=>batch.has(i)&&!cue.timelineLocked?{...cue,...(typeof patch==="function"?patch(cue):patch)}:cue);
+            review({correctedSubtitles},undefined,group);
+          }}/>}
+        {!batch.size&&active&&<>{active.cue===undefined&&<strong style={{color:active.color??tracks[active.track][1]}}>{tracks[active.track][0]}</strong>}
           {timeLock(active)}
           {active.phrase!==undefined&&phrases[active.phrase]?<PhraseProperties key={"phrase-"+active.phrase}
             item={phrases[active.phrase]} duration={duration} notify={notify}
@@ -1348,6 +1444,10 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
             }}>Remover zoom</button>:<div className="fc-asset" key={"asset"+active.overlay}>{picture(active.file!)}{active.label}
               <BrollLock item={images[active.overlay]} index={active.overlay} toggle={()=>toggleLock(active.overlay!)}/>
               <TapeButton item={images[active.overlay]} index={active.overlay} toggle={()=>toggleTape(active.overlay!)}/>
+            </div>}
+            {active.track===1&&<div className="fc-bar">
+              <button type="button" title="Criar logo após esta B-roll" onClick={()=>duplicateMedia(active.overlay!,false)}>Duplicar</button>
+              <button type="button" onClick={()=>duplicateMedia(active.overlay!,true)}>Duplicar na agulha</button>
             </div>}
             <MotionProperties key={"motion"+active.overlay} camera={active.track===6} item={images[active.overlay]}
               begin={()=>beginImage(active.overlay!)} finish={finishImage} notify={notify}
@@ -1545,13 +1645,14 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
       </div>)}
     </div>}
     <div ref={scroll} className="fc-scroll" onScroll={e=>setLeft(e.currentTarget.scrollLeft)}>
-      <div ref={strip} className="fc-strip" style={{width:width*zoom,height:stripHeight}}
+      <div ref={strip} className="fc-strip" data-crosshair={(crosshair||!!box)||undefined} onPointerDownCapture={startSelection} style={{width:width*zoom,height:stripHeight}}
         onPointerDown={e=>{
           const y=e.clientY-e.currentTarget.getBoundingClientRect().top;
           if(model&&y>=150&&active?.phrase===undefined&&active?.track!==8)setProjectTab(true);
           e.currentTarget.setPointerCapture(e.pointerId);scrub(e.clientX,y>24);
         }}
         onPointerMove={e=>{
+          if(marquee.current){updateBox(e);return;}
           if(markDrag.current)moveMark(e.pointerId,e.clientX);
           else if(silenceDrag.current)moveSilence(e.pointerId,e.clientX);
           else if(cueDrag.current)moveCue(e.pointerId,e.clientX);
@@ -1559,6 +1660,9 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           else if(e.currentTarget.hasPointerCapture(e.pointerId))scrub(e.clientX,false);
         }}
         onPointerUp={e=>{
+          if(marquee.current?.id===e.pointerId){
+            updateBox(e);marquee.current=null;setBox(undefined);return;
+          }
           if(markDrag.current?.id===e.pointerId){finishMark(false);return;}
           if(silenceDrag.current?.id===e.pointerId){finishSilence(false);return;}
           if(cueDrag.current?.id===e.pointerId){finishCue(false);return;}
@@ -1571,6 +1675,9 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           finishImage(false);
         }}
         onLostPointerCapture={e=>{
+          if(marquee.current?.id===e.pointerId){
+            setBatch(marquee.current.previous);marquee.current=null;setBox(undefined);return;
+          }
           if(markDrag.current?.id===e.pointerId)finishMark(true);
           if(silenceDrag.current?.id===e.pointerId)finishSilence(true);
           if(cueDrag.current?.id===e.pointerId)finishCue(true);
@@ -1588,6 +1695,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           onPointerDown={e=>beginMark(e)}/>}
         {model&&markDraft&&<div className="fc-mark" data-kind={drawing} style={{top:model.offsets[drawTrack]+2+(markDrag.current?.row??0)*29,
           left:markDraft.start*scale,width:(markDraft.end-markDraft.start)*scale}}/>}
+        {box&&<div className="fc-marquee" style={box}/>}
         {model&&bars.map(({key,...bar})=><TransitionBar key={key} {...bar} scale={scale} top={extraLane?model.offsets[8]:model.offsets[7]}/>)}
         {model?.items.map((item,id)=>{
           if(item.offTape||(hideSilences&&item.track===5))return null;
@@ -1603,8 +1711,8 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           }
           const fx=item.overlay===undefined?undefined:images[item.overlay].effects;
           const locked=isLocked(item);
-          return <button data-effect={item.track===8?item.overlay!-firstEffect:undefined} data-phrase={item.phrase} data-pattern={item.track===3||undefined} data-locked={locked||undefined} key={item.overlay===undefined?id:"broll-"+item.overlay} className="fc-block" data-transition={item.track===7?item.overlay!-firstTransition:undefined} data-zoom={item.track===6?item.overlay!-mediaCount:undefined} data-broll={item.overlay} data-cue={item.cue} data-final={item.finalIndex} aria-current={selected===id}
-            title={locked&&item.track===3?"Padrão travado":locked?"Tempos travados · "+item.label:item.label+" · "+clock(item.start)+" – "+clock(item.end)}
+          return <button data-effect={item.track===8?item.overlay!-firstEffect:undefined} data-phrase={item.phrase} data-pattern={item.track===3||undefined} data-locked={locked||undefined} key={item.overlay===undefined?id:"broll-"+item.overlay} className="fc-block" data-transition={item.track===7?item.overlay!-firstTransition:undefined} data-zoom={item.track===6?item.overlay!-mediaCount:undefined} data-broll={item.overlay} data-cue={item.cue} data-batch={item.cue!==undefined&&batch.has(item.cue)||undefined} data-final={item.finalIndex} aria-current={selected===id}
+            title={item.cue!==undefined?(locked?"Tempos travados · ":"")+item.label+" · "+clock(item.start)+" – "+clock(item.end)+" · Shift + arraste para selecionar várias legendas":locked&&item.track===3?"Padrão travado":locked?"Tempos travados · "+item.label:item.label+" · "+clock(item.start)+" – "+clock(item.end)}
             style={{top:model.offsets[item.track]+(item.track===8?extraLane:0)+2+item.row*29,left:x,width:Math.max(2,end-x),background:item.background??tracks[item.track][1]}}
             onPointerDown={e=>{
               e.stopPropagation();
@@ -1642,7 +1750,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
                 cueDrag.current={id:e.pointerId,index:item.cue,x:e.clientX,scale,time,grip:grip??"move",targets,
                   initial:baseProject!.correctedSubtitles![item.cue]};
               }else if(item.overlay!==undefined)beginImage(item.overlay,{id:e.pointerId,x:e.clientX,grip:grip??"move",targets,moved:false});
-            }} onClick={e=>{if(locked||(item.phrase===undefined&&item.track!==3&&item.overlay===undefined&&item.cue===undefined)||!e.detail)pick(item,id,true);}}>
+            }} onClick={e=>{if(item.cue!==undefined&&(e.ctrlKey||e.metaKey||e.shiftKey))return;if(locked||(item.phrase===undefined&&item.track!==3&&item.overlay===undefined&&item.cue===undefined)||!e.detail)pick(item,id,true);}}>
             {locked&&<LockIcon locked/>}
             {item.overlay!==undefined&&item.overlay<mediaCount&&<Speaker item={images[item.overlay]}/>}
             {fx&&<svg aria-label="Efeitos" style={{flex:"none",pointerEvents:"none"}} width="28" height="14" viewBox="0 0 28 14" stroke="currentColor" fill="none">
