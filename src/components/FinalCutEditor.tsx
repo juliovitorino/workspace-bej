@@ -1093,6 +1093,19 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     }catch(e){notify(message(e));}finally{setBusy(false);}
   }
   useEffect(()=>{
+    function playbackKey(e:KeyboardEvent){
+      if(renderOpen||busy||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||
+         (e.key!==" "&&e.code!=="Space"))return;
+      const target=e.target;
+      if(!(target instanceof HTMLElement)||target.closest("dialog")!==strip.current?.closest("dialog"))return;
+      if(target.isContentEditable||target instanceof HTMLTextAreaElement||
+         (target instanceof HTMLInputElement&&!["range","checkbox","radio","color","button"].includes(target.type)))return;
+      e.preventDefault();
+      e.stopPropagation();
+      if(e.repeat)return;
+      if(expanded)revealControls();
+      toggle();
+    }
     function key(e:KeyboardEvent){
       if(renderOpen)return;
       if(expanded){
@@ -1104,7 +1117,6 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           e.preventDefault();
           buttons[index===0?1:index===1?0:e.shiftKey?1:0]?.focus();
         }
-        else if(e.key===" "){e.preventDefault();toggle();}
         else if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
           e.preventDefault();advance((e.key==="ArrowLeft"?-1:1)*(e.shiftKey?10:1));
         }
@@ -1149,10 +1161,9 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
       if(active?.finalIndex!==undefined&&e.key==="Delete"){
         e.preventDefault();e.stopPropagation();if(!e.repeat)editMark(active.finalIndex);return;
       }
-      if(original&&(e.ctrlKey||e.metaKey||e.altKey||![" ","ArrowLeft","ArrowRight"].includes(e.key)))return;
+      if(original&&(e.ctrlKey||e.metaKey||e.altKey||!["ArrowLeft","ArrowRight"].includes(e.key)))return;
       const k=e.key.toLowerCase();
       if(e.ctrlKey||e.metaKey){if(k!=="z")return;undo(e.shiftKey);}
-      else if(k===" ")toggle();
       else if(k==="arrowleft"||k==="arrowright")advance((k==="arrowleft"?-1:1)*(e.shiftKey?10:1));
       else if(k==="s")split();
       else if(k==="i")markIn();
@@ -1161,8 +1172,12 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
       else return;
       e.preventDefault();e.stopPropagation();
     }
+    window.addEventListener("keydown",playbackKey,true);
     window.addEventListener("keydown",key);
-    return ()=>window.removeEventListener("keydown",key);
+    return ()=>{
+      window.removeEventListener("keydown",playbackKey,true);
+      window.removeEventListener("keydown",key);
+    };
   });
 
   function position(x:number){
