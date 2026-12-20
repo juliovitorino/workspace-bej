@@ -10,7 +10,7 @@ import {frameTimes} from "./bej-final-editor.mjs";
 
 test("Recortador local · limites, duração, áudio e limpeza",async t=>{
  const dir=mkdtempSync(join(tmpdir(),"test-bej-"));
- const server=createServer((req,res)=>clipRoute(req,res,(_req,out,path)=>out.end(readFileSync(path))));
+ const server=createServer((req,res)=>clipRoute(req,res,(_req,out,path)=>out.end(readFileSync(path)),dir));
  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
  t.after(()=>{server.close();rmSync(dir,{recursive:true,force:true});});
  const base="http://127.0.0.1:"+server.address().port+"/clips/";
@@ -28,10 +28,24 @@ test("Recortador local · limites, duração, áudio e limpeza",async t=>{
   assert.equal(peaks.length>0,!silent);
   assert.equal((await post(id+"/extract?first=8&end=8")).status,400);
   for(const [first,end] of [[7,24],[39,40]]){
-   const saved=await (await post(id+"/extract?first="+first+"&end="+end)).json();
+   const saved=await (await post(id+"/extract?name=a&first="+first+"&end="+end)).json();
    assert.ok(saved.ok,saved.error);
    const file=join(dir,"out.mp4");
    writeFileSync(file,Buffer.from(await (await fetch(base+id+"/download")).arrayBuffer()));
+   if(ext==="mp4"&&first===7){
+    const save=project=>post(id+"/broll?project="+encodeURIComponent(project));
+    assert.equal((await save("../other")).status,400);
+    const one=await (await save("video-a")).json();
+    assert.equal(one.filename,"bej-clip-a.mp4");
+    const path=join(dir,"video-a",one.filename);
+    assert.deepEqual(readFileSync(path),readFileSync(file));
+    writeFileSync(path,"original");
+    const two=await (await save("video-a")).json();
+    assert.equal(two.filename,"bej-clip-a-2.mp4");
+    assert.equal(readFileSync(path,"utf8"),"original");
+    assert.deepEqual(readFileSync(join(dir,"video-a",two.filename)),readFileSync(file));
+    assert.deepEqual((await (await fetch(base+"productions")).json()).folders,["video-a"]);
+   }
    const measured=await frameTimes(file);
    assert.equal(measured.length,end-first);
    assert.equal(measured[0],0);

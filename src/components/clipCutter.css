@@ -17,3 +17,7 @@
 .bej-clip small,.bej-clip p {color:#bed0ee}
 .bej-clip output,.bej-clip strong {font-variant-numeric:tabular-nums;color:#91efe4}
 .bej-clip [role=alert] {color:#ffa896}
+.bej-clip .clip-destination {border-top:1px solid #405575;padding-top:12px}
+.bej-clip .clip-destination label,.bej-clip .clip-destination span {min-width:0;flex:1 1 260px;overflow-wrap:anywhere}
+.bej-clip .clip-destination select {display:block;width:100%;margin-top:5px}
+.bej-clip .clip-saved {color:#91efe4;overflow-wrap:anywhere;margin:0}

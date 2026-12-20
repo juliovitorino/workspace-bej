@@ -28,7 +28,7 @@ function originalVideoPath(id,folder){
  if(existsSync(legacy))return legacy;
  // Shorts retain their original filename contract.
  if(!id.startsWith("video-")||!existsSync(folder))return legacy;
- const files=readdirSync(folder,{withFileTypes:true}).filter(e=>e.isFile()&&/\.(?:mov|mp4)$/i.test(e.name));
+ const files=readdirSync(folder,{withFileTypes:true}).filter(e=>e.isFile()&&!/^bej-clip-/i.test(e.name)&&/\.(?:mov|mp4)$/i.test(e.name));
  const exact=files.find(e=>e.name.toLowerCase()===(id+".mov").toLowerCase());
  if(exact)return join(folder,exact.name);
  const prefixed=files.filter(e=>e.name.toLowerCase().startsWith(id.slice(0,43).toLowerCase()));
@@ -892,7 +892,7 @@ const server=createServer(async(req,res)=>{
  if(req.method==="OPTIONS"){res.writeHead(origin&&allowed.has(origin)?204:403);res.end();return;}
  if(req.url?.startsWith("/clips/")){
   if(!allowed.has(origin)&&!(req.method==="GET"&&!origin)){res.writeHead(403);res.end();return;}
-  return clipRoute(req,res,streamVideo);
+  return clipRoute(req,res,streamVideo,videos);
  }
  if(req.method==="GET"&&(!origin||allowed.has(origin))){
   const url=new URL(req.url||"/","http://127.0.0.1:"+port);

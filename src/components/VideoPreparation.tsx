@@ -641,7 +641,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       if(event.key==="Escape"&&searchInput.current&&event.target===searchInput.current){
         event.preventDefault();event.stopImmediatePropagation();closeSearch();return;
       }
-      if (event.key === "Escape" && !brollPicker.current?.open && !phrasePicker.current?.open) { event.stopImmediatePropagation(); onClose(); }
+      if (event.key === "Escape" && !document.querySelector("dialog.bej-clip[open]") && !brollPicker.current?.open && !phrasePicker.current?.open) { event.stopImmediatePropagation(); onClose(); }
     };
     window.addEventListener("keydown", listener, true);
     return () => window.removeEventListener("keydown", listener, true);
@@ -1072,7 +1072,10 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       <article className="detail-panel" role="dialog" aria-modal="true" aria-label="Preparar vídeo" onMouseDown={event => event.stopPropagation()} style={{ maxWidth: "760px" }}>
         <button type="button" className="close-button" onClick={onClose} aria-label="Fechar">×</button>
         <h2>🎬 {horizontal ? "BEJ Video Studio — 16:9" : "Preparar vídeo"}</h2>
-        <ClipCutter/>
+        <ClipCutter project={intentionId} onSaved={()=>{
+          setOnlyUsedMedia(false);
+          void refreshImages();
+        }}/>
                 <style>{`
           .bej-studio-fold {border:1px solid #64748b;border-radius:8px;margin:0.85rem 0;overflow:hidden}
           .bej-studio-fold > summary {display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0.85rem 1rem;cursor:pointer;font-weight:700;list-style:none}

@@ -1,7 +1,7 @@
 import {randomUUID} from "node:crypto";
 import {execFile} from "node:child_process";
-import {createWriteStream,rmSync} from "node:fs";
-import {mkdtemp,rm} from "node:fs/promises";
+import {constants,createWriteStream,rmSync} from "node:fs";
+import {copyFile,lstat,mkdir,mkdtemp,readdir,rm,stat} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {pipeline} from "node:stream/promises";
@@ -79,11 +79,44 @@ async function extract(s,url){
   return {ok:true};
 }
 
-export async function clipRoute(req,res,streamVideo){
+const production=/^[a-z0-9][a-z0-9-]{0,199}$/i;
+async function destinations(root){
+  const entries=await readdir(root,{withFileTypes:true}).catch(e=>{
+    if(e.code==="ENOENT")return [];
+    throw e;
+  });
+  return entries.filter(e=>e.isDirectory()&&production.test(e.name)).map(e=>e.name).sort();
+}
+
+async function saveBroll(s,root,id){
+  if(!id||!production.test(id))throw Error("Selecione uma produção válida.");
+  const source=join(s.dir,"clip.mp4");
+  if((await stat(source)).size>500*1024**2)throw Error("O limite de uma B-roll é 500 MB. Reduza a seleção.");
+  await mkdir(root,{recursive:true});
+  const folder=join(root,id);
+  try{await mkdir(folder);}catch(e){if(e.code!=="EEXIST")throw e;}
+  if(!(await lstat(folder)).isDirectory())throw Error("Pasta da produção inválida.");
+  for(let i=1;i<=1000;i++){
+    const filename="bej-clip-"+s.name+(i===1?"":"-"+i)+".mp4";
+    if(filename.toLowerCase()===id.toLowerCase()+".mp4")continue;
+    try{
+      await copyFile(source,join(folder,filename),constants.COPYFILE_EXCL);
+      return {ok:true,filename};
+    }catch(e){if(e.code!=="EEXIST")throw e;}
+  }
+  throw Error("Escolha outro nome para o clipe.");
+}
+
+export async function clipRoute(req,res,streamVideo,videos){
   const url=new URL(req.url,"http://localhost");
   let session,owned=false,upload=false;
   const fail=(code,error)=>{res.writeHead(code);res.end(JSON.stringify({error}));};
   try{
+    if(req.method==="GET"&&url.pathname==="/clips/productions"){
+      res.setHeader("Cache-Control","no-store");
+      res.end(JSON.stringify({folders:await destinations(videos)}));
+      return;
+    }
     if(req.method==="POST"&&url.pathname==="/clips/open"){
       const size=Number(req.headers["content-length"]);
       if(!Number.isSafeInteger(size)||size<=0||size>maxBytes)return fail(413,"Use um vídeo local de até 2 GB.");
@@ -108,6 +141,12 @@ export async function clipRoute(req,res,streamVideo){
     if(req.method==="POST"&&action==="extract"){
       owned=session.busy=true;
       res.end(JSON.stringify(await extract(session,url)));
+      return;
+    }
+    if(req.method==="POST"&&action==="broll"&&session.ready){
+      owned=session.busy=true;
+      try{res.end(JSON.stringify(await saveBroll(session,videos,url.searchParams.get("project"))));}
+      catch(e){fail(400,e.code?"Não foi possível salvar a B-roll. Confira a pasta e o espaço em disco.":e.message);}
       return;
     }
     if(req.method==="GET"&&action==="download"&&session.ready){
