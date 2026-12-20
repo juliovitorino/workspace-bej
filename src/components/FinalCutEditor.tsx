@@ -894,12 +894,19 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   useEffect(()=>{
     const clip=sceneVideo.current;
     if(!clip||!insert?.scene)return;
-    const seconds=insert.scene.seconds;
+    const {seconds,speed=1,plays=1}=insert.scene;
+    let remaining=plays;
+    clip.playbackRate=speed;
+    clip.preservesPitch=true;
     clip.volume=(insert.audioVolume??100)/100;
     let raf=0;
     function tickScene(){
       if(!clip)return;
-      if(clip.currentTime>=seconds){finishScene();return;}
+      if(clip.ended||(!clip.paused&&!clip.seeking&&clip.currentTime>=seconds)){
+        if(--remaining===0){finishScene();return;}
+        clip.currentTime=0;
+        if(clip.paused)void clip.play().catch(()=>notify("Toque em reproduzir para continuar a cena."));
+      }
       raf=requestAnimationFrame(tickScene);
     }
     raf=requestAnimationFrame(tickScene);
@@ -1218,7 +1225,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
         onFocus={expanded?revealControls:undefined}>
       {project?<CompositionPreview insert={insert} scenePlayer={insert&&<video className="fc-overlay" playsInline
         style={{width:"100%",height:"100%",left:0,top:0,objectFit:intentionId.startsWith("video-")?"contain":"cover"}} ref={sceneVideo} src={mediaBase+encodeURIComponent(insert.filename)} muted={insert.audioMuted!==false}
-        onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={finishScene}
+        onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
         onError={()=>{notify("Mídia da cena indisponível.");finishScene();}}/>} duration={duration} project={{...project,transitionClips:[...project.transitionClips??[],...attached.filter(c=>!c.audioOnly)]}} horizontal={intentionId.startsWith("video-")}
         base={mediaBase} audioGain={transitionGain} time={time} playing={playing}
         enabled={composition} simulateEffects={simulateEffects} simulateTransitions={simulateTransitions} guides={guides} onToggle={toggle}>{player}</CompositionPreview>:player}

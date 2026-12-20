@@ -1,3 +1,4 @@
+import {sceneDuration} from "../../scripts/bej-scenes.mjs";
 import {effectCatalog,effectProtection,effectScopes} from "../../scripts/bej-effects.mjs";
 import {clipNames,transitionRanges,linkedSpans,type Side} from "../../scripts/bej-transitions.mjs";
 import {silencePlan,union,type SilenceDecision} from "../../scripts/bej-silence-plan.mjs";
@@ -109,7 +110,7 @@ export function buildTracks(p:TrackProject,duration:number,source:string,report?
         label:i.filename,file:i.filename,detail:"Fora da fita",offTape:true,row:0});
       continue;
     }
-    add(1,i.startSeconds,i.startSeconds+i.durationSeconds,i.scene?"❄ +"+i.scene.seconds+"s · "+i.filename:i.filename,
+    add(1,i.startSeconds,i.startSeconds+i.durationSeconds,i.scene?"❄ +"+Number(sceneDuration(i.scene).toFixed(3))+"s · "+i.filename:i.filename,
     [i.layout==="split"?"Tela dividida · "+(i.splitPercent??50)+"%":i.layout==="element"?"Elemento livre":"Sobreposição",
       i.protectFromSilenceCuts===false?"Sem proteção":"Protegido contra silêncios"].join(" · "),i.filename,index);
   }

@@ -18,9 +18,13 @@ export function sceneArgs(input,original,output,items,scenes,removed,horizontal,
   parts.push("["+id+"v]["+id+"a]");
   previous=end;
  }
- scenes.forEach(({at,index,seconds},i)=>{
+ // Each pass decodes independently so long clips need no in-memory frame buffer.
+ const passes=scenes.flatMap(point=>Array(items[point.index].scene.plays??1).fill(point));
+ passes.forEach(({at,index},i)=>{
   segment(sceneTime(at,removed,[]));
   const item=items[index],id="scene"+i;
+  const {seconds:source,speed=1}=item.scene;
+  const seconds=source/speed;
   const anchor=1+2*i,media=anchor+1;
   args.push("-ss",String(Math.max(0,at-frameDuration)),"-i",original,"-i",item.file);
   const size=2*Math.round(1920*item.splitPercent/200);
@@ -31,11 +35,11 @@ export function sceneArgs(input,original,output,items,scenes,removed,horizontal,
   const clock=",fps="+rate+",tpad=stop_mode=clone:stop_duration="+seconds+",trim=duration="+seconds+","+video;
   graph.push("["+anchor+":v]trim=end_frame=1,setpts=PTS-STARTPTS,scale="+camera+
     ":force_original_aspect_ratio=increase,crop="+camera+",tpad=stop_mode=clone:stop_duration="+seconds+clock+"[p"+i+"]",
-    "["+media+":v]trim=duration="+seconds+",setpts=PTS-STARTPTS,scale="+panel+
+    "["+media+":v]trim=duration="+source+",settb=AVTB,setpts=(PTS-STARTPTS)/"+speed+",scale="+panel+
     ":force_original_aspect_ratio="+fit+clock+"[b"+i+"]",
     (first?"[b"+i+"][p"+i+"]":"[p"+i+"][b"+i+"]")+(horizontal?"hstack":"vstack")+"=shortest=1,"+video+"["+id+"v]");
   const sound=item.sceneAudio&&item.audioMuted===false
-    ?"["+media+":a]asetpts=PTS-STARTPTS,"+audio+",volume="+((item.audioVolume??100)/100)+",apad"
+    ?"["+media+":a]asetpts=PTS-STARTPTS,"+audio+",atrim=duration="+source+",apad=pad_dur=0.1,atempo="+speed+",volume="+((item.audioVolume??100)/100)+",apad"
     :"anullsrc=r=48000:cl=stereo,"+audio;
   graph.push(sound+",atrim=duration="+seconds+"["+id+"a]");
   parts.push("["+id+"v]["+id+"a]");

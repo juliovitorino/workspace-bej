@@ -41,3 +41,19 @@ test("Muted and silent scenes never reuse narration or require an absent audio s
   assert.ok(graph.includes("atrim=start=10,"));
  }
 });
+
+test("Repeated slow scene preserves source length and shifts the next cut once",()=>{
+ const scene={...item.scene,speed:.5,plays:3};
+ const copy=read({...item,scene});
+ assert.deepEqual(copy.scene,scene);
+ const plan=scenePlan([copy]);
+ assert.deepEqual(plan,[{index:0,at:10,seconds:30}]);
+ assert.equal(sceneTime(12,[],plan),42);
+ assert.deepEqual(sceneMarks([{start:9,end:11}],[],plan),[{start:9,end:10},{start:40,end:41}]);
+ const args=sceneArgs("a","b","c",[{...copy,file:"clip.mp4",sceneAudio:true,audioMuted:false}],plan,[],true,30);
+ const graph=args[args.indexOf("-filter_complex")+1];
+ assert.equal(graph.split("atempo=0.5").length-1,3);
+ assert.ok(graph.includes("concat=n=5:v=1:a=1"));
+ for(const bad of [{speed:0},{speed:"1"},{plays:6},{plays:1.5},{plays:0}])
+  assert.throws(()=>read({...item,scene:{...scene,...bad}}));
+});
