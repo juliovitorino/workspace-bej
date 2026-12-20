@@ -17,10 +17,3 @@
 .bej-clip small,.bej-clip p {color:#bed0ee}
 .bej-clip output,.bej-clip strong {font-variant-numeric:tabular-nums;color:#91efe4}
 .bej-clip [role=alert] {color:#ffa896}
-.bej-clip .clip-zoom {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.bej-clip .clip-zoom button {min-width:40px;min-height:40px;font-variant-numeric:tabular-nums}
-.bej-clip .clip-zoom button:nth-of-type(2) {min-width:84px}
-@media (max-width:520px) {
-  .bej-clip .clip-zoom {order:1;width:100%;justify-content:center}
-  .bej-clip .clip-zoom small {flex-basis:100%;text-align:center}
-}

@@ -186,12 +186,8 @@ function Cutter({close}:{close:()=>void}){
           <i style={{left:percent(times[cursor])}}/>
         </div>
         <div><small>{clock(view)}</small>
-          <div className="clip-zoom" role="group" aria-label="Zoom de tempo">
-            <small>{media.audio?"Forma de onda":"Sem áudio"}</small>
-            <button type="button" aria-label="Diminuir zoom" disabled={zoom===1} onClick={()=>setZoom(z=>Math.max(1,z/2))}>−</button>
-            <button type="button" title="Ajustar à janela" aria-label={`Zoom ${zoom}×. Ajustar à janela`} onClick={()=>setZoom(1)}>{zoom}×</button>
-            <button type="button" aria-label="Aumentar zoom" disabled={zoom===1024} onClick={()=>setZoom(z=>Math.min(1024,z*2))}>+</button>
-          </div>
+          <label>{media.audio?"Forma de onda":"Sem áudio"} <select aria-label="Zoom" value={zoom} onChange={e=>setZoom(+e.target.value)}>
+            {[1,2,5,10,25,50].map(z=><option value={z} key={z}>{z}×</option>)}</select></label>
           <small>{clock(view+span)}</small></div>
         <div><button onClick={()=>mark(cursor,true)}>Marcar início (I)</button>
           <button onClick={()=>seek(start)}>{clock(times[start])}</button>
