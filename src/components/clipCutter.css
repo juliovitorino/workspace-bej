@@ -21,3 +21,8 @@
 .bej-clip .clip-destination label,.bej-clip .clip-destination span {min-width:0;flex:1 1 260px;overflow-wrap:anywhere}
 .bej-clip .clip-destination select {display:block;width:100%;margin-top:5px}
 .bej-clip .clip-saved {color:#91efe4;overflow-wrap:anywhere;margin:0}
+.bej-clip .clip-list {display:grid;gap:6px;max-height:25dvh;overflow:auto}
+.bej-clip .clip-list button {text-align:left;overflow-wrap:anywhere}
+.bej-clip .clip-list small {display:block;font-weight:400;margin-top:3px}
+.bej-clip .clip-list button[aria-pressed=true] {border-color:#91efe4;background:#224354}
+.bej-clip input[type=search] {flex:1;min-width:min(100%,230px)}

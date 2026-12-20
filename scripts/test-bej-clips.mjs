@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {createServer} from "node:http";
-import {mkdtempSync,writeFileSync,readFileSync,rmSync} from "node:fs";
+import {mkdirSync,mkdtempSync,writeFileSync,readFileSync,rmSync} from "node:fs";
 import {join} from "node:path";
 import {tmpdir} from "node:os";
 import {clipRoute} from "./bej-clips.mjs";
@@ -56,4 +56,28 @@ test("Recortador local · limites, duração, áudio e limpeza",async t=>{
   await post(id+"/close");
   assert.equal((await fetch(base+id+"/download")).status,404);
  }
+});
+
+test("Biblioteca local · busca, prévia e cópia independente entre produções",async t=>{
+ const root=mkdtempSync(join(tmpdir(),"library-bej-"));
+ const server=createServer((req,res)=>clipRoute(req,res,(_req,out,path)=>out.end(readFileSync(path)),root));
+ await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+ t.after(()=>{server.close();rmSync(root,{recursive:true,force:true});});
+ const base="http://127.0.0.1:"+server.address().port+"/clips/library";
+ const folder=join(root,"origem"),filename="bej-clip-coulda.mp4";
+ mkdirSync(folder);
+ writeFileSync(join(folder,filename),"exemplo");
+ writeFileSync(join(folder,"origem.mp4"),"principal");
+ const list=await (await fetch(base)).json();
+ assert.deepEqual(list.clips,[{project:"origem",filename}]);
+ const url=base+"?source=origem&filename="+filename;
+ assert.equal(await (await fetch(url)).text(),"exemplo");
+ const copy=id=>fetch(url+"&project="+id,{method:"POST"});
+ for(const id of ["origem","../pasta"])assert.equal((await copy(id)).status,400);
+ assert.equal((await fetch(base+"?source=origem&filename=origem.mp4")).status,400);
+ assert.equal((await fetch(base+"?source=..&filename="+filename)).status,400);
+ assert.equal((await (await copy("destino")).json()).filename,filename);
+ assert.equal((await (await copy("destino")).json()).filename,"bej-clip-coulda-2.mp4");
+ rmSync(folder,{recursive:true});
+ assert.equal(readFileSync(join(root,"destino",filename),"utf8"),"exemplo");
 });

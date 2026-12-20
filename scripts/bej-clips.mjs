@@ -89,15 +89,32 @@ async function destinations(root){
 }
 
 async function saveBroll(s,root,id){
+  return copyBroll(join(s.dir,"clip.mp4"),s.name,root,id);
+}
+
+const clipPattern=/^bej-clip-([a-zA-Z0-9_-]{1,120})[.]mp4$/;
+async function library(root,folders){
+  const clips=[];
+  for(const project of folders){
+    const entries=await readdir(join(root,project),{withFileTypes:true});
+    for(const entry of entries){
+      if(entry.isFile()&&clipPattern.test(entry.name)&&entry.name.toLowerCase()!==project.toLowerCase()+".mp4")
+        clips.push({project,filename:entry.name});
+    }
+  }
+  return clips.sort((a,b)=>a.filename.localeCompare(b.filename));
+}
+
+async function copyBroll(source,name,root,id){
   if(!id||!production.test(id))throw Error("Selecione uma produção válida.");
-  const source=join(s.dir,"clip.mp4");
+
   if((await stat(source)).size>500*1024**2)throw Error("O limite de uma B-roll é 500 MB. Reduza a seleção.");
   await mkdir(root,{recursive:true});
   const folder=join(root,id);
   try{await mkdir(folder);}catch(e){if(e.code!=="EEXIST")throw e;}
   if(!(await lstat(folder)).isDirectory())throw Error("Pasta da produção inválida.");
   for(let i=1;i<=1000;i++){
-    const filename="bej-clip-"+s.name+(i===1?"":"-"+i)+".mp4";
+    const filename="bej-clip-"+name.slice(0,110)+(i===1?"":"-"+i)+".mp4";
     if(filename.toLowerCase()===id.toLowerCase()+".mp4")continue;
     try{
       await copyFile(source,join(folder,filename),constants.COPYFILE_EXCL);
@@ -112,6 +129,26 @@ export async function clipRoute(req,res,streamVideo,videos){
   let session,owned=false,upload=false;
   const fail=(code,error)=>{res.writeHead(code);res.end(JSON.stringify({error}));};
   try{
+    if(url.pathname==="/clips/library"){
+      res.setHeader("Cache-Control","no-store");
+      const folders=await destinations(videos);
+      const project=url.searchParams.get("source"),filename=url.searchParams.get("filename");
+      if(req.method==="GET"&&!project){
+        res.end(JSON.stringify({folders,clips:await library(videos,folders)}));
+        return;
+      }
+      if(!folders.includes(project)||!filename||!clipPattern.test(filename)||
+         filename.toLowerCase()===project.toLowerCase()+".mp4")return fail(400,"Clipe inválido.");
+      const source=join(videos,project,filename);
+      if(!(await lstat(source).catch(()=>null))?.isFile())return fail(404,"Clipe indisponível. Atualize a biblioteca.");
+      if(req.method==="GET")return streamVideo(req,res,source);
+      if(req.method!=="POST")return fail(405,"Método inválido.");
+      const id=url.searchParams.get("project");
+      if(id?.toLowerCase()===project.toLowerCase())return fail(400,"O clipe já está nesta produção.");
+      const result=await copyBroll(source,filename.slice(9,-4),videos,id);
+      res.end(JSON.stringify(result));
+      return;
+    }
     if(req.method==="GET"&&url.pathname==="/clips/productions"){
       res.setHeader("Cache-Control","no-store");
       res.end(JSON.stringify({folders:await destinations(videos)}));

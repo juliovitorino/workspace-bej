@@ -25,6 +25,7 @@ function release(id:string){
 
 type Destination={project?:string;onSaved?:()=>void};
 export function ClipCutter(props:Destination){
+  const [library,setLibrary]=useState(false);
   const [open,setOpen]=useState(false);
   return <>
     <button type="button" className="secondary-button" onClick={()=>setOpen(true)}>
@@ -32,6 +33,12 @@ export function ClipCutter(props:Destination){
         <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8 8 13 13M8 16 21 3"/>
       </svg> Recortar clipe
     </button>
+    <button type="button" className="secondary-button" onClick={()=>setLibrary(true)}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <rect x="3" y="7" width="18" height="14" rx="2"/><path d="M5 3h14M10 11l5 3-5 3z"/>
+      </svg> Biblioteca de clipes
+    </button>
+    {library&&createPortal(<ClipLibrary {...props} close={()=>setLibrary(false)}/>,document.body)}
     {open&&createPortal(<Cutter {...props} close={()=>setOpen(false)}/>,document.body)}
   </>;
 }
@@ -238,5 +245,88 @@ function Cutter({close,project,onSaved}:Destination & {close:()=>void}){
         <small>Velocidade e loop afetam apenas a prévia. Salvar como B-roll preserva arquivos existentes.</small>
       </fieldset>
     </>}
+  </dialog>;
+}
+
+type Clip={project:string;filename:string};
+function ClipLibrary({project,onSaved,close}:Destination & {close:()=>void}){
+  const dialog=useRef<HTMLDialogElement>(null);
+  const [folders,setFolders]=useState<string[]>([]);
+  const [clips,setClips]=useState<Clip[]>([]);
+  const [destination,setDestination]=useState(project??"");
+  const [filter,setFilter]=useState("");
+  const [selected,setSelected]=useState<Clip>();
+  const [refresh,setRefresh]=useState(0);
+  const [loading,setLoading]=useState(true);
+  const [saving,setSaving]=useState(false);
+  const [error,setError]=useState("");
+  const [saved,setSaved]=useState("");
+  useEffect(()=>{
+    const el=dialog.current!;
+    el.showModal();
+    return ()=>el.close();
+  },[]);
+  useEffect(()=>{
+    const ctrl=new AbortController();
+    setLoading(true);setError("");setSelected(undefined);setSaved("");
+    fetch(server+"library",{signal:ctrl.signal}).then(async response=>{
+      const data=await response.json();
+      if(!response.ok||!Array.isArray(data.clips))throw Error();
+      setClips(data.clips);setFolders(data.folders);
+    }).catch(()=>{
+      if(!ctrl.signal.aborted)setError("Não foi possível abrir a biblioteca. Reinicie npm run studio e atualize a lista.");
+    }).finally(()=>{if(!ctrl.signal.aborted)setLoading(false);});
+    return ()=>ctrl.abort();
+  },[refresh]);
+  const results=clips.filter(c=>(c.filename+" "+c.project).toLowerCase().includes(filter.trim().toLowerCase()));
+  const query=selected?new URLSearchParams({source:selected.project,filename:selected.filename}).toString():"";
+  const same=selected?.project===destination;
+  async function copy(){
+    setSaving(true);setError("");
+    try{
+      const result=await post("library?"+query+"&project="+encodeURIComponent(destination),new AbortController().signal);
+      setSaved(result.filename);
+      setClips(prev=>[...prev,{project:destination,filename:result.filename}]);
+      onSaved?.();
+    }catch(e){setError(e instanceof TypeError?"Confira o servidor local do Studio.":String((e as Error).message));}
+    finally{setSaving(false);}
+  }
+  return <dialog className="bej-clip" aria-labelledby="library-title" ref={dialog}
+    onCancel={e=>{if(saving)e.preventDefault();else close();}}
+    onMouseDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()}>
+    <header><h2 id="library-title">Biblioteca de clipes</h2>
+      <button type="button" disabled={saving} onClick={close}>Fechar</button></header>
+    <p>Clipes locais salvos como B-roll nas pastas de produção. A cópia mantém o original.</p>
+    <fieldset disabled={saving}>
+      <div><input type="search" aria-label="Buscar clipes" placeholder="Nome do clipe ou produção" value={filter}
+        onChange={e=>{setFilter(e.target.value);setSelected(undefined);setSaved("");}}/>
+        <button type="button" disabled={loading} onClick={()=>setRefresh(n=>n+1)}>Atualizar lista</button></div>
+      {loading?<p role="status">Buscando clipes…</p>:<>
+        <section className="clip-list" aria-label="Clipes disponíveis">
+          {results.map(c=><button type="button" key={c.project+"/"+c.filename} aria-pressed={selected===c}
+            onClick={()=>{setSelected(c);setSaved("");setError("");}}>
+            {c.filename.slice(9,-4)}<small>{c.project}</small>
+          </button>)}
+          {!results.length&&!error&&<p>{clips.length?"Nenhum resultado.":"Use Salvar como B-roll no recortador para incluir seu primeiro clipe."}</p>}
+        </section>
+        {selected&&<>
+          <video key={query} controls playsInline preload="metadata" src={server+"library?"+query}
+            onError={()=>setError("Prévia indisponível. Atualize a lista de clipes.")}/>
+          <div className="clip-destination">
+            {project?<span>Produção atual · <code>videos/{project}/</code></span>:
+              <label>Produção de destino<select value={destination} onChange={e=>{setDestination(e.target.value);setSaved("");}}>
+                <option value="">Selecione uma produção</option>
+                {folders.map(id=><option key={id}>{id}</option>)}
+              </select></label>}
+            {same?<strong>Já disponível nesta produção</strong>:
+              <button type="button" disabled={!destination||!!saved} onClick={()=>void copy()}>
+                {saving?"Copiando…":"Copiar como B-roll"}
+              </button>}
+          </div>
+          {saved&&<p role="status" className="clip-saved">✓ Cópia salva em <code>videos/{destination}/{saved}</code></p>}
+        </>}
+      </>}
+      {error&&<p role="alert">{error}</p>}
+    </fieldset>
   </dialog>;
 }
