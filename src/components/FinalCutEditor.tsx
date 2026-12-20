@@ -124,6 +124,11 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   const video=useRef<HTMLVideoElement>(null);
   const strip=useRef<HTMLDivElement>(null);
   const scroll=useRef<HTMLDivElement>(null);
+  const sidebarKey="bej-visual-editor-sidebar-expanded";
+  const [widePanel,setWidePanel]=useState(()=>{
+    try{return original&&localStorage.getItem(sidebarKey)==="1";}catch{return false;}
+  });
+  const panelLabel=widePanel?"Recolher painel de propriedades":"Expandir painel de propriedades";
   const [width,setWidth]=useState(1),[left,setLeft]=useState(0),[zoom,setZoom]=useState(1);
   const [composition,setComposition]=useState(true);
   const [guides,setGuides]=useState(false);
@@ -1224,7 +1229,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
             void video.current!.play().catch(()=>notify("Não foi possível repetir a prévia."));
           }else if(loop){seek(selection?.startSeconds??0);toggle();}else setTime(duration);}}/>;
   return <>
-    <div className={original?"fc-view fc-project":"fc-view"}>
+    <div className={original?"fc-view fc-project":"fc-view"} data-sidebar={model&&widePanel?"expanded":undefined}>
       {model&&<aside ref={list} aria-label="Elementos do projeto">
         <strong>Elementos · {matches.length}</strong>
         <input aria-label="Buscar elementos" placeholder="Buscar texto ou arquivo" value={query}
@@ -1275,6 +1280,16 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
         <div className="fc-property-tabs" role="group" aria-label="Exibir propriedades">
           <button aria-pressed={!showProject} disabled={!active} onClick={()=>setProjectTab(false)}>Elemento</button>
           <button aria-pressed={showProject} onClick={()=>setProjectTab(true)}>Projeto</button>
+          <button type="button" className="fc-sidebar-toggle" title={panelLabel} aria-label={panelLabel}
+            aria-expanded={widePanel} onClick={()=>{
+              setWidePanel(!widePanel);
+              try{localStorage.setItem(sidebarKey,widePanel?"0":"1");}catch{/* Session only. */}
+            }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+              strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={widePanel?"M6 15l6-6 6 6":"M6 9l6 6 6-6"}/>
+            </svg>
+          </button>
         </div>
         <div hidden={showProject}>
         {active&&<>{active.cue===undefined&&<strong style={{color:active.color??tracks[active.track][1]}}>{tracks[active.track][0]}</strong>}
