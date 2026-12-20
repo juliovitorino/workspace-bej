@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {createServer} from "node:http";
-import {mkdirSync,mkdtempSync,writeFileSync,readFileSync,rmSync} from "node:fs";
+import {readdirSync,mkdirSync,mkdtempSync,writeFileSync,readFileSync,rmSync} from "node:fs";
 import {join} from "node:path";
 import {tmpdir} from "node:os";
-import {clipRoute} from "./bej-clips.mjs";
+import {clipRoute,mediaPath,linkedName} from "./bej-clips.mjs";
 import {frameTimes} from "./bej-final-editor.mjs";
 
 test("Recortador local · limites, duração, áudio e limpeza",async t=>{
@@ -96,4 +96,32 @@ test("Biblioteca local · busca, prévia e cópia independente entre produções
  assert.equal(await (await fetch(url)).text(),"exemplo");
  assert.equal((await (await copy("nova")).json()).filename,filename);
  assert.equal(readFileSync(join(root,"nova",filename),"utf8"),"exemplo");
+});
+
+test("Vínculo compartilhado · sem MP4 local, idempotente e protegido",async t=>{
+ const root=mkdtempSync(join(tmpdir(),"links-bej-"));
+ const server=createServer((req,res)=>clipRoute(req,res,null,root));
+ await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+ t.after(()=>{server.close();rmSync(root,{recursive:true,force:true});});
+ const base="http://127.0.0.1:"+server.address().port+"/clips/";
+ const source=join(root,"_clips","demo.mp4");
+ mkdirSync(join(root,"_clips"));
+ writeFileSync(source,"original");
+ const link=id=>fetch(base+"link?filename=demo.mp4&project="+id,{method:"POST"});
+ for(const id of ["_clips","../other"])assert.equal((await link(id)).status,400);
+ for(const id of ["first","first","second"]){
+  const result=await (await link(id)).json();
+  assert.equal(result.filename,"bej-link-demo.mp4");
+  const files=readdirSync(join(root,id));
+  assert.equal(files.length,1);
+  assert.equal(linkedName(files[0]),result.filename);
+  assert.equal(mediaPath(root,id,result.filename),source);
+ }
+ const scan=await (await fetch(base+"library",{method:"POST"})).json();
+ assert.deepEqual(scan.clips[0].links,["first","second"]);
+ assert.equal((await fetch(base+"library?filename=demo.mp4",{method:"DELETE"})).status,403);
+ assert.equal(readFileSync(source,"utf8"),"original");
+ rmSync(source);
+ assert.equal(mediaPath(root,"first","bej-link-demo.mp4"),null);
+ assert.equal((await link("third")).status,404);
 });

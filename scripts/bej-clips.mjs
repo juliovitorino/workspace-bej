@@ -1,7 +1,7 @@
 import {createHash,randomUUID} from "node:crypto";
 import {execFile} from "node:child_process";
-import {constants,createReadStream,createWriteStream,rmSync} from "node:fs";
-import {copyFile,lstat,mkdir,mkdtemp,readdir,rm,stat} from "node:fs/promises";
+import {constants,lstatSync,readFileSync,createReadStream,createWriteStream,rmSync} from "node:fs";
+import {copyFile,lstat,mkdir,mkdtemp,readdir,rm,stat,writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {pipeline} from "node:stream/promises";
@@ -90,6 +90,50 @@ async function destinations(root){
 
 const clipPattern=/^bej-clip-([a-zA-Z0-9_-]{1,120})[.]mp4$/;
 const archivePattern=/^[a-zA-Z0-9_-]{1,130}[.]mp4$/;
+const prefix="bej-link-";
+const marker=name=>"."+name+".json";
+const info=file=>lstatSync(file,{throwIfNoEntry:false});
+
+// A virtual MP4 name keeps existing timeline, export and audio interfaces intact.
+export function linkedName(entry){
+  if(!entry.startsWith("."+prefix)||!entry.endsWith(".json"))return;
+  const name=entry.slice(1,-5);
+  if(archivePattern.test(name.slice(prefix.length)))return name;
+}
+
+function hasLink(folder,name){
+  const path=join(folder,marker(name));
+  const file=info(path);
+  if(!file?.isFile()||file.size>1024)return false;
+  try{return JSON.parse(readFileSync(path,"utf8")).clip===name.slice(prefix.length);}
+  catch{return false;}
+}
+
+export function mediaPath(root,id,name){
+  const folder=join(root,id);
+  const local=join(folder,name);
+  if(!name.startsWith(prefix)||!archivePattern.test(name.slice(prefix.length))||!hasLink(folder,name))return local;
+  const library=join(root,"_clips");
+  const source=join(library,name.slice(prefix.length));
+  if(!info(library)?.isDirectory()||!info(source)?.isFile())return null;
+  return source;
+}
+
+async function linkClip(root,id,filename){
+  if(!id||!production.test(id))throw Error("Selecione uma produção válida.");
+  const folder=join(root,id);
+  try{await mkdir(folder);}catch(e){if(e.code!=="EEXIST")throw e;}
+  if(!(await lstat(folder)).isDirectory())throw Error("Pasta da produção inválida.");
+  const name=prefix+filename;
+  if(info(join(folder,name)))throw Error("Já existe uma mídia local com esse nome.");
+  try{
+    await writeFile(join(folder,marker(name)),JSON.stringify({clip:filename}),{flag:"wx"});
+  }catch(e){
+    if(e.code!=="EEXIST"||!hasLink(folder,name))throw Error("Não foi possível criar o vínculo.");
+  }
+  return {ok:true,filename:name};
+}
+
 const hashes=new Map();
 async function fingerprint(file){
   const info=await lstat(file);
@@ -141,9 +185,17 @@ function archive(root,task){
 
 async function library(root,folders,importClips){
   return archive(root,async(add,files)=>{
+    const linked=new Map();
     for(const project of folders){
       const entries=await readdir(join(root,project),{withFileTypes:true});
       for(const entry of entries){
+        const name=linkedName(entry.name);
+        if(name&&entry.isFile()&&hasLink(join(root,project),name)){
+          const file=name.slice(prefix.length);
+          if(!linked.has(file))linked.set(file,[]);
+          linked.get(file).push(project);
+          continue;
+        }
         const match=clipPattern.exec(entry.name);
         if(!entry.isFile()||!match||entry.name.toLowerCase()===project.toLowerCase()+".mp4")continue;
         const source=join(root,project,entry.name);
@@ -151,6 +203,9 @@ async function library(root,folders,importClips){
         if(!clip)continue;
         if(!clip.projects.includes(project))clip.projects.push(project);
       }
+    }
+    for(const clip of files.values()){
+      if(linked.has(clip.filename))clip.links=linked.get(clip.filename);
     }
     return [...files.values()].sort((a,b)=>a.filename.localeCompare(b.filename));
   });
@@ -180,7 +235,7 @@ export async function clipRoute(req,res,streamVideo,videos){
   let session,owned=false,upload=false;
   const fail=(code,error)=>{res.writeHead(code);res.end(JSON.stringify({error}));};
   try{
-    if(url.pathname==="/clips/library"){
+    if(url.pathname==="/clips/library"||url.pathname==="/clips/link"){
       res.setHeader("Cache-Control","no-store");
       const filename=url.searchParams.get("filename");
       if(req.method==="POST"&&!filename){
@@ -194,9 +249,12 @@ export async function clipRoute(req,res,streamVideo,videos){
       const source=join(folder,filename);
       if(!(await lstat(source).catch(()=>null))?.isFile())return fail(404,"Clipe indisponível. Atualize a biblioteca.");
       if(req.method==="GET")return streamVideo(req,res,source);
+      if(req.method==="DELETE")return fail(403,"Acervo protegido. O Studio não exclui os originais da biblioteca.");
       if(req.method!=="POST")return fail(405,"Método inválido.");
       const id=url.searchParams.get("project");
-      const result=await copyBroll(source,filename.slice(0,-4),videos,id);
+      const mode=url.pathname==="/clips/link"?"link":"copy";
+      if((await stat(source)).size>500*1024**2)return fail(413,"O limite de uma B-roll é 500 MB.");
+      const result=mode==="link"?await linkClip(videos,id,filename):await copyBroll(source,filename.slice(0,-4),videos,id);
       res.end(JSON.stringify(result));
       return;
     }

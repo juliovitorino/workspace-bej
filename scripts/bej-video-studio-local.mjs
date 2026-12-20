@@ -1,4 +1,4 @@
-import {clipRoute} from "./bej-clips.mjs";
+import {clipRoute,linkedName,mediaPath} from "./bej-clips.mjs";
 import {sceneFields,scenePlan,sceneMarks,sceneTime} from "./bej-scenes.mjs";
 import {sceneArgs} from "./bej-scene-render.mjs";
 import {splitWindows,splitFilter} from "./bej-split.mjs";
@@ -166,7 +166,8 @@ function validateImageOverlays(data){
       (item.protectFromSilenceCuts!==undefined&&typeof item.protectFromSilenceCuts!=="boolean")||
      (item.layout==="split"&&(!Number.isFinite(item.splitPercent)||item.splitPercent<20||item.splitPercent>80||!["top","bottom","left","right"].includes(item.splitPosition))))
    throw Error("Configuração inválida para imagem "+(index+1)+".");
-  const file=join(videos,data.intentionId,item.filename);
+  const file=mediaPath(videos,data.intentionId,item.filename);
+  if(!file)throw Error("Clipe vinculado indisponível. Restaure o original em videos/_clips/ para "+item.filename);
   if(!existsSync(file)||!statSync(file).isFile())throw Error("Imagem não encontrada: "+data.intentionId+"/"+item.filename);
   if(statSync(file).size>(/\.(mp4|mov|webm)$/i.test(item.filename)?500:20)*1024*1024)throw Error("Mídia excede o tamanho permitido: "+item.filename);
   return {...item,...sceneFields(item),...linkedFields(item),file,...(item.effects!==undefined?{effects:validateMotion(item.effects)}:{})};
@@ -832,7 +833,13 @@ const intentionFolder=/^[a-z0-9][a-z0-9-]{0,199}$/i;
 function listImages(intentionId){
  const folder=join(videos,intentionId);
  if(!existsSync(folder)||!statSync(folder).isDirectory())return [];
- return readdirSync(folder,{withFileTypes:true}).filter(entry=>entry.isFile()&&imageFilename.test(entry.name)&&join(folder,entry.name)!==originalVideoPath(intentionId,folder)&&!/^pilula-(?:intermediario|editado|teste|liberada-youtube)/i.test(entry.name)&&!/^\.pilula-/i.test(entry.name)).map(entry=>({name:entry.name})).sort((a,b)=>a.name.localeCompare(b.name));
+ const entries=readdirSync(folder,{withFileTypes:true});
+ const links=entries.filter(e=>e.isFile()).map(e=>linkedName(e.name)).filter(name=>{
+   if(!name)return false;
+   const path=mediaPath(videos,intentionId,name);
+   return path&&path!==join(folder,name);
+ }).map(name=>({name,linked:true}));
+ return entries.filter(entry=>entry.isFile()&&imageFilename.test(entry.name)&&join(folder,entry.name)!==originalVideoPath(intentionId,folder)&&!/^pilula-(?:intermediario|editado|teste|liberada-youtube)/i.test(entry.name)&&!/^\.pilula-/i.test(entry.name)).map(entry=>({name:entry.name})).concat(links).sort((a,b)=>a.name.localeCompare(b.name));
 }
 const DISK_MULTIPLIER=5;
 async function commandAvailable(command,args=["-version"]){
@@ -971,7 +978,8 @@ const server=createServer(async(req,res)=>{
    if(segments.length!==2||!intentionFolder.test(intentionId)||!name||!imageFilename.test(name)){
     res.writeHead(400);res.end(JSON.stringify({error:"Imagem ou intenção inválida."}));return;
    }
-   const file=join(videos,intentionId,name);
+   const file=mediaPath(videos,intentionId,name);
+   if(!file){res.writeHead(404);res.end(JSON.stringify({error:"Clipe vinculado indisponível."}));return;}
    if(!existsSync(file)||!statSync(file).isFile()){res.writeHead(404);res.end(JSON.stringify({error:"Imagem não encontrada."}));return;}
    const isVideo=/\.(mp4|mov|webm)$/i.test(name);
    if(statSync(file).size>(isVideo?500:20)*1024*1024){res.writeHead(413);res.end(JSON.stringify({error:"Mídia muito grande."}));return;}

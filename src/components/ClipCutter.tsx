@@ -254,7 +254,14 @@ function Cutter({close,project,onSaved}:Destination & {close:()=>void}){
   </dialog>;
 }
 
-type Clip={projects:string[];filename:string};
+export function ClipLinkIcon(){
+  return <svg role="img" aria-label="Clipe vinculado" width="19" height="19" viewBox="0 0 24 24"
+    fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{verticalAlign:"middle"}}>
+    <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.8 1.8M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.8-1.8"/>
+  </svg>;
+}
+
+type Clip={links?:string[];projects:string[];filename:string};
 function ClipLibrary({project,onSaved,close}:Destination & {close:()=>void}){
   const dialog=useRef<HTMLDialogElement>(null);
   const [folders,setFolders]=useState<string[]>([]);
@@ -284,15 +291,18 @@ function ClipLibrary({project,onSaved,close}:Destination & {close:()=>void}){
     }).finally(()=>{if(!ctrl.signal.aborted)setLoading(false);});
     return ()=>ctrl.abort();
   },[refresh]);
-  const results=clips.filter(c=>(c.filename+" "+c.projects.join(" ")).toLowerCase().includes(filter.trim().toLowerCase()));
+  const results=clips.filter(c=>(c.filename+" "+[...c.projects,...c.links??[]].join(" ")).toLowerCase().includes(filter.trim().toLowerCase()));
   const query=selected?new URLSearchParams({filename:selected.filename}).toString():"";
   const same=selected?.projects.includes(destination);
-  async function copy(){
+  const linked=selected?.links?.includes(destination);
+  async function attach(mode:"copy"|"link"){
+    if(!selected||!destination)return;
     setSaving(true);setError("");
     try{
-      const result=await post("library?"+query+"&project="+encodeURIComponent(destination),new AbortController().signal);
-      setSaved(result.filename);
-      const updated={...selected!,projects:[...selected!.projects,destination]};
+      const result=await post((mode==="link"?"link?":"library?")+query+"&project="+encodeURIComponent(destination),new AbortController().signal);
+      setSaved(mode==="link"?"Vínculo criado com videos/_clips/"+selected.filename:"Cópia salva em videos/"+destination+"/"+result.filename);
+      const updated=mode==="link"?{...selected,links:[...selected.links??[],destination]}:
+        {...selected,projects:[...selected.projects,destination]};
       setClips(prev=>prev.map(c=>c===selected?updated:c));
       setSelected(updated);
       onSaved?.();
@@ -314,7 +324,8 @@ function ClipLibrary({project,onSaved,close}:Destination & {close:()=>void}){
         <section className="clip-list" aria-label="Clipes disponíveis">
           {results.map(c=><button type="button" key={c.filename} aria-pressed={selected===c}
             onClick={()=>{setSelected(c);setSaved("");setError("");}}>
-            {c.filename.slice(0,-4)}<small>{c.projects.join(" · ")||"Somente na biblioteca"}</small>
+            {c.filename.slice(0,-4)}<small>{c.projects.join(" · ")||(!c.links?.length&&"Somente na biblioteca")}
+              {!!c.links?.length&&<span style={{display:"block"}}><ClipLinkIcon/> {c.links.join(" · ")}</span>}</small>
           </button>)}
           {!results.length&&!error&&<p>{clips.length?"Nenhum resultado.":"Use Gerar MP4 no recortador para incluir seu primeiro clipe."}</p>}
         </section>
@@ -327,12 +338,16 @@ function ClipLibrary({project,onSaved,close}:Destination & {close:()=>void}){
                 <option value="">Selecione uma produção</option>
                 {folders.map(id=><option key={id}>{id}</option>)}
               </select></label>}
-            {same?<strong>Já disponível nesta produção</strong>:
-              <button type="button" disabled={!destination||!!saved} onClick={()=>void copy()}>
-                {saving?"Copiando…":"Copiar como B-roll"}
+            {linked?<strong><ClipLinkIcon/> Vinculado nesta produção</strong>:
+              <button type="button" className="primary-button" disabled={!destination} onClick={()=>void attach("link")}>
+                <ClipLinkIcon/> Vincular como B-roll
               </button>}
+            {same?<strong>Cópia local disponível</strong>:
+              <button type="button" disabled={!destination} onClick={()=>void attach("copy")}>Copiar como B-roll</button>}
           </div>
-          {saved&&<p role="status" className="clip-saved">✓ Cópia salva em <code>videos/{destination}/{saved}</code></p>}
+          <small>Vincular usa o MP4 original sem duplicá-lo. Copiar cria um arquivo independente.</small>
+          {!!selected.links?.length&&<p>Original protegido no Studio. Mantenha o arquivo em videos/_clips/ para as produções vinculadas.</p>}
+          {saved&&<p role="status" className="clip-saved">✓ {saved}</p>}
         </>}
       </>}
       {error&&<p role="alert">{error}</p>}

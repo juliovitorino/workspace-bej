@@ -1,4 +1,4 @@
-import {ClipCutter} from "./ClipCutter";
+import {ClipCutter,ClipLinkIcon} from "./ClipCutter";
 import {useEditingTake} from "../features/recording/useEditingTake";
 import {SilenceSliders} from "./SilenceControls";
 import {CaptionMargins} from "./CaptionMargins";
@@ -647,13 +647,15 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     return () => window.removeEventListener("keydown", listener, true);
   }, [onClose,editorOpen]);
 
+  const [linkedMedia,setLinkedMedia]=useState(new Set<string>());
   async function refreshImages() {
     setImagesLoading(true);
     setImageLibraryError("");
     try {
       const response = await fetch("http://127.0.0.1:4789/images?intentionId=" + encodeURIComponent(intentionId));
-      const data: { ok?: boolean; images?: { name: string }[]; error?: string } = await response.json();
+      const data: { ok?: boolean; images?: { name: string; linked?: boolean }[]; error?: string } = await response.json();
       if (!response.ok || !data.ok || !Array.isArray(data.images)) throw new Error(data.error || "Falha ao listar imagens.");
+      setLinkedMedia(new Set(data.images.filter(image=>image.linked).map(image=>image.name)));
       setLocalImages(data.images.map(image => image.name));
     } catch {
       setLocalImages([]);
@@ -1306,7 +1308,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "1rem" }}>
             {visibleMedia.map(name => <div key={name} style={{ width: "140px", border: "1px solid #888", borderRadius: "8px", padding: "0.5rem" }}>
               {/\.(mp4|mov|webm)$/i.test(name) ? <div style={{height:"100px",display:"grid",placeItems:"center",fontSize:"2rem"}} aria-label="Arquivo de vídeo">🎬</div> : <img src={"http://127.0.0.1:4789/images/" + encodeURIComponent(intentionId) + "/" + encodeURIComponent(name)} alt={name} loading="lazy" style={{ width: "100%", height: "100px", objectFit: "contain" }} />}
-              <p style={{ overflowWrap: "anywhere", fontSize: "0.8rem" }}>{name}</p>
+              <p style={{ overflowWrap: "anywhere", fontSize: "0.8rem" }}>{linkedMedia.has(name)&&<ClipLinkIcon/>} {name}</p>
               {mediaUseCounts.has(name)&&<div style={{marginBottom:"0.5rem"}}><small style={{display:"inline-block",borderRadius:"6px",padding:"0.18rem 0.4rem",background:"#14532d",color:"#dcfce7"}}>✓ Em uso · {mediaUseCounts.get(name)}×</small></div>}
               <button type="button" className="secondary-button" onClick={() => addOverlay(name)}>+ Usar</button>
                {/\.(png|mp4|mov|webm)$/i.test(name) && <button type="button" className="secondary-button" onClick={() => addOverlay(name, true)} style={{marginTop:"0.4rem"}}>+ Pos(X,Y)</button>}
@@ -1332,7 +1334,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               <button type="button" aria-expanded={row.open} aria-controls={"broll-"+row.id} onClick={()=>toggleBrollRow(index)}
                 style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",gap:"0.5rem",padding:"0.75rem 0",background:"transparent",color:"inherit",border:0,textAlign:"left",cursor:"pointer"}}>
                 <span style={{minWidth:0,overflowWrap:"anywhere",whiteSpace:"normal"}}>
-                  <strong>{index+1}. {overlay.filename}</strong>
+                  <strong>{index+1}. {linkedMedia.has(overlay.filename)&&<ClipLinkIcon/>} {overlay.filename}</strong>
                   <small style={{display:"block",marginTop:"0.25rem"}}>{overlay.timelineEnabled===false&&"Fora da fita · "}Início {formatTimelineTime(overlay.startSeconds)} · Duração {overlay.durationSeconds} s</small>
                   {!localImages.includes(overlay.filename)&&<small>Verifique se a mídia existe neste computador.</small>}
                 </span>
