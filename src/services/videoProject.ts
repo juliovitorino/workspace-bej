@@ -183,7 +183,7 @@ export function toVideoProject(value: unknown): VideoProject {
     imageOverlays: Array.isArray(p.imageOverlays) ? p.imageOverlays.map((value: unknown) => {
       if (!value || typeof value !== "object") throw new Error("Imagem inválida");
       const image = value as Partial<VideoImageOverlay>;
-      if (typeof image.filename !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._ -]{0,199}\.(png|jpe?g|mp4|mov|webm)$/i.test(image.filename) ||
+      if (typeof image.filename !== "string" || !/^[\p{L}\p{Nd}][\p{L}\p{M}\p{Nd}._ ()-]{0,199}\.(png|jpe?g|mp4|mov|webm)$/iu.test(image.filename) ||
           !Number.isFinite(image.startSeconds) || image.startSeconds! < 0 ||
           !Number.isFinite(image.durationSeconds) || image.durationSeconds! <= 0 || image.durationSeconds! > 600 ||
           !["top", "center", "bottom"].includes(image.position ?? "") ||

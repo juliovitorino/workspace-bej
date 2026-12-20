@@ -36,7 +36,7 @@ export function ClipCutter(props:Destination){
     <button type="button" className="secondary-button" onClick={()=>setLibrary(true)}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
         <rect x="3" y="7" width="18" height="14" rx="2"/><path d="M5 3h14M10 11l5 3-5 3z"/>
-      </svg> Biblioteca de clipes
+      </svg> Biblioteca de mídias compartilhadas
     </button>
     {library&&createPortal(<ClipLibrary {...props} close={()=>setLibrary(false)}/>,document.body)}
     {open&&createPortal(<Cutter {...props} close={()=>setOpen(false)}/>,document.body)}
@@ -169,7 +169,7 @@ function Cutter({close,project,onSaved}:Destination & {close:()=>void}){
           setSaved(result.filename);
           onSaved?.();
         }else{
-          setBusy("Salvando na biblioteca de clipes…");
+          setBusy("Salvando na biblioteca de mídias compartilhadas…");
           const result=await post(media.id+"/archive",task.signal);
           setArchived(result.filename);
         }
@@ -232,7 +232,7 @@ function Cutter({close,project,onSaved}:Destination & {close:()=>void}){
           <label><input type="checkbox" checked={loop} onChange={e=>setLoop(e.target.checked)}/> Repetir em loop</label>
           <button onClick={()=>play(true)}>Reproduzir seleção</button></div>
         <div><strong>{clock(times[end]-times[first])} · {end-first} quadros</strong>
-          <input aria-label="Nome do clipe" value={name} onChange={e=>{setName(e.target.value);setArchived("");setReady(false);setSaved("");}}/>
+          <input aria-label="Nome da mídia" value={name} onChange={e=>{setName(e.target.value);setArchived("");setReady(false);setSaved("");}}/>
           {!archived&&<button disabled={!name.trim()} onClick={()=>void run()}>Gerar MP4</button>}
           {ready&&<a href={server+media.id+"/download"} download>Baixar MP4</a>}</div>
         {archived&&<p role="status" className="clip-saved">✓ MP4 na biblioteca · <code>videos/_clips/{archived}</code></p>}
@@ -312,26 +312,30 @@ function ClipLibrary({project,onSaved,close}:Destination & {close:()=>void}){
   return <dialog className="bej-clip" aria-labelledby="library-title" ref={dialog}
     onCancel={e=>{if(saving)e.preventDefault();else close();}}
     onMouseDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()}>
-    <header><h2 id="library-title">Biblioteca de clipes</h2>
+    <header><h2 id="library-title">Biblioteca de mídias compartilhadas</h2>
       <button type="button" disabled={saving} onClick={close}>Fechar</button></header>
-    <p>Acervo local em <code>videos/_clips/</code>. Use Importar das produções para incluir também os recortes salvos apenas como B-roll.</p>
+    <p>Copie arquivos WebM, MP4, MOV, PNG ou JPG/JPEG para <code>videos/_clips/</code> e clique em Atualizar lista. Use Importar das produções para incluir também os recortes salvos apenas como B-roll.</p>
     <fieldset disabled={saving}>
-      <div><input type="search" aria-label="Buscar clipes" placeholder="Nome do clipe ou produção" value={filter}
+      <div><input type="search" aria-label="Buscar mídias" placeholder="Nome da mídia ou produção" value={filter}
         onChange={e=>{setFilter(e.target.value);setSelected(undefined);setSaved("");}}/>
         <button type="button" disabled={loading} onClick={()=>setRefresh({importClips:false})}>Atualizar lista</button>
         <button type="button" disabled={loading} onClick={()=>setRefresh({importClips:true})}>Importar das produções</button></div>
       {loading?<p role="status">Atualizando o acervo local…</p>:<>
-        <section className="clip-list" aria-label="Clipes disponíveis">
+        <section className="clip-list" aria-label="Mídias disponíveis">
           {results.map(c=><button type="button" key={c.filename} aria-pressed={selected===c}
             onClick={()=>{setSelected(c);setSaved("");setError("");}}>
-            {c.filename.slice(0,-4)}<small>{c.projects.join(" · ")||(!c.links?.length&&"Somente na biblioteca")}
+            {c.filename}<small>{c.projects.join(" · ")||(!c.links?.length&&"Somente na biblioteca")}
               {!!c.links?.length&&<span style={{display:"block"}}><ClipLinkIcon/> {c.links.join(" · ")}</span>}</small>
           </button>)}
-          {!results.length&&!error&&<p>{clips.length?"Nenhum resultado.":"Use Gerar MP4 no recortador para incluir seu primeiro clipe."}</p>}
+          {!results.length&&!error&&<p>{clips.length?"Nenhum resultado.":"Nenhuma mídia encontrada em videos/_clips/."}</p>}
         </section>
         {selected&&<>
-          <video key={query} controls playsInline preload="metadata" src={server+"library?"+query}
-            onError={()=>setError("Prévia indisponível. Atualize a lista de clipes.")}/>
+          {/\.(png|jpe?g)$/i.test(selected.filename)?
+            <img className="clip-preview" key={query} alt={selected.filename} src={server+"library?"+query}
+              onError={()=>setError("Prévia da imagem indisponível.")}/>:
+            <video className="clip-preview" key={query} controls playsInline preload="metadata" src={server+"library?"+query}
+              onError={()=>setError("Prévia indisponível. Verifique se o navegador aceita o formato do vídeo.")}/>}
+          {/\.(webm|png)$/i.test(selected.filename)&&<small>Para sobrepor uma CTA transparente, use + Pos(X,Y) no editor.</small>}
           <div className="clip-destination">
             {project?<span>Produção atual · <code>videos/{project}/</code></span>:
               <label>Produção de destino<select value={destination} onChange={e=>{setDestination(e.target.value);setSaved("");}}>
@@ -345,7 +349,7 @@ function ClipLibrary({project,onSaved,close}:Destination & {close:()=>void}){
             {same?<strong>Cópia local disponível</strong>:
               <button type="button" disabled={!destination} onClick={()=>void attach("copy")}>Copiar como B-roll</button>}
           </div>
-          <small>Vincular usa o MP4 original sem duplicá-lo. Copiar cria um arquivo independente.</small>
+          <small>Vincular usa o arquivo original sem duplicá-lo. Copiar cria um arquivo independente.</small>
           {!!selected.links?.length&&<p>Original protegido no Studio. Mantenha o arquivo em videos/_clips/ para as produções vinculadas.</p>}
           {saved&&<p role="status" className="clip-saved">✓ {saved}</p>}
         </>}

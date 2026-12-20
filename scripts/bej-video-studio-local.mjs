@@ -813,7 +813,9 @@ function readSilenceAnalysis(file,source){
 }
 function streamVideo(req,res,file){
    const size=statSync(file).size,range=req.headers.range;
-   res.setHeader("Content-Type",/\.webm$/i.test(file)?"video/webm":"video/mp4");
+   const mime=/\.png$/i.test(file)?"image/png":/\.jpe?g$/i.test(file)?"image/jpeg":
+     /\.mov$/i.test(file)?"video/quicktime":/\.webm$/i.test(file)?"video/webm":"video/mp4";
+   res.setHeader("Content-Type",mime);
    res.setHeader("Accept-Ranges","bytes");
    res.setHeader("Cache-Control","no-store");
    if(range){
@@ -829,7 +831,7 @@ function streamVideo(req,res,file){
     createReadStream(file).pipe(res);
    }
 }
-const imageFilename=/^[\p{L}\p{Nd}][\p{L}\p{M}\p{Nd}._ -]{0,199}\.(?:png|jpe?g|mp4|mov|webm)$/iu;
+const imageFilename=/^[\p{L}\p{Nd}][\p{L}\p{M}\p{Nd}._ ()-]{0,199}\.(?:png|jpe?g|mp4|mov|webm)$/iu;
 const intentionFolder=/^[a-z0-9][a-z0-9-]{0,199}$/i;
 function listImages(intentionId){
  const folder=join(videos,intentionId);
