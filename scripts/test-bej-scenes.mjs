@@ -57,3 +57,16 @@ test("Repeated slow scene preserves source length and shifts the next cut once",
  for(const bad of [{speed:0},{speed:"1"},{plays:6},{plays:1.5},{plays:0}])
   assert.throws(()=>read({...item,scene:{...scene,...bad}}));
 });
+
+import {duplicateBroll} from "../src/components/brollTiming.ts";
+test("B-roll duplicada mantém a mídia e separa os ajustes, inclusive de cenas travadas",()=>{
+ const source={...item,filename:"bej-link-demo.mp4",timelineLocked:true,scene:{...item.scene,plays:2,speed:.75}};
+ const [original,copy]=duplicateBroll([source],0,14,20);
+ assert.equal(original,source);
+ assert.deepEqual(copy,{...source,startSeconds:14,timelineLocked:false,timelineEnabled:true});
+ copy.scene.speed=1;
+ assert.equal(source.scene.speed,.75);
+ assert.throws(()=>duplicateBroll([source],0,15,20),/fim do vídeo/);
+ assert.throws(()=>duplicateBroll([source],0,8,20),/cena comentada/);
+ assert.throws(()=>duplicateBroll(Array(20).fill(source),0,14,20),/20 mídias/);
+});

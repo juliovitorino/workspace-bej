@@ -16,7 +16,7 @@ import { Speaker,videoBroll,Field,BrollProperties,BrollLock,TapeButton,LockIcon 
 import {EffectProperties} from "./EffectProperties";
 import {validateEffects,type VisualEffect} from "../../scripts/bej-effects.mjs";
 import {PhraseProperties} from "./PhraseProperties";
-import { copyPhrase,retimePhrase,ms,patchBroll,dragCue,dragTiming,validTiming,type Grip } from "./brollTiming";
+import { duplicateBroll,copyPhrase,retimePhrase,ms,patchBroll,dragCue,dragTiming,validTiming,type Grip } from "./brollTiming";
 import type { VideoImageOverlay } from "../services/videoProject";
 import { CompositionPreview } from "./CompositionPreview";
 import {LinkedControls,LinkedBar,type EditLink} from "./LinkedTransitions";
@@ -431,6 +431,20 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     const c=to===undefined?undefined:after.correctedSubtitles?.[to];
     if(c&&(cueIndex===undefined||c.start!==project.correctedSubtitles?.[cueIndex]?.start||time<c.start||time>=c.end||audition))seek(c.start);
     notify("Revisão atualizada no Studio. Exporte o JSON para guardar as alterações.");
+  }
+  function duplicateMedia(index:number,atPlayhead:boolean){
+    const items=project?.imageOverlays;
+    if(!items?.[index]||draft||gesture.current)return;
+    const start=atPlayhead?time:ms(items[index].startSeconds+items[index].durationSeconds);
+    try{
+      const imageOverlays=duplicateBroll(items,index,start,duration);
+      review({imageOverlays});
+      setEditing(items.length);
+      setFilter(-1);setQuery("");setLimit(Math.max(80,(model?.items.length??0)+1));
+      seek(start);
+      notify("Nova ocorrência em "+clock(start)+". A mídia original foi mantida.");
+      requestAnimationFrame(()=>list.current?.querySelector('[aria-current="true"]')?.scrollIntoView({block:"nearest"}));
+    }catch(e){notify(message(e));}
   }
   function insertCue(range:Mark){
     const current=baseProject?.correctedSubtitles??[];
@@ -1333,6 +1347,10 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
             }}>Remover zoom</button>:<div className="fc-asset" key={"asset"+active.overlay}>{picture(active.file!)}{active.label}
               <BrollLock item={images[active.overlay]} index={active.overlay} toggle={()=>toggleLock(active.overlay!)}/>
               <TapeButton item={images[active.overlay]} index={active.overlay} toggle={()=>toggleTape(active.overlay!)}/>
+            </div>}
+            {active.track===1&&<div className="fc-bar">
+              <button type="button" title="Criar logo após esta B-roll" onClick={()=>duplicateMedia(active.overlay!,false)}>Duplicar</button>
+              <button type="button" onClick={()=>duplicateMedia(active.overlay!,true)}>Duplicar na agulha</button>
             </div>}
             <MotionProperties key={"motion"+active.overlay} camera={active.track===6} item={images[active.overlay]}
               begin={()=>beginImage(active.overlay!)} finish={finishImage} notify={notify}
