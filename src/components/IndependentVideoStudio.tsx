@@ -1,3 +1,4 @@
+import {ClipCutter} from "./ClipCutter";
 import { useState } from "react";
 import { VideoPreparation } from "./VideoPreparation";
 
@@ -26,6 +27,7 @@ export function IndependentVideoStudio() {
   }
   return <section style={{padding:"1rem 0"}}>
     <h2>🎬 BEJ Video Studio — Vídeos 16:9</h2>
+    <ClipCutter/>
     <p>Produções horizontais independentes das intenções. O editor e o processamento local são compartilhados com as Pílulas.</p>
     <label htmlFor="independent-video-title">Tema do novo vídeo</label>
     <div style={{display:"flex",gap:"0.5rem",flexWrap:"wrap",margin:"0.5rem 0 1rem"}}>

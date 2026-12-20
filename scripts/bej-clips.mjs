@@ -1,0 +1,124 @@
+import {randomUUID} from "node:crypto";
+import {execFile} from "node:child_process";
+import {createWriteStream,rmSync} from "node:fs";
+import {mkdtemp,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {pipeline} from "node:stream/promises";
+import {promisify} from "node:util";
+import {frameTimes,waveform} from "./bej-final-editor.mjs";
+
+const execute=promisify(execFile);
+const sessions=new Map();
+const maxBytes=2*1024**3;
+const input=["-protocol_whitelist","file","-format_whitelist","mov,mp4,m4a,3gp,3g2,mj2,matroska,webm"];
+const encoder=["-v","error","-nostdin","-y",...input];
+// Without a packet duration the MP4 edit list can discard the last frame.
+// Disable reordered frames and keep original PTS deltas for VFR footage.
+const output=tail=>["-fps_mode","passthrough","-enc_time_base:v","1:1000000","-bf","0",
+  "-bsf:v","setts=duration="+Math.max(1,Math.round(tail*1000000)),"-c:v","libx264","-pix_fmt","yuv420p",
+  "-preset","veryfast","-c:a","aac","-movflags","+faststart"];
+const options={timeout:1800000,maxBuffer:4*1024*1024};
+function discard(session){
+  session.closed=true;
+  if(session.busy)return;
+  sessions.delete(session.id);
+  void rm(session.dir,{recursive:true,force:true,maxRetries:3}).catch(()=>{});
+}
+process.once("exit",()=>{
+  for(const s of sessions.values()){
+    try{rmSync(s.dir,{recursive:true,force:true});}catch{ /* A download may still own this file. */ }
+  }
+});
+setInterval(()=>{
+  for(const s of sessions.values())if(!s.busy&&Date.now()-s.used>3600000)discard(s);
+},60000).unref();
+
+async function probe(file){
+  const {stdout}=await execute("ffprobe",["-v","error",...input,"-show_entries","stream=codec_type,start_time,duration,avg_frame_rate","-of","json",file],options);
+  return JSON.parse(stdout).streams;
+}
+
+async function prepare(s){
+  const streams=await probe(s.file);
+  const video=streams.find(v=>v.codec_type==="video");
+  if(!video)throw Error("Escolha um arquivo com uma faixa de vídeo.");
+  const [n,d]=video.avg_frame_rate.split("/").map(Number);
+  const tail=n&&d?d/n:1/30;
+  s.audio=streams.some(v=>v.codec_type==="audio");
+  const start=Math.min(...streams.map(v=>Number(v.start_time)).filter(Number.isFinite));
+  s.offset=Number.isFinite(start)&&video.start_time?Number(video.start_time)-start:0;
+  const audio=s.audio?["-map","0:a:0","-af","asetpts=PTS-"+s.offset+"/TB,aresample=async=1:first_pts=0"]:[];
+  await execute("ffmpeg",[...encoder,"-i",s.file,"-map","0:v:0",...audio,
+    "-vf","setpts=PTS-STARTPTS,scale=854:854:force_original_aspect_ratio=decrease:force_divisible_by=2",
+    "-crf","23","-g","12",...output(tail),s.preview],options);
+  const [frames,meta,peaks]=await Promise.all([frameTimes(s.preview),probe(s.preview),s.audio?waveform(s.preview):[]]);
+  const duration=Number(video.duration)||Number(meta.find(v=>v.codec_type==="video")?.duration);
+  if(!Number.isFinite(duration)||duration<=frames.at(-1)||frames.some((t,i)=>i&&t<=frames[i-1]))
+    throw Error("Não foi possível determinar os limites dos quadros.");
+  s.frames=[...frames,duration];
+  return {id:s.id,frames:s.frames,peaks,audio:s.audio};
+}
+
+// The end boundary is exclusive. Decode the original to retain non-keyframe cuts.
+async function extract(s,url){
+  const value=name=>/^\d+$/.test(url.searchParams.get(name)??"")?Number(url.searchParams.get(name)):NaN;
+  const first=value("first"),end=value("end");
+  if(!(first>=0&&end>first&&end<s.frames.length))throw Error("Seleção de quadros inválida.");
+  const start=s.frames[first],length=s.frames[end]-start;
+  const audio=s.audio?["-map","0:a:0","-af","asetpts=PTS-"+s.offset+"/TB,aresample=async=1:first_pts=0,apad,atrim=start="+start+":duration="+length+",asetpts=PTS-STARTPTS"]:[];
+  const target=join(s.dir,"clip.mp4");
+  s.ready=false;
+  await execute("ffmpeg",[...encoder,"-i",s.file,"-map","0:v:0",...audio,
+    "-vf","trim=start_frame="+first+":end_frame="+end+",setpts=PTS-STARTPTS,pad=ceil(iw/2)*2:ceil(ih/2)*2",
+    "-crf","17","-b:a","192k",...output(s.frames[end]-s.frames[end-1]),target],options);
+  if((await frameTimes(target)).length!==end-first)throw Error("Quantidade de quadros divergente na exportação.");
+  s.name=(url.searchParams.get("name")||"clipe").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-zA-Z0-9_-]+/g,"-").slice(0,90)||"clipe";
+  s.ready=true;
+  return {ok:true};
+}
+
+export async function clipRoute(req,res,streamVideo){
+  const url=new URL(req.url,"http://localhost");
+  let session,owned=false,upload=false;
+  const fail=(code,error)=>{res.writeHead(code);res.end(JSON.stringify({error}));};
+  try{
+    if(req.method==="POST"&&url.pathname==="/clips/open"){
+      const size=Number(req.headers["content-length"]);
+      if(!Number.isSafeInteger(size)||size<=0||size>maxBytes)return fail(413,"Use um vídeo local de até 2 GB.");
+      if(sessions.size>=5)return fail(409,"Feche outro recortador antes de abrir um novo vídeo.");
+      const dir=await mkdtemp(join(tmpdir(),"bej-clip-"));
+      session={id:randomUUID(),file:join(dir,"input"),preview:join(dir,"preview.mp4"),dir,busy:true};
+      sessions.set(session.id,session);
+      owned=upload=true;
+      res.once("close",()=>{if(!res.writableFinished)discard(session);});
+      await pipeline(req,createWriteStream(session.file));
+      const result=await prepare(session);
+      if(!session.closed)res.end(JSON.stringify(result));
+      return;
+    }
+    const [, ,id,action]=url.pathname.split("/");
+    session=sessions.get(id);
+    if(!session||session.closed)return fail(404,"Sessão expirada. Abra o vídeo novamente.");
+    session.used=Date.now();
+    if(req.method==="POST"&&action==="close"){discard(session);res.end("{}");return;}
+    if(req.method==="GET"&&action==="preview")return streamVideo(req,res,session.preview);
+    if(session.busy)return fail(409,"Aguarde o processamento.");
+    if(req.method==="POST"&&action==="extract"){
+      owned=session.busy=true;
+      res.end(JSON.stringify(await extract(session,url)));
+      return;
+    }
+    if(req.method==="GET"&&action==="download"&&session.ready){
+      res.setHeader("Content-Disposition",'attachment; filename="'+session.name+'.mp4"');
+      return streamVideo(req,res,join(session.dir,"clip.mp4"));
+    }
+    fail(404,"Clipe indisponível.");
+  }catch(error){
+    if(upload&&session)discard(session);
+    if(!res.headersSent)fail(400,error.code?"Falha ao processar o vídeo. Confira o arquivo, o FFmpeg e o FFprobe.":error.message);
+  }finally{
+    if(owned){session.busy=false;session.used=Date.now();if(session.closed)discard(session);}
+  }
+}

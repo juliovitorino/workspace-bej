@@ -1,3 +1,4 @@
+import {clipRoute} from "./bej-clips.mjs";
 import {sceneFields,scenePlan,sceneMarks,sceneTime} from "./bej-scenes.mjs";
 import {sceneArgs} from "./bej-scene-render.mjs";
 import {splitWindows,splitFilter} from "./bej-split.mjs";
@@ -889,6 +890,10 @@ const server=createServer(async(req,res)=>{
  if(origin&&allowed.has(origin)){res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Access-Control-Allow-Methods","GET, POST, OPTIONS");res.setHeader("Access-Control-Allow-Headers","Content-Type");res.setHeader("Vary","Origin");}
  res.setHeader("Content-Type","application/json; charset=utf-8");
  if(req.method==="OPTIONS"){res.writeHead(origin&&allowed.has(origin)?204:403);res.end();return;}
+ if(req.url?.startsWith("/clips/")){
+  if(!allowed.has(origin)&&!(req.method==="GET"&&!origin)){res.writeHead(403);res.end();return;}
+  return clipRoute(req,res,streamVideo);
+ }
  if(req.method==="GET"&&(!origin||allowed.has(origin))){
   const url=new URL(req.url||"/","http://127.0.0.1:"+port);
   if(url.pathname==="/visual-progress"){

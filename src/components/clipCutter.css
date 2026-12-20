@@ -1,0 +1,19 @@
+.bej-clip {box-sizing:border-box;width:min(900px,96vw);max-height:94dvh;margin:auto;padding:18px;color:#e7efff;background:#121e32;border:1px solid #475f81;border-radius:18px}
+.bej-clip::backdrop {background:#030912dc}
+.bej-clip header,.bej-clip fieldset>div {display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.bej-clip h2 {margin:0;font-size:1.3rem}
+.bej-clip button,.bej-clip a,.bej-clip select,.bej-clip input:not([type=range],[type=checkbox]) {padding:9px 12px;border:1px solid #597292;border-radius:9px;color:inherit;background:#1e304b;max-width:100%;font:inherit;box-sizing:border-box}
+.bej-clip button,.bej-clip a {cursor:pointer;font-weight:600}
+.bej-clip button:disabled {opacity:.45;cursor:default}
+.bej-clip button.primary-button,.bej-clip a {color:#081831;background:#a5beff}
+.bej-clip video {display:block;width:100%;height:clamp(155px,32dvh,390px);margin:12px 0;background:black;border-radius:10px}
+.bej-clip fieldset {padding:0;margin:0;border:0;display:grid;gap:10px;min-width:0}
+.bej-clip input {accent-color:#8cbcff}
+.bej-clip input[type=range] {width:100%;margin:0;cursor:pointer}
+.bej-clip .clip-wave {position:relative;overflow:hidden;background:#071225;height:74px;cursor:crosshair}
+.bej-clip canvas,.bej-clip .clip-wave span,.bej-clip .clip-wave i {position:absolute;top:0;height:100%;width:100%}
+.bej-clip .clip-wave span {background:#92acff40;box-shadow:inset 2px 0 #92acff,inset -2px 0 #92acff}
+.bej-clip .clip-wave i {width:2px;background:#ffcc69}
+.bej-clip small,.bej-clip p {color:#bed0ee}
+.bej-clip output,.bej-clip strong {font-variant-numeric:tabular-nums;color:#91efe4}
+.bej-clip [role=alert] {color:#ffa896}
