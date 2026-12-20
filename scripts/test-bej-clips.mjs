@@ -37,7 +37,11 @@ test("Recortador local · limites, duração, áudio e limpeza",async t=>{
     assert.equal((await save("../other")).status,400);
     const one=await (await save("video-a")).json();
     assert.equal(one.filename,"bej-clip-a.mp4");
+    const scan=async()=>await (await post("library")).json();
+    assert.deepEqual((await scan()).clips,[]);
+    assert.equal((await (await post(id+"/archive")).json()).filename,"a.mp4");
     assert.deepEqual(readFileSync(join(dir,"_clips","a.mp4")),readFileSync(file));
+    assert.equal((await scan()).clips.length,1);
     const path=join(dir,"video-a",one.filename);
     assert.deepEqual(readFileSync(path),readFileSync(file));
     writeFileSync(path,"original");
@@ -70,7 +74,7 @@ test("Biblioteca local · busca, prévia e cópia independente entre produções
  writeFileSync(join(folder,filename),"exemplo");
  writeFileSync(join(folder,"origem.mp4"),"principal");
  const scan=async()=>await (await fetch(base,{method:"POST"})).json();
- const list=await scan();
+ const list=await (await fetch(base+"?import=1",{method:"POST"})).json();
  assert.deepEqual(list.clips,[{projects:["origem"],filename:"coulda.mp4"}]);
  assert.deepEqual(list.folders,["origem"]);
  const url=base+"?filename=coulda.mp4";
@@ -82,7 +86,7 @@ test("Biblioteca local · busca, prévia e cópia independente entre produções
  writeFileSync(join(folder,"bej-clip-alias.mp4"),"exemplo");
  assert.equal((await scan()).clips.length,1);
  writeFileSync(join(folder,filename),"outro");
- assert.equal((await scan()).clips.length,2);
+ assert.equal((await (await fetch(base+"?import=1",{method:"POST"})).json()).clips.length,2);
  assert.equal(readFileSync(join(root,"_clips","coulda-2.mp4"),"utf8"),"outro");
  rmSync(folder,{recursive:true});
  rmSync(join(root,"destino"),{recursive:true});

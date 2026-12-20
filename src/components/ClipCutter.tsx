@@ -56,6 +56,7 @@ function Cutter({close,project,onSaved}:Destination & {close:()=>void}){
   const [name,setName]=useState("");
   const [busy,setBusy]=useState("");
   const [error,setError]=useState("");
+  const [archived,setArchived]=useState("");
   const [ready,setReady]=useState(false);
   const [playing,setPlaying]=useState(false);
   const [loop,setLoop]=useState(true);
@@ -146,10 +147,10 @@ function Cutter({close,project,onSaved}:Destination & {close:()=>void}){
   async function run(file?:File,send=false){
     const task=new AbortController();
     request.current=task;
-    player.current?.pause();setPlaying(false);setError("");setSaved("");setSaving(send);
+    player.current?.pause();setPlaying(false);setError("");if(file||send)setSaved("");setSaving(!file);
     try{
       if(file){
-        setReady(false);setMedia(undefined);
+        setArchived("");setReady(false);setMedia(undefined);
         setBusy("Preparando prévia, quadros e forma de onda…");
         const next:Media=await post("open",task.signal,file);
         if(task.signal.aborted){release(next.id);return;}
@@ -167,6 +168,10 @@ function Cutter({close,project,onSaved}:Destination & {close:()=>void}){
           const result=await post(media.id+"/broll?"+new URLSearchParams({project:destination}),task.signal);
           setSaved(result.filename);
           onSaved?.();
+        }else{
+          setBusy("Salvando na biblioteca de clipes…");
+          const result=await post(media.id+"/archive",task.signal);
+          setArchived(result.filename);
         }
       }
     }catch(e){
@@ -176,7 +181,7 @@ function Cutter({close,project,onSaved}:Destination & {close:()=>void}){
   function mark(i:number,initial:boolean){
     if(initial){setStart(i);setStop(Math.max(i,stop));}
     else {setStop(i);setStart(Math.min(i,start));}
-    setReady(false);setSaved("");
+    setArchived("");setReady(false);setSaved("");
   }
   return <dialog className="bej-clip" aria-labelledby="clip-title" ref={dialog} onCancel={e=>{if(saving)e.preventDefault();else close();}}
     onMouseDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()}
@@ -223,13 +228,14 @@ function Cutter({close,project,onSaved}:Destination & {close:()=>void}){
           <button title="Ir ao último quadro incluído" onClick={()=>seek(stop)}>{clock(times[stop+1])}</button></div>
         <small>O quadro marcado no fim é incluído. Use ← e → para ajustar a agulha.</small>
         <div><label>Margem em cada lado · {margin} ms <input type="range" min={0} max={1000} step={10} value={margin}
-          onChange={e=>{setMargin(e.target.valueAsNumber);setReady(false);setSaved("");}}/></label>
+          onChange={e=>{setMargin(e.target.valueAsNumber);setArchived("");setReady(false);setSaved("");}}/></label>
           <label><input type="checkbox" checked={loop} onChange={e=>setLoop(e.target.checked)}/> Repetir em loop</label>
           <button onClick={()=>play(true)}>Reproduzir seleção</button></div>
         <div><strong>{clock(times[end]-times[first])} · {end-first} quadros</strong>
-          <input aria-label="Nome do clipe" value={name} onChange={e=>{setName(e.target.value);setReady(false);setSaved("");}}/>
-          {!ready&&<button disabled={!name.trim()} onClick={()=>void run()}>Gerar MP4</button>}
+          <input aria-label="Nome do clipe" value={name} onChange={e=>{setName(e.target.value);setArchived("");setReady(false);setSaved("");}}/>
+          {!archived&&<button disabled={!name.trim()} onClick={()=>void run()}>Gerar MP4</button>}
           {ready&&<a href={server+media.id+"/download"} download>Baixar MP4</a>}</div>
+        {archived&&<p role="status" className="clip-saved">✓ MP4 na biblioteca · <code>videos/_clips/{archived}</code></p>}
         <div className="clip-destination">
           {project?<span>Produção atual · <code>videos/{project}/</code></span>:
             <label>Produção de destino
@@ -242,7 +248,7 @@ function Cutter({close,project,onSaved}:Destination & {close:()=>void}){
             onClick={()=>void run(undefined,true)}>Salvar como B-roll</button>
         </div>
         {saved&&<p role="status" className="clip-saved">✓ B-roll salva em <code>videos/{destination}/{saved}</code></p>}
-        <small>Velocidade e loop afetam apenas a prévia. Salvar como B-roll guarda uma cópia em videos/_clips/ e preserva arquivos existentes.</small>
+        <small>Velocidade e loop afetam apenas a prévia. Gerar MP4 salva em videos/_clips/. Salvar como B-roll salva apenas na produção escolhida.</small>
       </fieldset>
     </>}
   </dialog>;
@@ -256,7 +262,7 @@ function ClipLibrary({project,onSaved,close}:Destination & {close:()=>void}){
   const [destination,setDestination]=useState(project??"");
   const [filter,setFilter]=useState("");
   const [selected,setSelected]=useState<Clip>();
-  const [refresh,setRefresh]=useState(0);
+  const [refresh,setRefresh]=useState({importClips:false});
   const [loading,setLoading]=useState(true);
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState("");
@@ -269,7 +275,7 @@ function ClipLibrary({project,onSaved,close}:Destination & {close:()=>void}){
   useEffect(()=>{
     const ctrl=new AbortController();
     setLoading(true);setError("");setSelected(undefined);setSaved("");
-    fetch(server+"library",{method:"POST",signal:ctrl.signal}).then(async response=>{
+    fetch(server+"library"+(refresh.importClips?"?import=1":""),{method:"POST",signal:ctrl.signal}).then(async response=>{
       const data=await response.json();
       if(!response.ok||!Array.isArray(data.clips))throw Error();
       setClips(data.clips);setFolders(data.folders);
@@ -298,18 +304,19 @@ function ClipLibrary({project,onSaved,close}:Destination & {close:()=>void}){
     onMouseDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()}>
     <header><h2 id="library-title">Biblioteca de clipes</h2>
       <button type="button" disabled={saving} onClick={close}>Fechar</button></header>
-    <p>Acervo local em <code>videos/_clips/</code>. Ao abrir ou atualizar, o Studio copia para cá os clipes das produções que ainda faltam.</p>
+    <p>Acervo local em <code>videos/_clips/</code>. Use Importar das produções para incluir também os recortes salvos apenas como B-roll.</p>
     <fieldset disabled={saving}>
       <div><input type="search" aria-label="Buscar clipes" placeholder="Nome do clipe ou produção" value={filter}
         onChange={e=>{setFilter(e.target.value);setSelected(undefined);setSaved("");}}/>
-        <button type="button" disabled={loading} onClick={()=>setRefresh(n=>n+1)}>Atualizar lista</button></div>
+        <button type="button" disabled={loading} onClick={()=>setRefresh({importClips:false})}>Atualizar lista</button>
+        <button type="button" disabled={loading} onClick={()=>setRefresh({importClips:true})}>Importar das produções</button></div>
       {loading?<p role="status">Atualizando o acervo local…</p>:<>
         <section className="clip-list" aria-label="Clipes disponíveis">
           {results.map(c=><button type="button" key={c.filename} aria-pressed={selected===c}
             onClick={()=>{setSelected(c);setSaved("");setError("");}}>
             {c.filename.slice(0,-4)}<small>{c.projects.join(" · ")||"Somente na biblioteca"}</small>
           </button>)}
-          {!results.length&&!error&&<p>{clips.length?"Nenhum resultado.":"Use Salvar como B-roll no recortador para incluir seu primeiro clipe."}</p>}
+          {!results.length&&!error&&<p>{clips.length?"Nenhum resultado.":"Use Gerar MP4 no recortador para incluir seu primeiro clipe."}</p>}
         </section>
         {selected&&<>
           <video key={query} controls playsInline preload="metadata" src={server+"library?"+query}
