@@ -1,3 +1,4 @@
+import {sceneDuration,sceneSpeeds,maxPlays} from "../../scripts/bej-scenes.mjs";
 import {useState} from "react";
 import type {VideoImageOverlay as Image} from "../services/videoProject";
 import {ms,parseBrollTime,validTiming} from "./brollTiming";
@@ -133,8 +134,21 @@ export function BrollProperties({playhead,hasAudio,camera,item:v,duration,horizo
               patch({scene:{...v.scene!,offset:Math.min(v.durationSeconds,ms(t-v.startSeconds))}}):notify("Escolha um ponto dentro da faixa do B-roll.")}/>
           {playhead!==undefined&&<button type="button" disabled={v.timelineLocked||playhead<v.startSeconds||playhead>v.startSeconds+v.durationSeconds}
             onClick={()=>patch({scene:{...v.scene!,offset:Math.min(v.durationSeconds,playhead-v.startSeconds)}})}>Usar posição da agulha</button>}
-          <Field label="Duração da cena (s)" value={String(v.scene.seconds)} disabled={v.timelineLocked}
+          <Field label="Trecho original (s)" value={String(v.scene.seconds)} disabled={v.timelineLocked}
             commit={n=>n>=.1&&n<=600?patch({scene:{...v.scene!,seconds:ms(n)}}):notify("Use de 0,1 a 600 segundos.")}/>
+          <label>Velocidade da cena
+            <select disabled={v.timelineLocked} value={v.scene.speed??1}
+              onChange={e=>patch({scene:{...v.scene!,speed:Number(e.target.value)}})}>
+              {sceneSpeeds.map(n=><option key={n} value={n}>{n.toLocaleString("pt-BR")}×</option>)}
+            </select>
+          </label>
+          <label>Reproduções totais
+            <select disabled={v.timelineLocked} value={v.scene.plays??1}
+              onChange={e=>patch({scene:{...v.scene!,plays:Number(e.target.value)}})}>
+              {Array.from({length:maxPlays},(_,i)=><option key={i} value={i+1}>{i+1}</option>)}
+            </select>
+          </label>
+          <output>Tempo acrescentado ao vídeo · {clock(sceneDuration(v.scene))}</output>
           <label><input type="checkbox" checked={v.scene.hold} onChange={e=>patch({scene:{...v.scene!,hold:e.target.checked}})}/> Manter último quadro até o fim da faixa</label>
           <small>O exemplo começa no início do arquivo. Sua fala e suas legendas voltam após a cena.</small>
         </>}

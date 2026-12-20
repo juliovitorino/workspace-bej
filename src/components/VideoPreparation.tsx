@@ -1,3 +1,4 @@
+import {ClipCutter,ClipLinkIcon} from "./ClipCutter";
 import {useEditingTake} from "../features/recording/useEditingTake";
 import {SilenceSliders} from "./SilenceControls";
 import {CaptionMargins} from "./CaptionMargins";
@@ -416,6 +417,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [timings,setTimings] = useState<{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}|null>(null);
   const [proposals, setProposals] = useState<CutProposal[]>([]);
   const [selections, setSelections] = useState<CutSelection[]>([]);
+  const passiveReview=useRef<SubtitleCue[]|null>(null);
   const [subtitleCues,setSubtitleCues] = useState<SubtitleCue[]>([]);
   const [searchOpen,setSearchOpen]=useState(false);
   const [subtitleQuery,setSubtitleQuery]=useState("");
@@ -640,19 +642,29 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       if(event.key==="Escape"&&searchInput.current&&event.target===searchInput.current){
         event.preventDefault();event.stopImmediatePropagation();closeSearch();return;
       }
-      if (event.key === "Escape" && !brollPicker.current?.open && !phrasePicker.current?.open) { event.stopImmediatePropagation(); onClose(); }
+      if (event.key === "Escape" && !document.querySelector("dialog.bej-clip[open]") && !brollPicker.current?.open && !phrasePicker.current?.open) { event.stopImmediatePropagation(); onClose(); }
     };
     window.addEventListener("keydown", listener, true);
     return () => window.removeEventListener("keydown", listener, true);
   }, [onClose,editorOpen]);
 
+  // A passive review is not an edit. Prefer the selected project, then
+  // recheck the disk when opening the editor, even after switching versions.
+  const savedCues=relevant.find(item=>item.id===selectedId)?.correctedSubtitles;
+  const activeReview=editingImportedSubtitles||subtitleHistory.current.undo.length>0||subtitleHistory.current.redo.length>0;
+  const projectCues=importedSubtitleReview??(savedCues?.length?savedCues:undefined);
+  const visualCues=activeReview?subtitleCues:projectCues??subtitleCues;
+  const recoverCaptions=!activeReview&&!projectCues&&(!subtitleCues.length||subtitleCues===passiveReview.current);
+
+  const [linkedMedia,setLinkedMedia]=useState(new Set<string>());
   async function refreshImages() {
     setImagesLoading(true);
     setImageLibraryError("");
     try {
       const response = await fetch("http://127.0.0.1:4789/images?intentionId=" + encodeURIComponent(intentionId));
-      const data: { ok?: boolean; images?: { name: string }[]; error?: string } = await response.json();
+      const data: { ok?: boolean; images?: { name: string; linked?: boolean }[]; error?: string } = await response.json();
       if (!response.ok || !data.ok || !Array.isArray(data.images)) throw new Error(data.error || "Falha ao listar imagens.");
+      setLinkedMedia(new Set(data.images.filter(image=>image.linked).map(image=>image.name)));
       setLocalImages(data.images.map(image => image.name));
     } catch {
       setLocalImages([]);
@@ -674,6 +686,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     fetch("http://127.0.0.1:4789/subtitle-review?intentionId="+encodeURIComponent(intentionId))
       .then(async response=>response.ok?response.json():null)
       .then(result=>{if(active&&result?.ok&&Array.isArray(result.cues)){
+        passiveReview.current=result.cues;
         setSubtitleCues(current=>current.length?current:result.cues);
         setSubtitlePreview("http://127.0.0.1:4789"+result.previewUrl);
         if(result.incompatible)setMessage("Há correções locais salvas, mas seus timestamps não coincidem com esta prévia. Elas foram preservadas no disco e não substituíram as legendas atuais.");
@@ -1071,6 +1084,10 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       <article className="detail-panel" role="dialog" aria-modal="true" aria-label="Preparar vídeo" onMouseDown={event => event.stopPropagation()} style={{ maxWidth: "760px" }}>
         <button type="button" className="close-button" onClick={onClose} aria-label="Fechar">×</button>
         <h2>🎬 {horizontal ? "BEJ Video Studio — 16:9" : "Preparar vídeo"}</h2>
+        <ClipCutter project={intentionId} onSaved={()=>{
+          setOnlyUsedMedia(false);
+          void refreshImages();
+        }}/>
                 <style>{`
           .bej-studio-fold {border:1px solid #64748b;border-radius:8px;margin:0.85rem 0;overflow:hidden}
           .bej-studio-fold > summary {display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0.85rem 1rem;cursor:pointer;font-weight:700;list-style:none}
@@ -1110,7 +1127,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
           <button type="button" className="secondary-button" disabled={generating||transcribingOriginal}
             onClick={()=>setEditorOpen("original")}>Abrir editor visual (experimental)</button>
-          {editorOpen==="original"&&<FinalCutEditor original onSettings={setSilenceSettings} onSkipSilences={setSkipSilenceCuts} onEdges={setEdgeFades} onMarks={setFinalMarks} intentionId={intentionId} onSilences={setSilenceReview} onArea={setSubtitleSafeArea} onImages={(images,clips,transitions,effects)=>{setVisualEffects(effects);setImageOverlays(images);setZoomClips(clips);setTransitionClips(transitions);}} onJson={exportJson}
+          {editorOpen==="original"&&<FinalCutEditor original recoverCaptions={recoverCaptions} transcript={originalTranscriptCues} onSettings={setSilenceSettings} onSkipSilences={setSkipSilenceCuts} onEdges={setEdgeFades} onMarks={setFinalMarks} intentionId={intentionId} onSilences={setSilenceReview} onArea={setSubtitleSafeArea} onImages={(images,clips,transitions,effects)=>{setVisualEffects(effects);setImageOverlays(images);setZoomClips(clips);setTransitionClips(transitions);}} onJson={exportJson}
             onReview={patch=>{
               if(patch.usagePattern!==undefined)setUsagePattern(patch.usagePattern);
               if(patch.usagePatternLocked!==undefined)setUsagePatternLocked(patch.usagePatternLocked);
@@ -1130,7 +1147,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               if(patch.imageOverlays)setImageOverlays(patch.imageOverlays);
             }}
             project={{title,script,subtitleSafeArea,visualEffects,transitionClips,zoomClips,imageOverlays,textOverlays,usagePatternLocked,usagePattern,usagePatternStart,usagePatternDuration,
-              correctedSubtitles:editingImportedSubtitles?subtitleCues:importedSubtitleReview??subtitleCues,
+              correctedSubtitles:recoverCaptions?[]:visualCues,
               edgeFades,finalMarks,timelineCuts,finalManualCuts,customCuts,silenceSettings,silenceReview,skipSilenceCuts,
               cuts:relevant.find(item=>item.id===selectedId)?.cuts,
               approved:proposals.flatMap(proposal=>{
@@ -1301,7 +1318,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "1rem" }}>
             {visibleMedia.map(name => <div key={name} style={{ width: "140px", border: "1px solid #888", borderRadius: "8px", padding: "0.5rem" }}>
               {/\.(mp4|mov|webm)$/i.test(name) ? <div style={{height:"100px",display:"grid",placeItems:"center",fontSize:"2rem"}} aria-label="Arquivo de vídeo">🎬</div> : <img src={"http://127.0.0.1:4789/images/" + encodeURIComponent(intentionId) + "/" + encodeURIComponent(name)} alt={name} loading="lazy" style={{ width: "100%", height: "100px", objectFit: "contain" }} />}
-              <p style={{ overflowWrap: "anywhere", fontSize: "0.8rem" }}>{name}</p>
+              <p style={{ overflowWrap: "anywhere", fontSize: "0.8rem" }}>{linkedMedia.has(name)&&<ClipLinkIcon/>} {name}</p>
               {mediaUseCounts.has(name)&&<div style={{marginBottom:"0.5rem"}}><small style={{display:"inline-block",borderRadius:"6px",padding:"0.18rem 0.4rem",background:"#14532d",color:"#dcfce7"}}>✓ Em uso · {mediaUseCounts.get(name)}×</small></div>}
               <button type="button" className="secondary-button" onClick={() => addOverlay(name)}>+ Usar</button>
                {/\.(png|mp4|mov|webm)$/i.test(name) && <button type="button" className="secondary-button" onClick={() => addOverlay(name, true)} style={{marginTop:"0.4rem"}}>+ Pos(X,Y)</button>}
@@ -1327,7 +1344,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               <button type="button" aria-expanded={row.open} aria-controls={"broll-"+row.id} onClick={()=>toggleBrollRow(index)}
                 style={{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",gap:"0.5rem",padding:"0.75rem 0",background:"transparent",color:"inherit",border:0,textAlign:"left",cursor:"pointer"}}>
                 <span style={{minWidth:0,overflowWrap:"anywhere",whiteSpace:"normal"}}>
-                  <strong>{index+1}. {overlay.filename}</strong>
+                  <strong>{index+1}. {linkedMedia.has(overlay.filename)&&<ClipLinkIcon/>} {overlay.filename}</strong>
                   <small style={{display:"block",marginTop:"0.25rem"}}>{overlay.timelineEnabled===false&&"Fora da fita · "}Início {formatTimelineTime(overlay.startSeconds)} · Duração {overlay.durationSeconds} s</small>
                   {!localImages.includes(overlay.filename)&&<small>Verifique se a mídia existe neste computador.</small>}
                 </span>

@@ -1,4 +1,7 @@
-export type Scene={offset:number;seconds:number;hold:boolean};
+export type Scene={offset:number;seconds:number;hold:boolean;speed?:number;plays?:number};
+export const sceneSpeeds:readonly number[];
+export const maxPlays:number;
+export function sceneDuration(scene:Scene):number;
 type Point={index:number;at:number;seconds:number};
 type Range={start:number;end:number};
 export function sceneFields(item:unknown):{scene?:Scene};

@@ -1,3 +1,5 @@
+import {editorCaptions} from "./bej-editor-captions.mjs";
+import {clipRoute,linkedName,mediaPath} from "./bej-clips.mjs";
 import {sceneFields,scenePlan,sceneMarks,sceneTime} from "./bej-scenes.mjs";
 import {sceneArgs} from "./bej-scene-render.mjs";
 import {splitWindows,splitFilter} from "./bej-split.mjs";
@@ -27,7 +29,7 @@ function originalVideoPath(id,folder){
  if(existsSync(legacy))return legacy;
  // Shorts retain their original filename contract.
  if(!id.startsWith("video-")||!existsSync(folder))return legacy;
- const files=readdirSync(folder,{withFileTypes:true}).filter(e=>e.isFile()&&/\.(?:mov|mp4)$/i.test(e.name));
+ const files=readdirSync(folder,{withFileTypes:true}).filter(e=>e.isFile()&&!/^bej-clip-/i.test(e.name)&&/\.(?:mov|mp4)$/i.test(e.name));
  const exact=files.find(e=>e.name.toLowerCase()===(id+".mov").toLowerCase());
  if(exact)return join(folder,exact.name);
  const prefixed=files.filter(e=>e.name.toLowerCase().startsWith(id.slice(0,43).toLowerCase()));
@@ -165,7 +167,8 @@ function validateImageOverlays(data){
       (item.protectFromSilenceCuts!==undefined&&typeof item.protectFromSilenceCuts!=="boolean")||
      (item.layout==="split"&&(!Number.isFinite(item.splitPercent)||item.splitPercent<20||item.splitPercent>80||!["top","bottom","left","right"].includes(item.splitPosition))))
    throw Error("Configuração inválida para imagem "+(index+1)+".");
-  const file=join(videos,data.intentionId,item.filename);
+  const file=mediaPath(videos,data.intentionId,item.filename);
+  if(!file)throw Error("Clipe vinculado indisponível. Restaure o original em videos/_clips/ para "+item.filename);
   if(!existsSync(file)||!statSync(file).isFile())throw Error("Imagem não encontrada: "+data.intentionId+"/"+item.filename);
   if(statSync(file).size>(/\.(mp4|mov|webm)$/i.test(item.filename)?500:20)*1024*1024)throw Error("Mídia excede o tamanho permitido: "+item.filename);
   return {...item,...sceneFields(item),...linkedFields(item),file,...(item.effects!==undefined?{effects:validateMotion(item.effects)}:{})};
@@ -831,7 +834,13 @@ const intentionFolder=/^[a-z0-9][a-z0-9-]{0,199}$/i;
 function listImages(intentionId){
  const folder=join(videos,intentionId);
  if(!existsSync(folder)||!statSync(folder).isDirectory())return [];
- return readdirSync(folder,{withFileTypes:true}).filter(entry=>entry.isFile()&&imageFilename.test(entry.name)&&join(folder,entry.name)!==originalVideoPath(intentionId,folder)&&!/^pilula-(?:intermediario|editado|teste|liberada-youtube)/i.test(entry.name)&&!/^\.pilula-/i.test(entry.name)).map(entry=>({name:entry.name})).sort((a,b)=>a.name.localeCompare(b.name));
+ const entries=readdirSync(folder,{withFileTypes:true});
+ const links=entries.filter(e=>e.isFile()).map(e=>linkedName(e.name)).filter(name=>{
+   if(!name)return false;
+   const path=mediaPath(videos,intentionId,name);
+   return path&&path!==join(folder,name);
+ }).map(name=>({name,linked:true}));
+ return entries.filter(entry=>entry.isFile()&&imageFilename.test(entry.name)&&join(folder,entry.name)!==originalVideoPath(intentionId,folder)&&!/^pilula-(?:intermediario|editado|teste|liberada-youtube)/i.test(entry.name)&&!/^\.pilula-/i.test(entry.name)).map(entry=>({name:entry.name})).concat(links).sort((a,b)=>a.name.localeCompare(b.name));
 }
 const DISK_MULTIPLIER=5;
 async function commandAvailable(command,args=["-version"]){
@@ -889,6 +898,10 @@ const server=createServer(async(req,res)=>{
  if(origin&&allowed.has(origin)){res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Access-Control-Allow-Methods","GET, POST, OPTIONS");res.setHeader("Access-Control-Allow-Headers","Content-Type");res.setHeader("Vary","Origin");}
  res.setHeader("Content-Type","application/json; charset=utf-8");
  if(req.method==="OPTIONS"){res.writeHead(origin&&allowed.has(origin)?204:403);res.end();return;}
+ if(req.url?.startsWith("/clips/")){
+  if(!allowed.has(origin)&&!(req.method==="GET"&&!origin)){res.writeHead(403);res.end();return;}
+  return clipRoute(req,res,streamVideo,videos);
+ }
  if(req.method==="GET"&&(!origin||allowed.has(origin))){
   const url=new URL(req.url||"/","http://127.0.0.1:"+port);
   if(url.pathname==="/visual-progress"){
@@ -966,7 +979,8 @@ const server=createServer(async(req,res)=>{
    if(segments.length!==2||!intentionFolder.test(intentionId)||!name||!imageFilename.test(name)){
     res.writeHead(400);res.end(JSON.stringify({error:"Imagem ou intenção inválida."}));return;
    }
-   const file=join(videos,intentionId,name);
+   const file=mediaPath(videos,intentionId,name);
+   if(!file){res.writeHead(404);res.end(JSON.stringify({error:"Clipe vinculado indisponível."}));return;}
    if(!existsSync(file)||!statSync(file).isFile()){res.writeHead(404);res.end(JSON.stringify({error:"Imagem não encontrada."}));return;}
    const isVideo=/\.(mp4|mov|webm)$/i.test(name);
    if(statSync(file).size>(isVideo?500:20)*1024*1024){res.writeHead(413);res.end(JSON.stringify({error:"Mídia muito grande."}));return;}
@@ -1060,7 +1074,7 @@ const server=createServer(async(req,res)=>{
        silenceReport.timeline=timeline;
     }
    }catch{/* Optional analysis may be missing or incomplete. */}
-   res.end(JSON.stringify({ok:true,...info,analysis,silenceReport,reused:cache.stages.every(stage=>stage.reused)}));
+   res.end(JSON.stringify({ok:true,...info,analysis,silenceReport,captions:data.recoverCaptions===true?editorCaptions(paths,info):undefined,reused:cache.stages.every(stage=>stage.reused)}));
   }catch(error){res.writeHead(500);res.end(JSON.stringify({error:error.message}));}
   finally{busy=false;}
   return;
@@ -1078,10 +1092,15 @@ const server=createServer(async(req,res)=>{
   if(!existsSync(input)){res.writeHead(400);res.end(JSON.stringify({error:"Vídeo original MOV/MP4 não encontrado."}));return;}
   busy=true;
   try{
-   const transcriptFile=await transcribe(new RenderCache(work,false,log),input,work);
+   const originalCache=new RenderCache(work,false,log);
+   const transcriptFile=await transcribe(originalCache,input,work);
 
    const cues=JSON.parse(readFileSync(transcriptFile,"utf-8"));
    if(!Array.isArray(cues)||!cues.length)throw Error("Whisper não encontrou falas.");
+   // Whisper's working file can be reused for a cut video later.
+   const snapshot=join(work,".bej-original-cues.json");
+   writeFileSync(snapshot+".tmp",JSON.stringify({sourceHash:await originalCache.hash(input),cues}));
+   renameSync(snapshot+".tmp",snapshot);
    res.end(JSON.stringify({ok:true,script:cues.map(c=>c.text).join("\n"),cues}));
   }catch(e){res.writeHead(500);res.end(JSON.stringify({error:e.message||"Falha na transcrição."}));}
   finally{busy=false;}

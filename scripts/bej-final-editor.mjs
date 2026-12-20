@@ -9,7 +9,7 @@ const encoder=["-v","error","-nostdin","-y"];
 
 // The Studio's edited MP4 has one video sample per frame. Packet PTS sorted in
 // display order avoid decoding the original a second time, including for VFR.
-async function frameTimes(file) {
+export async function frameTimes(file) {
   const {stdout}=await execute("ffprobe",["-v","error","-select_streams","v:0",
     "-show_entries","packet=pts_time,flags","-of","csv=p=0",file],options);
   // MP4 edit lists can retain packets marked for discard (D). Decoding the
@@ -21,7 +21,7 @@ async function frameTimes(file) {
 }
 
 // Stream mono samples and keep one peak per 10 ms, never a full PCM file.
-async function waveform(file) {
+export async function waveform(file) {
   const child=spawn("ffmpeg",[...encoder,"-i",file,"-vn","-ac","1","-ar","8000","-f","u8","pipe:1"]);
   const peaks=[];
   let peak=0,n=0,error="";
