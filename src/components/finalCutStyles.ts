@@ -146,4 +146,41 @@ dialog.bej-final{width:100vw;height:100dvh;max-width:none;max-height:none;box-si
 .bej-final .fc-strip .fc-block[data-locked=true]{cursor:pointer}
 .bej-final .fc-block[data-locked=true] svg{flex:none;margin-left:3px;pointer-events:none}
 .bej-final .fc-properties input:disabled{opacity:.65;cursor:not-allowed}
+
+.bej-final .fc-sidebar-toggle{display:none}
+@media(min-width:761px){
+  .bej-final .fc-property-tabs{grid-template-columns:1fr 1fr auto}
+  .bej-final .fc-property-tabs button{padding-inline:4px}
+  .bej-final .fc-project .fc-properties,.bej-final .fc-project .fc-properties fieldset{min-width:0}
+  .bej-final .fc-project .fc-properties{grid-template-columns:minmax(0,1fr)}
+  .bej-final .fc-project .fc-properties button{white-space:normal}
+  .bej-final .fc-sidebar-toggle{display:grid;place-items:center;min-width:30px}
+  .bej-final .fc-sidebar-toggle[aria-expanded=true]{color:#80e8d6;border-color:#63ded0}
+  /* Keep the same mounted player, inspector and tracks when changing layout. */
+  .bej-final[open]:has(> .fc-view[data-sidebar=expanded]){
+    display:grid;grid-template-columns:minmax(160px,23%) minmax(0,1fr) minmax(200px,21%);
+    grid-template-rows:auto minmax(150px,1fr) auto auto minmax(135px,40dvh) auto;
+    column-gap:0;
+  }
+  .bej-final > .fc-view[data-sidebar=expanded]{display:contents}
+  .bej-final:has(> .fc-view[data-sidebar=expanded]) > header{grid-area:1/1/2/4}
+  .bej-final .fc-view[data-sidebar=expanded] > aside:first-child{grid-area:2/1/3/2}
+  .bej-final .fc-view[data-sidebar=expanded] > .fc-screen:not([data-expanded=true]){grid-area:2/2/3/3;background:#070c14}
+  .bej-final .fc-view[data-sidebar=expanded] > aside[aria-label="Propriedades"]{
+    grid-area:2/3/-1/4;min-height:0;overscroll-behavior:contain;border-left:1px solid #364761
+  }
+  .bej-final .fc-view[data-sidebar=expanded] ~ :is(.fc-bar,.fc-stack,footer){
+    grid-column:1/3;min-width:0;margin-right:8px
+  }
+  .bej-final .fc-view[data-sidebar=expanded] ~ .fc-stack{min-height:0}
+}
+@media(min-width:761px) and (max-width:1100px){
+  .bej-final .fc-view[data-sidebar=expanded] ~ :is(.fc-bar,footer){gap:4px}
+  .bej-final .fc-view[data-sidebar=expanded] ~ :is(.fc-bar,footer) button{padding:5px 6px}
+  .bej-final .fc-view[data-sidebar=expanded] ~ footer [role=status]{flex-basis:100%;order:1}
+}
+
+.bej-final .fc-strip[data-crosshair] :is([data-cue],[data-cue] *){cursor:crosshair}
+.bej-final .fc-strip .fc-block[data-batch],.bej-final .fc-entry[data-batch]{outline:2px solid #52ffdf;outline-offset:-2px;box-shadow:inset 0 0 0 30px #00af9c66}
+.bej-final .fc-marquee{position:absolute;z-index:6;pointer-events:none;background:#55efce40;border:1px solid #52ffdf}
 `;

@@ -3,7 +3,7 @@ import {execFile} from "node:child_process";
 import {constants,lstatSync,readFileSync,createReadStream,createWriteStream,rmSync} from "node:fs";
 import {copyFile,lstat,mkdir,mkdtemp,readdir,rm,stat,writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
-import {join} from "node:path";
+import {join,extname} from "node:path";
 import {pipeline} from "node:stream/promises";
 import {promisify} from "node:util";
 import {frameTimes,waveform} from "./bej-final-editor.mjs";
@@ -88,13 +88,14 @@ async function destinations(root){
   return entries.filter(e=>e.isDirectory()&&production.test(e.name)).map(e=>e.name).sort();
 }
 
-const clipPattern=/^bej-clip-([a-zA-Z0-9_-]{1,120})[.]mp4$/;
-const archivePattern=/^[a-zA-Z0-9_-]{1,130}[.]mp4$/;
+const clipPattern=/^bej-clip-([\p{L}\p{Nd}_-][\p{L}\p{M}\p{Nd}._ ()-]{0,119})(\.(?:mp4|webm|mov|png|jpe?g))$/iu;
+const archivePattern=/^[\p{L}\p{Nd}_-][\p{L}\p{M}\p{Nd}._ ()-]{0,129}\.(?:mp4|webm|mov|png|jpe?g)$/iu;
+
 const prefix="bej-link-";
 const marker=name=>"."+name+".json";
 const info=file=>lstatSync(file,{throwIfNoEntry:false});
 
-// A virtual MP4 name keeps existing timeline, export and audio interfaces intact.
+// A virtual media name keeps existing timeline, export and audio interfaces intact.
 export function linkedName(entry){
   if(!entry.startsWith("."+prefix)||!entry.endsWith(".json"))return;
   const name=entry.slice(1,-5);
@@ -156,18 +157,22 @@ function archive(root,task){
     try{await mkdir(folder);}catch(e){if(e.code!=="EEXIST")throw e;}
     if(!(await lstat(folder)).isDirectory())throw Error("Pasta _clips inválida.");
     const files=new Map();
+    // Keep every manually named file visible, even when contents match.
+    const aliases=[];
     const entries=await readdir(folder,{withFileTypes:true});
     for(const entry of entries){
       if(entry.isFile()&&archivePattern.test(entry.name)){
         const digest=await fingerprint(join(folder,entry.name));
-        files.set(digest,{filename:entry.name,projects:[]});
+        const clip={filename:entry.name,projects:[]};
+        if(files.has(digest))aliases.push(clip);
+        else files.set(digest,clip);
       }
     }
-    async function add(source,name){
+    async function add(source,name,extension=".mp4"){
       const digest=await fingerprint(source);
       if(files.has(digest))return files.get(digest);
       for(let i=1;i<=1000;i++){
-        const filename=name+(i===1?"":"-"+i)+".mp4";
+        const filename=name+(i===1?"":"-"+i)+extension;
         try{
           await copyFile(source,join(folder,filename),constants.COPYFILE_EXCL);
           const clip={filename,projects:[]};
@@ -177,14 +182,14 @@ function archive(root,task){
       }
       throw Error("Escolha outro nome para o clipe.");
     }
-    return task(add,files);
+    return task(add,files,aliases);
   });
   pending=result.catch(()=>{});
   return result;
 }
 
 async function library(root,folders,importClips){
-  return archive(root,async(add,files)=>{
+  return archive(root,async(add,files,aliases)=>{
     const linked=new Map();
     for(const project of folders){
       const entries=await readdir(join(root,project),{withFileTypes:true});
@@ -197,21 +202,22 @@ async function library(root,folders,importClips){
           continue;
         }
         const match=clipPattern.exec(entry.name);
-        if(!entry.isFile()||!match||entry.name.toLowerCase()===project.toLowerCase()+".mp4")continue;
+        if(!entry.isFile()||!match||entry.name.toLowerCase()===project.toLowerCase()+match[2].toLowerCase())continue;
         const source=join(root,project,entry.name);
-        const clip=importClips?await add(source,match[1]):files.get(await fingerprint(source));
+        const clip=importClips?await add(source,match[1],match[2]):files.get(await fingerprint(source));
         if(!clip)continue;
         if(!clip.projects.includes(project))clip.projects.push(project);
       }
     }
-    for(const clip of files.values()){
+    const clips=[...files.values(),...aliases];
+    for(const clip of clips){
       if(linked.has(clip.filename))clip.links=linked.get(clip.filename);
     }
-    return [...files.values()].sort((a,b)=>a.filename.localeCompare(b.filename));
+    return clips.sort((a,b)=>a.filename.localeCompare(b.filename));
   });
 }
 
-async function copyBroll(source,name,root,id){
+async function copyBroll(source,name,root,id,extension=".mp4"){
   if(!id||!production.test(id))throw Error("Selecione uma produção válida.");
 
   if((await stat(source)).size>500*1024**2)throw Error("O limite de uma B-roll é 500 MB. Reduza a seleção.");
@@ -220,14 +226,40 @@ async function copyBroll(source,name,root,id){
   try{await mkdir(folder);}catch(e){if(e.code!=="EEXIST")throw e;}
   if(!(await lstat(folder)).isDirectory())throw Error("Pasta da produção inválida.");
   for(let i=1;i<=1000;i++){
-    const filename="bej-clip-"+name.slice(0,110)+(i===1?"":"-"+i)+".mp4";
-    if(filename.toLowerCase()===id.toLowerCase()+".mp4")continue;
+    const filename="bej-clip-"+name.slice(0,110)+(i===1?"":"-"+i)+extension;
+    if(filename.toLowerCase()===id.toLowerCase()+extension.toLowerCase())continue;
     try{
       await copyFile(source,join(folder,filename),constants.COPYFILE_EXCL);
       return {ok:true,filename};
     }catch(e){if(e.code!=="EEXIST")throw e;}
   }
   throw Error("Escolha outro nome para o clipe.");
+}
+
+export async function webmDecoder(file){
+  const {stdout}=await execute("ffprobe",["-v","error",...input,"-select_streams","v:0",
+    "-show_entries","stream=codec_name","-of","csv=p=0",file],{timeout:15000});
+  // Native FFmpeg VP8/9 decoders discard the auxiliary alpha stream.
+  const codec=stdout.trim();
+  return codec==="vp9"?["-c:v","libvpx-vp9"]:codec==="vp8"?["-c:v","libvpx"]:[];
+}
+
+// Limit simultaneous decoders when a large grid enters the viewport.
+const thumbnailSlots=[Promise.resolve(),Promise.resolve()];
+function thumbnail(file,res){
+  const next=thumbnailSlots.shift().then(async()=>{
+    if(res.destroyed)return;
+    const decoder=/\.webm$/i.test(file)?await webmDecoder(file):[];
+    const {stdout}=await execute("ffmpeg",["-v","error","-nostdin","-protocol_whitelist","file",
+      "-format_whitelist",input[3]+",png_pipe,jpeg_pipe",...decoder,"-threads","2","-i",file,
+      "-map","0:v:0","-frames:v","1","-vf","scale=360:240:force_original_aspect_ratio=decrease,format=rgba,thumbnail=12",
+      "-threads","1","-c:v","png","-f","image2pipe","pipe:1"],{encoding:"buffer",timeout:15000});
+    if(!stdout.length)throw Error("Miniatura indisponível.");
+    res.setHeader("Content-Type","image/png");
+    res.end(stdout);
+  });
+  thumbnailSlots.push(next.catch(()=>{}));
+  return next;
 }
 
 export async function clipRoute(req,res,streamVideo,videos){
@@ -248,13 +280,16 @@ export async function clipRoute(req,res,streamVideo,videos){
       if(!(await lstat(folder).catch(()=>null))?.isDirectory())return fail(404,"Biblioteca indisponível.");
       const source=join(folder,filename);
       if(!(await lstat(source).catch(()=>null))?.isFile())return fail(404,"Clipe indisponível. Atualize a biblioteca.");
+      if(req.method==="GET"&&url.searchParams.get("thumb")==="1")return await thumbnail(source,res);
       if(req.method==="GET")return streamVideo(req,res,source);
       if(req.method==="DELETE")return fail(403,"Acervo protegido. O Studio não exclui os originais da biblioteca.");
       if(req.method!=="POST")return fail(405,"Método inválido.");
       const id=url.searchParams.get("project");
       const mode=url.pathname==="/clips/link"?"link":"copy";
-      if((await stat(source)).size>500*1024**2)return fail(413,"O limite de uma B-roll é 500 MB.");
-      const result=mode==="link"?await linkClip(videos,id,filename):await copyBroll(source,filename.slice(0,-4),videos,id);
+      const extension=extname(filename);
+      const limit=/^\.(png|jpe?g)$/i.test(extension)?20:500;
+      if((await stat(source)).size>limit*1024**2)return fail(413,"O limite para esta mídia é "+limit+" MB.");
+      const result=mode==="link"?await linkClip(videos,id,filename):await copyBroll(source,filename.slice(0,-extension.length),videos,id,extension);
       res.end(JSON.stringify(result));
       return;
     }

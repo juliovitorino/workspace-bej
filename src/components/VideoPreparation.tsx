@@ -4,7 +4,7 @@ import {SilenceSliders} from "./SilenceControls";
 import {CaptionMargins} from "./CaptionMargins";
 import {GreenKey} from "./GreenKey";
 import {BrollLock,TapeButton,videoBroll} from "./BrollProperties";
-import {patchBroll} from "./brollTiming";
+import {duplicateBroll,patchBroll} from "./brollTiming";
 import type {FinalMarks} from "./projectTracks";
 import { FinalCutEditor } from "./FinalCutEditor";
 import { extractHighlights, normalizeTimelineCuts, normalizeFinalManualCuts, toVideoProject, type VideoProject, type VideoImageOverlay, type VideoTextOverlay, type SubtitleSafeArea } from "../services/videoProject";
@@ -357,6 +357,12 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     setImageOverlays(items=>items.filter((_,i)=>i!==index));
   }
   const brollPicker=useRef<HTMLDialogElement>(null);
+  const [copyMedia,setCopyMedia]=useState(true);
+  const [associationError,setAssociationError]=useState("");
+  function updateEditorImages(items:VideoImageOverlay[]){
+    setImageOverlays(items);
+    setBrollRows(rows=>rows.length===items.length?rows:items.map((_,i)=>rows[i]??{id:crypto.randomUUID(),open:false}));
+  }
   const [brollStart,setBrollStart]=useState<number|null>(null);
   const [textOverlays, setTextOverlays] = useState<VideoTextOverlay[]>([]);
   const [overlayPreviewMode,setOverlayPreviewMode] = useState<"composition"|"temporal">("composition");
@@ -1127,7 +1133,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
           <button type="button" className="secondary-button" disabled={generating||transcribingOriginal}
             onClick={()=>setEditorOpen("original")}>Abrir editor visual (experimental)</button>
-          {editorOpen==="original"&&<FinalCutEditor original recoverCaptions={recoverCaptions} transcript={originalTranscriptCues} onSettings={setSilenceSettings} onSkipSilences={setSkipSilenceCuts} onEdges={setEdgeFades} onMarks={setFinalMarks} intentionId={intentionId} onSilences={setSilenceReview} onArea={setSubtitleSafeArea} onImages={(images,clips,transitions,effects)=>{setVisualEffects(effects);setImageOverlays(images);setZoomClips(clips);setTransitionClips(transitions);}} onJson={exportJson}
+          {editorOpen==="original"&&<FinalCutEditor original recoverCaptions={recoverCaptions} transcript={originalTranscriptCues} onSettings={setSilenceSettings} onSkipSilences={setSkipSilenceCuts} onEdges={setEdgeFades} onMarks={setFinalMarks} intentionId={intentionId} onSilences={setSilenceReview} onArea={setSubtitleSafeArea} onImages={(images,clips,transitions,effects)=>{setVisualEffects(effects);updateEditorImages(images);setZoomClips(clips);setTransitionClips(transitions);}} onJson={exportJson}
             onReview={patch=>{
               if(patch.usagePattern!==undefined)setUsagePattern(patch.usagePattern);
               if(patch.usagePatternLocked!==undefined)setUsagePatternLocked(patch.usagePatternLocked);
@@ -1144,7 +1150,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               }
               if(patch.timelineCuts)setTimelineCuts(patch.timelineCuts);
               if(patch.textOverlays)setTextOverlays(patch.textOverlays);
-              if(patch.imageOverlays)setImageOverlays(patch.imageOverlays);
+              if(patch.imageOverlays)updateEditorImages(patch.imageOverlays);
             }}
             project={{title,script,subtitleSafeArea,visualEffects,transitionClips,zoomClips,imageOverlays,textOverlays,usagePatternLocked,usagePattern,usagePatternStart,usagePatternDuration,
               correctedSubtitles:recoverCaptions?[]:visualCues,
@@ -1501,13 +1507,26 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               <strong>Associar B-roll {brollStart!==null&&"em "+formatTimelineTime(brollStart)}</strong>
               <button type="button" className="secondary-button" onClick={()=>brollPicker.current?.close()}>Cancelar</button>
             </div>
-            <p>{imageOverlays.some(item=>!item.timelineLocked)?"Escolha uma mídia para alterar apenas o início. Salve a produção ou exporte o JSON para guardar a alteração.":
-              imageOverlays.length?"Todos os B-rolls estão travados. Destrave um para associá-lo.":"Configure uma mídia na seção B-roll — Imagens e vídeos."}</p>
+            <label>Ação para a B-roll
+              <select value={copyMedia?"copy":"move"} onChange={e=>{setCopyMedia(e.target.value==="copy");setAssociationError("");}}>
+                <option value="copy">Criar nova ocorrência</option>
+                <option value="move">Mover existente</option>
+              </select>
+            </label>
+            {associationError&&<p role="alert">{associationError}</p>}
+            {!imageOverlays.length?<p>Configure uma mídia na seção B-roll — Imagens e vídeos.</p>:
+              !copyMedia&&imageOverlays.every(item=>item.timelineLocked)&&<p>Destrave uma B-roll para movê-la.</p>}
             {brollStart!==null&&imageOverlays.map((item,i)=>{
-              if(item.timelineLocked)return null;
+              if(!copyMedia&&item.timelineLocked)return null;
               const selected=item.timelineEnabled!==false&&item.startSeconds===brollStart;
               return <button key={i} type="button" disabled={generating}
-                onClick={()=>{updateOverlay(i,{startSeconds:brollStart,timelineEnabled:true});brollPicker.current?.close();}}
+                onClick={()=>{
+                  if(copyMedia){
+                    try{updateEditorImages(duplicateBroll(imageOverlays,i,brollStart));}
+                    catch(e){setAssociationError((e as Error).message);return;}
+                  }else updateOverlay(i,{startSeconds:brollStart,timelineEnabled:true});
+                  brollPicker.current?.close();
+                }}
                 style={{display:"flex",alignItems:"center",gap:"0.75rem",width:"100%",padding:"0.6rem",marginTop:"0.45rem",borderRadius:"8px",textAlign:"left",cursor:"pointer",color:"inherit",background:"#0f172a",border:selected?"2px solid #4ade80":"1px solid #475569"}}>
                 {/\.(mp4|mov|webm)$/i.test(item.filename)?<span style={{minWidth:"60px"}}>Vídeo</span>:
                   <img alt="" width="60" height="48" style={{objectFit:"contain"}} src={"http://127.0.0.1:4789/images/"+encodeURIComponent(intentionId)+"/"+encodeURIComponent(item.filename)}/>}
@@ -1596,7 +1615,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
                     </button>
                     <button type="button" title="Associar B-roll" aria-label={"Associar B-roll à legenda "+(index+1)}
                       disabled={generating} aria-haspopup="dialog"
-                      onClick={()=>{setBrollStart(cue.start);brollPicker.current?.showModal();}}
+                      onClick={()=>{setAssociationError("");setBrollStart(cue.start);brollPicker.current?.showModal();}}
                       style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"0.25rem",border:"none",background:"transparent",cursor:"pointer",color:brollStarts.has(cue.start)?"#4ade80":"inherit"}}>
                       <BrollIcon/>
                     </button>

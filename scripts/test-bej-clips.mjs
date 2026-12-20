@@ -21,6 +21,13 @@ test("Recortador local · limites, duração, áudio e limpeza",async t=>{
   execFileSync("ffmpeg",["-v","error","-f","lavfi","-i","testsrc2=s=160x120:r=20:d=2",
     ...(silent?[]:["-f","lavfi","-i","sine=frequency=440:duration=2"]),
     "-c:v",ext==="webm"?"libvpx":"libx264",src]);
+  mkdirSync(join(dir,"_clips"),{recursive:true});
+  const name="exemplo."+ext;
+  writeFileSync(join(dir,"_clips",name),readFileSync(src));
+  const thumb=await fetch(base+"library?thumb=1&filename="+name);
+  assert.equal(thumb.headers.get("content-type"),"image/png");
+  assert.equal(Buffer.from(await thumb.arrayBuffer()).toString("ascii",1,4),"PNG");
+  rmSync(join(dir,"_clips",name));
   const {id,frames,audio,peaks,error}=await (await post("open",readFileSync(src))).json();
   assert.ok(id,error);
   assert.equal(frames.length,41);
@@ -124,4 +131,31 @@ test("Vínculo compartilhado · sem MP4 local, idempotente e protegido",async t=
  rmSync(source);
  assert.equal(mediaPath(root,"first","bej-link-demo.mp4"),null);
  assert.equal((await link("third")).status,404);
+});
+
+test("Mídias do Explorador preservam nome, extensão e conteúdo ao vincular ou copiar",async t=>{
+ const root=mkdtempSync(join(tmpdir(),"bej-media-"));
+ const server=createServer((req,res)=>clipRoute(req,res,null,root));
+ await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+ t.after(()=>{server.close();rmSync(root,{recursive:true,force:true});});
+ const base="http://127.0.0.1:"+server.address().port+"/clips/";
+ const post=path=>fetch(base+path,{method:"POST"});
+ const names=["Inscrição (1).webm","logo.PNG","cena.MOV","dia.jpeg","dia.jpg","teste.mp4"];
+ mkdirSync(join(root,"_clips"));
+ for(const name of [...names,".hidden.png","texto.txt"])writeFileSync(join(root,"_clips",name),name);
+ const scan=async()=> (await (await post("library")).json()).clips;
+ assert.deepEqual((await scan()).map(c=>c.filename).sort(),names.slice().sort());
+ for(const name of names){
+  const query="?filename="+encodeURIComponent(name)+"&project=teste";
+  const link=await (await post("link"+query)).json();
+  assert.equal(mediaPath(root,"teste",link.filename),join(root,"_clips",name));
+  const copy=await (await post("library"+query)).json();
+  assert.equal(copy.filename,"bej-clip-"+name);
+  assert.equal(readFileSync(join(root,"teste",copy.filename),"utf8"),name);
+ }
+ for(const item of await scan()){
+  assert.deepEqual(item.projects,["teste"]);
+  assert.deepEqual(item.links,["teste"]);
+ }
+ assert.equal((await post("link?filename=..%2Flogo.png&project=teste")).status,400);
 });

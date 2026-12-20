@@ -1,7 +1,7 @@
 import {useRef,useState,useEffect} from "react";
 import type {VideoProject} from "../services/videoProject";
 import {Field} from "./BrollProperties";
-import {copyPhrase,ms} from "./brollTiming";
+import {duplicateBroll,copyPhrase,ms} from "./brollTiming";
 
 export type ReviewPatch=Pick<VideoProject,"correctedSubtitles"|"textOverlays"|"timelineCuts"|"imageOverlays">;
 export type Cue=NonNullable<ReviewPatch["correctedSubtitles"]>[number];
@@ -23,6 +23,7 @@ function BrollThumbnail({src}:{src:string}){
 export function CueProperties({mediaBase,project,index,duration,playing,repeat,change,remove,listen,notify}:Props){
   const {correctedSubtitles:cues=[],timelineCuts:cuts=[],imageOverlays:images=[],textOverlays:phrases=[]}=project;
   const cue=cues[index];
+  const [copyMedia,setCopyMedia]=useState(true);
   const [picker,setPicker]=useState<"image"|"phrase">();
   const group=useRef<symbol|undefined>(undefined);
   const live=useRef(true);
@@ -68,6 +69,12 @@ export function CueProperties({mediaBase,project,index,duration,playing,repeat,c
   }
   function associate(i:number,reuse=false){
     if(picker==="image"){
+      if(copyMedia){
+        try{change({imageOverlays:duplicateBroll(images,i,cue.start,duration)},index);}
+        catch(e){return notify((e as Error).message);}
+        setPicker(undefined);
+        return;
+      }
       if(images[i].timelineLocked)return notify("Destrave o B-roll para alterar seu início.");
       if(cue.start+images[i].durationSeconds>duration+.001)return notify("O B-roll ultrapassaria a gravação. Reduza sua duração.");
       change({imageOverlays:images.map((v,j)=>i===j?{...v,startSeconds:cue.start,timelineEnabled:true}:v)},index);
@@ -81,7 +88,7 @@ export function CueProperties({mediaBase,project,index,duration,playing,repeat,c
     setPicker(undefined);
   }
   const options=picker==="image"
-    ?images.flatMap((v,index)=>v.timelineLocked?[]:[{index,name:v.filename,start:v.timelineEnabled===false?undefined:v.startSeconds}])
+    ?images.flatMap((v,index)=>!copyMedia&&v.timelineLocked?[]:[{index,name:v.filename,start:v.timelineEnabled===false?undefined:v.startSeconds}])
     :phrases.map((v,index)=>({index,name:v.text,start:v.startSeconds}));
   return <section className="fc-properties fc-cue" aria-label="Editar legenda"
     onFocus={()=>{group.current=Symbol();}} onBlur={()=>{group.current=undefined;}}>
@@ -109,7 +116,13 @@ export function CueProperties({mediaBase,project,index,duration,playing,repeat,c
     <label><input type="checkbox" checked={cue.isExample===true}
       onChange={e=>patch({isExample:e.target.checked||undefined})}/> Marcar como exemplo</label>
     {picker&&<div className="fc-options">
-      {options.length?(picker==="image"?"Mover para ":"Associar em " )+clock(cue.start)+" mantendo a duração":
+      {picker==="image"&&<label>Ação para a B-roll
+        <select value={copyMedia?"copy":"move"} onChange={e=>setCopyMedia(e.target.value==="copy")}>
+          <option value="copy">Criar nova ocorrência</option>
+          <option value="move">Mover existente</option>
+        </select>
+      </label>}
+      {options.length?(picker==="image"&&!copyMedia?"Mover para ":"Associar em " )+clock(cue.start)+" mantendo a duração":
         picker==="image"&&images.length?"Todos os B-rolls estão travados. Destrave um para associá-lo.":"Configure um item em Preparar vídeo para associá-lo."}
       {options.map(({index,start,name})=>picker==="image"?
         <button type="button" className="fc-media-option" key={index} onClick={()=>associate(index)}>
