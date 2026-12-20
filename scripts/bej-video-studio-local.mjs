@@ -1,3 +1,4 @@
+import {editorCaptions} from "./bej-editor-captions.mjs";
 import {clipRoute,linkedName,mediaPath} from "./bej-clips.mjs";
 import {sceneFields,scenePlan,sceneMarks,sceneTime} from "./bej-scenes.mjs";
 import {sceneArgs} from "./bej-scene-render.mjs";
@@ -1073,7 +1074,7 @@ const server=createServer(async(req,res)=>{
        silenceReport.timeline=timeline;
     }
    }catch{/* Optional analysis may be missing or incomplete. */}
-   res.end(JSON.stringify({ok:true,...info,analysis,silenceReport,reused:cache.stages.every(stage=>stage.reused)}));
+   res.end(JSON.stringify({ok:true,...info,analysis,silenceReport,captions:data.recoverCaptions===true?editorCaptions(paths,info):undefined,reused:cache.stages.every(stage=>stage.reused)}));
   }catch(error){res.writeHead(500);res.end(JSON.stringify({error:error.message}));}
   finally{busy=false;}
   return;
@@ -1091,10 +1092,15 @@ const server=createServer(async(req,res)=>{
   if(!existsSync(input)){res.writeHead(400);res.end(JSON.stringify({error:"Vídeo original MOV/MP4 não encontrado."}));return;}
   busy=true;
   try{
-   const transcriptFile=await transcribe(new RenderCache(work,false,log),input,work);
+   const originalCache=new RenderCache(work,false,log);
+   const transcriptFile=await transcribe(originalCache,input,work);
 
    const cues=JSON.parse(readFileSync(transcriptFile,"utf-8"));
    if(!Array.isArray(cues)||!cues.length)throw Error("Whisper não encontrou falas.");
+   // Whisper's working file can be reused for a cut video later.
+   const snapshot=join(work,".bej-original-cues.json");
+   writeFileSync(snapshot+".tmp",JSON.stringify({sourceHash:await originalCache.hash(input),cues}));
+   renameSync(snapshot+".tmp",snapshot);
    res.end(JSON.stringify({ok:true,script:cues.map(c=>c.text).join("\n"),cues}));
   }catch(e){res.writeHead(500);res.end(JSON.stringify({error:e.message||"Falha na transcrição."}));}
   finally{busy=false;}

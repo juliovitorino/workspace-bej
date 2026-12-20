@@ -417,6 +417,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   const [timings,setTimings] = useState<{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}|null>(null);
   const [proposals, setProposals] = useState<CutProposal[]>([]);
   const [selections, setSelections] = useState<CutSelection[]>([]);
+  const passiveReview=useRef<SubtitleCue[]|null>(null);
   const [subtitleCues,setSubtitleCues] = useState<SubtitleCue[]>([]);
   const [searchOpen,setSearchOpen]=useState(false);
   const [subtitleQuery,setSubtitleQuery]=useState("");
@@ -647,6 +648,14 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     return () => window.removeEventListener("keydown", listener, true);
   }, [onClose,editorOpen]);
 
+  // A passive review is not an edit. Prefer the selected project, then
+  // recheck the disk when opening the editor, even after switching versions.
+  const savedCues=relevant.find(item=>item.id===selectedId)?.correctedSubtitles;
+  const activeReview=editingImportedSubtitles||subtitleHistory.current.undo.length>0||subtitleHistory.current.redo.length>0;
+  const projectCues=importedSubtitleReview??(savedCues?.length?savedCues:undefined);
+  const visualCues=activeReview?subtitleCues:projectCues??subtitleCues;
+  const recoverCaptions=!activeReview&&!projectCues&&(!subtitleCues.length||subtitleCues===passiveReview.current);
+
   const [linkedMedia,setLinkedMedia]=useState(new Set<string>());
   async function refreshImages() {
     setImagesLoading(true);
@@ -677,6 +686,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     fetch("http://127.0.0.1:4789/subtitle-review?intentionId="+encodeURIComponent(intentionId))
       .then(async response=>response.ok?response.json():null)
       .then(result=>{if(active&&result?.ok&&Array.isArray(result.cues)){
+        passiveReview.current=result.cues;
         setSubtitleCues(current=>current.length?current:result.cues);
         setSubtitlePreview("http://127.0.0.1:4789"+result.previewUrl);
         if(result.incompatible)setMessage("Há correções locais salvas, mas seus timestamps não coincidem com esta prévia. Elas foram preservadas no disco e não substituíram as legendas atuais.");
@@ -1117,7 +1127,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
           <button type="button" className="secondary-button" disabled={generating||transcribingOriginal}
             onClick={()=>setEditorOpen("original")}>Abrir editor visual (experimental)</button>
-          {editorOpen==="original"&&<FinalCutEditor original onSettings={setSilenceSettings} onSkipSilences={setSkipSilenceCuts} onEdges={setEdgeFades} onMarks={setFinalMarks} intentionId={intentionId} onSilences={setSilenceReview} onArea={setSubtitleSafeArea} onImages={(images,clips,transitions,effects)=>{setVisualEffects(effects);setImageOverlays(images);setZoomClips(clips);setTransitionClips(transitions);}} onJson={exportJson}
+          {editorOpen==="original"&&<FinalCutEditor original recoverCaptions={recoverCaptions} transcript={originalTranscriptCues} onSettings={setSilenceSettings} onSkipSilences={setSkipSilenceCuts} onEdges={setEdgeFades} onMarks={setFinalMarks} intentionId={intentionId} onSilences={setSilenceReview} onArea={setSubtitleSafeArea} onImages={(images,clips,transitions,effects)=>{setVisualEffects(effects);setImageOverlays(images);setZoomClips(clips);setTransitionClips(transitions);}} onJson={exportJson}
             onReview={patch=>{
               if(patch.usagePattern!==undefined)setUsagePattern(patch.usagePattern);
               if(patch.usagePatternLocked!==undefined)setUsagePatternLocked(patch.usagePatternLocked);
@@ -1137,7 +1147,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               if(patch.imageOverlays)setImageOverlays(patch.imageOverlays);
             }}
             project={{title,script,subtitleSafeArea,visualEffects,transitionClips,zoomClips,imageOverlays,textOverlays,usagePatternLocked,usagePattern,usagePatternStart,usagePatternDuration,
-              correctedSubtitles:editingImportedSubtitles?subtitleCues:importedSubtitleReview??subtitleCues,
+              correctedSubtitles:recoverCaptions?[]:visualCues,
               edgeFades,finalMarks,timelineCuts,finalManualCuts,customCuts,silenceSettings,silenceReview,skipSilenceCuts,
               cuts:relevant.find(item=>item.id===selectedId)?.cuts,
               approved:proposals.flatMap(proposal=>{

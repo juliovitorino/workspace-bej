@@ -31,9 +31,9 @@ import { editorStyles } from "./finalCutStyles";
 type Image=VideoImageOverlay&{visual?:VisualEffect;free?:TransitionClip};
 type Cut = {startSeconds:number; endSeconds:number};
 type Edit = {cuts:Cut[]; splits:number[]};
-type Media = {analysis?:SilenceAnalysis;silenceReport?:SilenceReport;reused?:boolean; source:string; duration:number; frames:number[]; peaks:number[]; step:number; thumbs:string[]};
+type Media = {captions?:{cues?:Cue[];label?:string;warning?:string};captionStatus?:string;analysis?:SilenceAnalysis;silenceReport?:SilenceReport;reused?:boolean; source:string; duration:number; frames:number[]; peaks:number[]; step:number; thumbs:string[]};
 type Props = {onSettings?:(settings:Settings)=>void;onSkipSilences?:(skip:boolean)=>void;edgeFades?:Edges;onEdges?:(edges?:Edges)=>void;onArea?:(a:SubtitleSafeArea)=>void;originalMarks?:FinalMarks; intentionId:string; onClose:()=>void} & (
-  | {original:true; onMarks:(value?:FinalMarks)=>void; onSilences:(value?:SilenceReview)=>void; onReview:(patch:ReviewPatch)=>void; project:TrackProject; cuts?:never; onChange?:never; onJson:()=>boolean; onImages:(images:VideoImageOverlay[],clips:ZoomClip[],transitions:TransitionClip[],effects:VisualEffect[])=>void}
+  | {original:true; recoverCaptions?:boolean; transcript?:Cue[]; onMarks:(value?:FinalMarks)=>void; onSilences:(value?:SilenceReview)=>void; onReview:(patch:ReviewPatch)=>void; project:TrackProject; cuts?:never; onChange?:never; onJson:()=>boolean; onImages:(images:VideoImageOverlay[],clips:ZoomClip[],transitions:TransitionClip[],effects:VisualEffect[])=>void}
   | {original?:false; onMarks?:never; onSilences?:never; onReview?:never; onImages?:never; project?:never; cuts:Cut[]; onChange:(cuts:Cut[])=>void; onJson:()=>boolean}
 );
 const noCuts:Cut[]=[];
@@ -51,6 +51,8 @@ async function post<T>(route:string,body:object):Promise<T>{
 }
 
 export function FinalCutEditor(props:Props){
+  const latest=useRef(props);
+  latest.current=props;
   const dialog=useRef<HTMLDialogElement>(null);
   const [media,setMedia]=useState<Media>();
   const [error,setError]=useState("");
@@ -61,8 +63,21 @@ export function FinalCutEditor(props:Props){
     // Wait for the committed mount before starting a potentially expensive job.
     let alive=true;
     const timer=setTimeout(()=>{
-      post<Media>(props.original?"/prepare-original-editor":"/prepare-final-editor",{intentionId:props.intentionId})
-        .then(data=>{if(alive)setMedia(data);})
+      post<Media>(props.original?"/prepare-original-editor":"/prepare-final-editor",{intentionId:props.intentionId,
+          recoverCaptions:props.original&&props.recoverCaptions})
+        .then(data=>{
+          if(!alive)return;
+          const current=latest.current;
+          if(current.original&&current.recoverCaptions&&!current.project.correctedSubtitles?.length){
+            const {cues,label,warning}=data.captions??{};
+            const recovered=cues??(!warning?current.transcript:undefined);
+            if(recovered?.length){
+              current.onReview({correctedSubtitles:recovered});
+              data.captionStatus=recovered.length+(recovered.length===1?" legenda recuperada":" legendas recuperadas")+" · "+(label??"transcrição original")+". Confira os tempos antes de salvar.";
+            }else data.captionStatus=warning;
+          }
+          setMedia(data);
+        })
         .catch(e=>{if(alive)setError(message(e));});
     },0);
     return ()=>{alive=false;clearTimeout(timer);node.close();};
@@ -153,7 +168,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   }
   const [skip,setSkip]=useState(false),[loop,setLoop]=useState(false);
   const [mark,setMark]=useState<number>(),[selection,select]=useState<Cut>();
-  const [status,notify]=useState("");
+  const [status,notify]=useState(media.captionStatus??"");
   const [splits,setSplits]=useState<number[]>([]);
   const past=useRef<Edit[]>([]),future=useRef<Edit[]>([]);
   const [drag,setDrag]=useState<{index:number;cut:Cut}>();
