@@ -179,4 +179,8 @@ dialog.bej-final{width:100vw;height:100dvh;max-width:none;max-height:none;box-si
   .bej-final .fc-view[data-sidebar=expanded] ~ :is(.fc-bar,footer) button{padding:5px 6px}
   .bej-final .fc-view[data-sidebar=expanded] ~ footer [role=status]{flex-basis:100%;order:1}
 }
+
+.bej-final .fc-strip[data-crosshair] :is([data-cue],[data-cue] *){cursor:crosshair}
+.bej-final .fc-strip .fc-block[data-batch],.bej-final .fc-entry[data-batch]{outline:2px solid #52ffdf;outline-offset:-2px;box-shadow:inset 0 0 0 30px #00af9c66}
+.bej-final .fc-marquee{position:absolute;z-index:6;pointer-events:none;background:#55efce40;border:1px solid #52ffdf}
 `;
