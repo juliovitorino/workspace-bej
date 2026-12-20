@@ -1,6 +1,6 @@
-import {randomUUID} from "node:crypto";
+import {createHash,randomUUID} from "node:crypto";
 import {execFile} from "node:child_process";
-import {constants,createWriteStream,rmSync} from "node:fs";
+import {constants,createReadStream,createWriteStream,rmSync} from "node:fs";
 import {copyFile,lstat,mkdir,mkdtemp,readdir,rm,stat} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
@@ -88,21 +88,78 @@ async function destinations(root){
   return entries.filter(e=>e.isDirectory()&&production.test(e.name)).map(e=>e.name).sort();
 }
 
-async function saveBroll(s,root,id){
-  return copyBroll(join(s.dir,"clip.mp4"),s.name,root,id);
+const clipPattern=/^bej-clip-([a-zA-Z0-9_-]{1,120})[.]mp4$/;
+const archivePattern=/^[a-zA-Z0-9_-]{1,130}[.]mp4$/;
+const hashes=new Map();
+async function fingerprint(file){
+  const info=await lstat(file);
+  if(!info.isFile())throw Error("Arquivo de clipe inválido.");
+  const key=[info.ino,info.size,info.mtimeMs,info.ctimeMs].join(":");
+  if(hashes.get(file)?.key===key)return hashes.get(file).digest;
+  const hash=createHash("sha256");
+  for await(const chunk of createReadStream(file))hash.update(chunk);
+  const digest=hash.digest("hex");
+  hashes.set(file,{key,digest});
+  return digest;
 }
 
-const clipPattern=/^bej-clip-([a-zA-Z0-9_-]{1,120})[.]mp4$/;
-async function library(root,folders){
-  const clips=[];
-  for(const project of folders){
-    const entries=await readdir(join(root,project),{withFileTypes:true});
+// Serialize imports and saves so concurrent requests cannot duplicate a clip.
+let pending=Promise.resolve();
+function archive(root,task){
+  const result=pending.then(async()=>{
+    await mkdir(root,{recursive:true});
+    const folder=join(root,"_clips");
+    try{await mkdir(folder);}catch(e){if(e.code!=="EEXIST")throw e;}
+    if(!(await lstat(folder)).isDirectory())throw Error("Pasta _clips inválida.");
+    const files=new Map();
+    const entries=await readdir(folder,{withFileTypes:true});
     for(const entry of entries){
-      if(entry.isFile()&&clipPattern.test(entry.name)&&entry.name.toLowerCase()!==project.toLowerCase()+".mp4")
-        clips.push({project,filename:entry.name});
+      if(entry.isFile()&&archivePattern.test(entry.name)){
+        const digest=await fingerprint(join(folder,entry.name));
+        files.set(digest,{filename:entry.name,projects:[]});
+      }
     }
-  }
-  return clips.sort((a,b)=>a.filename.localeCompare(b.filename));
+    async function add(source,name){
+      const digest=await fingerprint(source);
+      if(files.has(digest))return files.get(digest);
+      for(let i=1;i<=1000;i++){
+        const filename=name+(i===1?"":"-"+i)+".mp4";
+        try{
+          await copyFile(source,join(folder,filename),constants.COPYFILE_EXCL);
+          const clip={filename,projects:[]};
+          files.set(digest,clip);
+          return clip;
+        }catch(e){if(e.code!=="EEXIST")throw e;}
+      }
+      throw Error("Escolha outro nome para o clipe.");
+    }
+    return task(add,files);
+  });
+  pending=result.catch(()=>{});
+  return result;
+}
+
+async function library(root,folders){
+  return archive(root,async(add,files)=>{
+    for(const project of folders){
+      const entries=await readdir(join(root,project),{withFileTypes:true});
+      for(const entry of entries){
+        const match=clipPattern.exec(entry.name);
+        if(!entry.isFile()||!match||entry.name.toLowerCase()===project.toLowerCase()+".mp4")continue;
+        const clip=await add(join(root,project,entry.name),match[1]);
+        if(!clip.projects.includes(project))clip.projects.push(project);
+      }
+    }
+    return [...files.values()].sort((a,b)=>a.filename.localeCompare(b.filename));
+  });
+}
+
+async function saveBroll(s,root,id){
+  if(!id||!production.test(id))throw Error("Selecione uma produção válida.");
+  const source=join(s.dir,"clip.mp4");
+  if((await stat(source)).size>500*1024**2)throw Error("O limite de uma B-roll é 500 MB. Reduza a seleção.");
+  const clip=await archive(root,add=>add(source,s.name));
+  return {...await copyBroll(source,s.name,root,id),archive:clip.filename};
 }
 
 async function copyBroll(source,name,root,id){
@@ -131,21 +188,21 @@ export async function clipRoute(req,res,streamVideo,videos){
   try{
     if(url.pathname==="/clips/library"){
       res.setHeader("Cache-Control","no-store");
-      const folders=await destinations(videos);
-      const project=url.searchParams.get("source"),filename=url.searchParams.get("filename");
-      if(req.method==="GET"&&!project){
+      const filename=url.searchParams.get("filename");
+      if(req.method==="POST"&&!filename){
+        const folders=await destinations(videos);
         res.end(JSON.stringify({folders,clips:await library(videos,folders)}));
         return;
       }
-      if(!folders.includes(project)||!filename||!clipPattern.test(filename)||
-         filename.toLowerCase()===project.toLowerCase()+".mp4")return fail(400,"Clipe inválido.");
-      const source=join(videos,project,filename);
+      if(!filename||!archivePattern.test(filename))return fail(400,"Clipe inválido.");
+      const folder=join(videos,"_clips");
+      if(!(await lstat(folder).catch(()=>null))?.isDirectory())return fail(404,"Biblioteca indisponível.");
+      const source=join(folder,filename);
       if(!(await lstat(source).catch(()=>null))?.isFile())return fail(404,"Clipe indisponível. Atualize a biblioteca.");
       if(req.method==="GET")return streamVideo(req,res,source);
       if(req.method!=="POST")return fail(405,"Método inválido.");
       const id=url.searchParams.get("project");
-      if(id?.toLowerCase()===project.toLowerCase())return fail(400,"O clipe já está nesta produção.");
-      const result=await copyBroll(source,filename.slice(9,-4),videos,id);
+      const result=await copyBroll(source,filename.slice(0,-4),videos,id);
       res.end(JSON.stringify(result));
       return;
     }

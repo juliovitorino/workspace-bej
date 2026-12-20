@@ -242,13 +242,13 @@ function Cutter({close,project,onSaved}:Destination & {close:()=>void}){
             onClick={()=>void run(undefined,true)}>Salvar como B-roll</button>
         </div>
         {saved&&<p role="status" className="clip-saved">✓ B-roll salva em <code>videos/{destination}/{saved}</code></p>}
-        <small>Velocidade e loop afetam apenas a prévia. Salvar como B-roll preserva arquivos existentes.</small>
+        <small>Velocidade e loop afetam apenas a prévia. Salvar como B-roll guarda uma cópia em videos/_clips/ e preserva arquivos existentes.</small>
       </fieldset>
     </>}
   </dialog>;
 }
 
-type Clip={project:string;filename:string};
+type Clip={projects:string[];filename:string};
 function ClipLibrary({project,onSaved,close}:Destination & {close:()=>void}){
   const dialog=useRef<HTMLDialogElement>(null);
   const [folders,setFolders]=useState<string[]>([]);
@@ -269,24 +269,26 @@ function ClipLibrary({project,onSaved,close}:Destination & {close:()=>void}){
   useEffect(()=>{
     const ctrl=new AbortController();
     setLoading(true);setError("");setSelected(undefined);setSaved("");
-    fetch(server+"library",{signal:ctrl.signal}).then(async response=>{
+    fetch(server+"library",{method:"POST",signal:ctrl.signal}).then(async response=>{
       const data=await response.json();
       if(!response.ok||!Array.isArray(data.clips))throw Error();
       setClips(data.clips);setFolders(data.folders);
     }).catch(()=>{
-      if(!ctrl.signal.aborted)setError("Não foi possível abrir a biblioteca. Reinicie npm run studio e atualize a lista.");
+      if(!ctrl.signal.aborted)setError("Não foi possível abrir a biblioteca. Confira o espaço em disco, reinicie npm run studio e atualize a lista.");
     }).finally(()=>{if(!ctrl.signal.aborted)setLoading(false);});
     return ()=>ctrl.abort();
   },[refresh]);
-  const results=clips.filter(c=>(c.filename+" "+c.project).toLowerCase().includes(filter.trim().toLowerCase()));
-  const query=selected?new URLSearchParams({source:selected.project,filename:selected.filename}).toString():"";
-  const same=selected?.project===destination;
+  const results=clips.filter(c=>(c.filename+" "+c.projects.join(" ")).toLowerCase().includes(filter.trim().toLowerCase()));
+  const query=selected?new URLSearchParams({filename:selected.filename}).toString():"";
+  const same=selected?.projects.includes(destination);
   async function copy(){
     setSaving(true);setError("");
     try{
       const result=await post("library?"+query+"&project="+encodeURIComponent(destination),new AbortController().signal);
       setSaved(result.filename);
-      setClips(prev=>[...prev,{project:destination,filename:result.filename}]);
+      const updated={...selected!,projects:[...selected!.projects,destination]};
+      setClips(prev=>prev.map(c=>c===selected?updated:c));
+      setSelected(updated);
       onSaved?.();
     }catch(e){setError(e instanceof TypeError?"Confira o servidor local do Studio.":String((e as Error).message));}
     finally{setSaving(false);}
@@ -296,16 +298,16 @@ function ClipLibrary({project,onSaved,close}:Destination & {close:()=>void}){
     onMouseDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()}>
     <header><h2 id="library-title">Biblioteca de clipes</h2>
       <button type="button" disabled={saving} onClick={close}>Fechar</button></header>
-    <p>Clipes locais salvos como B-roll nas pastas de produção. A cópia mantém o original.</p>
+    <p>Acervo local em <code>videos/_clips/</code>. Ao abrir ou atualizar, o Studio copia para cá os clipes das produções que ainda faltam.</p>
     <fieldset disabled={saving}>
       <div><input type="search" aria-label="Buscar clipes" placeholder="Nome do clipe ou produção" value={filter}
         onChange={e=>{setFilter(e.target.value);setSelected(undefined);setSaved("");}}/>
         <button type="button" disabled={loading} onClick={()=>setRefresh(n=>n+1)}>Atualizar lista</button></div>
-      {loading?<p role="status">Buscando clipes…</p>:<>
+      {loading?<p role="status">Atualizando o acervo local…</p>:<>
         <section className="clip-list" aria-label="Clipes disponíveis">
-          {results.map(c=><button type="button" key={c.project+"/"+c.filename} aria-pressed={selected===c}
+          {results.map(c=><button type="button" key={c.filename} aria-pressed={selected===c}
             onClick={()=>{setSelected(c);setSaved("");setError("");}}>
-            {c.filename.slice(9,-4)}<small>{c.project}</small>
+            {c.filename.slice(0,-4)}<small>{c.projects.join(" · ")||"Somente na biblioteca"}</small>
           </button>)}
           {!results.length&&!error&&<p>{clips.length?"Nenhum resultado.":"Use Salvar como B-roll no recortador para incluir seu primeiro clipe."}</p>}
         </section>
