@@ -408,3 +408,130 @@ assert.equal(chunkLikes.chunkLikeTotal(chunkLikes.readChunkLikes(), 'en-US', 'ch
 assert.throws(() => sync.combineSyncFiles(likeSnapshotA, [{ ...likeSnapshotB, likes: { 'en-US': { id: { 'device-b': -1 } } } }]),
   /Invalid chunk likes/, 'malformed remote likes must be rejected');
 console.log('PASS per-language/per-device likes converge without double counting, old files work, and stale previews block writes.');
+
+// Same session IDs whether the other device sent legacy JSON or a v2 archive.
+const originalFetch = globalThis.fetch;
+try {
+  const wire = { ...b, study: JSON.parse(storage.serializeStudyBackup(b.study)) };
+  globalThis.fetch = async () => new Response(JSON.stringify(wire), { status: 200 });
+  const file = { id: 'remote-v2', name: 'bej-study-remote.json' };
+  const decoded = await sync.readSyncFile('mock', file);
+  const mixed = sync.combineSyncFiles(a, [decoded, b, decoded]);
+  assert.deepEqual(ids(mixed.study.sessions), expectedIds);
+  assert.equal(storage.totalSeconds(mixed.study), storage.totalSeconds(sync.combineSyncFiles(a, [b]).study));
+  wire.study.studyData.hourly.hours += 'x';
+  await assert.rejects(sync.readSyncFile('mock', file), e => e.code === 'invalid');
+  console.log('PASS mixed v1/v2 Drive snapshots, repeated merges and corrupt payload rejection');
+} finally { globalThis.fetch = originalFetch; }
+
+// A large history may exceed the v1 payload limit before localStorage fills.
+try {
+  const sessions = Array.from({ length: 30000 }, (_, i) => ({
+    ...example(crypto.randomUUID(), 360), dailySeconds: undefined,
+    note: undefined
+  }));
+  const large = { ...a, study: { ...a.study, studyData: { ...a.study.studyData, sessions } } };
+  assert.ok(Buffer.byteLength(JSON.stringify(large.study)) > storage.MAX_BACKUP_BYTES);
+  const file = { name: 'bej-study-' + a.deviceId + '.json', id: 'large' };
+  let uploaded;
+  globalThis.fetch = async (_, init) => {
+    if (init.method === 'PATCH') { uploaded = init.body; return new Response('{}'); }
+    return new Response(uploaded);
+  };
+  await sync.uploadSnapshot('mock','folder',[file],large);
+  assert.equal(JSON.parse(uploaded).study.schemaVersion,2);
+  const remote = await sync.readSyncFile('mock',file);
+  assert.equal(remote.study.studyData.sessions.length,30000);
+  assert.equal(storage.totalSeconds(remote.study.studyData),10800000);
+  console.log('PASS 3000 hours transferred via compact Drive payload');
+} finally { globalThis.fetch = originalFetch; }
+
+{
+  const studio=load("src/features/recording/recordingSync.ts");
+  const uid="43000c5c-4017-48ab-981f-c22ecbc9fd85";
+  const takeId="2eaad450-4ff7-4293-ba7c-031603c89283";
+  const script={uid,title:"Pílula",text:"Hello".repeat(1200),wpm:130,created:10,updated:10,clocks:{}};
+  const take={uid:takeId,scriptUid:uid,started:15,name:"video.mp4",title:"Pílula",dates:{},clocks:{}};
+  const a={version:1,deleted:[],scripts:[{...script,text:"New text",updated:40,clocks:{text:40}}],
+    takes:[{...take,editedAt:60,dates:{youtube:"2026-12-20"},clocks:{youtube:70}}]};
+  const b={version:1,deleted:[],scripts:[{...script,scheduled:"2026-12-25",updated:50,clocks:{scheduled:50}}],
+    takes:[{...take,dates:{instagram:"2026-12-23"},clocks:{instagram:80}}]};
+  const local={...mobileSnapshot,recording:a},remote={...desktopSnapshot,recording:b};
+  try{
+    let uploaded;
+    const file={name:"bej-study-"+remote.deviceId+".json",id:"studio"};
+    globalThis.fetch=async(url,init={})=>{
+      if(init.method==="PATCH"){uploaded=init.body;return new Response("{}");}
+      return new Response(uploaded);
+    };
+    await sync.uploadSnapshot("mock","folder",[file],remote);
+    const received=await sync.readSyncFile("mock",file);
+    assert.deepEqual(received.recording,studio.validateRecording(b));
+  }finally{globalThis.fetch=originalFetch;}
+  const result=sync.combineSyncFiles(local,[remote,remote]).recording;
+  assert.deepEqual(result,sync.combineSyncFiles(remote,[local]).recording);
+  assert.deepEqual(studio.mergeRecording(result,result),result);
+  assert.equal(result.scripts[0].text,"New text");
+  assert.equal(result.scripts[0].scheduled,"2026-12-25");
+  assert.equal(result.takes[0].editedAt,60);
+  assert.deepEqual(result.takes[0].dates,{youtube:"2026-12-20",instagram:"2026-12-23"});
+  const clear=structuredClone(result);
+  delete clear.scripts[0].scheduled;
+  clear.scripts[0].clocks.scheduled=100;
+  clear.scripts[0].updated=100;
+  clear.takes[0].dates.youtube="";
+  clear.takes[0].clocks.youtube=100;
+  const replay=studio.mergeRecording(clear,result);
+  assert.equal(replay.scripts[0].scheduled,undefined);
+  assert.equal(replay.takes[0].dates.youtube,"");
+  const deleted={...studio.emptyRecording(),deleted:[{uid,deleted:110}]};
+  const after=studio.mergeRecording(studio.mergeRecording(result,deleted),a);
+  assert.equal(after.scripts.length,0);
+  assert.equal(after.takes.length,1);
+  assert.throws(()=>studio.validateRecording({...a,scripts:[script,script]}));
+  assert.throws(()=>studio.validateRecording({...b,takes:[{...take,dates:{youtube:"bad"}}]}));
+  const backup=storage.serializeStudyBackup({...local.study,recording:result});
+  assert.deepEqual(storage.parseStudyBackup(backup).recording,JSON.parse(JSON.stringify(result)));
+  assert.deepEqual(sync.combineSyncFiles(local,[desktopSnapshot]).recording,studio.validateRecording(a));
+  console.log("PASS Recording Studio backups, concurrent changes, clearing, legacy imports and deletion replay");
+}
+
+{
+  const prefs = load("src/features/teleprompter/preferences.ts");
+  const profiles = load("src/features/teleprompter/profileBackup.ts");
+  const setup = async (id, font) => {
+    disk.clear();
+    disk.set("bej-sync-device-v1", id);
+    disk.set("bej.recording.preferences.v1", JSON.stringify({cameraId:"private-camera", horizontal:71}));
+    for (const profile of ["recording","interpretation","demo"]) {
+      for (const format of ["9:16","16:9"]) {
+        prefs.savePreferences(profile,{settings:{...prefs.defaults,font:font++},mode:"both",speed:100},format);
+      }
+    }
+    return sync.createSnapshot();
+  };
+  const phone = await setup("phone",40);
+  const backup = storage.serializeStudyBackup(phone.study);
+  assert.ok(!backup.includes("private-camera"));
+  const restored = storage.parseStudyBackup(backup).teleprompter;
+  assert.equal(restored.length,6);
+  assert.equal(restored[0].value.horizontal,71);
+  const desktop = await setup("desktop",60);
+  profiles.applyProfiles(sync.deviceId(),profiles.mergeProfiles(restored));
+  assert.equal(prefs.readPreferences("recording",130,undefined,"9:16").settings.font,60);
+  const combined = sync.combineSyncFiles(desktop,[phone,phone]);
+  await sync.applySync(combined,sync.syncBaseline());
+  const both = await sync.createSnapshot();
+  assert.equal(both.study.teleprompter.length,12);
+  disk.clear();
+  disk.set("bej-sync-device-v1","phone");
+  await sync.applySync(sync.combineSyncFiles(await sync.createSnapshot(),[both]),sync.syncBaseline());
+  assert.equal(prefs.readPreferences("recording",130,undefined,"16:9").settings.font,41);
+  assert.equal(prefs.readPreferences("demo",130,undefined,"16:9").settings.font,45);
+  prefs.savePreferences("demo",{settings:{...prefs.defaults,font:80},mode:"both",speed:100},"16:9");
+  profiles.applyProfiles("phone",restored);
+  assert.equal(prefs.readPreferences("demo",130,undefined,"16:9").settings.font,80);
+  assert.equal(profiles.mergeProfiles(undefined).length,0);
+  assert.throws(()=>profiles.mergeProfiles([{...restored[0],format:"4:3"}]));
+  console.log("PASS six teleprompter profiles per device, compact backup, bidirectional sync and stale import");
+}

@@ -1,3 +1,8 @@
+import {sceneFields,type Scene} from "../../scripts/bej-scenes.mjs";
+import {validateEffects,type VisualEffect} from "../../scripts/bej-effects.mjs";
+import {validateTransitionClips,type TransitionClip,validateEdges,type Edges} from "../../scripts/bej-transitions.mjs";
+import {validateZooms,validateMotion,type ZoomClip,type Motion} from "../../scripts/bej-motion.mjs";
+import {validateFinalMarks,type FinalMarks,validateSilenceReview,type SilenceReview} from "../../scripts/bej-silence-plan.mjs";
 /** BEJ Video Studio 1.0 — portable project metadata only. Never embed media bytes. */
 export interface VideoHighlight {
   text: string;
@@ -9,7 +14,10 @@ export interface VideoCut {
   endSeconds: number;
   source: "automatic" | "manual";
 }
+import {linkedFields,type LinkedTransitions} from "../../scripts/bej-transitions.mjs";
 export interface VideoImageOverlay {
+  transitions?:LinkedTransitions;
+  effects?:Motion;
   filename: string;
   startSeconds: number;
   durationSeconds: number;
@@ -20,13 +28,24 @@ export interface VideoImageOverlay {
   elementY?: number;
   elementScale?: number;
   elementOpacity?: number;
+  featherPercent?: number;
+  scene?: Scene;
   splitPercent?: number;
   splitPosition?: "top" | "bottom" | "left" | "right";
   blurBackground?: boolean;
   blurIntensity?: number;
+  chromaKey?: boolean;
+  audioMuted?: boolean;
+  audioVolume?: number;
+  originalVolume?: number;
+  timelineEnabled?: boolean;
+  timelineLocked?: boolean;
   protectFromSilenceCuts?: boolean;
 }
 export interface VideoTextOverlay {
+  transitions?:LinkedTransitions;
+  timelineLocked?:boolean;
+  linkedToCue?: boolean;
   text: string;
   startSeconds: number;
   endSeconds: number;
@@ -53,12 +72,12 @@ export function normalizeTextOverlays(value: unknown): VideoTextOverlay[] {
       !Number.isFinite(item.fontSize) || item.fontSize! < 20 || item.fontSize! > 100 ||
       (item.fadeMs !== undefined && (!Number.isFinite(item.fadeMs) || item.fadeMs < 0 || item.fadeMs > 1500)))
       throw new Error("Frase sobreposta inválida na posição " + (index + 1));
-    return {text:item.text.trim(),startSeconds:item.startSeconds!,endSeconds:item.endSeconds!,
+    return {...linkedFields(item),...(item.timelineLocked===true?{timelineLocked:true}:{}),...(item.linkedToCue===true?{linkedToCue:true}:{}),text:item.text.trim(),startSeconds:item.startSeconds!,endSeconds:item.endSeconds!,
       xPercent:item.xPercent!,yPercent:item.yPercent!,backgroundColor:item.backgroundColor!,
       textColor:item.textColor!,fontSize:item.fontSize!,...(item.fadeMs !== undefined ? {fadeMs:item.fadeMs} : {})};
   });
 }
-export type SubtitleSafeArea = { preset: "legacy" | "universal" | "youtube" | "tiktok" | "instagram" | "custom"; bottomPercent: number };
+export type SubtitleSafeArea = { preset: "legacy" | "universal" | "youtube" | "tiktok" | "instagram" | "custom"; bottomPercent: number; leftPercent?:number; rightPercent?:number; topPercent?:number };
 export interface VideoProject {
   schemaVersion: 1;
   id: string;
@@ -66,6 +85,7 @@ export interface VideoProject {
   title: string;
   script: string;
   customCuts?: string;
+  usagePatternLocked?: boolean;
   usagePattern?: string;
   usagePatternStart?: number;
   usagePatternDuration?: number;
@@ -74,13 +94,19 @@ export interface VideoProject {
   revision: number;
   /** Filename hint only: video is always stored on the MacBook. */
   localVideoFilename?: string;
+  visualEffects?:VisualEffect[];
+  transitionClips?:TransitionClip[];
+  zoomClips?:ZoomClip[];
   imageOverlays?: VideoImageOverlay[];
   textOverlays?: VideoTextOverlay[];
   timelineCuts?: {startSeconds:number;endSeconds:number}[];
+  edgeFades?:Edges;
+  finalMarks?:FinalMarks;
   finalManualCuts?: {startSeconds:number;endSeconds:number}[];
   silenceSettings?: {minSilence:number;minCut:number;margin:number};
   skipSilenceCuts?: boolean;
-  correctedSubtitles?: {start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number}[];
+  silenceReview?: SilenceReview;
+  correctedSubtitles?: {timelineLocked?:boolean;isExample?:boolean;transitions?:LinkedTransitions;start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number}[];
   subtitleSafeArea?: SubtitleSafeArea;
   highlights: VideoHighlight[];
   cuts: VideoCut[];
@@ -144,37 +170,58 @@ export function toVideoProject(value: unknown): VideoProject {
     schemaVersion: 1, id: p.id as string, intentionId: p.intentionId as string,
     title: p.title as string, script: p.script as string,
     customCuts: typeof p.customCuts === "string" ? p.customCuts.slice(0, 10000) : "",
+    usagePatternLocked: p.usagePatternLocked===true,
     usagePattern: typeof p.usagePattern === "string" ? p.usagePattern.slice(0, 300) : "",
     usagePatternStart: typeof p.usagePatternStart === "number" && Number.isFinite(p.usagePatternStart) && p.usagePatternStart >= 0 ? p.usagePatternStart : 0,
     usagePatternDuration: typeof p.usagePatternDuration === "number" && Number.isFinite(p.usagePatternDuration) && p.usagePatternDuration > 0 ? p.usagePatternDuration : 5,
     createdAt: p.createdAt as string, updatedAt: p.updatedAt as string,
     revision: typeof p.revision === "number" && Number.isInteger(p.revision) && p.revision >= 1 ? p.revision : 1,
     localVideoFilename: typeof p.localVideoFilename === "string" ? p.localVideoFilename.split(/[\\/]/).pop() : undefined,
+    ...(p.visualEffects!==undefined?{visualEffects:validateEffects(p.visualEffects)}:{}),
+    ...(p.transitionClips!==undefined?{transitionClips:validateTransitionClips(p.transitionClips)}:{}),
+    ...(p.zoomClips!==undefined?{zoomClips:validateZooms(p.zoomClips)}:{}),
     imageOverlays: Array.isArray(p.imageOverlays) ? p.imageOverlays.map((value: unknown) => {
       if (!value || typeof value !== "object") throw new Error("Imagem inválida");
       const image = value as Partial<VideoImageOverlay>;
-      if (typeof image.filename !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._ -]{0,199}\.(png|jpe?g|mp4|mov)$/i.test(image.filename) ||
+      if (typeof image.filename !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._ -]{0,199}\.(png|jpe?g|mp4|mov|webm)$/i.test(image.filename) ||
           !Number.isFinite(image.startSeconds) || image.startSeconds! < 0 ||
           !Number.isFinite(image.durationSeconds) || image.durationSeconds! <= 0 || image.durationSeconds! > 600 ||
           !["top", "center", "bottom"].includes(image.position ?? "") ||
           !Number.isFinite(image.widthPercent) || image.widthPercent! < 10 || image.widthPercent! > 100 ||
           (image.layout !== undefined && !["overlay", "split", "element"].includes(image.layout)) ||
-          (image.layout === "element" && (!/\.png$/i.test(image.filename) || !Number.isFinite(image.elementX) || image.elementX! < 0 || image.elementX! > 100 || !Number.isFinite(image.elementY) || image.elementY! < 0 || image.elementY! > 100 || !Number.isFinite(image.elementScale) || image.elementScale! < 5 || image.elementScale! > 200 || !Number.isFinite(image.elementOpacity) || image.elementOpacity! < 0 || image.elementOpacity! > 100)) ||
+          (image.layout === "element" && (!/\.(png|mp4|mov|webm)$/i.test(image.filename) || !Number.isFinite(image.elementX) || image.elementX! < 0 || image.elementX! > 100 || !Number.isFinite(image.elementY) || image.elementY! < 0 || image.elementY! > 100 || !Number.isFinite(image.elementScale) || image.elementScale! < 5 || image.elementScale! > 500 || !Number.isFinite(image.elementOpacity) || image.elementOpacity! < 0 || image.elementOpacity! > 100)) ||
            (image.blurBackground !== undefined && typeof image.blurBackground !== "boolean") ||
+          (image.featherPercent !== undefined && (!Number.isInteger(image.featherPercent) || image.featherPercent < 0 || image.featherPercent > 100)) ||
            (image.blurIntensity !== undefined && (!Number.isInteger(image.blurIntensity) || image.blurIntensity < 0 || image.blurIntensity > 100)) ||
+          (image.chromaKey !== undefined && (typeof image.chromaKey !== "boolean" || !/\.(mp4|mov|webm)$/i.test(image.filename))) ||
+          (image.audioMuted !== undefined && typeof image.audioMuted !== "boolean") ||
+          [image.audioVolume,image.originalVolume].some(n=>n!==undefined&&(!Number.isInteger(n)||n<0||n>100)) ||
+          (image.timelineEnabled !== undefined && typeof image.timelineEnabled !== "boolean") ||
+          (image.timelineLocked !== undefined && typeof image.timelineLocked !== "boolean") ||
           (image.protectFromSilenceCuts !== undefined && typeof image.protectFromSilenceCuts !== "boolean") ||
         (image.layout === "split" && (!Number.isFinite(image.splitPercent) || image.splitPercent! < 20 || image.splitPercent! > 80 || !["top", "bottom", "left", "right"].includes(image.splitPosition ?? ""))))
         throw new Error("Configuração de imagem inválida");
       return { filename: image.filename, startSeconds: image.startSeconds!, durationSeconds: image.durationSeconds!,
         position: image.position!, widthPercent: image.widthPercent!,
+        ...sceneFields(image),
+        ...linkedFields(image),
+        ...(image.effects!==undefined?{effects:validateMotion(image.effects)}:{}),
         ...(image.layout ? {layout: image.layout} : {}),
          ...(image.layout === "element" ? {elementX:image.elementX!,elementY:image.elementY!,elementScale:image.elementScale!,elementOpacity:image.elementOpacity!} : {}),
         ...(image.blurBackground !== undefined ? {blurBackground: image.blurBackground} : {}),
+         ...(image.featherPercent !== undefined ? {featherPercent: image.featherPercent} : {}),
          ...(image.blurIntensity !== undefined ? {blurIntensity: image.blurIntensity} : {}),
+        ...(image.chromaKey!==undefined?{chromaKey:image.chromaKey}:{}),
+        ...(image.audioMuted!==undefined?{audioMuted:image.audioMuted}:{}),
+        ...(image.audioVolume!==undefined?{audioVolume:image.audioVolume}:{}),
+        ...(image.originalVolume!==undefined?{originalVolume:image.originalVolume}:{}),
+        ...(image.timelineEnabled !== undefined ? {timelineEnabled:image.timelineEnabled} : {}),
+        ...(image.timelineLocked !== undefined ? {timelineLocked:image.timelineEnabled!==false && image.timelineLocked} : {}),
         ...(image.protectFromSilenceCuts !== undefined ? {protectFromSilenceCuts: image.protectFromSilenceCuts} : {}),
         ...(image.layout === "split" ? {splitPercent: image.splitPercent!, splitPosition: image.splitPosition!} : {}) };
     }) : [],
-    skipSilenceCuts: typeof p.intentionId === "string" && p.intentionId.startsWith("video-") && p.skipSilenceCuts === true,
+    skipSilenceCuts: p.skipSilenceCuts === true,
+    silenceReview: validateSilenceReview(p.silenceReview),
     silenceSettings: (() => {
       if(p.silenceSettings===undefined)return {minSilence:0.55,minCut:2.0,margin:0.30};
       const settings=p.silenceSettings as Record<string,unknown>;
@@ -189,13 +236,20 @@ export function toVideoProject(value: unknown): VideoProject {
       if (p.subtitleSafeArea === undefined) return undefined; // Existing projects keep original caption position.
       const a = p.subtitleSafeArea as Partial<SubtitleSafeArea>;
       if (!a || !["legacy","universal","youtube","tiktok","instagram","custom"].includes(a.preset ?? "") || !Number.isFinite(a.bottomPercent) || a.bottomPercent! < 10 || a.bottomPercent! > 40) throw new Error("Área segura de legendas inválida");
-      return {preset:a.preset!,bottomPercent:a.bottomPercent!};
+      const result:SubtitleSafeArea={preset:a.preset!,bottomPercent:a.bottomPercent!};
+      for(const key of ["leftPercent","rightPercent","topPercent"] as const){
+        const value=a[key];
+        if(value===undefined)continue;
+        if(!Number.isFinite(value)||value<0||value>(key==="rightPercent"?40:30))throw new Error("Margem de legenda inválida");
+        result[key]=value;
+      }
+      return result;
     })(),
     correctedSubtitles: (() => {
       if(p.correctedSubtitles===undefined)return undefined;
       if(!Array.isArray(p.correctedSubtitles)||p.correctedSubtitles.length>10000)throw new Error("Legendas corrigidas inválidas");
       return p.correctedSubtitles.map((value:unknown)=>{
-        const cue=value as {start?:number;end?:number;text?:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number}|null;
+        const cue=value as {timelineLocked?:boolean;isExample?:boolean;start?:number;end?:number;text?:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number}|null;
         if(!cue||typeof cue.start!=="number"||!Number.isFinite(cue.start)||cue.start<0||
           typeof cue.end!=="number"||!Number.isFinite(cue.end)||cue.end<=cue.start||
           typeof cue.text!=="string"||!cue.text.trim()||cue.text.length>500||/[\r\n]/.test(cue.text))
@@ -206,11 +260,13 @@ export function toVideoProject(value: unknown): VideoProject {
          if(cue.uppercase!==undefined&&typeof cue.uppercase!=="boolean")throw new Error("Maiúsculas inválidas");
          if(cue.fontSize!==undefined&&(!Number.isInteger(cue.fontSize)||cue.fontSize<28||cue.fontSize>88))throw new Error("Tamanho de fonte inválido");
          if(cue.simultaneousText!==undefined&&(typeof cue.simultaneousText!=="string"||cue.simultaneousText.length>500||/[\r\n]/.test(cue.simultaneousText)))throw new Error("Texto simultâneo inválido");
-        return {start:cue.start,end:cue.end,text:cue.text.trim(),...(cue.simultaneousText?.trim()?{simultaneousText:cue.simultaneousText.trim()}:{}),...(cue.position?{position:cue.position}:{}),...(cue.reverseStyle!==undefined?{reverseStyle:cue.reverseStyle}:{}),...(cue.reverseBackgroundColor?{reverseBackgroundColor:cue.reverseBackgroundColor}:{}),...(cue.uppercase!==undefined?{uppercase:cue.uppercase}:{}),...(cue.fontSize!==undefined?{fontSize:cue.fontSize}:{})};
+        return {...linkedFields(cue),...(cue.timelineLocked===true?{timelineLocked:true}:{}),...(cue.isExample===true?{isExample:true}:{}),start:cue.start,end:cue.end,text:cue.text.trim(),...(cue.simultaneousText?.trim()?{simultaneousText:cue.simultaneousText.trim()}:{}),...(cue.position?{position:cue.position}:{}),...(cue.reverseStyle!==undefined?{reverseStyle:cue.reverseStyle}:{}),...(cue.reverseBackgroundColor?{reverseBackgroundColor:cue.reverseBackgroundColor}:{}),...(cue.uppercase!==undefined?{uppercase:cue.uppercase}:{}),...(cue.fontSize!==undefined?{fontSize:cue.fontSize}:{})};
       });
     })(),
     textOverlays: normalizeTextOverlays(p.textOverlays),
     timelineCuts: normalizeTimelineCuts(p.timelineCuts),
+    edgeFades:validateEdges(p.edgeFades),
+    finalMarks: validateFinalMarks(p.finalMarks),
     finalManualCuts: normalizeFinalManualCuts(p.finalManualCuts),
     highlights: extractHighlights(p.script as string),
     cuts,

@@ -181,3 +181,14 @@ test('expanded card does not duplicate the question while keeping question actio
   assert.match(page, /aria-label="Editar pergunta"/);
   assert.match(page, /'Copiar pergunta'/);
 });
+
+test('walking speech delay defaults for older settings, preserves zero and respects slider limits', () => {
+  const { normalizeSpeechDelay, DEFAULT_WALKING_SETTINGS } = loadPureTs('src/features/small-talk/smallTalkPreferences.ts');
+  assert.equal(DEFAULT_WALKING_SETTINGS.speechDelayMs, 300);
+  assert.equal(normalizeSpeechDelay(undefined), 300);
+  assert.equal(normalizeSpeechDelay(NaN), 300);
+  assert.equal(normalizeSpeechDelay(0), 0);
+  assert.equal(normalizeSpeechDelay(-300), 0);
+  assert.equal(normalizeSpeechDelay(377), 400);
+  assert.equal(normalizeSpeechDelay(3000), 2000);
+});

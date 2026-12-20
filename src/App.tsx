@@ -27,6 +27,7 @@ import { ScrollToTopButton } from "./components/ScrollToTopButton";
 import { DesktopScrollToTopButton } from "./components/DesktopScrollToTopButton";
 import { SearchPanel, type ChunkFilter, type HqImageFilter, type YoutubeFilter } from "./components/SearchPanel";
 import { Sidebar, type AppView } from "./components/Sidebar";
+import { RecordingStudio } from "./features/recording/RecordingStudio";
 import { IndependentVideoStudio } from "./components/IndependentVideoStudio";
 import { ExercisePanel } from "./components/ExercisePanel";
 import { BasicTraining } from "./components/BasicTraining";
@@ -275,6 +276,9 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
     };
   }, []);
   const authorMode = isAuthorMode();
+  useEffect(() => {
+    if (!authorMode && currentView === "recording-studio") commitView("hashmap");
+  }, [authorMode, currentView]);
 
   useEffect(() => {
     if (!filterScrollRequest || currentView !== "hashmap" || loading || !data || trainingMode) return;
@@ -567,7 +571,7 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
         personalCount={personalCount}
         favoriteChunkCount={favoriteChunkCount}
         onViewChange={view => {
-          if (view === "video-studio" && !authorMode) return;
+          if ((view === "video-studio" || view === "recording-studio") && !authorMode) return;
           const navigate = () => {
             setDashboardSection(undefined);
             if (view === "hashmap" && window.matchMedia("(max-width: 820px)").matches) {
@@ -578,13 +582,13 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
             } else {
               setFilterScrollRequest(0);
             }
-            if (view === "first-steps" || view === "video-studio" || view === "settings" || view === "shadowing" || view === "youtube-shadowing" || view === "youtube-listening" || view === "small-talk" || view === "brain-learning" || view === "would-you-rather" || view === "favorite-chunks" || view === "study-dashboard" || view === "extra-activities" || view === "donation") {
+            if (view === "recording-studio" || view === "first-steps" || view === "video-studio" || view === "settings" || view === "shadowing" || view === "youtube-shadowing" || view === "youtube-listening" || view === "small-talk" || view === "brain-learning" || view === "would-you-rather" || view === "favorite-chunks" || view === "study-dashboard" || view === "extra-activities" || view === "donation") {
               closeTraining();
               setSelected(null);
               window.speechSynthesis?.cancel();
             }
             commitView(view);
-            if (view === "donation") window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+            if (view === "donation" || view === "recording-studio") window.scrollTo({ top: 0, left: 0, behavior: "instant" });
           };
           if (view === "settings" || view === "study-dashboard") navigate();
           else requestStudyNavigation(navigate);
@@ -626,6 +630,7 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
             {currentView === "extra-activities" && <ExtraActivities language={language} state={extraActivity} />}
             {currentView === "would-you-rather" && <WouldYouRather key={`${sourceLanguage}-${language}`} language={language} sourceLanguage={sourceLanguage} onStudyState={reportStudy} deepLinkId={incomingDeepLink.current?.module === "wrg" ? incomingDeepLink.current.id : undefined} />}
             {currentView === "brain-learning" && <BrainLearningPage />}
+            {currentView === "recording-studio" && authorMode && <RecordingStudio />}
             {currentView === "first-steps" && <FirstStepsPage language={language} sourceLanguage={sourceLanguage} />}
             {currentView === "video-studio" && authorMode && <IndependentVideoStudio />}
             {currentView === "small-talk" && <SmallTalkPage onStudyState={reportStudy} onWalkingChange={setWalkingActive} language={language} sourceLanguage={sourceLanguage} deepLink={incomingDeepLink.current?.module === "small-talk" ? incomingDeepLink.current : undefined} />}
@@ -633,7 +638,7 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
             {currentView === "youtube-listening" && <YouTubeListening language={language} />}
             {currentView === "shadowing" && <StoryShadowing key={`${sourceLanguage}-${language}`} language={language} onStudyState={reportStudy} onMenu={() => setCurrentView("hashmap")} />}
 
-        {loading && currentView !== "shadowing" && currentView !== "youtube-shadowing" && currentView !== "youtube-listening" && currentView !== "small-talk" && currentView !== "brain-learning" && currentView !== "video-studio" && currentView !== "first-steps" && currentView !== "would-you-rather" && currentView !== "study-dashboard" && currentView !== "extra-activities" && currentView !== "settings" && currentView !== "donation" && (
+        {loading && currentView !== "shadowing" && currentView !== "youtube-shadowing" && currentView !== "youtube-listening" && currentView !== "small-talk" && currentView !== "brain-learning" && currentView !== "video-studio" && currentView !== "recording-studio" && currentView !== "first-steps" && currentView !== "would-you-rather" && currentView !== "study-dashboard" && currentView !== "extra-activities" && currentView !== "settings" && currentView !== "donation" && (
           <div className="status-card">
             <div className="spinner" />
             <p>{t("app.loadingMentalHashmap")}</p>

@@ -1,0 +1,92 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {measure,searchable,serialize,parseScripts,validScript} from "../src/features/recording/scripts.ts";
+
+const script={title:"Pílula",text:"Hello world!\n".repeat(1200),wpm:120};
+test("long scripts survive backup without local database IDs",()=>{
+ const backup=serialize([{...script,id:5,updated:123}]);
+ assert.deepEqual(parseScripts("backup.JSON",backup),[script]);
+ assert.deepEqual(measure(script.text,120),{characters:15600,words:2400,duration:"00:20:00"});
+});
+test("UTF-8 TXT import keeps line breaks and strips the BOM",()=>{
+ assert.deepEqual(parseScripts("Pílula.txt","\uFEFFOlá\nBEJ"),[{title:"Pílula",text:"Olá\nBEJ",wpm:130}]);
+ assert.equal(searchable("PÍLULA"),"pilula");
+});
+test("invalid or unrelated content is rejected as a whole",()=>{
+ for(const input of ["{","{}",serialize([script,{...script,text:"  "}]),serialize([])])
+  assert.throws(()=>parseScripts("arquivo.json",input));
+ assert.throws(()=>parseScripts("vazio.txt","   "));
+ for(const wpm of [0,29,401,130.5,"130"])assert.equal(validScript({...script,wpm}),false);
+});
+test("reading estimate and character counter include line breaks and emoji",()=>{
+ assert.deepEqual(measure("💊\nHello",120),{characters:7,words:2,duration:"00:00:01"});
+});
+
+import {referenceFrom} from "../src/features/recording/scripts.ts";
+const uuid="7a3e91c2-5b84-4f60-9d17-e2c685a0b439";
+test("reference accepts standalone UUIDs and BEJ production IDs",()=>{
+ for(const id of [uuid,"  "+uuid.toUpperCase()+" ","me-disseram-que-"+uuid,"video-"+uuid+"-me-disseram"])
+  assert.equal(referenceFrom(id),uuid);
+ for(const id of ["",uuid+"x","video-"+uuid+"-"+uuid,"teste"]) assert.equal(referenceFrom(id),undefined);
+});
+test("backup preserves optional references without replacing local IDs",()=>{
+ const linked={...script,referenceUuid:uuid};
+ assert.deepEqual(parseScripts("backup.json",serialize([linked,script])),[linked,script]);
+ assert.throws(()=>parseScripts("bad.json",serialize([linked]).replace(uuid,"bad")));
+});
+test("full Short and landscape IDs survive JSON alongside the lookup UUID",()=>{
+ const id="como-era-antigamente-like-it-used-to-be-6a9c2f17-4e83-4d50-9b26-1f7a8c3e9045";
+ for(const referenceId of [id,"video-"+uuid+"-meu-video"]){
+  const linked={...script,referenceId,referenceUuid:referenceFrom(referenceId)};
+  assert.deepEqual(parseScripts("backup.json",serialize([linked])),[linked]);
+  assert.equal(validScript({...linked,referenceUuid:"00000000-0000-0000-0000-000000000000"}),false);
+ }
+});
+
+test("optional publishing date survives JSON and rejects invalid calendar dates",()=>{
+ const planned={...script,scheduled:"2027-01-05"};
+ assert.deepEqual(parseScripts("agenda.json",serialize([planned,script])),[planned,script]);
+ assert.equal(validScript({...script,scheduled:"2027-02-29"}),false);
+ assert.equal(validScript({...script,scheduled:"2028-02-29"}),true);
+});
+
+test("planned ideas survive JSON backup with or without a date",()=>{
+ const idea={title:"Pílula",text:"",wpm:130};
+ const items=[idea,{...idea,scheduled:"2026-12-26"}];
+ assert.deepEqual(parseScripts("ideas.json",serialize(items)),items);
+ assert.equal(validScript({...idea,title:"  "}),false);
+ assert.equal(validScript({...idea,text:undefined}),false);
+});
+
+test("free-form references survive idea backups without a UUID",()=>{
+ for(const referenceId of ["ainda-bem-que","Pílula 12 • ideia A"]){
+  const idea={title:"Ainda bem que",text:"",wpm:130,scheduled:"2026-12-26",referenceId};
+  assert.deepEqual(parseScripts("ideas.json",serialize([idea])),[idea]);
+  assert.equal(validScript({...idea,referenceUuid:uuid}),false);
+  assert.equal(validScript({...idea,referenceId:42}),false);
+ }
+});
+
+test("manual production dates survive backup independently",()=>{
+ for(const key of ["manualRecordedOn","manualEditedOn"]){
+  const idea={...script,[key]:"2026-12-18"};
+  assert.deepEqual(parseScripts("backup.json",serialize([idea])),[idea]);
+  assert.equal(validScript({...idea,[key]:"2026-02-29"}),false);
+ }
+});
+
+import {numberVersions} from "../src/features/recording/scripts.ts";
+test("versions are grouped by intention UUID and survive a library backup",()=>{
+ const group=numberVersions([{...script,referenceUuid:uuid},{...script,referenceId:"tema-"+uuid,revision:2},
+  {...script,referenceId:"outro"}]);
+ assert.deepEqual(group.map(row=>row.revision),[1,2,1]);
+ assert.deepEqual(parseScripts("library.json",serialize(group)).map(row=>row.revision),[1,2,1]);
+ for (const revision of [0,-1,1.2,"1"]) assert.equal(validScript({...script,revision}),false);
+});
+test("independent offline versions converge in either order without renumbering V3",()=>{
+ const items=["b","a","c"].map(uid=>({...script,uid,created:2,referenceId:"tema",revision:uid==="c"?3:2}));
+ for(const rows of [items,items.slice().reverse()]){
+  const result=numberVersions(rows.map(row=>({...row})));
+  assert.deepEqual(Object.fromEntries(result.map(row=>[row.uid,row.revision])),{a:2,b:4,c:3});
+ }
+});

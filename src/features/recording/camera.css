@@ -1,0 +1,81 @@
+.rs-library .rs-camera {
+  width:min(1060px,96vw);max-width:none;max-height:96dvh;margin:auto;
+  padding:clamp(12px,2vw,24px);color:var(--text);background:var(--surface);
+  border:1px solid var(--border);border-radius:18px;overscroll-behavior:contain;
+}
+.rs-camera::backdrop {background:#060f20ce}
+.rs-camera header {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.rs-camera .rs-selected {margin:0 0 12px;overflow-wrap:anywhere}
+.rs-camera-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:20px}
+.rs-monitor {background:#08111f;display:grid;place-items:center;min-width:0;border-radius:14px;overflow:hidden}
+.rs-frame {position:relative;overflow:hidden;display:grid;place-items:center;background:#111e32;color:#f0f6ff;outline:1px solid #ffffff50}
+.rs-frame.rs-portrait {height:min(70dvh,700px,65vw);aspect-ratio:9/16}
+.rs-frame.rs-landscape {width:100%;aspect-ratio:16/9}
+.rs-frame video {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-height:none}
+.rs-frame span {position:relative;text-align:center;padding:10px}
+.rs-camera .rs-frame small {position:absolute;top:10px;left:10px;background:#080f20c9;border-radius:12px;color:white;padding:4px 10px;font-variant-numeric:tabular-nums}
+.rs-camera-controls {display:flex;flex-direction:column;gap:12px;min-width:0;overflow-wrap:anywhere}
+.rs-camera-controls label {display:grid;gap:4px;font-size:.9rem;font-weight:600;min-width:0}
+.rs-camera-controls select {width:100%;min-width:0;color:var(--text);background:var(--surface-soft);border:1px solid var(--border-strong);border-radius:10px;font-size:16px;padding:8px;min-height:42px}
+.rs-camera-controls meter {width:100%;height:22px}
+.rs-camera-controls .rs-mirror {display:flex;align-items:center;gap:8px}
+.rs-mirror input[type=checkbox] {margin:0;min-height:20px;width:20px;accent-color:var(--accent)}
+.rs-camera-controls p {margin:0}
+@media(max-width:740px){
+  .rs-library .rs-camera {width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom))}
+  .rs-camera-layout {grid-template-columns:minmax(0,1fr);gap:12px}
+  .rs-camera header h2 {font-size:1.15rem}
+  .rs-frame.rs-portrait {height:min(43dvh,140vw)}
+  .rs-camera header {position:sticky;top:0;z-index:1;background:var(--surface);padding-block:6px}
+}
+.rs-camera [hidden] {display:none!important}
+.rs-library .rs-camera button.rs-rec {background:#b91c1c;color:white;border-color:#991b1b;font-variant-numeric:tabular-nums;min-height:46px}
+.rs-review {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}
+.rs-review video {width:100%;height:55dvh;object-fit:contain;background:#08111f;border-radius:14px}
+.rs-review p {width:100%;margin:0;text-align:center}
+.rs-review a {background:#174ab0;color:white;border-radius:10px;padding:12px;text-decoration:none;font-weight:600}
+.rs-monitor {position:relative;align-self:start}
+.rs-prompt {position:absolute;top:13%;height:55%;width:min(96%,620px);overflow:auto;overscroll-behavior:contain;scroll-behavior:auto;scrollbar-width:none;overflow-anchor:none;color:white;background:#03091699;border-radius:12px;text-shadow:0 2px 4px #000}
+.rs-prompt>div {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.35;font-weight:650;text-align:center;padding:0 10px}
+.rs-prompt::before {content:"";display:block;height:24%}
+.rs-prompt::after {content:"";display:block;height:76%}
+.rs-reading {display:grid;gap:6px}
+.rs-read-actions {display:flex;gap:6px;flex-wrap:wrap}
+.rs-library .rs-read-actions button {flex:auto;padding:6px;font-size:.85rem}
+.rs-library .rs-reading input[type=range] {width:100%;padding:0;margin:0;min-height:30px;accent-color:var(--accent)}
+.rs-camera-layout[data-recording=true] .rs-camera-controls>label:has(select),
+.rs-camera-layout[data-recording=true] .rs-mirror,
+.rs-camera-layout[data-recording=true] .rs-camera-controls>small:last-child {display:none}
+@media(min-width:741px){.rs-monitor {position:sticky;top:0}}
+@media(max-width:740px) and (orientation:landscape){
+ .rs-camera-layout[data-recording=true] {grid-template-columns:minmax(0,1fr) 260px}
+ .rs-camera-layout[data-recording=true] .rs-monitor {position:sticky;top:64px}
+}
+.rs-camera .rs-prompt {top:0;height:100%;border-radius:0}
+.rs-prompt::before {height:var(--reading-line)}
+.rs-prompt::after {height:calc(100% - var(--reading-line))}
+.rs-line {position:absolute;left:0;right:0;pointer-events:none;background:#36ffd21c;border-inline:5px solid #70ebce}
+.rs-screen-tools {display:flex;gap:6px;flex-wrap:wrap}
+.rs-screen-tools button {flex:auto}
+.rs-camera .tp-settings {position:fixed;z-index:6;--tp-accent:#70ebce;--tp-panel:#142235;color:white;max-height:85dvh}
+.rs-camera .tp-settings p {color:#ccdeef}
+.rs-camera .tp-settings input {padding:0}
+.rs-camera .tp-settings header {background:#142235;top:0}
+.rs-camera .tp-settings input[type=color] {height:36px}
+.rs-library dialog.rs-camera[data-full=true] {position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;width:100vw;height:100dvh;max-height:none;overflow:hidden;background:#000}
+.rs-camera[data-full=true]>header,.rs-camera[data-full=true]>.rs-selected {display:none}
+.rs-camera[data-full=true] .rs-camera-layout {display:block}
+.rs-camera[data-full=true] .rs-monitor {position:absolute;inset:0;height:100%;border-radius:0}
+.rs-camera[data-full=true] .rs-portrait {height:min(100dvh,177.7778vw)}
+.rs-camera[data-full=true] .rs-landscape {width:min(100vw,177.7778dvh)}
+.rs-camera[data-full=true] .rs-camera-controls {
+ position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ width:min(98%,850px);display:flex;flex-flow:row wrap;align-items:center;justify-content:center;gap:6px;
+}
+.rs-camera[data-full=true] .rs-camera-controls>:is(label,small,[role=status],.rs-settings-button,button:not(.rs-rec)),
+.rs-camera[data-full=true] .rs-reading>:not(.rs-read-actions),
+.rs-camera[data-quiet=true] .rs-reading {display:none}
+.rs-camera[data-full=true] .rs-camera-controls button {padding:6px 9px;font-size:14px;box-shadow:0 2px 8px #0006}
+.rs-camera[data-quiet=true] .rs-screen-tools button:first-child {display:none}
+.rs-camera[data-quiet=true] .rs-screen-tools button:last-child {display:block}
+.rs-camera-layout:fullscreen {width:100vw;height:100dvh;background:#000}

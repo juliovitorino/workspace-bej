@@ -27,7 +27,7 @@ def probe_duration(path):
 
 def find_silences(path, threshold, minimum, duration):
     result = subprocess.run(
-        ["ffmpeg", "-hide_banner", "-nostdin", "-i", str(path), "-af",
+        ["ffmpeg", "-hide_banner", "-nostdin", "-i", str(path), "-vn", "-af",
          f"silencedetect=noise={threshold}dB:d={minimum}", "-f", "null", "-"],
         text=True, capture_output=True
     )
@@ -112,7 +112,9 @@ def main():
                         help="Seconds preserved on each side of detected silence")
     parser.add_argument("--report", type=Path, default=None)
     parser.add_argument("--protected-ranges", type=Path, default=None)
+    parser.add_argument("--analyze-only", action="store_true", help="Write the analysis report without encoding video")
     parser.add_argument("--fast-preview", action="store_true", help="Lightweight review preview only")
+    parser.add_argument("--progress", action="store_true", help="Emit FFmpeg progress to stdout")
     args = parser.parse_args()
     args.input = windows_compatible_path(args.input)
     args.output = windows_compatible_path(args.output)
@@ -159,6 +161,8 @@ def main():
         report_path = args.report or args.output.with_suffix(".cuts.json")
         report_path.parent.mkdir(parents=True, exist_ok=True)
         report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        if args.analyze_only:
+            return 0
         if not cuts:
             if args.fast_preview:
                 args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -182,12 +186,17 @@ def main():
             filters.append("[v]scale=640:-2[previewv]")
             video_map = "[previewv]"
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        run(["ffmpeg", "-hide_banner", "-y", "-nostdin", "-i", str(args.input),
+        command = ["ffmpeg", "-hide_banner", "-y", "-nostdin", "-i", str(args.input),
              "-filter_complex", ";".join(filters), "-map", video_map, "-map", "[a]",
              "-c:v", "libx264", "-preset", "ultrafast" if args.fast_preview else "medium",
              "-crf", "29" if args.fast_preview else "20",
              "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k" if args.fast_preview else "192k",
-             "-movflags", "+faststart", str(args.output)])
+             "-movflags", "+faststart", str(args.output)]
+        if args.progress:
+            print(f"bej_duration={sum(end-start for start, end in keeps)}", flush=True)
+            subprocess.run(command[:1] + ["-progress", "pipe:1", "-nostats", "-loglevel", "error"] + command[1:], check=True)
+        else:
+            run(command)
         rendered = probe_duration(args.output)
         print(f"Prévia: {args.output} ({rendered:.2f}s)")
         print(f"Relatório: {report_path} | Cortes: {len(cuts)}")

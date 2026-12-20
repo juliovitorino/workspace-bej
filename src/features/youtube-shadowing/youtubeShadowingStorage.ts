@@ -1,7 +1,7 @@
 import { STUDY_CHANGED } from "../study/studyStorage";
 
 export const YOUTUBE_SHADOWING_KEY = "bej-youtube-shadowing-v1";
-export const MAX_YOUTUBE_SHADOWING_VIDEOS_PER_LANGUAGE = 10;
+export const MAX_YOUTUBE_SHADOWING_VIDEOS_PER_LANGUAGE = 20;
 const videoKey = (v: Pick<YouTubeShadowingVideo, "language" | "youtubeVideoId">) => `${v.language}:${v.youtubeVideoId}`;
 export interface YouTubeShadowingVideo {
   id: string;
@@ -98,7 +98,7 @@ export function addYouTubeShadowingVideo(library: YouTubeShadowingLibrary, input
   if (!youtubeVideoId) throw new Error("Informe uma URL válida do YouTube Shorts.");
   const existing = library.videos.find(v => v.youtubeVideoId === youtubeVideoId && v.language === language);
   if (existing && !existing.deletedAt) throw new Error("Este vídeo já está na sua biblioteca deste idioma.");
-  if (library.videos.filter(v => !v.deletedAt && v.language === language).length >= MAX_YOUTUBE_SHADOWING_VIDEOS_PER_LANGUAGE) throw new Error("Limite de 10 vídeos por idioma atingido. Exclua um vídeo antes de adicionar outro.");
+  if (library.videos.filter(v => !v.deletedAt && v.language === language).length >= MAX_YOUTUBE_SHADOWING_VIDEOS_PER_LANGUAGE) throw new Error("Limite de 20 vídeos por idioma atingido. Exclua um vídeo antes de adicionar outro.");
   const now = new Date().toISOString();
   const video: YouTubeShadowingVideo = { id: existing?.id ?? crypto.randomUUID(), youtubeVideoId,
     url: `https://www.youtube.com/shorts/${youtubeVideoId}`, title: existing?.title ?? "", language,

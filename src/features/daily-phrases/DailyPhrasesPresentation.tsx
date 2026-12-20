@@ -51,6 +51,7 @@ export type PresentationCard = {
   audioExample: HashmapExampleV4;
   item: MentalIntention;
   favorite: boolean;
+  storyParagraph?: boolean;
 };
 
 type WakeLockSentinelLike = { release: () => Promise<void> };
@@ -538,7 +539,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
       </div>
       <div className="daily-presentation-slide">
         <div className="bej-presentation-clock-position"><PresentationStudyClock /></div>
-        {authorMode && (
+        {authorMode && !card.storyParagraph && (
           <div className="daily-presentation-curation" aria-label="Fila de curadoria do Author">
             <button type="button" className={curationIds.includes(card.intentionId) ? "is-marked" : ""} onClick={() => toggleCuration(card.intentionId)} aria-pressed={curationIds.includes(card.intentionId)} aria-label={curationIds.includes(card.intentionId) ? "Remover intenção da fila de curadoria" : "Adicionar intenção à fila de curadoria"} title="Marcar ou desmarcar intenção para curadoria">
               <PresentationIcon name={curationFeedback === "marked" || curationFeedback === "unmarked" ? "check" : "trash"} />
@@ -555,7 +556,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
         <span className="daily-presentation-caption daily-presentation-origin">{LANGUAGES[sourceLanguage].flag} IDIOMA DE ORIGEM</span>
         <p lang={sourceLanguage} className={largeOriginFont ? "is-large-origin-font" : undefined}>{card.source}</p>
       </div>
-      {paused && !celebrating && (
+      {paused && !celebrating && !card.storyParagraph && (
         <div className="daily-presentation-paused-actions" aria-label="Ações de estudo durante a pausa">
           {presentationKind === "daily-phrases" ? <DailyPhraseCardActions
             key={card.id}

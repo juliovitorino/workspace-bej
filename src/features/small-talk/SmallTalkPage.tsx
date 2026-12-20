@@ -7,7 +7,7 @@ import { buildSmallTalkAnalysisPrompt } from './smallTalkAiPrompt';
 import { loadSmallTalkIndex, loadSmallTalkTopic, loadSmallTalkItems } from '../../services/smallTalkCatalogService';
 import { readSmallTalkPersonalAnswers } from '../../services/smallTalkPersonalAnswersService';
 import type { SmallTalkItem, SmallTalkTopic, SmallTalkTopicIndexEntry, SmallTalkWalkingSettings } from '../../types/smallTalk';
-import { readLocalJson, readWalkingSettings, saveLocalJson, SMALL_TALK_FAVORITES_KEY, SMALL_TALK_WALKING_SETTINGS_KEY } from './smallTalkPreferences';
+import { SPEECH_DELAY, MAX_WALKING_REPEATS, normalizeWalkingRepeats, readLocalJson, readWalkingSettings, saveLocalJson, SMALL_TALK_FAVORITES_KEY, SMALL_TALK_WALKING_SETTINGS_KEY } from './smallTalkPreferences';
 import { SmallTalkWalking } from './SmallTalkWalking';
 import { SmallTalkIcon } from './SmallTalkIcon';
 import { ShareStudyButton, studyShareText } from '../../components/ShareStudyButton';
@@ -82,11 +82,14 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     return () => { window.removeEventListener(AI_PROVIDER_CHANGED_EVENT, sync); window.removeEventListener('storage', sync); };
   }, []);
   const [topics, setTopics] = useState<SmallTalkTopicIndexEntry[]>([]);
-  const [topicId, setTopicId] = useState('');
-  const allTopicsSelected = topicId === ALL_TOPICS;
+  const [singleTopicId, setTopicId] = useState('');
+
   const allTopicsLabel = ALL_TOPICS_LABELS[sourceLanguage] ?? ALL_TOPICS_LABELS['pt-BR'];
   const [topicsMenuOpen, setTopicsMenuOpen] = useState(false);
   const [topicsMenuQuery, setTopicsMenuQuery] = useState('');
+  const [pendingTopicsOnly, setPendingTopicsOnly] = useState(false);
+  const [pendingTopicIds, setPendingTopicIds] = useState<string[] | null>(null);
+  const [pendingTopicsError, setPendingTopicsError] = useState('');
   const [topic, setTopic] = useState<SmallTalkTopic | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -104,6 +107,45 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     try { window.localStorage.setItem(CONVERSATION_BOOK_KEY, String(conversationBook)); }
     catch { /* Storage unavailable. */ }
   }, [conversationBook]);
+  const groupKey = 'bej:small-talk:topic-group:v1:' + language;
+  type Group = { enabled: boolean; ids: string[] };
+  const [groups, setGroups] = useState<Record<string, Group>>({});
+  const group = useMemo(() => {
+    const saved = groups[groupKey] ?? readLocalJson<Partial<Group>>(groupKey, {});
+    return {
+      enabled: saved?.enabled === true && (!deepLink?.topic || !!groups[groupKey]),
+      ids: Array.isArray(saved?.ids) ? saved.ids.filter(id => typeof id === 'string') : []
+    };
+  }, [groupKey, groups, deepLink?.topic]);
+  const [groupQuery, setGroupQuery] = useState('');
+  const [groupWarning, setGroupWarning] = useState('');
+  const groupMode = group.enabled && !conversationBook;
+  const selectableTopics = useMemo(() => pendingTopicsOnly && pendingTopicIds !== null
+    ? topics.filter(entry => pendingTopicIds.includes(entry.id))
+    : pendingTopicsOnly ? [] : topics, [topics, pendingTopicsOnly, pendingTopicIds]);
+  const groupTopics = useMemo(() => selectableTopics.filter(t => group.ids.includes(t.id)), [selectableTopics, group.ids]);
+  const requestedGroup = groupMode ? groupTopics : null;
+  const topicId = groupMode ? ALL_TOPICS : singleTopicId;
+  const allTopicsSelected = topicId === ALL_TOPICS;
+  const [groupCatalog, setGroupCatalog] = useState<SmallTalkTopic[]>([]);
+  const groupCache = useRef(new Map<string, SmallTalkTopic>());
+  const groupReady = groupTopics.length === groupCatalog.length &&
+    groupTopics.every((t, i) => groupCatalog[i]?.topicId === t.id);
+
+  function changeGroup(enabled: boolean, ids: string[]) {
+    const next = { enabled, ids };
+    setGroups(current => ({ ...current, [groupKey]: next }));
+    try { saveLocalJson(groupKey, next); setGroupWarning(''); }
+    catch { setGroupWarning('Não foi possível guardar a seleção neste dispositivo.'); }
+  }
+
+  function groupOptions(entries: SmallTalkTopicIndexEntry[]) {
+    return entries.map(t => <label key={t.id} style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '0.65rem', minHeight: '44px', cursor: 'pointer' }}>
+      <input type="checkbox" style={{ width: '1.2rem', height: '1.2rem', flexShrink: 0 }} checked={group.ids.includes(t.id)}
+        onChange={e => changeGroup(true, e.target.checked ? [...group.ids, t.id] : group.ids.filter(id => id !== t.id))} />
+      {topicDisplayName(t.sourceTitle)}
+    </label>);
+  }
   const [level, setLevel] = useState<LevelFilter>('all');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [answerStatusFilter, setAnswerStatusFilter] = useState<'all' | 'pending' | 'answered'>('all');
@@ -196,16 +238,34 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
   const [pendingConfirmation, setPendingConfirmation] = useState<{ kind: 'remove-answer' | 'remove-card'; id: string } | null>(null);
   const [restorePromptId, setRestorePromptId] = useState<string | null>(null);
 
+  const groupOwners = useMemo(() => {
+    const owners = new Map<string, string>();
+    if (groupMode && groupReady) {
+      for (const loaded of groupCatalog) for (const item of loaded.items) owners.set(item.id, loaded.topicId);
+      for (const entry of Object.values(customItems)) {
+        if (!entry.deleted && groupTopics.some(t => t.id === entry.topicId) && !owners.has(entry.item.id))
+          owners.set(entry.item.id, entry.topicId);
+      }
+    }
+    return owners;
+  }, [groupMode, groupReady, groupCatalog, groupTopics, customItems]);
+
   const activeTopicItems = useMemo(() => {
-    const published = topic?.items ?? [];
+    if (groupMode && !groupReady) return [];
+    const published = groupMode ? groupCatalog.flatMap(t => t.items) : topic?.items ?? [];
     const ids = new Set(published.map(item => item.id));
     const local = Object.values(customItems)
-      .filter(entry => entry.topicId === topicId && !entry.deleted && !ids.has(entry.item.id))
+      .filter(entry => (groupMode ? groupOwners.has(entry.item.id) : entry.topicId === topicId) && !entry.deleted && !ids.has(entry.item.id))
       .map(entry => entry.item);
     return [...published, ...local].sort((a, b) => a.order - b.order);
-  }, [topic, topicId, customItems]);
+  }, [topic, topicId, customItems, groupMode, groupReady, groupCatalog, groupOwners]);
 
   const orderedTopicItems = useMemo(() => {
+    if (groupMode) return groupTopics.flatMap(t => {
+      const positions = new Map((topicOrders[t.id]?.ids ?? []).map((id, i) => [id, i]));
+      return activeTopicItems.filter(item => groupOwners.get(item.id) === t.id)
+        .sort((a, b) => (positions.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (positions.get(b.id) ?? Number.MAX_SAFE_INTEGER));
+    });
     const saved = topicOrders[topicId]?.ids ?? [];
     const positions = new Map(saved.map((id, index) => [id, index]));
     return activeTopicItems.slice().sort((a, b) => {
@@ -216,7 +276,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       if (bi === undefined) return -1;
       return ai - bi;
     });
-  }, [activeTopicItems, topicId, topicOrders]);
+  }, [activeTopicItems, topicId, topicOrders, groupMode, groupTopics, groupOwners]);
 
   function moveCard(id: string, direction: -1 | 1) {
     const ids = orderedTopicItems.map(item => item.id);
@@ -563,6 +623,19 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     let active = true;
     const controller = new AbortController();
     setLoading(true); setError(''); setAnswerVisible([]);
+    if (requestedGroup) {
+      setTopic(null);
+      const missing = requestedGroup.filter(t => !groupCache.current.has(t.id));
+      Promise.all(missing.map(t => loadSmallTalkTopic(t.id, 'en-US', controller.signal)))
+        .then(loaded => {
+          if (!active) return;
+          for (const t of loaded) groupCache.current.set(t.topicId, t);
+          setGroupCatalog(requestedGroup.map(t => groupCache.current.get(t.id)!));
+          setLoading(false);
+        })
+        .catch(e => { if (active) { setError(String(e)); setLoading(false); } });
+      return () => { active = false; controller.abort(); };
+    }
     const loadingTopic = topicId === ALL_TOPICS
       ? loadSmallTalkItems(topics.map(entry => entry.id), 'en-US', controller.signal).then(items => ({
           schemaVersion: '1.0.0' as const, module: 'small-talk' as const, locale: 'en-US' as const,
@@ -581,16 +654,37 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       }
     }).catch(e => { if (active && !controller.signal.aborted) { setError(String(e)); setLoading(false); } });
     return () => { active = false; controller.abort(); };
-  }, [topicId, topics, allTopicsLabel]);
+  }, [topicId, topics, allTopicsLabel, groupMode, requestedGroup]);
 
   useEffect(() => {
     try { setPersonalAnswers(readSmallTalkPersonalAnswers(window.localStorage)); setPrivateError(''); }
     catch { setPrivateError('O armazenamento privado não pôde ser lido. Faça backup e confira sua importação.'); setPersonalAnswers(null); }
   }, [walking]);
 
-  const menuTopics = useMemo(() => topics.filter(t =>
+  useEffect(() => {
+    if (!pendingTopicsOnly) { setPendingTopicIds(null); setPendingTopicsError(''); return; }
+    let active = true;
+    const controller = new AbortController();
+    setPendingTopicIds(null);
+    setPendingTopicsError('');
+    Promise.all(topics.map(async entry => {
+      const loaded = await loadSmallTalkTopic(entry.id, 'en-US', controller.signal);
+      const publishedIds = new Set(loaded.items.map(item => item.id));
+      const local = Object.values(customItems)
+        .filter(custom => custom.topicId === entry.id && !custom.deleted && !publishedIds.has(custom.item.id))
+        .map(custom => custom.item);
+      const missing = [...loaded.items, ...local].some(item => item.enabled && Boolean(questionOverrides[item.id]?.text ?? item.question?.text?.trim()) && !answerFor(item).trim());
+      return missing ? entry.id : null;
+    })).then(ids => { if (active) setPendingTopicIds(ids.filter((id): id is string => id !== null)); })
+      .catch(() => { if (active && !controller.signal.aborted) setPendingTopicsError('Não foi possível verificar as pendências dos tópicos.'); });
+    return () => { active = false; controller.abort(); };
+  }, [pendingTopicsOnly, topics, customItems, answerOverrides, personalAnswers, questionOverrides]);
+
+  const selectedTopicOption = pendingTopicsOnly && !selectableTopics.some(entry => entry.id === topicId) ? '' : topicId;
+
+  const menuTopics = useMemo(() => selectableTopics.filter(t =>
     topicDisplayName(t.sourceTitle).toLocaleLowerCase('en-US').includes(topicsMenuQuery.trim().toLocaleLowerCase('en-US'))
-  ), [topics, topicsMenuQuery]);
+  ), [selectableTopics, topicsMenuQuery]);
 
   useEffect(() => {
     if (!topicsMenuOpen) return;
@@ -738,6 +832,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
   }, [pendingSearchPresentation, topic, loading, activeTopicItems, orderedTopicItems, questionOverrides, answerOverrides, personalAnswers]);
 
   function openGlobalSearchResult(targetTopicId: string, itemId: string) {
+    if (groupMode) changeGroup(false, group.ids);
     setPendingSearchPresentation({ topicId: targetTopicId, itemId });
     if (targetTopicId !== topicId) setTopicId(targetTopicId);
   }
@@ -766,8 +861,12 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
   }
   function updateWalking<K extends keyof SmallTalkWalkingSettings>(key: K, value: SmallTalkWalkingSettings[K]) {
     const next = { ...settings, [key]: value, defaultAnswerSource: 'original' as const };
-    try { saveLocalJson(SMALL_TALK_WALKING_SETTINGS_KEY, next); setSettings(next); }
-    catch { setError('Não foi possível salvar as configurações da caminhada.'); }
+    setSettings(next);
+    try { saveLocalJson(SMALL_TALK_WALKING_SETTINGS_KEY, next); return true; }
+    catch {
+      if (!walking) setError('Não foi possível salvar as configurações da caminhada.');
+      return false;
+    }
   }
   function reveal(id: string) { setAnswerVisible(old => old.includes(id) ? old.filter(v => v !== id) : [...old, id]); }
   async function loadPendingReport(): Promise<SmallTalkPendingTopic[]> {
@@ -1066,7 +1165,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     if (!allTopicsSelected) return smallTalkPrintNumbers(printableSmallTalkItems(orderedTopicItems, questionFor));
     const numbers: Record<string, number> = {};
     for (const entry of topics) {
-      const sameTopic = activeTopicItems.filter(item =>
+      const sameTopic = activeTopicItems.filter(item => groupMode ? groupOwners.get(item.id) === entry.id :
         item.source?.section?.trim().toLocaleLowerCase('en-US') === entry.sourceTitle.trim().toLocaleLowerCase('en-US')
       );
       const saved = topicOrders[entry.id]?.ids ?? [];
@@ -1084,12 +1183,12 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     return numbers;
   })();
   // Keep the selected session in printed order until the optional shuffle starts.
-  const walkItems = filtered.filter(item => item.enabled && !!questionFor(item).trim() && (!settings.answeredOnly || !!answerFor(item).trim()));
+  const walkItems = !groupMode && topic?.topicId !== topicId ? [] : filtered.filter(item => item.enabled && !!questionFor(item).trim() && (!settings.answeredOnly || !!answerFor(item).trim()));
   const [sessionItems, setSessionItems] = useState<SmallTalkItem[]>([]);
   function startWalking() {
     if (loading || !walkItems.length) return;
     const selection = walkItems.slice();
-    if (settings.shuffle || allTopicsSelected) {
+    if (settings.shuffle || (allTopicsSelected && !groupMode)) {
       for (let i = selection.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [selection[i], selection[j]] = [selection[j], selection[i]];
@@ -1100,14 +1199,15 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
 
   const walkingTopicTitles = Object.fromEntries(sessionItems.map(item => {
     const section = item.source?.section?.trim();
-    const matchingTopic = topics.find(entry => entry.sourceTitle.trim().toLocaleLowerCase('en-US') === section?.toLocaleLowerCase('en-US'));
+    const matchingTopic = groupMode ? topics.find(t => t.id === groupOwners.get(item.id)) : topics.find(entry => entry.sourceTitle.trim().toLocaleLowerCase('en-US') === section?.toLocaleLowerCase('en-US'));
     const title = allTopicsSelected
       ? topicDisplayName(matchingTopic?.sourceTitle ?? section ?? 'Small Talk')
       : topicDisplayName(topic?.title ?? topics.find(entry => entry.id === topicId)?.sourceTitle ?? section ?? 'Small Talk');
     return [item.id, title];
   }));
 
-  if (walking) return <SmallTalkWalking onLoadPendingReport={authorMode ? loadPendingReport : undefined} items={sessionItems} questionNumbers={printNumbers} topicTitles={walkingTopicTitles} settings={settings}
+  if (walking) return <SmallTalkWalking onRepeatCountChange={count => updateWalking('repeatCount', count)}
+    onLoadPendingReport={authorMode ? loadPendingReport : undefined} items={sessionItems} questionNumbers={printNumbers} topicTitles={walkingTopicTitles} settings={settings}
     onComplete={(hadSkippedQuestions) => {
       const allQuestions = orderedTopicItems.filter(item => item.enabled && questionFor(item).trim());
       const fullTopic = !allTopicsSelected && !hadSkippedQuestions && topic?.topicId === topicId && allQuestions.length > 0 &&
@@ -1129,6 +1229,8 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
     onAnswerSaved={() => { try { setAnswerOverrides(readAnswerOverrides()); } catch { /* manter estado anterior */ } }}
     onStudyState={onStudyState} onWalkingChange={onWalkingChange} onExit={() => { setWalking(false); onStudyState?.(false, 'walking'); }} />;
 
+  const visibleGroupTopics = groupMode ? selectableTopics.filter(t =>
+    normalizeSearch(topicDisplayName(t.sourceTitle)).includes(normalizeSearch(groupQuery.trim()))) : [];
   return <section className="small-talk-page" aria-label="Small Talk">
     <header><p className="eyebrow">Brazilian English Journey</p><h2>💬 Small Talk</h2>
       <p>Pratique conversas reais com perguntas do seu documento. Responda em voz alta, com suas próprias palavras.</p>
@@ -1159,7 +1261,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
         <div className="small-talk-topics-modal-header">
           <div>
             <h3 id="small-talk-topics-modal-title">Tópicos do Small Talk</h3>
-            <p>Escolha um dos {topics.length} tópicos para visualizar as perguntas.</p>
+            {groupMode ? <p>{groupTopics.length} tópicos selecionados</p> : <p>Escolha um dos {topics.length} tópicos para visualizar as perguntas.</p>}
           </div>
           <button type="button" className="small-talk-topics-close" aria-label="Fechar lista de tópicos" title="Fechar" onClick={() => setTopicsMenuOpen(false)}>✕</button>
         </div>
@@ -1183,11 +1285,13 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
           </span>
         </label>
         <nav className="small-talk-topics-nav" aria-label="Lista alfabética de tópicos">
+          {groupMode ? groupOptions(menuTopics) : <>
           {(topicsMenuQuery.trim() === '' || allTopicsLabel.toLocaleLowerCase().includes(topicsMenuQuery.trim().toLocaleLowerCase())) && (
             <button type="button" className={`small-talk-topic-option${allTopicsSelected ? ' is-selected' : ''}`}
               onClick={() => selectTopic(ALL_TOPICS)}>{allTopicsLabel}{allTopicsSelected && <span aria-hidden="true">✓</span>}</button>
           )}
           {menuTopics.map(t => <button key={t.id} type="button" className={`small-talk-topic-option${topicId === t.id ? ' is-selected' : ''}`} aria-current={topicId === t.id ? 'true' : undefined} onClick={() => selectTopic(t.id)}>{topicDisplayName(t.sourceTitle)}{topicId === t.id && <span aria-hidden="true">✓</span>}</button>)}
+          </>}
           {menuTopics.length === 0 && <p className="small-talk-topics-empty">Nenhum tópico encontrado.</p>}
         </nav>
       </div>
@@ -1200,8 +1304,44 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
         <span aria-hidden="true" style={{ display: 'block', width: '1.5rem', height: '1.5rem', borderRadius: '50%', backgroundColor: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,0.25)', transition: 'transform 150ms ease' }} />
       </button>
     </div>
+    <div className="small-talk-conversation-book-toggle" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', marginBlock: '1rem' }}>
+      <strong id="small-talk-pending-topics-label">Tópicos com perguntas sem respostas</strong>
+      <button type="button" role="switch" aria-checked={pendingTopicsOnly} aria-labelledby="small-talk-pending-topics-label"
+        onClick={() => setPendingTopicsOnly(value => !value)}
+        style={{ display: 'inline-flex', alignItems: 'center', justifyContent: pendingTopicsOnly ? 'flex-end' : 'flex-start', width: '3.25rem', height: '1.875rem', padding: '0.1875rem', flexShrink: 0, border: 'none', borderRadius: '999px', backgroundColor: pendingTopicsOnly ? '#16a34a' : '#64748b', cursor: 'pointer' }}>
+        <span aria-hidden="true" style={{ display: 'block', width: '1.5rem', height: '1.5rem', borderRadius: '50%', backgroundColor: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' }} />
+      </button>
+    </div>
+    {pendingTopicsOnly && pendingTopicIds === null && !pendingTopicsError && <p role="status">Verificando tópicos com perguntas pendentes...</p>}
+    {pendingTopicsError && <p role="alert">{pendingTopicsError}</p>}
+    {!conversationBook && <>
+    <div className="small-talk-conversation-book-toggle" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', marginBlock: '1rem' }}>
+      <strong id="small-talk-multi-topics-label">Selecionar múltiplos tópicos</strong>
+      <button type="button" role="switch" aria-checked={groupMode} aria-labelledby="small-talk-multi-topics-label"
+        onClick={() => changeGroup(!groupMode, group.ids)}
+        style={{ display: 'inline-flex', alignItems: 'center', justifyContent: groupMode ? 'flex-end' : 'flex-start', width: '3.25rem', height: '1.875rem', padding: '0.1875rem', flexShrink: 0, border: 'none', borderRadius: '999px', backgroundColor: groupMode ? '#16a34a' : '#64748b', cursor: 'pointer' }}>
+        <span aria-hidden="true" style={{ display: 'block', width: '1.5rem', height: '1.5rem', borderRadius: '50%', backgroundColor: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' }} />
+      </button>
+    </div>
+    {groupWarning && <p role="alert">{groupWarning}</p>}
+    </>}
     <div className="small-talk-filters">
-      <label>Tópico <select value={topicId} onChange={e => selectTopic(e.target.value)}><option value={ALL_TOPICS}>{allTopicsLabel}</option>{topics.map(t => <option key={t.id} value={t.id}>{topicDisplayName(t.sourceTitle)}</option>)}</select></label>
+      {groupMode ? <details open style={{ gridColumn: '1 / -1', minWidth: 0 }}>
+        <summary style={{ cursor: 'pointer', paddingBlock: '0.75rem' }}>
+          <strong aria-live="polite">Tópicos selecionados ({groupTopics.length}) · {loading || (!groupReady && !error) ? 'Carregando…' : walkItems.length + ' perguntas'}</strong>
+        </summary>
+        <label>Pesquisar tópico<input type="search" value={groupQuery} onChange={e => setGroupQuery(e.target.value)} placeholder="Digite o nome do tópico" /></label>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBlock: '0.75rem' }}>
+          <button type="button" className="secondary-button" disabled={!selectableTopics.length} onClick={() => changeGroup(true, selectableTopics.map(t => t.id))}>Selecionar todos</button>
+          <button type="button" className="secondary-button" disabled={!group.ids.length} onClick={() => changeGroup(true, [])}>Limpar seleção</button>
+        </div>
+        <div style={{ maxHeight: '35vh', overflowY: 'auto' }}>
+          {groupOptions(visibleGroupTopics)}
+          {!visibleGroupTopics.length && <p>Nenhum tópico encontrado.</p>}
+        </div>
+        {!groupTopics.length && <p role="status">Selecione pelo menos um tópico para iniciar a caminhada.</p>}
+      </details> :
+      <label>Tópico <select value={selectedTopicOption} onChange={e => { if (e.target.value) selectTopic(e.target.value); }}><option value="" disabled>Selecione um tópico</option>{!pendingTopicsOnly && <option value={ALL_TOPICS}>{allTopicsLabel}</option>}{selectableTopics.map(t => <option key={t.id} value={t.id}>{topicDisplayName(t.sourceTitle)}</option>)}</select></label>}
       <label>Pesquisa global <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Digite termos, ex.: useful app" aria-controls="small-talk-global-search-results" /></label>
       {!conversationBook && <label>Nível <select value={level} onChange={e => setLevel(e.target.value as LevelFilter)}>{levelOptions.map(l => <option key={l} value={l}>{l === 'all' ? 'Todos' : l === 'unclassified' ? 'Sem classificação' : l.toUpperCase()}</option>)}</select></label>}
       {!conversationBook && <label>Respostas <select value={answerStatusFilter} onChange={e => setAnswerStatusFilter(e.target.value as 'all' | 'pending' | 'answered')}><option value="all">Todas as perguntas</option><option value="pending">Somente sem resposta</option><option value="answered">Somente respondidas</option></select></label>}
@@ -1240,9 +1380,16 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       <h3 id="small-talk-settings-title">🚶 Configurar Modo Caminhada</h3>
       <p><strong>Resposta padrão:</strong> edição local, resposta pública ou original importado (nessa ordem).</p>
       <label>Reproduzir resposta padrão <select value={settings.playDefaultAnswer ? 'yes' : 'no'} onChange={e => updateWalking('playDefaultAnswer', e.target.value === 'yes')}><option value="no">NÃO — eu respondo espontaneamente</option><option value="yes">SIM — ouvir minha resposta original</option></select></label>
-      <label>Repetições <input type="number" min="1" max="10" value={settings.repeatCount} onChange={e => updateWalking('repeatCount', Math.max(1, Math.min(10, Number(e.target.value) || 5)))} /></label>
+      <label>Repetições <input type="number" min="1" max={MAX_WALKING_REPEATS} step="1" value={settings.repeatCount} onChange={e => updateWalking('repeatCount', normalizeWalkingRepeats(e.target.valueAsNumber))} /></label>
       <label>Pausa para responder (segundos) <input type="number" min="1" max="90" value={settings.pauseAfterQuestionSeconds} onChange={e => updateWalking('pauseAfterQuestionSeconds', Math.max(1, Math.min(90, Number(e.target.value) || 10)))} /></label>
       <label>Intervalo entre repetições (segundos) <input type="number" min="0" max="10" value={settings.pauseBetweenRepetitionsSeconds} onChange={e => updateWalking('pauseBetweenRepetitionsSeconds', Math.max(0, Math.min(10, Number(e.target.value) || 0)))} /></label>
+      <label>Atraso antes da fala · <strong>{settings.speechDelayMs} ms</strong>
+        <input type="range" min={0} max={SPEECH_DELAY.max} step={SPEECH_DELAY.step}
+          style={{ width: '100%', minHeight: 44, padding: 0 }}
+          aria-label="Atraso antes da fala" aria-valuetext={`${settings.speechDelayMs} milissegundos`}
+          value={settings.speechDelayMs} onChange={e => updateWalking('speechDelayMs', e.target.valueAsNumber)} />
+      </label>
+      <small>Antes de cada pergunta e resposta sintetizada. Use 0 ms para desativar.</small>
       <label><input type="checkbox" checked={settings.answeredOnly === true} onChange={e => updateWalking('answeredOnly', e.target.checked)} /> Somente respostas preenchidas</label>
       <label><input type="checkbox" checked={settings.shuffle} onChange={e => updateWalking('shuffle', e.target.checked)} /> Embaralhar perguntas</label>
       <label><input type="checkbox" checked={settings.keepScreenAwake} onChange={e => updateWalking('keepScreenAwake', e.target.checked)} /> Manter tela ligada quando possível</label>
@@ -1307,7 +1454,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
           </div>)}
       </div>}
     </>}
-    {!conversationBook && allTopicsSelected && <p className="settings-dialog-help">Todos os tópicos: use Iniciar Modo Caminhada para praticar perguntas misturadas. Para editar, imprimir ou exportar cards, selecione um tópico específico.</p>}
+    {!conversationBook && !groupMode && allTopicsSelected && <p className="settings-dialog-help">Todos os tópicos: use Iniciar Modo Caminhada para praticar perguntas misturadas. Para editar, imprimir ou exportar cards, selecione um tópico específico.</p>}
     {!allTopicsSelected && <>
     <header className="results-header">
       <h3>{loading ? 'Carregando...' : `${topic?.title ?? ''} — ${filtered.length} perguntas`}</h3>
@@ -1315,7 +1462,7 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
       {occurrenceError && <p role="alert">{occurrenceError}</p>}
     </header>
     {duplicateMessage && <p role="status" className="settings-dialog-help">{duplicateMessage}</p>}
-    <p className="small-talk-answer-summary" role="status">{filtered.filter(item => Boolean(answerFor(item).trim())).length} respondidas · {filtered.filter(item => !answerFor(item).trim()).length} pendentes</p>
+    <p className="small-talk-answer-summary" role="status">{orderedTopicItems.filter(item => item.enabled && item.question?.text && Boolean(answerFor(item).trim())).length} respondidas · <button type="button" aria-pressed={answerStatusFilter === 'pending'} aria-label={answerStatusFilter === 'pending' ? 'Mostrar todas as perguntas' : 'Mostrar somente perguntas pendentes'} title={answerStatusFilter === 'pending' ? 'Mostrar todas as perguntas' : 'Mostrar somente perguntas pendentes'} onClick={() => setAnswerStatusFilter(current => current === 'pending' ? 'all' : 'pending')} style={{ border: 0, background: 'transparent', color: 'inherit', padding: 0, font: 'inherit', textDecoration: 'underline', textUnderlineOffset: '3px', cursor: 'pointer', fontWeight: answerStatusFilter === 'pending' ? 700 : 400 }}>{orderedTopicItems.filter(item => item.enabled && item.question?.text && !answerFor(item).trim()).length} pendentes{answerStatusFilter === 'pending' ? ' ✓' : ''}</button></p>
     <div className="small-talk-question-list">{filtered.map(item => {
       const original = answerFor(item);
        const hasAnswer = Boolean(original.trim());

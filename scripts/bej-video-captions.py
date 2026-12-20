@@ -96,7 +96,7 @@ def contrasting_text_color(hex_color):
     luminance = sum(a * b for a, b in zip(linear, (0.2126, 0.7152, 0.0722)))
     return "#000000" if luminance > 0.179 else "#FFFFFF"
 
-def write_ass(path, cues, script, bottom_percent=None, hidden_ranges=()):
+def write_ass(path, cues, script, bottom_percent=None, hidden_ranges=(), layout=None, fades=None):
     phrases = re.findall(r"(?<!\*)\*([^*\n]+)\*(?!\*)", script)
     spoken = [(i, j, norm(w)) for i, (_, _, words, *_) in enumerate(cues) for j, w in enumerate(words)]
     spoken = [item for item in spoken if item[2]]
@@ -143,6 +143,21 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     base_margin = 245 if bottom_percent is None else round(1920 * bottom_percent / 100)
     lines = [header]
     for i, (start, end, words, simultaneous, position, reverse_style, background_color, uppercase, font_size) in enumerate(cues):
+        effects = {s["side"]: s for s in fades[i]} if fades else {}
+        core_start, core_end = start, end
+        if "in" in effects:
+            start = effects["in"]["start"]
+        if "out" in effects:
+            end = effects["out"]["end"]
+
+        def fade_tag(origin):
+            if not effects:
+                return ""
+            def alpha(side):
+                return round(effects[side]["effect"]["intensity"] * 2.55) if side in effects else 0
+            times = [round((t-origin)*1000) for t in (start, core_start, core_end, end)]
+            return r"{\fade(" + ",".join(map(str, [alpha("in"), 0, alpha("out"), *times])) + ")}"
+
         if uppercase:
             words = [word.upper() for word in words]
         parts = []
@@ -170,6 +185,26 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if reverse_style:
             # Opaque-box captions need explicit border padding to show a visible background.
             placement += r"{\bord12\shad0}"
+        if layout is not None:
+            intervals = visible_caption_intervals(start, end, hidden_ranges)
+            for row in layout[i]:
+                second = row["secondary"]
+                style = ("Reverse" if reverse_style else "") + ("Simultaneous" if second else "")
+                tags = rf"{{\an5\pos({row['x']},{row['y']})\fs{row['size']}}}"
+                if reverse_style:
+                    if second:
+                        tags += r"{\bord12\shad0\3c&H00D7FF&\4c&H00D7FF&}"
+                    else:
+                        tags += r"{\bord12\shad0\1c" + ass_color(text_color) + r"\3c" + ass_color(background_color) + r"\4c" + ass_color(background_color) + "}"
+                fragments = []
+                for index, word in row["parts"]:
+                    clean = word.replace("{", "(").replace("}", ")").replace("\\", "/")
+                    if not second and not reverse_style and (i, index) in selected:
+                        clean = r"{\c&H00D7FF&}" + clean + r"{\c&HFFFFFF&}"
+                    fragments.append(clean)
+                for a, b in intervals:
+                    lines.append(f"Dialogue: {int(second)},{ass_time(a)},{ass_time(b)},{style or 'Default'},,0,0,0,,{fade_tag(a)}{tags}{' '.join(fragments)}\n")
+            continue
         if position == "top":
             placement += r"{\pos(540,270)}" if not simultaneous else r"{\pos(540,270)}"
         elif position == "center":
@@ -177,7 +212,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         style = "Reverse" if reverse_style else "Default"
         visible_intervals = visible_caption_intervals(start, end, hidden_ranges)
         for visible_start, visible_end in visible_intervals:
-            lines.append(f"Dialogue: 0,{ass_time(visible_start)},{ass_time(visible_end)},{style},,0,0,{primary_margin},,{placement}{rendered}\n")
+            lines.append(f"Dialogue: 0,{ass_time(visible_start)},{ass_time(visible_end)},{style},,0,0,{primary_margin},,{fade_tag(visible_start)}{placement}{rendered}\n")
         if simultaneous:
             secondary = simultaneous.replace("{", "(").replace("}", ")").replace("\\", "/")
             secondary_style = "ReverseSimultaneous" if reverse_style else "Simultaneous"
@@ -185,7 +220,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             if reverse_style:
                 secondary_placement += r"{\bord12\shad0\3c&H00D7FF&\4c&H00D7FF&}"
             for visible_start, visible_end in visible_intervals:
-                lines.append(f"Dialogue: 1,{ass_time(visible_start)},{ass_time(visible_end)},{secondary_style},,0,0,{base_margin + 120},,{secondary_placement}{secondary}\n")
+                lines.append(f"Dialogue: 1,{ass_time(visible_start)},{ass_time(visible_end)},{secondary_style},,0,0,{base_margin + 120},,{fade_tag(visible_start)}{secondary_placement}{secondary}\n")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(lines), encoding="utf-8")
     print(f"Destaques do roteiro reconhecidos: {matched}/{len(seen)} expressões únicas", flush=True)
@@ -199,7 +234,10 @@ def main():
     parser.add_argument("--model", default="small")
     parser.add_argument("--script", type=Path)
     parser.add_argument("--cues-output", type=Path, help="Salva trechos editáveis com timestamps.")
+    parser.add_argument("--allow-empty-cues", action="store_true", help="Permite uma montagem sem legendas no editor visual.")
     parser.add_argument("--cues-input", type=Path, help="Regera ASS de trechos revisados sem executar Whisper.")
+    parser.add_argument("--caption-fades", type=Path)
+    parser.add_argument("--caption-layout", type=Path)
     parser.add_argument("--safe-bottom-percent", type=float, help="Área inferior reservada (10 a 40 por cento da altura 9:16).")
     parser.add_argument("--hide-captions-ranges", default="[]", help="JSON de intervalos [início,fim] para ocultar legendas durante B-roll tradicional.")
     args = parser.parse_args()
@@ -214,7 +252,7 @@ def main():
     script = args.script.read_text(encoding="utf-8") if args.script else ""
     if args.cues_input:
         cues = json.loads(args.cues_input.read_text(encoding="utf-8"))
-        if not isinstance(cues, list) or not cues or len(cues) > 10000:
+        if not isinstance(cues, list) or (not cues and not args.allow_empty_cues) or len(cues) > 10000:
             raise ValueError("Lista de legendas inválida.")
         normalized = []
         for cue in cues:
@@ -240,7 +278,9 @@ def main():
             if font_size is not None and (not isinstance(font_size, int) or isinstance(font_size, bool) or not 28 <= font_size <= 88):
                 raise ValueError("Tamanho de fonte inválido.")
             normalized.append((a, b, cue["text"].split(), simultaneous.strip(), position, reverse_style, background_color, uppercase, font_size))
-        write_ass(args.output, normalized, script, args.safe_bottom_percent, hidden_ranges)
+        write_ass(args.output, normalized, script, args.safe_bottom_percent, hidden_ranges,
+                  json.loads(args.caption_layout.read_text(encoding="utf-8")) if args.caption_layout else None,
+                  json.loads(args.caption_fades.read_text(encoding="utf-8")) if args.caption_fades else None)
         return
     try:
         from faster_whisper import WhisperModel

@@ -1,8 +1,10 @@
+import { StoryTeleprompter } from "./StoryTeleprompter";
 import { speakStudyAudio, cancelStudyAudio } from "../features/study/studyAudio";
 import { t, languageName as localizedLanguageName } from "../i18n";
 import { useTranslation } from "react-i18next";
 import { isAuthorMode } from "../utils/authorMode";
-import { useTrainingStudy, type TrainingStudyReporter } from "../features/study/useTrainingStudy";
+import { useInterpretationStudy } from "../features/study/useInterpretationStudy";
+import { type TrainingStudyReporter } from "../features/study/useTrainingStudy";
 import { InterpretationPaperTimer } from "../features/study/InterpretationPaperTimer";
 import type { StudentLanguage } from "../config/languages";
 import {
@@ -15,6 +17,8 @@ import {
 } from "react";
 import type { MentalIntention } from "../types/hashmap";
 import { ConnectedSpeechButton } from "./ConnectedSpeechStudio";
+import { GoogleTranslateIcon } from "./GoogleTranslateIcon";
+import { DailyPhrasesPresentation, type PresentationCard } from "../features/daily-phrases/DailyPhrasesPresentation";
 import { ShareStudyButton, studyShareText } from "./ShareStudyButton";
 import { createStudyDeepLink, type StudyDeepLink } from "../utils/studyDeepLink";
 import {
@@ -185,6 +189,18 @@ export function InterpretationPanel({
       }),
     };
   }, [storedStory, language, sourceLanguage]);
+  const storyPresentationCards: PresentationCard[] = useMemo(() => story?.paragraphs.map((paragraph, index) => ({
+    id: `${story.id}:paragraph:${index}`,
+    intentionId: `${story.id}:paragraph:${index}`,
+    isExample: false,
+    target: paragraph.text,
+    source: paragraph.sourceText,
+    audioExample: { id: `${story.id}:paragraph:${index}`, exampleItem: paragraph.text, intent: "" },
+    item: { id: `${story.id}:paragraph:${index}`, intention: "", english: "" },
+    favorite: false,
+    storyParagraph: true
+  })) ?? [], [story]);
+
   // HQ always follows the origin language (Source); no cross-language fallback.
   const hqImage = story?.source === "local" ? getStoryHqImage(story, sourceLanguage) : undefined;
   const [languageNotice, setLanguageNotice] = useState<string | null>(null);
@@ -194,12 +210,103 @@ export function InterpretationPanel({
     MentalIntention[]
   >([]);
   const [showTarget, setShowTarget] = useState(false);
+  const [storyPresentationOpen, setStoryPresentationOpen] = useState(false);
+  const [storyPresentationShuffle, setStoryPresentationShuffle] = useState(false);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [editors, setEditors] = useState<Record<string, boolean>>({});
+  const [listeningIndex, setListeningIndex] = useState<number | null>(null);
+  const [answerError, setAnswerError] = useState("");
+  const recognitionRef = useRef<{ stop: () => void } | null>(null);
+  const answerKey = story ? `bej:interpretation:answers:v1:${sourceLanguage}:${language}:${story.id}` : null;
+
+  useEffect(() => {
+    recognitionRef.current?.stop();
+    recognitionRef.current = null;
+    setListeningIndex(null);
+    setEditors({});
+    try {
+      const saved = answerKey ? localStorage.getItem(answerKey) : null;
+      const parsed: unknown = saved ? JSON.parse(saved) : {};
+      setAnswers(parsed && typeof parsed === "object" && !Array.isArray(parsed)
+        ? Object.fromEntries(Object.entries(parsed).filter(([key, value]) => /^\d+$/.test(key) && typeof value === "string"))
+        : {});
+    } catch { setAnswers({}); }
+    return () => { recognitionRef.current?.stop(); recognitionRef.current = null; };
+  }, [answerKey]);
+
+  function saveAnswer(index: number, value: string) {
+    if (!answerKey) return;
+    const next = { ...answers, [String(index)]: value };
+    setAnswers(next);
+    try { localStorage.setItem(answerKey, JSON.stringify(next)); }
+    catch { setAnswerError("Não foi possível salvar no armazenamento local."); }
+  }
+
+  function clearAnswers() {
+    if (!answerKey || !window.confirm("Apagar todas as suas interpretações desta história?")) return;
+    try { localStorage.removeItem(answerKey); }
+    catch { setAnswerError("Não foi possível limpar o armazenamento local."); return; }
+    recognitionRef.current?.stop();
+    recognitionRef.current = null;
+    setListeningIndex(null);
+    setAnswers({});
+    story?.paragraphs.forEach((_, index) => {
+      const field = document.getElementById(`answer-${index}`) as HTMLTextAreaElement | null;
+      if (field) field.value = "";
+    });
+  }
+
+  function dictate(index: number) {
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+      recognitionRef.current = null;
+      setListeningIndex(null);
+      if (listeningIndex === index) return;
+    }
+    type Result = { results: ArrayLike<ArrayLike<{ transcript: string }>>; resultIndex: number };
+    type Recognition = {
+      lang: string; continuous: boolean; interimResults: boolean;
+      onresult: ((event: Result) => void) | null;
+      onerror: (() => void) | null; onend: (() => void) | null;
+      start: () => void; stop: () => void;
+    };
+    const browser = window as Window & { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
+    const Constructor = browser.SpeechRecognition ?? browser.webkitSpeechRecognition;
+    if (!Constructor) { setAnswerError("Reconhecimento de voz indisponível neste navegador."); return; }
+    try {
+      const recognition = new Constructor();
+      recognition.lang = language;
+      recognition.continuous = true;
+      recognition.interimResults = false;
+      recognition.onresult = event => {
+        if (recognitionRef.current !== recognition) return;
+        const transcript = Array.from(event.results).slice(event.resultIndex).map(result => result[0]?.transcript ?? "").join(" ").trim();
+        if (!transcript) return;
+        setAnswers(previous => {
+          const next = { ...previous, [String(index)]: [previous[String(index)]?.trim(), transcript].filter(Boolean).join(" ") };
+          const field = document.getElementById(`answer-${index}`) as HTMLTextAreaElement | null;
+          if (field) field.value = next[String(index)];
+          if (answerKey) {
+            try { localStorage.setItem(answerKey, JSON.stringify(next)); }
+            catch { setAnswerError("Não foi possível salvar o ditado."); }
+          }
+          return next;
+        });
+      };
+      recognition.onerror = () => setAnswerError("Falha no ditado. Verifique a permissão do microfone.");
+      recognition.onend = () => { if (recognitionRef.current === recognition) { recognitionRef.current = null; setListeningIndex(null); } };
+      recognitionRef.current = recognition;
+      setAnswerError("");
+      recognition.start();
+      setListeningIndex(index);
+    } catch { recognitionRef.current = null; setListeningIndex(null); setAnswerError("Não foi possível iniciar o microfone."); }
+  }
   const [generating, setGenerating] = useState(false);
-  const { recordActivity, studyPaused: _studyPaused, toggleStudyPause: _toggleStudyPause, ...studyEvents } =
-    useTrainingStudy(`${language}:${sourceLanguage}:${story?.id ?? "library"}`, !!story && !generating, generating, false, onStudyState);
+  const { setReading, readerOpen, recordActivity, studyPaused: _studyPaused, toggleStudyPause: _toggleStudyPause, ...studyEvents } =
+    useInterpretationStudy(`${language}:${sourceLanguage}:${story?.id ?? "library"}`, !!story && !generating, generating, onStudyState);
   const studyContent = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    if (!story || generating) return;
+    if (!story || generating || readerOpen) return;
     // Page/ancestor scrolling does not bubble through the article's React handlers.
     const onScroll = (event: Event) => {
       const content = studyContent.current;
@@ -209,7 +316,7 @@ export function InterpretationPanel({
     };
     window.addEventListener("scroll", onScroll, { capture: true, passive: true });
     return () => window.removeEventListener("scroll", onScroll, { capture: true });
-  }, [story, language, sourceLanguage, generating]);
+  }, [story, language, sourceLanguage, generating, readerOpen]);
   const [error, setError] = useState<string | null>(null);
   const [exportJson, setExportJson] = useState<string | null>(null);
   const [exportFileName, setExportFileName] = useState<string>("");
@@ -226,6 +333,7 @@ export function InterpretationPanel({
   const [searchLevel, setSearchLevel] =
     useState<EnglishLevel>("B1");
   const [searchTitle, setSearchTitle] = useState("");
+  const [searchCategory, setSearchCategory] = useState("all");
   const [showHqImage, setShowHqImage] = useState(false);
   const [shareError, setShareError] = useState<string | null>(null);
   const [hqZoom, setHqZoom] = useState(1);
@@ -391,10 +499,34 @@ export function InterpretationPanel({
     [intentions, englishLevel]
   );
 
-  const searchResults = useMemo(
-    () => searchLocalStories(searchLevel, searchTitle, language).filter(localStory => isStoryAvailable(localStory, sourceLanguage)),
-    [searchLevel, searchTitle, language, sourceLanguage]
+  const categoryStories = useMemo(
+    () => searchLocalStories(searchLevel, "", language).filter(localStory => isStoryAvailable(localStory, sourceLanguage)),
+    [searchLevel, language, sourceLanguage]
   );
+  const availableCategories = useMemo(
+    () => [...new Set(categoryStories.map(localStory => localStory.topic?.trim()).filter((topic): topic is string => Boolean(topic)))].sort((a, b) => a.localeCompare(b)),
+    [categoryStories]
+  );
+  const searchResults = useMemo(
+    () => searchLocalStories(searchLevel, searchTitle, language)
+      .filter(localStory => isStoryAvailable(localStory, sourceLanguage))
+      .filter(localStory => searchCategory === "all" || localStory.topic === searchCategory),
+    [searchLevel, searchTitle, searchCategory, language, sourceLanguage]
+  );
+  const categoryLabels: Record<string, Record<string, string>> = {
+    prayer: { "pt-BR": "Orações", "en-US": "Prayers", "es-ES": "Oraciones", "fr-FR": "Prières" },
+    family: { "pt-BR": "Família", "en-US": "Family", "es-ES": "Familia", "fr-FR": "Famille" },
+    "daily-life": { "pt-BR": "Cotidiano", "en-US": "Daily life", "es-ES": "Vida cotidiana", "fr-FR": "Vie quotidienne" },
+    work: { "pt-BR": "Trabalho", "en-US": "Work", "es-ES": "Trabajo", "fr-FR": "Travail" },
+    travel: { "pt-BR": "Viagem", "en-US": "Travel", "es-ES": "Viajes", "fr-FR": "Voyages" },
+    technology: { "pt-BR": "Tecnologia", "en-US": "Technology", "es-ES": "Tecnología", "fr-FR": "Technologie" },
+    friendship: { "pt-BR": "Amizade", "en-US": "Friendship", "es-ES": "Amistad", "fr-FR": "Amitié" },
+    surprise: { "pt-BR": "Surpresa", "en-US": "Surprise", "es-ES": "Sorpresa", "fr-FR": "Surprise" },
+    decision: { "pt-BR": "Decisão", "en-US": "Decision", "es-ES": "Decisión", "fr-FR": "Décision" }
+  };
+  const categoryLabel = (topic: string) => categoryLabels[topic]?.[language] ?? topic.replace(/[-_]/g, " ");
+  const categoryHeading = { "pt-BR": "Categoria", "en-US": "Category", "es-ES": "Categoría", "fr-FR": "Catégorie" }[language] ?? "Categoria";
+  const allCategoriesLabel = { "pt-BR": "Todas as categorias", "en-US": "All categories", "es-ES": "Todas las categorías", "fr-FR": "Toutes les catégories" }[language] ?? "Todas as categorias";
 
   useEffect(() => {
     setCopiedParagraphIndex(null);
@@ -561,6 +693,23 @@ export function InterpretationPanel({
 
       return nextValue;
     });
+  }
+
+  function openGoogleTranslate(text: string) {
+    const content = text.trim();
+    if (!content) return;
+    const url = `https://translate.google.com/?sl=${encodeURIComponent(language)}&tl=${encodeURIComponent(sourceLanguage)}&text=${encodeURIComponent(content)}&op=translate`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  function translateParagraphButton(text: string, index: number) {
+    return <button type="button" className="secondary-button"
+      onClick={() => openGoogleTranslate(text)}
+      title={`Google Tradutor — parágrafo ${index + 1} (${language} → ${sourceLanguage})`}
+      aria-label={`Traduzir parágrafo ${index + 1} no Google Tradutor`}
+      style={{ width: "2.5rem", minWidth: "2.5rem", height: "2.5rem", minHeight: "2.5rem", padding: 0, borderRadius: "999px", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+      <GoogleTranslateIcon size={20} />
+    </button>;
   }
 
   function handleSpeakStory() {
@@ -1516,6 +1665,20 @@ export function InterpretationPanel({
         </div>
 
         <div className="field">
+          <label htmlFor="story-search-category">{categoryHeading}</label>
+          <select
+            id="story-search-category"
+            value={availableCategories.includes(searchCategory) ? searchCategory : "all"}
+            onChange={(event) => setSearchCategory(event.target.value)}
+          >
+            <option value="all">{allCategoriesLabel}</option>
+            {availableCategories.map(topic => (
+              <option key={topic} value={topic}>{categoryLabel(topic)}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="field">
           <label htmlFor="story-search-title">{t("stories.storyTitle")}</label>
 
           <input
@@ -1678,10 +1841,26 @@ export function InterpretationPanel({
 
       {!generating && story && <InterpretationPaperTimer language={language} />}
 
+      {storyPresentationOpen && story && storyPresentationCards.length > 0 && (
+        <DailyPhrasesPresentation
+          cards={storyPresentationCards}
+          initialIndex={0}
+          progressScope={`interpretation:${story.id}`}
+          language={language}
+          sourceLanguage={sourceLanguage}
+          onClose={() => setStoryPresentationOpen(false)}
+          shuffle={storyPresentationShuffle}
+          onToggleShuffle={() => setStoryPresentationShuffle(value => !value)}
+          onShowDetails={() => {}}
+          onToggleFavorite={() => {}}
+          presentationKind="chunks"
+          durationKey="interpretation"
+        />
+      )}
       {!generating && story && (
         <article ref={studyContent} className="interpretation-story" {...studyEvents}>
-          <div className="interpretation-story-header">
-            <div>
+          <div className="interpretation-story-header" style={{ display: "flex", flexDirection: "column", alignItems: "stretch", gap: "1rem" }}>
+            <div style={{ width: "100%", minWidth: 0 }}>
               <p className="eyebrow">{t("stories.story")}</p>
               <h2 lang={language}>{story.title}</h2>
 
@@ -1689,10 +1868,14 @@ export function InterpretationPanel({
             </div>
 
             <div
+              role="toolbar"
+              aria-label="Ferramentas da história"
               style={{
                 display: "flex",
+                width: "100%",
+                minWidth: 0,
                 alignItems: "center",
-                justifyContent: "flex-end",
+                justifyContent: "flex-start",
                 gap: "0.75rem",
                 flexWrap: "wrap"
               }}
@@ -1776,6 +1959,47 @@ export function InterpretationPanel({
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                   </svg>
                 )}
+              </button>
+
+              <button type="button" className="secondary-button"
+                onClick={() => { cancelSpeech(); setStoryPresentationShuffle(false); setStoryPresentationOpen(true); }}
+                title="Modo Apresentação — história por parágrafos"
+                aria-label="Abrir modo apresentação da história"
+                style={{ borderRadius: "999px", width: "3.5rem", minWidth: "3.5rem", height: "3rem", minHeight: "3rem", padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4M8 8l3 3 5-5"/></svg>
+              </button>
+
+              <StoryTeleprompter
+                key={JSON.stringify([story.id, language, sourceLanguage])}
+                title={story.title}
+                paragraphs={story.paragraphs}
+                language={language}
+                sourceLanguage={sourceLanguage}
+                languageLabel={languageName}
+                sourceLabel={localizedLanguageName(sourceLanguage)}
+                onReadingChange={setReading}
+                beforeOpen={() => {
+                  cancelSpeech();
+                  recognitionRef.current?.stop();
+                  recognitionRef.current = null;
+                  setListeningIndex(null);
+                }}
+              />
+
+              <button type="button" className="secondary-button"
+                onClick={clearAnswers}
+                disabled={!Object.values(answers).some(value => value.trim())}
+                aria-label="Limpar todas as minhas interpretações desta história"
+                title="Limpar todas as respostas da história"
+                style={{ borderRadius: "999px", width: "3.5rem", minWidth: "3.5rem", height: "3rem", padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg>
+              </button>
+              <button type="button" className="secondary-button"
+                onClick={() => openGoogleTranslate([story.title, ...story.paragraphs.map(paragraph => paragraph.text)].filter(Boolean).join("\n\n"))}
+                title={`Google Tradutor — história completa (${language} → ${sourceLanguage})`}
+                aria-label="Traduzir história completa no Google Tradutor"
+                style={{ borderRadius: "999px", width: "3.5rem", minWidth: "3.5rem", height: "3rem", minHeight: "3rem", padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                <GoogleTranslateIcon size={20} />
               </button>
 
               {authorMode && <ConnectedSpeechButton key={language}
@@ -1891,6 +2115,7 @@ export function InterpretationPanel({
             </div>
           )}
 
+          {answerError && <p role="alert">{answerError}</p>}
           <div className="interpretation-paragraphs">
             {story.paragraphs.map((paragraph, index) => (
               <section
@@ -1904,13 +2129,52 @@ export function InterpretationPanel({
                   )}
                 </p>
 
+                {editors[String(index)] && (
+                  <div style={{ marginTop: "0.6rem", padding: "0.75rem", border: "1px solid #94a3b8", borderRadius: "12px" }}>
+                    <label htmlFor={`answer-${index}`} style={{ display: "block", fontWeight: 600, marginBottom: "0.4rem" }}>
+                      Minha interpretação — parágrafo {index + 1} ({language})
+                    </label>
+                    <textarea key={`${answerKey}:${index}`} id={`answer-${index}`} lang={language} rows={4}
+                      defaultValue={answers[String(index)] ?? ""}
+                      onInput={event => saveAnswer(index, event.currentTarget.value)}
+                      placeholder="Digite ou dite sua interpretação..."
+                      style={{ width: "100%", boxSizing: "border-box", resize: "vertical", padding: "0.65rem", borderRadius: "8px" }} />
+                    <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem", marginTop: "0.5rem" }}>
+                      <button type="button" className="secondary-button" onClick={() => dictate(index)}
+                        aria-label={listeningIndex === index ? "Parar ditado" : "Ditar interpretação"}
+                        aria-pressed={listeningIndex === index}
+                        title={listeningIndex === index ? "Parar ditado" : "Ditar no idioma estudado"}
+                        style={{ width: "2.5rem", minWidth: "2.5rem", height: "2.5rem", padding: 0, borderRadius: "999px" }}>
+                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={listeningIndex === index ? "#dc2626" : "currentColor"} strokeWidth="2" strokeLinecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>
+                      </button>
+                      <button type="button" className="secondary-button"
+                        onClick={() => openGoogleTranslate(answers[String(index)] ?? "")}
+                        disabled={!(answers[String(index)] ?? "").trim()}
+                        aria-label={`Traduzir minha resposta do parágrafo ${index + 1} de ${language} para ${sourceLanguage}`}
+                        title={`Google Tradutor — minha resposta (${language} → ${sourceLanguage})`}
+                        style={{ width: "2.5rem", minWidth: "2.5rem", height: "2.5rem", padding: 0, borderRadius: "999px" }}>
+                        <GoogleTranslateIcon size={20} />
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 {!showTarget && (
-                  <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "0.4rem" }}>
+                  <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: "0.6rem", marginTop: "0.4rem" }}>
                     <ConnectedSpeechButton key={language}
                       title={t("stories.titleParagraphNumber", { title: (story.title), number: (index + 1) })}
                       blocks={[{ original: paragraph.text, portuguese: paragraph.pt }]}
                       compact
                     />
+                  <button type="button" className="secondary-button"
+                    onClick={() => setEditors(previous => ({ ...previous, [String(index)]: !previous[String(index)] }))}
+                    aria-label={`Editar minha interpretação do parágrafo ${index + 1}`}
+                    aria-expanded={!!editors[String(index)]}
+                    title="Minha interpretação"
+                    style={{ width: "2.5rem", minWidth: "2.5rem", height: "2.5rem", padding: 0, borderRadius: "999px", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z"/></svg>
+                  </button>
+                    {translateParagraphButton(paragraph.text, index)}
                   </div>
                 )}
 
@@ -1984,6 +2248,16 @@ export function InterpretationPanel({
                       >
                         <span aria-hidden="true">🔊</span>
                       </button>
+
+                    <button type="button" className="secondary-button"
+                    onClick={() => setEditors(previous => ({ ...previous, [String(index)]: !previous[String(index)] }))}
+                    aria-label={`Editar minha interpretação do parágrafo ${index + 1}`}
+                    aria-expanded={!!editors[String(index)]}
+                    title="Minha interpretação"
+                    style={{ width: "2.5rem", minWidth: "2.5rem", height: "2.5rem", padding: 0, borderRadius: "999px", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z"/></svg>
+                  </button>
+                    {translateParagraphButton(paragraph.text, index)}
 
                       <button
                         type="button"

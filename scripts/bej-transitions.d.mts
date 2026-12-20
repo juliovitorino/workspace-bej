@@ -1,0 +1,21 @@
+export type Transition={kind:"fade"|"cross";seconds:number;audio:boolean;color:string};
+export type Edges={opening?:Transition;closing?:Transition};
+export function transition(value:unknown,edge?:boolean):Transition|undefined;
+export function validateEdges(value:unknown):Edges|undefined;
+type Range={start:number;end:number};
+export function transitionPlan(duration:number,removed:Range[],legacy:Range[],anchors:{start:number;transition?:Transition}[],edges?:Edges):
+ {effects:(Transition&{at:number;edge?:"opening"|"closing"})[];length:number};
+export type TransitionClip={timelineLocked?:boolean;startSeconds:number;durationSeconds:number;kind:"in"|"out"|"dip"|"flash"|"color";audio:boolean;color:string;intensity:number};
+export const clipNames:Record<TransitionClip["kind"],string>;
+export function validateTransitionClips(value?:unknown,duration?:number):TransitionClip[];
+export function clipColor(clip:TransitionClip):string;
+export function clipOpacity(clip:TransitionClip,time:number):number;
+export type Side="in"|"out";
+export type LinkedFade=Omit<TransitionClip,"kind"|"startSeconds">&{type:"fade";scope:"element"|"frame"};
+export type LinkedTransitions=Partial<Record<Side,LinkedFade>>;
+type Owner={transitions?:LinkedTransitions;start?:number;startSeconds?:number;end?:number;endSeconds?:number;durationSeconds?:number};
+export function linkedFields(item:unknown):{transitions?:LinkedTransitions};
+export function linkedSpans(item:Owner,duration:number): (Range&{side:Side;effect:LinkedFade})[];
+export function linkedClips(project:{correctedSubtitles?:Owner[];imageOverlays?:Owner[];textOverlays?:Owner[]},duration:number):(TransitionClip&{audioOnly:boolean})[];
+export function elementAlpha(item:Owner,time:number,duration:number,enabled:boolean):number;
+export function transitionRanges(project:Parameters<typeof linkedClips>[0] & {transitionClips?:TransitionClip[]},duration:number):Range[];

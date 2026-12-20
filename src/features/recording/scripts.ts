@@ -1,0 +1,104 @@
+export type ScriptContent = { revision?: number; scheduled?: string; manualRecordedOn?: string; manualEditedOn?: string; title: string; text: string; wpm: number; referenceId?: string; referenceUuid?: string };
+export type Script = ScriptContent & { id: number; uid?:string; created?: number; clocks?: Partial<Record<"text", number>>; updated: number };
+export const defaultWpm = 130;
+
+export function measure(text: string, wpm: number) {
+  const words = text.match(/\S+/gu)?.length ?? 0;
+  const seconds = Math.ceil(words * 60 / wpm);
+  return {words, characters: Array.from(text).length,
+    duration: [Math.floor(seconds/3600), Math.floor(seconds/60)%60, seconds%60]
+      .map(n => String(n).padStart(2,"0")).join(":")};
+}
+
+export function searchable(value: string) {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+const uuidPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+
+// A Short carries its UUID after the slug. Independent videos put it before the slug.
+export function referenceFrom(value: string): string | undefined {
+  const id=value.trim().toLowerCase();
+  if (uuidPattern.test(id)) return id;
+  if (!/^[a-z0-9_-]+$/.test(id)) return;
+  const candidates=id.match(/(?:^|-)[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}(?=-|$)/g);
+  if (candidates?.length!==1) return;
+  const uuid=candidates[0].slice(-36);
+  if (id.endsWith("-"+uuid) || id.startsWith("video-"+uuid+"-")) return uuid;
+}
+
+export function scriptContent({title,text,wpm,revision,scheduled,manualRecordedOn,manualEditedOn,referenceId,referenceUuid}:ScriptContent):ScriptContent {
+  const id=referenceId?.trim();
+  const uuid=id ? referenceFrom(id) : referenceUuid?.toLowerCase();
+  return {title:title.trim(),text,wpm,...(revision?{revision}:{}),...(scheduled?{scheduled}:{}),
+    ...(manualRecordedOn?{manualRecordedOn}:{}),...(manualEditedOn?{manualEditedOn}:{}),
+    ...(id?{referenceId:id}:{}),...(uuid?{referenceUuid:uuid}:{})};
+}
+
+export function validScript(value: unknown): value is ScriptContent {
+  const item = value as Partial<ScriptContent> | null;
+  return !!item && (item.revision===undefined || (Number.isSafeInteger(item.revision) && item.revision>0)) && typeof item.title === "string" && !!item.title.trim() &&
+    typeof item.text === "string" && (item.text==="" || !!item.text.trim()) &&
+    [item.scheduled,item.manualRecordedOn,item.manualEditedOn].every(day=>day===undefined ||
+      (typeof day==="string" && /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(Date.parse(day)) &&
+        new Date(day).toISOString().slice(0,10)===day)) &&
+    (item.referenceUuid===undefined || (typeof item.referenceUuid==="string" && uuidPattern.test(item.referenceUuid))) &&
+    (item.referenceId===undefined || (typeof item.referenceId==="string" &&
+      !!item.referenceId.trim() && (item.referenceUuid===undefined ||
+      referenceFrom(item.referenceId)===item.referenceUuid?.toLowerCase()))) &&
+    typeof item.wpm === "number" && Number.isInteger(item.wpm) && item.wpm >= 30 && item.wpm <= 400;
+}
+
+export function serialize(items: ScriptContent[]) {
+  return JSON.stringify({format:"bej-recording", version:1,
+    scripts:items.map(scriptContent)}, null, 2);
+}
+
+export function parseScripts(name:string, contents:string): ScriptContent[] {
+  const raw = contents.replace(/^\uFEFF/, "");
+  if (/\.txt$/i.test(name) && raw.trim()) {
+    return [{title:name.slice(0,-4).trim() || "Roteiro", text:raw, wpm:defaultWpm}];
+  }
+  if (/\.json$/i.test(name)) {
+    let data;
+    try { data = JSON.parse(raw); } catch { throw Error("O arquivo JSON está incompleto ou inválido."); }
+    if (data?.format==="bej-recording" && data.version===1 && Array.isArray(data.scripts) &&
+        data.scripts.length && data.scripts.every(validScript)) {
+      return data.scripts.map(scriptContent);
+    }
+  }
+  throw Error("Escolha um TXT com texto ou um JSON exportado pelo Recording Studio.");
+}
+
+
+export function manualDate(day?:string) {
+  return day ? day.split("-").reverse().join("/")+" (manual)" : "Sem registro";
+}
+
+export function family(item:Pick<ScriptContent,"referenceId"|"referenceUuid">) {
+  const id=item.referenceId?.trim().toLowerCase();
+  return item.referenceUuid?.toLowerCase() || (id && (referenceFrom(id) || id));
+}
+
+// On a sync collision keep both UIDs. Reserve existing numbers before assigning new ones.
+export function numberVersions<T extends ScriptContent & {uid?:string;created?:number}>(items:T[]) {
+  const groups=new Map<string,T[]>();
+  for (const item of items) {
+    const key=family(item);
+    if (!key) continue;
+    const group=groups.get(key)??[];
+    group.push(item);
+    groups.set(key,group);
+  }
+  for (const group of groups.values()) {
+    const used=new Set<number>();
+    let last=group.reduce((n,row)=>Math.max(n,row.revision??1),1);
+    group.sort((a,b)=>(a.created??0)-(b.created??0) || ((a.uid??"")<(b.uid??"")?-1:(a.uid??"")>(b.uid??"")?1:0));
+    for (const row of group) {
+      const n=row.revision??1;
+      row.revision=used.has(n)?++last:n;
+      used.add(row.revision);
+    }
+  }
+  return items;
+}

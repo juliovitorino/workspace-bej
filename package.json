@@ -1,14 +1,20 @@
 {
   "name": "mental-hashmap-app",
   "private": true,
-  "version": "6.1.3.20261211.1400",
+  "version": "6.4.35.20261219.2223",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test:recording": "node --experimental-strip-types --test scripts/test-recording-library.mjs scripts/test-recording-camera.mjs",
+    "test:teleprompter": "node --experimental-strip-types --test scripts/test-teleprompter.mjs",
     "studio": "node scripts/bej-video-studio-local.mjs",
+    "test:scenes": "node --experimental-strip-types --test scripts/test-bej-scenes.mjs scripts/test-bej-split.mjs",
+    "test:clips": "node --test scripts/test-bej-clips.mjs",
     "test:flashcards": "node scripts/test-learning-rounds.mjs && node scripts/test-walking-mode.mjs && node scripts/test-chunk-flashcards.mjs && node scripts/test-favorite-chunks.mjs",
+    "test:hashmap-cache": "node scripts/test-hashmap-cache.mjs",
     "test:backup": "node scripts/test-backup-reminder.mjs",
-    "test:study": "node scripts/test-study-notifications.mjs && node scripts/test-study-reset.mjs && node scripts/test-study-events.mjs && node scripts/test-study-locks.mjs && node scripts/test-study-dashboard.mjs && node scripts/test-youtube-shadowing.mjs && node scripts/test-training-study.mjs && node scripts/test-extra-activities.mjs && node scripts/test-study-multitab.mjs && npm run test:sync",
+    "test:study-archive": "node scripts/test-study-archive.mjs",
+    "test:study": "npm run test:study-archive && node scripts/test-study-notifications.mjs && node scripts/test-study-reset.mjs && node scripts/test-study-events.mjs && node scripts/test-study-locks.mjs && node scripts/test-study-dashboard.mjs && node scripts/test-youtube-shadowing.mjs && node scripts/test-training-study.mjs && node scripts/test-extra-activities.mjs && node scripts/test-study-multitab.mjs && npm run test:sync",
     "validate:hashmaps": "node scripts/validate-hashmap-locales.mjs",
     "validate:hashmaps:v4": "node scripts/validate-hashmap-v4-ci.mjs",
     "build": "tsc -b && vite build",
@@ -42,6 +48,7 @@
     "@types/canvas-confetti": "^1.9.0",
     "@types/react": "^19.0.3",
     "@types/react-dom": "^19.0.2",
-    "openai": "^7.38.0"
+    "openai": "^7.38.0",
+    "playwright-core": "^1.62.1"
   }
 }

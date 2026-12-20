@@ -6,7 +6,7 @@
     "language": "en-US",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1348,
+    "totalIntentions": 1352,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -82821,6 +82821,558 @@
           "id": "1a1b1c0c-2d2e-4f0c-8a0c-11111111110c",
           "exampleItem": "I'm not tired of studying English, but I need to vary the exercises.",
           "intent": "tired of"
+        }
+      ]
+    },
+    {
+      "id": "o-melhor-de-tudo-e-que-the-best-part-is-56b489c5-181a-4bc1-af44-02742fcf183d",
+      "intention": "The best part is that... / The best thing is that... / Best of all... / What's even better is that...",
+      "pattern": "the best part is (that) / the best thing is (that) / best of all / what's even better is (that) + clause",
+      "description": "Highlights the most positive, interesting, advantageous, or surprising aspect of a situation. Use it to present the main benefit, emphasize a favorable outcome, or add an advantage to what has already been said. In American English, THE BEST PART IS (THAT) + CLAUSE is natural and productive in both speech and informal writing. THE BEST THING IS (THAT) is a close alternative. BEST OF ALL, + CLAUSE is especially useful for introducing the greatest advantage after other information. WHAT'S EVEN BETTER IS (THAT) highlights an additional advantage over one already mentioned. Choose the construction to fit the flow of the conversation rather than translating word for word.",
+      "category": "expressions",
+      "searchTerms": [
+        "the best part is that",
+        "and the best part is that",
+        "the best thing is that",
+        "the coolest part is that",
+        "the great thing is that",
+        "what's even better is that",
+        "what is even better is that",
+        "the most interesting thing is that",
+        "the biggest advantage is that",
+        "the good thing is that",
+        "the best part is",
+        "the best thing is",
+        "best of all",
+        "what is even better"
+      ],
+      "validationPatterns": [
+        "\\bthe\\s+(?:best|coolest)\\s+(?:part|thing)\\s+(?:is|was)\\s+(?:that\\s+)?\\S+",
+        "\\bbest\\s+of\\s+all\\s*,?\\s+\\S+",
+        "\\bwhat(?:['’]s|\\s+is)\\s+even\\s+better\\s+is\\s+(?:that\\s+)?\\S+",
+        "\\bthe\\s+great\\s+thing\\s+(?:is|was)\\s+(?:that\\s+)?\\S+"
+      ],
+      "tags": [
+        "sentence-builder",
+        "language-chunk",
+        "spoken-English",
+        "American-English",
+        "highlighting-advantages",
+        "emphasizing-benefits",
+        "positive-aspects",
+        "expressing-enthusiasm",
+        "positive-results",
+        "adding-information",
+        "small-talk",
+        "everyday-conversation",
+        "workplace-communication"
+      ],
+      "related": [],
+      "structure": "COMMUNICATIVE PURPOSE: highlight the best part, greatest benefit, or an additional advantage of a situation. MAIN STRUCTURE: THE BEST PART IS (THAT) + SUBJECT + VERB + COMPLEMENT. Example: 'The best part is that we don't have to pay anything'. THAT is often optional in speech: 'The best part is we can do it together'. VARIATION 1: THE BEST THING IS (THAT) + CLAUSE is a natural alternative: 'The best thing is that we still have time'. VARIATION 2: BEST OF ALL, + CLAUSE introduces the greatest advantage, especially after mentioning other benefits: 'Best of all, it's free'. Do not add IS THAT after BEST OF ALL. VARIATION 3: WHAT'S EVEN BETTER IS (THAT) + CLAUSE emphasizes an additional advantage that improves on the previous one: 'What's even better is that it works offline'. Use it when an earlier benefit is explicit or implied. COLLOQUIAL VARIANTS: THE COOLEST PART IS (THAT) and THE GREAT THING IS (THAT), depending on register and context. NEGATIVE CLAUSE: 'The best part is that we don't need to start over'. PAST: 'The best part was that nobody got hurt'. FUTURE: 'The best part is that we'll have more time to practice'. RELATED RHETORICAL QUESTION: 'You know what the best part is? We don't have to pay'. DISTINCTION: THE BEST PART IS highlights the main positive aspect; BEST OF ALL introduces a culminating advantage; WHAT'S EVEN BETTER IS implies comparison with something positive already mentioned. Preserve that discourse progression when choosing among the variants. After THAT, use a clause with a subject and verb in statement order.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "570a2b23-43ab-4023-b7dc-bb3b0f51bd41",
+          "exampleItem": "The best part is that we don't have to pay anything.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "88311200-3e05-47e5-85dd-58288468215e",
+          "exampleItem": "The best part is that I can study English every day.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "13fe1445-0798-4710-961a-23550a8b6c96",
+          "exampleItem": "The best part is that we managed to solve the problem.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "db06e261-155e-4165-a547-c240ba654a07",
+          "exampleItem": "The best part is that nobody got hurt.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "f5ec9157-7662-4555-8d47-25e8ea59f2a6",
+          "exampleItem": "The best part is that we still have time.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "c2621533-b16d-4a2b-8a66-31a15cecc773",
+          "exampleItem": "The best thing is that we can do everything online.",
+          "intent": "The best thing is that"
+        },
+        {
+          "id": "4c905b0e-8c4a-4264-8e67-2b9cb748ee52",
+          "exampleItem": "The best part is that we don't need to rewrite the system.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "290e0959-70ae-4303-b2dd-f6f67ebe5fb8",
+          "exampleItem": "The best part is that the new feature didn't increase our costs.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "01a87091-f963-48dd-b89e-d6bfeaae4725",
+          "exampleItem": "Best of all, students can study at their own pace.",
+          "intent": "Best of all"
+        },
+        {
+          "id": "eda4de02-33b7-4d5d-8057-4cafc092cdd8",
+          "exampleItem": "The coolest part is that I can customize my English exercises.",
+          "intent": "The coolest part is that"
+        },
+        {
+          "id": "5a05f16b-b52b-482b-b4aa-f3edd2b8dc96",
+          "exampleItem": "The best part is that I now feel more confident speaking English.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "608774db-bd31-41ac-a5dc-e46a1db64ddc",
+          "exampleItem": "The best thing is that we don't have to wait until tomorrow.",
+          "intent": "The best thing is that"
+        },
+        {
+          "id": "2326595b-4c91-4935-a059-1ddbec6060ed",
+          "exampleItem": "The best part is that all our progress is saved.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "e9b7a5c2-afd9-4fbd-8ed5-75f362fa36a4",
+          "exampleItem": "What's even better is that we can reuse the same component.",
+          "intent": "What's even better is that"
+        },
+        {
+          "id": "a2be0786-6ef4-404a-94d9-7157de3d96cb",
+          "exampleItem": "The best part is that the motorcycle trip went more smoothly than we expected.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "36017b05-457d-42ea-b8b5-daf64c5965e1",
+          "exampleItem": "The best part is that I managed to record several videos in a single day.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "1222b6fa-63a8-4aee-ad54-2acbdd68adc5",
+          "exampleItem": "The best thing is that there were no problems during testing.",
+          "intent": "The best thing is that"
+        },
+        {
+          "id": "9e91db08-3a6d-43b2-b4bc-f67200fd3bb7",
+          "exampleItem": "What's even better is that this solution also works on mobile.",
+          "intent": "What's even better is that"
+        },
+        {
+          "id": "5b3dc143-f164-4d0f-bf0b-a674ab11d08b",
+          "exampleItem": "The best part is that we can practice together whenever we want.",
+          "intent": "The best part is that"
+        },
+        {
+          "id": "9fe58e58-3ef2-406c-ad36-e5745d3a4b59",
+          "exampleItem": "The best part is that I didn't have to sacrifice quality to save money.",
+          "intent": "The best part is that"
+        }
+      ]
+    },
+    {
+      "id": "em-cima-da-hora-at-the-last-minute-33d4d41c-e61e-4dfe-b494-5174c3611108",
+      "intention": "At the last minute",
+      "pattern": "subject + verb + optional complement + at the last minute",
+      "description": "Indicates that something happened when very little time remained. It can convey surprise or annoyance at the lack of advance notice.",
+      "category": "chunk",
+      "searchTerms": [
+        "at the last minute",
+        "at the very last minute",
+        "at the last moment",
+        "so last-minute",
+        "letting someone know at the last minute",
+        "with little notice"
+      ],
+      "validationPatterns": [
+        "\\bat\\s+the\\s+last\\s+minute\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "spoken-English",
+        "American-English",
+        "time",
+        "lack-of-notice",
+        "everyday-conversation"
+      ],
+      "related": [
+        "until-the-last-minute",
+        "na-ultima-hora-at-the-eleventh-hour-8f2c71a4-6d39-4e85-b120-93a7c54d8e16"
+      ],
+      "structure": "AT THE LAST MINUTE often comes at the end of a sentence, as in 'She changed her mind at the last minute.' To say that someone postponed something until the final moment, use UNTIL THE LAST MINUTE: 'I left it until the last minute.' Before a noun, use the hyphenated adjective LAST-MINUTE, as in 'a last-minute change'.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "b140652a-85c8-4bf0-93ad-19432ca238a3",
+          "exampleItem": "He canceled the meeting at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "c805b2d9-424f-4d2e-8125-88feb7de3b8b",
+          "exampleItem": "She changed her mind at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "3b2515b3-18c9-4848-ae54-e1528b130959",
+          "exampleItem": "You always let me know at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "f0c0518b-6d6c-4877-929a-1a64964b1e11",
+          "exampleItem": "We decided to take the trip at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "f8d7d8e4-f2ef-43d5-91b0-faf7e03bc21e",
+          "exampleItem": "My boss asked me to do this at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "1f90d738-7177-439d-9aef-6544877b5d99",
+          "exampleItem": "I had to change all my plans at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "aea501a0-c315-4509-98ae-87b8741032b8",
+          "exampleItem": "Why did you only tell me about this at the last minute?",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "c11fd204-3bde-47ec-8279-0d5026521a5a",
+          "exampleItem": "I don't like doing things at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "3f3ae85b-b1d3-462c-b791-e3d939df27b1",
+          "exampleItem": "The airline changed the boarding gate at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "c44669fc-52e3-479b-b25c-def93164c13d",
+          "exampleItem": "I ended up buying the gift at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "a9aac64f-3cba-4bb4-84df-15c6e78be717",
+          "exampleItem": "Whose idea was it to change the itinerary at the last minute?",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "5a1da55c-0ec1-4057-bad2-2adf9f4d6ea3",
+          "exampleItem": "Two friends backed out of the trip at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "9e45384a-c8bd-4917-89c7-fbd9df32c7d6",
+          "exampleItem": "Do you think we can book a table at the last minute like this?",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "d2285e1e-1601-4a1d-999f-18c7ecf02136",
+          "exampleItem": "We decided to go out for dinner at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "c549ddfe-79d7-4db0-9bb9-018e806353d5",
+          "exampleItem": "Sorry for letting you know at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "5d52117b-e39e-4bbb-a650-b9f19b99a652",
+          "exampleItem": "The client requested one more change at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "72301d3d-7ee9-423c-be1b-9a59da83e489",
+          "exampleItem": "I had to find someone to cover for me at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "1d187ac6-eb65-4c5a-bdad-a256ed679dab",
+          "exampleItem": "They announced the schedule change at the last minute.",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "3b1ae0be-c34b-4bff-9f0c-d622fbd1514f",
+          "exampleItem": "Have you ever had to prepare a presentation at the last minute?",
+          "intent": "at the last minute"
+        },
+        {
+          "id": "eb986379-ecf6-4419-b7c8-75f8ca586fd4",
+          "exampleItem": "I almost didn't go to the party because they invited me at the last minute.",
+          "intent": "at the last minute"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "bem-a-tempo-just-in-time-6e17a460-911d-4162-a96c-f7e36927bc67",
+      "intention": "Just in time",
+      "pattern": "subject + verb + just in time (to + verb / for + event)",
+      "description": "Indicates that someone managed to do something when it was almost too late. The focus is on the successful outcome and how little time was left.",
+      "category": "chunk",
+      "searchTerms": [
+        "just in time",
+        "just at the right moment",
+        "barely in time",
+        "almost missed it",
+        "just in time to",
+        "just in time for"
+      ],
+      "validationPatterns": [
+        "\\bjust\\s+in\\s+time\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "spoken-English",
+        "American-English",
+        "time",
+        "tight-deadline",
+        "everyday-conversation"
+      ],
+      "related": [],
+      "structure": "JUST IN TIME means that something happens before it is too late, with very little time to spare. Use JUST IN TIME TO + VERB to state what became possible: 'I got there just in time to catch the last bus.' Use JUST IN TIME FOR + NOUN to name an event: 'We arrived just in time for the show.' When the context is clear, the phrase can stand alone: 'You got here just in time!' ON TIME refers to punctuality.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "d452af89-51a6-4835-9521-f3fb09cca215",
+          "exampleItem": "I got there just in time to catch the last bus.",
+          "intent": "just in time"
+        },
+        {
+          "id": "da59676e-50a3-480c-ad48-71207b5b548b",
+          "exampleItem": "I woke up just in time to join the meeting.",
+          "intent": "just in time"
+        },
+        {
+          "id": "f428b9d7-2026-4753-820a-881138d0117c",
+          "exampleItem": "You got here just in time to see the goal!",
+          "intent": "just in time"
+        },
+        {
+          "id": "2baaed76-5bf7-4aa8-b686-152f4c8a9fbb",
+          "exampleItem": "I managed to save the file just in time, seconds before the computer froze.",
+          "intent": "just in time"
+        },
+        {
+          "id": "7f8df111-e1b0-45dc-96f9-d47c2b20df4c",
+          "exampleItem": "The taxi arrived just in time for us to catch the flight.",
+          "intent": "just in time"
+        },
+        {
+          "id": "05a2d9bf-8e8d-459d-90c6-f72fc27afdb1",
+          "exampleItem": "She warned me just in time to avoid the closed road.",
+          "intent": "just in time"
+        },
+        {
+          "id": "bcea0b1c-a916-4667-a8b0-06b06c5f698f",
+          "exampleItem": "We got back just in time to watch the sunset.",
+          "intent": "just in time"
+        },
+        {
+          "id": "b58843ee-cbe8-4f9a-93e9-9200844f9ad6",
+          "exampleItem": "The teacher came into the classroom just in time to hear the last question.",
+          "intent": "just in time"
+        },
+        {
+          "id": "fdd8c92a-fd0e-4bfa-93c6-37ff0f1d6caf",
+          "exampleItem": "The internet came back just in time for me to do the interview.",
+          "intent": "just in time"
+        },
+        {
+          "id": "18ab7e6a-17f4-4364-afd6-14544a694b2c",
+          "exampleItem": "I took the cake out of the oven just in time. Another minute and it would have burned.",
+          "intent": "just in time"
+        },
+        {
+          "id": "1ba95839-9a0a-4cc9-810e-35946fef18d5",
+          "exampleItem": "We arrived just in time for the start of the show.",
+          "intent": "just in time"
+        },
+        {
+          "id": "7b782130-094f-44a8-96da-f4669314f43b",
+          "exampleItem": "The payment came through just in time for me to pay the bill without incurring interest.",
+          "intent": "just in time"
+        },
+        {
+          "id": "dd76ae58-ffa1-4b6a-b72f-2547b64d6714",
+          "exampleItem": "I caught the glass just in time to keep it from hitting the floor.",
+          "intent": "just in time"
+        },
+        {
+          "id": "9055ff08-e800-4ec4-8602-bc8bdf44960d",
+          "exampleItem": "You called just in time. I was about to leave.",
+          "intent": "just in time"
+        },
+        {
+          "id": "7e8af009-15e3-4e94-86e9-14bfa91d61c4",
+          "exampleItem": "I found my passport just in time to board.",
+          "intent": "just in time"
+        },
+        {
+          "id": "8899b0aa-aaad-4f02-9dff-4acfa04ee429",
+          "exampleItem": "The rain stopped just in time for the outdoor ceremony.",
+          "intent": "just in time"
+        },
+        {
+          "id": "5d770d8e-fd3e-4c6d-89b4-97462fb38bad",
+          "exampleItem": "I managed to open the camera app just in time to record my son's first steps.",
+          "intent": "just in time"
+        },
+        {
+          "id": "ecddb3fa-ce2e-41f7-bc65-c85e5c718dcb",
+          "exampleItem": "The mechanic finished the work just in time for the motorcycle trip.",
+          "intent": "just in time"
+        },
+        {
+          "id": "fc3dfcb4-bce4-4225-9fee-b3d6119bf4af",
+          "exampleItem": "The ambulance arrived just in time to save his life.",
+          "intent": "just in time"
+        },
+        {
+          "id": "6d55793e-4131-4118-bbaf-e50801062799",
+          "exampleItem": "I joined the HelloTalk room just in time to take part in the last round.",
+          "intent": "just in time"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "jogar-algo-fora-throw-something-away-f1b8da73-7bc9-4b3a-b398-3bf1c150473a",
+      "intention": "Throw something away",
+      "pattern": "throw + object + away / throw away + object",
+      "description": "Use this expression to say that you are discarding something that is no longer useful, has gone bad, or is something you no longer want to keep.",
+      "category": "phrasal-verb",
+      "searchTerms": [
+        "throw away",
+        "throw something away",
+        "throw this away",
+        "throw that away",
+        "put in the trash",
+        "discard",
+        "threw away",
+        "thrown away",
+        "throw it away"
+      ],
+      "validationPatterns": [
+        "\\b(?:throw|throws|threw|thrown|throwing)\\s+(?:[a-z0-9]+(?:['’-][a-z0-9]+)*\\s+){0,8}away\\b"
+      ],
+      "tags": [
+        "phrasal-verb",
+        "separable-verb",
+        "discarding",
+        "objects",
+        "spoken-English",
+        "everyday-life"
+      ],
+      "related": [],
+      "structure": "THROW SOMETHING AWAY means to discard something. With a noun, there are two possible positions: 'Throw the box away' and 'Throw away the box'. With a personal pronoun such as IT or THEM, put the pronoun between the verb and AWAY: 'Throw it away' or 'Throw them away'. Avoid 'Throw away it'. 'Throw that away' is also natural when referring to a particular object. The past tense is THREW: 'I threw the receipt away'. The past participle is THROWN: 'I've already thrown it away'. In American English, THROW OUT can also mean to discard something.",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "b39e401d-d3bb-4be3-b90f-3dd98c147469",
+          "exampleItem": "Can you throw this box away?",
+          "intent": "throw this box away"
+        },
+        {
+          "id": "30b2efd9-de45-43ec-a1b2-bf8c3da1ae47",
+          "exampleItem": "Don't throw the receipt away. I might need to exchange the shirt.",
+          "intent": "throw the receipt away"
+        },
+        {
+          "id": "615b752c-078d-47dc-be9e-0bd019511cbc",
+          "exampleItem": "Who threw the packaging away?",
+          "intent": "threw the packaging away"
+        },
+        {
+          "id": "60b175fc-5292-49e4-9ee0-952e9150119c",
+          "exampleItem": "I threw yesterday's newspaper away.",
+          "intent": "threw yesterday's newspaper away"
+        },
+        {
+          "id": "524690b1-3822-4954-bae8-e01f062da2b3",
+          "exampleItem": "I don't know if I should throw this away.",
+          "intent": "throw this away"
+        },
+        {
+          "id": "bf59be79-bf2a-47fc-a056-1adf54a91502",
+          "exampleItem": "Are you going to throw these containers away or keep them all?",
+          "intent": "throw these containers away"
+        },
+        {
+          "id": "2978cc2c-381f-4cbe-8339-38fbb8a7d7e8",
+          "exampleItem": "I think I accidentally threw my key away.",
+          "intent": "threw my key away"
+        },
+        {
+          "id": "473fb1ff-904c-4cc5-9493-e7372c2ab130",
+          "exampleItem": "The milk has gone sour. I'm going to throw away what's left.",
+          "intent": "throw away"
+        },
+        {
+          "id": "38e06d7b-44bd-4cec-8037-b98cd8de56fd",
+          "exampleItem": "I've finished reading the magazine. You can throw it away.",
+          "intent": "throw it away"
+        },
+        {
+          "id": "b5c196b8-5d8e-4bdb-b590-d4b4a611464f",
+          "exampleItem": "Those papers are mine. Don't throw them away yet.",
+          "intent": "throw them away"
+        },
+        {
+          "id": "8926568f-5891-4575-8e17-b49727724bd3",
+          "exampleItem": "Why are you throwing food away?",
+          "intent": "throwing food away"
+        },
+        {
+          "id": "a257db28-04fd-4cf9-8bbf-da7d586a097a",
+          "exampleItem": "My mom never throws anything away.",
+          "intent": "throws anything away"
+        },
+        {
+          "id": "e8145a99-d7c7-45e8-b1c2-bfec975750fa",
+          "exampleItem": "We threw the old couch away before the move.",
+          "intent": "threw the old couch away"
+        },
+        {
+          "id": "c7acdfea-a8c2-42eb-9898-53e569902315",
+          "exampleItem": "If I were you, I'd throw that cable away.",
+          "intent": "throw that cable away"
+        },
+        {
+          "id": "fb89f864-7aab-47ef-a5df-9502a4db311e",
+          "exampleItem": "Had you already thrown the receipt away when you noticed the defect?",
+          "intent": "thrown the receipt away"
+        },
+        {
+          "id": "8c36549e-10e7-4952-b489-570dc90c08c6",
+          "exampleItem": "Throw away that old sponge, please.",
+          "intent": "Throw away"
+        },
+        {
+          "id": "166363bf-7f81-4e36-a6d0-899667bcc833",
+          "exampleItem": "I wonder if they threw my drawings away.",
+          "intent": "threw my drawings away"
+        },
+        {
+          "id": "d0213b79-1c66-4aa2-b8ce-0d018b16ef3b",
+          "exampleItem": "I always throw the envelopes away after opening the letters.",
+          "intent": "throw the envelopes away"
+        },
+        {
+          "id": "ad5cf167-110f-40bb-b248-d10f55a85fa0",
+          "exampleItem": "Let's throw away anything that's spoiled.",
+          "intent": "throw away"
+        },
+        {
+          "id": "5425242a-b44a-4d3d-b2ef-3de5e15f5081",
+          "exampleItem": "Before throwing that T-shirt away, see if you can use it as a floor rag.",
+          "intent": "throwing that T-shirt away"
         }
       ]
     }

@@ -1,0 +1,320 @@
+import {useLayoutEffect, useMemo, useRef, useState} from "react";
+import {belongsTo, listTakes} from "./TakeHistory";
+import {family, manualDate, referenceFrom, searchable, type Script} from "./scripts";
+import {listScripts} from "./library";
+import "./publicationCalendar.css";
+
+const months = new Intl.DateTimeFormat("pt-BR", {month:"long", year:"numeric"});
+const weekdays = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+const pad = (value:number) => String(value).padStart(2,"0");
+
+const stages = {P:"Planejado", R:"Roteiro", G:"Gravado", E:"Editado", Y:"YouTube", I:"Instagram", T:"TikTok"};
+type Stage = keyof typeof stages;
+const order = Object.keys(stages) as Stage[];
+type Milestones = Partial<Record<Stage,string>>;
+
+function Badge({code,detail}:{code:Stage;detail?:string}) {
+  const label = [stages[code],detail].filter(Boolean).join(" · ");
+  return <span className="rs-badge" data-code={code} title={label} aria-label={label} role="img">{code}</span>;
+}
+
+type Takes = Awaited<ReturnType<typeof listTakes>>;
+
+function formatOf(item:Script) {
+  const id = item.referenceId?.trim().toLowerCase();
+  const uuid = id && referenceFrom(id);
+  if (!uuid || id===uuid) return "Sem formato";
+  return id.startsWith("video-"+uuid+"-") ? "Vídeo" : "Short";
+}
+
+export function MilestoneBadges({marks}:{marks:Milestones}) {
+  return <span className="rs-badges">
+    {order.map(code=>code in marks && <Badge key={code} code={code} detail={marks[code]}/>)}
+  </span>;
+}
+
+function milestones(item:Script, takes:Takes|undefined, today:string) {
+  return linkedMilestones(item,takes?.filter(take=>belongsTo(take,item)) ?? [],today);
+}
+
+export function linkedMilestones(item:Script, linked:Takes, today:string) {
+  const date = (time?:number)=>time ? new Date(time).toLocaleString("pt-BR") : "";
+  const result:Milestones = {P:date(item.created)};
+  if (item.text.trim()) result.R = item.clocks?.text ? "Texto atualizado em "+date(item.clocks.text) : "";
+  if (item.manualRecordedOn) result.G = manualDate(item.manualRecordedOn);
+  if (item.manualEditedOn) result.E = manualDate(item.manualEditedOn);
+  if (!linked.length) return result;
+  result.G = date(linked[0].started);
+  const edited = linked.reduce((last,take)=>Math.max(last,take.editedAt??0),0);
+  if (edited) result.E = date(edited);
+  for (const [key,network] of [["Y","youtube"],["I","instagram"],["T","tiktok"]] as const) {
+    let latest = "";
+    for (const take of linked) {
+      const value = take.dates?.[network];
+      if (value && value<=today && value>latest) latest = value;
+    }
+    if (latest) result[key] = latest.split("-").reverse().join("/");
+  }
+  return result;
+}
+
+function published(marks:Milestones) {
+  return !!(marks.Y || marks.I || marks.T);
+}
+
+// Include unscheduled versions and other months, even when the calendar is filtered.
+export function discardReasons(items:Script[],takes:Takes|undefined,today:string) {
+  const reasons=new Map<number,string>();
+  if (!takes) return reasons;
+  const publishedByFamily=new Map<string,string>();
+  const publishedIds=new Set<number>();
+  for (const item of items) {
+    const key=family(item);
+    if (!key) continue;
+    const marks=milestones(item,takes,today);
+    if (!published(marks)) continue;
+    publishedIds.add(item.id);
+    const networks=(["Y","I","T"] as const).filter(code=>marks[code]).map(code=>stages[code]);
+    publishedByFamily.set(key,"V"+(item.revision??1)+" já publicada em "+networks.join(", ")+".");
+  }
+  for (const item of items) {
+    const reason=publishedByFamily.get(family(item)??"");
+    if (reason && !publishedIds.has(item.id)) reasons.set(item.id,reason);
+  }
+  return reasons;
+}
+
+export function VersionLabel({item,reason}:{item:Script;reason?:string}) {
+  if (!family(item)) return null;
+  return <span className="rs-versions">
+    <span className="rs-version">V{item.revision??1}</span>
+    {reason && <span className="rs-discard" title={"Descartável · "+reason}
+      aria-label={"Descartável · "+reason} role="img">D</span>}
+  </span>;
+}
+
+export function todayKey(now:Date) {
+  return now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+}
+
+export function PublicationCalendar({items,takes,historyError,close,edit,updateItem,refreshHistory}:{
+  updateItem: (item:Script,patch:Pick<Script,"scheduled"|"manualRecordedOn"|"manualEditedOn">)=>Promise<void>;
+  refreshHistory: (takes:Takes)=>void;
+  takes: Takes | undefined;
+  historyError: boolean;
+  items: Script[];
+  close: () => void;
+  edit: (item: Script) => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [month,setMonth] = useState(() => new Date());
+  useLayoutEffect(() => {
+    const element = dialog.current!;
+    element.showModal();
+    return () => element.close();
+  },[]);
+
+  const year = month.getFullYear();
+  const index = month.getMonth();
+  const prefix = year+"-"+pad(index+1)+"-";
+  const offset = new Date(year,index,1).getDay();
+  const days = new Date(year,index+1,0).getDate();
+  const move = (step:number) => setMonth(new Date(year,index+step,1));
+  const now = new Date();
+  const today = year===now.getFullYear() && index===now.getMonth() ? now.getDate() : 0;
+  const [stage,setStage] = useState<Stage>("P");
+  const [format,setFormat] = useState("");
+  const [query,setQuery] = useState("");
+  const localDate = todayKey(now);
+  const reasons=useMemo(()=>discardReasons(items,historyError?undefined:takes,localDate),
+    [items,historyError,takes,localDate]);
+  const rows = useMemo(()=>items.filter(item=>item.scheduled?.startsWith(prefix)).map(item=>({
+    item, format:formatOf(item), marks:milestones(item,historyError?undefined:takes,localDate),
+    search:searchable([item.title,item.referenceId,item.referenceUuid,item.id].join(" "))
+  })),[items,prefix,takes,historyError,localDate]);
+  const term = searchable(query.trim());
+  const matches = rows.filter(row=>(!format || row.format===format) && row.search.includes(term));
+  const byDate = new Map<string,typeof rows>();
+  const unavailable = (key:Stage)=>key!=="P" && key!=="R" && (historyError || !takes);
+  const selected = unavailable(stage) ? "P" : stage;
+  for (const row of matches) {
+    if (!(selected in row.marks)) continue;
+    const date = row.item.scheduled!;
+    const group = byDate.get(date);
+    if (group) group.push(row);
+    else byDate.set(date,[row]);
+  }
+
+  const [activeId,setActiveId] = useState<number|null>(null);
+  const [drag,setDrag] = useState<Script|null>(null);
+  const [target,setTarget] = useState("");
+  const [saving,setSaving] = useState(false);
+  const [notice,setNotice] = useState("");
+  const canMove = (marks:Milestones)=>!!takes && !historyError && !saving && !published(marks);
+  function cancelDrag() {
+    setDrag(null);
+    setTarget("");
+  }
+  function touchDate(x:number,y:number) {
+    return document.elementFromPoint(x,y)?.closest<HTMLElement>(".rs-plan-grid section")?.dataset.date ?? "";
+  }
+  async function drop(date:string) {
+    cancelDrag();
+    if (!drag || !date || drag.scheduled===date || saving || historyError || !takes) return;
+    if (date<todayKey(new Date())) {
+      setNotice("Escolha hoje ou uma data futura. A data original foi mantida.");
+      return;
+    }
+    setSaving(true);
+    setNotice("Verificando publicações…");
+    try {
+      // Another tab may have registered a publication since the calendar opened.
+      const current = await listTakes();
+      refreshHistory(current.sort((a,b)=>b.started-a.started));
+      const today = todayKey(new Date());
+      if (date<today) {
+        setNotice("Escolha hoje ou uma data futura. A data original foi mantida.");
+        return;
+      }
+      if (published(milestones(drag,current,today))) {
+        setNotice("Este conteúdo já foi publicado. A data foi mantida.");
+        return;
+      }
+      await updateItem(drag,{scheduled:date});
+      setNotice("Publicação reagendada para "+date.split("-").reverse().join("/")+".");
+    } catch {
+      setNotice("Não foi possível reagendar. Atualize a biblioteca e tente novamente.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  // Temporary shortcuts for initializing historical productions.
+  const pending = useRef(Promise.resolve());
+  async function initialize(id:number,code:"G"|"E") {
+    if (saving || drag || !takes || historyError) return;
+    const label = code==="G" ? "Gravação" : "Edição";
+    try {
+      const [scripts,current] = await Promise.all([listScripts(),listTakes()]);
+      const item = scripts.find(row=>row.id===id);
+      if (!item) throw Error("Roteiro indisponível");
+      refreshHistory(current.sort((a,b)=>b.started-a.started));
+      const today = todayKey(new Date());
+      const existing = milestones(item,current,today)[code];
+      if (existing) {
+        setNotice(label+" já registrada em "+existing+".");
+        return;
+      }
+      await updateItem(item,code==="G" ? {manualRecordedOn:today} : {manualEditedOn:today});
+      setNotice(label+" registrada em "+manualDate(today)+" · "+item.title);
+    } catch {
+      setNotice("Não foi possível registrar a data. Reabra a biblioteca e tente novamente.");
+
+    }
+  }
+
+  return <dialog ref={dialog} className="rs-plan" aria-labelledby="rs-plan-title" onCancel={close}>
+    <div className="rs-row">
+      <h2 id="rs-plan-title">Planejamento de publicações</h2>
+      <button type="button" onClick={close}>Fechar</button>
+    </div>
+    <div className="rs-row rs-plan-nav">
+      <h3 aria-live="polite">{months.format(month)}</h3>
+      <div className="rs-actions">
+        <button type="button" aria-label="Mês anterior" onClick={()=>move(-1)}>‹</button>
+        <button type="button" onClick={()=>setMonth(new Date())}>Hoje</button>
+        <button type="button" aria-label="Próximo mês" onClick={()=>move(1)}>›</button>
+      </div>
+    </div>
+    <div className="rs-actions rs-plan-filter">
+      <input type="search" placeholder="Buscar por título ou ID" aria-label="Buscar por título ou ID" value={query} onChange={e=>setQuery(e.target.value)}/>
+      <select aria-label="Formato" value={format} onChange={e=>setFormat(e.target.value)}>
+        <option value="">Todos os formatos</option>
+        <option value="Short">Shorts · 9:16</option>
+        <option value="Vídeo">Vídeos · 16:9</option>
+        <option>Sem formato</option>
+      </select>
+      <button type="button" onClick={()=>{setQuery("");setFormat("");setStage("P");}}>Limpar filtros</button>
+    </div>
+    <div className="rs-plan-counts" role="group" aria-label="Filtrar por estágio">
+      {order.map(key=>
+        <button type="button" key={key} aria-pressed={key===selected}
+          disabled={unavailable(key)} onClick={()=>setStage(key===selected?"P":key)}>
+          <Badge code={key}/> {stages[key]} <b>{unavailable(key)?"—":matches.filter(r=>key in r.marks).length}</b>
+        </button>)}
+    </div>
+    {historyError || !takes ? <p role="status">{historyError?"Histórico indisponível":"Carregando histórico…"}</p> : null}
+    <p role="status">{notice || "Arraste para hoje ou uma data futura. Um clique seleciona, dois abrem. G registra gravação e E registra edição hoje. Publicações com Y, I ou T ficam bloqueadas para arraste."}</p>
+    <div className="rs-plan-grid">
+      {weekdays.map(day=><strong key={day}>{day}</strong>)}
+      {Array.from({length:days},(_,i)=>{
+        const day = i+1;
+        const date = prefix+pad(day);
+        const entries = byDate.get(date);
+        return <section key={date} data-date={date} data-target={target===date && date>=localDate && drag?.scheduled!==date}
+          onDragOver={event=>{
+            if (!drag) return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect=date<todayKey(new Date())?"none":"move";
+            setTarget(date);
+          }}
+          onDragLeave={event=>{if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setTarget("");}}
+          onDrop={event=>{event.preventDefault();void drop(date);}}
+          style={i===0?{gridColumnStart:offset+1}:undefined}
+          aria-label={day+" de "+months.format(month)} aria-current={today===day?"date":undefined}>
+          <time dateTime={date}>{day}</time>
+          {entries?.map(({item,marks,format})=><button type="button" key={item.id} disabled={saving}
+            draggable={canMove(marks)}
+            aria-pressed={activeId===item.id}
+            aria-keyshortcuts="G E Enter"
+            title={published(marks)?"Já publicado · clique duas vezes para editar":"Clique duas vezes para editar"}
+            onDoubleClick={()=>edit(item)}
+            onKeyDown={event=>{
+              if (event.altKey || event.metaKey || event.ctrlKey || event.repeat || event.nativeEvent.isComposing) return;
+              const key = event.key.toUpperCase();
+              if (key==="ENTER") {
+                event.preventDefault();
+                edit(item);
+              } else if (activeId===item.id && (key==="G" || key==="E")) {
+                event.preventDefault();
+                pending.current = pending.current.then(()=>initialize(item.id,key));
+              }
+            }}
+            onDragStart={event=>{
+              if (!canMove(marks)) return event.preventDefault();
+              event.dataTransfer.effectAllowed="move";
+              event.dataTransfer.setData("text/plain",item.title);
+              setDrag(item);
+            }}
+            onDragEnd={cancelDrag}
+            onClick={event=>{
+              const reason=reasons.get(item.id);
+              if (reason && (event.target as Element).closest(".rs-discard")) setNotice("Descartável · "+reason);
+              event.currentTarget.focus({preventScroll:true});
+              setActiveId(item.id);
+            }}>
+            {canMove(marks) && <span className="rs-move" aria-hidden="true"
+              onClick={event=>event.stopPropagation()}
+              onPointerDown={event=>{
+                if (event.pointerType==="mouse") return;
+                event.currentTarget.setPointerCapture(event.pointerId);
+                setDrag(item);
+              }}
+              onPointerMove={event=>{
+                if (event.currentTarget.hasPointerCapture(event.pointerId))
+                  setTarget(touchDate(event.clientX,event.clientY));
+              }}
+              onPointerCancel={cancelDrag}
+              onPointerUp={event=>{if (event.currentTarget.hasPointerCapture(event.pointerId))
+                void drop(touchDate(event.clientX,event.clientY));}}>✥</span>}
+            <VersionLabel item={item} reason={reasons.get(item.id)}/>
+            <small>{format}</small>
+            {item.title}
+            <MilestoneBadges marks={marks}/>
+          </button>)}
+        </section>;
+      })}
+    </div>
+    {!byDate.size && <p>{rows.length ? "Nenhum resultado para os filtros." : "Nenhuma publicação prevista neste mês."}</p>}
+  </dialog>;
+}

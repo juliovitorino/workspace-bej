@@ -1,8 +1,13 @@
+import {deviceId} from "./deviceId";
+import {profileSnapshot, mergeProfiles, applyProfiles} from "../teleprompter/profileBackup";
+export {deviceId};
+import {applyRecording,recordingSnapshot} from "../recording/recordingStore";
+import {emptyRecording,mergeRecording,validateRecording,type RecordingData} from "../recording/recordingSync";
 import { readYouTubeListeningLibrary, writeYouTubeListeningLibrary, validateYouTubeListeningLibrary, mergeYouTubeListeningLibraries, type YouTubeListeningLibrary } from "../youtube-listening/youtubeListeningStorage";
 import { readYouTubeShadowingLibrary, writeYouTubeShadowingLibrary, validateYouTubeShadowingLibrary, mergeYouTubeShadowingLibraries, type YouTubeShadowingLibrary } from "../youtube-shadowing/youtubeShadowingStorage";
 import { mergeDailyPhrases, readDailyPhrases, validateDailyPhrases, writeDailyPhrases, type DailyPhraseData } from "../daily-phrases/dailyPhraseStorage";
 import { FAVORITE_CHUNKS_KEY, parseFavoriteChunks, readFavoriteChunks, type FavoriteChunk } from "../../utils/favoriteChunks";
-import { backupOf, mergeStudyData, parseStudyBackup, readStudyCheckpoints, readStudyStore, reconcileOrphanedCheckpoints, updateStudyStore, STUDY_CHANGED, StudyError, type StudyBackup, type StudyData, type StudySession } from "./studyStorage";
+import { MAX_BACKUP_BYTES, serializeStudyBackup, backupOf, mergeStudyData, parseStudyBackup, readStudyCheckpoints, readStudyStore, reconcileOrphanedCheckpoints, updateStudyStore, STUDY_CHANGED, StudyError, type StudyBackup, type StudyData, type StudySession } from "./studyStorage";
 import type { StudentLanguage } from "../../config/languages";
 import { studyTracker } from "./studyTrackingService";
 import { mergeWyrAnswers, readWyrAnswers, saveWyrAnswers, validateWyrAnswers, readWyrProgress, validateWyrProgress, mergeWyrProgress, writeWyrProgress, type WyrCustomAnswers, type WyrProgressSync } from "../would-you-rather/wouldYouRatherStorage";
@@ -10,14 +15,13 @@ import { mergeWyrAnswers, readWyrAnswers, saveWyrAnswers, validateWyrAnswers, re
 import { readSmallTalkSync, validateSmallTalkSync, mergeSmallTalkSync, writeSmallTalkSync, type SmallTalkSyncData } from "./smallTalkDriveSync";
 import { mergeChunkLikes, readChunkLikes, validateChunkLikes, writeChunkLikes, type ChunkLikes } from "../../utils/chunkLikes";
 
-const DEVICE_KEY = "bej-sync-device-v1";
 const FOLDER_KEY = "bej-sync-folder-v1";
 const PENDING_PUBLICATION_KEY = "bej-sync-pending-publication-v1";
 const API = "https://www.googleapis.com/drive/v3/files";
 const UPLOAD = "https://www.googleapis.com/upload/drive/v3/files";
 export const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
 const SCOPE = "https://www.googleapis.com/auth/drive.file";
-export type SyncFile = { schemaVersion: 1; kind: "bej-study-sync"; deviceId: string; exportedAt: string; study: StudyBackup; favorites: FavoriteChunk[]; wyrAnswers?: WyrCustomAnswers; wyrProgress?: WyrProgressSync; smallTalk?: SmallTalkSyncData; likes?: ChunkLikes; dailyPhrases?: DailyPhraseData; youtubeShadowing?: YouTubeShadowingLibrary; youtubeListening?: YouTubeListeningLibrary };
+export type SyncFile = { recording?:RecordingData; schemaVersion: 1; kind: "bej-study-sync"; deviceId: string; exportedAt: string; study: StudyBackup; favorites: FavoriteChunk[]; wyrAnswers?: WyrCustomAnswers; wyrProgress?: WyrProgressSync; smallTalk?: SmallTalkSyncData; likes?: ChunkLikes; dailyPhrases?: DailyPhraseData; youtubeShadowing?: YouTubeShadowingLibrary; youtubeListening?: YouTubeListeningLibrary };
 export type DriveFile = { id: string; name: string };
 export type SyncBaseline = { study: string; checkpoints: string; favorites: string; wyrAnswers: string; wyrProgress: string; smallTalk: string; likes: string; dailyPhrases: string; youtubeShadowing: string; youtubeListening: string };
 export type PendingDrivePublication = { folder: string; deviceId: string; startedAt: string };
@@ -62,11 +66,6 @@ export function studySyncDiagnostics(): { rows: { language: StudentLanguage; com
   })) };
 }
 
-export function deviceId(): string {
-  let id = localStorage.getItem(DEVICE_KEY);
-  if (!id) { id = crypto.randomUUID(); localStorage.setItem(DEVICE_KEY, id); }
-  return id;
-}
 export function folderId(): string { return localStorage.getItem(FOLDER_KEY) ?? ""; }
 export function saveFolder(input: string): string {
   const value = input.trim();
@@ -153,7 +152,7 @@ export async function readSyncFile(token: string, file: DriveFile): Promise<Sync
   // Reject malformed favorites instead of silently dropping entries.
   const favorites = parseFavoriteChunks(JSON.stringify(v.favorites));
   if (favorites.length !== v.favorites.length) throw new Error(`Invalid favorites in ${file.name}`);
-  return { schemaVersion: 1, kind: "bej-study-sync", deviceId: v.deviceId, exportedAt: String(v.exportedAt), study, favorites, wyrAnswers: validateWyrAnswers(v.wyrAnswers), wyrProgress: v.wyrProgress === undefined ? undefined : validateWyrProgress(v.wyrProgress), smallTalk: v.smallTalk === undefined ? undefined : validateSmallTalkSync(v.smallTalk), likes: v.likes === undefined ? undefined : validateChunkLikes(v.likes), dailyPhrases: v.dailyPhrases === undefined ? undefined : validateDailyPhrases(v.dailyPhrases), youtubeShadowing: v.youtubeShadowing === undefined ? undefined : validateYouTubeShadowingLibrary(v.youtubeShadowing), youtubeListening: v.youtubeListening === undefined ? undefined : validateYouTubeListeningLibrary(v.youtubeListening) };
+  return { schemaVersion: 1, kind: "bej-study-sync", deviceId: v.deviceId, recording:v.recording===undefined?undefined:validateRecording(v.recording), exportedAt: String(v.exportedAt), study, favorites, wyrAnswers: validateWyrAnswers(v.wyrAnswers), wyrProgress: v.wyrProgress === undefined ? undefined : validateWyrProgress(v.wyrProgress), smallTalk: v.smallTalk === undefined ? undefined : validateSmallTalkSync(v.smallTalk), likes: v.likes === undefined ? undefined : validateChunkLikes(v.likes), dailyPhrases: v.dailyPhrases === undefined ? undefined : validateDailyPhrases(v.dailyPhrases), youtubeShadowing: v.youtubeShadowing === undefined ? undefined : validateYouTubeShadowingLibrary(v.youtubeShadowing), youtubeListening: v.youtubeListening === undefined ? undefined : validateYouTubeListeningLibrary(v.youtubeListening) };
 }
 /** Prevent a live checkpoint from being silently omitted from a Drive snapshot. */
 export function assertNoUncommittedCheckpoints(): void {
@@ -167,8 +166,9 @@ export async function createSnapshot(): Promise<SyncFile> {
   // Live module owners keep their checkpoints; those are never forcibly closed.
   await reconcileOrphanedCheckpoints();
   assertNoUncommittedCheckpoints();
-  return { schemaVersion: 1, kind: "bej-study-sync", deviceId: deviceId(),
-    exportedAt: new Date().toISOString(), study: backupOf(readStudyStore()), favorites: readFavoriteChunks(), wyrAnswers: readWyrAnswers(), wyrProgress: readWyrProgress(), smallTalk: readSmallTalkSync(), likes: readChunkLikes(), dailyPhrases: readDailyPhrases(), youtubeShadowing: readYouTubeShadowingLibrary(), youtubeListening: readYouTubeListeningLibrary() };
+  const recording=await recordingSnapshot();
+  return { schemaVersion: 1, kind: "bej-study-sync", deviceId: deviceId(), recording,
+    exportedAt: new Date().toISOString(), study: {...backupOf(readStudyStore()), teleprompter: profileSnapshot(deviceId())}, favorites: readFavoriteChunks(), wyrAnswers: readWyrAnswers(), wyrProgress: readWyrProgress(), smallTalk: readSmallTalkSync(), likes: readChunkLikes(), dailyPhrases: readDailyPhrases(), youtubeShadowing: readYouTubeShadowingLibrary(), youtubeListening: readYouTubeListeningLibrary() };
 }
 /** Protect all locally editable sync domains during the preview/confirmation interval. */
 export function syncBaseline(): SyncBaseline {
@@ -178,7 +178,13 @@ export async function uploadSnapshot(token: string, folder: string, files: Drive
   const name = `bej-study-${snapshot.deviceId}.json`;
   const matches = files.filter(f => f.name === name);
   if (matches.length > 1) throw new Error("Duplicate device files in Drive. Resolve before exporting.");
-  const content = JSON.stringify(snapshot);
+  // Retain compatibility with older devices while their v1 limits allow it.
+  const compact = serializeStudyBackup(snapshot.study);
+  const legacy = JSON.stringify(snapshot);
+  const maxSync = 6 * 1024 * 1024;
+  const content = new Blob([JSON.stringify(snapshot.study)]).size <= MAX_BACKUP_BYTES && new Blob([legacy]).size <= maxSync
+    ? legacy : JSON.stringify({ ...snapshot, study: JSON.parse(compact) });
+  if (new Blob([content]).size > maxSync) throw new StudyError("tooLarge");
   if (matches.length) {
     // Existing device file: update only its bytes. A media PATCH avoids multipart
     // processing and metadata changes, which are unnecessary for a routine sync.
@@ -230,7 +236,9 @@ export async function publishCurrentSnapshot(token: string, folder: string, insp
   if (JSON.stringify(syncBaseline()) !== JSON.stringify(baseline))
     throw new Error("Local study data changed during Drive upload. Publish again.");
 }
-export function combineSyncFiles(local: SyncFile, incoming: SyncFile[]): { study: StudyData; favorites: FavoriteChunk[]; newSessions: number; newAdjustments: number; conflicts: string[]; wyrAnswers: WyrCustomAnswers; wyrProgress: WyrProgressSync; smallTalk: SmallTalkSyncData; likes: ChunkLikes; dailyPhrases: DailyPhraseData; youtubeShadowing: YouTubeShadowingLibrary; youtubeListening: YouTubeListeningLibrary } {
+export function combineSyncFiles(local: SyncFile, incoming: SyncFile[]): { teleprompter: ReturnType<typeof mergeProfiles>; recording?:RecordingData; study: StudyData; favorites: FavoriteChunk[]; newSessions: number; newAdjustments: number; conflicts: string[]; wyrAnswers: WyrCustomAnswers; wyrProgress: WyrProgressSync; smallTalk: SmallTalkSyncData; likes: ChunkLikes; dailyPhrases: DailyPhraseData; youtubeShadowing: YouTubeShadowingLibrary; youtubeListening: YouTubeListeningLibrary } {
+  const teleprompter = mergeProfiles(local.study.teleprompter, ...incoming.map(file => file.study.teleprompter));
+  let recording=local.recording&&validateRecording(local.recording);
   let study = local.study.studyData;
   let newSessions = 0, newAdjustments = 0;
   const conflicts: string[] = [];
@@ -246,6 +254,7 @@ export function combineSyncFiles(local: SyncFile, incoming: SyncFile[]): { study
   for (const remote of incoming) {
     wyrAnswers = mergeWyrAnswers(wyrAnswers, validateWyrAnswers(remote.wyrAnswers));
     if (remote.wyrProgress) wyrProgress = mergeWyrProgress(wyrProgress, remote.wyrProgress);
+    if(remote.recording)recording=mergeRecording(recording??emptyRecording(),remote.recording);
     if (remote.smallTalk) smallTalk = mergeSmallTalkSync(smallTalk, remote.smallTalk);
     if (remote.likes) likes = mergeChunkLikes(likes, remote.likes);
     if (remote.dailyPhrases) dailyPhrases = mergeDailyPhrases(dailyPhrases, remote.dailyPhrases);
@@ -257,7 +266,7 @@ export function combineSyncFiles(local: SyncFile, incoming: SyncFile[]): { study
     conflicts.push(...merged.conflicts.map(c => `${remote.deviceId}: ${c}`));
     for (const favorite of remote.favorites) favoriteMap.set(`${favorite.language}:${favorite.type ?? "chunk"}:${favorite.id}`, favorite);
   }
-  return { study, favorites: [...favoriteMap.values()], wyrAnswers, wyrProgress, smallTalk, likes, dailyPhrases, youtubeShadowing, youtubeListening, newSessions, newAdjustments, conflicts };
+  return { teleprompter, recording, study, favorites: [...favoriteMap.values()], wyrAnswers, wyrProgress, smallTalk, likes, dailyPhrases, youtubeShadowing, youtubeListening, newSessions, newAdjustments, conflicts };
 }
 export async function applySync(merged: ReturnType<typeof combineSyncFiles>, baseline: SyncBaseline): Promise<void> {
   if (merged.conflicts.length) throw new Error("Conflicting records: synchronization cancelled.");
@@ -289,6 +298,8 @@ export async function applySync(merged: ReturnType<typeof combineSyncFiles>, bas
   writeDailyPhrases(merged.dailyPhrases);
   writeYouTubeShadowingLibrary(merged.youtubeShadowing);
   writeYouTubeListeningLibrary(merged.youtubeListening);
+  await applyRecording(merged.recording);
+  applyProfiles(deviceId(), merged.teleprompter);
   window.dispatchEvent(new Event(STUDY_CHANGED));
   window.dispatchEvent(new StorageEvent("storage", { key: FAVORITE_CHUNKS_KEY }));
 }

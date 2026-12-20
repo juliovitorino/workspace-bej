@@ -6,7 +6,7 @@
     "language": "pt-BR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1347,
+    "totalIntentions": 1351,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -58866,6 +58866,561 @@
           "id": "1a1b1c0c-2d2e-4f0c-8a0c-11111111110c",
           "exampleItem": "Não estou cansado de estudar inglês, mas preciso variar os exercícios.",
           "intent": "Não estou cansado de"
+        }
+      ]
+    },
+    {
+      "id": "o-melhor-de-tudo-e-que-the-best-part-is-56b489c5-181a-4bc1-af44-02742fcf183d",
+      "intention": "O melhor de tudo é que... / O melhor é que... / A melhor parte é que... / E o que é ainda melhor é que...",
+      "pattern": "(e) o melhor de tudo é que / o melhor é que / a melhor parte é que / o mais legal é que / e o que é ainda melhor é que + oração",
+      "description": "Expressa a intenção comunicativa de destacar o aspecto mais positivo, interessante, vantajoso ou surpreendente de uma situação. É usada para apresentar o principal benefício, ressaltar um resultado favorável ou acrescentar uma vantagem ao que já foi dito. Em inglês americano, THE BEST PART IS (THAT) + CLAUSE é uma construção natural e produtiva tanto na fala quanto na escrita informal. THE BEST THING IS (THAT) oferece uma alternativa próxima. BEST OF ALL, + CLAUSE é especialmente útil para introduzir a maior vantagem após outras informações. WHAT’S EVEN BETTER IS (THAT) destaca uma vantagem adicional em comparação com outra já mencionada. A escolha da construção deve preservar o contexto discursivo, e não apenas traduzir palavra por palavra.",
+      "category": "expressions",
+      "searchTerms": [
+        "o melhor de tudo é que",
+        "e o melhor de tudo é que",
+        "o melhor é que",
+        "a melhor parte é que",
+        "o mais legal é que",
+        "a parte mais legal é que",
+        "e o que é ainda melhor é que",
+        "o que é ainda melhor é que",
+        "o mais interessante é que",
+        "a maior vantagem é que",
+        "o lado bom é que",
+        "the best part is",
+        "the best thing is",
+        "best of all",
+        "what is even better"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:e\\s+)?o\\s+melhor\\s+de\\s+tudo\\s+é\\s+que\\b",
+        "(?<![\\p{L}\\p{N}_])o\\s+melhor\\s+é\\s+que\\b",
+        "(?<![\\p{L}\\p{N}_])a\\s+melhor\\s+parte\\s+é\\s+que\\b",
+        "(?<![\\p{L}\\p{N}_])(?:o\\s+mais\\s+legal|a\\s+parte\\s+mais\\s+legal)\\s+é\\s+que\\b",
+        "(?<![\\p{L}\\p{N}_])(?:e\\s+)?o\\s+que\\s+é\\s+ainda\\s+melhor\\s+é\\s+que\\b",
+        "(?<![\\p{L}\\p{N}_])(?:o\\s+mais\\s+interessante|a\\s+maior\\s+vantagem|o\\s+lado\\s+bom)\\s+é\\s+que\\b"
+      ],
+      "tags": [
+        "gerador-de-frases",
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "inglês-americano",
+        "destacar-vantagens",
+        "enfatizar-benefícios",
+        "aspectos-positivos",
+        "expressar-entusiasmo",
+        "resultados-positivos",
+        "adicionar-informações",
+        "small-talk",
+        "conversação-cotidiana",
+        "comunicação-profissional"
+      ],
+      "related": [],
+      "structure": "INTENÇÃO COMUNICATIVA: destacar a melhor parte, o maior benefício ou uma vantagem adicional de uma situação. ESTRUTURA PRINCIPAL: THE BEST PART IS (THAT) + SUBJECT + VERB + COMPLEMENT. Exemplo: 'The best part is that we don't have to pay anything' (O melhor de tudo é que não precisamos pagar nada). THAT é opcional em muitos contextos da fala: 'The best part is we can do it together'. VARIAÇÃO 1 — THE BEST THING IS (THAT) + CLAUSE: alternativa natural para 'O melhor é que...' ou 'O melhor de tudo é que...'. Exemplo: 'The best thing is that we still have time' (O melhor é que ainda temos tempo). VARIAÇÃO 2 — BEST OF ALL, + CLAUSE: introduz o ponto mais vantajoso, especialmente após mencionar outros benefícios. Exemplo: 'Best of all, it's free' (E o melhor de tudo é que é grátis). Não exige IS THAT após BEST OF ALL. VARIAÇÃO 3 — WHAT'S EVEN BETTER IS (THAT) + CLAUSE: enfatiza uma vantagem adicional superior à anterior. Exemplo: 'What's even better is that it works offline' (E o que é ainda melhor é que funciona sem internet). Evitar essa forma sem um benefício anterior explícito ou implícito. VARIAÇÃO COLOQUIAL — THE COOLEST PART IS (THAT) / THE GREAT THING IS (THAT): pode representar 'O mais legal é que...', conforme registro e contexto. NEGATIVA NA ORAÇÃO: 'The best part is that we don't need to start over' (O melhor de tudo é que não precisamos começar de novo). PASSADO: 'The best part was that nobody got hurt' (O melhor de tudo foi que ninguém ficou ferido). FUTURO: 'The best part is that we'll have more time to practice' (O melhor de tudo é que teremos mais tempo para praticar). PERGUNTA RETÓRICA RELACIONADA: 'You know what the best part is? We don't have to pay' (Sabe qual é a melhor parte? Não precisamos pagar). DISTINÇÃO: THE BEST PART IS destaca o aspecto principal; BEST OF ALL acrescenta uma vantagem culminante; WHAT'S EVEN BETTER IS pressupõe comparação com algo positivo já mencionado. Evitar traduzir automaticamente todas as variantes pt-BR por uma única construção quando a progressão do discurso exigir outra. Após THAT, utilizar uma oração com sujeito e verbo em ordem declarativa.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "570a2b23-43ab-4023-b7dc-bb3b0f51bd41",
+          "exampleItem": "O melhor de tudo é que não precisamos pagar nada.",
+          "intent": "O melhor de tudo é que"
+        },
+        {
+          "id": "88311200-3e05-47e5-85dd-58288468215e",
+          "exampleItem": "O melhor de tudo é que posso estudar inglês todos os dias.",
+          "intent": "O melhor de tudo é que"
+        },
+        {
+          "id": "13fe1445-0798-4710-961a-23550a8b6c96",
+          "exampleItem": "O melhor de tudo é que conseguimos resolver o problema.",
+          "intent": "O melhor de tudo é que"
+        },
+        {
+          "id": "db06e261-155e-4165-a547-c240ba654a07",
+          "exampleItem": "O melhor de tudo é que ninguém ficou ferido.",
+          "intent": "O melhor de tudo é que"
+        },
+        {
+          "id": "f5ec9157-7662-4555-8d47-25e8ea59f2a6",
+          "exampleItem": "O melhor de tudo é que ainda temos tempo.",
+          "intent": "O melhor de tudo é que"
+        },
+        {
+          "id": "c2621533-b16d-4a2b-8a66-31a15cecc773",
+          "exampleItem": "O melhor é que podemos fazer tudo pela internet.",
+          "intent": "O melhor é que"
+        },
+        {
+          "id": "4c905b0e-8c4a-4264-8e67-2b9cb748ee52",
+          "exampleItem": "A melhor parte é que não precisamos reescrever o sistema.",
+          "intent": "A melhor parte é que"
+        },
+        {
+          "id": "290e0959-70ae-4303-b2dd-f6f67ebe5fb8",
+          "exampleItem": "O melhor de tudo é que a nova funcionalidade não aumentou nossos custos.",
+          "intent": "O melhor de tudo é que"
+        },
+        {
+          "id": "01a87091-f963-48dd-b89e-d6bfeaae4725",
+          "exampleItem": "E o melhor de tudo é que os alunos podem estudar no próprio ritmo.",
+          "intent": "E o melhor de tudo é que"
+        },
+        {
+          "id": "eda4de02-33b7-4d5d-8057-4cafc092cdd8",
+          "exampleItem": "O mais legal é que consigo personalizar meus exercícios de inglês.",
+          "intent": "O mais legal é que"
+        },
+        {
+          "id": "5a05f16b-b52b-482b-b4aa-f3edd2b8dc96",
+          "exampleItem": "O melhor de tudo é que agora tenho mais confiança para conversar em inglês.",
+          "intent": "O melhor de tudo é que"
+        },
+        {
+          "id": "608774db-bd31-41ac-a5dc-e46a1db64ddc",
+          "exampleItem": "O melhor é que não precisamos esperar até amanhã.",
+          "intent": "O melhor é que"
+        },
+        {
+          "id": "2326595b-4c91-4935-a059-1ddbec6060ed",
+          "exampleItem": "A melhor parte é que todo o progresso fica salvo.",
+          "intent": "A melhor parte é que"
+        },
+        {
+          "id": "e9b7a5c2-afd9-4fbd-8ed5-75f362fa36a4",
+          "exampleItem": "E o que é ainda melhor é que podemos reutilizar o mesmo componente.",
+          "intent": "E o que é ainda melhor é que"
+        },
+        {
+          "id": "a2be0786-6ef4-404a-94d9-7157de3d96cb",
+          "exampleItem": "O melhor de tudo é que a viagem de moto foi mais tranquila do que esperávamos.",
+          "intent": "O melhor de tudo é que"
+        },
+        {
+          "id": "36017b05-457d-42ea-b8b5-daf64c5965e1",
+          "exampleItem": "O melhor de tudo é que consegui gravar vários vídeos em um único dia.",
+          "intent": "O melhor de tudo é que"
+        },
+        {
+          "id": "1222b6fa-63a8-4aee-ad54-2acbdd68adc5",
+          "exampleItem": "O melhor é que não houve nenhum problema durante os testes.",
+          "intent": "O melhor é que"
+        },
+        {
+          "id": "9e91db08-3a6d-43b2-b4bc-f67200fd3bb7",
+          "exampleItem": "E o que é ainda melhor é que essa solução também funciona no celular.",
+          "intent": "E o que é ainda melhor é que"
+        },
+        {
+          "id": "5b3dc143-f164-4d0f-bf0b-a674ab11d08b",
+          "exampleItem": "A melhor parte é que podemos praticar juntos sempre que quisermos.",
+          "intent": "A melhor parte é que"
+        },
+        {
+          "id": "9fe58e58-3ef2-406c-ad36-e5745d3a4b59",
+          "exampleItem": "O melhor de tudo é que não precisei abrir mão da qualidade para economizar.",
+          "intent": "O melhor de tudo é que"
+        }
+      ]
+    },
+    {
+      "id": "em-cima-da-hora-at-the-last-minute-33d4d41c-e61e-4dfe-b494-5174c3611108",
+      "intention": "Em cima da hora",
+      "pattern": "sujeito + verbo + complemento opcional + em cima da hora",
+      "description": "Indica que algo aconteceu quando restava pouquíssimo tempo. Pode transmitir surpresa ou incômodo pela falta de antecedência.",
+      "category": "chunk",
+      "searchTerms": [
+        "em cima da hora",
+        "na última hora",
+        "no último momento",
+        "tão em cima da hora",
+        "avisar em cima da hora",
+        "com pouca antecedência"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])em\\s+cima\\s+da\\s+hora(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "inglês-americano",
+        "tempo",
+        "falta-de-antecedência",
+        "conversação-cotidiana"
+      ],
+      "related": [
+        "until-the-last-minute",
+        "na-ultima-hora-at-the-eleventh-hour-8f2c71a4-6d39-4e85-b120-93a7c54d8e16"
+      ],
+      "structure": "AT THE LAST MINUTE costuma aparecer no fim da frase, como em 'She changed her mind at the last minute.' Para dizer que alguém deixou algo para a última hora, use UNTIL THE LAST MINUTE, como em 'I left it until the last minute.' Antes de um substantivo, use LAST-MINUTE com hífen, como em 'a last-minute change'.",
+      "level": "B1",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "b140652a-85c8-4bf0-93ad-19432ca238a3",
+          "exampleItem": "Ele cancelou a reunião em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "c805b2d9-424f-4d2e-8125-88feb7de3b8b",
+          "exampleItem": "Ela mudou de ideia em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "3b2515b3-18c9-4848-ae54-e1528b130959",
+          "exampleItem": "Você sempre me avisa em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "f0c0518b-6d6c-4877-929a-1a64964b1e11",
+          "exampleItem": "Decidimos viajar em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "f8d7d8e4-f2ef-43d5-91b0-faf7e03bc21e",
+          "exampleItem": "Meu chefe me pediu isso em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "1f90d738-7177-439d-9aef-6544877b5d99",
+          "exampleItem": "Tive que mudar todos os meus planos em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "aea501a0-c315-4509-98ae-87b8741032b8",
+          "exampleItem": "Por que você só me contou isso em cima da hora?",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "c11fd204-3bde-47ec-8279-0d5026521a5a",
+          "exampleItem": "Não gosto de fazer as coisas em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "3f3ae85b-b1d3-462c-b791-e3d939df27b1",
+          "exampleItem": "A companhia aérea trocou o portão de embarque em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "c44669fc-52e3-479b-b25c-def93164c13d",
+          "exampleItem": "Acabei comprando o presente em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "a9aac64f-3cba-4bb4-84df-15c6e78be717",
+          "exampleItem": "Quem teve a ideia de mudar o roteiro em cima da hora?",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "5a1da55c-0ec1-4057-bad2-2adf9f4d6ea3",
+          "exampleItem": "Dois amigos desistiram da viagem em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "9e45384a-c8bd-4917-89c7-fbd9df32c7d6",
+          "exampleItem": "Será que dá pra reservar uma mesa assim, tão em cima da hora?",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "d2285e1e-1601-4a1d-999f-18c7ecf02136",
+          "exampleItem": "A gente resolveu sair pra jantar em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "c549ddfe-79d7-4db0-9bb9-018e806353d5",
+          "exampleItem": "Desculpa te avisar tão em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "5d52117b-e39e-4bbb-a650-b9f19b99a652",
+          "exampleItem": "O cliente pediu mais uma alteração em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "72301d3d-7ee9-423c-be1b-9a59da83e489",
+          "exampleItem": "Precisei encontrar alguém pra me substituir em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "1d187ac6-eb65-4c5a-bdad-a256ed679dab",
+          "exampleItem": "Eles anunciaram a mudança de horário em cima da hora.",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "3b1ae0be-c34b-4bff-9f0c-d622fbd1514f",
+          "exampleItem": "Você já teve que preparar uma apresentação em cima da hora?",
+          "intent": "em cima da hora"
+        },
+        {
+          "id": "eb986379-ecf6-4419-b7c8-75f8ca586fd4",
+          "exampleItem": "Quase não fui à festa porque me convidaram em cima da hora.",
+          "intent": "em cima da hora"
+        }
+      ]
+    },
+    {
+      "id": "bem-a-tempo-just-in-time-6e17a460-911d-4162-a96c-f7e36927bc67",
+      "intention": "Bem a tempo",
+      "pattern": "sujeito + verbo + bem a tempo (de + infinitivo / para + evento)",
+      "description": "Indica que alguém conseguiu fazer algo quando quase já era tarde demais. O foco está no resultado e no pouco tempo que sobrou.",
+      "category": "chunk",
+      "searchTerms": [
+        "bem a tempo",
+        "bem na hora",
+        "a tempo por pouco",
+        "por pouco não perdi",
+        "bem a tempo de",
+        "bem a tempo para"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])bem\\s+a\\s+tempo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "inglês-americano",
+        "tempo",
+        "prazo-apertado",
+        "conversação-cotidiana"
+      ],
+      "related": [],
+      "structure": "JUST IN TIME significa 'bem a tempo'. Use JUST IN TIME TO + verbo para indicar o que foi possível fazer, como em 'I got there just in time to catch the last bus.' Use JUST IN TIME FOR + substantivo para mencionar um evento, como em 'We arrived just in time for the show.' Se o contexto já estiver claro, basta dizer 'You got here just in time!' ON TIME indica pontualidade.",
+      "level": "B1",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "d452af89-51a6-4835-9521-f3fb09cca215",
+          "exampleItem": "Cheguei bem a tempo de pegar o último ônibus.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "da59676e-50a3-480c-ad48-71207b5b548b",
+          "exampleItem": "Acordei bem a tempo de entrar na reunião.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "f428b9d7-2026-4753-820a-881138d0117c",
+          "exampleItem": "Você chegou bem a tempo de ver o gol!",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "2baaed76-5bf7-4aa8-b686-152f4c8a9fbb",
+          "exampleItem": "Consegui salvar o arquivo bem a tempo, segundos antes de o computador travar.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "7f8df111-e1b0-45dc-96f9-d47c2b20df4c",
+          "exampleItem": "O táxi chegou bem a tempo de a gente pegar o voo.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "05a2d9bf-8e8d-459d-90c6-f72fc27afdb1",
+          "exampleItem": "Ela me avisou bem a tempo de evitar a estrada interditada.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "bcea0b1c-a916-4667-a8b0-06b06c5f698f",
+          "exampleItem": "Voltamos bem a tempo de assistir ao pôr do sol.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "b58843ee-cbe8-4f9a-93e9-9200844f9ad6",
+          "exampleItem": "O professor entrou na sala bem a tempo de ouvir a última pergunta.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "fdd8c92a-fd0e-4bfa-93c6-37ff0f1d6caf",
+          "exampleItem": "A internet voltou bem a tempo de eu fazer a entrevista.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "18ab7e6a-17f4-4364-afd6-14544a694b2c",
+          "exampleItem": "Tirei o bolo do forno bem a tempo. Mais um minuto e ele teria queimado.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "1ba95839-9a0a-4cc9-810e-35946fef18d5",
+          "exampleItem": "Chegamos bem a tempo para o início do show.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "7b782130-094f-44a8-96da-f4669314f43b",
+          "exampleItem": "O pagamento caiu bem a tempo de eu quitar a fatura sem juros.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "dd76ae58-ffa1-4b6a-b72f-2547b64d6714",
+          "exampleItem": "Peguei o copo bem a tempo de evitar que ele caísse no chão.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "9055ff08-e800-4ec4-8602-bc8bdf44960d",
+          "exampleItem": "Você ligou bem a tempo. Eu já ia sair.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "7e8af009-15e3-4e94-86e9-14bfa91d61c4",
+          "exampleItem": "Encontrei meu passaporte bem a tempo de embarcar.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "8899b0aa-aaad-4f02-9dff-4acfa04ee429",
+          "exampleItem": "A chuva parou bem a tempo para a cerimônia ao ar livre.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "5d770d8e-fd3e-4c6d-89b4-97462fb38bad",
+          "exampleItem": "Consegui abrir a câmera bem a tempo de gravar os primeiros passos do meu filho.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "ecddb3fa-ce2e-41f7-bc65-c85e5c718dcb",
+          "exampleItem": "O mecânico terminou o serviço bem a tempo para a viagem de moto.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "fc3dfcb4-bce4-4225-9fee-b3d6119bf4af",
+          "exampleItem": "A ambulância chegou bem a tempo de salvar a vida dele.",
+          "intent": "bem a tempo"
+        },
+        {
+          "id": "6d55793e-4131-4118-bbaf-e50801062799",
+          "exampleItem": "Entrei na sala do HelloTalk bem a tempo de participar da última rodada.",
+          "intent": "bem a tempo"
+        }
+      ]
+    },
+    {
+      "id": "jogar-algo-fora-throw-something-away-f1b8da73-7bc9-4b3a-b398-3bf1c150473a",
+      "intention": "Jogar alguma coisa fora",
+      "pattern": "jogar + objeto + fora / jogar fora + objeto",
+      "description": "Usamos essa expressão para dizer que vamos descartar algo que perdeu a utilidade, estragou ou já não queremos guardar.",
+      "category": "phrasal-verb",
+      "searchTerms": [
+        "jogar fora",
+        "jogar algo fora",
+        "jogar alguma coisa fora",
+        "jogar isso fora",
+        "jogar no lixo",
+        "descartar",
+        "joguei fora",
+        "jogou fora",
+        "joga fora"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:jog(?:ar|o|a|as|amos|am|ou|aram|ava|avam|ando|ado|aria|ariam|arei|aremos|asse|assem|arem)|jogu(?:ei|e|em|emos))\\s+(?:[\\p{L}\\p{N}-]+\\s+)*?fora(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "verbo-frasal",
+        "verbo-separável",
+        "descarte",
+        "objetos",
+        "inglês-falado",
+        "dia-a-dia"
+      ],
+      "related": [],
+      "structure": "THROW SOMETHING AWAY significa ‘jogar alguma coisa fora’. Com um substantivo, há duas posições possíveis. ‘Throw the box away’ e ‘Throw away the box’ significam ‘Jogue a caixa fora’. Com um pronome pessoal como IT ou THEM, coloque o pronome entre o verbo e AWAY. Diga ‘Throw it away’ ou ‘Throw them away’. Evite ‘Throw away it’. Para ‘Jogar isso fora’, também é natural dizer ‘Throw that away’. No passado, use THREW, como em ‘I threw the receipt away’. O particípio é THROWN, como em ‘I've already thrown it away’. No inglês americano, THROW OUT também pode expressar descarte.",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "b39e401d-d3bb-4be3-b90f-3dd98c147469",
+          "exampleItem": "Pode jogar essa caixa fora?",
+          "intent": "jogar essa caixa fora"
+        },
+        {
+          "id": "30b2efd9-de45-43ec-a1b2-bf8c3da1ae47",
+          "exampleItem": "Não jogue o recibo fora. Talvez eu precise trocar a camisa.",
+          "intent": "jogue o recibo fora"
+        },
+        {
+          "id": "615b752c-078d-47dc-be9e-0bd019511cbc",
+          "exampleItem": "Quem jogou a embalagem fora?",
+          "intent": "jogou a embalagem fora"
+        },
+        {
+          "id": "60b175fc-5292-49e4-9ee0-952e9150119c",
+          "exampleItem": "Eu joguei o jornal de ontem fora.",
+          "intent": "joguei o jornal de ontem fora"
+        },
+        {
+          "id": "524690b1-3822-4954-bae8-e01f062da2b3",
+          "exampleItem": "Não sei se devo jogar isso fora.",
+          "intent": "jogar isso fora"
+        },
+        {
+          "id": "bf59be79-bf2a-47fc-a056-1adf54a91502",
+          "exampleItem": "Você vai jogar esses potes fora ou vai guardar todos eles?",
+          "intent": "jogar esses potes fora"
+        },
+        {
+          "id": "2978cc2c-381f-4cbe-8339-38fbb8a7d7e8",
+          "exampleItem": "Acho que joguei minha chave fora sem querer.",
+          "intent": "joguei minha chave fora"
+        },
+        {
+          "id": "473fb1ff-904c-4cc5-9493-e7372c2ab130",
+          "exampleItem": "O leite azedou. Vou jogar fora o que sobrou.",
+          "intent": "jogar fora"
+        },
+        {
+          "id": "38e06d7b-44bd-4cec-8037-b98cd8de56fd",
+          "exampleItem": "Já terminei de ler a revista. Pode jogar fora.",
+          "intent": "jogar fora"
+        },
+        {
+          "id": "b5c196b8-5d8e-4bdb-b590-d4b4a611464f",
+          "exampleItem": "Esses papéis são meus. Não jogue fora ainda.",
+          "intent": "jogue fora"
+        },
+        {
+          "id": "8926568f-5891-4575-8e17-b49727724bd3",
+          "exampleItem": "Por que você está jogando comida fora?",
+          "intent": "jogando comida fora"
+        },
+        {
+          "id": "a257db28-04fd-4cf9-8bbf-da7d586a097a",
+          "exampleItem": "Minha mãe nunca joga nada fora.",
+          "intent": "joga nada fora"
+        },
+        {
+          "id": "e8145a99-d7c7-45e8-b1c2-bfec975750fa",
+          "exampleItem": "A gente jogou o sofá velho fora antes da mudança.",
+          "intent": "jogou o sofá velho fora"
+        },
+        {
+          "id": "c7acdfea-a8c2-42eb-9898-53e569902315",
+          "exampleItem": "Se eu fosse você, jogaria esse cabo fora.",
+          "intent": "jogaria esse cabo fora"
+        },
+        {
+          "id": "fb89f864-7aab-47ef-a5df-9502a4db311e",
+          "exampleItem": "Você já tinha jogado a nota fiscal fora quando percebeu o defeito?",
+          "intent": "jogado a nota fiscal fora"
+        },
+        {
+          "id": "8c36549e-10e7-4952-b489-570dc90c08c6",
+          "exampleItem": "Jogue fora essa esponja velha, por favor.",
+          "intent": "Jogue fora"
+        },
+        {
+          "id": "166363bf-7f81-4e36-a6d0-899667bcc833",
+          "exampleItem": "Será que eles jogaram meus desenhos fora?",
+          "intent": "jogaram meus desenhos fora"
+        },
+        {
+          "id": "d0213b79-1c66-4aa2-b8ce-0d018b16ef3b",
+          "exampleItem": "Eu sempre jogo os envelopes fora depois de abrir as cartas.",
+          "intent": "jogo os envelopes fora"
+        },
+        {
+          "id": "ad5cf167-110f-40bb-b248-d10f55a85fa0",
+          "exampleItem": "Vamos jogar fora tudo o que estiver estragado.",
+          "intent": "jogar fora"
+        },
+        {
+          "id": "5425242a-b44a-4d3d-b2ef-3de5e15f5081",
+          "exampleItem": "Antes de jogar essa camiseta fora, veja se dá pra usar como pano de chão.",
+          "intent": "jogar essa camiseta fora"
         }
       ]
     }

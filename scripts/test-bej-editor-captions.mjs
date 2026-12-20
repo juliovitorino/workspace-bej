@@ -1,0 +1,34 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {mkdtempSync,rmSync,writeFileSync,readFileSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {editorCaptions} from "./bej-editor-captions.mjs";
+
+test("Visual editor recovers valid cues without rewriting captions or requiring a proxy",t=>{
+ const work=mkdtempSync(join(tmpdir(),"bej-captions-"));
+ t.after(()=>rmSync(work,{recursive:true,force:true}));
+ const paths={work};
+ for(const key of ["input","draftFile","reviewState","correctionsFile","cuesFile"])paths[key]=join(work,key);
+ const info={source:"camera",duration:20};
+ const cue={start:1.17,end:2.49,text:"Exemplo",position:"top",isExample:true};
+ const save=(file,data)=>writeFileSync(file,JSON.stringify(data));
+ save(paths.input,"video");
+ assert.equal(editorCaptions(paths,info),undefined);
+ save(join(work,".bej-transcricao-original.json"),[cue]);
+ assert.equal(editorCaptions(paths,info).label,"transcrição original");
+ save(paths.cuesFile,[cue]);
+ save(paths.correctionsFile,[cue]);
+ save(paths.draftFile,[]);
+ assert.equal(editorCaptions(paths,info).label,"correções");
+ writeFileSync(paths.draftFile,"{");
+ assert.equal(editorCaptions(paths,info).label,"correções");
+ assert.equal(readFileSync(paths.draftFile,"utf8"),"{");
+ save(paths.draftFile,[cue,{...cue,start:18.19,end:19.03}]);
+ assert.equal(editorCaptions(paths,info).cues.length,2);
+ assert.deepEqual(editorCaptions(paths,info).cues[0],cue);
+ save(paths.reviewState,{sourceHash:"other"});
+ assert.ok(editorCaptions(paths,info).warning);
+ save(paths.reviewState,{sourceHash:"camera"});
+ assert.ok(editorCaptions(paths,{...info,duration:1}).warning);
+});

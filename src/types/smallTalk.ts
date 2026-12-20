@@ -96,6 +96,7 @@ export interface SmallTalkWalkingSettings {
   defaultAnswerSource: 'original';
   pauseAfterQuestionSeconds: number;
   pauseBetweenRepetitionsSeconds: number;
+  speechDelayMs: number;
   repetitionUnit: 'full-answer' | 'segment';
   voice: SmallTalkVoice;
   shuffle: boolean;
