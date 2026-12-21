@@ -410,14 +410,20 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     finally{setAnalyzing(false);}
   }
   function pick(item:Block,id:number,fromStrip=false){
+    // Always select the clicked item, even when the format painter is active.
+    // Otherwise the destination sidebar remains stuck on the source question box.
+    setProjectTab(false);setSelected(id);setEditing(item.overlay);setCueIndex(item.cue);
     if(paintQuestions){
       if(item.question!==undefined&&questionStyle){
-        pasteQuestionStyle(item.question);
-        if(paintQuestions==="once")setPaintQuestions(null);
+        if(questions[item.question]?.locked){
+          notify("Caixinha selecionada. Destrave-a para aplicar o estilo.");
+        }else{
+          pasteQuestionStyle(item.question);
+          if(paintQuestions==="once")setPaintQuestions(null);
+        }
       }else notify("Selecione uma caixinha para aplicar o pincel. Esc cancela.");
       return;
     }
-    setProjectTab(false);setSelected(id);setEditing(item.overlay);setCueIndex(item.cue);
     if(item.offTape)return;
     seek(item.start);
     if(fromStrip){
@@ -1426,6 +1432,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
             <div style={{display:"flex",gap:6,flexWrap:"wrap",marginTop:8}}>
               <button type="button" onClick={()=>copyQuestionStyle(active.question!)}>📋 Copiar estilo</button>
               <button type="button" disabled={!questionStyle||questions[active.question].locked} onClick={()=>pasteQuestionStyle(active.question!)}>Colar estilo</button>
+              {questionStyle&&<span style={{fontSize:12,alignSelf:"center"}}>Estilo copiado · selecione outra caixinha para colar</span>}
               <button type="button" aria-pressed={!!paintQuestions} onClick={()=>{if(paintQuestions)setPaintQuestions(null);else copyQuestionStyle(active.question!,"once");}} onDoubleClick={()=>copyQuestionStyle(active.question!,"multiple")}>🖌️ {paintQuestions==="multiple"?"Pincel contínuo":paintQuestions?"Pincel ativo":"Pincel"}</button>
               {paintQuestions&&<button type="button" onClick={()=>setPaintQuestions(null)}>Cancelar pincel (Esc)</button>}
             </div>
