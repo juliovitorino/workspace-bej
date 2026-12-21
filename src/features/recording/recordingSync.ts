@@ -12,7 +12,7 @@ export function recordingId(){
 
 export type Clocks=Record<string,number>;
 export const dateFields=["scheduled","youtube","instagram","tiktok"] as const;
-export const scriptFields=["title","text","wpm","scheduled","referenceId","manualRecordedOn","manualEditedOn","manualRecordedAt","manualEditedAt","approvedAt","youtubePublishedAt","instagramPublishedAt","tiktokPublishedAt"] as const;
+export const scriptFields=["modulo_origem","modulo_origem_cor","title","text","wpm","scheduled","referenceId","manualRecordedOn","manualEditedOn","manualRecordedAt","manualEditedAt","approvedAt","youtubePublishedAt","instagramPublishedAt","tiktokPublishedAt"] as const;
 type Identity={uid:string;clocks:Clocks};
 export type SyncScript=Identity & ScriptContent & {created:number;updated:number};
 type Tombstone={uid:string;deleted:number;versionFamily?:string;revision?:number};

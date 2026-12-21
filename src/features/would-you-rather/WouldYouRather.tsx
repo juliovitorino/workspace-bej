@@ -32,6 +32,7 @@ function Icon({ kind }: { kind: "copy" | "audio" | "edit" | "print" }) {
 
 
 interface TextCardProps {
+  record?:{option:"A"|"B";open:()=>void};
   label: string; text: string; effectiveLocale: StudentLanguage; targetLocale: StudentLanguage;
   onNotice: (message: string) => void; reveal?: boolean; onReveal?: () => void;
   selected?: boolean; onSelect?: () => void; copyLabel: string; translateLabel: string;
@@ -80,6 +81,14 @@ function TextCard(props: TextCardProps) {
       <div className="wyr-card-head">
         <span className="wyr-card-label">{label}</span>
         <div className="wyr-card-actions">
+          {props.record && <button type="button" className="wyr-icon-button"
+            title={"Gravar opção "+props.record.option+" com teleprompter"}
+            aria-label={"Gravar opção "+props.record.option+" com teleprompter"}
+            onClick={event=>{event.stopPropagation();props.record?.open();}}>
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="2" y="4" width="16" height="13" rx="2"/><path d="M18 9l4-2v7l-4-2M6 8h8M6 12h5M10 17v3M6 20h8"/>
+            </svg>
+          </button>}
           <button type="button" className="wyr-icon-button" aria-label={copyLabel} title={copyLabel} onClick={event => { event.stopPropagation(); void copy(); }}><Icon kind="copy" /></button>
           <button type="button" className="wyr-icon-button" aria-label={translateLabel} title={translateLabel} onClick={event => { event.stopPropagation(); translate(); }}><GoogleTranslateIcon size={19} /></button>
           {shareContent && <ShareStudyButton className="wyr-icon-button" content={shareContent} />}
@@ -118,7 +127,7 @@ function TextCard(props: TextCardProps) {
   );
 }
 
-export function WouldYouRather({ language, sourceLanguage, onStudyState, deepLinkId }: { language: StudentLanguage; sourceLanguage: SourceLanguage; onStudyState?: TrainingStudyReporter; deepLinkId?: string }) {
+export function WouldYouRather({ language, sourceLanguage, onStudyState, deepLinkId, onRecord }: { onRecord?:(input:import("../recording/scripts").PracticeRecording)=>void; language: StudentLanguage; sourceLanguage: SourceLanguage; onStudyState?: TrainingStudyReporter; deepLinkId?: string }) {
   const { t } = useTranslation();
   const tr = (key: string, opts?: Record<string, string | number>) => t(`wyr.${key}`, opts);
   const [loaded, setLoaded] = useState<{ data: WyrData; locale: StudentLanguage; fallback: boolean } | null>(null);
@@ -470,8 +479,17 @@ export function WouldYouRather({ language, sourceLanguage, onStudyState, deepLin
     const next = allTopics.find(t => t.order > topic.order);
     if (next) openTopic(next); else setScreen("catalog");
   }
+  function recordingFor(option:"A"|"B") {
+    if (!onRecord || !loaded || !current) return;
+    const language=loaded.locale;
+    const text=customAnswers[wyrAnswerKey(language,current.id,option)]?.text ?? current.options[option].answer;
+    if (!text.trim()) return;
+    const input={title:current.question,referenceId:current.id,option,language,text};
+    return {option,open:()=>onRecord(input)};
+  }
   const card = (label: string, text: string, key: "question" | "optionA" | "optionB" | "answerA" | "answerB", extra?: { select?: () => void; selected?: boolean; reveal?: boolean; toggle?: () => void }) => (
     <TextCard key={key} label={label} text={text} effectiveLocale={loaded?.locale ?? "en-US"} targetLocale={targetLocale}
+      record={key==="optionA"?recordingFor("A"):key==="optionB"?recordingFor("B"):undefined}
       scrollRef={key === "question" ? questionCardRef : key === "answerA" ? answerACardRef : key === "answerB" ? answerBCardRef : undefined}
       shareContent={key === "question" ? shareQuestionContent : undefined}
       onPrint={key === "question" ? printQuestion : undefined} printLabel={loaded?.locale.startsWith("pt") ? "Imprimir pergunta" : loaded?.locale.startsWith("es") ? "Imprimir pregunta" : loaded?.locale.startsWith("fr") ? "Imprimer la question" : "Print question"}
