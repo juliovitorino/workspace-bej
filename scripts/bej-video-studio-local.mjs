@@ -657,7 +657,7 @@ function hasAudio(file){
  });
 }
 
-async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transitions,duration,look,segmentStart=0){
+async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transitions,duration,look,segmentStart=0,videoOnly=false){
  const suffix=filter=>filter?","+filter:"";
  const camera=zooms.map(z=>motionFilter(z,true)).join("")+suffix(look.recording);
  const args=["-hide_banner","-loglevel","error","-y","-nostdin",...(segmentStart?["-ss",String(segmentStart)]:[]),"-i",source];
@@ -683,7 +683,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
     (item.chromaKey?"format=rgba,colorkey=0x00ff00:0.22:0.10,":"");
    const end=item.startSeconds+item.durationSeconds;
    let enabled="gte(t,"+item.startSeconds+")*lt(t,"+end+")";
-   if(video&&item.audioMuted===false&&item.startSeconds<duration&&await hasAudio(item.file)){
+   if(!videoOnly&&video&&item.audioMuted===false&&item.startSeconds<duration&&await hasAudio(item.file)){
     sounds.push({item,input:i+1,end:Math.min(end,duration),enabled});
    }
    const spans=elementSpans(item,duration);
@@ -786,7 +786,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
   args.push("-filter_complex",filters.join(";"),"-map","[final]");
   if(sounds.length)args.push("-map","[mix]");
  }
- if(!args.includes("[mix]")){
+ if(!videoOnly&&!args.includes("[mix]")){
   if(transitions.audio)args.push("-af",transitions.audio);
   args.push("-map","0:a?");
  }
