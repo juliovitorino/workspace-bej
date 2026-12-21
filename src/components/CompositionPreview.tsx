@@ -162,6 +162,38 @@ export function CompositionPreview({insert,scenePlayer,audioGain=1,duration,chil
         {project.usagePattern?.trim()&&visible(time,start,start+(project.usagePatternDuration??5))&&
           <div className="fc-pattern">{project.usagePattern.replace(/[{}\\]/g,"").split("\n").slice(0,3).join("\n")}</div>}
       </div>}
+      {!insert&&enabled&&project.questionBoxes?.map(box=>{
+        if(!visible(time,box.startSeconds,box.endSeconds))return null;
+        const width=w*box.widthPercent/100,height=h*box.heightPercent/100;
+        const left=Math.max(0,Math.min(w-width,w*box.xPercent/100-width/2));
+        const top=Math.max(0,Math.min(h-height,h*box.yPercent/100-height/2));
+        const fade=Math.min((box.fadeMs??0)/1000,(box.endSeconds-box.startSeconds)/2);
+        const opacity=fade>0?Math.min(1,(time-box.startSeconds)/fade,(box.endSeconds-time)/fade):1;
+        const position=box.titleVerticalAlign??"top";
+        const bandHeight=Math.max(10,Math.min(80,box.titleBandHeightPercent??25));
+        return <div key={box.id} data-question-box={box.id} style={{
+          position:"absolute",left,top,width,height,boxSizing:"border-box",overflow:"hidden",
+          background:box.backgroundColor,border:box.borderWidth+"px solid "+box.borderColor,
+          borderRadius:box.radius,opacity:Math.max(0,opacity)*box.opacity/100,
+          display:"flex",flexDirection:"column",textAlign:box.align,
+          pointerEvents:"none",color:box.textColor
+        }}>
+          <div style={{
+            order:position==="bottom"?2:0,flexShrink:0,boxSizing:"border-box",
+            minHeight:height*bandHeight/100,display:"flex",alignItems:"center",
+            justifyContent:box.align==="left"?"flex-start":box.align==="right"?"flex-end":"center",
+            background:box.titleBackgroundColor??box.backgroundColor,color:box.titleColor,
+            fontSize:box.titleSize,fontWeight:700,lineHeight:1.2,padding:"0 "+box.padding+"px",
+            overflowWrap:"anywhere",whiteSpace:"pre-wrap"
+          }}>{box.title}</div>
+          <div style={{
+            order:1,flex:"1 1 auto",minHeight:0,overflow:"hidden",boxSizing:"border-box",
+            padding:box.padding,fontSize:box.textSize,lineHeight:1.25,whiteSpace:"pre-wrap",
+            overflowWrap:"anywhere",display:"flex",flexDirection:"column",
+            justifyContent:position==="middle"?"center":"flex-start"
+          }}>{box.text}</div>
+        </div>;
+      })}
       {!insert&&enabled&&project.textOverlays?.map((v,i)=>alpha(v)>0&&
         <div key={i} className="fc-banner" style={{...bannerLayout(v,w,h,bottom,time),
           ...(v.transitions?.in?.scope==="element"||v.transitions?.out?.scope==="element"?{opacity:alpha(v)}:{}),color:v.textColor,
