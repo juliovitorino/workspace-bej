@@ -70,6 +70,7 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
   const [pasteHint,setPasteHint]=useState("");
   const referenceUuid=referenceFrom(reference);
   const draft={manualRecordedOn:original?.manualRecordedOn,manualEditedOn:original?.manualEditedOn,
+    manualRecordedAt:original?.manualRecordedAt,manualEditedAt:original?.manualEditedAt,
     youtubePublishedAt:original?.youtubePublishedAt,instagramPublishedAt:original?.instagramPublishedAt,tiktokPublishedAt:original?.tiktokPublishedAt,
     title,text:text.trim()?text:"",scheduled:scheduled||undefined,approvedAt:approvalTimestamp(approved),wpm:Number(rate),referenceUuid,referenceId:reference.trim()||undefined};
   function updateReference(value:string){
@@ -381,8 +382,8 @@ export function RecordingStudio(){
               <p>{item.text.trim() ? item.text.slice(0,250) : "Ideia planejada · roteiro pendente"}</p>
               <Metrics {...item}/>
               {item.scheduled&&<strong>Publicação prevista · {item.scheduled.split("-").reverse().join("/")}</strong>}
-              <strong>Última gravação · {historyError?"Histórico indisponível":latest?new Date(latest.started).toLocaleString("pt-BR"):manualDate(item.manualRecordedOn)}</strong>
-              <strong>Última edição do vídeo · {historyError?"Histórico indisponível":edited?new Date(edited).toLocaleString("pt-BR"):manualDate(item.manualEditedOn)}</strong>
+              <strong>Última gravação · {historyError?"Histórico indisponível":latest?new Date(latest.started).toLocaleString("pt-BR"):item.manualRecordedAt!==undefined?new Date(item.manualRecordedAt).toLocaleString("pt-BR"):manualDate(item.manualRecordedOn)}</strong>
+              <strong>Última edição do vídeo · {historyError?"Histórico indisponível":edited?new Date(edited).toLocaleString("pt-BR"):item.manualEditedAt!==undefined?new Date(item.manualEditedAt).toLocaleString("pt-BR"):manualDate(item.manualEditedOn)}</strong>
               <strong>A · Aprovado para upload · {item.approvedAt!==undefined?new Date(item.approvedAt).toLocaleString("pt-BR"):"Pendente"}</strong>
               <strong>Y · YouTube · {item.youtubePublishedAt!==undefined?new Date(item.youtubePublishedAt).toLocaleString("pt-BR"):"Pendente"}</strong>
               <strong>I · Instagram · {item.instagramPublishedAt!==undefined?new Date(item.instagramPublishedAt).toLocaleString("pt-BR"):"Pendente"}</strong>
@@ -391,7 +392,7 @@ export function RecordingStudio(){
               <button type="button" onClick={()=>setHistory(item)}>Histórico de tomadas</button>
               <div className="rs-actions">
                 <button disabled={busy} onClick={()=>setEditor(item)}>Editar</button>
-                <button disabled={busy} onClick={()=>run(()=>addScripts([{...item,manualRecordedOn:undefined,manualEditedOn:undefined,approvedAt:undefined,youtubePublishedAt:undefined,instagramPublishedAt:undefined,tiktokPublishedAt:undefined,title:item.title+" (cópia)"}]),"Cópia criada.")}>Duplicar</button>
+                <button disabled={busy} onClick={()=>run(()=>addScripts([{...item,manualRecordedOn:undefined,manualEditedOn:undefined,manualRecordedAt:undefined,manualEditedAt:undefined,approvedAt:undefined,youtubePublishedAt:undefined,instagramPublishedAt:undefined,tiktokPublishedAt:undefined,title:item.title+" (cópia)"}]),"Cópia criada.")}>Duplicar</button>
                 <button disabled={busy||!item.text.trim()} aria-label={"Exportar TXT de "+item.title} onClick={()=>download([item],item.title,true)}>TXT</button>
                 <button disabled={busy} aria-label={"Exportar JSON de "+item.title} onClick={()=>download([item],item.title)}>JSON</button>
                 <button disabled={busy} className="rs-delete" onClick={()=>{
