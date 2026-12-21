@@ -182,7 +182,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   const [draft,setDraft]=useState<Image[]>();
   const [cueDraft,setCueDraft]=useState<Cue>();
   const cueDrag=useRef<{id:number;index:number;x:number;scale:number;time:number;grip:Grip;targets:number[];
-    pattern?:boolean;phrase?:number;initial:Cue;next?:Cue}|undefined>(undefined);
+    pattern?:boolean;phrase?:number;question?:number;initial:Cue;next?:Cue}|undefined>(undefined);
   const [silenceDraft,setSilenceDraft]=useState<SilenceReview>();
   const silenceDrag=useRef<{id:number;block:Block;x:number;scale:number;time:number;side:"start"|"end";next?:SilenceReview}|undefined>(undefined);
   // Order matches the overlay indices assigned by buildTracks.
@@ -207,6 +207,8 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     if(draft)return {...baseProject,...splitMedia(draft)};
     if(cueDraft&&cueDrag.current){
       const phrase=cueDrag.current.phrase;
+      const question=cueDrag.current.question;
+      if(question!==undefined)return {...baseProject,questionBoxes:baseProject.questionBoxes?.map((v,i)=>i===question?{...v,startSeconds:cueDraft.start,endSeconds:cueDraft.end}:v)};
       if(phrase!==undefined)return {...baseProject,textOverlays:baseProject.textOverlays?.map((v,i)=>
         i===phrase?retimePhrase(v,cueDraft.start,cueDraft.end):v)};
       if(cueDrag.current.pattern)return {...baseProject,usagePatternStart:cueDraft.start,usagePatternDuration:ms(cueDraft.end-cueDraft.start)};
@@ -442,6 +444,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     if(after.correctedSubtitles)before.correctedSubtitles=baseProject?.correctedSubtitles??[];
     if(after.imageOverlays)before.imageOverlays=project.imageOverlays??[];
     if(after.textOverlays)before.textOverlays=baseProject?.textOverlays??[];
+    if(after.questionBoxes)before.questionBoxes=baseProject?.questionBoxes??[];
     if(after.timelineCuts)before.timelineCuts=project.timelineCuts;
     const {past}=history.current;
     const last=past[past.length-1];
@@ -522,6 +525,11 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     </button>;
   }
   const phrases=project?.textOverlays??[];
+  const questions=project?.questionBoxes??[];
+  function changeQuestion(index:number,patch:Partial<(typeof questions)[number]>){
+    review({questionBoxes:questions.map((v,i)=>i===index?{...v,...patch}:v)});
+    setTarget(model?.items.find(b=>b.question===index));
+  }
   const occurrence=useMemo(()=>{
     const groups=new Map<string,number[]>();
     for(const b of model?.items??[])if(b.phrase!==undefined){
@@ -554,11 +562,12 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   function isLocked(b:Block){
     if(b.cue!==undefined)return !!project?.correctedSubtitles?.[b.cue]?.timelineLocked;
     if(b.phrase!==undefined)return !!phrases[b.phrase]?.timelineLocked;
+    if(b.question!==undefined)return !!questions[b.question]?.locked;
     if(b.track===3)return !!project?.usagePatternLocked;
     return b.overlay!==undefined&&!!images[b.overlay]?.timelineLocked;
   }
   function timeLock(b:Block){
-    if(b.cue===undefined&&b.phrase===undefined&&b.track!==6&&b.track!==8&&!(b.track===7&&b.overlay!==undefined))return null;
+    if(b.cue===undefined&&b.phrase===undefined&&b.question===undefined&&b.track!==6&&b.track!==8&&!(b.track===7&&b.overlay!==undefined))return null;
     const locked=isLocked(b);
     const label=(locked?"Destravar":"Travar")+" tempos · "+b.label;
     return <button type="button" className="fc-lock" title={label} aria-label={label} aria-pressed={locked}
@@ -566,6 +575,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
         if(b.cue!==undefined){
           review({correctedSubtitles:project?.correctedSubtitles?.map((v,i)=>i===b.cue?{...v,timelineLocked:!locked}:v)},b.cue);
         }else if(b.phrase!==undefined)changePhrase(b.phrase,{...phrases[b.phrase],timelineLocked:!locked});
+        else if(b.question!==undefined)changeQuestion(b.question,{locked:!locked});
         else if(b.overlay!==undefined)toggleLock(b.overlay);
       }}><LockIcon locked={locked}/></button>;
   }
@@ -596,6 +606,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
       return;
     }
     if(next.start===g.initial.start&&next.end===g.initial.end)return;
+    if(g.question!==undefined){changeQuestion(g.question,{startSeconds:next.start,endSeconds:next.end});return;}
     if(g.phrase!==undefined){
       const item=baseProject?.textOverlays?.[g.phrase];
       if(item)changePhrase(g.phrase,retimePhrase(item,next.start,next.end));
@@ -1376,7 +1387,16 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           }}/>}
         {!batch.size&&active&&<>{active.cue===undefined&&<strong style={{color:active.color??tracks[active.track][1]}}>{tracks[active.track][0]}</strong>}
           {timeLock(active)}
-          {active.phrase!==undefined&&phrases[active.phrase]?<PhraseProperties key={"phrase-"+active.phrase}
+          {active.question!==undefined&&questions[active.question]?<section className="fc-properties fc-cue">
+            <strong>❓ {questions[active.question].title}</strong>
+            <label>Título<input value={questions[active.question].title} disabled={questions[active.question].locked} onChange={e=>changeQuestion(active.question!,{title:e.target.value})}/></label>
+            <label>Texto<textarea value={questions[active.question].text} disabled={questions[active.question].locked} onChange={e=>changeQuestion(active.question!,{text:e.target.value})}/></label>
+            <label>Início (segundos)<input type="number" min={0} max={duration} step={0.01} disabled={questions[active.question].locked} value={questions[active.question].startSeconds} onChange={e=>{const startSeconds=Number(e.target.value);if(startSeconds>=0&&startSeconds<questions[active.question!].endSeconds)changeQuestion(active.question!,{startSeconds});}}/></label>
+            <label>Fim (segundos)<input type="number" min={0} max={duration} step={0.01} disabled={questions[active.question].locked} value={questions[active.question].endSeconds} onChange={e=>{const endSeconds=Number(e.target.value);if(endSeconds<=duration&&endSeconds>questions[active.question!].startSeconds)changeQuestion(active.question!,{endSeconds});}}/></label>
+            <button onClick={()=>{const q=questions[active.question!];if(questions.length>=50)return notify("Máximo de 50 caixinhas.");review({questionBoxes:[...questions,{...q,id:crypto.randomUUID(),startSeconds:Math.min(duration-(q.endSeconds-q.startSeconds),q.endSeconds),endSeconds:Math.min(duration,q.endSeconds+(q.endSeconds-q.startSeconds))}]});}}>Duplicar</button>
+            <button onClick={()=>review({questionBoxes:questions.filter((_,i)=>i!==active.question)})}>Excluir</button>
+            <small>Para editar cores, fontes e estilo, utilize o painel Caixinhas do Studio.</small>
+          </section>:active.phrase!==undefined&&phrases[active.phrase]?<PhraseProperties key={"phrase-"+active.phrase}
             item={phrases[active.phrase]} duration={duration} notify={notify}
             change={(v,group)=>changePhrase(active.phrase!,v,group)}
             play={()=>{setComposition(true);listen(false,active);}}
@@ -1719,6 +1739,12 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
               if(locked||e.button!==0||!e.isPrimary||gesture.current||cueDrag.current||silenceDrag.current)return;
               setProjectTab(false);
               const grip=(e.target as HTMLElement).dataset.grip as Grip|undefined;
+              if(item.question!==undefined){
+                video.current?.pause();setAudition(undefined);
+                strip.current!.setPointerCapture(e.pointerId);
+                cueDrag.current={question:item.question,id:e.pointerId,index:-1,x:e.clientX,scale,time,grip:grip??"move",targets:snap?[time,...model.items.filter(b=>b.track===0).flatMap(b=>[b.start,b.end])]:[],initial:{start:item.start,end:item.end,text:item.label}};
+                return;
+              }
               if(item.phrase!==undefined){
                 video.current?.pause();setAudition(undefined);selectPhrase(item.phrase);
                 strip.current!.setPointerCapture(e.pointerId);
@@ -1750,7 +1776,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
                 cueDrag.current={id:e.pointerId,index:item.cue,x:e.clientX,scale,time,grip:grip??"move",targets,
                   initial:baseProject!.correctedSubtitles![item.cue]};
               }else if(item.overlay!==undefined)beginImage(item.overlay,{id:e.pointerId,x:e.clientX,grip:grip??"move",targets,moved:false});
-            }} onClick={e=>{if(item.cue!==undefined&&(e.ctrlKey||e.metaKey||e.shiftKey))return;if(locked||(item.phrase===undefined&&item.track!==3&&item.overlay===undefined&&item.cue===undefined)||!e.detail)pick(item,id,true);}}>
+            }} onClick={e=>{if(item.cue!==undefined&&(e.ctrlKey||e.metaKey||e.shiftKey))return;if(locked||(item.phrase===undefined&&item.question===undefined&&item.track!==3&&item.overlay===undefined&&item.cue===undefined)||!e.detail)pick(item,id,true);}}>
             {locked&&<LockIcon locked/>}
             {item.overlay!==undefined&&item.overlay<mediaCount&&<Speaker item={images[item.overlay]}/>}
             {fx&&<svg aria-label="Efeitos" style={{flex:"none",pointerEvents:"none"}} width="28" height="14" viewBox="0 0 28 14" stroke="currentColor" fill="none">
@@ -1764,7 +1790,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
               <b data-grip="start" title="Início da supressão" style={{left:100*(limits(item).from-item.start)/(item.end-item.start)+"%"}}/>
               <b data-grip="end" title="Fim da supressão" style={{right:100*(item.end-limits(item).to)/(item.end-item.start)+"%"}}/>
             </>}
-            {!locked&&(item.phrase!==undefined||item.track===3||item.finalIndex!==undefined||item.overlay!==undefined||item.cue!==undefined)&&<><b data-grip="start" title="Ajustar início"/><b data-grip="end" title="Ajustar fim"/></>}
+            {!locked&&(item.phrase!==undefined||item.question!==undefined||item.track===3||item.finalIndex!==undefined||item.overlay!==undefined||item.cue!==undefined)&&<><b data-grip="start" title="Ajustar início"/><b data-grip="end" title="Ajustar fim"/></>}
           </button>;
         })}
         {!model&&<Wave peaks={peaks} left={left} width={width} scale={scale}/>}
