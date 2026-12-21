@@ -123,7 +123,7 @@ function writeTextOverlaysAss(id,items,area,duration,questionBoxes=[]){
  const head="[Script Info]\nScriptType: v4.00+\nPlayResX: "+w+"\nPlayResY: "+h+"\nWrapStyle: 2\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n";
  const style=items.map((v,i)=>"Style: Banner"+i+",Arial,"+v.fontSize+","+assColor(v.textColor)+",&H00000000&,"+assColor(v.backgroundColor)+","+assColor(v.backgroundColor)+",-1,0,0,0,100,100,0,0,3,12,0,5,0,0,0,1").join("\n");
  const questionStyles=questionBoxes.flatMap((v,i)=>[
-  "Style: QuestionTitle"+i+",Arial,"+v.titleSize+","+assColor(v.titleColor)+",&H00000000&,"+assColor(v.borderColor)+","+assColor(v.backgroundColor)+",-1,0,0,0,100,100,0,0,3,"+Math.max(1,v.borderWidth)+",0,5,0,0,0,1",
+  "Style: QuestionTitle"+i+",Arial,"+v.titleSize+","+assColor(v.titleColor)+",&H00000000&,"+assColor(v.borderColor)+","+assColor(v.titleBackgroundColor??v.backgroundColor)+",-1,0,0,0,100,100,0,0,3,"+Math.max(1,v.borderWidth)+",0,5,0,0,0,1",
   "Style: QuestionBody"+i+",Arial,"+v.textSize+","+assColor(v.textColor)+",&H00000000&,"+assColor(v.borderColor)+","+assColor(v.backgroundColor)+",0,0,0,0,100,100,0,0,3,"+Math.max(1,v.borderWidth)+",0,5,0,0,0,1"
  ]).join("\n");
  const events="\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"+items.map((v,i)=>{
@@ -148,11 +148,12 @@ function writeTextOverlaysAss(id,items,area,duration,questionBoxes=[]){
  const file=join(productionPaths(id).work,".pilula-frases.ass");
  const qEvents=questionBoxes.flatMap((v,i)=>{
   const x=Math.round(w*v.xPercent/100),y=Math.round(h*v.yPercent/100);
-  const top=y-Math.round(h*v.heightPercent/200),gap=Math.round(v.padding+v.titleSize*.8);
+  const top=y-Math.round(h*v.heightPercent/200),boxHeight=h*v.heightPercent/100,gap=Math.round(v.padding+v.titleSize*.8);
+  const titleY=top+(v.titleVerticalAlign==="bottom"?boxHeight-v.titleSize-v.padding:v.titleVerticalAlign==="middle"?(boxHeight-v.titleSize)/2:v.padding);
   const fade=Math.min(v.fadeMs,Math.floor((v.endSeconds-v.startSeconds)*500));
   const common="\\an"+(v.align==="left"?4:v.align==="right"?6:5)+"\\fad("+fade+","+fade+")";
   const line=(name,yy,text)=>"Dialogue: 1,"+assTime(v.startSeconds)+","+assTime(v.endSeconds)+","+name+i+",,0,0,0,,{"+common+"\\pos("+x+","+yy+")\\alpha&H"+Math.round((100-v.opacity)*2.55).toString(16).padStart(2,"0")+" &}".replace(" &}","&}")+text.replace(/[{}\\\\]/g,"").replace(/\n/g,"\\N");
-  return [line("QuestionTitle",top+v.titleSize,v.title),line("QuestionBody",top+gap+v.textSize,v.text)];
+  return [line("QuestionTitle",Math.round(titleY),v.title),line("QuestionBody",top+gap+v.textSize,v.text)];
  }).join("\n");
  writeFileSync(file,head+style+"\n"+questionStyles+events+qEvents+"\n","utf-8");
  return file;
