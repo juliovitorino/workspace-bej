@@ -116,3 +116,16 @@ export function numberVersions<T extends ScriptContent & {uid?:string;created?:n
   }
   return items;
 }
+
+export function smallTalkScript(question:string,answer:string) {
+  const title=question.trim();
+  return [
+    title,
+    answer.trim(),
+    "E aí, agora é sua vez de responder esse Small Talk!",
+    title,
+    "Deixe sua resposta em inglês aqui nos comentários!",
+    "E me acompanhe também no YouTube, Instagram e TikTok, no arroba Brazilian English Journey.",
+    "Se você gostou desse conteúdo, deixa aquele like e vamos evoluir juntos no inglês!"
+  ].join("\n\n");
+}

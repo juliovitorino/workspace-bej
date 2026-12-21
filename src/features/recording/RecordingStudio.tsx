@@ -299,7 +299,9 @@ export function RecordingStudio({initial}:{initial?:SmallTalkRecording}){
     let alive=true;
     async function load() {
       if(initial) {
-        const {rows,script}=await prepareSmallTalk(initial);
+        const history=await listTakes().catch(()=>undefined);
+        if(!alive)return;
+        const {rows,script}=await prepareSmallTalk(initial,row=>!!history && !history.some(t=>belongsTo(t,row)));
         if(alive){setItems(rows);setPreview(script);}
       } else {
         const rows=await listScripts();

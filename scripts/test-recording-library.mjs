@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {measure,searchable,serialize,parseScripts,validScript} from "../src/features/recording/scripts.ts";
+import {smallTalkScript,measure,searchable,serialize,parseScripts,validScript} from "../src/features/recording/scripts.ts";
 
 const script={title:"Pílula",text:"Hello world!\n".repeat(1200),wpm:120};
 test("long scripts survive backup without local database IDs",()=>{
@@ -125,4 +125,19 @@ test("origin and custom color survive JSON export, legacy scripts keep their sha
   assert.deepEqual(parseScripts("backup.json",serialize([script,short])),[script,short]);
   assert.equal(validScript({...short,modulo_origem:" "}),false);
   assert.equal(validScript({...short,modulo_origem_cor:"red"}),false);
+});
+
+test("Small Talk repeats the title after the invitation and counts the complete ending",()=>{
+  const question="How was your year?";
+  const answer="It was great!\n\nI made new friends.";
+  const text=smallTalkScript(question,answer);
+  const ending=text.slice((question+"\n\n"+answer+"\n\n").length).split("\n\n");
+  assert.ok(text.startsWith(question+"\n\n"+answer+"\n\n"));
+  assert.equal(ending.length,5);
+  assert.equal(ending[0],"E aí, agora é sua vez de responder esse Small Talk!");
+  assert.equal(ending[1],question);
+  assert.match(ending[2],/comentários/);
+  assert.match(ending[3],/YouTube, Instagram e TikTok.*Brazilian English Journey/);
+  assert.match(ending[4],/like.*vamos evoluir juntos no inglês!/);
+  assert.equal(measure(text,60).words,text.split(/\s+/).length);
 });
