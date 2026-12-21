@@ -8,7 +8,7 @@ const months = new Intl.DateTimeFormat("pt-BR", {month:"long", year:"numeric"});
 const weekdays = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
 const pad = (value:number) => String(value).padStart(2,"0");
 
-const stages = {P:"Planejado", R:"Roteiro", G:"Gravado", E:"Editado", Y:"YouTube", I:"Instagram", T:"TikTok"};
+const stages = {P:"Planejado", R:"Roteiro", G:"Gravado", E:"Editado", A:"Aprovado para upload", Y:"YouTube", I:"Instagram", T:"TikTok"};
 type Stage = keyof typeof stages;
 const order = Object.keys(stages) as Stage[];
 type Milestones = Partial<Record<Stage,string>>;
@@ -43,6 +43,7 @@ export function linkedMilestones(item:Script, linked:Takes, today:string) {
   if (item.text.trim()) result.R = item.clocks?.text ? "Texto atualizado em "+date(item.clocks.text) : "";
   if (item.manualRecordedOn) result.G = manualDate(item.manualRecordedOn);
   if (item.manualEditedOn) result.E = manualDate(item.manualEditedOn);
+  if (item.approvedAt!==undefined) result.A = date(item.approvedAt);
   if (!linked.length) return result;
   result.G = date(linked[0].started);
   const edited = linked.reduce((last,take)=>Math.max(last,take.editedAt??0),0);
@@ -135,7 +136,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
   const term = searchable(query.trim());
   const matches = rows.filter(row=>(!format || row.format===format) && row.search.includes(term));
   const byDate = new Map<string,typeof rows>();
-  const unavailable = (key:Stage)=>key!=="P" && key!=="R" && (historyError || !takes);
+  const unavailable = (key:Stage)=>key!=="P" && key!=="R" && key!=="A" && (historyError || !takes);
   const selected = unavailable(stage) ? "P" : stage;
   for (const row of matches) {
     if (!(selected in row.marks)) continue;
