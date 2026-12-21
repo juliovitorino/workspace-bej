@@ -24,15 +24,7 @@ export function QuestionBoxEditor({items,onChange,horizontal}:Props){
  </div>)}
  </div><small>Prévia esquemática de posição e tempo. A renderização final deve ser conferida no MP4.</small></div>
  {items.map((box,i)=><details key={box.id} style={{border:"1px solid #64748b",padding:12,borderRadius:10}}><summary>{i+1}. {box.title||"Sem título"} · {box.preset}</summary>
- <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))",gap:10,marginTop:12}}>
- <label>Modelo<select value={box.preset} disabled={box.locked} onChange={e=>{const p=e.target.value as typeof presets[number];patch(i,{...create(p),id:box.id,title:box.title,text:box.text,startSeconds:box.startSeconds,endSeconds:box.endSeconds});}}>{presets.map(p=><option key={p} value={p}>{QUESTION_BOX_PRESETS[p].label}</option>)}</select></label>
- <label>Título<input value={box.title} maxLength={160} disabled={box.locked} onChange={e=>patch(i,{title:e.target.value})}/></label>
- <label>Texto<textarea value={box.text} maxLength={2000} disabled={box.locked} onChange={e=>patch(i,{text:e.target.value})}/></label>
- {([["startSeconds","Início (s)",0,86400],["endSeconds","Fim (s)",0,86400],["xPercent","Posição X (%)",0,100],["yPercent","Posição Y (%)",0,100],["widthPercent","Largura (%)",10,100],["heightPercent","Altura (%)",5,100],["titleSize","Fonte título",12,120],["textSize","Fonte texto",12,160],["radius","Arredondamento",0,100],["borderWidth","Borda",0,20],["padding","Espaçamento",0,100],["titleBandHeightPercent","Altura da faixa (%)",10,80],["opacity","Opacidade (%)",0,100],["fadeMs","Fade (ms)",0,1500]] as const).map(([key,label,min,max])=><label key={key}>{label}<input type="number" min={min} max={max} step="any" value={box[key]} disabled={box.locked} onChange={e=>num(i,key,e.target.value)}/></label>)}
- {(["backgroundColor","titleBackgroundColor","titleColor","textColor","borderColor"] as const).map(key=><label key={key}>{({backgroundColor:"Fundo",titleBackgroundColor:"Fundo do título",titleColor:"Cor título",textColor:"Cor texto",borderColor:"Cor borda"} as const)[key]}<input type="color" value={box[key]} disabled={box.locked} onChange={e=>patch(i,{[key]:e.target.value})}/></label>)}
- <label>Posição vertical do título<select value={box.titleVerticalAlign??"top"} disabled={box.locked} onChange={e=>patch(i,{titleVerticalAlign:e.target.value as "top"|"middle"|"bottom"})}><option value="top">Topo</option><option value="middle">Meio</option><option value="bottom">Fundo</option></select></label>
- <label>Alinhamento<select value={box.align} disabled={box.locked} onChange={e=>patch(i,{align:e.target.value as VideoQuestionBox["align"]})}><option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option></select></label>
- </div>
+ <QuestionBoxFields box={box} onChange={next=>patch(i,next)}/>
  <div style={{background:box.backgroundColor,color:box.textColor,border:`${box.borderWidth}px solid ${box.borderColor}`,borderRadius:box.radius,padding:Math.min(box.padding,40),opacity:box.opacity/100,textAlign:box.align,marginTop:12,overflowWrap:"anywhere"}}>
  <strong style={{color:box.titleColor,display:"block",fontSize:`${box.titleSize}px`,lineHeight:1.2,background:box.titleBackgroundColor??box.backgroundColor,padding:8,marginTop:box.titleVerticalAlign==="middle"?"15%":box.titleVerticalAlign==="bottom"?"30%":0}}>{box.title}</strong><span style={{whiteSpace:"pre-wrap",fontSize:`${box.textSize}px`,lineHeight:1.25}}>{box.text}</span></div>
  <div style={{display:"flex",gap:8,marginTop:12}}>
@@ -41,4 +33,20 @@ export function QuestionBoxEditor({items,onChange,horizontal}:Props){
  <button type="button" onClick={()=>onChange(items.filter((_,j)=>i!==j))}>Excluir</button>
  </div></details>)}
  </section></details>;
+}
+
+/** Shared controls for the Studio panel and the visual editor sidebar. */
+export function QuestionBoxFields({box,onChange}:{box:VideoQuestionBox;onChange:(box:VideoQuestionBox)=>void}){
+ const patch=(v:Partial<VideoQuestionBox>)=>onChange({...box,...v});
+ const num=(key:keyof VideoQuestionBox,value:string)=>{if(value.trim()!==""&&Number.isFinite(Number(value)))patch({[key]:Number(value)} as Partial<VideoQuestionBox>);};
+ return <> <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))",gap:10,marginTop:12}}>
+ <label>Modelo<select value={box.preset} disabled={box.locked} onChange={e=>{const p=e.target.value as typeof presets[number];patch({...create(p),id:box.id,title:box.title,text:box.text,startSeconds:box.startSeconds,endSeconds:box.endSeconds,locked:box.locked});}}>{presets.map(p=><option key={p} value={p}>{QUESTION_BOX_PRESETS[p].label}</option>)}</select></label>
+ <label>Título<input value={box.title} maxLength={160} disabled={box.locked} onChange={e=>patch({title:e.target.value})}/></label>
+ <label>Texto<textarea value={box.text} maxLength={2000} disabled={box.locked} onChange={e=>patch({text:e.target.value})}/></label>
+ {([["startSeconds","Início (s)",0,86400],["endSeconds","Fim (s)",0,86400],["xPercent","Posição X (%)",0,100],["yPercent","Posição Y (%)",0,100],["widthPercent","Largura (%)",10,100],["heightPercent","Altura (%)",5,100],["titleSize","Fonte título",12,120],["textSize","Fonte texto",12,160],["radius","Arredondamento",0,100],["borderWidth","Borda",0,20],["padding","Espaçamento",0,100],["titleBandHeightPercent","Altura da faixa (%)",10,80],["opacity","Opacidade (%)",0,100],["fadeMs","Fade (ms)",0,1500]] as const).map(([key,label,min,max])=><label key={key}>{label}<input type="number" min={min} max={max} step="any" value={box[key]} disabled={box.locked} onChange={e=>num(key,e.target.value)}/></label>)}
+ {(["backgroundColor","titleBackgroundColor","titleColor","textColor","borderColor"] as const).map(key=><label key={key}>{({backgroundColor:"Fundo",titleBackgroundColor:"Fundo do título",titleColor:"Cor título",textColor:"Cor texto",borderColor:"Cor borda"} as const)[key]}<input type="color" value={box[key]} disabled={box.locked} onChange={e=>patch({[key]:e.target.value})}/></label>)}
+ <label>Posição vertical do título<select value={box.titleVerticalAlign??"top"} disabled={box.locked} onChange={e=>patch({titleVerticalAlign:e.target.value as "top"|"middle"|"bottom"})}><option value="top">Topo</option><option value="middle">Meio</option><option value="bottom">Fundo</option></select></label>
+ <label>Alinhamento<select value={box.align} disabled={box.locked} onChange={e=>patch({align:e.target.value as VideoQuestionBox["align"]})}><option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option></select></label>
+ </div>
+ </>;
 }
