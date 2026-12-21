@@ -110,8 +110,15 @@ export function ChunkFlashcards({
     const favoriteId = favorite.favoriteId ?? chunk.id;
     const favoriteType = favorite.favoriteType;
     const target = chunk.targetIntention || chunk.english;
-    const audioExample = chunk.examples?.find(example => (example.exampleItem || example.en).trim() === target.trim()) ??
-      { id: chunk.id, exampleItem: target, intent: "" } as HashmapExampleV4;
+    // Favorites can represent either an entire intention or one specific example.
+    // Keep the registered MP3 metadata when the card is an example; synthesize
+    // the intention text only when there is no matching recorded example.
+    const matchedExample = chunk.examples?.find(example =>
+      (example.exampleItem || example.en || "").trim() === target.trim()
+    );
+    const audioExample: HashmapExampleV4 = matchedExample
+      ? { ...matchedExample, exampleItem: matchedExample.exampleItem || matchedExample.en || target }
+      : { id: chunk.id, exampleItem: target, intent: "" } as HashmapExampleV4;
     return { id: chunk.id, intentionId: origin.id, isExample: favoriteType === "example", source: chunk.intention,
       target, level: chunk.level ?? chunk.englishLevel, audioExample, item: origin,
       favorite: favorites.some(entry => entry.id === favoriteId && entry.type === favoriteType && entry.language === language) };
