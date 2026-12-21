@@ -125,8 +125,8 @@ function writeTextOverlaysAss(id,items,area,duration,questionBoxes=[]){
  const questionStyles=questionBoxes.flatMap((v,i)=>[
   "Style: QuestionTitle"+i+",Arial,"+v.titleSize+","+assColor(v.titleColor)+",&H00000000&,"+assColor(v.borderColor)+","+assColor(v.backgroundColor)+",-1,0,0,0,100,100,0,0,3,"+Math.max(1,v.borderWidth)+",0,5,0,0,0,1",
   "Style: QuestionBody"+i+",Arial,"+v.textSize+","+assColor(v.textColor)+",&H00000000&,"+assColor(v.borderColor)+","+assColor(v.backgroundColor)+",0,0,0,0,100,100,0,0,3,"+Math.max(1,v.borderWidth)+",0,5,0,0,0,1"
- ]).join("\\n");
- const events="\\n\\n[Events]\\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\\n"+items.map((v,i)=>{
+ ]).join("\n");
+ const events="\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"+items.map((v,i)=>{
   const lines=v.text.split("\n"),maxWidth=xMax-xMin-32,maxHeight=yMax-yMin-32;
   const measured=Math.max(1,...lines.map(line=>overlayTextWidth(line,1)));
   const size=Math.max(10,Math.min(v.fontSize,Math.floor(maxWidth/measured),Math.floor(maxHeight/(lines.length*1.35))));
@@ -150,11 +150,11 @@ function writeTextOverlaysAss(id,items,area,duration,questionBoxes=[]){
   const x=Math.round(w*v.xPercent/100),y=Math.round(h*v.yPercent/100);
   const top=y-Math.round(h*v.heightPercent/200),gap=Math.round(v.padding+v.titleSize*.8);
   const fade=Math.min(v.fadeMs,Math.floor((v.endSeconds-v.startSeconds)*500));
-  const common="\\\\an"+(v.align==="left"?4:v.align==="right"?6:5)+"\\\\fad("+fade+","+fade+")";
-  const line=(name,yy,text)=>"Dialogue: 1,"+assTime(v.startSeconds)+","+assTime(v.endSeconds)+","+name+i+",,0,0,0,,{"+common+"\\\\pos("+x+","+yy+")\\\\alpha&H"+Math.round((100-v.opacity)*2.55).toString(16).padStart(2,"0")+" &}".replace(" &}","&}")+text.replace(/[{}\\\\]/g,"").replace(/\\n/g,"\\\\N");
+  const common="\\an"+(v.align==="left"?4:v.align==="right"?6:5)+"\\fad("+fade+","+fade+")";
+  const line=(name,yy,text)=>"Dialogue: 1,"+assTime(v.startSeconds)+","+assTime(v.endSeconds)+","+name+i+",,0,0,0,,{"+common+"\\pos("+x+","+yy+")\\\\alpha&H"+Math.round((100-v.opacity)*2.55).toString(16).padStart(2,"0")+" &}".replace(" &}","&}")+text.replace(/[{}\\\\]/g,"").replace(/\n/g,"\\N");
   return [line("QuestionTitle",top+v.titleSize,v.title),line("QuestionBody",top+gap+v.textSize,v.text)];
- }).join("\\n");
- writeFileSync(file,head+style+"\\n"+questionStyles+events+qEvents+"\\n","utf-8");
+ }).join("\n");
+ writeFileSync(file,head+style+"\n"+questionStyles+events+qEvents+"\n","utf-8");
  return file;
 }
 function validateImageOverlays(data){
