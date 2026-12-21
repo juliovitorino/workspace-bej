@@ -1,4 +1,5 @@
 import {editorCaptions} from "./bej-editor-captions.mjs";
+import {validateQuestionBoxes} from "./bej-question-boxes.mjs";
 import {clipRoute,linkedName,mediaPath,webmDecoder} from "./bej-clips.mjs";
 import {sceneFields,scenePlan,sceneMarks,sceneTime} from "./bej-scenes.mjs";
 import {sceneArgs} from "./bej-scene-render.mjs";
@@ -115,13 +116,17 @@ function overlayTextWidth(line,size){
 function elementSpans(item,duration){
  return linkedSpans(item,duration).filter(s=>s.effect.scope==="element");
 }
-function writeTextOverlaysAss(id,items,area,duration){
+function writeTextOverlaysAss(id,items,area,duration,questionBoxes=[]){
  const horizontal=id.startsWith("video-"),w=horizontal?1920:1080,h=horizontal?1080:1920;
  const bottom=horizontal?10:(area?.bottomPercent??28);
  const xMin=w*.10,xMax=w*.88,yMin=h*.12,yMax=h*(1-bottom/100);
  const head="[Script Info]\nScriptType: v4.00+\nPlayResX: "+w+"\nPlayResY: "+h+"\nWrapStyle: 2\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n";
  const style=items.map((v,i)=>"Style: Banner"+i+",Arial,"+v.fontSize+","+assColor(v.textColor)+",&H00000000&,"+assColor(v.backgroundColor)+","+assColor(v.backgroundColor)+",-1,0,0,0,100,100,0,0,3,12,0,5,0,0,0,1").join("\n");
- const events="\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"+items.map((v,i)=>{
+ const questionStyles=questionBoxes.flatMap((v,i)=>[
+  "Style: QuestionTitle"+i+",Arial,"+v.titleSize+","+assColor(v.titleColor)+",&H00000000&,"+assColor(v.borderColor)+","+assColor(v.backgroundColor)+",-1,0,0,0,100,100,0,0,3,"+Math.max(1,v.borderWidth)+",0,5,0,0,0,1",
+  "Style: QuestionBody"+i+",Arial,"+v.textSize+","+assColor(v.textColor)+",&H00000000&,"+assColor(v.borderColor)+","+assColor(v.backgroundColor)+",0,0,0,0,100,100,0,0,3,"+Math.max(1,v.borderWidth)+",0,5,0,0,0,1"
+ ]).join("\\n");
+ const events="\\n\\n[Events]\\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\\n"+items.map((v,i)=>{
   const lines=v.text.split("\n"),maxWidth=xMax-xMin-32,maxHeight=yMax-yMin-32;
   const measured=Math.max(1,...lines.map(line=>overlayTextWidth(line,1)));
   const size=Math.max(10,Math.min(v.fontSize,Math.floor(maxWidth/measured),Math.floor(maxHeight/(lines.length*1.35))));
@@ -141,7 +146,15 @@ function writeTextOverlaysAss(id,items,area,duration){
   return "Dialogue: 0,"+assTime(a)+","+assTime(b)+",Banner"+i+",,0,0,0,,"+tags+safe;
  }).join("\n")+"\n";
  const file=join(productionPaths(id).work,".pilula-frases.ass");
- writeFileSync(file,head+style+events,"utf-8");
+ const qEvents=questionBoxes.flatMap((v,i)=>{
+  const x=Math.round(w*v.xPercent/100),y=Math.round(h*v.yPercent/100);
+  const top=y-Math.round(h*v.heightPercent/200),gap=Math.round(v.padding+v.titleSize*.8);
+  const fade=Math.min(v.fadeMs,Math.floor((v.endSeconds-v.startSeconds)*500));
+  const common="\\\\an"+(v.align==="left"?4:v.align==="right"?6:5)+"\\\\fad("+fade+","+fade+")";
+  const line=(name,yy,text)=>"Dialogue: 1,"+assTime(v.startSeconds)+","+assTime(v.endSeconds)+","+name+i+",,0,0,0,,{"+common+"\\\\pos("+x+","+yy+")\\\\alpha&H"+Math.round((100-v.opacity)*2.55).toString(16).padStart(2,"0")+" &}".replace(" &}","&}")+text.replace(/[{}\\\\]/g,"").replace(/\\n/g,"\\\\N");
+  return [line("QuestionTitle",top+v.titleSize,v.title),line("QuestionBody",top+gap+v.textSize,v.text)];
+ }).join("\\n");
+ writeFileSync(file,head+style+"\\n"+questionStyles+events+qEvents+"\\n","utf-8");
  return file;
 }
 function validateImageOverlays(data){
@@ -345,7 +358,7 @@ async function renderReviewedSilences(second,tmp,intervals,cache){
 }
 
 async function renderIntermediates(x){
- const {id,preview,subtitles,scriptFile,cues,overlays:originalItems,textOverlays=[],pattern,patternStart,patternDuration,customCuts,timelineCuts,silence,skipSilenceCuts,approvedFile,manuallyCut,subtitleSafeArea}=x;
+ const {id,preview,subtitles,scriptFile,cues,overlays:originalItems,textOverlays=[],questionBoxes=[],pattern,patternStart,patternDuration,customCuts,timelineCuts,silence,skipSilenceCuts,approvedFile,manuallyCut,subtitleSafeArea}=x;
  const format=id.startsWith("video-")?"16:9":"9:16";
  const duration=await videoDuration(preview);
  const scenes=scenePlan(originalItems);
@@ -442,11 +455,11 @@ async function renderIntermediates(x){
  for(const {file,protectFromSilenceCuts,timelineLocked,timelineEnabled,...visual} of overlays)media.push({...visual,content:await cache.hash(file)});
  const composition="Intermediário 1 · "+format+" · B-roll, textos e legendas";
  const composed=await cache.stage("composition",composition,{
-  version:2,source:await cache.hash(preview),format,captions,media,textOverlays,zooms,transitions,look,
-  area:textOverlays.length?subtitleSafeArea:null,algorithm:[String(imageRenderArgs),String(motionFilter),String(writeTextOverlaysAss)]
+  version:2,source:await cache.hash(preview),format,captions,media,textOverlays,questionBoxes,zooms,transitions,look,
+  area:(textOverlays.length||questionBoxes.length)?subtitleSafeArea:null,algorithm:[String(imageRenderArgs),String(motionFilter),String(writeTextOverlaysAss)]
  },first,async tmp=>{
   copyFileSync(ass,subtitles);
-  const phraseFile=textOverlays.length?writeTextOverlaysAss(id,textOverlays,subtitleSafeArea,duration):null;
+  const phraseFile=(textOverlays.length||questionBoxes.length)?writeTextOverlaysAss(id,textOverlays,subtitleSafeArea,duration,questionBoxes):null;
   const args=await imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions,duration,look);
   const estimate=x.imported&&format==="9:16";
   const start=Date.now();
@@ -1288,7 +1301,7 @@ const server=createServer(async(req,res)=>{
    if(req.url==="/save-subtitles"){res.end(JSON.stringify({ok:true,saved:true}));return;}
    if(!state.silenceSettings)throw Error("Revisão antiga: transcreva novamente.");
     writeFileSync(scriptFile,state.script,"utf-8");
-    await renderIntermediates({cache,visualEffects:data.visualEffects??state.visualEffects,transitionClips:data.transitionClips??state.transitionClips,zoomClips:data.zoomClips??state.zoomClips,finalMarks:data.finalMarks,silenceReview:data.silenceReview,id:data.intentionId,preview,subtitles,scriptFile,cues:corrected,overlays:validateImageOverlays({intentionId:data.intentionId,imageOverlays:data.imageOverlays!==undefined?data.imageOverlays:state.imageOverlays}),textOverlays:validateTextOverlays({textOverlays:data.textOverlays??state.textOverlays}),pattern:data.usagePattern??state.usagePattern,
+    await renderIntermediates({cache,visualEffects:data.visualEffects??state.visualEffects,transitionClips:data.transitionClips??state.transitionClips,zoomClips:data.zoomClips??state.zoomClips,finalMarks:data.finalMarks,silenceReview:data.silenceReview,id:data.intentionId,preview,subtitles,scriptFile,cues:corrected,overlays:validateImageOverlays({intentionId:data.intentionId,imageOverlays:data.imageOverlays!==undefined?data.imageOverlays:state.imageOverlays}),textOverlays:validateTextOverlays({textOverlays:data.textOverlays??state.textOverlays}),questionBoxes:validateQuestionBoxes(data.questionBoxes??state.questionBoxes??[]),pattern:data.usagePattern??state.usagePattern,
       patternStart:data.usagePatternStart??state.usagePatternStart,patternDuration:data.usagePatternDuration??state.usagePatternDuration,
       customCuts:data.customCuts??state.customCuts,timelineCuts:validateTimelineCuts(data.timelineCuts??state.timelineCuts),silence:data.silenceSettings??state.silenceSettings,skipSilenceCuts:data.skipSilenceCuts===true,approvedFile,manuallyCut,subtitleSafeArea:data.subtitleSafeArea??state.subtitleSafeArea});
     const youtube=await publishYoutubeVideo(data.intentionId,data.finalManualCuts,cache,data.finalMarks,data.edgeFades);
