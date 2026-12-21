@@ -217,10 +217,10 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
     if (saving || drag) return;
     const label = code==="G" ? "Gravação" : code==="E" ? "Edição" : code==="A" ? "Aprovação para upload" : stages[code];
     try {
-      const [scripts,current] = await Promise.all([listScripts(),takes && !historyError?Promise.resolve(takes):Promise.resolve([])]);
+      const [scripts,current] = await Promise.all([listScripts(),listTakes()]);
       const item = scripts.find(row=>row.id===id);
       if (!item) throw Error("Roteiro indisponível");
-      if (!historyError && takes) refreshHistory(current.slice().sort((a,b)=>b.started-a.started));
+      refreshHistory(current.slice().sort((a,b)=>b.started-a.started));
       const now = Date.now();
       const today = todayKey(new Date(now));
       const existing = (code==="G" && item.manualRecordedOn && item.manualRecordedAt===undefined && !current.some(t=>belongsTo(t,item))) ||
