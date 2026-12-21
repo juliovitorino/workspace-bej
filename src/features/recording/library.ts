@@ -1,6 +1,6 @@
 import {openRecordingStore} from "./recordingStore";
 import {recordingId,changedClocks,scriptFields} from "./recordingSync";
-import {family, numberVersions, defaultWpm, scriptContent, validScript, type Script, type ScriptContent} from "./scripts";
+import {originColors,family, numberVersions, defaultWpm, scriptContent, validScript, type Script, type ScriptContent} from "./scripts";
 
 // Read the resulting list inside the same transaction and publish it only on commit.
 async function transact(write?: (store:IDBObjectStore, done:()=>void)=>void): Promise<Script[]> {
@@ -29,6 +29,29 @@ function insertScript(store:IDBObjectStore, item:ScriptContent, updated:number) 
     clocks:Object.fromEntries(scriptFields.map(k=>[k,updated]))});
 }
 
+export type SmallTalkRecording={referenceId:string;title:string;text:string};
+
+export async function prepareSmallTalk(input:SmallTalkRecording) {
+  const draft=scriptContent({...input,wpm:defaultWpm,modulo_origem:"Small Talk",modulo_origem_cor:originColors["Small Talk"]});
+  if (!draft.referenceId || !draft.text.trim() || !validScript(draft)) throw Error("Pergunta ou resposta inválida.");
+  const same=(row:Script)=>row.modulo_origem===draft.modulo_origem && row.referenceId===draft.referenceId &&
+    row.title===draft.title && row.text===draft.text;
+  const rows=await transact((store,done)=>{
+    const request=store.getAll();
+    request.onsuccess=()=>{
+      const current=numberVersions<Script>(request.result.filter(row=>!row.deleted));
+      if (!current.some(same)) {
+        const last=current.reduce((max,row)=>family(row)===family(draft)?Math.max(max,row.revision??1):max,0);
+        const reserved=request.result.reduce((max,row)=>row.deleted && row.versionFamily===family(draft)
+          ? Math.max(max,row.revision??0) : max,last);
+        insertScript(store,{...draft,revision:reserved+1},Date.now());
+      }
+      done();
+    };
+  });
+  return {rows,script:rows.find(same)};
+}
+
 export function addScripts(items: ScriptContent[]) {
   if (!items.length || !items.every(validScript)) throw Error("Há um roteiro inválido.");
   return transact((store,done)=>{
@@ -46,7 +69,7 @@ export function addScripts(items: ScriptContent[]) {
 
 // Check and write in one transaction so simultaneous clicks in two tabs cannot duplicate the pill.
 export async function saveYoutubePill(referenceId:string, intention:string, text:string, confirmed?:number) {
-  const pill=scriptContent({title:"Pílula de Inglês — "+intention.trim(),referenceId,text,wpm:defaultWpm});
+  const pill=scriptContent({modulo_origem:"Pílulas de Inglês",modulo_origem_cor:originColors["Pílulas de Inglês"],title:"Pílula de Inglês — "+intention.trim(),referenceId,text,wpm:defaultWpm});
   if (!pill.referenceId || !text.trim() || !validScript(pill)) throw Error("Pílula inválida.");
   let message="";
   let proposed:number|undefined;
@@ -64,7 +87,7 @@ export async function saveYoutubePill(referenceId:string, intention:string, text
       } else if (matches.length===1 && !matches[0].text.trim() && confirmed===undefined) {
         const row=matches[0];
         const updated=Math.max(Date.now(),row.updated+1);
-        const next=scriptContent({...row,text,referenceId:pill.referenceId});
+        const next=scriptContent({...row,text,referenceId:pill.referenceId,modulo_origem:pill.modulo_origem,modulo_origem_cor:row.modulo_origem_cor??pill.modulo_origem_cor});
         const clocks=changedClocks(scriptContent(row),next,scriptFields,row.clocks,updated);
         store.put({...row,...next,uid:row.uid??recordingId(),created:row.created??row.updated,updated,clocks});
         message="Roteiro adicionado à ideia já planejada.";

@@ -119,3 +119,10 @@ test("G and E preserve exact date and time while legacy date-only records remain
   assert.equal(validScript({...precise,[field]:-1}),false);
  }
 });
+
+test("origin and custom color survive JSON export, legacy scripts keep their shape",()=>{
+  const short={...script,modulo_origem:"Small Talk",modulo_origem_cor:"#3B82F6"};
+  assert.deepEqual(parseScripts("backup.json",serialize([script,short])),[script,short]);
+  assert.equal(validScript({...short,modulo_origem:" "}),false);
+  assert.equal(validScript({...short,modulo_origem_cor:"red"}),false);
+});

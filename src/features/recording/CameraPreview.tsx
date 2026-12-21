@@ -14,7 +14,7 @@ import "./camera.css";
 
 const baseline={...defaults,font:26,opacity:55,line:10,width:78,align:"center" as const,autoHide:false};
 
-export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
+export function CameraPreview({script,close,autoPreview=false}:{autoPreview?:boolean;script?:Script;close:()=>void}) {
   const modal=useRef<HTMLDialogElement>(null);
   const video=useRef<HTMLVideoElement>(null);
   const meter=useRef<HTMLMeterElement>(null);
@@ -30,12 +30,15 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
   const [reveal,setReveal]=useState(false);
   const [panel,setPanel]=useState(false);
   const [failed,setFailed]=useState(false);
-  const [options,setOptions]=useState(saved.options);
+  const smallTalk=script?.modulo_origem==="Small Talk";
+  const [options,setOptions]=useState(()=>smallTalk?{...saved.options,portrait:true}:saved.options);
   const preferences=useReaderPreferences("recording",script?.wpm??130,{
     format:options.portrait?"9:16":"16:9",initialSettings:baseline,enabled:!!script,
     horizontal:saved.horizontal,prompt:saved.prompt
   });
-  const {settings,speed:rate,horizontal=50,prompt=true}=preferences.value;
+  const {settings,speed:rate,horizontal=50,prompt:savedPrompt=true}=preferences.value;
+  const [showAtLaunch,setShowAtLaunch]=useState(autoPreview);
+  const prompt=showAtLaunch || savedPrompt;
   const setRate=(speed:number)=>preferences.update({speed});
   const font=settings.font;
   function leaveScreen(){
@@ -70,10 +73,10 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
   const [mirror,setMirror]=useState(saved.mirror);
   useEffect(()=>{
     let ok=true;
-    try {localStorage.setItem(studioKey,JSON.stringify({...options,mirror,autoFull,prompt:saved.prompt,horizontal:saved.horizontal}));}
+    try {localStorage.setItem(studioKey,JSON.stringify({...options,portrait:smallTalk?saved.options.portrait:options.portrait,mirror,autoFull,prompt:saved.prompt,horizontal:saved.horizontal}));}
     catch {ok=false;}
     setFailed(!ok);
-  },[options,mirror,autoFull,saved]);
+  },[options,mirror,autoFull,saved,smallTalk]);
   const [size,setSize]=useState({width:0,height:0});
   const fit=frameFit(size.width,size.height,options.portrait,options.fit);
   const output=size.width>=32 && size.height>=32
@@ -219,6 +222,10 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
     const dialog=modal.current!;
     mounted.current=true;
     dialog.showModal();
+    // Delay until mount is confirmed, including in React Strict Mode.
+    const launch=autoPreview && supported ? window.setTimeout(()=>{
+      if (!document.hidden) void start(options);
+    },0) : undefined;
     void refreshDevices();
     const leave=()=>{if(stream.current||audio.current||video.current?.srcObject)stop(recording.current?"Captura interrompida.":"");};
     const pageHide=leave;
@@ -228,6 +235,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
     window.addEventListener("pagehide",pageHide);
     document.addEventListener("visibilitychange",visibility);
     return ()=>{
+      window.clearTimeout(launch);
       navigator.mediaDevices?.removeEventListener?.("devicechange",changed);
       window.removeEventListener("pagehide",pageHide);
       document.removeEventListener("visibilitychange",visibility);
@@ -402,6 +410,7 @@ export function CameraPreview({script,close}:{script?:Script;close:()=>void}) {
             <button type="button" aria-pressed={prompt} onClick={()=>{
               if(prompt)reader.pause();
               else if(busy)reader.play();
+              setShowAtLaunch(false);
               preferences.update({prompt:!prompt});
             }}>{prompt?"Ocultar texto":"Exibir texto"}</button>
             {prompt&&<>

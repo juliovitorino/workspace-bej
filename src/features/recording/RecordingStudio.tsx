@@ -1,10 +1,12 @@
+import {OriginBadge,OriginFilter,originStyle} from "./Origin";
+import {unknownOrigin,originColor,originColors} from "./scripts";
 import {useTextCopy} from "../../components/useTextCopy";
 import {PublicationCalendar, todayKey, discardReasons, VersionLabel, linkedMilestones, missingPrerequisite, MilestoneBadges} from "./PublicationCalendar";
 import {RecoveryDialog} from "./RecoveryDialog";
 import {TakeHistory,listTakes,belongsTo} from "./TakeHistory";
 import {CameraPreview} from "./CameraPreview";
 import {useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
-import {addScripts, changeScript, listScripts} from "./library";
+import {prepareSmallTalk,type SmallTalkRecording,addScripts, changeScript, listScripts} from "./library";
 import {manualDate, referenceFrom, defaultWpm, measure, parseScripts, searchable, serialize, validScript, type Script, type ScriptContent} from "./scripts";
 import "./recording.css";
 
@@ -69,7 +71,9 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
   const input=useRef<HTMLInputElement>(null);
   const [pasteHint,setPasteHint]=useState("");
   const referenceUuid=referenceFrom(reference);
-  const draft={manualRecordedOn:original?.manualRecordedOn,manualEditedOn:original?.manualEditedOn,
+  const [origin,setOrigin]=useState(original ? original.modulo_origem??"" : "Manual");
+  const [color,setColor]=useState(original ? originColor(original) : originColors.Manual);
+  const draft={modulo_origem:origin||undefined,modulo_origem_cor:color,manualRecordedOn:original?.manualRecordedOn,manualEditedOn:original?.manualEditedOn,
     manualRecordedAt:original?.manualRecordedAt,manualEditedAt:original?.manualEditedAt,
     youtubePublishedAt:original?.youtubePublishedAt,instagramPublishedAt:original?.instagramPublishedAt,tiktokPublishedAt:original?.tiktokPublishedAt,
     title,text:text.trim()?text:"",scheduled:scheduled||undefined,approvedAt:approvalTimestamp(approved),wpm:Number(rate),referenceUuid,referenceId:reference.trim()||undefined};
@@ -167,6 +171,16 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
       catch (e) {setError(message(e));setSaving(false);}
     }}>
       <h2 id="rs-heading">{original?"Editar roteiro":"Novo roteiro"}</h2>
+      <div className="rs-actions">
+        <label>Módulo de origem<select disabled={saving} value={origin} onChange={e=>{
+          setOrigin(e.target.value);
+          setColor(originColors[e.target.value]??originColors.Manual);
+        }}>
+          <option value="">{unknownOrigin}</option>
+          {[...new Set([...Object.keys(originColors),...(origin?[origin]:[])])].map(name=><option key={name}>{name}</option>)}
+        </select></label>
+        <label>Cor no calendário<input type="color" disabled={saving} value={color} onChange={e=>setColor(e.target.value)}/></label>
+      </div>
       <label>Título<input required autoFocus disabled={saving} value={title} onChange={e=>setTitle(e.target.value)}/></label>
       <label>Previsão de publicação
         <input type="date" max="9999-12-31" value={scheduled} disabled={saving} onChange={e=>setScheduled(e.target.value)}/>
@@ -238,10 +252,12 @@ function message(e:unknown){
   return e instanceof Error?e.message:"Não foi possível concluir a operação.";
 }
 
-export function RecordingStudio(){
+export function RecordingStudio({initial}:{initial?:SmallTalkRecording}){
+  const [origin,setOrigin]=useState("");
   const [recovery,setRecovery]=useState(false);
   const [planning,setPlanning]=useState(false);
   const [history,setHistory]=useState<Script|null|undefined>();
+  const [shortcut,setShortcut]=useState(!!initial);
   const [preview,setPreview]=useState<Script|null|undefined>();
   const [takes,setTakes]=useState<Awaited<ReturnType<typeof listTakes>>>();
   const [historyError,setHistoryError]=useState(false);
@@ -281,16 +297,25 @@ export function RecordingStudio(){
   const file=useRef<HTMLInputElement>(null);
   useEffect(()=>{
     let alive=true;
-    listScripts().then(rows=>{if(alive)setItems(rows);})
+    async function load() {
+      if(initial) {
+        const {rows,script}=await prepareSmallTalk(initial);
+        if(alive){setItems(rows);setPreview(script);}
+      } else {
+        const rows=await listScripts();
+        if(alive)setItems(rows);
+      }
+    }
+    load()
       .catch(e=>{if(alive)setError(message(e));})
       .finally(()=>{if(alive)setBusy(false);});
     return ()=>{alive=false;};
-  },[]);
+  },[initial]);
   const query=searchable(search.trim());
   const today=todayKey(new Date());
   const [onlyDiscard,setOnlyDiscard]=useState(false);
   const reasons=useMemo(()=>discardReasons(items,historyError?undefined:takes,today),[items,takes,historyError,today]);
-  const filtered=items.filter(item=>!onlyDiscard||reasons.has(item.id)).filter(item=>!query||searchable(item.referenceId??"").includes(query)||item.referenceUuid?.includes(referenceFrom(query)??query)||searchable(item.title+" "+item.text).includes(query));
+  const filtered=items.filter(item=>!origin||(item.modulo_origem??unknownOrigin)===origin).filter(item=>!onlyDiscard||reasons.has(item.id)).filter(item=>!query||searchable(item.referenceId??"").includes(query)||item.referenceUuid?.includes(referenceFrom(query)??query)||searchable(item.title+" "+item.text).includes(query));
   const [expandedIds,setExpandedIds]=useState(()=>new Set<number>());
   const allOpen=filtered.length>0 && filtered.every(item=>expandedIds.has(item.id));
   const toggleLabel=allOpen?"Recolher todos os roteiros visíveis":"Expandir todos os roteiros visíveis";
@@ -332,6 +357,7 @@ export function RecordingStudio(){
     </div>
     <p>Os roteiros ficam neste navegador. Exporte a biblioteca para guardar uma cópia ou levá-la a outro dispositivo.</p>
     <div className="rs-tools">
+      <OriginFilter items={items} value={origin} change={setOrigin}/>
       <div className="rs-search-row">
         <input type="search" aria-label="Buscar roteiros" placeholder="Buscar por título, texto ou ID" value={search} onChange={e=>setSearch(e.target.value)}/>
         <button type="button" className="rs-eye" disabled={!filtered.length} aria-label={toggleLabel}
@@ -367,7 +393,7 @@ export function RecordingStudio(){
         const open=expandedIds.has(item.id);
         const label=open?"Ocultar detalhes":"Mostrar detalhes";
         const duration=item.text.trim()?measure(item.text,item.wpm).duration.replace(/^00:/,""):"";
-        return <article key={item.id} data-open={open}>
+        return <article style={originStyle(item)} key={item.id} data-open={open}>
           <div className="rs-script-heading">
             <div className="rs-script-title">
               {reasons.has(item.id) ?
@@ -375,6 +401,7 @@ export function RecordingStudio(){
                   onClick={()=>window.alert("Versão descartável. "+reasons.get(item.id))}>
                   <VersionLabel item={item} reason={reasons.get(item.id)}/>
                 </button> : <VersionLabel item={item}/>}
+              <OriginBadge item={item}/>
               <h3 title={item.title}>{item.title}</h3>
             </div>
             <button type="button" className="rs-eye" aria-label={label+" de "+item.title}
@@ -423,7 +450,7 @@ export function RecordingStudio(){
     </div>
     {recovery&&<RecoveryDialog close={()=>setRecovery(false)}/>}
     {history!==undefined&&<TakeHistory scripts={items} script={history} close={()=>setHistory(undefined)}/>}
-    {preview!==undefined&&<CameraPreview script={preview??undefined} close={()=>setPreview(undefined)}/>}
+    {preview!==undefined&&<CameraPreview autoPreview={shortcut && !!preview} script={preview??undefined} close={()=>{setShortcut(false);setPreview(undefined);}}/>}
     {planning&&<PublicationCalendar takes={takes} historyError={historyError} items={items} close={()=>setPlanning(false)} edit={setEditor}
       refreshHistory={setTakes}
       updateItem={async (item,patch)=>setItems(await changeScript(item,{...item,...patch}))}/>}
