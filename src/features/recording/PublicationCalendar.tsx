@@ -198,13 +198,13 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
   // Temporary shortcuts for initializing historical productions.
   const pending = useRef(Promise.resolve());
   async function initialize(id:number,code:"G"|"E"|"A"|"Y"|"I"|"T") {
-    if (saving || drag || ((code==="G" || code==="E") && (!takes || historyError))) return;
+    if (saving || drag) return;
     const label = code==="G" ? "Gravação" : code==="E" ? "Edição" : code==="A" ? "Aprovação para upload" : stages[code];
     try {
-      const [scripts,current] = await Promise.all([listScripts(),code!=="G" && code!=="E"?Promise.resolve(takes??[]):listTakes()]);
+      const [scripts,current] = await Promise.all([listScripts(),takes && !historyError?Promise.resolve(takes):Promise.resolve([])]);
       const item = scripts.find(row=>row.id===id);
       if (!item) throw Error("Roteiro indisponível");
-      refreshHistory(current.sort((a,b)=>b.started-a.started));
+      if (!historyError && takes) refreshHistory(current.slice().sort((a,b)=>b.started-a.started));
       const now = Date.now();
       const today = todayKey(new Date(now));
       const existing = (code==="G" && item.manualRecordedOn && item.manualRecordedAt===undefined && !current.some(t=>belongsTo(t,item))) ||
