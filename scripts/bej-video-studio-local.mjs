@@ -536,12 +536,12 @@ async function renderIntermediates(x){
   }else log("⚠️ Composição sem caixinhas: nenhum arquivo .pilula-frases.ass será gerado.");
   // Incremental rendering is safe for independent ASS layers. Temporal media
   // effects, B-roll and zoom still use the original full-length composition.
-  const audioMedia=overlays.filter(item=>/\\.(mp4|mov|webm)$/i.test(item.filename)&&item.audioMuted===false);
+  const audioMedia=overlays.filter(item=>/\.(mp4|mov|webm)$/i.test(item.filename)&&item.audioMuted===false);
   const blockers=[
    ...(duration<40?["vídeo curto ("+duration.toFixed(1)+"s)"]:[]),
-   ...(transitions.audio?["transições de áudio"]:[]),
-   ...(audioMedia.length?["B-rolls com áudio ativo: "+audioMedia.map(item=>item.filename).join(", ")]:[])
+   ...(transitions.audio?["transições de áudio"]:[])
   ];
+  if(audioMedia.length)log("🔊 Áudio de B-roll: "+audioMedia.length+" mídia(s) serão mixadas separadamente.");
   const incremental=blockers.length===0;
   log("🧩 Diagnóstico incremental: "+(incremental?"habilitado":"bloqueado · "+blockers.join(" · "))+
    " · B-rolls: "+overlays.length+" · zooms: "+zooms.length+
@@ -550,7 +550,7 @@ async function renderIntermediates(x){
    await renderIncrementalComposition({
     cache,run,log,preview,subtitles,phraseFile,questionBoxes,textOverlays,
     duration,format,id,folder,tmp,assFilterArgument,
-    overlays,zooms,transitions,look,imageRenderArgs,visualEffects,transitionClips
+    overlays,zooms,transitions,look,imageRenderArgs,visualEffects,transitionClips,hasAudio
    });
   }else{
    log("🧩 Composição integral de segurança: "+blockers.join(" · ")+".");
