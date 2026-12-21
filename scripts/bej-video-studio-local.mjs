@@ -464,6 +464,7 @@ async function renderIntermediates(x){
  }
  const media=[];
  for(const {file,protectFromSilenceCuts,timelineLocked,timelineEnabled,...visual} of overlays)media.push({...visual,content:await cache.hash(file)});
+ log("❓ Caixinhas recebidas na composição: "+questionBoxes.length+(questionBoxes.length?" · "+questionBoxes.map(v=>v.startSeconds.toFixed(3)+"–"+v.endSeconds.toFixed(3)+"s").join(", "):" · NENHUMA"));
  const composition="Intermediário 1 · "+format+" · B-roll, textos e legendas";
  const composed=await cache.stage("composition",composition,{
   version:3,source:await cache.hash(preview),format,captions,media,textOverlays,questionBoxes,zooms,transitions,look,
@@ -471,6 +472,14 @@ async function renderIntermediates(x){
  },first,async tmp=>{
   copyFileSync(ass,subtitles);
   const phraseFile=(textOverlays.length||questionBoxes.length)?writeTextOverlaysAss(id,textOverlays,subtitleSafeArea,duration,questionBoxes):null;
+  if(questionBoxes.length){
+   if(!phraseFile||!existsSync(phraseFile))throw Error("Caixinhas recebidas, mas o arquivo ASS não foi criado.");
+   const assText=readFileSync(phraseFile,"utf8");
+   const expected=questionBoxes.length*2;
+   const actual=(assText.match(/Dialogue: 1,[^\n]*,Question(?:Title|Body)\d+,/g)||[]).length;
+   if(actual!==expected)throw Error("Caixinhas incompletas no ASS: esperado "+expected+" textos, encontrados "+actual+".");
+   log("❓ Caixinhas incluídas no ASS: "+questionBoxes.length+" · "+phraseFile);
+  }else log("⚠️ Composição sem caixinhas: nenhum arquivo .pilula-frases.ass será gerado.");
   const args=await imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions,duration,look);
   const estimate=x.imported&&format==="9:16";
   const start=Date.now();
