@@ -9,7 +9,7 @@ import {useTeleprompter} from "../teleprompter/useTeleprompter";
 import {createTake,takeName,frameFit,outputFrame} from "./recorder";
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {watchPreviewOrientation, alignCamera, minimizeFrontZoom, captureConstraints, captureError, signalLevel, stopStream, type CameraOptions} from "./camera";
-import type {Script} from "./scripts";
+import {isPracticeShort,type Script} from "./scripts";
 import "./camera.css";
 
 const baseline={...defaults,font:26,opacity:55,line:10,width:78,align:"center" as const,autoHide:false};
@@ -30,8 +30,8 @@ export function CameraPreview({script,close,autoPreview=false}:{autoPreview?:boo
   const [reveal,setReveal]=useState(false);
   const [panel,setPanel]=useState(false);
   const [failed,setFailed]=useState(false);
-  const smallTalk=script?.modulo_origem==="Small Talk";
-  const [options,setOptions]=useState(()=>smallTalk?{...saved.options,portrait:true}:saved.options);
+  const practiceShort=isPracticeShort(script?.modulo_origem);
+  const [options,setOptions]=useState(()=>practiceShort?{...saved.options,portrait:true}:saved.options);
   const preferences=useReaderPreferences("recording",script?.wpm??130,{
     format:options.portrait?"9:16":"16:9",initialSettings:baseline,enabled:!!script,
     horizontal:saved.horizontal,prompt:saved.prompt
@@ -73,10 +73,10 @@ export function CameraPreview({script,close,autoPreview=false}:{autoPreview?:boo
   const [mirror,setMirror]=useState(saved.mirror);
   useEffect(()=>{
     let ok=true;
-    try {localStorage.setItem(studioKey,JSON.stringify({...options,portrait:smallTalk?saved.options.portrait:options.portrait,mirror,autoFull,prompt:saved.prompt,horizontal:saved.horizontal}));}
+    try {localStorage.setItem(studioKey,JSON.stringify({...options,portrait:practiceShort?saved.options.portrait:options.portrait,mirror,autoFull,prompt:saved.prompt,horizontal:saved.horizontal}));}
     catch {ok=false;}
     setFailed(!ok);
-  },[options,mirror,autoFull,saved,smallTalk]);
+  },[options,mirror,autoFull,saved,practiceShort]);
   const [size,setSize]=useState({width:0,height:0});
   const fit=frameFit(size.width,size.height,options.portrait,options.fit);
   const output=size.width>=32 && size.height>=32

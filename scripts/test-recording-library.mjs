@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {smallTalkScript,measure,searchable,serialize,parseScripts,validScript} from "../src/features/recording/scripts.ts";
+import {practiceScript,family,isPracticeShort,smallTalkScript,measure,searchable,serialize,parseScripts,validScript} from "../src/features/recording/scripts.ts";
 
 const script={title:"Pílula",text:"Hello world!\n".repeat(1200),wpm:120};
 test("long scripts survive backup without local database IDs",()=>{
@@ -140,4 +140,22 @@ test("Small Talk repeats the title after the invitation and counts the complete 
   assert.match(ending[3],/YouTube, Instagram e TikTok.*Brazilian English Journey/);
   assert.match(ending[4],/like.*vamos evoluir juntos no inglês!/);
   assert.equal(measure(text,60).words,text.split(/\s+/).length);
+});
+
+test("Would You Rather keeps both options independent and reads the unmodified question twice",()=>{
+  const input={referenceId:"7b04d826-1913-58d8-a077-af586024baf9",title:"Would you rather walk or run?",text:"I'd walk."};
+  const a=practiceScript({...input,option:"A"});
+  const b=practiceScript({...input,option:"B",text:"I'd run."});
+  assert.notEqual(family(a),family(b));
+  assert.deepEqual(parseScripts("wrg.json",serialize([a,b])),[a,b]);
+  for(const [item,key,answer] of [[a,"A",input.text],[b,"B","I'd run."]]){
+    assert.equal(item.title,input.title+" — Opção "+key);
+    assert.equal(item.modulo_origem_cor,"#A855F7");
+    assert.equal(isPracticeShort(item.modulo_origem),true);
+    const lines=item.text.split("\n\n");
+    assert.deepEqual([lines[0],lines[1],lines[3]],[input.title,answer,input.title]);
+    assert.match(lines[4],/A ou B/);
+    assert.deepEqual(lines.slice(-2),practiceScript(input).text.split("\n\n").slice(-2));
+  }
+  assert.throws(()=>practiceScript({...input,option:"A",text:" "}));
 });

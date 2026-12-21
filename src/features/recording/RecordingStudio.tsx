@@ -1,12 +1,12 @@
 import {OriginBadge,OriginFilter,originStyle} from "./Origin";
-import {unknownOrigin,originColor,originColors} from "./scripts";
+import {type PracticeRecording,unknownOrigin,originColor,originColors} from "./scripts";
 import {useTextCopy} from "../../components/useTextCopy";
 import {PublicationCalendar, todayKey, discardReasons, VersionLabel, linkedMilestones, missingPrerequisite, MilestoneBadges} from "./PublicationCalendar";
 import {RecoveryDialog} from "./RecoveryDialog";
 import {TakeHistory,listTakes,belongsTo} from "./TakeHistory";
 import {CameraPreview} from "./CameraPreview";
 import {useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
-import {prepareSmallTalk,type SmallTalkRecording,addScripts, changeScript, listScripts} from "./library";
+import {preparePracticeRecording,addScripts, changeScript, listScripts} from "./library";
 import {manualDate, referenceFrom, defaultWpm, measure, parseScripts, searchable, serialize, validScript, type Script, type ScriptContent} from "./scripts";
 import "./recording.css";
 
@@ -252,7 +252,7 @@ function message(e:unknown){
   return e instanceof Error?e.message:"Não foi possível concluir a operação.";
 }
 
-export function RecordingStudio({initial}:{initial?:SmallTalkRecording}){
+export function RecordingStudio({initial}:{initial?:PracticeRecording}){
   const [origin,setOrigin]=useState("");
   const [recovery,setRecovery]=useState(false);
   const [planning,setPlanning]=useState(false);
@@ -301,7 +301,7 @@ export function RecordingStudio({initial}:{initial?:SmallTalkRecording}){
       if(initial) {
         const history=await listTakes().catch(()=>undefined);
         if(!alive)return;
-        const {rows,script}=await prepareSmallTalk(initial,row=>!!history && !history.some(t=>belongsTo(t,row)));
+        const {rows,script}=await preparePracticeRecording(initial,row=>!!history && !history.some(t=>belongsTo(t,row)));
         if(alive){setItems(rows);setPreview(script);}
       } else {
         const rows=await listScripts();

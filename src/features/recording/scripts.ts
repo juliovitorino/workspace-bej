@@ -117,6 +117,15 @@ export function numberVersions<T extends ScriptContent & {uid?:string;created?:n
   return items;
 }
 
+const socialClosing=[
+  "E me acompanhe também no YouTube, Instagram e TikTok, no arroba Brazilian English Journey.",
+  "Se você gostou desse conteúdo, deixa aquele like e vamos evoluir juntos no inglês!"
+];
+
+export function isPracticeShort(origin?:string) {
+  return origin==="Small Talk" || origin==="Would You Rather";
+}
+
 export function smallTalkScript(question:string,answer:string) {
   const title=question.trim();
   return [
@@ -125,7 +134,31 @@ export function smallTalkScript(question:string,answer:string) {
     "E aí, agora é sua vez de responder esse Small Talk!",
     title,
     "Deixe sua resposta em inglês aqui nos comentários!",
-    "E me acompanhe também no YouTube, Instagram e TikTok, no arroba Brazilian English Journey.",
-    "Se você gostou desse conteúdo, deixa aquele like e vamos evoluir juntos no inglês!"
+    ...socialClosing
   ].join("\n\n");
+}
+
+export type PracticeRecording={referenceId:string;title:string;text:string;option?:"A"|"B";language?:string};
+
+export function practiceScript(input:PracticeRecording):ScriptContent {
+  const question=input.title.trim();
+  const answer=input.text.trim();
+  const origin=input.option?"Would You Rather":"Small Talk";
+  const language=input.language??"en-US";
+  const target=({"en-US":"inglês","es-ES":"espanhol","fr-FR":"francês","pt-BR":"português"} as Record<string,string>)[language];
+  const text=input.option ? [
+    question,
+    answer,
+    "E aí, agora é sua vez de jogar o Would You Rather Game!",
+    question,
+    "Qual opção você escolheria? A ou B?",
+    "Deixe sua resposta em "+target+" aqui nos comentários e me diga o porquê!",
+    ...socialClosing
+  ].join("\n\n") : smallTalkScript(question,answer);
+  if(!question || !answer || !input.referenceId.trim())throw Error("Pergunta ou resposta inválida.");
+  return scriptContent({
+    title:input.option ? question+" — Opção "+input.option : question,
+    referenceId:input.option ? input.referenceId+"-"+input.option : input.referenceId,
+    text,wpm:defaultWpm,modulo_origem:origin,modulo_origem_cor:originColors[origin]
+  });
 }

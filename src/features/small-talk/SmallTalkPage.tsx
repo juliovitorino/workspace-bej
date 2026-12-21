@@ -23,7 +23,7 @@ import { readQuestionOverrides, saveQuestionOverride, restoreOriginalQuestion, p
 import { createCustomItem, duplicateCustomItem, isCustomItems, mergeCustomItems, readCustomItems, setCustomItemDeleted, writeCustomItems, type CustomSmallTalkItems } from './smallTalkCustomItems';
 
 interface Props {
-  onRecord?:(input:import("../recording/library").SmallTalkRecording)=>void;
+  onRecord?:(input:import("../recording/scripts").PracticeRecording)=>void;
   onStudyState?: (active: boolean, mode: 'manual' | 'walking') => void;
   onWalkingChange?: (active: boolean) => void;
   deepLink?: StudyDeepLink;

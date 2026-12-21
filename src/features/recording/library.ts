@@ -1,6 +1,6 @@
 import {openRecordingStore} from "./recordingStore";
 import {recordingId,changedClocks,scriptFields} from "./recordingSync";
-import {smallTalkScript,originColors,family, numberVersions, defaultWpm, scriptContent, validScript, type Script, type ScriptContent} from "./scripts";
+import {practiceScript,type PracticeRecording,originColors,family, numberVersions, defaultWpm, scriptContent, validScript, type Script, type ScriptContent} from "./scripts";
 
 // Read the resulting list inside the same transaction and publish it only on commit.
 async function transact(write?: (store:IDBObjectStore, done:()=>void)=>void): Promise<Script[]> {
@@ -29,11 +29,9 @@ function insertScript(store:IDBObjectStore, item:ScriptContent, updated:number) 
     clocks:Object.fromEntries(scriptFields.map(k=>[k,updated]))});
 }
 
-export type SmallTalkRecording={referenceId:string;title:string;text:string};
-
-export async function prepareSmallTalk(input:SmallTalkRecording,canUpgrade:(row:Script)=>boolean) {
+export async function preparePracticeRecording(input:PracticeRecording,canUpgrade:(row:Script)=>boolean) {
   const answer=input.text.trim();
-  const draft=scriptContent({...input,text:smallTalkScript(input.title,answer),wpm:defaultWpm,modulo_origem:"Small Talk",modulo_origem_cor:originColors["Small Talk"]});
+  const draft=practiceScript(input);
   if (!draft.referenceId || !answer || !validScript(draft)) throw Error("Pergunta ou resposta inválida.");
   const sameQuestion=(row:Script)=>row.modulo_origem===draft.modulo_origem && row.referenceId===draft.referenceId &&
     row.title===draft.title;
@@ -44,7 +42,7 @@ export async function prepareSmallTalk(input:SmallTalkRecording,canUpgrade:(row:
       const current=numberVersions<Script>(request.result.filter(row=>!row.deleted));
       if (!current.some(same)) {
         // Only upgrade exact legacy templates without a linked recording.
-        const legacy=current.find(row=>sameQuestion(row) &&
+        const legacy=!input.option && current.find(row=>sameQuestion(row) &&
           (row.text===answer || row.text===draft.title+"\n\n"+answer) && canUpgrade(row) &&
           !row.manualRecordedOn && !row.manualRecordedAt && !row.manualEditedOn && !row.manualEditedAt &&
           !row.approvedAt && !row.youtubePublishedAt && !row.instagramPublishedAt && !row.tiktokPublishedAt);

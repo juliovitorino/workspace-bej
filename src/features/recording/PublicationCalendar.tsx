@@ -1,5 +1,5 @@
 import {OriginBadge,OriginFilter,originStyle} from "./Origin";
-import {unknownOrigin,originColor} from "./scripts";
+import {isPracticeShort,unknownOrigin,originColor} from "./scripts";
 import {useLayoutEffect, useMemo, useRef, useState} from "react";
 import {belongsTo, listTakes} from "./TakeHistory";
 import {family, manualDate, referenceFrom, searchable, type Script} from "./scripts";
@@ -23,7 +23,7 @@ function Badge({code,detail}:{code:Stage;detail?:string}) {
 type Takes = Awaited<ReturnType<typeof listTakes>>;
 
 function formatOf(item:Script) {
-  if(item.modulo_origem==="Small Talk")return "Short";
+  if(isPracticeShort(item.modulo_origem))return "Short";
   const id = item.referenceId?.trim().toLowerCase();
   const uuid = id && referenceFrom(id);
   if (!uuid || id===uuid) return "Sem formato";
