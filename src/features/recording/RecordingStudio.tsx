@@ -1,5 +1,5 @@
 import {useTextCopy} from "../../components/useTextCopy";
-import {PublicationCalendar, todayKey, discardReasons, VersionLabel, linkedMilestones, MilestoneBadges} from "./PublicationCalendar";
+import {PublicationCalendar, todayKey, discardReasons, VersionLabel, linkedMilestones, missingPrerequisite, MilestoneBadges} from "./PublicationCalendar";
 import {RecoveryDialog} from "./RecoveryDialog";
 import {TakeHistory,listTakes,belongsTo} from "./TakeHistory";
 import {CameraPreview} from "./CameraPreview";
@@ -45,11 +45,24 @@ function ReferenceIcon({paste=false}:{paste?:boolean}) {
   </svg>;
 }
 
+function approvalInput(time?:number){
+ if(time===undefined)return "";
+ const date=new Date(time);
+ const local=new Date(time-date.getTimezoneOffset()*60000);
+ return local.toISOString().slice(0,16);
+}
+function approvalTimestamp(value:string){
+ if(!value)return undefined;
+ const time=new Date(value).getTime();
+ return Number.isFinite(time)?time:undefined;
+}
+
 function Editor({original,close,save,focusReference}:{focusReference:boolean;original?:Script;close:()=>void;save:(draft:ScriptContent)=>Promise<void>}) {
   const modal=useRef<HTMLDialogElement>(null);
   const [title,setTitle]=useState(original?.title??"");
   const [text,setText]=useState(original?.text??"");
   const [scheduled,setScheduled]=useState(original?.scheduled??"");
+  const [approved,setApproved]=useState(approvalInput(original?.approvedAt));
   const [rate,setRate]=useState(String(original?.wpm??defaultWpm));
   const [reference,setReference]=useState(original?.referenceId??original?.referenceUuid??"");
   const [expanded,setExpanded]=useState(focusReference||!!reference);
@@ -57,7 +70,9 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
   const [pasteHint,setPasteHint]=useState("");
   const referenceUuid=referenceFrom(reference);
   const draft={manualRecordedOn:original?.manualRecordedOn,manualEditedOn:original?.manualEditedOn,
-    title,text:text.trim()?text:"",scheduled:scheduled||undefined,wpm:Number(rate),referenceUuid,referenceId:reference.trim()||undefined};
+    manualRecordedAt:original?.manualRecordedAt,manualEditedAt:original?.manualEditedAt,
+    youtubePublishedAt:original?.youtubePublishedAt,instagramPublishedAt:original?.instagramPublishedAt,tiktokPublishedAt:original?.tiktokPublishedAt,
+    title,text:text.trim()?text:"",scheduled:scheduled||undefined,approvedAt:approvalTimestamp(approved),wpm:Number(rate),referenceUuid,referenceId:reference.trim()||undefined};
   function updateReference(value:string){
     setReference(value);
     setPasteHint("");
@@ -103,7 +118,7 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
       setBodyHint("Cole diretamente no campo com Ctrl+V, ⌘V ou um toque prolongado.");
     }
   }
-  const dirty=scheduled!==(original?.scheduled??"")||reference!==(original?.referenceId??original?.referenceUuid??"")||title!==(original?.title??"")||text!==(original?.text??"")||draft.wpm!==(original?.wpm??defaultWpm);
+  const dirty=approved!==approvalInput(original?.approvedAt)||scheduled!==(original?.scheduled??"")||reference!==(original?.referenceId??original?.referenceUuid??"")||title!==(original?.title??"")||text!==(original?.text??"")||draft.wpm!==(original?.wpm??defaultWpm);
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState("");
   useLayoutEffect(()=>{
@@ -130,6 +145,23 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
         setError("Para reagendar, escolha hoje ou uma data futura.");
         return;
       }
+      if (draft.approvedAt!==undefined && draft.approvedAt!==original?.approvedAt) {
+        if (!original) {
+          setError("Cadastre o roteiro antes de aprová-lo. É necessário concluir G e E.");
+          return;
+        }
+        try {
+          const linked=(await listTakes()).filter(t=>belongsTo(t,original));
+          const missing=missingPrerequisite("A",{...original,...draft},linked);
+          if (missing) {
+            setError("Não é possível aprovar para upload. Etapa obrigatória pendente: "+missing+".");
+            return;
+          }
+        } catch {
+          setError("Não foi possível verificar o histórico de gravação e edição. Tente novamente.");
+          return;
+        }
+      }
       setSaving(true);
       try {await save(draft);close();}
       catch (e) {setError(message(e));setSaving(false);}
@@ -139,6 +171,18 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
       <label>Previsão de publicação
         <input type="date" max="9999-12-31" value={scheduled} disabled={saving} onChange={e=>setScheduled(e.target.value)}/>
       </label>
+      <fieldset className="rs-approval">
+        <legend>A · Aprovado para upload</legend>
+        <label>Data e hora da aprovação
+          <input type="datetime-local" value={approved} disabled={saving}
+            onChange={e=>setApproved(e.target.value)}/>
+        </label>
+        <div className="rs-actions">
+          <button type="button" disabled={saving} onClick={()=>setApproved(approvalInput(Date.now()))}>Aprovar agora</button>
+          <button type="button" disabled={saving||!approved} onClick={()=>setApproved("")}>Remover aprovação</button>
+        </div>
+        <small>Registro manual de que você assistiu e aprovou o vídeo para upload. Não publica automaticamente.</small>
+      </fieldset>
       {!expanded?<button className="rs-link" type="button" disabled={saving}
         onClick={()=>setExpanded(true)}><ReferenceIcon/> Adicionar ID de referência</button>:
         <div>
@@ -355,13 +399,17 @@ export function RecordingStudio(){
               <p>{item.text.trim() ? item.text.slice(0,250) : "Ideia planejada · roteiro pendente"}</p>
               <Metrics {...item}/>
               {item.scheduled&&<strong>Publicação prevista · {item.scheduled.split("-").reverse().join("/")}</strong>}
-              <strong>Última gravação · {historyError?"Histórico indisponível":latest?new Date(latest.started).toLocaleString("pt-BR"):manualDate(item.manualRecordedOn)}</strong>
-              <strong>Última edição do vídeo · {historyError?"Histórico indisponível":edited?new Date(edited).toLocaleString("pt-BR"):manualDate(item.manualEditedOn)}</strong>
+              <strong>Última gravação · {historyError?"Histórico indisponível":latest?new Date(latest.started).toLocaleString("pt-BR"):item.manualRecordedAt!==undefined?new Date(item.manualRecordedAt).toLocaleString("pt-BR"):manualDate(item.manualRecordedOn)}</strong>
+              <strong>Última edição do vídeo · {historyError?"Histórico indisponível":edited?new Date(edited).toLocaleString("pt-BR"):item.manualEditedAt!==undefined?new Date(item.manualEditedAt).toLocaleString("pt-BR"):manualDate(item.manualEditedOn)}</strong>
+              <strong>A · Aprovado para upload · {item.approvedAt!==undefined?new Date(item.approvedAt).toLocaleString("pt-BR"):"Pendente"}</strong>
+              <strong>Y · YouTube · {item.youtubePublishedAt!==undefined?new Date(item.youtubePublishedAt).toLocaleString("pt-BR"):"Pendente"}</strong>
+              <strong>I · Instagram · {item.instagramPublishedAt!==undefined?new Date(item.instagramPublishedAt).toLocaleString("pt-BR"):"Pendente"}</strong>
+              <strong>T · TikTok · {item.tiktokPublishedAt!==undefined?new Date(item.tiktokPublishedAt).toLocaleString("pt-BR"):"Pendente"}</strong>
               <button type="button" className="rs-primary" disabled={!item.text.trim()} onClick={()=>setPreview(item)}>Preparar gravação</button>
               <button type="button" onClick={()=>setHistory(item)}>Histórico de tomadas</button>
               <div className="rs-actions">
                 <button disabled={busy} onClick={()=>setEditor(item)}>Editar</button>
-                <button disabled={busy} onClick={()=>run(()=>addScripts([{...item,manualRecordedOn:undefined,manualEditedOn:undefined,title:item.title+" (cópia)"}]),"Cópia criada.")}>Duplicar</button>
+                <button disabled={busy} onClick={()=>run(()=>addScripts([{...item,manualRecordedOn:undefined,manualEditedOn:undefined,manualRecordedAt:undefined,manualEditedAt:undefined,approvedAt:undefined,youtubePublishedAt:undefined,instagramPublishedAt:undefined,tiktokPublishedAt:undefined,title:item.title+" (cópia)"}]),"Cópia criada.")}>Duplicar</button>
                 <button disabled={busy||!item.text.trim()} aria-label={"Exportar TXT de "+item.title} onClick={()=>download([item],item.title,true)}>TXT</button>
                 <button disabled={busy} aria-label={"Exportar JSON de "+item.title} onClick={()=>download([item],item.title)}>JSON</button>
                 <button disabled={busy} className="rs-delete" onClick={()=>{

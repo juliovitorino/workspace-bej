@@ -90,3 +90,32 @@ test("independent offline versions converge in either order without renumbering 
   assert.deepEqual(Object.fromEntries(result.map(row=>[row.uid,row.revision])),{a:2,b:4,c:3});
  }
 });
+
+test("manual A upload approval preserves exact date and time in JSON",()=>{
+ const approvedAt=new Date("2026-12-21T14:32:15-03:00").getTime();
+ const approved={...script,approvedAt};
+ assert.deepEqual(parseScripts("aprovado.json",serialize([approved])),[approved]);
+ for(const invalid of ["2026-12-21T14:32",NaN,-1,1.2,Infinity])
+  assert.equal(validScript({...script,approvedAt:invalid}),false);
+ assert.equal(validScript({...script,approvedAt}),true);
+});
+
+test("Y I T publication timestamps survive export and reject invalid values",()=>{
+ const published={...script,youtubePublishedAt:1797876000000,instagramPublishedAt:1797876300000,tiktokPublishedAt:1797876600000};
+ assert.deepEqual(parseScripts("publicacoes.json",serialize([published])),[published]);
+ for(const key of ["youtubePublishedAt","instagramPublishedAt","tiktokPublishedAt"]){
+  assert.equal(validScript({...published,[key]:"2026-12-21"}),false);
+  assert.equal(validScript({...published,[key]:-1}),false);
+ }
+});
+
+test("G and E preserve exact date and time while legacy date-only records remain readable",()=>{
+ const precise={...script,manualRecordedAt:1797876000123,manualEditedAt:1797876300456};
+ assert.deepEqual(parseScripts("preciso.json",serialize([precise])),[precise]);
+ const legacy={...script,manualRecordedOn:"2026-12-18",manualEditedOn:"2026-12-19"};
+ assert.deepEqual(parseScripts("legado.json",serialize([legacy])),[legacy]);
+ for(const field of ["manualRecordedAt","manualEditedAt"]){
+  assert.equal(validScript({...precise,[field]:"2026-12-21"}),false);
+  assert.equal(validScript({...precise,[field]:-1}),false);
+ }
+});

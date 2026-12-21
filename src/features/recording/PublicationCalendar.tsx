@@ -8,7 +8,7 @@ const months = new Intl.DateTimeFormat("pt-BR", {month:"long", year:"numeric"});
 const weekdays = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
 const pad = (value:number) => String(value).padStart(2,"0");
 
-const stages = {P:"Planejado", R:"Roteiro", G:"Gravado", E:"Editado", Y:"YouTube", I:"Instagram", T:"TikTok"};
+const stages = {P:"Planejado", R:"Roteiro", G:"Gravado", E:"Editado", A:"Aprovado para upload", Y:"YouTube", I:"Instagram", T:"TikTok"};
 type Stage = keyof typeof stages;
 const order = Object.keys(stages) as Stage[];
 type Milestones = Partial<Record<Stage,string>>;
@@ -43,19 +43,41 @@ export function linkedMilestones(item:Script, linked:Takes, today:string) {
   if (item.text.trim()) result.R = item.clocks?.text ? "Texto atualizado em "+date(item.clocks.text) : "";
   if (item.manualRecordedOn) result.G = manualDate(item.manualRecordedOn);
   if (item.manualEditedOn) result.E = manualDate(item.manualEditedOn);
+  if (item.manualRecordedAt!==undefined) result.G = date(item.manualRecordedAt);
+  if (item.manualEditedAt!==undefined) result.E = date(item.manualEditedAt);
+  if (item.approvedAt!==undefined) result.A = date(item.approvedAt);
+  if (item.youtubePublishedAt!==undefined) result.Y = date(item.youtubePublishedAt);
+  if (item.instagramPublishedAt!==undefined) result.I = date(item.instagramPublishedAt);
+  if (item.tiktokPublishedAt!==undefined) result.T = date(item.tiktokPublishedAt);
   if (!linked.length) return result;
-  result.G = date(linked[0].started);
+  if (item.manualRecordedAt===undefined) result.G = date(linked[0].started);
   const edited = linked.reduce((last,take)=>Math.max(last,take.editedAt??0),0);
-  if (edited) result.E = date(edited);
+  if (edited && item.manualEditedAt===undefined) result.E = date(edited);
   for (const [key,network] of [["Y","youtube"],["I","instagram"],["T","tiktok"]] as const) {
     let latest = "";
     for (const take of linked) {
       const value = take.dates?.[network];
       if (value && value<=today && value>latest) latest = value;
     }
-    if (latest) result[key] = latest.split("-").reverse().join("/");
+    if (latest && !result[key]) result[key] = latest.split("-").reverse().join("/");
   }
   return result;
+}
+
+
+// Validate the production workflow before accepting a manual milestone.
+// Existing historical records are never rewritten by this check.
+export function missingPrerequisite(code:"G"|"E"|"A"|"Y"|"I"|"T",item:Script,linked:Takes):string|undefined {
+  // P is established by creating the script, even without a scheduled date.
+  if (!item.text.trim()) return "R — Roteiro (preencha o texto)";
+  if (code==="G") return;
+  const recorded=!!(item.manualRecordedAt!==undefined || item.manualRecordedOn || linked.some(t=>t.started));
+  if (!recorded) return "G — Gravado";
+  if (code==="E") return;
+  const edited=!!(item.manualEditedAt!==undefined || item.manualEditedOn || linked.some(t=>t.editedAt!==undefined));
+  if (!edited) return "E — Editado";
+  if (code==="A") return;
+  if (item.approvedAt===undefined) return "A — Aprovado para upload";
 }
 
 function published(marks:Milestones) {
@@ -98,7 +120,7 @@ export function todayKey(now:Date) {
 }
 
 export function PublicationCalendar({items,takes,historyError,close,edit,updateItem,refreshHistory}:{
-  updateItem: (item:Script,patch:Pick<Script,"scheduled"|"manualRecordedOn"|"manualEditedOn">)=>Promise<void>;
+  updateItem: (item:Script,patch:Partial<Pick<Script,"scheduled"|"manualRecordedOn"|"manualEditedOn"|"manualRecordedAt"|"manualEditedAt"|"approvedAt"|"youtubePublishedAt"|"instagramPublishedAt"|"tiktokPublishedAt">>)=>Promise<void>;
   refreshHistory: (takes:Takes)=>void;
   takes: Takes | undefined;
   historyError: boolean;
@@ -135,7 +157,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
   const term = searchable(query.trim());
   const matches = rows.filter(row=>(!format || row.format===format) && row.search.includes(term));
   const byDate = new Map<string,typeof rows>();
-  const unavailable = (key:Stage)=>key!=="P" && key!=="R" && (historyError || !takes);
+  const unavailable = (key:Stage)=>key!=="P" && key!=="R" && key!=="A" && key!=="Y" && key!=="I" && key!=="T" && (historyError || !takes);
   const selected = unavailable(stage) ? "P" : stage;
   for (const row of matches) {
     if (!(selected in row.marks)) continue;
@@ -191,22 +213,31 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
 
   // Temporary shortcuts for initializing historical productions.
   const pending = useRef(Promise.resolve());
-  async function initialize(id:number,code:"G"|"E") {
-    if (saving || drag || !takes || historyError) return;
-    const label = code==="G" ? "Gravação" : "Edição";
+  async function initialize(id:number,code:"G"|"E"|"A"|"Y"|"I"|"T") {
+    if (saving || drag) return;
+    const label = code==="G" ? "Gravação" : code==="E" ? "Edição" : code==="A" ? "Aprovação para upload" : stages[code];
     try {
       const [scripts,current] = await Promise.all([listScripts(),listTakes()]);
       const item = scripts.find(row=>row.id===id);
       if (!item) throw Error("Roteiro indisponível");
-      refreshHistory(current.sort((a,b)=>b.started-a.started));
-      const today = todayKey(new Date());
-      const existing = milestones(item,current,today)[code];
+      refreshHistory(current.slice().sort((a,b)=>b.started-a.started));
+      const now = Date.now();
+      const today = todayKey(new Date(now));
+      const existing = (code==="G" && item.manualRecordedOn && item.manualRecordedAt===undefined && !current.some(t=>belongsTo(t,item))) ||
+        (code==="E" && item.manualEditedOn && item.manualEditedAt===undefined && !current.some(t=>belongsTo(t,item)&&t.editedAt))
+        ? "" : milestones(item,current,today)[code];
       if (existing) {
         setNotice(label+" já registrada em "+existing+".");
         return;
       }
-      await updateItem(item,code==="G" ? {manualRecordedOn:today} : {manualEditedOn:today});
-      setNotice(label+" registrada em "+manualDate(today)+" · "+item.title);
+      const missing=missingPrerequisite(code,item,current.filter(t=>belongsTo(t,item)));
+      if (missing) {
+        setNotice("Não é possível registrar "+label+". Etapa obrigatória pendente: "+missing+".");
+        return;
+      }
+      const patch = code==="G" ? {manualRecordedAt:now} : code==="E" ? {manualEditedAt:now} : code==="A" ? {approvedAt:now} : code==="Y" ? {youtubePublishedAt:now} : code==="I" ? {instagramPublishedAt:now} : {tiktokPublishedAt:now};
+      await updateItem(item,patch);
+      setNotice(label+" registrada em "+new Date(now).toLocaleString("pt-BR")+" · "+item.title);
     } catch {
       setNotice("Não foi possível registrar a data. Reabra a biblioteca e tente novamente.");
 
@@ -244,7 +275,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
         </button>)}
     </div>
     {historyError || !takes ? <p role="status">{historyError?"Histórico indisponível":"Carregando histórico…"}</p> : null}
-    <p role="status">{notice || "Arraste para hoje ou uma data futura. Um clique seleciona, dois abrem. G registra gravação e E registra edição hoje. Publicações com Y, I ou T ficam bloqueadas para arraste."}</p>
+    <p role={notice.startsWith("Não é possível") || notice.startsWith("Não foi possível") ? "alert" : "status"} className={"rs-plan-notice"+(notice.startsWith("Não é possível") || notice.startsWith("Não foi possível") ? " rs-plan-notice--alert" : "")}>{notice || "Arraste para hoje ou uma data futura. Um clique seleciona, dois abrem. Sequência obrigatória: P → R → G → E → A → Y/I/T. G registra gravação, E registra edição e A aprova para upload; Y, I e T registram publicação com data e hora atuais. Publicações com Y, I ou T ficam bloqueadas para arraste."}</p>
     <div className="rs-plan-grid">
       {weekdays.map(day=><strong key={day}>{day}</strong>)}
       {Array.from({length:days},(_,i)=>{
@@ -266,7 +297,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
           {entries?.map(({item,marks,format})=><button type="button" key={item.id} disabled={saving}
             draggable={canMove(marks)}
             aria-pressed={activeId===item.id}
-            aria-keyshortcuts="G E Enter"
+            aria-keyshortcuts="G E A Y I T Enter"
             title={published(marks)?"Já publicado · clique duas vezes para editar":"Clique duas vezes para editar"}
             onDoubleClick={()=>edit(item)}
             onKeyDown={event=>{
@@ -275,7 +306,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
               if (key==="ENTER") {
                 event.preventDefault();
                 edit(item);
-              } else if (activeId===item.id && (key==="G" || key==="E")) {
+              } else if (activeId===item.id && (key==="G" || key==="E" || key==="A" || key==="Y" || key==="I" || key==="T")) {
                 event.preventDefault();
                 pending.current = pending.current.then(()=>initialize(item.id,key));
               }
