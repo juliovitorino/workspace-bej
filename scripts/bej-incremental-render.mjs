@@ -26,7 +26,7 @@ export async function renderIncrementalComposition({
    texts:affectedItems(textOverlays,window),
    algorithm:"absolute-ass-timeline-v1",w,h
   };
-  segments.push(await cache.stage("composition-segment-"+window.index,label,inputs,file,async target=>{
+  await cache.stage("composition-segment-"+window.index,label,inputs,file,async target=>{
    rendered++;
    const filters=[base,"format=yuv420p","setpts=PTS-STARTPTS+"+window.start+"/TB",
     "ass=videos/"+id+"/work/.pilula-legendas.ass"];
@@ -40,7 +40,8 @@ export async function renderIncrementalComposition({
     label,null,cache,window.end-window.start);
   },async target=>{
    if(!statSync(target).size)throw Error("Segmento vazio: "+label);
-  }));
+  });
+  segments.push(file);
  }
  log("🧩 Reprocessados: "+rendered+"/"+windows.length+" · reutilizados: "+(windows.length-rendered)+"/"+windows.length);
  const concatList=join(folder,".pilula-composition-segments.txt");
