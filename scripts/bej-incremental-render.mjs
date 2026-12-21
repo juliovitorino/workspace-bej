@@ -1,12 +1,29 @@
 import {readFileSync,writeFileSync,rmSync,statSync} from "node:fs";
 import {join} from "node:path";
+import {spawn} from "node:child_process";
 import {compositionWindows,assWindowSignature,affectedItems} from "./bej-incremental-composition.mjs";
 
+async function sourceFrameRate(file){
+ return new Promise((resolve,reject)=>{
+  const child=spawn("ffprobe",["-v","error","-select_streams","v:0","-show_entries","stream=avg_frame_rate","-of","default=noprint_wrappers=1:nokey=1",file]);
+  let output="";
+  child.stdout.on("data",chunk=>output+=chunk);
+  child.stderr.resume();
+  child.on("error",reject);
+  child.on("close",code=>{
+   const value=output.trim(),parts=value.split("/").map(Number);
+   const fps=parts.length===2?parts[0]/parts[1]:Number(value);
+   if(code!==0||!Number.isFinite(fps)||fps<15||fps>120)reject(Error("FPS da gravação inválido."));
+   else resolve(value);
+  });
+ });
+}
 export async function renderIncrementalComposition({
  cache,run,log,preview,subtitles,phraseFile,questionBoxes,textOverlays,
  duration,format,id,folder,tmp,assFilterArgument
 }){
  const sourceHash=await cache.hash(preview);
+ const fps=await sourceFrameRate(preview);
  const captions=readFileSync(subtitles,"utf8");
  const phrases=phraseFile?readFileSync(phraseFile,"utf8"):"";
  const windows=compositionWindows(duration,30);
@@ -24,7 +41,7 @@ export async function renderIncrementalComposition({
    phrases:phraseFile?assWindowSignature(phrases,window):null,
    questions:affectedItems(questionBoxes,window),
    texts:affectedItems(textOverlays,window),
-   algorithm:"absolute-ass-timeline-v1",w,h
+   algorithm:"absolute-ass-timeline-v2",fps,w,h
   };
   await cache.stage("composition-segment-"+window.index,label,inputs,file,async target=>{
    rendered++;
@@ -36,7 +53,7 @@ export async function renderIncrementalComposition({
     "-ss",String(window.start),"-t",String(window.end-window.start),"-i",preview,
     "-map","0:v:0","-vf",filters.join(","),"-an",
     "-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p",
-    "-r","30","-fps_mode","cfr","-movflags","+faststart",target],
+    "-r",fps,"-fps_mode","cfr","-movflags","+faststart",target],
     label,null,cache,window.end-window.start);
   },async target=>{
    if(!statSync(target).size)throw Error("Segmento vazio: "+label);
