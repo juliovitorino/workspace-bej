@@ -838,7 +838,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     if(!project)return;
     const item=ownerItem(project,block);
     if(!item)return;
-    const links={...item.transitions};
+    const links={...("transitions" in item?item.transitions:undefined)};
     if(effect)links[side]=effect;else delete links[side];
     const transitions=Object.keys(links).length?links:undefined;
     const linked=active?.linked&&active.linked.owner===block&&effect;
@@ -1484,7 +1484,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           {active.end>duration&&<p>O fim ultrapassa a gravação.</p>}
           <p>{active.detail}</p></>}
           {owner&&element&&<LinkedControls key={owner.track+"-"+(owner.cue??owner.phrase??owner.overlay)+"-"+active.linked?.side}
-            owner={owner} side={active.linked?.side} value={element.transitions} duration={duration} change={editLink}
+            owner={owner} side={active.linked?.side} value={"transitions" in element?element.transitions:undefined} duration={duration} change={editLink}
             play={(a,b)=>{setSimulateTransitions(true);playEffect({startSeconds:a,durationSeconds:b-a});}}/>}
         </>}
         </div>
@@ -1724,7 +1724,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           if(end<left||x>left+width)return null;
           if(item.linked&&project){
             const {owner,side}=item.linked;
-            const effect=ownerItem(project,owner)?.transitions?.[side];
+            const effect=((linkedItem)=>linkedItem&&"transitions" in linkedItem?linkedItem.transitions?.[side]:undefined)(ownerItem(project,owner));
             return <LinkedBar key={"linked-"+id} item={item} top={model.offsets[7]+2+item.row*29} scale={scale}
               selected={selected===id} select={()=>pick(item,id,true)}
               resize={seconds=>effect&&editLink(owner,side,{...effect,durationSeconds:seconds})}/>;
