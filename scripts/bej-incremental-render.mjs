@@ -46,7 +46,7 @@ export async function renderIncrementalComposition({
    zooms:affectedItems(zooms,window,item=>item.startSeconds,item=>item.startSeconds+item.durationSeconds),
    effects:affectedItems(visualEffects,window,item=>item.startSeconds,item=>item.startSeconds+item.durationSeconds),
    transitionClips:affectedItems(transitionClips,window,item=>item.startSeconds,item=>item.startSeconds+item.durationSeconds),
-   algorithm:"absolute-ass-timeline-v3",fps,w,h
+   algorithm:"absolute-ass-timeline-v4",fps,w,h
   };
   await cache.stage("composition-segment-"+window.index,label,inputs,file,async target=>{
    rendered++;
