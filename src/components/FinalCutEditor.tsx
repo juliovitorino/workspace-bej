@@ -413,7 +413,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
       const inset=Math.max(node.clientWidth*.05,(node.clientWidth-span)/2);
       node.scrollLeft=Math.max(0,item.start*scale-inset);
       setLeft(node.scrollLeft);
-      const y=model.offsets[item.track]+(item.track===8?extraLane:0)+item.row*29;
+      const y=model.offsets[item.track]+(item.track>=8?extraLane:0)+item.row*29;
       if(y<stack.current.scrollTop||y+29>stack.current.scrollTop+stack.current.clientHeight)
         stack.current.scrollTop=y-stack.current.clientHeight/2;
     }
@@ -1637,7 +1637,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     <div ref={stack} className={model?"fc-stack":undefined} style={model?undefined:{display:"contents"}}>
     {model&&<div className="fc-labels" style={{height:stripHeight}}>
       <div style={{top:38}}>Vídeo</div><div style={{top:104}}>Áudio</div>
-      {tracks.map(([name,color],i)=>i===5&&hideSilences?null:<div key={name} style={{top:model.offsets[i]+(i===8?extraLane:0),color,whiteSpace:"nowrap"}}>
+      {tracks.map(([name,color],i)=>i===5&&hideSilences?null:<div key={name} style={{top:model.offsets[i]+(i>=8?extraLane:0),color,whiteSpace:"nowrap"}}>
         {i===5?<button title="Configurar silêncios" aria-label="Configurar silêncios" onClick={showSilencePanel}
           style={{color,margin:0,fontSize:12}}>Silêncios ⚙</button>:name}
         {i===8&&<button aria-label="Inserir efeito" title="Inserir efeito na agulha" onClick={()=>addEffect()}>
