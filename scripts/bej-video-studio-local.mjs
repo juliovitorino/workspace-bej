@@ -1,5 +1,6 @@
 import {editorCaptions} from "./bej-editor-captions.mjs";
 import {validateQuestionBoxes,questionBoxCanvasRect} from "./bej-question-boxes.mjs";
+import {renderIncrementalComposition} from "./bej-incremental-render.mjs";
 import {clipRoute,linkedName,mediaPath,webmDecoder} from "./bej-clips.mjs";
 import {sceneFields,scenePlan,sceneMarks,sceneTime} from "./bej-scenes.mjs";
 import {sceneArgs} from "./bej-scene-render.mjs";
@@ -520,7 +521,7 @@ async function renderIntermediates(x){
  log("❓ Caixinhas recebidas na composição: "+questionBoxes.length+(questionBoxes.length?" · "+questionBoxes.map(v=>v.startSeconds.toFixed(3)+"–"+v.endSeconds.toFixed(3)+"s").join(", "):" · NENHUMA"));
  const composition="Intermediário 1 · "+format+" · B-roll, textos e legendas";
  const composed=await cache.stage("composition",composition,{
-  version:3,source:await cache.hash(preview),format,captions,media,textOverlays,questionBoxes,zooms,transitions,look,
+  version:4,source:await cache.hash(preview),format,captions,media,textOverlays,questionBoxes,zooms,transitions,look,
   area:(textOverlays.length||questionBoxes.length)?subtitleSafeArea:null,algorithm:[String(imageRenderArgs),String(motionFilter),String(writeTextOverlaysAss)]
  },first,async tmp=>{
   copyFileSync(ass,subtitles);
@@ -533,11 +534,32 @@ async function renderIntermediates(x){
    if(actual!==expected)throw Error("Caixinhas incompletas no ASS: esperado "+expected+" textos, encontrados "+actual+".");
    log("❓ Caixinhas incluídas no ASS: "+questionBoxes.length+" · "+phraseFile);
   }else log("⚠️ Composição sem caixinhas: nenhum arquivo .pilula-frases.ass será gerado.");
-  const args=await imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions,duration,look);
-  const estimate=x.imported&&format==="9:16";
-  const start=Date.now();
-  await run("ffmpeg",[...args,"-t",String(duration),tmp],composition,estimate?describeEstimate("Renderização com legendas revisadas",duration):undefined,cache,duration);
-  if(estimate)recordStage("Renderização com legendas revisadas",Date.now()-start,duration);
+  // Incremental rendering is safe for independent ASS layers. Temporal media
+  // effects, B-roll and zoom still use the original full-length composition.
+  const audioMedia=overlays.filter(item=>/\.(mp4|mov|webm)$/i.test(item.filename)&&item.audioMuted===false);
+  const blockers=[
+   ...(duration<40?["vídeo curto ("+duration.toFixed(1)+"s)"]:[]),
+   ...(transitions.audio?["transições de áudio"]:[])
+  ];
+  if(audioMedia.length)log("🔊 Áudio de B-roll: "+audioMedia.length+" mídia(s) serão mixadas separadamente.");
+  const incremental=blockers.length===0;
+  log("🧩 Diagnóstico incremental: "+(incremental?"habilitado":"bloqueado · "+blockers.join(" · "))+
+   " · B-rolls: "+overlays.length+" · zooms: "+zooms.length+
+   " · efeitos: "+visualEffects.length+" · caixinhas: "+questionBoxes.length);
+  if(incremental){
+   await renderIncrementalComposition({
+    cache,run,log,preview,subtitles,phraseFile,questionBoxes,textOverlays,
+    duration,format,id,folder,tmp,assFilterArgument,
+    overlays,zooms,transitions,look,imageRenderArgs,visualEffects,transitionClips,hasAudio
+   });
+  }else{
+   log("🧩 Composição integral de segurança: "+blockers.join(" · ")+".");
+   const args=await imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions,duration,look);
+   const estimate=x.imported&&format==="9:16";
+   const start=Date.now();
+   await run("ffmpeg",[...args,"-t",String(duration),tmp],composition,estimate?describeEstimate("Renderização com legendas revisadas",duration):undefined,cache,duration);
+   if(estimate)recordStage("Renderização com legendas revisadas",Date.now()-start,duration);
+  }
  },assertVideoStream);
 
  const cuts=reviewCuts(approved,timelineCuts,duration);
@@ -635,16 +657,16 @@ function hasAudio(file){
  });
 }
 
-async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transitions,duration,look){
+async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transitions,duration,look,segmentStart=0,videoOnly=false){
  const suffix=filter=>filter?","+filter:"";
  const camera=zooms.map(z=>motionFilter(z,true)).join("")+suffix(look.recording);
- const args=["-hide_banner","-loglevel","error","-y","-nostdin","-i",source];
+ const args=["-hide_banner","-loglevel","error","-y","-nostdin",...(segmentStart?["-ss",String(segmentStart)]:[]),"-i",source];
  const horizontal=intentionId.startsWith("video-");
  const canvasW=horizontal?1920:1080,canvasH=horizontal?1080:1920;
- const base="scale="+canvasW+":"+canvasH+":force_original_aspect_ratio=decrease,pad="+canvasW+":"+canvasH+":(ow-iw)/2:(oh-ih)/2,setsar=1";
+ const base="scale="+canvasW+":"+canvasH+":force_original_aspect_ratio=decrease,pad="+canvasW+":"+canvasH+":(ow-iw)/2:(oh-ih)/2,setsar=1"+(segmentStart?",setpts=PTS-STARTPTS+"+segmentStart+"/TB":"");
  const captions=(look.media?look.media+",":"")+"ass=videos/"+intentionId+"/work/.pilula-legendas.ass"+(phraseFile?","+assFilterArgument(phraseFile):"");
  if(overlays.length===0&&!transitions.video){
-  args.push("-vf",base+",format=yuv420p"+camera+","+captions+suffix(look.frame),"-map","0:v:0");
+  args.push("-vf",base+",format=yuv420p"+camera+","+captions+suffix(look.frame)+(segmentStart?",setpts=PTS-STARTPTS":""),"-map","0:v:0");
  }else{
   // Composite first, then burn subtitles so split-screen panels cannot hide them.
   const filters=["[0:v]"+base+",format=yuv420p"+camera+"[v0]"];
@@ -661,7 +683,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
     (item.chromaKey?"format=rgba,colorkey=0x00ff00:0.22:0.10,":"");
    const end=item.startSeconds+item.durationSeconds;
    let enabled="gte(t,"+item.startSeconds+")*lt(t,"+end+")";
-   if(video&&item.audioMuted===false&&item.startSeconds<duration&&await hasAudio(item.file)){
+   if(!videoOnly&&video&&item.audioMuted===false&&item.startSeconds<duration&&await hasAudio(item.file)){
     sounds.push({item,input:i+1,end:Math.min(end,duration),enabled});
    }
    const spans=elementSpans(item,duration);
@@ -708,7 +730,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
      const mediaX=item.splitPosition==="right"?presenterWidth:0;
      const presenterX=item.splitPosition==="right"?0:mediaWidth;
      // Preserve all details of a vertical screen recording by fitting inside its panel.
-     filters.push("[0:v]scale="+presenterWidth+":"+canvasH+":force_original_aspect_ratio=increase,crop="+presenterWidth+":"+canvasH+",setsar=1"+panelCamera+",format=yuva420p[p"+i+"]");
+     filters.push("[0:v]"+(segmentStart?"setpts=PTS-STARTPTS+"+segmentStart+"/TB,":"")+"scale="+presenterWidth+":"+canvasH+":force_original_aspect_ratio=increase,crop="+presenterWidth+":"+canvasH+",setsar=1"+panelCamera+",format=yuva420p[p"+i+"]");
      filters.push("["+current+"][p"+i+"]overlay=x="+presenterX+":y=0:enable='"+enabled+"':eof_action=pass:shortest=0[sp"+i+"]");
      filters.push(media+"scale="+mediaWidth+":"+canvasH+":force_original_aspect_ratio=decrease,pad="+mediaWidth+":"+canvasH+":(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuva420p"+fx+"[m"+i+"]");
      filters.push("[sp"+i+"][m"+i+"]overlay=x="+mediaX+":y=0:enable='"+mediaEnabled+"':eof_action=repeat:shortest=0[sm"+i+"]");
@@ -720,7 +742,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
     const mediaY=item.splitPosition==="top"?0:presenterHeight;
     const presenterY=item.splitPosition==="top"?mediaHeight:0;
     // Reframe the speaker in their panel, instead of squeezing the full original frame.
-    filters.push("[0:v]scale=1080:"+presenterHeight+":force_original_aspect_ratio=increase,crop=1080:"+presenterHeight+",setsar=1"+panelCamera+",format=yuva420p[p"+i+"]");
+    filters.push("[0:v]"+(segmentStart?"setpts=PTS-STARTPTS+"+segmentStart+"/TB,":"")+"scale=1080:"+presenterHeight+":force_original_aspect_ratio=increase,crop=1080:"+presenterHeight+",setsar=1"+panelCamera+",format=yuva420p[p"+i+"]");
     filters.push("["+current+"][p"+i+"]overlay=x=0:y="+presenterY+":enable='"+enabled+"':eof_action=pass:shortest=0[sp"+i+"]");
     filters.push(media+"scale=1080:"+mediaHeight+":force_original_aspect_ratio=increase,crop=1080:"+mediaHeight+",setsar=1,format=yuva420p"+fx+"[m"+i+"]");
     filters.push("[sp"+i+"][m"+i+"]overlay=x=0:y="+mediaY+":enable='"+mediaEnabled+"':eof_action=repeat:shortest=0[sm"+i+"]");
@@ -744,7 +766,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
     current="ov"+i;
    }
   }
-  filters.push("["+current+"]"+captions+",format=yuv420p"+transitions.video+suffix(look.frame)+"[final]");
+  filters.push("["+current+"]"+captions+",format=yuv420p"+transitions.video+suffix(look.frame)+(segmentStart?",setpts=PTS-STARTPTS":"")+"[final]");
   if(sounds.length){
    // Match the video loop clock. Keep narration at the lowest requested level during overlaps.
    let level="1";
@@ -764,7 +786,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
   args.push("-filter_complex",filters.join(";"),"-map","[final]");
   if(sounds.length)args.push("-map","[mix]");
  }
- if(!args.includes("[mix]")){
+ if(!videoOnly&&!args.includes("[mix]")){
   if(transitions.audio)args.push("-af",transitions.audio);
   args.push("-map","0:a?");
  }

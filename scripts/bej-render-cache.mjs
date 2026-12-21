@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { createReadStream, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createReadStream, readFileSync, renameSync, rmSync, statSync, writeFileSync, readdirSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 
 const manifestName = ".pilula-build-manifest.json";
@@ -16,6 +16,9 @@ const disposable = [
 // Only fixed paths. Never delete based on a filename read from a manifest.
 export function clearRenderCache(work) {
   for (const name of [manifestName, ...disposable]) rmSync(join(work,name),{force:true});
+  for (const name of readdirSync(work)) {
+    if (/^\.pilula-composition-segment-\d{3}\.mp4$/.test(name)) rmSync(join(work,name),{force:true});
+  }
 }
 
 function fingerprint(value) {
@@ -64,6 +67,7 @@ export class RenderCache {
       try { reused = old.sha256 === await this.hash(file); } catch { /* Missing output. */ }
     }
     if (!reused) {
+      if (id.startsWith("composition-segment-")) this.log("🔎 Cache "+label+": "+(this.force?"reprocessamento forçado":!old?"sem entrada anterior":old.file!==basename(file)?"caminho alterado":old.signature!==signature?"assinatura de entrada alterada":"arquivo ausente ou hash diferente"));
       const tmp = file + ".building" + extname(file);
       const pending = this.path + ".tmp";
       try {
