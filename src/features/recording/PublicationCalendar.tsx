@@ -275,7 +275,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
         </button>)}
     </div>
     {historyError || !takes ? <p role="status">{historyError?"Histórico indisponível":"Carregando histórico…"}</p> : null}
-    <p role="status">{notice || "Arraste para hoje ou uma data futura. Um clique seleciona, dois abrem. Sequência obrigatória: P → R → G → E → A → Y/I/T. G registra gravação, E registra edição e A aprova para upload; Y, I e T registram publicação com data e hora atuais. Publicações com Y, I ou T ficam bloqueadas para arraste."}</p>
+    <p role={notice.startsWith("Não é possível") || notice.startsWith("Não foi possível") ? "alert" : "status"} className={"rs-plan-notice"+(notice.startsWith("Não é possível") || notice.startsWith("Não foi possível") ? " rs-plan-notice--alert" : "")}>{notice || "Arraste para hoje ou uma data futura. Um clique seleciona, dois abrem. Sequência obrigatória: P → R → G → E → A → Y/I/T. G registra gravação, E registra edição e A aprova para upload; Y, I e T registram publicação com data e hora atuais. Publicações com Y, I ou T ficam bloqueadas para arraste."}</p>
     <div className="rs-plan-grid">
       {weekdays.map(day=><strong key={day}>{day}</strong>)}
       {Array.from({length:days},(_,i)=>{
