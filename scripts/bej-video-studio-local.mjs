@@ -1,5 +1,6 @@
 import {editorCaptions} from "./bej-editor-captions.mjs";
 import {validateQuestionBoxes,questionBoxCanvasRect} from "./bej-question-boxes.mjs";
+import {renderIncrementalComposition} from "./bej-incremental-render.mjs";
 import {clipRoute,linkedName,mediaPath,webmDecoder} from "./bej-clips.mjs";
 import {sceneFields,scenePlan,sceneMarks,sceneTime} from "./bej-scenes.mjs";
 import {sceneArgs} from "./bej-scene-render.mjs";
@@ -533,11 +534,23 @@ async function renderIntermediates(x){
    if(actual!==expected)throw Error("Caixinhas incompletas no ASS: esperado "+expected+" textos, encontrados "+actual+".");
    log("❓ Caixinhas incluídas no ASS: "+questionBoxes.length+" · "+phraseFile);
   }else log("⚠️ Composição sem caixinhas: nenhum arquivo .pilula-frases.ass será gerado.");
-  const args=await imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions,duration,look);
-  const estimate=x.imported&&format==="9:16";
-  const start=Date.now();
-  await run("ffmpeg",[...args,"-t",String(duration),tmp],composition,estimate?describeEstimate("Renderização com legendas revisadas",duration):undefined,cache,duration);
-  if(estimate)recordStage("Renderização com legendas revisadas",Date.now()-start,duration);
+  // Incremental rendering is safe for independent ASS layers. Temporal media
+  // effects, B-roll and zoom still use the original full-length composition.
+  const incremental=duration>=40&&!overlays.length&&!zooms.length&&
+   !transitions.video&&!transitions.audio&&!look.recording&&!look.media&&!look.frame;
+  if(incremental){
+   await renderIncrementalComposition({
+    cache,run,log,preview,subtitles,phraseFile,questionBoxes,textOverlays,
+    duration,format,id,folder,tmp,assFilterArgument
+   });
+  }else{
+   log("🧩 Composição integral de segurança (mídias, efeitos, transições ou vídeo curto).");
+   const args=await imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions,duration,look);
+   const estimate=x.imported&&format==="9:16";
+   const start=Date.now();
+   await run("ffmpeg",[...args,"-t",String(duration),tmp],composition,estimate?describeEstimate("Renderização com legendas revisadas",duration):undefined,cache,duration);
+   if(estimate)recordStage("Renderização com legendas revisadas",Date.now()-start,duration);
+  }
  },assertVideoStream);
 
  const cuts=reviewCuts(approved,timelineCuts,duration);
