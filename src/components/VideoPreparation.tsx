@@ -1153,6 +1153,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               }
               if(patch.timelineCuts)setTimelineCuts(patch.timelineCuts);
               if(patch.textOverlays)setTextOverlays(patch.textOverlays);
+              if(patch.questionBoxes)setQuestionBoxes(patch.questionBoxes);
               if(patch.imageOverlays)updateEditorImages(patch.imageOverlays);
             }}
             project={{title,script,subtitleSafeArea,visualEffects,transitionClips,zoomClips,imageOverlays,textOverlays,questionBoxes,usagePatternLocked,usagePattern,usagePatternStart,usagePatternDuration,
