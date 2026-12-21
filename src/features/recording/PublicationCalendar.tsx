@@ -43,14 +43,16 @@ export function linkedMilestones(item:Script, linked:Takes, today:string) {
   if (item.text.trim()) result.R = item.clocks?.text ? "Texto atualizado em "+date(item.clocks.text) : "";
   if (item.manualRecordedOn) result.G = manualDate(item.manualRecordedOn);
   if (item.manualEditedOn) result.E = manualDate(item.manualEditedOn);
+  if (item.manualRecordedAt!==undefined) result.G = date(item.manualRecordedAt);
+  if (item.manualEditedAt!==undefined) result.E = date(item.manualEditedAt);
   if (item.approvedAt!==undefined) result.A = date(item.approvedAt);
   if (item.youtubePublishedAt!==undefined) result.Y = date(item.youtubePublishedAt);
   if (item.instagramPublishedAt!==undefined) result.I = date(item.instagramPublishedAt);
   if (item.tiktokPublishedAt!==undefined) result.T = date(item.tiktokPublishedAt);
   if (!linked.length) return result;
-  result.G = date(linked[0].started);
+  if (item.manualRecordedAt===undefined) result.G = date(linked[0].started);
   const edited = linked.reduce((last,take)=>Math.max(last,take.editedAt??0),0);
-  if (edited) result.E = date(edited);
+  if (edited && item.manualEditedAt===undefined) result.E = date(edited);
   for (const [key,network] of [["Y","youtube"],["I","instagram"],["T","tiktok"]] as const) {
     let latest = "";
     for (const take of linked) {
@@ -102,7 +104,7 @@ export function todayKey(now:Date) {
 }
 
 export function PublicationCalendar({items,takes,historyError,close,edit,updateItem,refreshHistory}:{
-  updateItem: (item:Script,patch:Partial<Pick<Script,"scheduled"|"manualRecordedOn"|"manualEditedOn"|"approvedAt"|"youtubePublishedAt"|"instagramPublishedAt"|"tiktokPublishedAt">>)=>Promise<void>;
+  updateItem: (item:Script,patch:Partial<Pick<Script,"scheduled"|"manualRecordedOn"|"manualEditedOn"|"manualRecordedAt"|"manualEditedAt"|"approvedAt"|"youtubePublishedAt"|"instagramPublishedAt"|"tiktokPublishedAt">>)=>Promise<void>;
   refreshHistory: (takes:Takes)=>void;
   takes: Takes | undefined;
   historyError: boolean;
@@ -205,14 +207,16 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
       refreshHistory(current.sort((a,b)=>b.started-a.started));
       const now = Date.now();
       const today = todayKey(new Date(now));
-      const existing = milestones(item,current,today)[code];
+      const existing = (code==="G" && item.manualRecordedOn && item.manualRecordedAt===undefined && !current.some(t=>belongsTo(t,item))) ||
+        (code==="E" && item.manualEditedOn && item.manualEditedAt===undefined && !current.some(t=>belongsTo(t,item)&&t.editedAt))
+        ? "" : milestones(item,current,today)[code];
       if (existing) {
         setNotice(label+" já registrada em "+existing+".");
         return;
       }
-      const patch = code==="G" ? {manualRecordedOn:today} : code==="E" ? {manualEditedOn:today} : code==="A" ? {approvedAt:now} : code==="Y" ? {youtubePublishedAt:now} : code==="I" ? {instagramPublishedAt:now} : {tiktokPublishedAt:now};
+      const patch = code==="G" ? {manualRecordedAt:now} : code==="E" ? {manualEditedAt:now} : code==="A" ? {approvedAt:now} : code==="Y" ? {youtubePublishedAt:now} : code==="I" ? {instagramPublishedAt:now} : {tiktokPublishedAt:now};
       await updateItem(item,patch);
-      setNotice(label+" registrada em "+(code!=="G" && code!=="E"?new Date(now).toLocaleString("pt-BR"):manualDate(today))+" · "+item.title);
+      setNotice(label+" registrada em "+new Date(now).toLocaleString("pt-BR")+" · "+item.title);
     } catch {
       setNotice("Não foi possível registrar a data. Reabra a biblioteca e tente novamente.");
 
