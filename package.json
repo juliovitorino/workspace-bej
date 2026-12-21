@@ -1,13 +1,14 @@
 {
   "name": "mental-hashmap-app",
   "private": true,
-  "version": "6.4.59.20261220.1849",
+  "version": "6.4.60.20261220.1849",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "test:recording": "node --experimental-strip-types --test scripts/test-recording-library.mjs scripts/test-recording-camera.mjs",
     "test:teleprompter": "node --experimental-strip-types --test scripts/test-teleprompter.mjs",
     "studio": "node scripts/bej-video-studio-local.mjs",
+    "test:incremental-composition": "node --test scripts/test-bej-incremental-composition.mjs",
     "test:scenes": "node --experimental-strip-types --test scripts/test-bej-scenes.mjs scripts/test-bej-split.mjs",
     "test:clips": "node --test scripts/test-bej-clips.mjs",
     "test:flashcards": "node scripts/test-learning-rounds.mjs && node scripts/test-walking-mode.mjs && node scripts/test-chunk-flashcards.mjs && node scripts/test-favorite-chunks.mjs",
