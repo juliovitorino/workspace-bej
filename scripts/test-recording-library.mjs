@@ -108,3 +108,14 @@ test("Y I T publication timestamps survive export and reject invalid values",()=
   assert.equal(validScript({...published,[key]:-1}),false);
  }
 });
+
+test("G and E preserve exact date and time while legacy date-only records remain readable",()=>{
+ const precise={...script,manualRecordedAt:1797876000123,manualEditedAt:1797876300456};
+ assert.deepEqual(parseScripts("preciso.json",serialize([precise])),[precise]);
+ const legacy={...script,manualRecordedOn:"2026-12-18",manualEditedOn:"2026-12-19"};
+ assert.deepEqual(parseScripts("legado.json",serialize([legacy])),[legacy]);
+ for(const field of ["manualRecordedAt","manualEditedAt"]){
+  assert.equal(validScript({...precise,[field]:"2026-12-21"}),false);
+  assert.equal(validScript({...precise,[field]:-1}),false);
+ }
+});
