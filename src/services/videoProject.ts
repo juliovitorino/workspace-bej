@@ -42,7 +42,7 @@ export interface VideoImageOverlay {
   timelineLocked?: boolean;
   protectFromSilenceCuts?: boolean;
 }
-export interface VideoQuestionBox { id:string; preset:"instagram"|"bej"|"minimal"|"highlight"; title:string; text:string; startSeconds:number; endSeconds:number; xPercent:number; yPercent:number; widthPercent:number; heightPercent:number; fadeMs:number; locked:boolean; backgroundColor:string; titleColor:string; textColor:string; borderColor:string; borderWidth:number; radius:number; opacity:number; titleSize:number; textSize:number; padding:number; align:"left"|"center"|"right"; }
+export interface VideoQuestionBox { id:string; preset:"instagram"|"bej"|"minimal"|"highlight"|"titleBand"; title:string; text:string; startSeconds:number; endSeconds:number; xPercent:number; yPercent:number; widthPercent:number; heightPercent:number; fadeMs:number; locked:boolean; backgroundColor:string; titleColor:string; textColor:string; borderColor:string; borderWidth:number; radius:number; opacity:number; titleSize:number; textSize:number; padding:number; align:"left"|"center"|"right"; titleBackgroundColor?:string; titleVerticalAlign?:"top"|"middle"|"bottom"; titleBandHeightPercent?:number; }
 export interface VideoTextOverlay {
   transitions?:LinkedTransitions;
   timelineLocked?:boolean;
@@ -82,19 +82,19 @@ export function normalizeQuestionBoxes(value:unknown):VideoQuestionBox[] {
  if(value===undefined)return [];
  if(!Array.isArray(value)||value.length>50)throw Error("Máximo de 50 caixinhas.");
  return value.map((item:VideoQuestionBox,index:number)=>{
-  if(!item||typeof item.id!=="string"||!["instagram","bej","minimal","highlight"].includes(item.preset)||
+  if(!item||typeof item.id!=="string"||!["instagram","bej","minimal","highlight","titleBand"].includes(item.preset)||
    typeof item.title!=="string"||item.title.length>160||typeof item.text!=="string"||item.text.length>2000||
    !Number.isFinite(item.startSeconds)||!Number.isFinite(item.endSeconds)||item.startSeconds<0||item.endSeconds<=item.startSeconds||
-   [item.xPercent,item.yPercent,item.widthPercent,item.heightPercent,item.fadeMs,item.borderWidth,item.radius,item.opacity,item.titleSize,item.textSize,item.padding].some(n=>!Number.isFinite(n))||
+   [item.xPercent,item.yPercent,item.widthPercent,item.heightPercent,item.fadeMs,item.borderWidth,item.radius,item.opacity,item.titleSize,item.textSize,item.padding,item.titleBandHeightPercent??25].some(n=>!Number.isFinite(n))||
    item.xPercent<0||item.xPercent>100||item.yPercent<0||item.yPercent>100||
    item.widthPercent<10||item.widthPercent>100||item.heightPercent<5||item.heightPercent>100||
    item.fadeMs<0||item.fadeMs>1500||item.opacity<0||item.opacity>100||
    item.titleSize<12||item.titleSize>120||item.textSize<12||item.textSize>160||
-   item.borderWidth<0||item.borderWidth>20||item.radius<0||item.radius>100||item.padding<0||item.padding>100||
-   ![item.backgroundColor,item.titleColor,item.textColor,item.borderColor].every(c=>typeof c==="string"&&/^#[0-9a-fA-F]{6}$/.test(c))||
+   (item.titleBandHeightPercent??25)<10||(item.titleBandHeightPercent??25)>80||item.borderWidth<0||item.borderWidth>20||item.radius<0||item.radius>100||item.padding<0||item.padding>100||
+   !["top","middle","bottom"].includes(item.titleVerticalAlign??"top")||![item.backgroundColor,item.titleColor,item.textColor,item.borderColor,item.titleBackgroundColor??item.backgroundColor].every(c=>typeof c==="string"&&/^#[0-9a-fA-F]{6}$/.test(c))||
    !["left","center","right"].includes(item.align)||typeof item.locked!=="boolean")
    throw Error("Caixinha inválida na posição "+(index+1));
-  return {...item,title:item.title.trim(),text:item.text.trim()};
+  return {...item,titleBackgroundColor:item.titleBackgroundColor??item.backgroundColor,titleVerticalAlign:item.titleVerticalAlign??"top",titleBandHeightPercent:item.titleBandHeightPercent??25,title:item.title.trim(),text:item.text.trim()};
  });
 }
 export type SubtitleSafeArea = { preset: "legacy" | "universal" | "youtube" | "tiktok" | "instagram" | "custom"; bottomPercent: number; leftPercent?:number; rightPercent?:number; topPercent?:number };
