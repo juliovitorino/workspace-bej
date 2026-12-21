@@ -521,7 +521,7 @@ async function renderIntermediates(x){
  log("❓ Caixinhas recebidas na composição: "+questionBoxes.length+(questionBoxes.length?" · "+questionBoxes.map(v=>v.startSeconds.toFixed(3)+"–"+v.endSeconds.toFixed(3)+"s").join(", "):" · NENHUMA"));
  const composition="Intermediário 1 · "+format+" · B-roll, textos e legendas";
  const composed=await cache.stage("composition",composition,{
-  version:3,source:await cache.hash(preview),format,captions,media,textOverlays,questionBoxes,zooms,transitions,look,
+  version:4,source:await cache.hash(preview),format,captions,media,textOverlays,questionBoxes,zooms,transitions,look,
   area:(textOverlays.length||questionBoxes.length)?subtitleSafeArea:null,algorithm:[String(imageRenderArgs),String(motionFilter),String(writeTextOverlaysAss)]
  },first,async tmp=>{
   copyFileSync(ass,subtitles);
