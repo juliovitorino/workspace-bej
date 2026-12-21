@@ -44,6 +44,9 @@ export function linkedMilestones(item:Script, linked:Takes, today:string) {
   if (item.manualRecordedOn) result.G = manualDate(item.manualRecordedOn);
   if (item.manualEditedOn) result.E = manualDate(item.manualEditedOn);
   if (item.approvedAt!==undefined) result.A = date(item.approvedAt);
+  if (item.youtubePublishedAt!==undefined) result.Y = date(item.youtubePublishedAt);
+  if (item.instagramPublishedAt!==undefined) result.I = date(item.instagramPublishedAt);
+  if (item.tiktokPublishedAt!==undefined) result.T = date(item.tiktokPublishedAt);
   if (!linked.length) return result;
   result.G = date(linked[0].started);
   const edited = linked.reduce((last,take)=>Math.max(last,take.editedAt??0),0);
@@ -54,7 +57,7 @@ export function linkedMilestones(item:Script, linked:Takes, today:string) {
       const value = take.dates?.[network];
       if (value && value<=today && value>latest) latest = value;
     }
-    if (latest) result[key] = latest.split("-").reverse().join("/");
+    if (latest && !result[key]) result[key] = latest.split("-").reverse().join("/");
   }
   return result;
 }
@@ -99,7 +102,7 @@ export function todayKey(now:Date) {
 }
 
 export function PublicationCalendar({items,takes,historyError,close,edit,updateItem,refreshHistory}:{
-  updateItem: (item:Script,patch:Pick<Script,"scheduled"|"manualRecordedOn"|"manualEditedOn"|"approvedAt">)=>Promise<void>;
+  updateItem: (item:Script,patch:Pick<Script,"scheduled"|"manualRecordedOn"|"manualEditedOn"|"approvedAt"|"youtubePublishedAt"|"instagramPublishedAt"|"tiktokPublishedAt">)=>Promise<void>;
   refreshHistory: (takes:Takes)=>void;
   takes: Takes | undefined;
   historyError: boolean;
@@ -136,7 +139,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
   const term = searchable(query.trim());
   const matches = rows.filter(row=>(!format || row.format===format) && row.search.includes(term));
   const byDate = new Map<string,typeof rows>();
-  const unavailable = (key:Stage)=>key!=="P" && key!=="R" && key!=="A" && (historyError || !takes);
+  const unavailable = (key:Stage)=>key!=="P" && key!=="R" && key!=="A" && key!=="Y" && key!=="I" && key!=="T" && (historyError || !takes);
   const selected = unavailable(stage) ? "P" : stage;
   for (const row of matches) {
     if (!(selected in row.marks)) continue;
@@ -192,11 +195,11 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
 
   // Temporary shortcuts for initializing historical productions.
   const pending = useRef(Promise.resolve());
-  async function initialize(id:number,code:"G"|"E"|"A") {
-    if (saving || drag || (code!=="A" && (!takes || historyError))) return;
-    const label = code==="G" ? "Gravação" : code==="E" ? "Edição" : "Aprovação para upload";
+  async function initialize(id:number,code:"G"|"E"|"A"|"Y"|"I"|"T") {
+    if (saving || drag || ((code==="G" || code==="E") && (!takes || historyError))) return;
+    const label = code==="G" ? "Gravação" : code==="E" ? "Edição" : code==="A" ? "Aprovação para upload" : stages[code];
     try {
-      const [scripts,current] = await Promise.all([listScripts(),code==="A"?Promise.resolve(takes??[]):listTakes()]);
+      const [scripts,current] = await Promise.all([listScripts(),code!=="G" && code!=="E"?Promise.resolve(takes??[]):listTakes()]);
       const item = scripts.find(row=>row.id===id);
       if (!item) throw Error("Roteiro indisponível");
       refreshHistory(current.sort((a,b)=>b.started-a.started));
@@ -207,8 +210,9 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
         setNotice(label+" já registrada em "+existing+".");
         return;
       }
-      await updateItem(item,code==="G" ? {manualRecordedOn:today} : code==="E" ? {manualEditedOn:today} : {approvedAt:now});
-      setNotice(label+" registrada em "+(code==="A"?new Date(now).toLocaleString("pt-BR"):manualDate(today))+" · "+item.title);
+      const patch = code==="G" ? {manualRecordedOn:today} : code==="E" ? {manualEditedOn:today} : code==="A" ? {approvedAt:now} : code==="Y" ? {youtubePublishedAt:now} : code==="I" ? {instagramPublishedAt:now} : {tiktokPublishedAt:now};
+      await updateItem(item,patch);
+      setNotice(label+" registrada em "+(code!=="G" && code!=="E"?new Date(now).toLocaleString("pt-BR"):manualDate(today))+" · "+item.title);
     } catch {
       setNotice("Não foi possível registrar a data. Reabra a biblioteca e tente novamente.");
 
@@ -246,7 +250,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
         </button>)}
     </div>
     {historyError || !takes ? <p role="status">{historyError?"Histórico indisponível":"Carregando histórico…"}</p> : null}
-    <p role="status">{notice || "Arraste para hoje ou uma data futura. Um clique seleciona, dois abrem. G registra gravação, E registra edição e A aprova para upload com data e hora atuais. Publicações com Y, I ou T ficam bloqueadas para arraste."}</p>
+    <p role="status">{notice || "Arraste para hoje ou uma data futura. Um clique seleciona, dois abrem. G registra gravação, E registra edição e A aprova para upload; Y, I e T registram publicação com data e hora atuais. Publicações com Y, I ou T ficam bloqueadas para arraste."}</p>
     <div className="rs-plan-grid">
       {weekdays.map(day=><strong key={day}>{day}</strong>)}
       {Array.from({length:days},(_,i)=>{
@@ -268,7 +272,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
           {entries?.map(({item,marks,format})=><button type="button" key={item.id} disabled={saving}
             draggable={canMove(marks)}
             aria-pressed={activeId===item.id}
-            aria-keyshortcuts="G E A Enter"
+            aria-keyshortcuts="G E A Y I T Enter"
             title={published(marks)?"Já publicado · clique duas vezes para editar":"Clique duas vezes para editar"}
             onDoubleClick={()=>edit(item)}
             onKeyDown={event=>{
@@ -277,7 +281,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
               if (key==="ENTER") {
                 event.preventDefault();
                 edit(item);
-              } else if (activeId===item.id && (key==="G" || key==="E" || key==="A")) {
+              } else if (activeId===item.id && (key==="G" || key==="E" || key==="A" || key==="Y" || key==="I" || key==="T")) {
                 event.preventDefault();
                 pending.current = pending.current.then(()=>initialize(item.id,key));
               }
