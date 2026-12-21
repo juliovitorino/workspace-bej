@@ -67,6 +67,7 @@ export class RenderCache {
       try { reused = old.sha256 === await this.hash(file); } catch { /* Missing output. */ }
     }
     if (!reused) {
+      if (id.startsWith("composition-segment-")) this.log("🔎 Cache "+label+": "+(this.force?"reprocessamento forçado":!old?"sem entrada anterior":old.file!==basename(file)?"caminho alterado":old.signature!==signature?"assinatura de entrada alterada":"arquivo ausente ou hash diferente"));
       const tmp = file + ".building" + extname(file);
       const pending = this.path + ".tmp";
       try {
