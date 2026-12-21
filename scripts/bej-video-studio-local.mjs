@@ -170,8 +170,21 @@ function writeTextOverlaysAss(id,items,area,duration,questionBoxes=[]){
   const inner=roundPath(left+bw,top+bw,right-bw,bottom-bw,Math.max(0,radius-bw));
   const background=[...(bw?[shape(v.borderColor,outer)]:[]),shape(v.backgroundColor,bw?inner:outer)];
   // The title band follows the outer top/bottom corner radius; the body remains clipped by the card silhouette.
-  const bandRadius=v.titleVerticalAlign==="top"||v.titleVerticalAlign==="bottom"?radius:0;
-  const bandPath=roundPath(left+bw,bandTop,right-bw,bandBottom,bandRadius);
+  // CSS clips the title band to the outer card: only the exposed outer corners are rounded.
+  const bandPath=(()=>{
+   const x0=left+bw,x1=right-bw,y0=bandTop,y1=bandBottom;
+   const rr=Math.max(0,Math.min(radius-bw,(x1-x0)/2,y1-y0));
+   const k=.55228475,f=n=>Math.round(n*100)/100;
+   if(rr<1||v.titleVerticalAlign==="middle")return roundPath(x0,y0,x1,y1,0);
+   if(v.titleVerticalAlign==="bottom")
+    return "m "+x0+" "+y0+" l "+x1+" "+y0+" l "+x1+" "+f(y1-rr)+
+     " b "+x1+" "+f(y1-rr+rr*k)+" "+f(x1-rr+rr*k)+" "+y1+" "+f(x1-rr)+" "+y1+
+     " l "+f(x0+rr)+" "+y1+" b "+f(x0+rr-rr*k)+" "+y1+" "+x0+" "+f(y1-rr+rr*k)+" "+x0+" "+f(y1-rr);
+   return "m "+f(x0+rr)+" "+y0+" l "+f(x1-rr)+" "+y0+
+    " b "+f(x1-rr+rr*k)+" "+y0+" "+x1+" "+f(y0+rr-rr*k)+" "+x1+" "+f(y0+rr)+
+    " l "+x1+" "+y1+" l "+x0+" "+y1+" l "+x0+" "+f(y0+rr)+
+    " b "+x0+" "+f(y0+rr-rr*k)+" "+f(x0+rr-rr*k)+" "+y0+" "+f(x0+rr)+" "+y0;
+  })();
   background.push(shape(v.titleBackgroundColor??v.backgroundColor,bandPath));
   const textWidth=Math.max(20,rect.width-2*(v.padding+bw));
   const wrap=(text,size)=>{
@@ -193,7 +206,7 @@ function writeTextOverlaysAss(id,items,area,duration,questionBoxes=[]){
    const lineHeight=size*1.2;
    const fit=Math.min(1,availableHeight/Math.max(1,lines.length*lineHeight));
    const actualSize=Math.max(8,Math.floor(size*fit));
-   const safe=wrap(text,actualSize).replace(/[{}\\]/g,"");
+   const safe=wrap(text,actualSize).split("\\N").map(line=>line.replace(/[{}\\]/g,"")).join("\\N");
    return "Dialogue: 1,"+assTime(v.startSeconds)+","+assTime(v.endSeconds)+","+name+i+",,0,0,0,,{\\an"+alignment+"\\pos("+Math.round(x)+","+Math.round(y)+")\\fs"+actualSize+"\\bord0\\shad0\\alpha&H"+alpha+"&\\fad("+fade+","+fade+")}"+safe;
   };
   const titleCenter=bandTop+bandHeight/2;
