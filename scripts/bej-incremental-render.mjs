@@ -46,23 +46,12 @@ export async function renderIncrementalComposition({
    zooms:affectedItems(zooms,window,item=>item.startSeconds,item=>item.startSeconds+item.durationSeconds),
    effects:affectedItems(visualEffects,window,item=>item.startSeconds,item=>item.startSeconds+item.durationSeconds),
    transitionClips:affectedItems(transitionClips,window,item=>item.startSeconds,item=>item.startSeconds+item.durationSeconds),
-   algorithm:"absolute-ass-timeline-v4",fps,w,h
+   algorithm:"absolute-ass-timeline-v5",fps,w,h
   };
   await cache.stage("composition-segment-"+window.index,label,inputs,file,async target=>{
    rendered++;
-   const args=await imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions,duration,look,window.start);
-   // The input seeks to the segment start; overlay timestamps remain on the
-   // original clock. Segment audio is replaced by the unmodified source track.
-   const map= args.indexOf("-map");
-   if(map<0)throw Error("Mapa de vídeo não encontrado.");
-   const lastMap=args.lastIndexOf("-map");
-   if(lastMap>map)args.splice(lastMap,2);
-   const af=args.indexOf("-af");
-   if(af>=0)args.splice(af,2);
-   const ca=args.indexOf("-c:a");
-   if(ca>=0)args.splice(ca,2);
-   const ba=args.indexOf("-b:a");
-   if(ba>=0)args.splice(ba,2);
+   const args=await imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions,duration,look,window.start,true);
+   // The graph is video-only; no dangling [mix] audio output is created.
    args.push("-an","-t",String(window.end-window.start),"-r",fps,"-fps_mode","cfr",target);
    await run("ffmpeg",args,label,null,cache,window.end-window.start);
   },async target=>{
