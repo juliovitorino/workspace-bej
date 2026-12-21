@@ -1,5 +1,5 @@
 import {editorCaptions} from "./bej-editor-captions.mjs";
-import {validateQuestionBoxes} from "./bej-question-boxes.mjs";
+import {validateQuestionBoxes,questionBoxCanvasRect} from "./bej-question-boxes.mjs";
 import {clipRoute,linkedName,mediaPath,webmDecoder} from "./bej-clips.mjs";
 import {sceneFields,scenePlan,sceneMarks,sceneTime} from "./bej-scenes.mjs";
 import {sceneArgs} from "./bej-scene-render.mjs";
@@ -147,13 +147,23 @@ function writeTextOverlaysAss(id,items,area,duration,questionBoxes=[]){
  }).join("\n")+"\n";
  const file=join(productionPaths(id).work,".pilula-frases.ass");
  const qEvents=questionBoxes.flatMap((v,i)=>{
+  const rect=questionBoxCanvasRect(v,w,h);
+  const left=Math.round(rect.x),topEdge=Math.round(rect.y);
+  const right=Math.round(rect.x+rect.width),bottomEdge=Math.round(rect.y+rect.height);
+  const bandHeight=Math.round(rect.height*(v.titleBandHeightPercent??25)/100);
+  const fadeShape=Math.min(v.fadeMs,Math.floor((v.endSeconds-v.startSeconds)*500));
+  const alphaShape=Math.round((100-v.opacity)*2.55).toString(16).padStart(2,"0").toUpperCase();
+  const shape=(color,x0,y0,x1,y1)=>"Dialogue: 0,"+assTime(v.startSeconds)+","+assTime(v.endSeconds)+",QuestionBody"+i+",,0,0,0,,{\\an7\\pos(0,0)\\bord0\\shad0\\1c"+assColor(color)+"\\alpha&H"+alphaShape+"&\\fad("+fadeShape+","+fadeShape+")\\p1}m "+x0+" "+y0+" l "+x1+" "+y0+" "+x1+" "+y1+" "+x0+" "+y1+"{\\p0}";
+  const background=shape(v.backgroundColor,left,topEdge,right,bottomEdge);
+  const bandTop=v.titleVerticalAlign==="bottom"?bottomEdge-bandHeight:v.titleVerticalAlign==="middle"?Math.round(topEdge+(rect.height-bandHeight)/2):topEdge;
+  const titleBackground=shape(v.titleBackgroundColor??v.backgroundColor,left,bandTop,right,bandTop+bandHeight);
   const x=Math.round(w*v.xPercent/100),y=Math.round(h*v.yPercent/100);
   const top=y-Math.round(h*v.heightPercent/200),boxHeight=h*v.heightPercent/100,gap=Math.round(v.padding+v.titleSize*.8);
   const titleY=top+(v.titleVerticalAlign==="bottom"?boxHeight-v.titleSize-v.padding:v.titleVerticalAlign==="middle"?(boxHeight-v.titleSize)/2:v.padding);
   const fade=Math.min(v.fadeMs,Math.floor((v.endSeconds-v.startSeconds)*500));
   const common="\\an"+(v.align==="left"?4:v.align==="right"?6:5)+"\\fad("+fade+","+fade+")";
   const line=(name,yy,text)=>"Dialogue: 1,"+assTime(v.startSeconds)+","+assTime(v.endSeconds)+","+name+i+",,0,0,0,,{"+common+"\\pos("+x+","+yy+")\\alpha&H"+Math.round((100-v.opacity)*2.55).toString(16).padStart(2,"0")+" &}".replace(" &}","&}")+text.replace(/[{}\\\\]/g,"").replace(/\n/g,"\\N");
-  return [line("QuestionTitle",Math.round(titleY),v.title),line("QuestionBody",top+gap+v.textSize,v.text)];
+  return [background,titleBackground,line("QuestionTitle",Math.round(titleY),v.title),line("QuestionBody",top+gap+v.textSize,v.text)];
  }).join("\n");
  writeFileSync(file,head+style+"\n"+questionStyles+events+qEvents+"\n","utf-8");
  return file;
@@ -456,7 +466,7 @@ async function renderIntermediates(x){
  for(const {file,protectFromSilenceCuts,timelineLocked,timelineEnabled,...visual} of overlays)media.push({...visual,content:await cache.hash(file)});
  const composition="Intermediário 1 · "+format+" · B-roll, textos e legendas";
  const composed=await cache.stage("composition",composition,{
-  version:2,source:await cache.hash(preview),format,captions,media,textOverlays,questionBoxes,zooms,transitions,look,
+  version:3,source:await cache.hash(preview),format,captions,media,textOverlays,questionBoxes,zooms,transitions,look,
   area:(textOverlays.length||questionBoxes.length)?subtitleSafeArea:null,algorithm:[String(imageRenderArgs),String(motionFilter),String(writeTextOverlaysAss)]
  },first,async tmp=>{
   copyFileSync(ass,subtitles);
