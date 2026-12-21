@@ -1,0 +1,62 @@
+import {readFileSync,writeFileSync,rmSync,statSync} from "node:fs";
+import {join} from "node:path";
+import {compositionWindows,assWindowSignature,affectedItems} from "./bej-incremental-composition.mjs";
+
+export async function renderIncrementalComposition({
+ cache,run,log,preview,subtitles,phraseFile,questionBoxes,textOverlays,
+ duration,format,id,folder,tmp,assFilterArgument
+}){
+ const sourceHash=await cache.hash(preview);
+ const captions=readFileSync(subtitles,"utf8");
+ const phrases=phraseFile?readFileSync(phraseFile,"utf8"):"";
+ const windows=compositionWindows(duration,30);
+ const horizontal=id.startsWith("video-"),w=horizontal?1920:1080,h=horizontal?1080:1920;
+ const base="scale="+w+":"+h+":force_original_aspect_ratio=decrease,pad="+w+":"+h+":(ow-iw)/2:(oh-ih)/2,setsar=1";
+ let rendered=0;
+ const segments=[];
+ log("🧩 Intermediário 1: "+windows.length+" segmentos (30 segundos).");
+ for(const window of windows){
+  const label="Intermediário 1 · segmento "+(window.index+1)+"/"+windows.length;
+  const file=join(folder,".pilula-composition-segment-"+String(window.index).padStart(3,"0")+".mp4");
+  const inputs={
+   version:1,sourceHash,format,start:window.start,end:window.end,
+   captions:assWindowSignature(captions,window),
+   phrases:phraseFile?assWindowSignature(phrases,window):null,
+   questions:affectedItems(questionBoxes,window),
+   texts:affectedItems(textOverlays,window),
+   algorithm:"absolute-ass-timeline-v1",w,h
+  };
+  segments.push(await cache.stage("composition-segment-"+window.index,label,inputs,file,async target=>{
+   rendered++;
+   const filters=[base,"format=yuv420p","setpts=PTS-STARTPTS+"+window.start+"/TB",
+    "ass=videos/"+id+"/work/.pilula-legendas.ass"];
+   if(phraseFile)filters.push(assFilterArgument(phraseFile));
+   filters.push("setpts=PTS-STARTPTS");
+   await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin",
+    "-ss",String(window.start),"-t",String(window.end-window.start),"-i",preview,
+    "-map","0:v:0","-vf",filters.join(","),"-an",
+    "-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p",
+    "-r","30","-fps_mode","cfr","-movflags","+faststart",target],
+    label,null,cache,window.end-window.start);
+  },async target=>{
+   if(!statSync(target).size)throw Error("Segmento vazio: "+label);
+  }));
+ }
+ log("🧩 Reprocessados: "+rendered+"/"+windows.length+" · reutilizados: "+(windows.length-rendered)+"/"+windows.length);
+ const concatList=join(folder,".pilula-composition-segments.txt");
+ const joined=join(folder,".pilula-composition-joined.mp4");
+ try{
+  writeFileSync(concatList,segments.map(file=>"file '"+file.replace(/'/g,"'\\''")+"'").join("\n")+"\n");
+  await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin",
+   "-f","concat","-safe","0","-i",concatList,"-map","0:v:0","-c","copy","-an",joined],
+   "Intermediário 1 · montagem",null,cache,duration);
+  await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin",
+   "-i",joined,"-i",preview,"-map","0:v:0","-map","1:a:0?",
+   "-c:v","copy","-c:a","aac","-b:a","160k","-t",String(duration),
+   "-movflags","+faststart",tmp],
+   "Intermediário 1 · áudio final",null,cache,duration);
+ }finally{
+  rmSync(concatList,{force:true});
+  rmSync(joined,{force:true});
+ }
+}
