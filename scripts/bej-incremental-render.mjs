@@ -20,7 +20,7 @@ async function sourceFrameRate(file){
 }
 export async function renderIncrementalComposition({
  cache,run,log,preview,subtitles,phraseFile,questionBoxes,textOverlays,
- duration,format,id,folder,tmp,assFilterArgument
+ duration,format,id,folder,tmp,assFilterArgument,overlays=[],zooms=[],transitions={video:"",audio:""},look={},imageRenderArgs
 }){
  const sourceHash=await cache.hash(preview);
  const fps=await sourceFrameRate(preview);
@@ -29,6 +29,7 @@ export async function renderIncrementalComposition({
  const windows=compositionWindows(duration,30);
  const horizontal=id.startsWith("video-"),w=horizontal?1920:1080,h=horizontal?1080:1920;
  const base="scale="+w+":"+h+":force_original_aspect_ratio=decrease,pad="+w+":"+h+":(ow-iw)/2:(oh-ih)/2,setsar=1";
+ const mediaHashes=await Promise.all(overlays.map(item=>cache.hash(item.file)));
  let rendered=0;
  const segments=[];
  log("🧩 Intermediário 1: "+windows.length+" segmentos (30 segundos).");
@@ -41,20 +42,28 @@ export async function renderIncrementalComposition({
    phrases:phraseFile?assWindowSignature(phrases,window):null,
    questions:affectedItems(questionBoxes,window),
    texts:affectedItems(textOverlays,window),
-   algorithm:"absolute-ass-timeline-v2",fps,w,h
+   media:affectedItems(overlays,window,item=>item.startSeconds,item=>item.startSeconds+item.durationSeconds).map(item=>({item,sha256:mediaHashes[overlays.indexOf(item)]})),
+   zooms:affectedItems(zooms,window,item=>item.startSeconds,item=>item.startSeconds+item.durationSeconds),
+   transitions,look,
+   algorithm:"absolute-ass-timeline-v3",fps,w,h
   };
   await cache.stage("composition-segment-"+window.index,label,inputs,file,async target=>{
    rendered++;
-   const filters=[base,"format=yuv420p","setpts=PTS-STARTPTS+"+window.start+"/TB",
-    "ass=videos/"+id+"/work/.pilula-legendas.ass"];
-   if(phraseFile)filters.push(assFilterArgument(phraseFile));
-   filters.push("setpts=PTS-STARTPTS");
-   await run("ffmpeg",["-hide_banner","-loglevel","error","-y","-nostdin",
-    "-ss",String(window.start),"-t",String(window.end-window.start),"-i",preview,
-    "-map","0:v:0","-vf",filters.join(","),"-an",
-    "-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p",
-    "-r",fps,"-fps_mode","cfr","-movflags","+faststart",target],
-    label,null,cache,window.end-window.start);
+   const args=await imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions,duration,look,window.start);
+   // The input seeks to the segment start; overlay timestamps remain on the
+   // original clock. Segment audio is replaced by the unmodified source track.
+   const map= args.indexOf("-map");
+   if(map<0)throw Error("Mapa de vídeo não encontrado.");
+   const lastMap=args.lastIndexOf("-map");
+   if(lastMap>map)args.splice(lastMap,2);
+   const af=args.indexOf("-af");
+   if(af>=0)args.splice(af,2);
+   const ca=args.indexOf("-c:a");
+   if(ca>=0)args.splice(ca,2);
+   const ba=args.indexOf("-b:a");
+   if(ba>=0)args.splice(ba,2);
+   args.push("-an","-t",String(window.end-window.start),"-r",fps,"-fps_mode","cfr",target);
+   await run("ffmpeg",args,label,null,cache,window.end-window.start);
   },async target=>{
    if(!statSync(target).size)throw Error("Segmento vazio: "+label);
   });
