@@ -7,7 +7,8 @@ import {BrollLock,TapeButton,videoBroll} from "./BrollProperties";
 import {duplicateBroll,patchBroll} from "./brollTiming";
 import type {FinalMarks} from "./projectTracks";
 import { FinalCutEditor } from "./FinalCutEditor";
-import { extractHighlights, normalizeTimelineCuts, normalizeFinalManualCuts, toVideoProject, type VideoProject, type VideoImageOverlay, type VideoTextOverlay, type SubtitleSafeArea } from "../services/videoProject";
+import { QuestionBoxEditor } from "./QuestionBoxEditor";
+import { extractHighlights, normalizeTimelineCuts, normalizeFinalManualCuts, toVideoProject, type VideoProject, type VideoImageOverlay, type VideoTextOverlay, type VideoQuestionBox, type SubtitleSafeArea } from "../services/videoProject";
 import { type ReactNode, useId, useEffect, useMemo, useRef, useState } from "react";
 
 function CueOptions({number, children}: {number:number; children:ReactNode}) {
@@ -82,6 +83,7 @@ interface Production {
   zoomClips?:VideoProject["zoomClips"];
   imageOverlays?: VideoImageOverlay[];
   textOverlays?: VideoTextOverlay[];
+  questionBoxes?: VideoQuestionBox[];
   timelineCuts?: {startSeconds:number;endSeconds:number}[];
   edgeFades?:VideoProject["edgeFades"];
   finalMarks?:FinalMarks;
@@ -365,6 +367,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
   }
   const [brollStart,setBrollStart]=useState<number|null>(null);
   const [textOverlays, setTextOverlays] = useState<VideoTextOverlay[]>([]);
+  const [questionBoxes,setQuestionBoxes] = useState<VideoQuestionBox[]>([]);
   const [overlayPreviewMode,setOverlayPreviewMode] = useState<"composition"|"temporal">("composition");
   const [overlayPreviewSeconds,setOverlayPreviewSeconds] = useState(0);
   const [selectedOverlayIndex,setSelectedOverlayIndex] = useState<number|null>(null);
@@ -763,7 +766,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       usagePatternStart,
       usagePatternDuration,
       visualEffects,transitionClips,zoomClips,imageOverlays,
-      textOverlays,
+      textOverlays,questionBoxes,
       ...safeAreaForRender,
       timelineCuts: validCuts,
       edgeFades,finalMarks,finalManualCuts:normalizeFinalManualCuts(finalManualCuts),
@@ -801,7 +804,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     setUsagePatternStartText(formatMinutesSeconds(entry.usagePatternStart ?? 0));
     setUsagePatternDuration(entry.usagePatternDuration ?? 5);
     setVisualEffects(entry.visualEffects??[]);setTransitionClips(entry.transitionClips??[]);setZoomClips(entry.zoomClips??[]);loadBrolls(entry.imageOverlays ?? []);
-    setTextOverlays(entry.textOverlays ?? []);
+    setTextOverlays(entry.textOverlays ?? []);setQuestionBoxes(entry.questionBoxes??[]);
     setSubtitleSafeArea(entry.subtitleSafeArea ?? {preset:"legacy",bottomPercent:13});
     setTimelineCuts(entry.timelineCuts ?? []);
     setEdgeFades(entry.edgeFades);setFinalMarks(entry.finalMarks);setFinalManualCuts(entry.finalManualCuts ?? []);
@@ -883,7 +886,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       if(importedCues.some(cue=>!cue.text.trim())){setError("Há legendas importadas vazias. Revise o JSON antes de gerar.");return;}
       setGenerating(true);setTimings(null);setError("");setMessage("Renderizando diretamente com as legendas revisadas do JSON, sem Whisper...");
       try{
-        const response=await requestReviewedRender(true,{forceRender,intentionId,script,cues:importedCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,visualEffects,transitionClips,zoomClips,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,edgeFades,finalMarks,silenceSettings,silenceReview,skipSilenceCuts});
+        const response=await requestReviewedRender(true,{forceRender,intentionId,script,cues:importedCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,visualEffects,transitionClips,zoomClips,imageOverlays,textOverlays,questionBoxes,...safeAreaForRender,timelineCuts,finalManualCuts,edgeFades,finalMarks,silenceSettings,silenceReview,skipSilenceCuts});
         const result:{youtube?:{file?:string}} & {ok?:boolean;file?:string;note?:string;error?:string;summary?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização com legendas importadas.");
         if(result.youtube?.file)editingTake.recordEdit();
@@ -905,7 +908,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     try {
       const response = await fetch("http://127.0.0.1:4789/generate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ forceRender, intentionId, script, customCuts:selections.length?customCuts:"", selections, usagePattern, usagePatternStart, usagePatternDuration, visualEffects,transitionClips,zoomClips,imageOverlays, textOverlays, ...safeAreaForRender, timelineCuts, finalManualCuts, edgeFades, finalMarks, silenceSettings, reviewSubtitles,silenceReview,skipSilenceCuts })
+        body: JSON.stringify({ forceRender, intentionId, script, customCuts:selections.length?customCuts:"", selections, usagePattern, usagePatternStart, usagePatternDuration, visualEffects,transitionClips,zoomClips,imageOverlays, textOverlays,questionBoxes, ...safeAreaForRender, timelineCuts, finalManualCuts, edgeFades, finalMarks, silenceSettings, reviewSubtitles,silenceReview,skipSilenceCuts })
       });
       const result:{youtube?:{file?:string}} &  { ok?: boolean; review?: boolean; cues?: SubtitleCue[]; previewUrl?: string; error?: string; file?: string; note?: string; summary?:string;timings?: {stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null} } = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Falha na renderização.");
@@ -965,7 +968,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
     if(!subtitleCues.length)return;
     setGenerating(true);setTimings(null);setError("");setMessage("Renderizando com as legendas revisadas (sem repetir Whisper)...");
     try{
-      const response=await requestReviewedRender(editingImportedSubtitles,{forceRender,intentionId,script,cues:subtitleCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,visualEffects,transitionClips,zoomClips,imageOverlays,textOverlays,...safeAreaForRender,timelineCuts,finalManualCuts,edgeFades,finalMarks,silenceSettings,silenceReview,skipSilenceCuts});
+      const response=await requestReviewedRender(editingImportedSubtitles,{forceRender,intentionId,script,cues:subtitleCues,customCuts,usagePattern,usagePatternStart,usagePatternDuration,visualEffects,transitionClips,zoomClips,imageOverlays,textOverlays,questionBoxes,...safeAreaForRender,timelineCuts,finalManualCuts,edgeFades,finalMarks,silenceSettings,silenceReview,skipSilenceCuts});
       const result:{youtube?:{file?:string}} & {ok?:boolean;file?:string;error?:string;corrections?:string;summary?:string;timings?:{stages:{label:string;duration:string}[];total:string;renderTotal?:string;analysisTotal?:string|null}}=await response.json();
       if(!response.ok||!result.ok)throw new Error(result.error||"Falha na renderização.");
       if(result.youtube?.file)editingTake.recordEdit();
@@ -1027,7 +1030,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       ?importedSubtitleReview:subtitleCues.length?subtitleCues:importedSubtitleReview??entry?.correctedSubtitles;
     const data={
       ...entry,...identity(entry),intentionId,title:title.trim(),script,customCuts,usagePattern,usagePatternStart,
-      usagePatternLocked,usagePatternDuration,visualEffects,transitionClips,zoomClips,imageOverlays,textOverlays,subtitleSafeArea:horizontal?undefined:subtitleSafeArea,
+      usagePatternLocked,usagePatternDuration,visualEffects,transitionClips,zoomClips,imageOverlays,textOverlays,questionBoxes,subtitleSafeArea:horizontal?undefined:subtitleSafeArea,
       timelineCuts:validCuts,finalManualCuts,edgeFades,finalMarks,silenceSettings,silenceReview,skipSilenceCuts,correctedSubtitles
     };
     if(!entry||Object.entries(data).some(([key,value])=>JSON.stringify(value)!==JSON.stringify(entry[key as keyof Production]))){
@@ -1070,7 +1073,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
       setUsagePatternStartText(formatMinutesSeconds(incoming.usagePatternStart ?? 0));
       setUsagePatternDuration(incoming.usagePatternDuration ?? 5);
       setVisualEffects(incoming.visualEffects??[]);setTransitionClips(incoming.transitionClips??[]);setZoomClips(incoming.zoomClips??[]);loadBrolls(incoming.imageOverlays ?? []);
-      setTextOverlays(incoming.textOverlays ?? []);
+      setTextOverlays(incoming.textOverlays ?? []);setQuestionBoxes(incoming.questionBoxes??[]);
     setSubtitleSafeArea(incoming.subtitleSafeArea ?? {preset:"legacy",bottomPercent:13});
       setTimelineCuts(incoming.timelineCuts ?? []);
       setEdgeFades(incoming.edgeFades);setFinalMarks(incoming.finalMarks);setFinalManualCuts(incoming.finalManualCuts ?? []);
@@ -1152,7 +1155,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
               if(patch.textOverlays)setTextOverlays(patch.textOverlays);
               if(patch.imageOverlays)updateEditorImages(patch.imageOverlays);
             }}
-            project={{title,script,subtitleSafeArea,visualEffects,transitionClips,zoomClips,imageOverlays,textOverlays,usagePatternLocked,usagePattern,usagePatternStart,usagePatternDuration,
+            project={{title,script,subtitleSafeArea,visualEffects,transitionClips,zoomClips,imageOverlays,textOverlays,questionBoxes,usagePatternLocked,usagePattern,usagePatternStart,usagePatternDuration,
               correctedSubtitles:recoverCaptions?[]:visualCues,
               edgeFades,finalMarks,timelineCuts,finalManualCuts,customCuts,silenceSettings,silenceReview,skipSilenceCuts,
               cuts:relevant.find(item=>item.id===selectedId)?.cuts,
@@ -1193,7 +1196,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
         <p>{horizontal ? "Cole o roteiro do vídeo horizontal ou gere um roteiro a partir da gravação com Whisper." : "Cole a Pílula de Inglês e gere o vídeo usando a gravação na pasta da intenção."}</p>
         <label htmlFor="bej-video-existing">{horizontal ? "Produções deste vídeo" : "Produções desta intenção"}</label>
         <select id="bej-video-existing" value={selectedId} onChange={event => {
-          if (!event.target.value) { draftIdentity.current=null; resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);setImportedSubtitleReview(null);setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false);setSilenceReview(undefined); setCustomCuts(""); setUsagePatternLocked(false); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setVisualEffects([]);setTransitionClips([]);setZoomClips([]);loadBrolls([]); setTextOverlays([]); setSubtitleSafeArea({preset:"universal",bottomPercent:25}); setTimelineCuts([]); setEdgeFades(undefined);setFinalMarks(undefined);setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
+          if (!event.target.value) { draftIdentity.current=null; resetSubtitleHistory();setSubtitleCues([]);setSubtitlePreview("");setEditingImportedSubtitles(false);setImportedSubtitleReview(null);setSelectedId(""); setTitle(initialTitle); setScript(""); setSilenceSettings({...(horizontal ? HORIZONTAL_SILENCE_DEFAULTS : NEW_SILENCE_DEFAULTS)}); setSkipSilenceCuts(false);setSilenceReview(undefined); setCustomCuts(""); setUsagePatternLocked(false); setUsagePattern(""); setUsagePatternStart(0); setUsagePatternStartText("00:00"); setUsagePatternDuration(5); setVisualEffects([]);setTransitionClips([]);setZoomClips([]);loadBrolls([]); setTextOverlays([]);setQuestionBoxes([]); setSubtitleSafeArea({preset:"universal",bottomPercent:25}); setTimelineCuts([]); setEdgeFades(undefined);setFinalMarks(undefined);setFinalManualCuts([]);setProposals([]); setSelections([]); setMessage(""); }
           else choose(event.target.value);
         }} style={{ display: "block", width: "100%", marginBottom: "1rem" }}>
           <option value="">Nova produção</option>
@@ -1236,6 +1239,7 @@ export function VideoPreparation({ intentionId, initialTitle, horizontal = false
 {showSafeAreaGuide&&subtitleSafeArea.preset!=="legacy"&&<div style={{position:"absolute",top:(subtitleSafeArea.topPercent??10)+"%",left:(subtitleSafeArea.leftPercent??5)+"%",right:(subtitleSafeArea.rightPercent??20)+"%",bottom:subtitleSafeArea.bottomPercent+"%",border:"1px dashed #67ffdc",boxShadow:"0 0 0 400px #e1464659"}}/>}
 <div style={{position:"absolute",bottom:(subtitleSafeArea.bottomPercent+2)+"%",left:(subtitleSafeArea.leftPercent??5)+"%",right:(subtitleSafeArea.rightPercent??20)+"%",textAlign:"center",color:"white",fontWeight:700,fontSize:"11px",textShadow:"0 1px 3px black"}}>Legenda de exemplo</div></div>
 <small>Medidas aproximadas e ajustáveis. A margem afeta legendas renderizadas, não cortes nem áudio.</small></section></details>}
+        <QuestionBoxEditor items={questionBoxes} onChange={setQuestionBoxes} horizontal={horizontal}/>
         <details className="bej-studio-fold"><summary><span>📝 Frases sobrepostas</span><svg className="bej-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><section aria-label="Frases sobrepostas" style={{margin:"1rem 0",padding:"1rem",border:"1px solid #888",borderRadius:"8px"}}>
           <h3>📝 Frases sobrepostas · {horizontal ? "16:9" : "9:16"}</h3>
           <p>Todas as frases usam o tempo da gravação original. Os cortes também removem as partes das frases nesses intervalos. Alterar o início manualmente desfaz a associação.</p>
