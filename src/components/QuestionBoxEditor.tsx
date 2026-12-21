@@ -1,3 +1,4 @@
+import {useState} from "react";
 import type {VideoQuestionBox} from "../services/videoProject";
 import {QUESTION_BOX_PRESETS} from "../../scripts/bej-question-boxes.mjs";
 type Props={items:VideoQuestionBox[];onChange:(items:VideoQuestionBox[])=>void;horizontal:boolean};
@@ -7,12 +8,20 @@ function create(preset:typeof presets[number]):VideoQuestionBox{
  return {id:crypto.randomUUID(),preset,title:"PERGUNTA DO DIA",text:"Como você diria isso em inglês?",startSeconds:0,endSeconds:5,xPercent:50,yPercent:50,widthPercent:70,heightPercent:25,fadeMs:200,locked:false,backgroundColor:p.backgroundColor,titleColor:p.titleColor,textColor:p.textColor,borderColor:p.borderColor,borderWidth:p.borderWidth,radius:p.radius,opacity:p.opacity,titleSize:p.titleSize,textSize:p.textSize,padding:p.padding,align:p.align as VideoQuestionBox["align"]};
 }
 export function QuestionBoxEditor({items,onChange,horizontal}:Props){
+ const [previewSeconds,setPreviewSeconds]=useState(0);
  const patch=(i:number,v:Partial<VideoQuestionBox>)=>onChange(items.map((item,j)=>i===j?{...item,...v}:item));
  const num=(i:number,key:keyof VideoQuestionBox,value:string)=>patch(i,{[key]:Number(value)} as Partial<VideoQuestionBox>);
  return <details className="bej-studio-fold"><summary>❓ Caixinhas · {horizontal?"16:9":"9:16"}</summary>
  <section style={{padding:"1rem",display:"grid",gap:"1rem"}}>
  <p>Escolha um modelo e personalize título, texto, posição, duração e aparência. As caixinhas são elementos visuais do vídeo, não formulários interativos.</p>
  <div style={{display:"flex",flexWrap:"wrap",gap:8}}>{presets.map(p=><button type="button" key={p} disabled={items.length>=50} onClick={()=>onChange([...items,create(p)])}>+ {QUESTION_BOX_PRESETS[p].label}</button>)}</div>
+ <div style={{display:"grid",gap:8}}>
+ <label>Prévia temporal · {previewSeconds.toFixed(1)}s<input type="range" min={0} max={Math.max(10,...items.map(item=>item.endSeconds))} step={0.1} value={previewSeconds} onChange={e=>setPreviewSeconds(Number(e.target.value))}/></label>
+ <div style={{position:"relative",aspectRatio:horizontal?"16 / 9":"9 / 16",width:"min(100%, 420px)",background:"#111827",border:"1px solid #64748b",overflow:"hidden",margin:"auto"}}>
+ {items.filter(item=>previewSeconds>=item.startSeconds&&previewSeconds<item.endSeconds).map(item=><div key={item.id} style={{position:"absolute",left:`${Math.max(0,Math.min(100-item.widthPercent,item.xPercent-item.widthPercent/2))}%`,top:`${Math.max(0,Math.min(100-item.heightPercent,item.yPercent-item.heightPercent/2))}%`,width:`${item.widthPercent}%`,height:`${item.heightPercent}%`,boxSizing:"border-box",overflow:"hidden",background:item.backgroundColor,color:item.textColor,opacity:item.opacity/100,border:`${item.borderWidth}px solid ${item.borderColor}`,borderRadius:item.radius/2,padding:"2%",textAlign:item.align}}>
+ <strong style={{color:item.titleColor,display:"block",fontSize:"clamp(9px,1.5vw,18px)"}}>{item.title}</strong>
+ <span style={{whiteSpace:"pre-wrap",fontSize:"clamp(9px,1.7vw,20px)"}}>{item.text}</span></div>)}
+ </div><small>Prévia esquemática de posição e tempo. A renderização final deve ser conferida no MP4.</small></div>
  {items.map((box,i)=><details key={box.id} style={{border:"1px solid #64748b",padding:12,borderRadius:10}}><summary>{i+1}. {box.title||"Sem título"} · {box.preset}</summary>
  <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))",gap:10,marginTop:12}}>
  <label>Modelo<select value={box.preset} disabled={box.locked} onChange={e=>{const p=e.target.value as typeof presets[number];patch(i,{...create(p),id:box.id,title:box.title,text:box.text,startSeconds:box.startSeconds,endSeconds:box.endSeconds});}}>{presets.map(p=><option key={p} value={p}>{QUESTION_BOX_PRESETS[p].label}</option>)}</select></label>
