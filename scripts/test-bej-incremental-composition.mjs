@@ -29,3 +29,15 @@ test("ASS signatures ignore dialogue outside the interval",()=>{
  assert.equal(first.events.length,1);
  assert.notDeepEqual(first,assWindowSignature(head+a.replace("Primeira","Mudou")+"\n"+b,window));
 });
+
+test("changing a question style outside the segment does not invalidate it",()=>{
+ const header="[Script Info]\\n[V4+ Styles]\\nFormat: Name, Fontname, Fontsize\\n";
+ const styleA="Style: QuestionTitle0,Arial,40\\n";
+ const styleB="Style: QuestionTitle1,Arial,50\\n";
+ const event="Dialogue: 1,0:00:05.00,0:00:08.00,QuestionTitle0,,0,0,0,,Hello";
+ const first=assWindowSignature(header+styleA+styleB+event,{start:0,end:30});
+ const second=assWindowSignature(header+styleA+styleB.replace("50","70")+event,{start:0,end:30});
+ assert.deepEqual(first,second);
+ const changed=assWindowSignature(header+styleA.replace("40","60")+styleB+event,{start:0,end:30});
+ assert.notDeepEqual(first,changed);
+});
