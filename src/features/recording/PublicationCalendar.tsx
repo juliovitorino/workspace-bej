@@ -64,6 +64,22 @@ export function linkedMilestones(item:Script, linked:Takes, today:string) {
   return result;
 }
 
+
+// Validate the production workflow before accepting a manual milestone.
+// Existing historical records are never rewritten by this check.
+export function missingPrerequisite(code:"G"|"E"|"A"|"Y"|"I"|"T",item:Script,linked:Takes):string|undefined {
+  if (!item.scheduled) return "P — Planejado (informe a previsão de publicação)";
+  if (!item.text.trim()) return "R — Roteiro (preencha o texto)";
+  if (code==="G") return;
+  const recorded=!!(item.manualRecordedAt!==undefined || item.manualRecordedOn || linked.some(t=>t.started));
+  if (!recorded) return "G — Gravado";
+  if (code==="E") return;
+  const edited=!!(item.manualEditedAt!==undefined || item.manualEditedOn || linked.some(t=>t.editedAt!==undefined));
+  if (!edited) return "E — Editado";
+  if (code==="A") return;
+  if (item.approvedAt===undefined) return "A — Aprovado para upload";
+}
+
 function published(marks:Milestones) {
   return !!(marks.Y || marks.I || marks.T);
 }
@@ -214,6 +230,11 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
         setNotice(label+" já registrada em "+existing+".");
         return;
       }
+      const missing=missingPrerequisite(code,item,current.filter(t=>belongsTo(t,item)));
+      if (missing) {
+        setNotice("Não é possível registrar "+label+". Etapa obrigatória pendente: "+missing+".");
+        return;
+      }
       const patch = code==="G" ? {manualRecordedAt:now} : code==="E" ? {manualEditedAt:now} : code==="A" ? {approvedAt:now} : code==="Y" ? {youtubePublishedAt:now} : code==="I" ? {instagramPublishedAt:now} : {tiktokPublishedAt:now};
       await updateItem(item,patch);
       setNotice(label+" registrada em "+new Date(now).toLocaleString("pt-BR")+" · "+item.title);
@@ -254,7 +275,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
         </button>)}
     </div>
     {historyError || !takes ? <p role="status">{historyError?"Histórico indisponível":"Carregando histórico…"}</p> : null}
-    <p role="status">{notice || "Arraste para hoje ou uma data futura. Um clique seleciona, dois abrem. G registra gravação, E registra edição e A aprova para upload; Y, I e T registram publicação com data e hora atuais. Publicações com Y, I ou T ficam bloqueadas para arraste."}</p>
+    <p role="status">{notice || "Arraste para hoje ou uma data futura. Um clique seleciona, dois abrem. Sequência obrigatória: P → R → G → E → A → Y/I/T. G registra gravação, E registra edição e A aprova para upload; Y, I e T registram publicação com data e hora atuais. Publicações com Y, I ou T ficam bloqueadas para arraste."}</p>
     <div className="rs-plan-grid">
       {weekdays.map(day=><strong key={day}>{day}</strong>)}
       {Array.from({length:days},(_,i)=>{
