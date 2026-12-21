@@ -1,4 +1,4 @@
-export type ScriptContent = { revision?: number; scheduled?: string; manualRecordedOn?: string; manualEditedOn?: string; approvedAt?: number; title: string; text: string; wpm: number; referenceId?: string; referenceUuid?: string };
+export type ScriptContent = { revision?: number; scheduled?: string; manualRecordedOn?: string; manualEditedOn?: string; approvedAt?: number; youtubePublishedAt?: number; instagramPublishedAt?: number; tiktokPublishedAt?: number; title: string; text: string; wpm: number; referenceId?: string; referenceUuid?: string };
 export type Script = ScriptContent & { id: number; uid?:string; created?: number; clocks?: Partial<Record<"text", number>>; updated: number };
 export const defaultWpm = 130;
 
@@ -27,11 +27,11 @@ export function referenceFrom(value: string): string | undefined {
   if (id.endsWith("-"+uuid) || id.startsWith("video-"+uuid+"-")) return uuid;
 }
 
-export function scriptContent({title,text,wpm,revision,scheduled,manualRecordedOn,manualEditedOn,approvedAt,referenceId,referenceUuid}:ScriptContent):ScriptContent {
+export function scriptContent({title,text,wpm,revision,scheduled,manualRecordedOn,manualEditedOn,approvedAt,youtubePublishedAt,instagramPublishedAt,tiktokPublishedAt,referenceId,referenceUuid}:ScriptContent):ScriptContent {
   const id=referenceId?.trim();
   const uuid=id ? referenceFrom(id) : referenceUuid?.toLowerCase();
   return {title:title.trim(),text,wpm,...(revision?{revision}:{}),...(scheduled?{scheduled}:{}),
-    ...(manualRecordedOn?{manualRecordedOn}:{}),...(manualEditedOn?{manualEditedOn}:{}),...(approvedAt!==undefined?{approvedAt}:{}),
+    ...(manualRecordedOn?{manualRecordedOn}:{}),...(manualEditedOn?{manualEditedOn}:{}),...(approvedAt!==undefined?{approvedAt}:{}),...(youtubePublishedAt!==undefined?{youtubePublishedAt}:{}),...(instagramPublishedAt!==undefined?{instagramPublishedAt}:{}),...(tiktokPublishedAt!==undefined?{tiktokPublishedAt}:{}),
     ...(id?{referenceId:id}:{}),...(uuid?{referenceUuid:uuid}:{})};
 }
 
@@ -42,7 +42,7 @@ export function validScript(value: unknown): value is ScriptContent {
     [item.scheduled,item.manualRecordedOn,item.manualEditedOn].every(day=>day===undefined ||
       (typeof day==="string" && /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(Date.parse(day)) &&
         new Date(day).toISOString().slice(0,10)===day)) &&
-    (item.approvedAt===undefined || (typeof item.approvedAt==="number" && Number.isSafeInteger(item.approvedAt) && item.approvedAt>=0 && item.approvedAt<=8640000000000000)) &&
+    [item.approvedAt,item.youtubePublishedAt,item.instagramPublishedAt,item.tiktokPublishedAt].every(value=>value===undefined || (typeof value==="number" && Number.isSafeInteger(value) && value>=0 && value<=8640000000000000)) &&
     (item.referenceUuid===undefined || (typeof item.referenceUuid==="string" && uuidPattern.test(item.referenceUuid))) &&
     (item.referenceId===undefined || (typeof item.referenceId==="string" &&
       !!item.referenceId.trim() && (item.referenceUuid===undefined ||
