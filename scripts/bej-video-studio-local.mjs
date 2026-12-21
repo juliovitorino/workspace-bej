@@ -666,7 +666,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
  const base="scale="+canvasW+":"+canvasH+":force_original_aspect_ratio=decrease,pad="+canvasW+":"+canvasH+":(ow-iw)/2:(oh-ih)/2,setsar=1"+(segmentStart?",setpts=PTS-STARTPTS+"+segmentStart+"/TB":"");
  const captions=(look.media?look.media+",":"")+"ass=videos/"+intentionId+"/work/.pilula-legendas.ass"+(phraseFile?","+assFilterArgument(phraseFile):"");
  if(overlays.length===0&&!transitions.video){
-  args.push("-vf",base+",format=yuv420p"+camera+","+captions+suffix(look.frame),"-map","0:v:0");
+  args.push("-vf",base+",format=yuv420p"+camera+","+captions+suffix(look.frame)+(segmentStart?",setpts=PTS-STARTPTS":""),"-map","0:v:0");
  }else{
   // Composite first, then burn subtitles so split-screen panels cannot hide them.
   const filters=["[0:v]"+base+",format=yuv420p"+camera+"[v0]"];
@@ -766,7 +766,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
     current="ov"+i;
    }
   }
-  filters.push("["+current+"]"+captions+",format=yuv420p"+transitions.video+suffix(look.frame)+"[final]");
+  filters.push("["+current+"]"+captions+",format=yuv420p"+transitions.video+suffix(look.frame)+(segmentStart?",setpts=PTS-STARTPTS":"")+"[final]");
   if(sounds.length){
    // Match the video loop clock. Keep narration at the lowest requested level during overlaps.
    let level="1";
