@@ -536,12 +536,13 @@ async function renderIntermediates(x){
   }else log("⚠️ Composição sem caixinhas: nenhum arquivo .pilula-frases.ass será gerado.");
   // Incremental rendering is safe for independent ASS layers. Temporal media
   // effects, B-roll and zoom still use the original full-length composition.
-  const incremental=duration>=40&&!overlays.length&&!zooms.length&&
-   !transitions.video&&!transitions.audio&&!look.recording&&!look.media&&!look.frame;
+  const incremental=duration>=40&&!transitions.audio&&
+   overlays.every(item=>item.audioMuted!==false);
   if(incremental){
    await renderIncrementalComposition({
     cache,run,log,preview,subtitles,phraseFile,questionBoxes,textOverlays,
-    duration,format,id,folder,tmp,assFilterArgument
+    duration,format,id,folder,tmp,assFilterArgument,
+    overlays,zooms,transitions,look,imageRenderArgs
    });
   }else{
    log("🧩 Composição integral de segurança (mídias, efeitos, transições ou vídeo curto).");
@@ -648,13 +649,13 @@ function hasAudio(file){
  });
 }
 
-async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transitions,duration,look){
+async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transitions,duration,look,segmentStart=0){
  const suffix=filter=>filter?","+filter:"";
  const camera=zooms.map(z=>motionFilter(z,true)).join("")+suffix(look.recording);
- const args=["-hide_banner","-loglevel","error","-y","-nostdin","-i",source];
+ const args=["-hide_banner","-loglevel","error","-y","-nostdin",...(segmentStart?["-ss",String(segmentStart)]:[]),"-i",source];
  const horizontal=intentionId.startsWith("video-");
  const canvasW=horizontal?1920:1080,canvasH=horizontal?1080:1920;
- const base="scale="+canvasW+":"+canvasH+":force_original_aspect_ratio=decrease,pad="+canvasW+":"+canvasH+":(ow-iw)/2:(oh-ih)/2,setsar=1";
+ const base="scale="+canvasW+":"+canvasH+":force_original_aspect_ratio=decrease,pad="+canvasW+":"+canvasH+":(ow-iw)/2:(oh-ih)/2,setsar=1"+(segmentStart?",setpts=PTS-STARTPTS+"+segmentStart+"/TB":"");
  const captions=(look.media?look.media+",":"")+"ass=videos/"+intentionId+"/work/.pilula-legendas.ass"+(phraseFile?","+assFilterArgument(phraseFile):"");
  if(overlays.length===0&&!transitions.video){
   args.push("-vf",base+",format=yuv420p"+camera+","+captions+suffix(look.frame),"-map","0:v:0");
