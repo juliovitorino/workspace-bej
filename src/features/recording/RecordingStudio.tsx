@@ -1,5 +1,5 @@
 import {useTextCopy} from "../../components/useTextCopy";
-import {PublicationCalendar, todayKey, discardReasons, VersionLabel, linkedMilestones, MilestoneBadges} from "./PublicationCalendar";
+import {PublicationCalendar, todayKey, discardReasons, VersionLabel, linkedMilestones, missingPrerequisite, MilestoneBadges} from "./PublicationCalendar";
 import {RecoveryDialog} from "./RecoveryDialog";
 import {TakeHistory,listTakes,belongsTo} from "./TakeHistory";
 import {CameraPreview} from "./CameraPreview";
@@ -144,6 +144,23 @@ function Editor({original,close,save,focusReference}:{focusReference:boolean;ori
       if (original && scheduled && scheduled!==original.scheduled && scheduled<todayKey(new Date())) {
         setError("Para reagendar, escolha hoje ou uma data futura.");
         return;
+      }
+      if (draft.approvedAt!==undefined && draft.approvedAt!==original?.approvedAt) {
+        if (!original) {
+          setError("Cadastre o roteiro antes de aprová-lo. É necessário concluir G e E.");
+          return;
+        }
+        try {
+          const linked=(await listTakes()).filter(t=>belongsTo(t,original));
+          const missing=missingPrerequisite("A",{...original,...draft},linked);
+          if (missing) {
+            setError("Não é possível aprovar para upload. Etapa obrigatória pendente: "+missing+".");
+            return;
+          }
+        } catch {
+          setError("Não foi possível verificar o histórico de gravação e edição. Tente novamente.");
+          return;
+        }
       }
       setSaving(true);
       try {await save(draft);close();}
