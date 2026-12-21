@@ -1,0 +1,220 @@
+{
+  "schemaVersion": "1.0.0",
+  "module": "small-talk",
+  "locale": "en-US",
+  "topicId": "new-years-resolutions",
+  "title": "New Year's Resolutions",
+  "description": "Natural conversations about the past year, personal goals, habits, motivation, and meaningful changes for the year ahead.",
+  "items": [
+    {
+      "id": "9f7e26c0-4c15-4bb0-8a31-000000000001",
+      "type": "question-answer",
+      "order": 1,
+      "enabled": true,
+      "level": null,
+      "question": {
+        "text": "How do you usually celebrate the New Year?",
+        "audio": null
+      },
+      "context": null,
+      "followUps": [],
+      "linkedIntentionIds": [],
+      "tags": [],
+      "source": {
+        "document": "BEJ catalog: public/small-talk/en-US/topics/new-years-resolutions.json",
+        "section": "New Year's Resolutions (catalog entry)",
+        "paragraphIndex": 1
+      },
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "9f7e26c0-4c15-4bb0-8a31-000000000002",
+      "type": "question-answer",
+      "order": 2,
+      "enabled": true,
+      "level": null,
+      "question": {
+        "text": "What's something you really enjoyed about this year?",
+        "audio": null
+      },
+      "context": null,
+      "followUps": [],
+      "linkedIntentionIds": [],
+      "tags": [],
+      "source": {
+        "document": "BEJ catalog: public/small-talk/en-US/topics/new-years-resolutions.json",
+        "section": "New Year's Resolutions (catalog entry)",
+        "paragraphIndex": 2
+      },
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "9f7e26c0-4c15-4bb0-8a31-000000000003",
+      "type": "question-answer",
+      "order": 3,
+      "enabled": true,
+      "level": null,
+      "question": {
+        "text": "Do you usually make New Year's resolutions, and what inspires you to make them?",
+        "audio": null
+      },
+      "context": null,
+      "followUps": [],
+      "linkedIntentionIds": [],
+      "tags": [],
+      "source": {
+        "document": "BEJ catalog: public/small-talk/en-US/topics/new-years-resolutions.json",
+        "section": "New Year's Resolutions (catalog entry)",
+        "paragraphIndex": 3
+      },
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "9f7e26c0-4c15-4bb0-8a31-000000000004",
+      "type": "question-answer",
+      "order": 4,
+      "enabled": true,
+      "level": null,
+      "question": {
+        "text": "What's one thing you'd like to learn or improve next year?",
+        "audio": null
+      },
+      "context": null,
+      "followUps": [],
+      "linkedIntentionIds": [],
+      "tags": [],
+      "source": {
+        "document": "BEJ catalog: public/small-talk/en-US/topics/new-years-resolutions.json",
+        "section": "New Year's Resolutions (catalog entry)",
+        "paragraphIndex": 4
+      },
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "9f7e26c0-4c15-4bb0-8a31-000000000005",
+      "type": "question-answer",
+      "order": 5,
+      "enabled": true,
+      "level": null,
+      "question": {
+        "text": "Which habit would you like to build or change, and why?",
+        "audio": null
+      },
+      "context": null,
+      "followUps": [],
+      "linkedIntentionIds": [],
+      "tags": [],
+      "source": {
+        "document": "BEJ catalog: public/small-talk/en-US/topics/new-years-resolutions.json",
+        "section": "New Year's Resolutions (catalog entry)",
+        "paragraphIndex": 5
+      },
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "9f7e26c0-4c15-4bb0-8a31-000000000006",
+      "type": "question-answer",
+      "order": 6,
+      "enabled": true,
+      "level": null,
+      "question": {
+        "text": "What goal are you most excited about for the coming year?",
+        "audio": null
+      },
+      "context": null,
+      "followUps": [],
+      "linkedIntentionIds": [],
+      "tags": [],
+      "source": {
+        "document": "BEJ catalog: public/small-talk/en-US/topics/new-years-resolutions.json",
+        "section": "New Year's Resolutions (catalog entry)",
+        "paragraphIndex": 6
+      },
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "9f7e26c0-4c15-4bb0-8a31-000000000007",
+      "type": "question-answer",
+      "order": 7,
+      "enabled": true,
+      "level": null,
+      "question": {
+        "text": "Can you tell me about a goal you achieved in the past and what helped you succeed?",
+        "audio": null
+      },
+      "context": null,
+      "followUps": [],
+      "linkedIntentionIds": [],
+      "tags": [],
+      "source": {
+        "document": "BEJ catalog: public/small-talk/en-US/topics/new-years-resolutions.json",
+        "section": "New Year's Resolutions (catalog entry)",
+        "paragraphIndex": 7
+      },
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "9f7e26c0-4c15-4bb0-8a31-000000000008",
+      "type": "question-answer",
+      "order": 8,
+      "enabled": true,
+      "level": null,
+      "question": {
+        "text": "What usually makes it difficult for people to stick to their New Year's resolutions?",
+        "audio": null
+      },
+      "context": null,
+      "followUps": [],
+      "linkedIntentionIds": [],
+      "tags": [],
+      "source": {
+        "document": "BEJ catalog: public/small-talk/en-US/topics/new-years-resolutions.json",
+        "section": "New Year's Resolutions (catalog entry)",
+        "paragraphIndex": 8
+      },
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "9f7e26c0-4c15-4bb0-8a31-000000000009",
+      "type": "question-answer",
+      "order": 9,
+      "enabled": true,
+      "level": null,
+      "question": {
+        "text": "How have your priorities or dreams changed over the past few years?",
+        "audio": null
+      },
+      "context": null,
+      "followUps": [],
+      "linkedIntentionIds": [],
+      "tags": [],
+      "source": {
+        "document": "BEJ catalog: public/small-talk/en-US/topics/new-years-resolutions.json",
+        "section": "New Year's Resolutions (catalog entry)",
+        "paragraphIndex": 9
+      },
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "9f7e26c0-4c15-4bb0-8a31-000000000010",
+      "type": "question-answer",
+      "order": 10,
+      "enabled": true,
+      "level": null,
+      "question": {
+        "text": "If you could make one meaningful change in your life next year, what would it be, and why does it matter to you?",
+        "audio": null
+      },
+      "context": null,
+      "followUps": [],
+      "linkedIntentionIds": [],
+      "tags": [],
+      "source": {
+        "document": "BEJ catalog: public/small-talk/en-US/topics/new-years-resolutions.json",
+        "section": "New Year's Resolutions (catalog entry)",
+        "paragraphIndex": 10
+      },
+      "reviewStatus": "pending"
+    }
+  ]
+}
