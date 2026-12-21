@@ -364,6 +364,12 @@
       "order": 59,
       "enabled": true,
       "sourceTitle": "Indonesia"
+    },
+    {
+      "id": "new-years-resolutions",
+      "order": 60,
+      "enabled": true,
+      "sourceTitle": "New Year's Resolutions"
     }
   ],
   "importStatus": "staging-review-required"
