@@ -151,7 +151,7 @@ function writeTextOverlaysAss(id,items,area,duration,questionBoxes=[]){
   const top=y-Math.round(h*v.heightPercent/200),gap=Math.round(v.padding+v.titleSize*.8);
   const fade=Math.min(v.fadeMs,Math.floor((v.endSeconds-v.startSeconds)*500));
   const common="\\an"+(v.align==="left"?4:v.align==="right"?6:5)+"\\fad("+fade+","+fade+")";
-  const line=(name,yy,text)=>"Dialogue: 1,"+assTime(v.startSeconds)+","+assTime(v.endSeconds)+","+name+i+",,0,0,0,,{"+common+"\\pos("+x+","+yy+")\\\\alpha&H"+Math.round((100-v.opacity)*2.55).toString(16).padStart(2,"0")+" &}".replace(" &}","&}")+text.replace(/[{}\\\\]/g,"").replace(/\n/g,"\\N");
+  const line=(name,yy,text)=>"Dialogue: 1,"+assTime(v.startSeconds)+","+assTime(v.endSeconds)+","+name+i+",,0,0,0,,{"+common+"\\pos("+x+","+yy+")\\alpha&H"+Math.round((100-v.opacity)*2.55).toString(16).padStart(2,"0")+" &}".replace(" &}","&}")+text.replace(/[{}\\\\]/g,"").replace(/\n/g,"\\N");
   return [line("QuestionTitle",top+v.titleSize,v.title),line("QuestionBody",top+gap+v.textSize,v.text)];
  }).join("\n");
  writeFileSync(file,head+style+"\n"+questionStyles+events+qEvents+"\n","utf-8");
