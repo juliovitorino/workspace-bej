@@ -68,7 +68,7 @@ export function linkedMilestones(item:Script, linked:Takes, today:string) {
 // Validate the production workflow before accepting a manual milestone.
 // Existing historical records are never rewritten by this check.
 export function missingPrerequisite(code:"G"|"E"|"A"|"Y"|"I"|"T",item:Script,linked:Takes):string|undefined {
-  if (!item.scheduled) return "P — Planejado (informe a previsão de publicação)";
+  // P is established by creating the script, even without a scheduled date.
   if (!item.text.trim()) return "R — Roteiro (preencha o texto)";
   if (code==="G") return;
   const recorded=!!(item.manualRecordedAt!==undefined || item.manualRecordedOn || linked.some(t=>t.started));
