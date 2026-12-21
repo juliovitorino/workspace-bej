@@ -17,6 +17,7 @@ import { Speaker,videoBroll,Field,BrollProperties,BrollLock,TapeButton,LockIcon 
 import {EffectProperties} from "./EffectProperties";
 import {validateEffects,type VisualEffect} from "../../scripts/bej-effects.mjs";
 import {PhraseProperties} from "./PhraseProperties";
+import {QuestionBoxFields} from "./QuestionBoxEditor";
 import { duplicateBroll,copyPhrase,retimePhrase,ms,patchBroll,dragCue,dragTiming,validTiming,type Grip } from "./brollTiming";
 import type { VideoImageOverlay } from "../services/videoProject";
 import { CompositionPreview } from "./CompositionPreview";
@@ -1388,14 +1389,13 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
         {!batch.size&&active&&<>{active.cue===undefined&&<strong style={{color:active.color??tracks[active.track][1]}}>{tracks[active.track][0]}</strong>}
           {timeLock(active)}
           {active.question!==undefined&&questions[active.question]?<section className="fc-properties fc-cue">
-            <strong>❓ {questions[active.question].title}</strong>
-            <label>Título<input value={questions[active.question].title} disabled={questions[active.question].locked} onChange={e=>changeQuestion(active.question!,{title:e.target.value})}/></label>
-            <label>Texto<textarea value={questions[active.question].text} disabled={questions[active.question].locked} onChange={e=>changeQuestion(active.question!,{text:e.target.value})}/></label>
-            <label>Início (segundos)<input type="number" min={0} max={duration} step={0.01} disabled={questions[active.question].locked} value={questions[active.question].startSeconds} onChange={e=>{const startSeconds=Number(e.target.value);if(startSeconds>=0&&startSeconds<questions[active.question!].endSeconds)changeQuestion(active.question!,{startSeconds});}}/></label>
-            <label>Fim (segundos)<input type="number" min={0} max={duration} step={0.01} disabled={questions[active.question].locked} value={questions[active.question].endSeconds} onChange={e=>{const endSeconds=Number(e.target.value);if(endSeconds<=duration&&endSeconds>questions[active.question!].startSeconds)changeQuestion(active.question!,{endSeconds});}}/></label>
-            <button onClick={()=>{const q=questions[active.question!];if(questions.length>=50)return notify("Máximo de 50 caixinhas.");if(q.endSeconds+(q.endSeconds-q.startSeconds)>duration)return notify("Não há espaço para duplicar ao final do vídeo.");review({questionBoxes:[...questions,{...q,id:crypto.randomUUID(),startSeconds:Math.min(duration-(q.endSeconds-q.startSeconds),q.endSeconds),endSeconds:Math.min(duration,q.endSeconds+(q.endSeconds-q.startSeconds))}]});}}>Duplicar</button>
-            <button onClick={()=>review({questionBoxes:questions.filter((_,i)=>i!==active.question)})}>Excluir</button>
-            <small>Para editar cores, fontes e estilo, utilize o painel Caixinhas do Studio.</small>
+            <strong>❓ Caixinha · Propriedades completas</strong>
+            <QuestionBoxFields box={questions[active.question]} onChange={next=>changeQuestion(active.question!,next)}/>
+            <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+              <button type="button" onClick={()=>changeQuestion(active.question!,{locked:!questions[active.question!].locked})}>{questions[active.question].locked?"Destravar":"Travar"}</button>
+              <button type="button" disabled={questions.length>=50||questions[active.question].endSeconds*2-questions[active.question].startSeconds>duration} onClick={()=>{const q=questions[active.question!];const length=q.endSeconds-q.startSeconds;review({questionBoxes:[...questions,{...q,id:crypto.randomUUID(),startSeconds:q.endSeconds,endSeconds:q.endSeconds+length}]});}}>Duplicar</button>
+              <button type="button" onClick={()=>review({questionBoxes:questions.filter((_,i)=>i!==active.question)})}>Excluir</button>
+            </div>
           </section>:active.phrase!==undefined&&phrases[active.phrase]?<PhraseProperties key={"phrase-"+active.phrase}
             item={phrases[active.phrase]} duration={duration} notify={notify}
             change={(v,group)=>changePhrase(active.phrase!,v,group)}
