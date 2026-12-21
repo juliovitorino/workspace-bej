@@ -99,3 +99,12 @@ test("manual A upload approval preserves exact date and time in JSON",()=>{
   assert.equal(validScript({...script,approvedAt:invalid}),false);
  assert.equal(validScript({...script,approvedAt}),true);
 });
+
+test("Y I T publication timestamps survive export and reject invalid values",()=>{
+ const published={...script,youtubePublishedAt:1797876000000,instagramPublishedAt:1797876300000,tiktokPublishedAt:1797876600000};
+ assert.deepEqual(parseScripts("publicacoes.json",serialize([published])),[published]);
+ for(const key of ["youtubePublishedAt","instagramPublishedAt","tiktokPublishedAt"]){
+  assert.equal(validScript({...published,[key]:"2026-12-21"}),false);
+  assert.equal(validScript({...published,[key]:-1}),false);
+ }
+});
