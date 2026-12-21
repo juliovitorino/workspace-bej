@@ -102,7 +102,7 @@ export function todayKey(now:Date) {
 }
 
 export function PublicationCalendar({items,takes,historyError,close,edit,updateItem,refreshHistory}:{
-  updateItem: (item:Script,patch:Pick<Script,"scheduled"|"manualRecordedOn"|"manualEditedOn"|"approvedAt"|"youtubePublishedAt"|"instagramPublishedAt"|"tiktokPublishedAt">)=>Promise<void>;
+  updateItem: (item:Script,patch:Partial<Pick<Script,"scheduled"|"manualRecordedOn"|"manualEditedOn"|"approvedAt"|"youtubePublishedAt"|"instagramPublishedAt"|"tiktokPublishedAt">>)=>Promise<void>;
   refreshHistory: (takes:Takes)=>void;
   takes: Takes | undefined;
   historyError: boolean;
