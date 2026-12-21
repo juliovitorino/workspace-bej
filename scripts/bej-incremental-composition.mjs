@@ -14,16 +14,29 @@ export function overlapsWindow(start,end,window){
 }
 export function assWindowSignature(ass,window){
  const lines=ass.split(/\r?\n/);
- const header=lines.filter(line=>!/^Dialogue:/.test(line));
+ const parse=s=>{
+  const match=/^(\d+):(\d+):(\d+)\.(\d+)$/.exec(s?.trim()??"");
+  return match?Number(match[1])*3600+Number(match[2])*60+Number(match[3])+Number(match[4])/100:NaN;
+ };
+ const styles=new Map(lines.filter(line=>/^Style:/.test(line)).map(line=>{
+  const value=line.slice(6).trim();
+  const comma=value.indexOf(",");
+  return [value.slice(0,comma),value.slice(comma+1)];
+ }));
  const events=lines.filter(line=>{
   if(!/^Dialogue:/.test(line))return false;
   const fields=line.split(",");
-  const parse=s=>{
-   const match=/^(\d+):(\d+):(\d+)\.(\d+)$/.exec(s?.trim()??"");
-   return match?Number(match[1])*3600+Number(match[2])*60+Number(match[3])+Number(match[4])/100:NaN;
-  };
   return overlapsWindow(parse(fields[1]),parse(fields[2]),window);
+ }).map(line=>{
+  // Normalize style names to their effective definitions. Adding a question
+  // elsewhere renumbers QuestionTitleN/QuestionBodyN but should not invalidate
+  // unrelated segments.
+  const fields=line.split(",");
+  const style=fields[3];
+  if(styles.has(style))fields[3]="style:"+styles.get(style);
+  return fields.join(",");
  });
+ const header=lines.filter(line=>!/^Dialogue:|^Style:/.test(line));
  return {header,events};
 }
 export function affectedItems(items,window,getStart=item=>item.startSeconds,getEnd=item=>item.endSeconds){
