@@ -542,7 +542,7 @@ async function renderIntermediates(x){
    await renderIncrementalComposition({
     cache,run,log,preview,subtitles,phraseFile,questionBoxes,textOverlays,
     duration,format,id,folder,tmp,assFilterArgument,
-    overlays,zooms,transitions,look,imageRenderArgs
+    overlays,zooms,transitions,look,imageRenderArgs,visualEffects,transitionClips
    });
   }else{
    log("🧩 Composição integral de segurança (mídias, efeitos, transições ou vídeo curto).");
@@ -722,7 +722,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
      const mediaX=item.splitPosition==="right"?presenterWidth:0;
      const presenterX=item.splitPosition==="right"?0:mediaWidth;
      // Preserve all details of a vertical screen recording by fitting inside its panel.
-     filters.push("[0:v]scale="+presenterWidth+":"+canvasH+":force_original_aspect_ratio=increase,crop="+presenterWidth+":"+canvasH+",setsar=1"+panelCamera+",format=yuva420p[p"+i+"]");
+     filters.push("[0:v]"+(segmentStart?"setpts=PTS-STARTPTS+"+segmentStart+"/TB,":"")+"scale="+presenterWidth+":"+canvasH+":force_original_aspect_ratio=increase,crop="+presenterWidth+":"+canvasH+",setsar=1"+panelCamera+",format=yuva420p[p"+i+"]");
      filters.push("["+current+"][p"+i+"]overlay=x="+presenterX+":y=0:enable='"+enabled+"':eof_action=pass:shortest=0[sp"+i+"]");
      filters.push(media+"scale="+mediaWidth+":"+canvasH+":force_original_aspect_ratio=decrease,pad="+mediaWidth+":"+canvasH+":(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuva420p"+fx+"[m"+i+"]");
      filters.push("[sp"+i+"][m"+i+"]overlay=x="+mediaX+":y=0:enable='"+mediaEnabled+"':eof_action=repeat:shortest=0[sm"+i+"]");
@@ -734,7 +734,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
     const mediaY=item.splitPosition==="top"?0:presenterHeight;
     const presenterY=item.splitPosition==="top"?mediaHeight:0;
     // Reframe the speaker in their panel, instead of squeezing the full original frame.
-    filters.push("[0:v]scale=1080:"+presenterHeight+":force_original_aspect_ratio=increase,crop=1080:"+presenterHeight+",setsar=1"+panelCamera+",format=yuva420p[p"+i+"]");
+    filters.push("[0:v]"+(segmentStart?"setpts=PTS-STARTPTS+"+segmentStart+"/TB,":"")+"scale=1080:"+presenterHeight+":force_original_aspect_ratio=increase,crop=1080:"+presenterHeight+",setsar=1"+panelCamera+",format=yuva420p[p"+i+"]");
     filters.push("["+current+"][p"+i+"]overlay=x=0:y="+presenterY+":enable='"+enabled+"':eof_action=pass:shortest=0[sp"+i+"]");
     filters.push(media+"scale=1080:"+mediaHeight+":force_original_aspect_ratio=increase,crop=1080:"+mediaHeight+",setsar=1,format=yuva420p"+fx+"[m"+i+"]");
     filters.push("[sp"+i+"][m"+i+"]overlay=x=0:y="+mediaY+":enable='"+mediaEnabled+"':eof_action=repeat:shortest=0[sm"+i+"]");
