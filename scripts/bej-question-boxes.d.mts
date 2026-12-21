@@ -1,4 +1,4 @@
-export type QuestionBoxPreset = "instagram" | "bej" | "minimal" | "highlight";
+export type QuestionBoxPreset = "instagram" | "bej" | "minimal" | "highlight" | "titleBand";
 export interface QuestionBoxPresetStyle {
   label:string;
   backgroundColor:string;
@@ -12,6 +12,9 @@ export interface QuestionBoxPresetStyle {
   textSize:number;
   padding:number;
   align:"left"|"center"|"right";
+  titleBackgroundColor?:string;
+  titleVerticalAlign?:"top"|"middle"|"bottom";
+  titleBandHeightPercent?:number;
 }
 export const QUESTION_BOX_PRESETS: Readonly<Record<QuestionBoxPreset,Readonly<QuestionBoxPresetStyle>>>;
 export interface QuestionBox extends QuestionBoxPresetStyle {
