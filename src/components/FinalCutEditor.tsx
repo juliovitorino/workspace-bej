@@ -11,7 +11,7 @@ import {CaptionMargins} from "./CaptionMargins";
 import type {SubtitleSafeArea} from "../services/videoProject";
 import {VisualRender} from "./VisualRender";
 import {CueProperties,type Cue,type ReviewPatch as CuePatch} from "./CueProperties";
-type ReviewPatch=CuePatch & Pick<TrackProject,"usagePattern"|"usagePatternStart"|"usagePatternDuration"|"usagePatternLocked">;
+type ReviewPatch=CuePatch & Pick<TrackProject,"questionBoxes"|"usagePattern"|"usagePatternStart"|"usagePatternDuration"|"usagePatternLocked">;
 import type {SilenceReview,SilenceDecision} from "../../scripts/bej-silence-plan.mjs";
 import { Speaker,videoBroll,Field,BrollProperties,BrollLock,TapeButton,LockIcon } from "./BrollProperties";
 import {EffectProperties} from "./EffectProperties";
@@ -528,7 +528,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   const questions=project?.questionBoxes??[];
   function changeQuestion(index:number,patch:Partial<(typeof questions)[number]>){
     review({questionBoxes:questions.map((v,i)=>i===index?{...v,...patch}:v)});
-    setTarget(model?.items.find(b=>b.question===index));
+    setSelected(model?.items.findIndex(b=>b.question===index));
   }
   const occurrence=useMemo(()=>{
     const groups=new Map<string,number[]>();
@@ -1393,7 +1393,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
             <label>Texto<textarea value={questions[active.question].text} disabled={questions[active.question].locked} onChange={e=>changeQuestion(active.question!,{text:e.target.value})}/></label>
             <label>Início (segundos)<input type="number" min={0} max={duration} step={0.01} disabled={questions[active.question].locked} value={questions[active.question].startSeconds} onChange={e=>{const startSeconds=Number(e.target.value);if(startSeconds>=0&&startSeconds<questions[active.question!].endSeconds)changeQuestion(active.question!,{startSeconds});}}/></label>
             <label>Fim (segundos)<input type="number" min={0} max={duration} step={0.01} disabled={questions[active.question].locked} value={questions[active.question].endSeconds} onChange={e=>{const endSeconds=Number(e.target.value);if(endSeconds<=duration&&endSeconds>questions[active.question!].startSeconds)changeQuestion(active.question!,{endSeconds});}}/></label>
-            <button onClick={()=>{const q=questions[active.question!];if(questions.length>=50)return notify("Máximo de 50 caixinhas.");review({questionBoxes:[...questions,{...q,id:crypto.randomUUID(),startSeconds:Math.min(duration-(q.endSeconds-q.startSeconds),q.endSeconds),endSeconds:Math.min(duration,q.endSeconds+(q.endSeconds-q.startSeconds))}]});}}>Duplicar</button>
+            <button onClick={()=>{const q=questions[active.question!];if(questions.length>=50)return notify("Máximo de 50 caixinhas.");if(q.endSeconds+(q.endSeconds-q.startSeconds)>duration)return notify("Não há espaço para duplicar ao final do vídeo.");review({questionBoxes:[...questions,{...q,id:crypto.randomUUID(),startSeconds:Math.min(duration-(q.endSeconds-q.startSeconds),q.endSeconds),endSeconds:Math.min(duration,q.endSeconds+(q.endSeconds-q.startSeconds))}]});}}>Duplicar</button>
             <button onClick={()=>review({questionBoxes:questions.filter((_,i)=>i!==active.question)})}>Excluir</button>
             <small>Para editar cores, fontes e estilo, utilize o painel Caixinhas do Studio.</small>
           </section>:active.phrase!==undefined&&phrases[active.phrase]?<PhraseProperties key={"phrase-"+active.phrase}
