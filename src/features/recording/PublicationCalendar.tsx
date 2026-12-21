@@ -99,7 +99,7 @@ export function todayKey(now:Date) {
 }
 
 export function PublicationCalendar({items,takes,historyError,close,edit,updateItem,refreshHistory}:{
-  updateItem: (item:Script,patch:Pick<Script,"scheduled"|"manualRecordedOn"|"manualEditedOn">)=>Promise<void>;
+  updateItem: (item:Script,patch:Pick<Script,"scheduled"|"manualRecordedOn"|"manualEditedOn"|"approvedAt">)=>Promise<void>;
   refreshHistory: (takes:Takes)=>void;
   takes: Takes | undefined;
   historyError: boolean;
@@ -192,22 +192,23 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
 
   // Temporary shortcuts for initializing historical productions.
   const pending = useRef(Promise.resolve());
-  async function initialize(id:number,code:"G"|"E") {
-    if (saving || drag || !takes || historyError) return;
-    const label = code==="G" ? "Gravação" : "Edição";
+  async function initialize(id:number,code:"G"|"E"|"A") {
+    if (saving || drag || (code!=="A" && (!takes || historyError))) return;
+    const label = code==="G" ? "Gravação" : code==="E" ? "Edição" : "Aprovação para upload";
     try {
-      const [scripts,current] = await Promise.all([listScripts(),listTakes()]);
+      const [scripts,current] = await Promise.all([listScripts(),code==="A"?Promise.resolve(takes??[]):listTakes()]);
       const item = scripts.find(row=>row.id===id);
       if (!item) throw Error("Roteiro indisponível");
       refreshHistory(current.sort((a,b)=>b.started-a.started));
-      const today = todayKey(new Date());
+      const now = Date.now();
+      const today = todayKey(new Date(now));
       const existing = milestones(item,current,today)[code];
       if (existing) {
         setNotice(label+" já registrada em "+existing+".");
         return;
       }
-      await updateItem(item,code==="G" ? {manualRecordedOn:today} : {manualEditedOn:today});
-      setNotice(label+" registrada em "+manualDate(today)+" · "+item.title);
+      await updateItem(item,code==="G" ? {manualRecordedOn:today} : code==="E" ? {manualEditedOn:today} : {approvedAt:now});
+      setNotice(label+" registrada em "+(code==="A"?new Date(now).toLocaleString("pt-BR"):manualDate(today))+" · "+item.title);
     } catch {
       setNotice("Não foi possível registrar a data. Reabra a biblioteca e tente novamente.");
 
@@ -245,7 +246,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
         </button>)}
     </div>
     {historyError || !takes ? <p role="status">{historyError?"Histórico indisponível":"Carregando histórico…"}</p> : null}
-    <p role="status">{notice || "Arraste para hoje ou uma data futura. Um clique seleciona, dois abrem. G registra gravação e E registra edição hoje. Publicações com Y, I ou T ficam bloqueadas para arraste."}</p>
+    <p role="status">{notice || "Arraste para hoje ou uma data futura. Um clique seleciona, dois abrem. G registra gravação, E registra edição e A aprova para upload com data e hora atuais. Publicações com Y, I ou T ficam bloqueadas para arraste."}</p>
     <div className="rs-plan-grid">
       {weekdays.map(day=><strong key={day}>{day}</strong>)}
       {Array.from({length:days},(_,i)=>{
@@ -267,7 +268,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
           {entries?.map(({item,marks,format})=><button type="button" key={item.id} disabled={saving}
             draggable={canMove(marks)}
             aria-pressed={activeId===item.id}
-            aria-keyshortcuts="G E Enter"
+            aria-keyshortcuts="G E A Enter"
             title={published(marks)?"Já publicado · clique duas vezes para editar":"Clique duas vezes para editar"}
             onDoubleClick={()=>edit(item)}
             onKeyDown={event=>{
@@ -276,7 +277,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
               if (key==="ENTER") {
                 event.preventDefault();
                 edit(item);
-              } else if (activeId===item.id && (key==="G" || key==="E")) {
+              } else if (activeId===item.id && (key==="G" || key==="E" || key==="A")) {
                 event.preventDefault();
                 pending.current = pending.current.then(()=>initialize(item.id,key));
               }
