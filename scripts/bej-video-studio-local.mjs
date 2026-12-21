@@ -123,8 +123,8 @@ function writeTextOverlaysAss(id,items,area,duration,questionBoxes=[]){
  const head="[Script Info]\nScriptType: v4.00+\nPlayResX: "+w+"\nPlayResY: "+h+"\nWrapStyle: 2\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n";
  const style=items.map((v,i)=>"Style: Banner"+i+",Arial,"+v.fontSize+","+assColor(v.textColor)+",&H00000000&,"+assColor(v.backgroundColor)+","+assColor(v.backgroundColor)+",-1,0,0,0,100,100,0,0,3,12,0,5,0,0,0,1").join("\n");
  const questionStyles=questionBoxes.flatMap((v,i)=>[
-  "Style: QuestionTitle"+i+",Arial,"+v.titleSize+","+assColor(v.titleColor)+",&H00000000&,"+assColor(v.borderColor)+","+assColor(v.titleBackgroundColor??v.backgroundColor)+",-1,0,0,0,100,100,0,0,3,"+Math.max(1,v.borderWidth)+",0,5,0,0,0,1",
-  "Style: QuestionBody"+i+",Arial,"+v.textSize+","+assColor(v.textColor)+",&H00000000&,"+assColor(v.borderColor)+","+assColor(v.backgroundColor)+",0,0,0,0,100,100,0,0,3,"+Math.max(1,v.borderWidth)+",0,5,0,0,0,1"
+  "Style: QuestionTitle"+i+",Arial,"+v.titleSize+","+assColor(v.titleColor)+",&H00000000&,&H00000000&,&H00000000&,-1,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1",
+  "Style: QuestionBody"+i+",Arial,"+v.textSize+","+assColor(v.textColor)+",&H00000000&,&H00000000&,&H00000000&,-1,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1"
  ]).join("\n");
  const events="\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"+items.map((v,i)=>{
   const lines=v.text.split("\n"),maxWidth=xMax-xMin-32,maxHeight=yMax-yMin-32;
@@ -148,22 +148,62 @@ function writeTextOverlaysAss(id,items,area,duration,questionBoxes=[]){
  const file=join(productionPaths(id).work,".pilula-frases.ass");
  const qEvents=questionBoxes.flatMap((v,i)=>{
   const rect=questionBoxCanvasRect(v,w,h);
-  const left=Math.round(rect.x),topEdge=Math.round(rect.y);
-  const right=Math.round(rect.x+rect.width),bottomEdge=Math.round(rect.y+rect.height);
+  const left=Math.round(rect.x),top=Math.round(rect.y),right=Math.round(rect.x+rect.width),bottom=Math.round(rect.y+rect.height);
+  const bw=Math.max(0,v.borderWidth),radius=Math.max(0,Math.min(v.radius,rect.width/2,rect.height/2));
   const bandHeight=Math.round(rect.height*(v.titleBandHeightPercent??25)/100);
-  const fadeShape=Math.min(v.fadeMs,Math.floor((v.endSeconds-v.startSeconds)*500));
-  const alphaShape=Math.round((100-v.opacity)*2.55).toString(16).padStart(2,"0").toUpperCase();
-  const shape=(color,x0,y0,x1,y1)=>"Dialogue: 0,"+assTime(v.startSeconds)+","+assTime(v.endSeconds)+",QuestionBody"+i+",,0,0,0,,{\\an7\\pos(0,0)\\bord0\\shad0\\1c"+assColor(color)+"\\alpha&H"+alphaShape+"&\\fad("+fadeShape+","+fadeShape+")\\p1}m "+x0+" "+y0+" l "+x1+" "+y0+" "+x1+" "+y1+" "+x0+" "+y1+"{\\p0}";
-  const background=shape(v.backgroundColor,left,topEdge,right,bottomEdge);
-  const bandTop=v.titleVerticalAlign==="bottom"?bottomEdge-bandHeight:v.titleVerticalAlign==="middle"?Math.round(topEdge+(rect.height-bandHeight)/2):topEdge;
-  const titleBackground=shape(v.titleBackgroundColor??v.backgroundColor,left,bandTop,right,bandTop+bandHeight);
-  const x=Math.round(w*v.xPercent/100),y=Math.round(h*v.yPercent/100);
-  const top=y-Math.round(h*v.heightPercent/200),boxHeight=h*v.heightPercent/100,gap=Math.round(v.padding+v.titleSize*.8);
-  const titleY=top+(v.titleVerticalAlign==="bottom"?boxHeight-v.titleSize-v.padding:v.titleVerticalAlign==="middle"?(boxHeight-v.titleSize)/2:v.padding);
+  const bandTop=v.titleVerticalAlign==="bottom"?bottom-bandHeight:v.titleVerticalAlign==="middle"?Math.round(top+(rect.height-bandHeight)/2):top;
+  const bandBottom=bandTop+bandHeight;
   const fade=Math.min(v.fadeMs,Math.floor((v.endSeconds-v.startSeconds)*500));
-  const common="\\an"+(v.align==="left"?4:v.align==="right"?6:5)+"\\fad("+fade+","+fade+")";
-  const line=(name,yy,text)=>"Dialogue: 1,"+assTime(v.startSeconds)+","+assTime(v.endSeconds)+","+name+i+",,0,0,0,,{"+common+"\\pos("+x+","+yy+")\\alpha&H"+Math.round((100-v.opacity)*2.55).toString(16).padStart(2,"0")+" &}".replace(" &}","&}")+text.replace(/[{}\\\\]/g,"").replace(/\n/g,"\\N");
-  return [background,titleBackground,line("QuestionTitle",Math.round(titleY),v.title),line("QuestionBody",top+gap+v.textSize,v.text)];
+  const alpha=Math.round((100-v.opacity)*2.55).toString(16).padStart(2,"0").toUpperCase();
+  const roundPath=(x0,y0,x1,y1,r)=>{
+   const k=.55228475,rr=Math.max(0,Math.min(r,(x1-x0)/2,(y1-y0)/2));
+   const f=n=>Math.round(n*100)/100;
+   if(rr<1)return "m "+x0+" "+y0+" l "+x1+" "+y0+" "+x1+" "+y1+" "+x0+" "+y1;
+   return "m "+f(x0+rr)+" "+y0+" l "+f(x1-rr)+" "+y0+
+    " b "+f(x1-rr+rr*k)+" "+y0+" "+x1+" "+f(y0+rr-rr*k)+" "+x1+" "+f(y0+rr)+
+    " l "+x1+" "+f(y1-rr)+" b "+x1+" "+f(y1-rr+rr*k)+" "+f(x1-rr+rr*k)+" "+y1+" "+f(x1-rr)+" "+y1+
+    " l "+f(x0+rr)+" "+y1+" b "+f(x0+rr-rr*k)+" "+y1+" "+x0+" "+f(y1-rr+rr*k)+" "+x0+" "+f(y1-rr)+
+    " l "+x0+" "+f(y0+rr)+" b "+x0+" "+f(y0+rr-rr*k)+" "+f(x0+rr-rr*k)+" "+y0+" "+f(x0+rr)+" "+y0;
+  };
+  const shape=(color,path,layer=0)=>"Dialogue: "+layer+","+assTime(v.startSeconds)+","+assTime(v.endSeconds)+",QuestionBody"+i+",,0,0,0,,{\\an7\\pos(0,0)\\bord0\\shad0\\1c"+assColor(color)+"\\alpha&H"+alpha+"&\\fad("+fade+","+fade+")\\p1}"+path+"{\\p0}";
+  const outer=roundPath(left,top,right,bottom,radius);
+  const inner=roundPath(left+bw,top+bw,right-bw,bottom-bw,Math.max(0,radius-bw));
+  const background=[...(bw?[shape(v.borderColor,outer)]:[]),shape(v.backgroundColor,bw?inner:outer)];
+  // The title band follows the outer top/bottom corner radius; the body remains clipped by the card silhouette.
+  const bandRadius=v.titleVerticalAlign==="top"||v.titleVerticalAlign==="bottom"?radius:0;
+  const bandPath=roundPath(left+bw,bandTop,right-bw,bandBottom,bandRadius);
+  background.push(shape(v.titleBackgroundColor??v.backgroundColor,bandPath));
+  const textWidth=Math.max(20,rect.width-2*(v.padding+bw));
+  const wrap=(text,size)=>{
+   const lines=[];
+   for(const paragraph of text.split("\n")){
+    let line="";
+    for(const word of paragraph.split(/\s+/).filter(Boolean)){
+     const trial=line?line+" "+word:word;
+     if(line&&overlayTextWidth(trial,size)>textWidth){lines.push(line);line=word;}else line=trial;
+    }
+    lines.push(line);
+   }
+   return lines.join("\\N");
+  };
+  const x=v.align==="left"?left+v.padding+bw:v.align==="right"?right-v.padding-bw:Math.round((left+right)/2);
+  const alignment=v.align==="left"?4:v.align==="right"?6:5;
+  const textLine=(name,y,text,size,availableHeight)=>{
+   const lines=wrap(text,size).split("\\N");
+   const lineHeight=size*1.2;
+   const fit=Math.min(1,availableHeight/Math.max(1,lines.length*lineHeight));
+   const actualSize=Math.max(8,Math.floor(size*fit));
+   const safe=wrap(text,actualSize).replace(/[{}\\]/g,"");
+   return "Dialogue: 1,"+assTime(v.startSeconds)+","+assTime(v.endSeconds)+","+name+i+",,0,0,0,,{\\an"+alignment+"\\pos("+Math.round(x)+","+Math.round(y)+")\\fs"+actualSize+"\\bord0\\shad0\\alpha&H"+alpha+"&\\fad("+fade+","+fade+")}"+safe;
+  };
+  const titleCenter=bandTop+bandHeight/2;
+  const bodyTop=v.titleVerticalAlign==="top"?bandBottom:top;
+  const bodyBottom=v.titleVerticalAlign==="bottom"?bandTop:bottom;
+  const bodyCenter=(bodyTop+bodyBottom)/2;
+  return [...background,
+   textLine("QuestionTitle",titleCenter,v.title,v.titleSize,Math.max(10,bandHeight-8)),
+   textLine("QuestionBody",bodyCenter,v.text,v.textSize,Math.max(10,bodyBottom-bodyTop-2*v.padding))
+  ];
  }).join("\n");
  writeFileSync(file,head+style+"\n"+questionStyles+events+qEvents+"\n","utf-8");
  return file;
