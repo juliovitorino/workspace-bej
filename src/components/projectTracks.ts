@@ -16,9 +16,9 @@ export type SilenceReport={
 };
 export const tracks=[
   ["Legendas","#f4cf72"],["B-roll","#82bfff"],["Frases","#c2a4ff"],
-  ["Padrão","#79ddb3"],["Cortes","#ff9198"],["Silêncios","#ffad67"],["Zoom","#80caff"],["Transições","#c5a2ff"],["Efeitos","#b5dce5"]
+  ["Padrão","#79ddb3"],["Cortes","#ff9198"],["Silêncios","#ffad67"],["Zoom","#80caff"],["Transições","#c5a2ff"],["Efeitos","#b5dce5"],["Caixinhas","#f9c76a"]
 ];
-export type Block=Range & {track:number;isExample?:boolean;phrase?:number;linked?:{owner:Block;side:Side;frame:boolean};offTape?:boolean;finalIndex?:number;pause?:boolean;decision?:SilenceDecision;parts?:Range[];color?:string;background?:string;label:string;detail:string;file?:string;overlay?:number;cue?:number;row:number};
+export type Block=Range & {track:number;isExample?:boolean;phrase?:number;question?:number;linked?:{owner:Block;side:Side;frame:boolean};offTape?:boolean;finalIndex?:number;pause?:boolean;decision?:SilenceDecision;parts?:Range[];color?:string;background?:string;label:string;detail:string;file?:string;overlay?:number;cue?:number;row:number};
 
 // A silence spanning a splice has two distinct pieces on the recording.
 export function restoreRanges(ranges:Range[], cuts:NonNullable<VideoProject["timelineCuts"]>){
@@ -87,6 +87,7 @@ function analyzeRanges(p:TrackProject,duration:number,analysis:SilenceAnalysis){
 export function ownerItem(p:TrackProject,b:Block){
   if(b.cue!==undefined)return p.correctedSubtitles?.[b.cue];
   if(b.phrase!==undefined)return p.textOverlays?.[b.phrase];
+  if(b.question!==undefined)return p.questionBoxes?.[b.question];
   if(b.track===1&&b.overlay!==undefined&&!b.offTape)return p.imageOverlays?.[b.overlay];
 }
 
@@ -130,6 +131,11 @@ export function buildTracks(p:TrackProject,duration:number,source:string,report?
   }
   for(const [index,f] of (p.textOverlays??[]).entries())add(2,f.startSeconds,f.endSeconds,f.text,
     (f.linkedToCue?"Vinculada · ":"")+f.fontSize+" px · X "+f.xPercent+"% · Y "+f.yPercent+"%",undefined,undefined,undefined,index);
+  for(const [index,q] of (p.questionBoxes??[]).entries()){
+    add(9,q.startSeconds,q.endSeconds,"❓ "+(q.title||q.text||"Caixinha"),q.preset+" · "+q.text.slice(0,80));
+    const last=items.at(-1);
+    if(last?.track===9&&last.start===q.startSeconds&&last.end===q.endSeconds)last.question=index;
+  }
   for(const owner of items.slice()){
     const item=ownerItem(p,owner);
     if(!item)continue;
