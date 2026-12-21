@@ -18,6 +18,7 @@ import {EffectProperties} from "./EffectProperties";
 import {validateEffects,type VisualEffect} from "../../scripts/bej-effects.mjs";
 import {PhraseProperties} from "./PhraseProperties";
 import {QuestionBoxFields} from "./QuestionBoxEditor";
+import type {VideoQuestionBox} from "../services/videoProject";
 import { duplicateBroll,copyPhrase,retimePhrase,ms,patchBroll,dragCue,dragTiming,validTiming,type Grip } from "./brollTiming";
 import type { VideoImageOverlay } from "../services/videoProject";
 import { CompositionPreview } from "./CompositionPreview";
@@ -301,6 +302,14 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   const simulated=plan.ranges.length>0;
   const hasManual=model?.items.some(item=>item.track===4&&item.finalIndex===undefined);
   const hasSilence=!!model?.stats?.candidates.length;
+  const [questionStyle,setQuestionStyle]=useState<Partial<VideoQuestionBox>|null>(null);
+  const [paintQuestions,setPaintQuestions]=useState<"once"|"multiple"|null>(null);
+  useEffect(()=>{
+    if(!paintQuestions)return;
+    const cancel=(e:KeyboardEvent)=>{if(e.key==="Escape")setPaintQuestions(null);};
+    window.addEventListener("keydown",cancel);
+    return ()=>window.removeEventListener("keydown",cancel);
+  },[paintQuestions]);
   const [picked,setPicked]=useState<number>();
   const [target,setTarget]=useState<Block>();
   const [markIndex,setMarkIndex]=useState<number>();
@@ -401,6 +410,13 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     finally{setAnalyzing(false);}
   }
   function pick(item:Block,id:number,fromStrip=false){
+    if(paintQuestions){
+      if(item.question!==undefined&&questionStyle){
+        pasteQuestionStyle(item.question);
+        if(paintQuestions==="once")setPaintQuestions(null);
+      }else notify("Selecione uma caixinha para aplicar o pincel. Esc cancela.");
+      return;
+    }
     setProjectTab(false);setSelected(id);setEditing(item.overlay);setCueIndex(item.cue);
     if(item.offTape)return;
     seek(item.start);
@@ -527,6 +543,22 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   }
   const phrases=project?.textOverlays??[];
   const questions=project?.questionBoxes??[];
+  const questionStyleKeys=["preset","xPercent","yPercent","widthPercent","heightPercent","fadeMs","backgroundColor","titleColor","textColor","borderColor","borderWidth","radius","opacity","titleSize","textSize","padding","align","titleBackgroundColor","titleVerticalAlign","titleBandHeightPercent"] as const;
+  function copyQuestionStyle(index:number,paint:"once"|"multiple"|null=null){
+    const source=questions[index];if(!source)return;
+    const style:Partial<VideoQuestionBox>={};
+    for(const key of questionStyleKeys)Object.assign(style,{[key]:source[key]});
+    setQuestionStyle(style);setPaintQuestions(paint);
+    notify(paint?"Pincel ativo: selecione a caixinha de destino. Esc cancela.":"Estilo da caixinha copiado.");
+  }
+  function pasteQuestionStyle(index:number){
+    const dest=questions[index];
+    if(!questionStyle||!dest)return;
+    if(dest.locked){notify("Destrave a caixinha antes de aplicar o estilo.");return;}
+    changeQuestion(index,questionStyle);
+    notify("Estilo aplicado; título, texto, tempos e bloqueio preservados.");
+  }
+
   function changeQuestion(index:number,patch:Partial<(typeof questions)[number]>){
     review({questionBoxes:questions.map((v,i)=>i===index?{...v,...patch}:v)});
     setSelected(model?.items.findIndex(b=>b.question===index));
@@ -1390,6 +1422,12 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           {timeLock(active)}
           {active.question!==undefined&&questions[active.question]?<section className="fc-properties fc-cue">
             <strong>❓ Caixinha · Propriedades completas</strong>
+            <div style={{display:"flex",gap:6,flexWrap:"wrap",marginTop:8}}>
+              <button type="button" onClick={()=>copyQuestionStyle(active.question!)}>📋 Copiar estilo</button>
+              <button type="button" disabled={!questionStyle||questions[active.question].locked} onClick={()=>pasteQuestionStyle(active.question!)}>Colar estilo</button>
+              <button type="button" aria-pressed={!!paintQuestions} onClick={()=>{if(paintQuestions)setPaintQuestions(null);else copyQuestionStyle(active.question!,"once");}} onDoubleClick={()=>copyQuestionStyle(active.question!,"multiple")}>🖌️ {paintQuestions==="multiple"?"Pincel contínuo":paintQuestions?"Pincel ativo":"Pincel"}</button>
+              {paintQuestions&&<button type="button" onClick={()=>setPaintQuestions(null)}>Cancelar pincel (Esc)</button>}
+            </div>
             <QuestionBoxFields box={questions[active.question]} onChange={next=>changeQuestion(active.question!,next)}/>
             <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
               <button type="button" onClick={()=>changeQuestion(active.question!,{locked:!questions[active.question!].locked})}>{questions[active.question].locked?"Destravar":"Travar"}</button>
