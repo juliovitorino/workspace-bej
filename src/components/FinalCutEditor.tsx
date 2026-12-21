@@ -331,12 +331,12 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   function setSelected(id?:number){
     if(id!==undefined&&batch.size)clearBatch();
     const block=id===undefined?undefined:model?.items[id];
-    setTarget(block?.track===3||block?.linked||block?.phrase!==undefined?block:undefined);
+    setTarget(block?.track===3||block?.linked||block?.phrase!==undefined||block?.question!==undefined?block:undefined);
     setPicked(id);setMarkIndex(id===undefined?undefined:model?.items[id]?.finalIndex);
   }
   const anchored=target?model?.items.findIndex(b=>{
     const a=target.linked?.owner??target,c=b.linked?.owner??b;
-    return b.linked?.side===target.linked?.side&&a.track===c.track&&a.cue===c.cue&&a.overlay===c.overlay&&a.phrase===c.phrase;
+    return b.linked?.side===target.linked?.side&&a.track===c.track&&a.cue===c.cue&&a.overlay===c.overlay&&a.phrase===c.phrase&&a.question===c.question;
   }):picked;
   const selected=cueIndex!==undefined?model?.items.findIndex(item=>item.cue===cueIndex):editing===undefined?(markIndex===undefined?anchored:model?.items.findIndex(b=>b.finalIndex===markIndex)):model?.items.findIndex(item=>item.overlay===editing);
   const [filter,setFilter]=useState(-1);
@@ -561,7 +561,8 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
 
   function changeQuestion(index:number,patch:Partial<(typeof questions)[number]>){
     review({questionBoxes:questions.map((v,i)=>i===index?{...v,...patch}:v)});
-    setSelected(model?.items.findIndex(b=>b.question===index));
+    const selectedQuestion=model?.items.findIndex(b=>b.question===index);
+    if(selectedQuestion!==undefined&&selectedQuestion>=0)setSelected(selectedQuestion);
   }
   const occurrence=useMemo(()=>{
     const groups=new Map<string,number[]>();
