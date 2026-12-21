@@ -90,3 +90,12 @@ test("independent offline versions converge in either order without renumbering 
   assert.deepEqual(Object.fromEntries(result.map(row=>[row.uid,row.revision])),{a:2,b:4,c:3});
  }
 });
+
+test("manual A upload approval preserves exact date and time in JSON",()=>{
+ const approvedAt=new Date("2026-12-21T14:32:15-03:00").getTime();
+ const approved={...script,approvedAt};
+ assert.deepEqual(parseScripts("aprovado.json",serialize([approved])),[approved]);
+ for(const invalid of ["2026-12-21T14:32",NaN,-1,1.2,Infinity])
+  assert.equal(validScript({...script,approvedAt:invalid}),false);
+ assert.equal(validScript({...script,approvedAt}),true);
+});
