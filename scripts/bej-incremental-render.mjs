@@ -20,7 +20,7 @@ async function sourceFrameRate(file){
 }
 export async function renderIncrementalComposition({
  cache,run,log,preview,subtitles,phraseFile,questionBoxes,textOverlays,
- duration,format,id,folder,tmp,assFilterArgument,overlays=[],zooms=[],transitions={video:"",audio:""},look={},imageRenderArgs
+ duration,format,id,folder,tmp,assFilterArgument,overlays=[],zooms=[],transitions={video:"",audio:""},look={},imageRenderArgs,visualEffects=[],transitionClips=[]
 }){
  const sourceHash=await cache.hash(preview);
  const fps=await sourceFrameRate(preview);
@@ -44,7 +44,8 @@ export async function renderIncrementalComposition({
    texts:affectedItems(textOverlays,window),
    media:affectedItems(overlays,window,item=>item.startSeconds,item=>item.startSeconds+item.durationSeconds).map(item=>({item,sha256:mediaHashes[overlays.indexOf(item)]})),
    zooms:affectedItems(zooms,window,item=>item.startSeconds,item=>item.startSeconds+item.durationSeconds),
-   transitions,look,
+   effects:affectedItems(visualEffects,window,item=>item.startSeconds,item=>item.startSeconds+item.durationSeconds),
+   transitionClips:affectedItems(transitionClips,window,item=>item.startSeconds,item=>item.startSeconds+item.durationSeconds),
    algorithm:"absolute-ass-timeline-v3",fps,w,h
   };
   await cache.stage("composition-segment-"+window.index,label,inputs,file,async target=>{
