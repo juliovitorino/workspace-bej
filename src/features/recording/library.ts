@@ -32,15 +32,29 @@ function insertScript(store:IDBObjectStore, item:ScriptContent, updated:number) 
 export type SmallTalkRecording={referenceId:string;title:string;text:string};
 
 export async function prepareSmallTalk(input:SmallTalkRecording) {
-  const draft=scriptContent({...input,wpm:defaultWpm,modulo_origem:"Small Talk",modulo_origem_cor:originColors["Small Talk"]});
-  if (!draft.referenceId || !draft.text.trim() || !validScript(draft)) throw Error("Pergunta ou resposta inválida.");
-  const same=(row:Script)=>row.modulo_origem===draft.modulo_origem && row.referenceId===draft.referenceId &&
-    row.title===draft.title && row.text===draft.text;
+  const answer=input.text.trim();
+  const draft=scriptContent({...input,text:input.title.trim()+"\n\n"+answer,wpm:defaultWpm,modulo_origem:"Small Talk",modulo_origem_cor:originColors["Small Talk"]});
+  if (!draft.referenceId || !answer || !validScript(draft)) throw Error("Pergunta ou resposta inválida.");
+  const sameQuestion=(row:Script)=>row.modulo_origem===draft.modulo_origem && row.referenceId===draft.referenceId &&
+    row.title===draft.title;
+  const same=(row:Script)=>sameQuestion(row) && row.text===draft.text;
   const rows=await transact((store,done)=>{
     const request=store.getAll();
     request.onsuccess=()=>{
       const current=numberVersions<Script>(request.result.filter(row=>!row.deleted));
       if (!current.some(same)) {
+        // Upgrade only an unchanged answer-only draft. Preserve completed versions.
+        const legacy=current.find(row=>sameQuestion(row) && row.text===answer &&
+          !row.manualRecordedOn && !row.manualRecordedAt && !row.manualEditedOn && !row.manualEditedAt &&
+          !row.approvedAt && !row.youtubePublishedAt && !row.instagramPublishedAt && !row.tiktokPublishedAt);
+        if (legacy) {
+          const updated=Math.max(Date.now(),legacy.updated+1);
+          const next={...legacy,text:draft.text};
+          const clocks=changedClocks(scriptContent(legacy),scriptContent(next),scriptFields,legacy.clocks,updated);
+          store.put({...next,updated,clocks});
+          done();
+          return;
+        }
         const last=current.reduce((max,row)=>family(row)===family(draft)?Math.max(max,row.revision??1):max,0);
         const reserved=request.result.reduce((max,row)=>row.deleted && row.versionFamily===family(draft)
           ? Math.max(max,row.revision??0) : max,last);
