@@ -47,8 +47,8 @@ function Overlay({gain,item,url,time,playing,w,h,panel,alpha,core,mask,paired}:C
   const horizontal=w>h;
   const free=item.layout==="element";
   if(item.slide){
-    const rect=slideAt(item,w,h,time);
-    style={width:rect.width,height:rect.height,left:rect.left,top:rect.top,objectFit:"cover",opacity:item.slide.opacity/100};
+    const rect=slideAt(item,w,h,time,ratio);
+    style={width:rect.width,height:rect.height,left:rect.left,top:rect.top,objectFit:item.slide.mediaScale===undefined?"cover":"contain",opacity:item.slide.opacity/100};
     mask=rect.mask;
   }else if(item.layout==="split"){
     style={...panel,objectFit:horizontal&&!paired?"contain":"cover",background:"black"};

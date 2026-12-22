@@ -53,3 +53,44 @@ for(const from of ["left","right","top","bottom"])for(const mode of ["cross","re
     }
   });
 }
+
+test("Escala proporcional respeita os limites e não desloca o apresentador",()=>{
+  for(const mediaScale of [0,101,NaN,"50"]){
+    assert.throws(()=>slideFields({...item,slide:{...slide,mediaScale}}));
+  }
+  for(const mediaScale of [5,40,100]){
+    const rect=slideAt({...item,slide:{...slide,mediaScale}},1920,1080,3,.5);
+    assert.equal(rect.height,1080*mediaScale/100);
+    assert.ok(Math.abs(rect.width-rect.height/2)<=1);
+    assert.equal(rect.dx,0);
+  }
+});
+
+for(const from of ["left","right","top","bottom"])for(const mode of ["cross","return"]){
+  test("Mídia inteira "+from+" "+mode,{skip:!available},()=>{
+    const horizontal=from==="left"||from==="right";
+    const [w,h,mw,mh]=horizontal?[160,96,40,80]:[96,160,80,40];
+    const clip={...item,slide:{...slide,from,mode,mediaScale:50,pause:from==="right"?1:0}};
+    const filters=slideFilters(clip,w,h,"[1:v]","","0:v",0,"gte(t,1)*lt(t,5)");
+    const graph=[...filters,"[ov0]format=gray[out]"].join(";");
+    const r=spawnSync("ffmpeg",["-nostdin","-v","error","-filter_complex_threads","1",
+      "-f","lavfi","-i","color=black:s="+w+"x"+h+":r=4:d=6",
+      "-f","lavfi","-i","color=white:s="+mw+"x"+mh+":r=4:d=6",
+      "-filter_complex",graph,"-map","[out]","-r","4","-f","rawvideo","pipe:1"]);
+    assert.equal(r.status,0,String(r.stderr));
+    assert.equal(r.stdout.length,24*w*h);
+    for(let f=0;f<24;f++){
+      const rect=slideAt(clip,w,h,f/4,mw/mh);
+      assert.equal(rect.width/rect.height,mw/mh);
+      let count=0;
+      for(let i=0;i<w*h;i++){
+        const x=i%w,y=Math.floor(i/w);
+        if(r.stdout[f*w*h+i]<=128)continue;
+        count++;
+        assert.ok(x>=rect.left-2&&x<rect.left+rect.width+2&&y>=rect.top-2&&y<rect.top+rect.height+2);
+      }
+      if(f===12)assert.equal(count,24*48);
+      if(f<=4||f>=20)assert.equal(count,0);
+    }
+  });
+}
