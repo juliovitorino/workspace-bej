@@ -518,3 +518,73 @@ test("AST: flag agreement, base form and correlative errors locally", () => {
     assert.ok(errors[0].note.endsWith(fix));
   }
 });
+const city =
+  "I have lived in this city for three years, and I really enjoy how easy it is to get around by bus.";
+test("Adverbs: duration, emphasis and embedded degree clause", () => {
+  const [r] = analyzeEnglish(city);
+  assert.equal(r.tense, "Present Perfect · Present Simple");
+  assert.equal(r.framework, "Full");
+  assert.deepEqual(
+    r.parts.map((p) => p.text),
+    [
+      "I",
+      "have",
+      "lived",
+      "in this city",
+      "for three years",
+      "and",
+      "I",
+      "really",
+      "enjoy",
+      "how easy",
+      "it",
+      "is",
+      "to get around",
+      "by bus",
+    ],
+  );
+  assert.ok(r.parts.every((p) => p.status === "valid"));
+  assert.equal(r.parts[4].role, "Duration");
+  assert.equal(r.parts[7].slot, "adverb_emphasis");
+  assert.equal(r.parts[8].role, "Main verb");
+  assert.equal(r.parts[9].role, "Degree construction");
+});
+test("Adverbs: distinct semantic slots, no false frequency warning", () => {
+  for (const [sentence, slots] of [
+    [
+      "I usually really enjoy studying English.",
+      ["adverb_habit", "adverb_emphasis"],
+    ],
+    ["I recently started learning French.", ["adverb_window"]],
+    ["I definitely agree with you.", ["adverb_emphasis"]],
+    ["I absolutely love this place.", ["adverb_emphasis"]],
+    ["I almost forgot about it.", ["adverb_degree"]],
+    ["I am really happy.", ["adverb_degree"]],
+    ["I carefully reviewed the document.", ["adverb_manner"]],
+    ["I reviewed the document carefully.", ["adverb_manner"]],
+  ]) {
+    const [r] = analyzeEnglish(sentence);
+    assert.deepEqual(
+      r.parts.filter((p) => p.slot).map((p) => p.slot),
+      slots,
+      sentence,
+    );
+    assert.ok(
+      r.parts.every((p) => p.status === "valid"),
+      sentence,
+    );
+  }
+});
+test("Degree clause: retain local diagnostics", () => {
+  assert.equal(
+    analyzeEnglish(city.replace("it is", "it are"))[0].parts.find(
+      (p) => p.status === "error",
+    )?.text,
+    "are",
+  );
+  assert.ok(
+    analyzeEnglish(city.replace("to get", "to got"))[0].parts.some((p) =>
+      p.note?.endsWith("→ get"),
+    ),
+  );
+});

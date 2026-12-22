@@ -11,6 +11,7 @@ export type Part = {
   role: string;
   status: Status;
   note?: string;
+  slot?: AdverbSlot;
 };
 const words = (list: string) => new Set(list.split(" "));
 const subjects = words("i you he she it we they this that everyone someone");
@@ -19,9 +20,61 @@ const modal = words("can could would should will may might must shall");
 const be = words("am is are was were be been being");
 const have = words("have has had");
 const support = words("do does did");
-const frequency = words(
-  "usually often always sometimes rarely never seldom ever already just still normally frequently recently occasionally",
-);
+const adverbGroups = {
+  adverb_habit: words(
+    "always usually normally frequently often sometimes occasionally rarely seldom never ever regularly repeatedly",
+  ),
+  adverb_window: words(
+    "already just still recently lately previously originally formerly once finally eventually",
+  ),
+  adverb_emphasis: words(
+    "really definitely absolutely certainly clearly actually indeed even surely truly",
+  ),
+  adverb_degree: words(
+    "very extremely incredibly almost nearly quite too rather completely totally deeply particularly especially barely hardly",
+  ),
+  adverb_manner: words(
+    "carefully quickly slowly easily quietly deliberately politely calmly patiently happily successfully",
+  ),
+};
+type AdverbSlot = keyof typeof adverbGroups;
+const adverbLabels: Record<AdverbSlot, string> = {
+  adverb_habit: "Frequency",
+  adverb_window: "Time",
+  adverb_emphasis: "Emphasis",
+  adverb_degree: "Degree",
+  adverb_manner: "Manner",
+};
+function adverbSlot(word: string, next?: string): AdverbSlot | undefined {
+  if (
+    word === "really" &&
+    next &&
+    !forms.has(next) &&
+    !auxiliary(next) &&
+    nlp(next.split(" ")[0]).has("#Adjective")
+  )
+    return "adverb_degree";
+  return (Object.keys(adverbGroups) as AdverbSlot[]).find((key) =>
+    adverbGroups[key].has(word),
+  );
+}
+const durations =
+  /^for (?:.+ )?(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?|decades?)$/i;
+function labelModifiers(parts: Part[]) {
+  for (const [index, p] of parts.entries()) {
+    if (p.role === "Prepositional phrase" && durations.test(p.text))
+      p.role = "Duration";
+    if (!["Adverb", "Frequency", "Emphasis"].includes(p.role)) continue;
+    const slot = adverbSlot(
+      p.text.toLowerCase(),
+      parts[index + 1]?.text.toLowerCase(),
+    );
+    if (slot) p.slot = slot;
+  }
+}
+export function describePart(p: Part) {
+  return p.slot ? adverbLabels[p.slot] + " adverb · " + p.slot : p.role;
+}
 const connector = words(
   "if because but and or although when while so since unless",
 );
@@ -83,7 +136,7 @@ for (const row of [
   "be is was been being",
   ...Array.from(
     words(
-      "study work learn play like love live want need practice walk watch listen talk travel cook visit call ask help wait use start finish enjoy try look open close improve prefer clean explain rain stay check change dance create move arrive show remember hate believe hope plan",
+      "agree study work learn play like love live want need practice walk watch listen talk travel cook visit call ask help wait use start finish enjoy try look open close improve prefer clean explain rain stay check change dance create move arrive show remember hate believe hope plan",
     ),
     (v) => {
       const y = /[^aeiou]y$/.test(v);
@@ -282,6 +335,7 @@ function nestedTail(
   )
     return;
   const next = w[subject + 1];
+  if (!next && !explicit) return;
   if (
     next &&
     !auxiliary(next) &&
@@ -766,6 +820,13 @@ function retryReason(
   sentence: string,
   first: ClauseResult,
 ): string | undefined {
+  if (
+    first.parts.some((p) => p.role === "Main verb") &&
+    /\bhow\s+\w+\s+(?:it|they|we|you|he|she|i)\s+(?:is|was|are|were|am)\b/i.test(
+      sentence,
+    )
+  )
+    return "Oração de grau com how";
   const structure = advancedStructure(sentence);
   if (structure) return structure;
   if (first.parts.some((p) => p.status === "error" || p.status === "hint"))
@@ -872,7 +933,11 @@ export function selectFramework(sentence: string) {
 export function analyzeEnglish(text: string, mode: FrameworkMode = "Auto") {
   return (text.match(/[^.!?\n]+[.!?]*/g) ?? [])
     .filter((s) => s.trim())
-    .map((sentence) => analyzeSentence(sentence, mode));
+    .map((sentence) => {
+      const result = analyzeSentence(sentence, mode);
+      labelModifiers(result.parts);
+      return result;
+    });
 }
 function clause(
   sentence: string,
@@ -896,8 +961,8 @@ function clause(
     negative = false,
     question = false,
     imperative = false;
-  let complete = false,
-    count = 0;
+  let complete = false;
+  let habits = 0;
   const add = (
     role: string,
     status: Status = "valid",
@@ -916,21 +981,31 @@ function clause(
     parts.push({ text: "…", role: "Continuation", status: "pending", note });
   const isSubject = (s: string) => subjects.has(s?.split("'")[0]);
   const lastOpen = () => i === w.length - 1 && !/[.!?]\s*$/.test(sentence);
-  const readFrequency = () => {
-    while (frequency.has(w[i]) || w[i] === "not" || (full && w[i] === "even")) {
-      const s = w[i];
-      if (s === "never" || s === "not") negative = true;
-      if (!frequency.has(s)) add(s === "not" ? "Negation" : "Emphasis");
-      else {
-        count++;
-        const hint =
-          full && (count > 2 || (count > 1 && ["always", "never"].includes(s)));
-        add(
-          "Frequency",
-          hint ? "hint" : "valid",
-          hint ? "Revise a combinação de advérbios de frequência." : undefined,
-        );
+  const readAdverbs = () => {
+    while (i < w.length) {
+      const word = w[i];
+      if (word === "not") {
+        negative = true;
+        add("Negation");
+        continue;
       }
+      const slot = adverbSlot(word, w[i + 1]);
+      if (
+        !slot ||
+        (word === "too" && w[i + 1] === ",") ||
+        (word === "even" && ["though", "if"].includes(w[i + 1]))
+      )
+        break;
+      if (word === "never") negative = true;
+      const hint =
+        slot === "adverb_habit" &&
+        ++habits > 1 &&
+        ["always", "never"].includes(word);
+      add(
+        "Adverb",
+        hint ? "hint" : "valid",
+        hint ? "Confira a combinação dos advérbios de frequência." : undefined,
+      );
     }
   };
   const readAux = (sub: string) => {
@@ -1004,11 +1079,11 @@ function clause(
       continue;
     }
     imperative = false;
-    count = 0;
+    habits = 0;
     negative = false;
     finite = "";
     subject = "";
-    readFrequency();
+    readAdverbs();
     let aux = "";
     if (auxiliary(w[i]) && i + 1 === w.length) {
       add("Auxiliary", "pending");
@@ -1042,10 +1117,10 @@ function clause(
       else pending("Aguardando sujeito ou verbo.");
       continue;
     }
-    readFrequency();
+    readAdverbs();
     if (!aux && auxiliary(w[i]) && !imperative) aux = readAux(subject);
     finite = aux;
-    readFrequency();
+    readAdverbs();
     const past = ["was", "were", "did", "had"].includes(aux);
     const time = past ? "Past" : aux === "will" ? "Future" : "Present";
     let need = aux ? "base" : "finite";
@@ -1061,7 +1136,7 @@ function clause(
     if (modal.has(aux) && ["have", "be"].includes(w[i])) {
       aux = w[i];
       add("Auxiliary");
-      readFrequency();
+      readAdverbs();
     }
     if (have.has(aux)) {
       if (full) while (perfectAdverbs.has(w[i])) add("Adverb");
@@ -1069,7 +1144,7 @@ function clause(
       tense = modal.has(finite) ? "Modal Perfect" : time + " Perfect";
       if (w[i] === "been") {
         add("Past participle");
-        readFrequency();
+        readAdverbs();
         aux = "been";
       } else if (
         w[i] &&
@@ -1171,7 +1246,58 @@ function clause(
     }
     tenses.add(tense);
     complete = true;
-    if (full && need !== "complement") {
+    // Embedded degree clause: how + adjective + subject + linking verb.
+    if (
+      full &&
+      w[i] === "how" &&
+      isSubject(w[i + 2]) &&
+      ["am", "is", "are", "was", "were"].includes(w[i + 3])
+    ) {
+      contentClause = true;
+      add("Degree construction", "valid", undefined, 2);
+      const embeddedSubject = w[i];
+      add("Subject");
+      const copula = w[i],
+        expected = agree(copula, embeddedSubject);
+      tenses.add(
+        ["was", "were"].includes(copula) ? "Past Simple" : "Present Simple",
+      );
+      add(
+        "Linking verb",
+        expected === copula ? "valid" : "error",
+        expected === copula ? undefined : "Concordância → " + expected,
+      );
+      if (w[i] === "to") {
+        if (!w[i + 1]) {
+          add("Infinitive", "pending");
+          continue;
+        }
+        const base = forms.get(w[i + 1])?.[0];
+        const particle = [
+          "around",
+          "up",
+          "out",
+          "off",
+          "away",
+          "back",
+        ].includes(w[i + 2]);
+        const valid = base
+          ? base === w[i + 1]
+          : nlp(w[i + 1]).has("#Infinitive");
+        add(
+          particle ? "Phrasal verb · Infinitive" : "Infinitive",
+          valid
+            ? "valid"
+            : base
+              ? "error"
+              : i + 2 === w.length && !/[.!?]\s*$/.test(sentence)
+                ? "pending"
+                : "unknown",
+          !valid && base ? "Após to, use a forma base → " + base : undefined,
+          particle ? 3 : 2,
+        );
+      }
+    } else if (full && need !== "complement") {
       const tail = nestedTail(
         tokens,
         w,
@@ -1287,6 +1413,13 @@ function clause(
         isSubject(w[i])
       )
         break;
+      if (
+        adverbSlot(w[i]) &&
+        (i === w.length - 1 || w[i + 1] === "," || connector.has(w[i + 1]))
+      ) {
+        add("Adverb");
+        continue;
+      }
       const start = i;
       const prep = words(
         "for since at in on to from with by about of after before",
@@ -1296,6 +1429,7 @@ function clause(
       while (
         end < w.length &&
         w[end] !== "," &&
+        !(end === w.length - 1 && adverbSlot(w[end])) &&
         !prep.has(w[end]) &&
         !connector.has(w[end]) &&
         !(full && w[end] === "that")
@@ -1307,6 +1441,7 @@ function clause(
         .some(
           (word, n) =>
             n > 0 &&
+            !(isPrep && n === 1 && word === "you") &&
             (auxiliary(word) || isSubject(word)) &&
             word !== "it" &&
             word !== "that" &&

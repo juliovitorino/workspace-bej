@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { analyzeEnglish, type FrameworkMode } from "./english";
+import { analyzeEnglish, describePart, type FrameworkMode } from "./english";
 import "./framework.css";
 
 const marks = {
@@ -93,9 +93,13 @@ export function FrameworkAnalysis({ text, framework }: Props) {
                       type="button"
                       key={id}
                       aria-pressed={selected === id}
-                      title={p.role}
+                      title={describePart(p)}
                       aria-label={
-                        p.text + " · " + p.role + " · " + labels[p.status]
+                        p.text +
+                        " · " +
+                        describePart(p) +
+                        " · " +
+                        labels[p.status]
                       }
                       onClick={() => select(selected === id ? "" : id)}
                     >
@@ -109,7 +113,7 @@ export function FrameworkAnalysis({ text, framework }: Props) {
                 (p, n) =>
                   selected === index + "-" + n && (
                     <div key={n}>
-                      <b>{p.text}</b> · {p.role} · {labels[p.status]}
+                      <b>{p.text}</b> · {describePart(p)} · {labels[p.status]}
                     </div>
                   ),
               )}
