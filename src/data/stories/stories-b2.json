@@ -48,6 +48,22 @@
           "fr": "Tout ça sonne juste comme ça, ooh",
           "intentions": [],
           "id": "c19e84b7-2f63-4a95-b821-6d07e3c59f42"
+        },
+        {
+          "pt": "Mm, muito jovem, muito burro para perceber",
+          "en": "Mm, too young, too dumb to realize",
+          "es": "Mmm, demasiado joven, demasiado tonto para darse cuenta",
+          "fr": "Mm, trop jeune, trop bête pour s’en rendre compte",
+          "intentions": [],
+          "id": ""
+        },
+        {
+          "pt": "Que eu deveria ter te comprado flores e segurado a sua mão",
+          "en": "That I should've bought you flowers and held your hand",
+          "es": "Que debería haberte comprado flores y haberte tomado de la mano",
+          "fr": "Que j'aurais dû t'acheter des fleurs et te tenir la main",
+          "intentions": [],
+          "id": "38d44b18-63eb-44e8-9f2f-f7183a98d736"
         }
       ],
       "intentionsUsed": []
