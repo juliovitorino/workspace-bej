@@ -1,3 +1,4 @@
+import {slideFields,slideFilters} from "./bej-slide.mjs";
 import {editorCaptions} from "./bej-editor-captions.mjs";
 import {validateQuestionBoxes,questionBoxCanvasRect} from "./bej-question-boxes.mjs";
 import {renderIncrementalComposition} from "./bej-incremental-render.mjs";
@@ -249,7 +250,7 @@ function validateImageOverlays(data){
   if(!file)throw Error("Clipe vinculado indisponível. Restaure o original em videos/_clips/ para "+item.filename);
   if(!existsSync(file)||!statSync(file).isFile())throw Error("Imagem não encontrada: "+data.intentionId+"/"+item.filename);
   if(statSync(file).size>(/\.(mp4|mov|webm)$/i.test(item.filename)?500:20)*1024*1024)throw Error("Mídia excede o tamanho permitido: "+item.filename);
-  return {...item,...sceneFields(item),...linkedFields(item),file,...(item.effects!==undefined?{effects:validateMotion(item.effects)}:{})};
+  return {...item,...slideFields(item),...sceneFields(item),...linkedFields(item),file,...(item.effects!==undefined?{effects:validateMotion(item.effects)}:{})};
  });
 }
 function validateTimelineCuts(value){
@@ -372,7 +373,7 @@ async function finalSilence(source,destination,settings,id,skipSilenceCuts=false
  }finally{rmSync(temp,{force:true});}
 }
 function traditionalBrollCaptionArgs(overlays=[]){
- const ranges=overlays.filter(item=>item.layout!=="split"&&item.layout!=="element").map(item=>[item.startSeconds,item.startSeconds+item.durationSeconds]);
+ const ranges=overlays.filter(item=>!item.slide&&item.layout!=="split"&&item.layout!=="element").map(item=>[item.startSeconds,item.startSeconds+item.durationSeconds]);
  return ranges.length?["--hide-captions-ranges",JSON.stringify(ranges)]:[];
 }
 function safeCaptionArgs(id,area){
@@ -697,6 +698,11 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
    }).join("");
    const fx=item.effects||spans.length?(video?"":",loop=loop=-1:size=1:start=0")+",format=yuva420p"+motionFilter(item)+alpha:"";
    const panelCamera=camera?",format=yuv420p"+camera:"";
+   if(item.slide){
+    filters.push(...slideFilters(item,canvasW,canvasH,media,fx,current,i,enabled));
+    current="ov"+i;
+    continue;
+   }
    if(item.layout==="element"){
     // 100% scale means 20% of output width, independent of media source resolution.
     const width=Math.max(2,Math.round(canvasW*0.2*item.elementScale/100/2)*2);

@@ -1,3 +1,4 @@
+import {SlideControls,defaultSlide} from "./SlideControls";
 import {sceneDuration,sceneSpeeds,maxPlays} from "../../scripts/bej-scenes.mjs";
 import {useState} from "react";
 import type {VideoImageOverlay as Image} from "../services/videoProject";
@@ -107,16 +108,17 @@ export function BrollProperties({playhead,hasAudio,camera,item:v,duration,horizo
     </fieldset>}
     {videoBroll(v)&&<label><input type="checkbox" checked={v.chromaKey===true}
       onChange={e=>patch({chromaKey:e.target.checked})}/> Chroma key · remover verde</label>}
-    <label>Modo<select aria-label="Modo" value={v.layout??"overlay"} onChange={e=>{
+    <label>Modo<select aria-label="Modo" value={v.slide?"slide":v.layout??"overlay"} onChange={e=>{
+      if(e.target.value==="slide")return patch({layout:"overlay",slide:defaultSlide(horizontal)});
       const layout=e.target.value as Image["layout"];
-      if(layout==="split")patch({layout,splitPosition:side,splitPercent:v.splitPercent??40});
-      else if(layout==="element")patch({layout,elementX:v.elementX??50,elementY:v.elementY??50,elementScale:v.elementScale??100,elementOpacity:v.elementOpacity??100});
-      else patch({layout});
+      if(layout==="split")patch({layout,slide:undefined,splitPosition:side,splitPercent:v.splitPercent??40});
+      else if(layout==="element")patch({layout,slide:undefined,elementX:v.elementX??50,elementY:v.elementY??50,elementScale:v.elementScale??100,elementOpacity:v.elementOpacity??100});
+      else patch({layout,slide:undefined});
     }}>
-      <option value="overlay">Tradicional</option><option value="split">Tela dividida</option>
+      <option value="slide">Deslizamento</option><option value="overlay">Tradicional</option><option value="split">Tela dividida</option>
       {/\.(png|mp4|mov|webm)$/i.test(v.filename)&&<option value="element">Elemento livre</option>}
     </select></label>
-    {v.layout==="split"?<>
+    {v.slide?<SlideControls slide={v.slide} duration={v.durationSeconds} onChange={slide=>patch({slide})}/>:v.layout==="split"?<>
       <label>Posição da mídia<select aria-label="Posição da mídia" value={side} onChange={e=>patch({splitPosition:e.target.value as Image["splitPosition"]})}>
         {horizontal?<><option value="left">Esquerda</option><option value="right">Direita</option></>:
           <><option value="top">Superior</option><option value="bottom">Inferior</option></>}
