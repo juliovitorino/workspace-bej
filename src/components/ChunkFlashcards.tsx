@@ -2,6 +2,7 @@ import { DailyPhrasesPresentation, type PresentationCard } from "../features/dai
 import type { HashmapExampleV4 } from "../types/hashmap";
 import { DailyPhraseButton } from "../features/daily-phrases/DailyPhraseButton";
 import { useExampleAudio } from "../features/study/useExampleAudio";
+import { preparePresentationMedia, disposePresentationMedia } from "../features/study/neuralExampleAudio";
 import { studyTracker } from "../features/study/studyTrackingService";
 import { roundKey, readRound, reconcileRound, finishRound, presentItem } from "../utils/learningRound";
 import { cancelStudyAudio } from "../features/study/studyAudio";
@@ -74,6 +75,19 @@ export function ChunkFlashcards({
   const { playback, play } = useExampleAudio();
   const [walking, setWalking] = useState(false);
   const [presenting, setPresenting] = useState(false);
+  const presentationMediaRef = useRef<HTMLAudioElement | null>(null);
+  function startPresentation() {
+    cancelStudyAudio();
+    disposePresentationMedia(presentationMediaRef.current);
+    presentationMediaRef.current = preparePresentationMedia();
+    setPresenting(true);
+  }
+  function closePresentation() {
+    cancelStudyAudio();
+    disposePresentationMedia(presentationMediaRef.current);
+    presentationMediaRef.current = null;
+    setPresenting(false);
+  }
   const [presentationShuffle, setPresentationShuffle] = useState(false);
   const reportPresentationStudyState = useCallback((active: boolean) => {
     onStudyState?.(active, "manual");
@@ -109,13 +123,18 @@ export function ChunkFlashcards({
     const origin = favorite.origin ?? chunk;
     const favoriteId = favorite.favoriteId ?? chunk.id;
     const favoriteType = favorite.favoriteType;
-    const target = chunk.targetIntention || chunk.english;
+    const target = chunk.targetIntention ?? chunk.english;
     // Favorites can represent either an entire intention or one specific example.
     // Keep the registered MP3 metadata when the card is an example; synthesize
     // the intention text only when there is no matching recorded example.
-    const matchedExample = chunk.examples?.find(example =>
-      (example.exampleItem || example.en || "").trim() === target.trim()
-    );
+    const isDisplayedExample = (example: HashmapExampleV4 & { en?: string }) =>
+      (example.exampleItem || example.en || "").trim() === target.trim();
+    // Explicit example favorites retain their catalog UUID even when two
+    // examples have identical text.
+    const matches = chunk.examples?.filter(isDisplayedExample) ?? [];
+    const matchedExample = favoriteType === "example"
+      ? matches.find(example => example.id === favoriteId)
+      : matches.find(example => example.mp3?.cedar || example.mp3?.marin) ?? matches[0];
     const audioExample: HashmapExampleV4 = matchedExample
       ? { ...matchedExample, exampleItem: matchedExample.exampleItem || matchedExample.en || target }
       : { id: chunk.id, exampleItem: target, intent: "" } as HashmapExampleV4;
@@ -517,6 +536,8 @@ export function ChunkFlashcards({
   useEffect(() => {
     return () => {
       cancelStudyAudio();
+      disposePresentationMedia(presentationMediaRef.current);
+      presentationMediaRef.current = null;
     };
   }, []);
 
@@ -689,6 +710,7 @@ export function ChunkFlashcards({
     <section className="chunk-flashcards" aria-labelledby="chunk-flashcards-title">
       {presenting && presentationCards.length > 0 && <DailyPhrasesPresentation
         presentationKind="chunks"
+        presentationMedia={presentationMediaRef.current}
          durationKey={mode === "favorites" ? "chunk-favorites" : "chunk-flashcards"}
         onPresentationStudyState={reportPresentationStudyState}
         cards={presentationCards}
@@ -696,10 +718,10 @@ export function ChunkFlashcards({
         progressScope={`${mode}:${level}:${sourceLanguage}`}
         language={language}
         sourceLanguage={sourceLanguage}
-        onClose={() => { cancelStudyAudio(); setPresenting(false); }}
+        onClose={closePresentation}
         shuffle={presentationShuffle}
         onToggleShuffle={() => setPresentationShuffle(value => !value)}
-        onShowDetails={item => { cancelStudyAudio(); setPresenting(false); onShowDetails(item); }}
+        onShowDetails={item => { closePresentation(); onShowDetails(item); }}
         onToggleFavorite={(_, id) => {
           const selected = chunks.find(chunk => chunk.id === id) as FavoriteStudyItem | undefined;
           if (selected && onToggleFavorite) onToggleFavorite(selected.favoriteId ?? selected.id, selected.favoriteType);
@@ -846,7 +868,7 @@ export function ChunkFlashcards({
             <button type="button" className="primary-button" onClick={() => nextChunk()}>
               {currentChunk === null ? t("flashcards.start") : completed ? t("flashcards.newRound") : t("common.next") + " →"}
             </button>
-            <button type="button" className="primary-button" disabled={!presentationCards.length} onClick={() => { cancelStudyAudio(); setPresenting(true); }} aria-label="Iniciar modo apresentação dos chunks">▣ Modo Apresentação</button>
+            <button type="button" className="primary-button" disabled={!presentationCards.length} onClick={startPresentation} aria-label="Iniciar modo apresentação dos chunks">▣ Modo Apresentação</button>
             {mobile && <button type="button" className="primary-button walking-entry" onClick={() => {
               if (!isMobileDevice()) return;
               cancelStudyAudio();

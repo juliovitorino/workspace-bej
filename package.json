@@ -1,7 +1,7 @@
 {
   "name": "mental-hashmap-app",
   "private": true,
-  "version": "6.4.77.20261221.2115",
+  "version": "6.4.78.20261221.2132",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +11,8 @@
     "test:incremental-composition": "node --test scripts/test-bej-incremental-composition.mjs",
     "test:scenes": "node --experimental-strip-types --test scripts/test-bej-scenes.mjs scripts/test-bej-split.mjs",
     "test:clips": "node --test scripts/test-bej-clips.mjs",
-    "test:flashcards": "node scripts/test-learning-rounds.mjs && node scripts/test-walking-mode.mjs && node scripts/test-chunk-flashcards.mjs && node scripts/test-favorite-chunks.mjs && node --experimental-strip-types --test scripts/test-chunk-presentation-cycle.mjs",
+    "test:flashcards": "node scripts/test-learning-rounds.mjs && node scripts/test-walking-mode.mjs && node scripts/test-chunk-flashcards.mjs && node scripts/test-favorite-chunks.mjs && npm run test:chunk-presentation",
+    "test:chunk-presentation": "node --experimental-strip-types --test scripts/test-chunk-presentation-cycle.mjs scripts/test-chunk-presentation-audio.mjs",
     "test:hashmap-cache": "node scripts/test-hashmap-cache.mjs",
     "test:backup": "node scripts/test-backup-reminder.mjs",
     "test:study-archive": "node scripts/test-study-archive.mjs",
