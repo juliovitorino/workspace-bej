@@ -72,3 +72,73 @@ test("questions and combined clauses", () => {
   assert.deepEqual(analyzeEnglish("   ", "Full"), []);
   assert.ok(parse("I xyz.").parts.some((p) => p.status === "unknown"));
 });
+
+const bridge =
+  "Had the architectural blueprints been scrutinized more thoroughly before construction commenced, the structural vulnerabilities that ultimately forced the premature closure of the bridge might well have been mitigated.";
+test("Auto: bridge conditional and embedded clauses", () => {
+  const [r] = analyzeEnglish(bridge);
+  assert.equal(r.framework, "Full");
+  assert.equal(r.kind, "Third Conditional with Inversion");
+  assert.equal(
+    r.tense,
+    "Past Perfect Passive · Simple Past · Modal Perfect Passive",
+  );
+  assert.deepEqual(
+    r.parts.map((p) => p.text),
+    [
+      "Had",
+      "the architectural blueprints",
+      "been",
+      "scrutinized",
+      "more thoroughly",
+      "before",
+      "construction",
+      "commenced",
+      "the structural vulnerabilities",
+      "that",
+      "ultimately",
+      "forced",
+      "the premature closure of the bridge",
+      "might",
+      "well",
+      "have",
+      "been",
+      "mitigated",
+    ],
+  );
+  assert.ok(r.parts.every((p) => p.status === "valid"));
+  assert.equal(r.parts.find((p) => p.text === "that").role, "Relative pronoun");
+  assert.equal(r.parts.find((p) => p.text === "well").role, "Adverb");
+});
+test("Auto: per sentence, reversible, explicit modes preserved", () => {
+  assert.deepEqual(
+    analyzeEnglish(sample + " " + bridge + " I work.").map((r) => r.framework),
+    ["Simplified", "Full", "Simplified"],
+  );
+  assert.equal(parse(bridge, "Simplified").framework, "Simplified");
+  assert.equal(parse("I work.", "Full").framework, "Full");
+  assert.equal(analyzeEnglish("Had you seen it?")[0].framework, "Simplified");
+  assert.equal(
+    analyzeEnglish("I might well have been seen.")[0].framework,
+    "Full",
+  );
+  assert.equal(
+    analyzeEnglish("She has never been to London, has she?")[0].framework,
+    "Full",
+  );
+});
+test("Auto: another inverted conditional and incomplete input", () => {
+  assert.equal(
+    analyzeEnglish("Had we known, we would have stayed.")[0].kind,
+    "Third Conditional with Inversion",
+  );
+  assert.equal(
+    analyzeEnglish("Had we known, we would have")[0].parts.at(-1).status,
+    "pending",
+  );
+  assert.equal(
+    analyzeEnglish("Had we known, we would have went.")[0].parts.at(-1).status,
+    "error",
+  );
+  for (let i = 1; i <= bridge.length; i++) analyzeEnglish(bridge.slice(0, i));
+});

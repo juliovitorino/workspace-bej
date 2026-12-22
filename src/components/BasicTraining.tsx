@@ -1268,7 +1268,7 @@ export function BasicTraining({
                 recordStudyActivity();
               }}
             />
-            {language === "en-US" && <FrameworkAnalysis text={studentText} framework="Simplified" />}
+            {language === "en-US" && <FrameworkAnalysis text={studentText} framework="Auto" />}
 
             {intentionValidation.status !== "empty" && (
               <p

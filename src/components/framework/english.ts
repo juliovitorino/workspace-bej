@@ -109,10 +109,201 @@ function agree(verb: string, subject: string) {
   ];
 }
 
-export function analyzeEnglish(text: string, framework: Framework) {
+export type FrameworkMode = Framework | "Auto";
+
+const advancedPatterns = [
+  [/^had\s+[^,]+\s+been\b[^,?]*$/i, "Possível inversão condicional"],
+  [/^(?:had|were|should)\b[^,]+,\s*\S/i, "Inversão condicional"],
+  [
+    /^(?:never|rarely|seldom|hardly)\s+(?:do|does|did|have|has|had)\b/i,
+    "Inversão com advérbio",
+  ],
+  [
+    /,\s*(?:\w+n['’]t|is|are|was|were|do|does|did|can|could|will|would|have|has|had)\s+(?:he|she|they|it|you|we|i)\s*\??$/i,
+    "Tag question",
+  ],
+  [
+    /\b(?:said|told|thought|reported|explained)\s+(?:\w+\s+)?(?:that|he|she|they|i|we|you|it)\b/i,
+    "Discurso indireto",
+  ],
+  [
+    /\b(?:might|must|would|should|could|may|will|can)(?:n['’]t)?\s+(?:(?:not|well|\w+ly)\s+)*have\b/i,
+    "Modal + perfect",
+  ],
+  [
+    /\b(?:being|going to (?:be|have)|not even)\b/i,
+    "Estrutura verbal expandida",
+  ],
+  [/\S+\s+(?:who|which|that)\s+\w+/i, "Possível oração subordinada"],
+  [/\bif\b.+\b(?:would|could|might)\b/i, "Condicional"],
+  [
+    /\b(?:usually|often|never|always|rarely|sometimes|ever|just|recently|already)\s+(?:usually|often|never|always|rarely|sometimes|ever|just|recently|already)\b/i,
+    "Combinação de advérbios",
+  ],
+] as const;
+
+export function selectFramework(sentence: string) {
+  const reason = advancedPatterns.find(([pattern]) =>
+    pattern.test(sentence.trim()),
+  )?.[1];
+  return { framework: (reason ? "Full" : "Simplified") as Framework, reason };
+}
+
+// Parse the boundaries of an inverted perfect conditional before the
+// question parser sees its leading auxiliary. Keep unsupported spans visible.
+function invertedPerfect(sentence: string, tokens: string[], w: string[]) {
+  const comma = w.indexOf(",");
+  if (
+    w[0] === "had" &&
+    comma < 0 &&
+    w.includes("been") &&
+    !/[.?!]\s*$/.test(sentence)
+  ) {
+    return {
+      parts: [
+        {
+          text: sentence.trim(),
+          role: "Conditional or question",
+          status: "pending",
+        } as Part,
+      ],
+      kind: "Em análise",
+      tense: "",
+    };
+  }
+  if (w[0] !== "had" || comma < 3 || sentence.trim().endsWith("?")) return;
+  const parts: Part[] = [];
+  const add = (
+    start: number,
+    end: number,
+    role: string,
+    status: Status = "valid",
+    note?: string,
+  ) => {
+    if (end > start)
+      parts.push({
+        text: tokens.slice(start, end).join(" "),
+        role,
+        status,
+        note,
+      });
+  };
+  const participle = (j: number) =>
+    !!w[j] && (forms.get(w[j])?.[3] === w[j] || /ed$/.test(w[j]));
+  const pastVerb = (j: number) =>
+    !!w[j] && (forms.get(w[j])?.[2] === w[j] || /ed$/.test(w[j]));
+  const passive = w.indexOf("been", 2);
+  const first =
+    passive > 1 && passive < comma
+      ? passive
+      : w.findIndex((_, j) => j >= 2 && j < comma && participle(j));
+  if (first < 0) return;
+  const verb = (j: number) => {
+    const form = forms.get(w[j]);
+    add(
+      j,
+      j + 1,
+      "Past participle",
+      participle(j) ? "valid" : form ? "error" : "unknown",
+      form && !participle(j) ? "Use o particípio → " + form[3] : undefined,
+    );
+  };
+  add(0, 1, "Conditional inversion");
+  add(1, first, "Subject");
+  let i = first;
+  if (first === passive) {
+    add(i, i + 1, "Passive auxiliary");
+    i++;
+  }
+  if (i >= comma) return;
+  verb(i++);
+  const tenses = [first === passive ? "Past Perfect Passive" : "Past Perfect"];
+  const temporal = w.findIndex(
+    (s, j) => j >= i && j < comma && ["before", "after", "when"].includes(s),
+  );
+  const boundary = temporal < 0 ? comma : temporal;
+  const adverb = w[boundary - 1].endsWith("ly");
+  add(
+    i,
+    boundary,
+    adverb ? "Adverbial phrase" : "Complement",
+    adverb || first !== passive ? "valid" : "unknown",
+  );
+  if (temporal >= 0) {
+    add(temporal, temporal + 1, "Temporal connector");
+    if (temporal + 2 < comma && pastVerb(comma - 1)) {
+      add(temporal + 1, comma - 1, "Subject");
+      add(comma - 1, comma, "Simple Past");
+      tenses.push("Simple Past");
+    } else add(temporal + 1, comma, "Temporal clause", "unknown");
+  }
+  i = comma + 1;
+  const m = w.findIndex((s, j) => j > i && modal.has(s));
+  const incomplete = () => {
+    add(
+      i,
+      w.length,
+      "Main clause",
+      /[.!]\s*$/.test(sentence) ? "unknown" : "pending",
+    );
+    if (i >= w.length)
+      parts.push({ text: "…", role: "Continuation", status: "pending" });
+    return { parts, kind: "Conditional inversion", tense: tenses.join(" · ") };
+  };
+  if (m < 0) return incomplete();
+  const relative = w.findIndex(
+    (s, j) => j > i && j < m && ["that", "which", "who"].includes(s),
+  );
+  add(i, relative < 0 ? m : relative, "Subject");
+  if (relative >= 0) {
+    add(relative, relative + 1, "Relative pronoun");
+    i = relative + 1;
+    while (i < m && w[i].endsWith("ly")) {
+      add(i, i + 1, "Adverb");
+      i++;
+    }
+    if (i >= m) return incomplete();
+    if (pastVerb(i)) {
+      add(i, i + 1, "Simple Past");
+      add(i + 1, m, "Object");
+      if (!tenses.includes("Simple Past")) tenses.push("Simple Past");
+    } else add(i, m, "Relative clause", "unknown");
+  }
+  add(m, m + 1, "Modal");
+  i = m + 1;
+  while (w[i] === "well" || w[i] === "not" || w[i]?.endsWith("ly")) {
+    add(i, i + 1, w[i] === "not" ? "Negation" : "Adverb");
+    i++;
+  }
+  if (w[i] !== "have") return incomplete();
+  add(i, i + 1, "Perfect auxiliary");
+  i++;
+  const isPassive = w[i] === "been";
+  if (isPassive) {
+    add(i, i + 1, "Passive auxiliary");
+    i++;
+  }
+  if (i >= w.length) return incomplete();
+  verb(i++);
+  add(i, w.length, "Complement", "unknown");
+  tenses.push(isPassive ? "Modal Perfect Passive" : "Modal Perfect");
+  return {
+    parts,
+    kind: "Third Conditional with Inversion",
+    tense: tenses.join(" · "),
+  };
+}
+
+export function analyzeEnglish(text: string, mode: FrameworkMode = "Auto") {
   return (text.match(/[^.!?\n]+[.!?]*/g) ?? [])
     .filter((s) => s.trim())
-    .map((sentence) => clause(sentence, framework));
+    .map((sentence) => {
+      const { framework, reason } =
+        mode === "Auto"
+          ? selectFramework(sentence)
+          : { framework: mode, reason: undefined };
+      return { framework, reason, ...clause(sentence, framework) };
+    });
 }
 
 function clause(sentence: string, framework: Framework) {
@@ -120,6 +311,10 @@ function clause(sentence: string, framework: Framework) {
   const tokens = sentence.match(/[\p{L}\d]+(?:['’][\p{L}]+)*|,/gu) ?? [];
   const w = tokens.map((t) => t.toLowerCase().replaceAll("’", "'"));
   const parts: Part[] = [];
+  if (full) {
+    const conditional = invertedPerfect(sentence, tokens, w);
+    if (conditional) return conditional;
+  }
   const tenses = new Set<string>();
   let i = 0,
     subject = "",
@@ -283,6 +478,13 @@ function clause(sentence: string, framework: Framework) {
     let need = aux ? "base" : "finite";
     tense =
       aux && modal.has(aux) && aux !== "will" ? "Modal" : time + " Simple";
+    if (
+      full &&
+      modal.has(aux) &&
+      (w[i] === "well" || w[i]?.endsWith("ly")) &&
+      w[i + 1] === "have"
+    )
+      add("Adverb");
     if (modal.has(aux) && ["have", "be"].includes(w[i])) {
       aux = w[i];
       add("Auxiliary");
@@ -290,7 +492,7 @@ function clause(sentence: string, framework: Framework) {
     }
     if (have.has(aux)) {
       need = "participle";
-      tense = time + " Perfect";
+      tense = modal.has(finite) ? "Modal Perfect" : time + " Perfect";
       if (w[i] === "been") {
         add("Past participle");
         readFrequency();
