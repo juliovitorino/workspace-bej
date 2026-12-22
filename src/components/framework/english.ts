@@ -143,6 +143,16 @@ const advancedPatterns = [
 ] as const;
 
 export function selectFramework(sentence: string) {
+  if (
+    /\b(?:know|knew|knows|think|thought|believe|believed|say|said)\s+(?:that\s+)?(?:that|this|these|those|the|my|your|our|their|he|she|it|they|we|you|i)\s+(?:\w+\s+){0,4}(?:is|are|am|was|were)\b/i.test(
+      sentence,
+    )
+  ) {
+    return {
+      framework: "Full" as const,
+      reason: "Oração subordinada substantiva",
+    };
+  }
   const reason = advancedPatterns.find(([pattern]) =>
     pattern.test(sentence.trim()),
   )?.[1];
@@ -315,6 +325,7 @@ function clause(sentence: string, framework: Framework) {
     const conditional = invertedPerfect(sentence, tokens, w);
     if (conditional) return conditional;
   }
+  let contentClause = false;
   const tenses = new Set<string>();
   let i = 0,
     subject = "",
@@ -585,6 +596,95 @@ function clause(sentence: string, framework: Framework) {
     }
     tenses.add(tense);
     complete = true;
+    // A leading "that" can belong to the NP ("that decision") or
+    // introduce it ("that the decision", "that that decision").
+    if (
+      full &&
+      ["know", "think", "believe", "say"].includes(row?.[0] ?? "") &&
+      i < w.length
+    ) {
+      const determiners = words(
+        "that this these those the a an my your our their his her",
+      );
+      const copula = w.findIndex(
+        (word, j) =>
+          j > i &&
+          j <= i + 6 &&
+          ["am", "is", "are", "was", "were"].includes(word),
+      );
+      const explicit =
+        w[i] === "that" &&
+        copula > i + 1 &&
+        (determiners.has(w[i + 1]) || subjects.has(w[i + 1]));
+      const start = i + Number(explicit);
+      const size = copula - start;
+      const det = determiners.has(w[start]);
+      const nounPhrase =
+        det &&
+        size >= 2 &&
+        w
+          .slice(start + 1, copula)
+          .every(
+            (word) =>
+              !connector.has(word) &&
+              !auxiliary(word) &&
+              word !== "," &&
+              !subjects.has(word),
+          );
+      if (nounPhrase || (size === 1 && subjects.has(w[start]))) {
+        contentClause = true;
+        if (explicit) add("Subordinating conjunction");
+        const head = w[start];
+        add(
+          nounPhrase && ["that", "this", "those", "these"].includes(head)
+            ? "Subject · demonstrative + noun"
+            : "Subject",
+          "valid",
+          undefined,
+          size,
+        );
+        const form = w[i];
+        const expected = nounPhrase
+          ? ["this", "that", "a", "an"].includes(head)
+            ? agree(form, "it")
+            : ["these", "those"].includes(head)
+              ? agree(form, "they")
+              : form
+          : agree(form, head);
+        add(
+          "Linking verb · to be",
+          expected === form ? "valid" : "error",
+          expected === form
+            ? undefined
+            : "Concordância com o sujeito → " + expected,
+        );
+        tenses.add(
+          ["was", "were"].includes(form) ? "Past Simple" : "Present Simple",
+        );
+        if (w[i] === "not") add("Negation");
+        const begin = i;
+        if (["so", "very", "really", "too", "quite"].includes(w[i])) i++;
+        const degree = i > begin;
+        while (
+          i < w.length &&
+          w[i] !== "," &&
+          !connector.has(w[i]) &&
+          !auxiliary(w[i])
+        )
+          i++;
+        const length = i - begin;
+        i = begin;
+        if (length)
+          add(
+            "Subject complement",
+            degree && length === 1 ? "pending" : "valid",
+            undefined,
+            length,
+          );
+        else pending("Aguardando complemento do sujeito.");
+        continue;
+      }
+    }
     while (i < w.length && w[i] !== ",") {
       if (
         (connector.has(w[i]) || (full && w[i] === "that")) &&
@@ -643,5 +743,9 @@ function clause(sentence: string, framework: Framework) {
         : negative
           ? "Negative sentence"
           : "Affirmative sentence";
-  return { parts, kind, tense: complete ? [...tenses].join(" · ") : "" };
+  return {
+    parts,
+    kind: contentClause ? "Complex " + kind.toLowerCase() : kind,
+    tense: complete ? [...tenses].join(" · ") : "",
+  };
 }

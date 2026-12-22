@@ -142,3 +142,43 @@ test("Auto: another inverted conditional and incomplete input", () => {
   );
   for (let i = 1; i <= bridge.length; i++) analyzeEnglish(bridge.slice(0, i));
 });
+
+test("Full: omitted conjunction and demonstrative subject", () => {
+  const sentence = "I didn't know that decision was so important.";
+  const [r] = analyzeEnglish(sentence);
+  assert.equal(r.framework, "Full");
+  assert.equal(r.kind, "Complex negative sentence");
+  assert.equal(r.tense, "Past Simple");
+  assert.deepEqual(
+    r.parts.map((p) => p.text),
+    ["I", "didn't", "know", "that decision", "was", "so important"],
+  );
+  assert.ok(r.parts.every((p) => p.status === "valid"));
+  assert.match(r.parts[3].role, /demonstrative/);
+  assert.match(r.parts[4].role, /Linking verb/);
+  assert.equal(r.parts[5].role, "Subject complement");
+});
+test("Full: explicit that, agreement and unfinished complements", () => {
+  const parts = (s) => analyzeEnglish(s)[0].parts;
+  assert.deepEqual(
+    parts("I knew that that decision was important.")
+      .slice(2, 5)
+      .map((p) => p.text),
+    ["that", "that decision", "was"],
+  );
+  assert.equal(
+    parts("I think that she is right.")[2].role,
+    "Subordinating conjunction",
+  );
+  assert.equal(
+    parts("I knew those decisions were important.")[2].text,
+    "those decisions",
+  );
+  assert.equal(
+    parts("I knew that decision were important.")[3].status,
+    "error",
+  );
+  for (const s of ["I knew that decision was", "I knew that decision was so"])
+    assert.equal(parts(s).at(-1).status, "pending");
+  assert.equal(parts("I know that decision.").at(-1).text, "that decision");
+});
