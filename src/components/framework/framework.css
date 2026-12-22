@@ -59,3 +59,75 @@
     display: none;
   }
 }
+.bej-framework .bej-eye,
+.bej-inspector-options button {
+  color: inherit;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  border-radius: 0.6rem;
+  padding: 0.35rem 0.65rem;
+  min-height: 2.2rem;
+  font: inherit;
+  cursor: pointer;
+  width: auto;
+}
+.bej-framework .bej-eye {
+  float: right;
+  display: inline-grid;
+  place-items: center;
+  margin-left: 0.5rem;
+  min-width: 2.4rem;
+}
+.bej-framework summary::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+.bej-inspector-options,
+.bej-counts,
+.bej-empty div {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin: 0.5rem 0;
+}
+.bej-inspector-options button[aria-pressed="true"],
+.bej-eye[aria-pressed="true"] {
+  background: color-mix(in srgb, #38bdf8 17%, transparent);
+  border-color: #38bdf8;
+}
+.bej-inspection {
+  margin-top: 0.85rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  padding-top: 0.7rem;
+}
+.bej-counts span,
+.bej-empty code {
+  font-size: 0.8rem;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.3rem;
+}
+.bej-clause {
+  margin-top: 0.8rem;
+}
+.bej-clause dl {
+  margin: 0.3rem 0;
+}
+.bej-clause dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 0.65rem;
+  padding: 0.3rem 0.4rem;
+}
+.bej-clause dl > div:nth-child(odd) {
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.bej-clause dd {
+  margin: 0;
+}
+.bej-clause dt,
+.bej-empty {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}

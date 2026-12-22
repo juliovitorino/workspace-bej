@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { FrameworkInspector } from "./FrameworkInspector";
+import { useEffect, useState, useMemo } from "react";
 import { analyzeEnglish, describePart, type FrameworkMode } from "./english";
 import "./framework.css";
 
@@ -16,9 +17,36 @@ const labels = {
   unknown: "Classificação incerta",
   hint: "Sugestão",
 };
-type Props = { text: string; framework: FrameworkMode };
+type Props = { text: string; framework: FrameworkMode; authorMode?: boolean };
 
-export function FrameworkAnalysis({ text, framework }: Props) {
+function usePreference(name: string) {
+  const key = "bej.framework.inspector." + name;
+  const [value, set] = useState(() => {
+    try {
+      return localStorage.getItem(key) === "1";
+    } catch {
+      return false;
+    }
+  });
+  return [
+    value,
+    (next: boolean) => {
+      set(next);
+      try {
+        localStorage.setItem(key, next ? "1" : "0");
+      } catch {
+        /* Storage unavailable */
+      }
+    },
+  ] as const;
+}
+export function FrameworkAnalysis({
+  text,
+  framework,
+  authorMode = false,
+}: Props) {
+  const [visible, setVisible] = usePreference("visible");
+  const [complete, setComplete] = usePreference("complete");
   const key = "bej.framework.open." + framework;
   const [open, setOpen] = useState(() => {
     try {
@@ -27,6 +55,10 @@ export function FrameworkAnalysis({ text, framework }: Props) {
       return true;
     }
   });
+  const inspecting = authorMode && visible && open;
+  const action = inspecting
+    ? "Ocultar blocos do framework"
+    : "Mostrar blocos do framework";
   const [ready, setReady] = useState("");
   const [selected, select] = useState("");
   useEffect(() => {
@@ -38,8 +70,14 @@ export function FrameworkAnalysis({ text, framework }: Props) {
     const id = setTimeout(() => setReady(text), 350);
     return () => clearTimeout(id);
   }, [open, text]);
+  const results = useMemo(
+    () =>
+      open && ready === text && text.trim()
+        ? analyzeEnglish(text, framework)
+        : [],
+    [open, ready, text, framework],
+  );
   if (!text.trim()) return null;
-  const results = open && ready === text ? analyzeEnglish(text, framework) : [];
   return (
     <details
       className="bej-framework"
@@ -54,7 +92,64 @@ export function FrameworkAnalysis({ text, framework }: Props) {
         }
       }}
     >
-      <summary>🧠 Framework Analysis (experimental)</summary>
+      <summary>
+        {authorMode && (
+          <button
+            type="button"
+            className="bej-eye"
+            title={action}
+            aria-label={action}
+            aria-pressed={inspecting}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (!open) {
+                setOpen(true);
+                setVisible(true);
+              } else setVisible(!visible);
+            }}
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="21"
+              height="21"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M2 12Q5.8 5 12 5T22 12Q18.2 19 12 19T2 12Z" />
+              <circle cx="12" cy="12" r="3.2" />
+              {inspecting && <path d="M3 3L21 21" />}
+            </svg>
+          </button>
+        )}
+        🧠 Framework Analysis (experimental)
+      </summary>
+      {inspecting && (
+        <div
+          className="bej-inspector-options"
+          role="group"
+          aria-label="Visualização do inspetor"
+        >
+          <button
+            type="button"
+            aria-pressed={!complete}
+            onClick={() => setComplete(false)}
+          >
+            Somente utilizados
+          </button>
+          <button
+            type="button"
+            aria-pressed={complete}
+            onClick={() => setComplete(true)}
+          >
+            Framework completo
+          </button>
+        </div>
+      )}
       {results.map(
         (
           { parts, tense, kind, framework: selectedFramework, reason },
@@ -128,6 +223,12 @@ export function FrameworkAnalysis({ text, framework }: Props) {
                       <b>{p.text}</b> · {p.note}
                     </div>
                   ),
+              )}
+              {inspecting && (
+                <FrameworkInspector
+                  result={results[index]}
+                  complete={complete}
+                />
               )}
             </section>
           );
