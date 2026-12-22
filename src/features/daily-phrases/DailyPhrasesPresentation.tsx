@@ -1,5 +1,6 @@
 import { readPresentationDuration, type PresentationDurationKey } from "../../utils/presentationDuration";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { startChunkPresentationCycle } from "../../utils/chunkPresentationCycle";
 import type { SourceLanguage, StudentLanguage } from "../../config/languages";
 import { LANGUAGES } from "../../config/languages";
 import { celebrateCompletedSession } from "../../utils/achievements";
@@ -71,6 +72,7 @@ type Props = {
   onShowDetails: (item: MentalIntention, position: number) => void;
   onToggleFavorite: (item: MentalIntention, id: string) => void;
   presentationKind?: "daily-phrases" | "chunks";
+  presentationMedia?: HTMLAudioElement | null;
   durationKey?: PresentationDurationKey;
   onPresentationStudyState?: (active: boolean) => void;
 };
@@ -150,9 +152,12 @@ function previousUnseenIndex(cards: PresentationCard[], seen: Set<string>, curre
   return currentIndex;
 }
 
-export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, language, sourceLanguage, onClose, shuffle, onToggleShuffle, onShowDetails, onToggleFavorite, presentationKind = "daily-phrases", durationKey, onPresentationStudyState }: Props) {
+export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, language, sourceLanguage, onClose, shuffle, onToggleShuffle, onShowDetails, onToggleFavorite, presentationKind = "daily-phrases", presentationMedia, durationKey, onPresentationStudyState }: Props) {
   const slideSeconds = useRef(readPresentationDuration(durationKey ?? (presentationKind === "chunks" ? "chunk-flashcards" : "daily-phrases"))).current;
   const slideDurationMs = slideSeconds * 1000;
+  // Other presentations retain their existing audio and countdown behavior.
+  const resetChunkAudio = presentationKind === "chunks" && (durationKey === "chunk-favorites" || durationKey === "chunk-flashcards");
+  const [chunkSlideRevision, setChunkSlideRevision] = useState(0);
   const [index, setIndex] = useState(initialIndex % cards.length);
   const [paused, setPaused] = useState(false);
   const [slideLocked, setSlideLocked] = useState(false);
@@ -251,7 +256,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
   const remainingRef = useRef(slideDurationMs);
   const pausedRef = useRef(false);
   const slideLockedRef = useRef(false);
-  const audioSourceRef = useRef({ cards, language, audioEnabled });
+  const audioSourceRef = useRef({ cards, language, audioEnabled, presentationMedia, resetChunkAudio });
   const celebrationRef = useRef(false);
   const wakeLockRef = useRef<WakeLockSentinelLike | null>(null);
   const celebrationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -259,7 +264,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
   indexRef.current = index;
   pausedRef.current = paused;
   slideLockedRef.current = slideLocked;
-  audioSourceRef.current = { cards, language, audioEnabled };
+  audioSourceRef.current = { cards, language, audioEnabled, presentationMedia, resetChunkAudio };
   celebrationRef.current = celebrating;
 
   const stopAudio = useCallback(() => {
@@ -274,9 +279,10 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
 
   // Keep audio playback independent from render-time card references and lock toggles.
   // Only a genuine slide change, pause, celebration or audio toggle may stop playback.
-  const speak = useCallback(() => {
-    const { cards: currentCards, language: currentLanguage, audioEnabled: enabled } = audioSourceRef.current;
-    if (!enabled) return;
+  const speak = useCallback((manual = false) => {
+    const { cards: currentCards, language: currentLanguage, audioEnabled: enabled,
+      presentationMedia: media, resetChunkAudio: chunkMode } = audioSourceRef.current;
+    if (!enabled && !manual) return;
     const current = currentCards[indexRef.current];
     if (!current) return;
     const request = ++audioRequestRef.current;
@@ -284,6 +290,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
     void playNeuralExampleAudio({
       example: current.audioExample,
       language: currentLanguage,
+      presentationMedia: chunkMode ? media : undefined,
       onError: () => {
         // A browser may reject automatic playback after the first slide.
         // Keep the audio preference ON and expose a user-initiated retry.
@@ -299,7 +306,9 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
     setRemaining(remainingRef.current);
     deadlineRef.current = null;
     setIndex(nextIndex);
-  }, [stopAudio]);
+    // Even navigating back to the same index must restart a chunk.
+    if (resetChunkAudio) setChunkSlideRevision(value => value + 1);
+  }, [stopAudio, resetChunkAudio, slideDurationMs]);
 
   const pickNext = useCallback(() => {
     const currentId = cards[indexRef.current]?.id;
@@ -432,9 +441,44 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
     return () => onPresentationStudyState?.(false);
   }, [paused, celebrating, onPresentationStudyState]);
 
+  // Chunks use one synchronized lifecycle for automatic playback and progress.
+  // Keep navigation current without restarting playback on parent re-renders.
+  const advanceRef = useRef(advance);
+  advanceRef.current = advance;
+  const chunkSlideId = cards[index]?.id;
+  const previousChunkSlideRef = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!resetChunkAudio) return;
+    if (previousChunkSlideRef.current !== chunkSlideId) {
+      previousChunkSlideRef.current = chunkSlideId;
+      remainingRef.current = slideDurationMs;
+      setRemaining(slideDurationMs);
+      deadlineRef.current = null;
+    }
+    setAudioPlaybackError(false);
+    if (paused || celebrating || !chunkSlideId) return;
+    return startChunkPresentationCycle({
+      durationMs: slideDurationMs,
+      audioEnabled,
+      audioStartTimerRef,
+      deadlineRef,
+      remainingRef,
+      isCurrent: () => indexRef.current === index &&
+        audioSourceRef.current.cards[index]?.id === chunkSlideId &&
+        audioSourceRef.current.audioEnabled === audioEnabled &&
+        !pausedRef.current && !celebrationRef.current,
+      isLocked: () => slideLockedRef.current,
+      stopAudio,
+      speak,
+      onRemaining: setRemaining,
+      onAdvance: () => advanceRef.current()
+    });
+  }, [resetChunkAudio, index, chunkSlideId, chunkSlideRevision, paused, celebrating, audioEnabled, slideDurationMs, stopAudio, speak]);
+
   // A slide transition owns its playback lifecycle. Cancel the previous phrase
   // before scheduling the next one, and never let an obsolete timer start audio.
   useEffect(() => {
+    if (resetChunkAudio) return;
     stopAudio();
     setAudioPlaybackError(false);
     if (paused || celebrating || !audioEnabled) return;
@@ -445,9 +489,10 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
       speak();
     }, AUDIO_START_DELAY_MS);
     return stopAudio;
-  }, [index, paused, celebrating, audioEnabled, speak, stopAudio]);
+  }, [resetChunkAudio, index, paused, celebrating, audioEnabled, speak, stopAudio]);
 
   useEffect(() => {
+    if (resetChunkAudio) return;
     if (paused || celebrating) { deadlineRef.current = null; return; }
     deadlineRef.current = Date.now() + remainingRef.current;
     const interval = setInterval(() => {
@@ -481,7 +526,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
         deadlineRef.current = null;
       }
     };
-  }, [index, paused, celebrating, advance, speak]);
+  }, [resetChunkAudio, index, paused, celebrating, advance, speak]);
 
   useEffect(() => {
     const onVisibility = () => {
@@ -572,7 +617,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
             onToggleFavorite={() => onToggleFavorite(card.item, card.id)}
           /> : <div className="daily-presentation-chunk-actions" aria-label="Ações do chunk durante a pausa">
             <button type="button" onClick={() => { stopAudio(); onShowDetails(card.item, indexRef.current); }} aria-label="Ver detalhes do chunk" title="Detalhes"><PresentationIcon name="details" /></button>
-            <button type="button" onClick={() => { stopAudio(); void playNeuralExampleAudio({ example: card.audioExample, language }); }} aria-label="Reproduzir áudio do chunk" title="Ouvir"><PresentationIcon name="volume" /></button>
+            <button type="button" onClick={() => { stopAudio(); if (resetChunkAudio) speak(true); else void playNeuralExampleAudio({ example: card.audioExample, language }); }} aria-label="Reproduzir áudio do chunk" title="Ouvir"><PresentationIcon name="volume" /></button>
             <button type="button" onClick={() => onToggleFavorite(card.item, card.id)} aria-label={card.favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"} aria-pressed={card.favorite} title="Favorito"><PresentationIcon name="star" /></button>
           </div>}
         </div>
@@ -592,7 +637,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
           <button type="button" onClick={advance} aria-label="Próximo slide" title="Próximo"><PresentationIcon name="next" /></button>
           <button type="button" className={slideLocked ? "is-slide-locked" : ""} onClick={toggleSlideLock} aria-label={slideLocked ? "Destravar frase e retomar avanço automático" : "Travar frase atual"} aria-pressed={slideLocked} title={slideLocked ? "Frase travada · destravar" : "Travar frase"}><PresentationIcon name={slideLocked ? "lockClosed" : "lockOpen"} /></button>
           <button type="button" onClick={() => { setAudioEnabled(v => !v); stopAudio(); setAudioPlaybackError(false); }} aria-label={audioEnabled ? "Desativar áudio automático" : "Ativar áudio automático"} aria-pressed={audioEnabled} title="Áudio automático"><PresentationIcon name={audioEnabled ? "volume" : "muted"} /></button>
-          {audioEnabled && audioPlaybackError && <button type="button" onClick={speak} aria-label="Tentar reproduzir o áudio novamente" title="Reproduzir áudio novamente"><PresentationIcon name="volume" /></button>}
+          {audioEnabled && audioPlaybackError && <button type="button" onClick={() => speak()} aria-label="Tentar reproduzir o áudio novamente" title="Reproduzir áudio novamente"><PresentationIcon name="volume" /></button>}
           <button type="button" className={noRepeat ? "is-shuffle-active" : ""} onClick={toggleNoRepeat} aria-label={noRepeat ? "Desativar não repetir" : "Ativar não repetir"} aria-pressed={noRepeat} title={noRepeat ? "Não repetir ligado" : "Permitir repetições"}><PresentationIcon name="noRepeat" /></button>
           <button type="button" className={shuffle ? "is-shuffle-active" : ""} onClick={toggleShuffle} aria-label={shuffle ? "Desativar modo aleatório" : "Ativar modo aleatório"} aria-pressed={shuffle} title={shuffle ? "Modo aleatório ligado" : "Modo aleatório desligado"}><ShuffleIcon /></button>
           <button type="button" className={`daily-font-toggle${largeOriginFont ? " is-font-active" : ""}`} onClick={() => setLargeOriginFont(value => !value)} aria-label={largeOriginFont ? "Restaurar tamanho das duas frases" : "Ampliar tamanho das duas frases"} aria-pressed={largeOriginFont} title={largeOriginFont ? "Restaurar fontes" : "Ampliar as duas frases"}><PresentationIcon name="fontSize" /></button>
