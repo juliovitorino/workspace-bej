@@ -6,7 +6,7 @@
     "language": "pt-BR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1357,
+    "totalIntentions": 1366,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -59667,6 +59667,375 @@
           "id": "d484647f-e28e-4ead-83eb-54896154c8af",
           "exampleItem": "Enfim, tenho que ir dormir porque amanhã acordo cedo.",
           "intent": "Enfim, tenho que"
+        }
+      ]
+    },
+    {
+      "id": "vou-ver-se-consigo-9340134f-171e-4c8c-be97-0d8117343cd8",
+      "intention": "Vou ver se consigo...",
+      "pattern": "«Vou ver se consigo» + verbo no infinitivo",
+      "description": "Indica que você vai verificar se pode fazer algo antes de se comprometer.",
+      "category": "future-plans",
+      "searchTerms": [
+        "vou ver se consigo",
+        "verificar disponibilidade",
+        "responder a um convite"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Vou\\s+ver\\s+se\\s+consigo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversação",
+        "bloco-de-linguagem",
+        "verificar-disponibilidade",
+        "responder-a-um-convite"
+      ],
+      "related": [],
+      "structure": "Vou ver se consigo",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "e5942585-dbda-4f79-bec0-77ba1c72935e",
+          "exampleItem": "Vou ver se consigo chegar antes das oito.",
+          "intent": "Vou ver se consigo"
+        },
+        {
+          "id": "377826ab-f65b-4f73-8b01-4766fe365e64",
+          "exampleItem": "Vou ver se consigo trocar meu turno com alguém.",
+          "intent": "Vou ver se consigo"
+        },
+        {
+          "id": "5a147640-8f83-4401-8198-8e53420122e1",
+          "exampleItem": "Vou ver se consigo te ajudar depois do almoço.",
+          "intent": "Vou ver se consigo"
+        }
+      ]
+    },
+    {
+      "id": "nao-prometo-nada-mas-be0e9eb2-c3b6-45d7-babc-6cd1ea9adacc",
+      "intention": "Não prometo nada, mas...",
+      "pattern": "«Não prometo nada, mas» + possibilidade ou tentativa",
+      "description": "Mostra disposição para tentar algo sem garantir o resultado.",
+      "category": "conversation-connectors",
+      "searchTerms": [
+        "não prometo nada, mas",
+        "evitar promessas",
+        "fazer uma ressalva"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Não\\s+prometo\\s+nada,?\\s+mas(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversação",
+        "bloco-de-linguagem",
+        "evitar-promessas",
+        "fazer-uma-ressalva"
+      ],
+      "related": [],
+      "structure": "Não prometo nada, mas",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "64e87014-b5f8-4ead-af79-3f1d4c62e4c9",
+          "exampleItem": "Não prometo nada, mas vou falar com a gerente.",
+          "intent": "Não prometo nada, mas"
+        },
+        {
+          "id": "c201053c-85d1-4f35-8631-dd906c5a12ea",
+          "exampleItem": "Não prometo nada, mas talvez eu consiga dois ingressos.",
+          "intent": "Não prometo nada, mas"
+        },
+        {
+          "id": "8be3a4f5-a384-44c0-b402-8e4bf036326a",
+          "exampleItem": "Não prometo nada, mas posso tentar passar aí amanhã.",
+          "intent": "Não prometo nada, mas"
+        }
+      ]
+    },
+    {
+      "id": "te-aviso-quando-4824f119-4fd8-437f-91ac-f1819807bfc5",
+      "intention": "Te aviso quando...",
+      "pattern": "«Te aviso quando» + oração no futuro do subjuntivo",
+      "description": "Indica em que momento você vai dar uma resposta ou contar uma novidade. Use formas como “souber”, “chegar” e “tiver”.",
+      "category": "daily-life",
+      "searchTerms": [
+        "te aviso quando",
+        "dar um retorno",
+        "combinar um aviso"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Te\\s+aviso\\s+quando(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversação",
+        "bloco-de-linguagem",
+        "dar-um-retorno",
+        "combinar-um-aviso"
+      ],
+      "related": [],
+      "structure": "Te aviso quando",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "97ce0f45-e6db-497a-9309-6aa523cbc269",
+          "exampleItem": "Te aviso quando souber o resultado.",
+          "intent": "Te aviso quando"
+        },
+        {
+          "id": "c4ccd94c-851e-41e2-99fa-4e8fe0dfce80",
+          "exampleItem": "Te aviso quando chegar em casa.",
+          "intent": "Te aviso quando"
+        },
+        {
+          "id": "b3a46339-00a6-44a2-bb31-a94e4829c748",
+          "exampleItem": "Te aviso quando tiver uma data confirmada.",
+          "intent": "Te aviso quando"
+        }
+      ]
+    },
+    {
+      "id": "sinto-muito-por-nao-poder-ade3990a-6788-40c3-8f99-341ad998238c",
+      "intention": "Sinto muito por não poder...",
+      "pattern": "«Sinto muito por não poder» + verbo no infinitivo",
+      "description": "Expressa pesar por não conseguir aceitar um convite ou atender a um pedido.",
+      "category": "politeness",
+      "searchTerms": [
+        "sinto muito por não poder",
+        "pedir desculpas",
+        "recusar com educação"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Sinto\\s+muito\\s+por\\s+não\\s+poder(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversação",
+        "bloco-de-linguagem",
+        "pedir-desculpas",
+        "recusar-com-educacao"
+      ],
+      "related": [],
+      "structure": "Sinto muito por não poder",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "fa609068-df7f-4080-977f-819836b7ebe0",
+          "exampleItem": "Sinto muito por não poder ir ao seu aniversário.",
+          "intent": "Sinto muito por não poder"
+        },
+        {
+          "id": "7cb100ac-866b-4795-8d2a-cc4ede7b2d1b",
+          "exampleItem": "Sinto muito por não poder ficar mais um pouco.",
+          "intent": "Sinto muito por não poder"
+        },
+        {
+          "id": "38098d84-38e5-4a6e-83ea-bb55cbd8da17",
+          "exampleItem": "Sinto muito por não poder te acompanhar na consulta.",
+          "intent": "Sinto muito por não poder"
+        }
+      ]
+    },
+    {
+      "id": "tenho-que-discordar-06589077-367d-4f51-9267-897822b1cb56",
+      "intention": "Tenho que discordar...",
+      "pattern": "«Tenho que discordar» + de alguém ou de uma ideia",
+      "description": "Introduz uma opinião contrária. Use “de” para indicar de quem ou de que você discorda.",
+      "category": "opinion",
+      "searchTerms": [
+        "tenho que discordar",
+        "expressar discordância",
+        "opinião contrária"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Tenho\\s+que\\s+discordar(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversação",
+        "bloco-de-linguagem",
+        "expressar-discordancia",
+        "opiniao-contraria"
+      ],
+      "related": [],
+      "structure": "Tenho que discordar",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "1d7cb2a0-e3fc-4a1c-881e-493e16c073ec",
+          "exampleItem": "Tenho que discordar de você nesse ponto.",
+          "intent": "Tenho que discordar"
+        },
+        {
+          "id": "bafbcbfe-75a6-40b5-ad92-adb6b305420d",
+          "exampleItem": "Tenho que discordar dessa conclusão.",
+          "intent": "Tenho que discordar"
+        },
+        {
+          "id": "d75a2f0f-27f3-4333-bb51-aa2e5a843e8d",
+          "exampleItem": "Tenho que discordar de quem diz que já é tarde para aprender.",
+          "intent": "Tenho que discordar"
+        }
+      ]
+    },
+    {
+      "id": "foi-muito-bom-cae1768e-6e48-4ae5-824c-ae7027b344fa",
+      "intention": "Foi muito bom...",
+      "pattern": "«Foi muito bom» + verbo no infinitivo",
+      "description": "Avalia de forma positiva uma experiência que já terminou.",
+      "category": "daily-conversation",
+      "searchTerms": [
+        "foi muito bom",
+        "experiência passada",
+        "demonstrar satisfação"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Foi\\s+muito\\s+bom(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversação",
+        "bloco-de-linguagem",
+        "experiencia-passada",
+        "demonstrar-satisfacao"
+      ],
+      "related": [],
+      "structure": "Foi muito bom",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "7e2c8233-58ae-4955-bd4e-683ebf5118e4",
+          "exampleItem": "Foi muito bom conhecer sua família.",
+          "intent": "Foi muito bom"
+        },
+        {
+          "id": "77b669c0-4491-498b-9ef7-412cbdd6fded",
+          "exampleItem": "Foi muito bom ouvir sua versão da história.",
+          "intent": "Foi muito bom"
+        },
+        {
+          "id": "2b5191a3-400c-4ae7-b578-e492219809b8",
+          "exampleItem": "Foi muito bom voltar a tocar violão depois de tantos anos.",
+          "intent": "Foi muito bom"
+        }
+      ]
+    },
+    {
+      "id": "tem-sido-otimo-efa7b4d1-7dce-435c-b7a1-ecd398d26ee5",
+      "intention": "Tem sido ótimo...",
+      "pattern": "«Tem sido ótimo» + verbo no infinitivo",
+      "description": "Expressa satisfação com uma experiência que começou no passado e continua até agora.",
+      "category": "daily-conversation",
+      "searchTerms": [
+        "tem sido ótimo",
+        "experiência em andamento",
+        "demonstrar satisfação"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Tem\\s+sido\\s+ótimo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversação",
+        "bloco-de-linguagem",
+        "experiencia-em-andamento",
+        "demonstrar-satisfacao"
+      ],
+      "related": [],
+      "structure": "Tem sido ótimo",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "f72dcbbf-5f7f-48d6-85a6-b6e90e1253c4",
+          "exampleItem": "Tem sido ótimo praticar inglês com você toda semana.",
+          "intent": "Tem sido ótimo"
+        },
+        {
+          "id": "c31b44ca-58d2-486b-b54a-572398dd190c",
+          "exampleItem": "Tem sido ótimo trabalhar de casa.",
+          "intent": "Tem sido ótimo"
+        },
+        {
+          "id": "1b35861e-d834-4674-b267-027e559c0e61",
+          "exampleItem": "Tem sido ótimo passar mais tempo com meus filhos.",
+          "intent": "Tem sido ótimo"
+        }
+      ]
+    },
+    {
+      "id": "vamos-comer-alguma-coisa-3b3e1a7b-85a3-4268-a709-f1f60c9c2910",
+      "intention": "Vamos comer alguma coisa...",
+      "pattern": "«Vamos comer alguma coisa» + indicação de tempo ou lugar",
+      "description": "Convida alguém para comer e sugere quando ou onde vocês podem se encontrar.",
+      "category": "socializing",
+      "searchTerms": [
+        "vamos comer alguma coisa",
+        "fazer um convite",
+        "sair para comer"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Vamos\\s+comer\\s+alguma\\s+coisa(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversação",
+        "bloco-de-linguagem",
+        "fazer-um-convite",
+        "sair-para-comer"
+      ],
+      "related": [],
+      "structure": "Vamos comer alguma coisa",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "9746277a-b42a-420b-9d78-7e862bf7250e",
+          "exampleItem": "Vamos comer alguma coisa depois da aula?",
+          "intent": "Vamos comer alguma coisa"
+        },
+        {
+          "id": "0368ff90-344f-4aa1-a6df-10f5bde192ac",
+          "exampleItem": "Vamos comer alguma coisa naquela padaria da esquina?",
+          "intent": "Vamos comer alguma coisa"
+        },
+        {
+          "id": "5d0ab56c-5a23-4e13-bd96-a53a74101ab6",
+          "exampleItem": "Vamos comer alguma coisa antes de pegar a estrada?",
+          "intent": "Vamos comer alguma coisa"
+        }
+      ]
+    },
+    {
+      "id": "nao-faca-nada-que-ad568e54-fecb-45cb-80fa-fbf72f9ec943",
+      "intention": "Não faça nada que...",
+      "pattern": "«Não faça nada que» + oração no subjuntivo",
+      "description": "Alerta alguém para evitar uma ação que possa ter uma consequência indesejada.",
+      "category": "warnings",
+      "searchTerms": [
+        "não faça nada que",
+        "dar um conselho",
+        "alertar sobre riscos"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Não\\s+faça\\s+nada\\s+que(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversação",
+        "bloco-de-linguagem",
+        "dar-um-conselho",
+        "alertar-sobre-riscos"
+      ],
+      "related": [],
+      "structure": "Não faça nada que",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a0efc942-82fc-4795-9dd3-b92353996c94",
+          "exampleItem": "Não faça nada que coloque sua segurança em risco.",
+          "intent": "Não faça nada que"
+        },
+        {
+          "id": "ba5c16c4-dc39-4100-b5ab-3eff6c16d8b3",
+          "exampleItem": "Não faça nada que possa prejudicar sua equipe.",
+          "intent": "Não faça nada que"
+        },
+        {
+          "id": "b56ceabe-88fe-4423-91f7-e08dfa51049a",
+          "exampleItem": "Não faça nada que você não queira explicar depois.",
+          "intent": "Não faça nada que"
         }
       ]
     }
