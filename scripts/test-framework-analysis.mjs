@@ -182,3 +182,74 @@ test("Full: explicit that, agreement and unfinished complements", () => {
     assert.equal(parts(s).at(-1).status, "pending");
   assert.equal(parts("I know that decision.").at(-1).text, "that decision");
 });
+
+const assumptions =
+  "Had I known the profound implications of that seemingly innocuous decision, I would have paused to reconsider every assumption I had previously held.";
+test("Recursive Full: infinitive of purpose and object relative with or without marker", () => {
+  for (const marker of ["", "that ", "which "]) {
+    const sentence = assumptions.replace(
+      "assumption I",
+      "assumption " + marker + "I",
+    );
+    const [r] = analyzeEnglish(sentence);
+    assert.equal(r.framework, "Full");
+    assert.equal(r.reason, "Inversão condicional");
+    assert.equal(r.tense, "Past Perfect · Modal Perfect · Past Perfect");
+    assert.deepEqual(
+      r.parts.slice(8).map((p) => p.text),
+      [
+        "to reconsider",
+        "every assumption",
+        ...(marker ? [marker.trim()] : []),
+        "I",
+        "had",
+        "previously",
+        "held",
+      ],
+    );
+    assert.equal(r.parts[8].role, "Infinitive of purpose");
+    assert.equal(r.parts[9].role, "Direct object");
+    assert.equal(r.parts.at(-4).role.includes("omitted"), !marker);
+    assert.equal(r.parts.at(-2).role, "Adverb");
+    assert.equal(r.parts.at(-1).role, "Past participle");
+    assert.ok(r.parts.every((p) => p.status === "valid"));
+  }
+});
+test("Recursive Full: errors are local to the nested predicate", () => {
+  const [r] = analyzeEnglish(assumptions.replace("held.", "hold."));
+  assert.deepEqual(
+    r.parts.filter((p) => p.status === "error").map((p) => p.text),
+    ["hold"],
+  );
+  assert.match(r.parts.at(-1).note, /held/);
+  assert.equal(
+    analyzeEnglish(assumptions.replace("held.", "xyz."))[0].parts.at(-1).status,
+    "unknown",
+  );
+});
+test("Recursive Full: an embedded clause can contain another relative", () => {
+  const [r] = analyzeEnglish(
+    "I reviewed the book she had written about the story we had read.",
+  );
+  assert.equal(
+    r.parts.filter((p) => p.role.startsWith("Relative clause")).length,
+    2,
+  );
+  assert.equal(r.parts.at(-1).text, "read");
+  assert.ok(r.parts.every((p) => p.status === "valid"));
+});
+test("Recursive Full: typing, editing and depth limit", () => {
+  const prefix = assumptions.slice(0, -5);
+  assert.equal(analyzeEnglish(prefix)[0].parts.at(-1).status, "pending");
+  for (let i = 1; i <= assumptions.length; i++)
+    analyzeEnglish(assumptions.slice(0, i));
+  const [r] = analyzeEnglish(
+    "I want " + "to try ".repeat(40) + "to read.",
+    "Full",
+  );
+  assert.equal(r.parts.at(-1).status, "unknown");
+  assert.equal(
+    r.parts.map((p) => p.text).join(" "),
+    "I want " + "to try ".repeat(40) + "to read",
+  );
+});

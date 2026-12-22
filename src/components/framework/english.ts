@@ -33,6 +33,14 @@ const auxiliary = (s: string) =>
 const forms = new Map<string, string[]>();
 // Base, third person, simple past, participle, progressive.
 for (const row of [
+  "hold holds held held holding",
+  "pause pauses paused paused pausing",
+  "stop stops stopped stopped stopping",
+  "reconsider reconsiders reconsidered reconsidered reconsidering",
+  "review reviews reviewed reviewed reviewing",
+  "return returns returned returned returning",
+  "choose chooses chose chosen choosing",
+  "recommend recommends recommended recommended recommending",
   "go goes went gone going",
   "do does did done doing",
   "have has had had having",
@@ -153,15 +161,157 @@ export function selectFramework(sentence: string) {
       reason: "Oração subordinada substantiva",
     };
   }
+  if (
+    !/^had\b[^,]+,/i.test(sentence.trim()) &&
+    /\b(?:paused?|stopped|went|came|left|returned)\s+to\s+\w+|\b\w+\s+(?:i|he|she|we|they|you)\s+(?:had|has|have)\b/i.test(
+      sentence,
+    )
+  ) {
+    return { framework: "Full" as const, reason: "Possível oração encaixada" };
+  }
   const reason = advancedPatterns.find(([pattern]) =>
     pattern.test(sentence.trim()),
   )?.[1];
   return { framework: (reason ? "Full" : "Simplified") as Framework, reason };
 }
 
+type ClauseResult = { parts: Part[]; kind: string; tense: string };
+const relativeSubjects = words("i you he she it we they");
+const relativeMarkers = words("that which whom");
+const purposeVerbs = words(
+  "pause stop go come leave wait travel run walk return",
+);
+const perfectAdverbs = words(
+  "previously recently originally formerly once finally carefully already just never always often actually repeatedly",
+);
+
+// A child consumes a strictly shorter suffix. Limit depth for pasted text.
+// Return undefined when the ordinary complement parser should keep control.
+function nestedTail(
+  tokens: string[],
+  w: string[],
+  start: number,
+  parent: string,
+  depth: number,
+  punctuation: string,
+): ClauseResult | undefined {
+  if (start >= w.length || w.indexOf(",", start) >= 0) return;
+  const parts: Part[] = [];
+  const result = { parts, kind: "", tense: "" };
+  const span = (
+    a: number,
+    b: number,
+    role: string,
+    status: Status = "valid",
+    note?: string,
+  ) => {
+    parts.push({ text: tokens.slice(a, b).join(" "), role, status, note });
+  };
+  if (depth >= 12) {
+    span(start, w.length, "Nested clause", "unknown");
+    return result;
+  }
+  if (w[start] === "to") {
+    const verb = w[start + 1];
+    const row = forms.get(verb);
+    if (!row) {
+      if (
+        !punctuation &&
+        start + 2 >= w.length &&
+        (!verb || [...forms.keys()].some((f) => f.startsWith(verb)))
+      ) {
+        span(start, w.length, "Infinitive", "pending");
+        return result;
+      }
+      return;
+    }
+    const purpose = purposeVerbs.has(forms.get(parent)?.[0] ?? parent);
+    span(
+      start,
+      start + 2,
+      purpose ? "Infinitive of purpose" : "To-infinitive",
+      verb === row[0] ? "valid" : "error",
+      verb === row[0] ? undefined : "Após to, use a forma base → " + row[0],
+    );
+    if (start + 2 === w.length) return result;
+    const child = nestedTail(
+      tokens,
+      w,
+      start + 2,
+      verb,
+      depth + 1,
+      punctuation,
+    );
+    if (child) {
+      parts.push(...child.parts);
+      result.tense = child.tense;
+    } else {
+      const rest = w.slice(start + 2);
+      const uncertain = rest.some(
+        (word) =>
+          auxiliary(word) ||
+          connector.has(word) ||
+          relativeSubjects.has(word) ||
+          word === "to",
+      );
+      span(
+        start + 2,
+        w.length,
+        "Direct object",
+        uncertain ? "unknown" : "valid",
+      );
+    }
+    return result;
+  }
+  // Object relatives can omit the marker: "the book (that) I read".
+  let subject = start + 1;
+  while (subject < w.length && !relativeSubjects.has(w[subject])) {
+    if (connector.has(w[subject]) || auxiliary(w[subject])) return;
+    subject++;
+  }
+  if (subject === w.length || connector.has(w[subject - 1])) return;
+  const explicit = relativeMarkers.has(w[subject - 1]);
+  const end = subject - Number(explicit);
+  if (
+    end <= start ||
+    connector.has(w[start]) ||
+    ["because", "if", "when", "and", "but", "so"].includes(w[start])
+  )
+    return;
+  const next = w[subject + 1];
+  if (
+    next &&
+    !auxiliary(next) &&
+    !forms.has(next) &&
+    !explicit &&
+    !next.endsWith("ed")
+  )
+    return;
+  span(start, end, "Direct object");
+  if (explicit) span(end, subject, "Relative pronoun");
+  const child = clause(
+    tokens.slice(subject).join(" ") + punctuation,
+    "Full",
+    depth + 1,
+  );
+  const first = child.parts[0];
+  if (first?.role === "Subject")
+    first.role = explicit
+      ? "Relative clause · Subject"
+      : "Relative clause · Subject (omitted relative pronoun)";
+  parts.push(...child.parts);
+  result.tense = child.tense;
+  return result;
+}
+
 // Parse the boundaries of an inverted perfect conditional before the
 // question parser sees its leading auxiliary. Keep unsupported spans visible.
-function invertedPerfect(sentence: string, tokens: string[], w: string[]) {
+function invertedPerfect(
+  sentence: string,
+  tokens: string[],
+  w: string[],
+  depth: number,
+) {
   const comma = w.indexOf(",");
   if (
     w[0] === "had" &&
@@ -295,8 +445,19 @@ function invertedPerfect(sentence: string, tokens: string[], w: string[]) {
   }
   if (i >= w.length) return incomplete();
   verb(i++);
-  add(i, w.length, "Complement", "unknown");
   tenses.push(isPassive ? "Modal Perfect Passive" : "Modal Perfect");
+  const tail = nestedTail(
+    tokens,
+    w,
+    i,
+    w[i - 1],
+    depth,
+    sentence.trim().match(/[.!?]$/)?.[0] ?? "",
+  );
+  if (tail) {
+    parts.push(...tail.parts);
+    if (tail.tense) tenses.push(tail.tense);
+  } else add(i, w.length, "Complement", "unknown");
   return {
     parts,
     kind: "Third Conditional with Inversion",
@@ -316,13 +477,17 @@ export function analyzeEnglish(text: string, mode: FrameworkMode = "Auto") {
     });
 }
 
-function clause(sentence: string, framework: Framework) {
+function clause(
+  sentence: string,
+  framework: Framework,
+  depth = 0,
+): ClauseResult {
   const full = framework === "Full";
   const tokens = sentence.match(/[\p{L}\d]+(?:['’][\p{L}]+)*|,/gu) ?? [];
   const w = tokens.map((t) => t.toLowerCase().replaceAll("’", "'"));
   const parts: Part[] = [];
   if (full) {
-    const conditional = invertedPerfect(sentence, tokens, w);
+    const conditional = invertedPerfect(sentence, tokens, w, depth);
     if (conditional) return conditional;
   }
   let contentClause = false;
@@ -502,6 +667,7 @@ function clause(sentence: string, framework: Framework) {
       readFrequency();
     }
     if (have.has(aux)) {
+      if (full) while (perfectAdverbs.has(w[i])) add("Adverb");
       need = "participle";
       tense = modal.has(finite) ? "Modal Perfect" : time + " Perfect";
       if (w[i] === "been") {
@@ -510,6 +676,7 @@ function clause(sentence: string, framework: Framework) {
         aux = "been";
       } else if (
         w[i] &&
+        !depth &&
         !forms.has(w[i]) &&
         !/ed$/.test(w[i]) &&
         w[i] !== ","
@@ -580,7 +747,7 @@ function clause(sentence: string, framework: Framework) {
               : "Confira a conjugação";
       const partial = lastOpen() && (!row || (fix && fix.startsWith(v)));
       add(
-        "Main verb",
+        depth && need === "participle" ? "Past participle" : "Main verb",
         partial ? "pending" : !row ? "unknown" : fix ? "error" : "valid",
         partial ? undefined : fix ? rule + " → " + fix : undefined,
       );
@@ -596,6 +763,21 @@ function clause(sentence: string, framework: Framework) {
     }
     tenses.add(tense);
     complete = true;
+    if (full && need !== "complement") {
+      const tail = nestedTail(
+        tokens,
+        w,
+        i,
+        v,
+        depth,
+        sentence.trim().match(/[.!?]$/)?.[0] ?? "",
+      );
+      if (tail) {
+        parts.push(...tail.parts);
+        if (tail.tense) tenses.add(tail.tense);
+        break;
+      }
+    }
     // A leading "that" can belong to the NP ("that decision") or
     // introduce it ("that the decision", "that that decision").
     if (
