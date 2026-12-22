@@ -2467,6 +2467,66 @@
         "como-resultado-as-a-result",
         "a-menos-que-unless"
       ]
+    },
+    {
+      "id": "b1-music-c752d66a-9c2b-4980-baf6-5b5115f2c322",
+      "englishLevel": "B1",
+      "topic": "music",
+      "titlePt": "Baby Can I Hold You — Tracy Chapman",
+      "titleEn": "Baby Can I Hold You — Tracy Chapman",
+      "titleEs": "Baby Can I Hold You — Tracy Chapman",
+      "titleFr": "Baby Can I Hold You — Tracy Chapman",
+      "paragraphs": [
+        {
+          "pt": "Desculpa\nÉ só isso que você não consegue dizer?\nOs anos passaram e ainda assim\nAs palavras não saem com facilidade\nComo desculpa\nComo desculpa",
+          "en": "Sorry\nIs all that you can't say?\nYears gone by and still\nWords don't come easily\nLike sorry\nLike sorry",
+          "es": "Perdón\n¿Es lo único que no puedes decir?\nHan pasado los años y aun así\nLas palabras no salen con facilidad\nComo perdón\nComo perdón",
+          "fr": "Pardon\nEst-ce la seule chose que tu n'arrives pas à dire ?\nLes années ont passé et pourtant\nLes mots ne viennent pas facilement\nComme pardon\nComme pardon",
+          "intentions": [],
+          "id": "c8d1fbbd-7b6f-400e-801b-f4c6e8b66f2e"
+        },
+        {
+          "pt": "Me perdoe\nÉ só isso que você não consegue dizer?\nOs anos passaram e ainda assim\nAs palavras não saem com facilidade\nComo me perdoe\nMe perdoe",
+          "en": "Forgive me\nIs all that you can't say?\nYears gone by and still\nWords don't come easily\nLike forgive me\nForgive me",
+          "es": "Perdóname\n¿Es lo único que no puedes decir?\nHan pasado los años y aun así\nLas palabras no salen con facilidad\nComo perdóname\nPerdóname",
+          "fr": "Pardonne-moi\nEst-ce la seule chose que tu n'arrives pas à dire ?\nLes années ont passé et pourtant\nLes mots ne viennent pas facilement\nComme pardonne-moi\nPardonne-moi",
+          "intentions": [],
+          "id": "b7b1ce70-ebfc-4d4f-ac18-abdd1a70f911"
+        },
+        {
+          "pt": "Mas você consegue dizer: Meu amor\nMeu amor, posso te abraçar esta noite?\nTalvez, se eu te dissesse as palavras certas\nNa hora certa\nVocê estaria comigo",
+          "en": "But you can say: Baby\nBaby, can I hold you tonight?\nMaybe if I told you the right words\nAt the right time\nYou'd be mine",
+          "es": "Pero puedes decir: Cariño\nCariño, ¿puedo abrazarte esta noche?\nQuizá, si te dijera las palabras adecuadas\nEn el momento adecuado\nEstarías conmigo",
+          "fr": "Mais tu peux dire : Mon amour\nMon amour, puis-je te prendre dans mes bras ce soir ?\nPeut-être que si je te disais les mots qu'il faut\nAu bon moment\nTu serais à moi",
+          "intentions": [],
+          "id": "d7872364-b21a-40ae-aafe-b1dee318c21d"
+        },
+        {
+          "pt": "Eu te amo\nÉ só isso que você não consegue dizer?\nOs anos passaram e ainda assim\nAs palavras não saem com facilidade\nComo eu te amo\nEu te amo",
+          "en": "I love you\nIs all that you can't say?\nYears gone by and still\nWords don't come easily\nLike I love you\nI love you",
+          "es": "Te quiero\n¿Es lo único que no puedes decir?\nHan pasado los años y aun así\nLas palabras no salen con facilidad\nComo te quiero\nTe quiero",
+          "fr": "Je t'aime\nEst-ce la seule chose que tu n'arrives pas à dire ?\nLes années ont passé et pourtant\nLes mots ne viennent pas facilement\nComme je t'aime\nJe t'aime",
+          "intentions": [],
+          "id": "4c85cb19-986c-4bf0-aea9-1bdd75bd5871"
+        },
+        {
+          "pt": "Mas você consegue dizer: Meu amor\nMeu amor, posso te abraçar esta noite?\nTalvez, se eu te dissesse as palavras certas\nNa hora certa\nVocê estaria comigo",
+          "en": "But you can say: Baby\nBaby, can I hold you tonight?\nMaybe if I told you the right words\nAt the right time\nYou'd be mine",
+          "es": "Pero puedes decir: Cariño\nCariño, ¿puedo abrazarte esta noche?\nQuizá, si te dijera las palabras adecuadas\nEn el momento adecuado\nEstarías conmigo",
+          "fr": "Mais tu peux dire : Mon amour\nMon amour, puis-je te prendre dans mes bras ce soir ?\nPeut-être que si je te disais les mots qu'il faut\nAu bon moment\nTu serais à moi",
+          "intentions": [],
+          "id": "8f595d64-e8b5-4a31-8e98-12ddac61e132"
+        },
+        {
+          "pt": "Meu amor, posso te abraçar esta noite?\nTalvez, se eu te dissesse as palavras certas\nNa hora certa\nVocê estaria comigo\nVocê estaria comigo\nVocê estaria comigo",
+          "en": "Baby, can I hold you tonight?\nMaybe if I told you the right words\nAt the right time\nYou'd be mine\nYou'd be mine\nYou'd be mine",
+          "es": "Cariño, ¿puedo abrazarte esta noche?\nQuizá, si te dijera las palabras adecuadas\nEn el momento adecuado\nEstarías conmigo\nEstarías conmigo\nEstarías conmigo",
+          "fr": "Mon amour, puis-je te prendre dans mes bras ce soir ?\nPeut-être que si je te disais les mots qu'il faut\nAu bon moment\nTu serais à moi\nTu serais à moi\nTu serais à moi",
+          "intentions": [],
+          "id": "4161996a-8795-46aa-a908-a5db41a49472"
+        }
+      ],
+      "intentionsUsed": []
     }
   ]
 }
