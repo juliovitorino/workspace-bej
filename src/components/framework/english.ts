@@ -463,7 +463,7 @@ function invertedPerfect(
   };
 }
 
-// Contextual fallback for declarative clauses outside the hand-written verb
+// Pre-analysis of declarative clauses outside the hand-written verb
 // table. Require a complete subject and predicate; POS tags alone do not
 // establish agreement or the correctness of an arbitrary complement.
 function contextualAnalysis(sentence: string): ClauseResult | undefined {
@@ -499,7 +499,36 @@ function contextualAnalysis(sentence: string): ClauseResult | undefined {
   ) => {
     if (b > a) parts.push({ text: surface(a, b), role, status, note });
   };
-  const knownVerb = (i: number) => forms.has(w[i]) || nlp(w[i]).has("#Verb");
+  // POS inference sometimes treats a past form in isolation as an adjective.
+  const knownVerb = (i: number) =>
+    forms.has(w[i]) ||
+    nlp(w[i]).has("#Verb") ||
+    (has(i, "PastTense") &&
+      w[i].endsWith("ed") &&
+      [w[i].slice(0, -1), w[i].slice(0, -2)].some(
+        (base) => base.length > 2 && nlp(base).has("#Infinitive"),
+      ));
+  const subordinates = words(
+    "though although because while since when once unless if whenever before after until",
+  );
+  const compoundConnectors = new Set([
+    "even though",
+    "even if",
+    "as if",
+    "as though",
+    "now that",
+    "so that",
+  ]);
+  const compoundPrepositions = new Set([
+    "ahead of",
+    "instead of",
+    "because of",
+    "out of",
+    "apart from",
+    "according to",
+    "prior to",
+  ]);
+  const pair = (i: number) => w[i] + " " + w[i + 1];
   const noun = (i: number) => has(i, "Noun") || has(i, "Pronoun");
   const phrase = (a: number, b: number) =>
     b > a &&
@@ -523,21 +552,51 @@ function contextualAnalysis(sentence: string): ClauseResult | undefined {
     for (let i = a; i < b; i++) if (test(i)) return i;
     return b;
   };
-  const preposition = (i: number) => has(i, "Preposition") && w[i] !== "that";
+  const preposition = (i: number) =>
+    compoundPrepositions.has(pair(i)) ||
+    (has(i, "Preposition") && w[i] !== "that");
   const prepositional = (a: number, b: number) => {
     while (a < b) {
       if (!preposition(a)) return false;
-      const next = find(a + 1, b, preposition);
-      if (!phrase(a + 1, next)) return false;
-      emit(a, next, "Prepositional phrase");
+      const object = a + (compoundPrepositions.has(pair(a)) ? 2 : 1);
+      if (object >= b) return false;
+      const next = find(object, b, preposition);
+      const temporal =
+        (w[a] === "at" &&
+          (has(object, "Ordinal") ||
+            ["last", "once", "night"].includes(w[object]))) ||
+        pair(a) === "ahead of";
+      if (!phrase(object, next) && !(temporal && next === object + 1))
+        return false;
+      emit(
+        a,
+        next,
+        temporal ? "Adverbial phrase of time" : "Prepositional phrase",
+      );
       a = next;
     }
     return true;
   };
   const parse = (a: number, b: number, depth: number): boolean => {
     if (depth >= 12 || a >= b) return false;
-    const comma = find(a, b, (i) => tagged[i].post.includes(","));
-    if (comma < b) {
+    // A separator belongs to the parent, not to the final word of its child.
+    const comma = find(a, b - 1, (i) => tagged[i].post.includes(","));
+    const width = compoundConnectors.has(pair(a))
+      ? 2
+      : subordinates.has(w[a])
+        ? 1
+        : 0;
+    if (
+      width &&
+      comma < b - 1 &&
+      find(a + width, comma + 1, (k) => has(k, "Verb")) <= comma
+    ) {
+      emit(a, a + width, "Subordinating conjunction");
+      return (
+        parse(a + width, comma + 1, depth + 1) && parse(comma + 1, b, depth + 1)
+      );
+    }
+    if (comma < b - 1) {
       if (!preposition(a)) return false;
       const p = find(
         a + 1,
@@ -607,12 +666,52 @@ function contextualAnalysis(sentence: string): ClauseResult | undefined {
       tenses.push(past ? "Past Simple" : "Present Simple");
     }
     i++;
+    if (
+      i < b &&
+      w[i] === "to" &&
+      !be.has(w[v]) &&
+      (i + 1 === b || has(i + 1, "Verb") || forms.has(w[i + 1]))
+    ) {
+      if (i + 1 === b) {
+        emit(i, b, "Infinitive complement", "pending");
+        return true;
+      }
+      const base = forms.get(w[i + 1])?.[0];
+      const valid = base
+        ? base === w[i + 1]
+        : has(i + 1, "Infinitive") && knownVerb(i + 1);
+      if (valid)
+        emit(
+          i,
+          i + 2,
+          purposeVerbs.has(forms.get(w[v])?.[0] ?? w[v])
+            ? "Infinitive of purpose"
+            : "Infinitive complement",
+        );
+      else {
+        emit(i, i + 1, "Infinitive marker");
+        emit(
+          i + 1,
+          i + 2,
+          "Infinitive complement",
+          base ? "error" : "unknown",
+          base ? "Após to, use a forma base → " + base : undefined,
+        );
+      }
+      i += 2;
+    }
+    const unfinishedTail = (from: number) => {
+      if (b !== w.length || /[.!?]\s*$/.test(sentence) || from >= b)
+        return false;
+      emit(from, b, "Continuation", "pending");
+      return true;
+    };
     const that = find(
       i,
       b,
       (j) => w[j] === "that" && find(j + 1, b, (k) => has(k, "Verb")) < b,
     );
-    if (i < that && has(i, "Adjective")) {
+    if (i < that && has(i, "Adjective") && !preposition(i)) {
       emit(i, i + 1, "Subject complement");
       i++;
     }
@@ -622,11 +721,15 @@ function contextualAnalysis(sentence: string): ClauseResult | undefined {
     }
     if (i < that && !preposition(i)) {
       const end = find(i, that, preposition);
-      if (!phrase(i, end)) return false;
+      if (!phrase(i, end)) return unfinishedTail(i);
       emit(i, end, "Direct object");
       i = end;
     }
-    if (!prepositional(i, that)) return false;
+    const beforePrep = parts.length;
+    if (!prepositional(i, that)) {
+      parts.length = beforePrep;
+      return unfinishedTail(i);
+    }
     if (that === b) return true;
     emit(that, that + 1, "Subordinating conjunction");
     return parse(that + 1, b, depth + 1);
@@ -676,38 +779,55 @@ function retryReason(
 }
 
 function analyzeSentence(sentence: string, mode: FrameworkMode) {
+  // Build the contextual candidate once, before either grammar pass.
+  const context = contextualAnalysis(sentence);
+  const nested = context?.parts.some(
+    (p) =>
+      p.role === "Subordinating conjunction" ||
+      p.role === "Participial modifier",
+  );
+  const infinitive = context?.parts.some((p) =>
+    p.role.startsWith("Infinitive"),
+  );
   const attempts: Framework[] = [];
   const run = (framework: Framework) => {
     attempts.push(framework);
-    return clause(sentence, framework);
+    const parsed = clause(sentence, framework);
+    if (!context) return parsed;
+    const unresolved = parsed.parts.some(
+      (p) =>
+        p.status === "unknown" ||
+        p.role === "Unclassified" ||
+        (p.status === "pending" && p.role === "Main verb"),
+    );
+    // Complete clause boundaries outrank a verb guessed after an unparsed subject.
+    const introductory = context.parts[0]?.role === "Subordinating conjunction";
+    const specific = parsed.parts.some(
+      (p) =>
+        p.role === "Reported speech" ||
+        p.role.includes("demonstrative") ||
+        p.role.startsWith("Relative clause"),
+    );
+    if (
+      framework === "Full" &&
+      !specific &&
+      (introductory || infinitive || unresolved)
+    )
+      return context;
+    if (framework === "Simplified" && infinitive && !nested && !unresolved)
+      return context;
+    return parsed;
   };
   const first = mode === "Full" ? undefined : run("Simplified");
   const reason =
-    mode === "Auto" && first ? retryReason(sentence, first) : undefined;
+    mode === "Auto" && first
+      ? nested
+        ? "Estrutura de orações"
+        : retryReason(sentence, first)
+      : undefined;
   if (first && !reason)
     return { framework: "Simplified" as const, reason, attempts, ...first };
-
-  const full = run("Full");
-  const incomplete = full.parts.some(
-    (p) =>
-      p.status === "unknown" ||
-      p.role === "Unclassified" ||
-      (p.status === "pending" && p.role === "Main verb"),
-  );
-  const errors = (r: ClauseResult) => r.parts.some((p) => p.status === "error");
-  let result = full;
-  if (incomplete && !errors(full) && !/^had\b/i.test(sentence.trim())) {
-    const context = contextualAnalysis(sentence);
-    if (context) result = context;
-  }
-  // Never hide a concrete correction behind an incomplete second pass.
-  if (
-    first &&
-    errors(first) &&
-    !errors(result) &&
-    result.parts.some((p) => p.status !== "valid")
-  )
-    result = first;
+  const result = run("Full");
   return { framework: "Full" as const, reason, attempts, ...result };
 }
 
@@ -989,6 +1109,17 @@ function clause(
             : need === "ing"
               ? "Confira a forma em -ing"
               : "Confira a conjugação";
+      // A lost clause boundary must never make an infinitive agree with
+      // an earlier subject or turn it into a past-tense imperative.
+      if (need === "finite" && i > 0 && w[i - 1] === "to" && row) {
+        fix = row[0] === v ? "" : row[0];
+        add(
+          "Infinitive",
+          fix ? "error" : "valid",
+          fix ? "Após to, use a forma base → " + fix : undefined,
+        );
+        continue;
+      }
       const partial = lastOpen() && (!row || (fix && fix.startsWith(v)));
       add(
         depth && need === "participle" ? "Past participle" : "Main verb",

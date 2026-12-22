@@ -361,3 +361,67 @@ test("Auto: both passes on complex inputs, manual modes run only once", () => {
       assert.deepEqual(analyzeEnglish(s, mode)[0].attempts, [mode]);
   }
 });
+
+const project =
+  "Even though the project seemed challenging at first, our team managed to finish it ahead of schedule.";
+test("Context before validation: concessive clause and infinitive", () => {
+  const [r] = analyzeEnglish(project);
+  assert.deepEqual(r.attempts, ["Simplified", "Full"]);
+  assert.equal(r.tense, "Past Simple · Past Simple");
+  assert.equal(r.kind, "Complex affirmative sentence");
+  assert.deepEqual(
+    r.parts.map((p) => p.text),
+    [
+      "Even though",
+      "the project",
+      "seemed",
+      "challenging",
+      "at first",
+      "our team",
+      "managed",
+      "to finish",
+      "it",
+      "ahead of schedule",
+    ],
+  );
+  assert.equal(r.parts[0].role, "Subordinating conjunction");
+  assert.equal(r.parts[7].role, "Infinitive complement");
+  assert.ok(r.parts.every((p) => p.status === "valid" && !p.note));
+});
+test("Context: reverse the false correction only when warranted", () => {
+  const [r] = analyzeEnglish(project.replace("to finish", "to finished"));
+  assert.deepEqual(
+    r.parts.filter((p) => p.status === "error").map((p) => p.text),
+    ["finished"],
+  );
+  assert.match(r.parts.find((p) => p.status === "error").note, /→ finish$/);
+  assert.equal(
+    analyzeEnglish("She managed to")[0].parts.at(-1).status,
+    "pending",
+  );
+});
+test("Context: subordinate clauses with different subjects and predicates", () => {
+  for (const s of [
+    "Although the task looked difficult, the students decided to try again.",
+    "Because the weather was cold, we chose to stay home.",
+    "While the rain continued, they managed to finish it.",
+  ]) {
+    const [r] = analyzeEnglish(s);
+    assert.equal(r.parts.filter((p) => p.role === "Subject").length, 2);
+    assert.ok(
+      r.parts.every((p) => p.status === "valid"),
+      s,
+    );
+  }
+});
+test("No false past-tense correction while typing after an infinitive", () => {
+  for (let end = project.indexOf("finish") + 6; end <= project.length; end++) {
+    const prefix = project.slice(0, end);
+    assert.ok(
+      !analyzeEnglish(prefix)[0].parts.some(
+        (p) => p.status === "error" && p.text === "finish",
+      ),
+      prefix,
+    );
+  }
+});
