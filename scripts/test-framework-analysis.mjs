@@ -317,3 +317,47 @@ test("Context: retain uncertainty and diagnose agreement", () => {
     analyzeEnglish("I xyz.")[0].parts.some((p) => p.status === "unknown"),
   );
 });
+
+test("Auto: run Simplified first and retry on incomplete coverage without trigger words", () => {
+  const results = analyzeEnglish(
+    "I work. The new device works well. I found the book she wrote. I like that book.",
+  );
+  assert.deepEqual(
+    results.map((r) => r.attempts),
+    [
+      ["Simplified"],
+      ["Simplified", "Full"],
+      ["Simplified", "Full"],
+      ["Simplified"],
+    ],
+  );
+  assert.ok(results.every((r) => r.framework === r.attempts.at(-1)));
+  assert.ok(results.every((r) => r.parts.every((p) => p.status === "valid")));
+  assert.equal(results[2].parts.at(-1).text, "wrote");
+});
+test("Auto: retry keeps corrections and uncertainty visible", () => {
+  for (const s of ["She don't like coffee.", "I didn't went home.", "I xyz."]) {
+    const [r] = analyzeEnglish(s);
+    assert.deepEqual(r.attempts, ["Simplified", "Full"]);
+    assert.ok(
+      r.parts.some((p) => p.status === (s === "I xyz." ? "unknown" : "error")),
+    );
+  }
+});
+test("Auto: wait for continuation, retry unknown verbs even before punctuation", () => {
+  assert.deepEqual(analyzeEnglish("I have been")[0].attempts, ["Simplified"]);
+  const [r] = analyzeEnglish("I swim");
+  assert.deepEqual(r.attempts, ["Simplified", "Full"]);
+  assert.ok(r.parts.every((p) => p.status === "valid"));
+  assert.deepEqual(analyzeEnglish("I have been.")[0].attempts, [
+    "Simplified",
+    "Full",
+  ]);
+});
+test("Auto: both passes on complex inputs, manual modes run only once", () => {
+  for (const s of [bridge, assumptions, evidence]) {
+    assert.deepEqual(analyzeEnglish(s)[0].attempts, ["Simplified", "Full"]);
+    for (const mode of ["Simplified", "Full"])
+      assert.deepEqual(analyzeEnglish(s, mode)[0].attempts, [mode]);
+  }
+});

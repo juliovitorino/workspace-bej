@@ -143,7 +143,7 @@ const advancedPatterns = [
     /\b(?:being|going to (?:be|have)|not even)\b/i,
     "Estrutura verbal expandida",
   ],
-  [/\S+\s+(?:who|which|that)\s+\w+/i, "Possível oração subordinada"],
+  [/\S+\s+(?:who|which|that)\s+\w+\s+\w+/i, "Possível oração subordinada"],
   [/\bif\b.+\b(?:would|could|might)\b/i, "Condicional"],
   [
     /\b(?:usually|often|never|always|rarely|sometimes|ever|just|recently|already)\s+(?:usually|often|never|always|rarely|sometimes|ever|just|recently|already)\b/i,
@@ -151,16 +151,13 @@ const advancedPatterns = [
   ],
 ] as const;
 
-export function selectFramework(sentence: string) {
+function advancedStructure(sentence: string): string | undefined {
   if (
     /\b(?:know|knew|knows|think|thought|believe|believed|say|said)\s+(?:that\s+)?(?:that|this|these|those|the|my|your|our|their|he|she|it|they|we|you|i)\s+(?:\w+\s+){0,4}(?:is|are|am|was|were)\b/i.test(
       sentence,
     )
   ) {
-    return {
-      framework: "Full" as const,
-      reason: "Oração subordinada substantiva",
-    };
+    return "Oração subordinada substantiva";
   }
   if (
     !/^had\b[^,]+,/i.test(sentence.trim()) &&
@@ -168,12 +165,12 @@ export function selectFramework(sentence: string) {
       sentence,
     )
   ) {
-    return { framework: "Full" as const, reason: "Possível oração encaixada" };
+    return "Possível oração encaixada";
   }
   const reason = advancedPatterns.find(([pattern]) =>
     pattern.test(sentence.trim()),
   )?.[1];
-  return { framework: (reason ? "Full" : "Simplified") as Framework, reason };
+  return reason;
 }
 
 type ClauseResult = { parts: Part[]; kind: string; tense: string };
@@ -649,42 +646,81 @@ function contextualAnalysis(sentence: string): ClauseResult | undefined {
   };
 }
 
+// Decide only after the Simplified parser has attempted the whole sentence.
+// A catch-all complement may hide a clause even if every token was consumed.
+function retryReason(
+  sentence: string,
+  first: ClauseResult,
+): string | undefined {
+  const structure = advancedStructure(sentence);
+  if (structure) return structure;
+  if (first.parts.some((p) => p.status === "error" || p.status === "hint"))
+    return "Revisão de concordância ou forma verbal";
+  if (
+    first.parts.some((p) => p.status === "unknown" || p.role === "Unclassified")
+  )
+    return "Análise parcial no Simplified";
+  if (
+    /[.!?]\s*$/.test(sentence) &&
+    first.parts.some((p) => p.status === "pending")
+  )
+    return "Estrutura incompleta no Simplified";
+  if (first.parts.some((p) => p.status === "pending" && p.role === "Main verb"))
+    return "Verificação do verbo";
+  const normalize = (s: string) => s.toLowerCase().replace(/[^\p{L}\d]/gu, "");
+  if (
+    normalize(first.parts.map((p) => p.text).join("")) !== normalize(sentence)
+  )
+    return "Trechos sem classificação";
+  return undefined;
+}
+
+function analyzeSentence(sentence: string, mode: FrameworkMode) {
+  const attempts: Framework[] = [];
+  const run = (framework: Framework) => {
+    attempts.push(framework);
+    return clause(sentence, framework);
+  };
+  const first = mode === "Full" ? undefined : run("Simplified");
+  const reason =
+    mode === "Auto" && first ? retryReason(sentence, first) : undefined;
+  if (first && !reason)
+    return { framework: "Simplified" as const, reason, attempts, ...first };
+
+  const full = run("Full");
+  const incomplete = full.parts.some(
+    (p) =>
+      p.status === "unknown" ||
+      p.role === "Unclassified" ||
+      (p.status === "pending" && p.role === "Main verb"),
+  );
+  const errors = (r: ClauseResult) => r.parts.some((p) => p.status === "error");
+  let result = full;
+  if (incomplete && !errors(full) && !/^had\b/i.test(sentence.trim())) {
+    const context = contextualAnalysis(sentence);
+    if (context) result = context;
+  }
+  // Never hide a concrete correction behind an incomplete second pass.
+  if (
+    first &&
+    errors(first) &&
+    !errors(result) &&
+    result.parts.some((p) => p.status !== "valid")
+  )
+    result = first;
+  return { framework: "Full" as const, reason, attempts, ...result };
+}
+
+export function selectFramework(sentence: string) {
+  const { framework, reason } = analyzeSentence(sentence, "Auto");
+  return { framework, reason };
+}
+
 export function analyzeEnglish(text: string, mode: FrameworkMode = "Auto") {
   return (text.match(/[^.!?\n]+[.!?]*/g) ?? [])
     .filter((s) => s.trim())
-    .map((sentence) => {
-      const { framework, reason } =
-        mode === "Auto"
-          ? selectFramework(sentence)
-          : { framework: mode, reason: undefined };
-      const result = clause(sentence, framework);
-      if (
-        result.parts.some(
-          (p) => p.status === "unknown" || p.role === "Unclassified",
-        ) &&
-        !result.parts.some((p) => p.status === "error") &&
-        !/^had\b/i.test(sentence.trim())
-      ) {
-        const context = contextualAnalysis(sentence);
-        if (context) {
-          const complex = context.parts.some(
-            (p) =>
-              p.role === "Participial modifier" ||
-              p.role === "Subordinating conjunction",
-          );
-          if (mode === "Auto" && complex)
-            return {
-              framework: "Full" as const,
-              reason: "Estrutura de orações",
-              ...context,
-            };
-          return { framework, reason, ...context };
-        }
-      }
-      return { framework, reason, ...result };
-    });
+    .map((sentence) => analyzeSentence(sentence, mode));
 }
-
 function clause(
   sentence: string,
   framework: Framework,
