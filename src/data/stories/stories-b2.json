@@ -604,6 +604,66 @@
         }
       ],
       "intentionsUsed": []
+    },
+    {
+      "id": "b2-music-bbc9a6a3-c35f-4f0f-9cc3-24f7329f59f9",
+      "englishLevel": "B2",
+      "topic": "music",
+      "titlePt": "Aprendendo com os arrependimentos — reflexão sobre When I Was Your Man (Bruno Mars)",
+      "titleEn": "Learning from Regret — a reflection on When I Was Your Man (Bruno Mars)",
+      "titleEs": "Aprender del arrepentimiento — reflexión sobre When I Was Your Man (Bruno Mars)",
+      "titleFr": "Apprendre de ses regrets — réflexion sur When I Was Your Man (Bruno Mars)",
+      "paragraphs": [
+        {
+          "pt": "Durante anos, Daniel acreditou que ser um bom parceiro significava resolver problemas. Sempre que alguém expressava uma preocupação, ele oferecia uma solução antes mesmo de ouvir a história inteira.",
+          "en": "For years, Daniel believed that being a good partner meant solving problems. Whenever someone expressed a concern, he offered a solution before he had even heard the whole story.",
+          "es": "Durante años, Daniel creyó que ser una buena pareja significaba resolver problemas. Siempre que alguien expresaba una preocupación, ofrecía una solución antes incluso de haber escuchado toda la historia.",
+          "fr": "Pendant des années, Daniel a cru qu'être un bon partenaire signifiait résoudre les problèmes. Chaque fois que quelqu'un exprimait une inquiétude, il proposait une solution avant même d'avoir entendu toute l'histoire.",
+          "intentions": [],
+          "id": "3a7090bd-17db-41ae-be0e-ddd7f5c70636"
+        },
+        {
+          "pt": "Depois do fim de um relacionamento, ele decidiu fazer terapia. Na primeira sessão, percebeu que sua necessidade de ter razão muitas vezes o impedia de compreender o ponto de vista da outra pessoa.",
+          "en": "After a relationship ended, he decided to start therapy. During his first session, he realized that his need to be right had often prevented him from understanding the other person's point of view.",
+          "es": "Tras el fin de una relación, decidió empezar una terapia. Durante la primera sesión, se dio cuenta de que su necesidad de tener razón a menudo le había impedido comprender el punto de vista de la otra persona.",
+          "fr": "Après la fin d'une relation, il a décidé de commencer une thérapie. Lors de sa première séance, il a compris que son besoin d'avoir raison l'avait souvent empêché de comprendre le point de vue de l'autre personne.",
+          "intentions": [],
+          "id": "c8be1856-c472-4f19-9957-9c412516b057"
+        },
+        {
+          "pt": "Ele poderia ter ignorado esse padrão e culpado as circunstâncias. Em vez disso, começou a escrever um diário para identificar os momentos em que ficava na defensiva sem necessidade.",
+          "en": "He could have ignored this pattern and blamed the circumstances. Instead, he started keeping a journal to identify the moments when he became unnecessarily defensive.",
+          "es": "Podría haber ignorado ese patrón y culpado a las circunstancias. En lugar de eso, empezó a escribir un diario para identificar los momentos en los que se ponía a la defensiva sin necesidad.",
+          "fr": "Il aurait pu ignorer ce comportement et rejeter la faute sur les circonstances. Au lieu de cela, il a commencé à tenir un journal pour repérer les moments où il se mettait inutilement sur la défensive.",
+          "intentions": [],
+          "id": "e24415d7-9d7f-4d0a-b44a-407cd7dfd624"
+        },
+        {
+          "pt": "Um amigo próximo sugeriu que ele praticasse uma habilidade simples: fazer perguntas sem interromper. No início, Daniel achou difícil tolerar o silêncio, mas aos poucos aprendeu a dar espaço para que os outros se expressassem.",
+          "en": "A close friend suggested that he practice a simple skill: asking questions without interrupting. At first, Daniel found it difficult to tolerate silence, but gradually he learned to give others room to express themselves.",
+          "es": "Un amigo cercano le sugirió que practicara una habilidad sencilla: hacer preguntas sin interrumpir. Al principio, a Daniel le resultaba difícil tolerar el silencio, pero poco a poco aprendió a dar espacio a los demás para expresarse.",
+          "fr": "Un ami proche lui a suggéré de travailler une compétence simple : poser des questions sans interrompre. Au début, Daniel avait du mal à supporter le silence, mais il a progressivement appris à laisser aux autres la place de s'exprimer.",
+          "intentions": [],
+          "id": "5c3b94b8-0768-403d-9dc2-00e8c9edccf7"
+        },
+        {
+          "pt": "Meses depois, Daniel percebeu que assumir a responsabilidade não significava se condenar para sempre. Ele não podia alterar o passado, mas podia escolher como reagiria diante de uma situação semelhante.",
+          "en": "Months later, Daniel realized that taking responsibility did not mean condemning himself forever. He could not change the past, but he could choose how he would respond in a similar situation.",
+          "es": "Meses después, Daniel comprendió que asumir la responsabilidad no significaba condenarse para siempre. No podía cambiar el pasado, pero sí podía elegir cómo reaccionaría ante una situación similar.",
+          "fr": "Quelques mois plus tard, Daniel a compris qu'assumer ses responsabilités ne signifiait pas se condamner pour toujours. Il ne pouvait pas changer le passé, mais il pouvait choisir comment réagir face à une situation similaire.",
+          "intentions": [],
+          "id": "f5ebdcef-290c-40e6-a14e-603d3564e166"
+        },
+        {
+          "pt": "O verdadeiro progresso aconteceu quando ele deixou de medir seu crescimento pelas opiniões dos outros. Para Daniel, a maturidade passou a significar ouvir com humildade, reconhecer os próprios erros e agir de acordo com aquilo que aprendeu.",
+          "en": "Real progress came when he stopped measuring his growth by other people's opinions. For Daniel, maturity came to mean listening with humility, acknowledging his own mistakes, and acting on what he had learned.",
+          "es": "El verdadero progreso llegó cuando dejó de medir su crecimiento por las opiniones de los demás. Para Daniel, la madurez pasó a significar escuchar con humildad, reconocer sus propios errores y actuar de acuerdo con lo que había aprendido.",
+          "fr": "Le véritable progrès est arrivé lorsqu'il a cessé de mesurer son évolution à l'aune de l'opinion des autres. Pour Daniel, la maturité consistait désormais à écouter avec humilité, à reconnaître ses propres erreurs et à agir en fonction de ce qu'il avait appris.",
+          "intentions": [],
+          "id": "83231cda-7dc6-4d08-857c-308f13af0540"
+        }
+      ],
+      "intentionsUsed": []
     }
   ]
 }
