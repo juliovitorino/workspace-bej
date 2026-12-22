@@ -1,3 +1,4 @@
+import {slideFields,type Slide} from "../../scripts/bej-slide.mjs";
 import {sceneFields,type Scene} from "../../scripts/bej-scenes.mjs";
 import {validateEffects,type VisualEffect} from "../../scripts/bej-effects.mjs";
 import {validateTransitionClips,type TransitionClip,validateEdges,type Edges} from "../../scripts/bej-transitions.mjs";
@@ -28,6 +29,7 @@ export interface VideoImageOverlay {
   elementY?: number;
   elementScale?: number;
   elementOpacity?: number;
+  slide?: Slide;
   featherPercent?: number;
   scene?: Scene;
   splitPercent?: number;
@@ -224,6 +226,7 @@ export function toVideoProject(value: unknown): VideoProject {
         throw new Error("Configuração de imagem inválida");
       return { filename: image.filename, startSeconds: image.startSeconds!, durationSeconds: image.durationSeconds!,
         position: image.position!, widthPercent: image.widthPercent!,
+        ...slideFields(image),
         ...sceneFields(image),
         ...linkedFields(image),
         ...(image.effects!==undefined?{effects:validateMotion(image.effects)}:{}),

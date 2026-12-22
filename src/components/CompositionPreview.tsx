@@ -1,3 +1,4 @@
+import {slideAt} from "../../scripts/bej-slide.mjs";
 import {splitPair} from "../../scripts/bej-split.mjs";
 import {GreenKey} from "./GreenKey";
 import {previewEffects} from "../../scripts/bej-effects.mjs";
@@ -45,7 +46,11 @@ function Overlay({gain,item,url,time,playing,w,h,panel,alpha,core,mask,paired}:C
   let style:CSSProperties;
   const horizontal=w>h;
   const free=item.layout==="element";
-  if(item.layout==="split"){
+  if(item.slide){
+    const rect=slideAt(item,w,h,time);
+    style={width:rect.width,height:rect.height,left:rect.left,top:rect.top,objectFit:"cover",opacity:item.slide.opacity/100};
+    mask=rect.mask;
+  }else if(item.layout==="split"){
     style={...panel,objectFit:horizontal&&!paired?"contain":"cover",background:"black"};
   }else{
     const target=free?w*.2*(item.elementScale??100)/100:w*item.widthPercent/100;
@@ -60,7 +65,7 @@ function Overlay({gain,item,url,time,playing,w,h,panel,alpha,core,mask,paired}:C
   const frame:CSSProperties={position:"absolute",overflow:"hidden",width:style.width,height:style.height,
     top:style.top,left:style.left,maskImage:mask,WebkitMaskImage:mask,opacity:fx.alpha*alpha};
   style={...style,left:0,top:0,transform:"scale("+fx.scale+")",transformOrigin:fx.x+"% "+fx.y+"%"};
-  const blur=!free&&item.layout!=="split"&&item.widthPercent<100&&item.blurBackground!==false?(item.blurIntensity??65):0;
+  const blur=!item.slide&&!free&&item.layout!=="split"&&item.widthPercent<100&&item.blurBackground!==false?(item.blurIntensity??65):0;
   return <>
     {core&&blur>0&&<div style={{position:"absolute",inset:0,backdropFilter:"blur("+blur*14/65+"px)"}}/>}
     <div style={frame}>
@@ -111,7 +116,15 @@ export function CompositionPreview({insert,scenePlayer,audioGain=1,duration,chil
   const {presenter,media:scenePanel}=panelLayout(horizontal,insert??layers[split]?.item);
   const zoom=!insert&&enabled&&project.zoomClips?.find(z=>visible(time,z.startSeconds,z.startSeconds+z.durationSeconds));
   const camera=zoom?motionAt(zoom,time):undefined;
-  const hide=layers.some(({item,core})=>core&&item.layout!=="split"&&item.layout!=="element");
+  const push=layers.slice(split+1).reduce((offset,{item,core})=>{
+    if(core&&item.slide?.push&&item.slide.mode==="return"){
+      const {dx,dy}=slideAt(item,w,h,time);
+      offset.x+=dx;
+      offset.y+=dy;
+    }
+    return offset;
+  },{x:0,y:0});
+  const hide=layers.some(({item,core})=>core&&!item.slide&&item.layout!=="split"&&item.layout!=="element");
   const indexed=useMemo(()=>{
     const all=project.correctedSubtitles??[];
     const selected=highlightedWords(all,project.script??"");
@@ -129,7 +142,7 @@ export function CompositionPreview({insert,scenePlayer,audioGain=1,duration,chil
     <div className="fc-stage" style={{width:w,height:h,transform:"translate(-50%,-50%) scale("+scale+")"}}>
       <div data-effect-scope="frame" style={{position:"absolute",inset:0,filter:previewEffects(effects,"frame",time)}}>
       <div data-effect-scope="media" style={{position:"absolute",inset:0,filter:previewEffects(effects,"media",time)}}>
-      <div className="fc-presenter" data-effect-scope="recording" style={{...presenter,filter:previewEffects(effects,"recording",time),overflow:"hidden",background:"black"}} data-split={split>=0}>
+      <div className="fc-presenter" data-effect-scope="recording" style={{...presenter,translate:push.x||push.y?push.x+"px "+push.y+"px":undefined,filter:previewEffects(effects,"recording",time),overflow:"hidden",background:"black"}} data-split={split>=0}>
         <div style={{width:"100%",height:"100%",transform:camera?"scale("+camera.scale+")":undefined,
           transformOrigin:camera?camera.x+"% "+camera.y+"%":undefined}}>{children}</div>
       </div>
