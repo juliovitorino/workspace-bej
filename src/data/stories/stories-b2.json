@@ -1,6 +1,58 @@
 {
   "stories": [
     {
+      "id": "b2-when-i-was-your-man-76b34949-92d1-4bd2-b40d-9b71e4d3455c",
+      "englishLevel": "B2",
+      "topic": "music",
+      "titlePt": "Quando eu era seu homem — Bruno Mars",
+      "titleEn": "When I Was Your Man — Bruno Mars",
+      "titleEs": "Cuando yo era tu hombre — Bruno Mars",
+      "titleFr": "Quand j'étais votre homme — Bruno Mars",
+      "paragraphs": [
+        {
+          "pt": "A mesma cama, mas agora ela parece um pouquinho maior",
+          "en": "Same bed, but it feels just a little bit bigger now",
+          "es": "La misma cama, pero ahora se siente un poquito más grande",
+          "fr": "Le même lit, mais il semble un tout petit peu plus grand maintenant",
+          "intentions": [],
+          "id": "959ef1c5-15f8-40a9-bc31-8202e718f65b"
+        },
+        {
+          "pt": "Nossa música no rádio, mas já não soa da mesma forma",
+          "en": "Our song on the radio, but it doesn't sound the same",
+          "es": "Nuestra canción en la radio, pero ya no suena igual",
+          "fr": "Notre chanson à la radio, mais elle ne sonne plus pareil",
+          "intentions": [],
+          "id": "d3f8e1c5-15f8-40a9-bc31-8202e718f65b"
+        },
+        {
+          "pt": "Quando nossos amigos falam de você, isso só me destrói",
+          "en": "When our friends talk about you, all it does is just tear me down",
+          "es": "Cuando nuestros amigos hablan de ti, eso solo consigue destrozarme",
+          "fr": "Quand nos amis parlent de toi, ça ne fait que me démolir",
+          "intentions": [],
+          "id": "e975d4b2-6a31-4c89-8f27-3b10d592ec46"
+        },
+        {
+          "pt": "Porque meu coração se parte um pouco quando ouço seu nome",
+          "en": "'Cause my heart breaks a little when I hear your name",
+          "es": "Porque se me rompe un poco el corazón cuando oigo tu nombre",
+          "fr": "Parce que mon cœur se brise un peu quand j'entends ton nom",
+          "intentions": [],
+          "id": "f82c6a19-3d47-4b95-a621-7e08c4d59b32"
+        },
+        {
+          "pt": "Tudo isso soa apenas assim, ooh",
+          "en": "It all just sounds like, ooh",
+          "es": "Todo eso simplemente suena así, ooh",
+          "fr": "Tout ça sonne juste comme ça, ooh",
+          "intentions": [],
+          "id": "c19e84b7-2f63-4a95-b821-6d07e3c59f42"
+        }
+      ],
+      "intentionsUsed": []
+    },
+    {
       "id": "b2-family-d34690dc-94f5-41f6-a784-d505ba8b8938",
       "englishLevel": "B2",
       "topic": "family",
