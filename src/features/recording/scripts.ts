@@ -1,5 +1,15 @@
-export type ScriptContent = { revision?: number; scheduled?: string; manualRecordedOn?: string; manualEditedOn?: string; title: string; text: string; wpm: number; referenceId?: string; referenceUuid?: string };
+export type ScriptContent = { modulo_origem?:string; modulo_origem_cor?:string; revision?: number; scheduled?: string; manualRecordedOn?: string; manualEditedOn?: string; manualRecordedAt?: number; manualEditedAt?: number; approvedAt?: number; youtubePublishedAt?: number; instagramPublishedAt?: number; tiktokPublishedAt?: number; title: string; text: string; wpm: number; referenceId?: string; referenceUuid?: string };
 export type Script = ScriptContent & { id: number; uid?:string; created?: number; clocks?: Partial<Record<"text", number>>; updated: number };
+export const originColors:Readonly<Record<string,string>>={
+  "Small Talk":"#3B82F6", "Pílulas de Inglês":"#22C55E", "Would You Rather":"#A855F7",
+  "Interpretação":"#F97316", "Frases do Dia a Dia":"#EF4444", "Manual":"#94A3B8"
+};
+export const unknownOrigin="Não informado";
+export function originColor(item:ScriptContent) {
+  return item.modulo_origem_cor ?? (item.modulo_origem && Object.hasOwn(originColors,item.modulo_origem)
+    ? originColors[item.modulo_origem] : originColors.Manual);
+}
+
 export const defaultWpm = 130;
 
 export function measure(text: string, wpm: number) {
@@ -27,21 +37,25 @@ export function referenceFrom(value: string): string | undefined {
   if (id.endsWith("-"+uuid) || id.startsWith("video-"+uuid+"-")) return uuid;
 }
 
-export function scriptContent({title,text,wpm,revision,scheduled,manualRecordedOn,manualEditedOn,referenceId,referenceUuid}:ScriptContent):ScriptContent {
+export function scriptContent({modulo_origem,modulo_origem_cor,title,text,wpm,revision,scheduled,manualRecordedOn,manualEditedOn,manualRecordedAt,manualEditedAt,approvedAt,youtubePublishedAt,instagramPublishedAt,tiktokPublishedAt,referenceId,referenceUuid}:ScriptContent):ScriptContent {
   const id=referenceId?.trim();
   const uuid=id ? referenceFrom(id) : referenceUuid?.toLowerCase();
-  return {title:title.trim(),text,wpm,...(revision?{revision}:{}),...(scheduled?{scheduled}:{}),
-    ...(manualRecordedOn?{manualRecordedOn}:{}),...(manualEditedOn?{manualEditedOn}:{}),
+  return {...(modulo_origem?{modulo_origem}:{}),...(modulo_origem_cor?{modulo_origem_cor}:{}),
+    title:title.trim(),text,wpm,...(revision?{revision}:{}),...(scheduled?{scheduled}:{}),
+    ...(manualRecordedOn?{manualRecordedOn}:{}),...(manualEditedOn?{manualEditedOn}:{}),...(manualRecordedAt!==undefined?{manualRecordedAt}:{}),...(manualEditedAt!==undefined?{manualEditedAt}:{}),...(approvedAt!==undefined?{approvedAt}:{}),...(youtubePublishedAt!==undefined?{youtubePublishedAt}:{}),...(instagramPublishedAt!==undefined?{instagramPublishedAt}:{}),...(tiktokPublishedAt!==undefined?{tiktokPublishedAt}:{}),
     ...(id?{referenceId:id}:{}),...(uuid?{referenceUuid:uuid}:{})};
 }
 
 export function validScript(value: unknown): value is ScriptContent {
   const item = value as Partial<ScriptContent> | null;
-  return !!item && (item.revision===undefined || (Number.isSafeInteger(item.revision) && item.revision>0)) && typeof item.title === "string" && !!item.title.trim() &&
+  return !!item &&
+    (item.modulo_origem===undefined || (typeof item.modulo_origem==="string" && !!item.modulo_origem.trim())) &&
+    (item.modulo_origem_cor===undefined || (typeof item.modulo_origem_cor==="string" && /^#[0-9a-f]{6}$/i.test(item.modulo_origem_cor))) && (item.revision===undefined || (Number.isSafeInteger(item.revision) && item.revision>0)) && typeof item.title === "string" && !!item.title.trim() &&
     typeof item.text === "string" && (item.text==="" || !!item.text.trim()) &&
     [item.scheduled,item.manualRecordedOn,item.manualEditedOn].every(day=>day===undefined ||
       (typeof day==="string" && /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(Date.parse(day)) &&
         new Date(day).toISOString().slice(0,10)===day)) &&
+    [item.manualRecordedAt,item.manualEditedAt,item.approvedAt,item.youtubePublishedAt,item.instagramPublishedAt,item.tiktokPublishedAt].every(value=>value===undefined || (typeof value==="number" && Number.isSafeInteger(value) && value>=0 && value<=8640000000000000)) &&
     (item.referenceUuid===undefined || (typeof item.referenceUuid==="string" && uuidPattern.test(item.referenceUuid))) &&
     (item.referenceId===undefined || (typeof item.referenceId==="string" &&
       !!item.referenceId.trim() && (item.referenceUuid===undefined ||
@@ -101,4 +115,50 @@ export function numberVersions<T extends ScriptContent & {uid?:string;created?:n
     }
   }
   return items;
+}
+
+const socialClosing=[
+  "E me acompanhe também no YouTube, Instagram e TikTok, no arroba Brazilian English Journey.",
+  "Se você gostou desse conteúdo, deixa aquele like e vamos evoluir juntos no inglês!"
+];
+
+export function isPracticeShort(origin?:string) {
+  return origin==="Small Talk" || origin==="Would You Rather";
+}
+
+export function smallTalkScript(question:string,answer:string) {
+  const title=question.trim();
+  return [
+    title,
+    answer.trim(),
+    "E aí, agora é sua vez de responder esse Small Talk!",
+    title,
+    "Deixe sua resposta em inglês aqui nos comentários!",
+    ...socialClosing
+  ].join("\n\n");
+}
+
+export type PracticeRecording={referenceId:string;title:string;text:string;option?:"A"|"B";language?:string};
+
+export function practiceScript(input:PracticeRecording):ScriptContent {
+  const question=input.title.trim();
+  const answer=input.text.trim();
+  const origin=input.option?"Would You Rather":"Small Talk";
+  const language=input.language??"en-US";
+  const target=({"en-US":"inglês","es-ES":"espanhol","fr-FR":"francês","pt-BR":"português"} as Record<string,string>)[language];
+  const text=input.option ? [
+    question,
+    answer,
+    "E aí, agora é sua vez de jogar o Would You Rather Game!",
+    question,
+    "Qual opção você escolheria? A ou B?",
+    "Deixe sua resposta em "+target+" aqui nos comentários e me diga o porquê!",
+    ...socialClosing
+  ].join("\n\n") : smallTalkScript(question,answer);
+  if(!question || !answer || !input.referenceId.trim())throw Error("Pergunta ou resposta inválida.");
+  return scriptContent({
+    title:input.option ? question+" — Opção "+input.option : question,
+    referenceId:input.option ? input.referenceId+"-"+input.option : input.referenceId,
+    text,wpm:defaultWpm,modulo_origem:origin,modulo_origem_cor:originColors[origin]
+  });
 }

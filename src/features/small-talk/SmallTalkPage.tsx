@@ -23,6 +23,7 @@ import { readQuestionOverrides, saveQuestionOverride, restoreOriginalQuestion, p
 import { createCustomItem, duplicateCustomItem, isCustomItems, mergeCustomItems, readCustomItems, setCustomItemDeleted, writeCustomItems, type CustomSmallTalkItems } from './smallTalkCustomItems';
 
 interface Props {
+  onRecord?:(input:import("../recording/scripts").PracticeRecording)=>void;
   onStudyState?: (active: boolean, mode: 'manual' | 'walking') => void;
   onWalkingChange?: (active: boolean) => void;
   deepLink?: StudyDeepLink;
@@ -57,7 +58,7 @@ const ALL_TOPICS_LABELS: Record<string, string> = {
   'fr-FR': '* - Tous les sujets'
 };
 
-export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceLanguage = "pt-BR", language = "en-US" }: Props) {
+export function SmallTalkPage({ onRecord, onStudyState, onWalkingChange, deepLink, sourceLanguage = "pt-BR", language = "en-US" }: Props) {
   const [authorMode, setAuthorMode] = useState(isAuthorMode);
   useEffect(() => {
     const refreshAuthorMode = () => setAuthorMode(isAuthorMode());
@@ -1509,6 +1510,13 @@ export function SmallTalkPage({ onStudyState, onWalkingChange, deepLink, sourceL
             disabled={!questionFor(item).trim()} onClick={() => void copyQuestion(item)}>
             <SmallTalkIcon name={copiedQuestionId === item.id ? 'check' : 'copy'}/>
           </button>
+          {authorMode && onRecord && hasAnswer && questionFor(item).trim() && <button type="button"
+            className="small-talk-icon-button" title="Gravar resposta com teleprompter" aria-label="Gravar resposta com teleprompter"
+            onClick={()=>onRecord({referenceId:item.id,title:questionFor(item).trim(),text:answerFor(item).trim()})}>
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="2" y="4" width="16" height="13" rx="2"/><path d="M18 9l4-2v7l-4-2M6 8h8M6 12h5M10 17v3M6 20h8"/>
+            </svg>
+          </button>}
           <ShareStudyButton className="small-talk-icon-button" label="Compartilhar somente a pergunta"
             content={() => studyShareText([`❓ ${questionFor(item).trim()}`], createStudyDeepLink({ module: 'small-talk', id: item.id, topic: topicId, source: sourceLanguage, target: language }))} />
           {editorId !== item.id && <button type="button" className="small-talk-icon-button" aria-label={shown ? 'Ocultar resposta' : 'Ver resposta'} title={shown ? 'Ocultar resposta' : 'Ver resposta'} aria-pressed={shown} onClick={() => reveal(item.id)}><SmallTalkIcon name={shown ? 'eye-off' : 'eye'}/></button>}

@@ -1,4 +1,6 @@
 import {editorCaptions} from "./bej-editor-captions.mjs";
+import {validateQuestionBoxes,questionBoxCanvasRect} from "./bej-question-boxes.mjs";
+import {renderIncrementalComposition} from "./bej-incremental-render.mjs";
 import {clipRoute,linkedName,mediaPath,webmDecoder} from "./bej-clips.mjs";
 import {sceneFields,scenePlan,sceneMarks,sceneTime} from "./bej-scenes.mjs";
 import {sceneArgs} from "./bej-scene-render.mjs";
@@ -115,12 +117,16 @@ function overlayTextWidth(line,size){
 function elementSpans(item,duration){
  return linkedSpans(item,duration).filter(s=>s.effect.scope==="element");
 }
-function writeTextOverlaysAss(id,items,area,duration){
+function writeTextOverlaysAss(id,items,area,duration,questionBoxes=[]){
  const horizontal=id.startsWith("video-"),w=horizontal?1920:1080,h=horizontal?1080:1920;
  const bottom=horizontal?10:(area?.bottomPercent??28);
  const xMin=w*.10,xMax=w*.88,yMin=h*.12,yMax=h*(1-bottom/100);
  const head="[Script Info]\nScriptType: v4.00+\nPlayResX: "+w+"\nPlayResY: "+h+"\nWrapStyle: 2\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n";
  const style=items.map((v,i)=>"Style: Banner"+i+",Arial,"+v.fontSize+","+assColor(v.textColor)+",&H00000000&,"+assColor(v.backgroundColor)+","+assColor(v.backgroundColor)+",-1,0,0,0,100,100,0,0,3,12,0,5,0,0,0,1").join("\n");
+ const questionStyles=questionBoxes.flatMap((v,i)=>[
+  "Style: QuestionTitle"+i+",Arial,"+v.titleSize+","+assColor(v.titleColor)+",&H00000000&,&H00000000&,&H00000000&,-1,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1",
+  "Style: QuestionBody"+i+",Arial,"+v.textSize+","+assColor(v.textColor)+",&H00000000&,&H00000000&,&H00000000&,-1,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1"
+ ]).join("\n");
  const events="\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"+items.map((v,i)=>{
   const lines=v.text.split("\n"),maxWidth=xMax-xMin-32,maxHeight=yMax-yMin-32;
   const measured=Math.max(1,...lines.map(line=>overlayTextWidth(line,1)));
@@ -141,7 +147,79 @@ function writeTextOverlaysAss(id,items,area,duration){
   return "Dialogue: 0,"+assTime(a)+","+assTime(b)+",Banner"+i+",,0,0,0,,"+tags+safe;
  }).join("\n")+"\n";
  const file=join(productionPaths(id).work,".pilula-frases.ass");
- writeFileSync(file,head+style+events,"utf-8");
+ const qEvents=questionBoxes.flatMap((v,i)=>{
+  const rect=questionBoxCanvasRect(v,w,h);
+  const left=Math.round(rect.x),top=Math.round(rect.y),right=Math.round(rect.x+rect.width),bottom=Math.round(rect.y+rect.height);
+  const bw=Math.max(0,v.borderWidth),radius=Math.max(0,Math.min(v.radius,rect.width/2,rect.height/2));
+  const bandHeight=Math.round(rect.height*(v.titleBandHeightPercent??25)/100);
+  const bandTop=v.titleVerticalAlign==="bottom"?bottom-bandHeight:v.titleVerticalAlign==="middle"?Math.round(top+(rect.height-bandHeight)/2):top;
+  const bandBottom=bandTop+bandHeight;
+  const fade=Math.min(v.fadeMs,Math.floor((v.endSeconds-v.startSeconds)*500));
+  const alpha=Math.round((100-v.opacity)*2.55).toString(16).padStart(2,"0").toUpperCase();
+  const roundPath=(x0,y0,x1,y1,r)=>{
+   const k=.55228475,rr=Math.max(0,Math.min(r,(x1-x0)/2,(y1-y0)/2));
+   const f=n=>Math.round(n*100)/100;
+   if(rr<1)return "m "+x0+" "+y0+" l "+x1+" "+y0+" "+x1+" "+y1+" "+x0+" "+y1;
+   return "m "+f(x0+rr)+" "+y0+" l "+f(x1-rr)+" "+y0+
+    " b "+f(x1-rr+rr*k)+" "+y0+" "+x1+" "+f(y0+rr-rr*k)+" "+x1+" "+f(y0+rr)+
+    " l "+x1+" "+f(y1-rr)+" b "+x1+" "+f(y1-rr+rr*k)+" "+f(x1-rr+rr*k)+" "+y1+" "+f(x1-rr)+" "+y1+
+    " l "+f(x0+rr)+" "+y1+" b "+f(x0+rr-rr*k)+" "+y1+" "+x0+" "+f(y1-rr+rr*k)+" "+x0+" "+f(y1-rr)+
+    " l "+x0+" "+f(y0+rr)+" b "+x0+" "+f(y0+rr-rr*k)+" "+f(x0+rr-rr*k)+" "+y0+" "+f(x0+rr)+" "+y0;
+  };
+  const shape=(color,path,layer=0)=>"Dialogue: "+layer+","+assTime(v.startSeconds)+","+assTime(v.endSeconds)+",QuestionBody"+i+",,0,0,0,,{\\an7\\pos(0,0)\\bord0\\shad0\\1c"+assColor(color)+"\\alpha&H"+alpha+"&\\fad("+fade+","+fade+")\\p1}"+path+"{\\p0}";
+  const outer=roundPath(left,top,right,bottom,radius);
+  const inner=roundPath(left+bw,top+bw,right-bw,bottom-bw,Math.max(0,radius-bw));
+  const background=[...(bw?[shape(v.borderColor,outer)]:[]),shape(v.backgroundColor,bw?inner:outer)];
+  // The title band follows the outer top/bottom corner radius; the body remains clipped by the card silhouette.
+  // CSS clips the title band to the outer card: only the exposed outer corners are rounded.
+  const bandPath=(()=>{
+   const x0=left+bw,x1=right-bw,y0=bandTop,y1=bandBottom;
+   const rr=Math.max(0,Math.min(radius-bw,(x1-x0)/2,y1-y0));
+   const k=.55228475,f=n=>Math.round(n*100)/100;
+   if(rr<1||v.titleVerticalAlign==="middle")return roundPath(x0,y0,x1,y1,0);
+   if(v.titleVerticalAlign==="bottom")
+    return "m "+x0+" "+y0+" l "+x1+" "+y0+" l "+x1+" "+f(y1-rr)+
+     " b "+x1+" "+f(y1-rr+rr*k)+" "+f(x1-rr+rr*k)+" "+y1+" "+f(x1-rr)+" "+y1+
+     " l "+f(x0+rr)+" "+y1+" b "+f(x0+rr-rr*k)+" "+y1+" "+x0+" "+f(y1-rr+rr*k)+" "+x0+" "+f(y1-rr);
+   return "m "+f(x0+rr)+" "+y0+" l "+f(x1-rr)+" "+y0+
+    " b "+f(x1-rr+rr*k)+" "+y0+" "+x1+" "+f(y0+rr-rr*k)+" "+x1+" "+f(y0+rr)+
+    " l "+x1+" "+y1+" l "+x0+" "+y1+" l "+x0+" "+f(y0+rr)+
+    " b "+x0+" "+f(y0+rr-rr*k)+" "+f(x0+rr-rr*k)+" "+y0+" "+f(x0+rr)+" "+y0;
+  })();
+  background.push(shape(v.titleBackgroundColor??v.backgroundColor,bandPath));
+  const textWidth=Math.max(20,rect.width-2*(v.padding+bw));
+  const wrap=(text,size)=>{
+   const lines=[];
+   for(const paragraph of text.split("\n")){
+    let line="";
+    for(const word of paragraph.split(/\s+/).filter(Boolean)){
+     const trial=line?line+" "+word:word;
+     if(line&&overlayTextWidth(trial,size)>textWidth){lines.push(line);line=word;}else line=trial;
+    }
+    lines.push(line);
+   }
+   return lines.join("\\N");
+  };
+  const x=v.align==="left"?left+v.padding+bw:v.align==="right"?right-v.padding-bw:Math.round((left+right)/2);
+  const alignment=v.align==="left"?4:v.align==="right"?6:5;
+  const textLine=(name,y,text,size,availableHeight)=>{
+   const lines=wrap(text,size).split("\\N");
+   const lineHeight=size*1.2;
+   const fit=Math.min(1,availableHeight/Math.max(1,lines.length*lineHeight));
+   const actualSize=Math.max(8,Math.floor(size*fit));
+   const safe=wrap(text,actualSize).split("\\N").map(line=>line.replace(/[{}\\]/g,"")).join("\\N");
+   return "Dialogue: 1,"+assTime(v.startSeconds)+","+assTime(v.endSeconds)+","+name+i+",,0,0,0,,{\\an"+alignment+"\\pos("+Math.round(x)+","+Math.round(y)+")\\fs"+actualSize+"\\bord0\\shad0\\alpha&H"+alpha+"&\\fad("+fade+","+fade+")}"+safe;
+  };
+  const titleCenter=bandTop+bandHeight/2;
+  const bodyTop=v.titleVerticalAlign==="top"?bandBottom:top;
+  const bodyBottom=v.titleVerticalAlign==="bottom"?bandTop:bottom;
+  const bodyCenter=(bodyTop+bodyBottom)/2;
+  return [...background,
+   textLine("QuestionTitle",titleCenter,v.title,v.titleSize,Math.max(10,bandHeight-8)),
+   textLine("QuestionBody",bodyCenter,v.text,v.textSize,Math.max(10,bodyBottom-bodyTop-2*v.padding))
+  ];
+ }).join("\n");
+ writeFileSync(file,head+style+"\n"+questionStyles+events+qEvents+"\n","utf-8");
  return file;
 }
 function validateImageOverlays(data){
@@ -345,7 +423,7 @@ async function renderReviewedSilences(second,tmp,intervals,cache){
 }
 
 async function renderIntermediates(x){
- const {id,preview,subtitles,scriptFile,cues,overlays:originalItems,textOverlays=[],pattern,patternStart,patternDuration,customCuts,timelineCuts,silence,skipSilenceCuts,approvedFile,manuallyCut,subtitleSafeArea}=x;
+ const {id,preview,subtitles,scriptFile,cues,overlays:originalItems,textOverlays=[],questionBoxes=[],pattern,patternStart,patternDuration,customCuts,timelineCuts,silence,skipSilenceCuts,approvedFile,manuallyCut,subtitleSafeArea}=x;
  const format=id.startsWith("video-")?"16:9":"9:16";
  const duration=await videoDuration(preview);
  const scenes=scenePlan(originalItems);
@@ -440,18 +518,48 @@ async function renderIntermediates(x){
  }
  const media=[];
  for(const {file,protectFromSilenceCuts,timelineLocked,timelineEnabled,...visual} of overlays)media.push({...visual,content:await cache.hash(file)});
+ log("❓ Caixinhas recebidas na composição: "+questionBoxes.length+(questionBoxes.length?" · "+questionBoxes.map(v=>v.startSeconds.toFixed(3)+"–"+v.endSeconds.toFixed(3)+"s").join(", "):" · NENHUMA"));
  const composition="Intermediário 1 · "+format+" · B-roll, textos e legendas";
  const composed=await cache.stage("composition",composition,{
-  version:2,source:await cache.hash(preview),format,captions,media,textOverlays,zooms,transitions,look,
-  area:textOverlays.length?subtitleSafeArea:null,algorithm:[String(imageRenderArgs),String(motionFilter),String(writeTextOverlaysAss)]
+  version:4,source:await cache.hash(preview),format,captions,media,textOverlays,questionBoxes,zooms,transitions,look,
+  area:(textOverlays.length||questionBoxes.length)?subtitleSafeArea:null,algorithm:[String(imageRenderArgs),String(motionFilter),String(writeTextOverlaysAss)]
  },first,async tmp=>{
   copyFileSync(ass,subtitles);
-  const phraseFile=textOverlays.length?writeTextOverlaysAss(id,textOverlays,subtitleSafeArea,duration):null;
-  const args=await imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions,duration,look);
-  const estimate=x.imported&&format==="9:16";
-  const start=Date.now();
-  await run("ffmpeg",[...args,"-t",String(duration),tmp],composition,estimate?describeEstimate("Renderização com legendas revisadas",duration):undefined,cache,duration);
-  if(estimate)recordStage("Renderização com legendas revisadas",Date.now()-start,duration);
+  const phraseFile=(textOverlays.length||questionBoxes.length)?writeTextOverlaysAss(id,textOverlays,subtitleSafeArea,duration,questionBoxes):null;
+  if(questionBoxes.length){
+   if(!phraseFile||!existsSync(phraseFile))throw Error("Caixinhas recebidas, mas o arquivo ASS não foi criado.");
+   const assText=readFileSync(phraseFile,"utf8");
+   const expected=questionBoxes.length*2;
+   const actual=(assText.match(/Dialogue: 1,[^\n]*,Question(?:Title|Body)\d+,/g)||[]).length;
+   if(actual!==expected)throw Error("Caixinhas incompletas no ASS: esperado "+expected+" textos, encontrados "+actual+".");
+   log("❓ Caixinhas incluídas no ASS: "+questionBoxes.length+" · "+phraseFile);
+  }else log("⚠️ Composição sem caixinhas: nenhum arquivo .pilula-frases.ass será gerado.");
+  // Incremental rendering is safe for independent ASS layers. Temporal media
+  // effects, B-roll and zoom still use the original full-length composition.
+  const audioMedia=overlays.filter(item=>/\.(mp4|mov|webm)$/i.test(item.filename)&&item.audioMuted===false);
+  const blockers=[
+   ...(duration<40?["vídeo curto ("+duration.toFixed(1)+"s)"]:[]),
+   ...(transitions.audio?["transições de áudio"]:[])
+  ];
+  if(audioMedia.length)log("🔊 Áudio de B-roll: "+audioMedia.length+" mídia(s) serão mixadas separadamente.");
+  const incremental=blockers.length===0;
+  log("🧩 Diagnóstico incremental: "+(incremental?"habilitado":"bloqueado · "+blockers.join(" · "))+
+   " · B-rolls: "+overlays.length+" · zooms: "+zooms.length+
+   " · efeitos: "+visualEffects.length+" · caixinhas: "+questionBoxes.length);
+  if(incremental){
+   await renderIncrementalComposition({
+    cache,run,log,preview,subtitles,phraseFile,questionBoxes,textOverlays,
+    duration,format,id,folder,tmp,assFilterArgument,
+    overlays,zooms,transitions,look,imageRenderArgs,visualEffects,transitionClips,hasAudio
+   });
+  }else{
+   log("🧩 Composição integral de segurança: "+blockers.join(" · ")+".");
+   const args=await imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions,duration,look);
+   const estimate=x.imported&&format==="9:16";
+   const start=Date.now();
+   await run("ffmpeg",[...args,"-t",String(duration),tmp],composition,estimate?describeEstimate("Renderização com legendas revisadas",duration):undefined,cache,duration);
+   if(estimate)recordStage("Renderização com legendas revisadas",Date.now()-start,duration);
+  }
  },assertVideoStream);
 
  const cuts=reviewCuts(approved,timelineCuts,duration);
@@ -549,16 +657,16 @@ function hasAudio(file){
  });
 }
 
-async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transitions,duration,look){
+async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,transitions,duration,look,segmentStart=0,videoOnly=false){
  const suffix=filter=>filter?","+filter:"";
  const camera=zooms.map(z=>motionFilter(z,true)).join("")+suffix(look.recording);
- const args=["-hide_banner","-loglevel","error","-y","-nostdin","-i",source];
+ const args=["-hide_banner","-loglevel","error","-y","-nostdin",...(segmentStart?["-ss",String(segmentStart)]:[]),"-i",source];
  const horizontal=intentionId.startsWith("video-");
  const canvasW=horizontal?1920:1080,canvasH=horizontal?1080:1920;
- const base="scale="+canvasW+":"+canvasH+":force_original_aspect_ratio=decrease,pad="+canvasW+":"+canvasH+":(ow-iw)/2:(oh-ih)/2,setsar=1";
+ const base="scale="+canvasW+":"+canvasH+":force_original_aspect_ratio=decrease,pad="+canvasW+":"+canvasH+":(ow-iw)/2:(oh-ih)/2,setsar=1"+(segmentStart?",setpts=PTS-STARTPTS+"+segmentStart+"/TB":"");
  const captions=(look.media?look.media+",":"")+"ass=videos/"+intentionId+"/work/.pilula-legendas.ass"+(phraseFile?","+assFilterArgument(phraseFile):"");
  if(overlays.length===0&&!transitions.video){
-  args.push("-vf",base+",format=yuv420p"+camera+","+captions+suffix(look.frame),"-map","0:v:0");
+  args.push("-vf",base+",format=yuv420p"+camera+","+captions+suffix(look.frame)+(segmentStart?",setpts=PTS-STARTPTS":""),"-map","0:v:0");
  }else{
   // Composite first, then burn subtitles so split-screen panels cannot hide them.
   const filters=["[0:v]"+base+",format=yuv420p"+camera+"[v0]"];
@@ -575,7 +683,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
     (item.chromaKey?"format=rgba,colorkey=0x00ff00:0.22:0.10,":"");
    const end=item.startSeconds+item.durationSeconds;
    let enabled="gte(t,"+item.startSeconds+")*lt(t,"+end+")";
-   if(video&&item.audioMuted===false&&item.startSeconds<duration&&await hasAudio(item.file)){
+   if(!videoOnly&&video&&item.audioMuted===false&&item.startSeconds<duration&&await hasAudio(item.file)){
     sounds.push({item,input:i+1,end:Math.min(end,duration),enabled});
    }
    const spans=elementSpans(item,duration);
@@ -622,7 +730,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
      const mediaX=item.splitPosition==="right"?presenterWidth:0;
      const presenterX=item.splitPosition==="right"?0:mediaWidth;
      // Preserve all details of a vertical screen recording by fitting inside its panel.
-     filters.push("[0:v]scale="+presenterWidth+":"+canvasH+":force_original_aspect_ratio=increase,crop="+presenterWidth+":"+canvasH+",setsar=1"+panelCamera+",format=yuva420p[p"+i+"]");
+     filters.push("[0:v]"+(segmentStart?"setpts=PTS-STARTPTS+"+segmentStart+"/TB,":"")+"scale="+presenterWidth+":"+canvasH+":force_original_aspect_ratio=increase,crop="+presenterWidth+":"+canvasH+",setsar=1"+panelCamera+",format=yuva420p[p"+i+"]");
      filters.push("["+current+"][p"+i+"]overlay=x="+presenterX+":y=0:enable='"+enabled+"':eof_action=pass:shortest=0[sp"+i+"]");
      filters.push(media+"scale="+mediaWidth+":"+canvasH+":force_original_aspect_ratio=decrease,pad="+mediaWidth+":"+canvasH+":(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuva420p"+fx+"[m"+i+"]");
      filters.push("[sp"+i+"][m"+i+"]overlay=x="+mediaX+":y=0:enable='"+mediaEnabled+"':eof_action=repeat:shortest=0[sm"+i+"]");
@@ -634,7 +742,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
     const mediaY=item.splitPosition==="top"?0:presenterHeight;
     const presenterY=item.splitPosition==="top"?mediaHeight:0;
     // Reframe the speaker in their panel, instead of squeezing the full original frame.
-    filters.push("[0:v]scale=1080:"+presenterHeight+":force_original_aspect_ratio=increase,crop=1080:"+presenterHeight+",setsar=1"+panelCamera+",format=yuva420p[p"+i+"]");
+    filters.push("[0:v]"+(segmentStart?"setpts=PTS-STARTPTS+"+segmentStart+"/TB,":"")+"scale=1080:"+presenterHeight+":force_original_aspect_ratio=increase,crop=1080:"+presenterHeight+",setsar=1"+panelCamera+",format=yuva420p[p"+i+"]");
     filters.push("["+current+"][p"+i+"]overlay=x=0:y="+presenterY+":enable='"+enabled+"':eof_action=pass:shortest=0[sp"+i+"]");
     filters.push(media+"scale=1080:"+mediaHeight+":force_original_aspect_ratio=increase,crop=1080:"+mediaHeight+",setsar=1,format=yuva420p"+fx+"[m"+i+"]");
     filters.push("[sp"+i+"][m"+i+"]overlay=x=0:y="+mediaY+":enable='"+mediaEnabled+"':eof_action=repeat:shortest=0[sm"+i+"]");
@@ -658,7 +766,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
     current="ov"+i;
    }
   }
-  filters.push("["+current+"]"+captions+",format=yuv420p"+transitions.video+suffix(look.frame)+"[final]");
+  filters.push("["+current+"]"+captions+",format=yuv420p"+transitions.video+suffix(look.frame)+(segmentStart?",setpts=PTS-STARTPTS":"")+"[final]");
   if(sounds.length){
    // Match the video loop clock. Keep narration at the lowest requested level during overlaps.
    let level="1";
@@ -678,7 +786,7 @@ async function imageRenderArgs(source,overlays,intentionId,phraseFile,zooms,tran
   args.push("-filter_complex",filters.join(";"),"-map","[final]");
   if(sounds.length)args.push("-map","[mix]");
  }
- if(!args.includes("[mix]")){
+ if(!videoOnly&&!args.includes("[mix]")){
   if(transitions.audio)args.push("-af",transitions.audio);
   args.push("-map","0:a?");
  }
@@ -1212,13 +1320,13 @@ const server=createServer(async(req,res)=>{
    });
    if(corrected.some((cue,i)=>i>0&&cue.start<corrected[i-1].start))throw Error("Legendas importadas fora de ordem.");
    const renderedCues=corrected;
-   let overlays,textOverlays;
+   let overlays,textOverlays,questionBoxes;
    const reviewSource=state?preview:input;
    const cuts=validateTimelineCuts(data.timelineCuts??state?.timelineCuts);
    let usagePattern,usagePatternStart,usagePatternDuration;
    if(state){
     overlays=validateImageOverlays({intentionId:data.intentionId,imageOverlays:data.imageOverlays??state.imageOverlays});
-    textOverlays=validateTextOverlays({textOverlays:data.textOverlays??state.textOverlays});
+    textOverlays=validateTextOverlays({textOverlays:data.textOverlays??state.textOverlays});questionBoxes=validateQuestionBoxes(data.questionBoxes??state.questionBoxes??[]);
     usagePattern=data.usagePattern??state.usagePattern;usagePatternStart=data.usagePatternStart??state.usagePatternStart;usagePatternDuration=data.usagePatternDuration??state.usagePatternDuration;
    }else{
     const silence=data.silenceSettings??{minSilence:0.55,minCut:2,margin:0.30};
@@ -1226,7 +1334,7 @@ const server=createServer(async(req,res)=>{
     if(!silence||Object.entries(ranges).some(([key,[min,max]])=>!Number.isFinite(silence[key])||silence[key]<min||silence[key]>max))throw Error("Parâmetros de silêncio inválidos no JSON.");
 
     overlays=validateImageOverlays(data);
-    textOverlays=validateTextOverlays(data);
+    textOverlays=validateTextOverlays(data);questionBoxes=validateQuestionBoxes(data.questionBoxes??[]);
     usagePattern=data.usagePattern||"";usagePatternStart=data.usagePatternStart||0;usagePatternDuration=data.usagePatternDuration||0;
    }
     await assertVideoStream(reviewSource,"Prévia reconstruída");
@@ -1240,7 +1348,7 @@ const server=createServer(async(req,res)=>{
     writeFileSync(scriptFile,data.script,"utf-8");
     const silence=data.silenceSettings??state?.silenceSettings??{minSilence:0.55,minCut:2,margin:0.30};
     await renderIntermediates({cache,visualEffects:data.visualEffects??state?.visualEffects,transitionClips:data.transitionClips??state?.transitionClips,zoomClips:data.zoomClips??state?.zoomClips,finalMarks:data.finalMarks,silenceReview:data.silenceReview,
-      id:data.intentionId,preview:reviewSource,subtitles,scriptFile,cues:corrected,overlays,textOverlays,
+      id:data.intentionId,preview:reviewSource,subtitles,scriptFile,cues:corrected,overlays,textOverlays,questionBoxes,
       pattern:usagePattern,patternStart:usagePatternStart,patternDuration:usagePatternDuration,
       customCuts:data.customCuts??state?.customCuts,timelineCuts:cuts,silence,
       skipSilenceCuts:typeof data.skipSilenceCuts==="boolean"?data.skipSilenceCuts:state?.skipSilenceCuts===true,
@@ -1288,7 +1396,7 @@ const server=createServer(async(req,res)=>{
    if(req.url==="/save-subtitles"){res.end(JSON.stringify({ok:true,saved:true}));return;}
    if(!state.silenceSettings)throw Error("Revisão antiga: transcreva novamente.");
     writeFileSync(scriptFile,state.script,"utf-8");
-    await renderIntermediates({cache,visualEffects:data.visualEffects??state.visualEffects,transitionClips:data.transitionClips??state.transitionClips,zoomClips:data.zoomClips??state.zoomClips,finalMarks:data.finalMarks,silenceReview:data.silenceReview,id:data.intentionId,preview,subtitles,scriptFile,cues:corrected,overlays:validateImageOverlays({intentionId:data.intentionId,imageOverlays:data.imageOverlays!==undefined?data.imageOverlays:state.imageOverlays}),textOverlays:validateTextOverlays({textOverlays:data.textOverlays??state.textOverlays}),pattern:data.usagePattern??state.usagePattern,
+    await renderIntermediates({cache,visualEffects:data.visualEffects??state.visualEffects,transitionClips:data.transitionClips??state.transitionClips,zoomClips:data.zoomClips??state.zoomClips,finalMarks:data.finalMarks,silenceReview:data.silenceReview,id:data.intentionId,preview,subtitles,scriptFile,cues:corrected,overlays:validateImageOverlays({intentionId:data.intentionId,imageOverlays:data.imageOverlays!==undefined?data.imageOverlays:state.imageOverlays}),textOverlays:validateTextOverlays({textOverlays:data.textOverlays??state.textOverlays}),questionBoxes:validateQuestionBoxes(data.questionBoxes??state.questionBoxes??[]),pattern:data.usagePattern??state.usagePattern,
       patternStart:data.usagePatternStart??state.usagePatternStart,patternDuration:data.usagePatternDuration??state.usagePatternDuration,
       customCuts:data.customCuts??state.customCuts,timelineCuts:validateTimelineCuts(data.timelineCuts??state.timelineCuts),silence:data.silenceSettings??state.silenceSettings,skipSilenceCuts:data.skipSilenceCuts===true,approvedFile,manuallyCut,subtitleSafeArea:data.subtitleSafeArea??state.subtitleSafeArea});
     const youtube=await publishYoutubeVideo(data.intentionId,data.finalManualCuts,cache,data.finalMarks,data.edgeFades);
@@ -1304,8 +1412,8 @@ const server=createServer(async(req,res)=>{
  if(data.customCuts!==undefined&&(typeof data.customCuts!=="string"||data.customCuts.length>10000)){res.writeHead(400);res.end(JSON.stringify({error:"Lista de cortes inválida."}));return;}
  if(data.usagePattern!==undefined&&(typeof data.usagePattern!=="string"||data.usagePattern.length>300)){res.writeHead(400);res.end(JSON.stringify({error:"Padrão de uso inválido."}));return;}
  if(data.usagePattern?.trim()&&(!Number.isFinite(data.usagePatternStart)||data.usagePatternStart<0||!Number.isFinite(data.usagePatternDuration)||data.usagePatternDuration<=0||data.usagePatternDuration>120)){res.writeHead(400);res.end(JSON.stringify({error:"Início ou duração inválidos para o padrão de uso."}));return;}
- let imageOverlays,timelineCuts,textOverlays;
- try{timelineCuts=validateTimelineCuts(data.timelineCuts);imageOverlays=validateImageOverlays(data);textOverlays=validateTextOverlays(data);}catch(e){res.writeHead(400);res.end(JSON.stringify({error:e.message}));return;}
+ let imageOverlays,timelineCuts,textOverlays,questionBoxes;
+ try{timelineCuts=validateTimelineCuts(data.timelineCuts);imageOverlays=validateImageOverlays(data);textOverlays=validateTextOverlays(data);questionBoxes=validateQuestionBoxes(data.questionBoxes??[]);}catch(e){res.writeHead(400);res.end(JSON.stringify({error:e.message}));return;}
  if(!existsSync(input)){res.writeHead(400);res.end(JSON.stringify({error:"Coloque o vídeo original (.mp4 ou .MOV) na pasta videos/"+data.intentionId+"/."}));return;}
  busy=true;
  try{
@@ -1389,13 +1497,13 @@ const server=createServer(async(req,res)=>{
     renameSync(preview+".tmp",preview);
    }
    copyFileSync(transcript,cuesFile);
-   writeFileSync(reviewState,JSON.stringify({script:data.script,visualEffects:data.visualEffects,transitionClips:data.transitionClips,zoomClips:data.zoomClips,imageOverlays:imageOverlays.map(({file,...item})=>item),textOverlays,usagePattern:data.usagePattern||"",usagePatternStart:data.usagePatternStart||0,usagePatternDuration:data.usagePatternDuration||0,silenceSettings:silence,skipSilenceCuts:data.skipSilenceCuts===true,customCuts:data.customCuts||"",timelineCuts,subtitleSafeArea:data.subtitleSafeArea,sourceHash:await cache.hash(input),previewHash:await cache.hash(source),inputSize:stat.size,inputMtime:stat.mtimeMs,preparationStages:stages,preparationMs:Date.now()-productionStarted},null,2),"utf-8");
+   writeFileSync(reviewState,JSON.stringify({script:data.script,visualEffects:data.visualEffects,transitionClips:data.transitionClips,zoomClips:data.zoomClips,imageOverlays:imageOverlays.map(({file,...item})=>item),textOverlays,questionBoxes,usagePattern:data.usagePattern||"",usagePatternStart:data.usagePatternStart||0,usagePatternDuration:data.usagePatternDuration||0,silenceSettings:silence,skipSilenceCuts:data.skipSilenceCuts===true,customCuts:data.customCuts||"",timelineCuts,subtitleSafeArea:data.subtitleSafeArea,sourceHash:await cache.hash(input),previewHash:await cache.hash(source),inputSize:stat.size,inputMtime:stat.mtimeMs,preparationStages:stages,preparationMs:Date.now()-productionStarted},null,2),"utf-8");
    saveLastExecution(data.intentionId,stages,"awaiting-subtitle-review");
 
    res.end(JSON.stringify({ok:true,review:true,cues:JSON.parse(readFileSync(cuesFile,"utf-8")),previewUrl:"/subtitle-preview/"+data.intentionId,note:"Revise as legendas e confirme a renderização."}));
    return;
   }
-  await renderIntermediates({cache,visualEffects:data.visualEffects,transitionClips:data.transitionClips,zoomClips:data.zoomClips,finalMarks:data.finalMarks,silenceReview:data.silenceReview,transcript,id:data.intentionId,preview:source,subtitles,scriptFile,cues:JSON.parse(readFileSync(transcript,"utf-8")),overlays:imageOverlays,textOverlays,pattern:data.usagePattern,patternStart:data.usagePatternStart,patternDuration:data.usagePatternDuration,customCuts:data.customCuts,timelineCuts,silence,skipSilenceCuts:data.skipSilenceCuts===true,approvedFile,manuallyCut,subtitleSafeArea:data.subtitleSafeArea});
+  await renderIntermediates({cache,visualEffects:data.visualEffects,transitionClips:data.transitionClips,zoomClips:data.zoomClips,finalMarks:data.finalMarks,silenceReview:data.silenceReview,transcript,id:data.intentionId,preview:source,subtitles,scriptFile,cues:JSON.parse(readFileSync(transcript,"utf-8")),overlays:imageOverlays,textOverlays,questionBoxes,pattern:data.usagePattern,patternStart:data.usagePatternStart,patternDuration:data.usagePatternDuration,customCuts:data.customCuts,timelineCuts,silence,skipSilenceCuts:data.skipSilenceCuts===true,approvedFile,manuallyCut,subtitleSafeArea:data.subtitleSafeArea});
   const youtube=await publishYoutubeVideo(data.intentionId,data.finalManualCuts,cache,data.finalMarks,data.edgeFades);
   const finalFile=previewSeconds>0?join(work,"pilula-teste.mp4"):output;
   saveLastExecution(data.intentionId,stages,"completed");

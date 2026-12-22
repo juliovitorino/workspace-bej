@@ -79,7 +79,7 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
         body:JSON.stringify({job:id,intentionId,editorSource:source,cues,approved,edgeFades:project.edgeFades,finalMarks,finalManualCuts:legacy,
           script:project.script??"",timelineCuts:project.timelineCuts,usagePattern:project.usagePattern,
           usagePatternStart:project.usagePatternStart,usagePatternDuration:project.usagePatternDuration,
-          visualEffects:project.visualEffects,transitionClips:project.transitionClips,zoomClips:project.zoomClips,imageOverlays:project.imageOverlays?.filter(i=>i.timelineEnabled!==false),textOverlays:project.textOverlays,subtitleSafeArea:project.subtitleSafeArea,
+          visualEffects:project.visualEffects,transitionClips:project.transitionClips,zoomClips:project.zoomClips,imageOverlays:project.imageOverlays?.filter(i=>i.timelineEnabled!==false),textOverlays:project.textOverlays,questionBoxes:project.questionBoxes??[],subtitleSafeArea:project.subtitleSafeArea,
           silenceSettings:project.silenceSettings,silenceReview:project.silenceReview,skipSilenceCuts:!!project.skipSilenceCuts})});
       if(response.status===413)throw Error("A configuração supera o limite de 1 MB do Studio.");
       const data=await response.json();

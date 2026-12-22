@@ -27,6 +27,7 @@ import { ScrollToTopButton } from "./components/ScrollToTopButton";
 import { DesktopScrollToTopButton } from "./components/DesktopScrollToTopButton";
 import { SearchPanel, type ChunkFilter, type HqImageFilter, type YoutubeFilter } from "./components/SearchPanel";
 import { Sidebar, type AppView } from "./components/Sidebar";
+import type { PracticeRecording } from "./features/recording/scripts";
 import { RecordingStudio } from "./features/recording/RecordingStudio";
 import { IndependentVideoStudio } from "./components/IndependentVideoStudio";
 import { ExercisePanel } from "./components/ExercisePanel";
@@ -88,6 +89,7 @@ function App() {
 function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig }) {
   const { t } = useTranslation();
   const { theme, changeTheme } = useAppTheme();
+  const [recording,setRecording]=useState<PracticeRecording>();
   const incomingDeepLink = useRef(readStudyDeepLink());
   const [language, setLanguage] = useState<StudentLanguage>(() => incomingDeepLink.current?.target ?? getStudentLanguage());
   const [sourceLanguage, setSourceLanguage] = useState<SourceLanguage>(() => incomingDeepLink.current?.source ?? getSourceLanguage());
@@ -276,7 +278,16 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
     };
   }, []);
   const authorMode = isAuthorMode();
+  const recordPractice = authorMode ? (input:PracticeRecording)=>requestStudyNavigation(()=>{
+    closeTraining();
+    setSelected(null);
+    window.speechSynthesis?.cancel();
+    setRecording(input);
+    commitView("recording-studio");
+    window.scrollTo(0,0);
+  }) : undefined;
   useEffect(() => {
+    if (currentView!=="recording-studio") setRecording(undefined);
     if (!authorMode && currentView === "recording-studio") commitView("hashmap");
   }, [authorMode, currentView]);
 
@@ -628,12 +639,12 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
             }} />}
             {extraActivity.draft && currentView !== (extraActivity.draft.module === "interpretation" ? "interpretation" : "extra-activities") && <p className="warning-banner" role="status">{extraActivity.draft.module === "interpretation" ? "Sessão de Interpretação em andamento." : t("extras.activeNotice")} <button type="button" className="secondary-button" onClick={() => { closeTraining(); setSelected(null); setCurrentView(extraActivity.draft?.module === "interpretation" ? "interpretation" : "extra-activities"); }}>{t("extras.open")}</button></p>}
             {currentView === "extra-activities" && <ExtraActivities language={language} state={extraActivity} />}
-            {currentView === "would-you-rather" && <WouldYouRather key={`${sourceLanguage}-${language}`} language={language} sourceLanguage={sourceLanguage} onStudyState={reportStudy} deepLinkId={incomingDeepLink.current?.module === "wrg" ? incomingDeepLink.current.id : undefined} />}
+            {currentView === "would-you-rather" && <WouldYouRather onRecord={recordPractice} key={`${sourceLanguage}-${language}`} language={language} sourceLanguage={sourceLanguage} onStudyState={reportStudy} deepLinkId={incomingDeepLink.current?.module === "wrg" ? incomingDeepLink.current.id : undefined} />}
             {currentView === "brain-learning" && <BrainLearningPage />}
-            {currentView === "recording-studio" && authorMode && <RecordingStudio />}
+            {currentView === "recording-studio" && authorMode && <RecordingStudio initial={recording} />}
             {currentView === "first-steps" && <FirstStepsPage language={language} sourceLanguage={sourceLanguage} />}
             {currentView === "video-studio" && authorMode && <IndependentVideoStudio />}
-            {currentView === "small-talk" && <SmallTalkPage onStudyState={reportStudy} onWalkingChange={setWalkingActive} language={language} sourceLanguage={sourceLanguage} deepLink={incomingDeepLink.current?.module === "small-talk" ? incomingDeepLink.current : undefined} />}
+            {currentView === "small-talk" && <SmallTalkPage onRecord={recordPractice} onStudyState={reportStudy} onWalkingChange={setWalkingActive} language={language} sourceLanguage={sourceLanguage} deepLink={incomingDeepLink.current?.module === "small-talk" ? incomingDeepLink.current : undefined} />}
             {currentView === "youtube-shadowing" && <YouTubeShadowing language={language} />}
             {currentView === "youtube-listening" && <YouTubeListening language={language} />}
             {currentView === "shadowing" && <StoryShadowing key={`${sourceLanguage}-${language}`} language={language} onStudyState={reportStudy} onMenu={() => setCurrentView("hashmap")} />}

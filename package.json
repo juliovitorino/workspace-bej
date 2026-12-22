@@ -1,16 +1,18 @@
 {
   "name": "mental-hashmap-app",
   "private": true,
-  "version": "6.4.41.20261220.1849",
+  "version": "6.4.92.20261222.1139",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "test:recording": "node --experimental-strip-types --test scripts/test-recording-library.mjs scripts/test-recording-camera.mjs",
     "test:teleprompter": "node --experimental-strip-types --test scripts/test-teleprompter.mjs",
     "studio": "node scripts/bej-video-studio-local.mjs",
+    "test:incremental-composition": "node --test scripts/test-bej-incremental-composition.mjs",
     "test:scenes": "node --experimental-strip-types --test scripts/test-bej-scenes.mjs scripts/test-bej-split.mjs",
     "test:clips": "node --test scripts/test-bej-clips.mjs",
-    "test:flashcards": "node scripts/test-learning-rounds.mjs && node scripts/test-walking-mode.mjs && node scripts/test-chunk-flashcards.mjs && node scripts/test-favorite-chunks.mjs",
+    "test:flashcards": "node scripts/test-learning-rounds.mjs && node scripts/test-walking-mode.mjs && node scripts/test-chunk-flashcards.mjs && node scripts/test-favorite-chunks.mjs && npm run test:chunk-presentation",
+    "test:chunk-presentation": "node --experimental-strip-types --test scripts/test-chunk-presentation-cycle.mjs scripts/test-chunk-presentation-audio.mjs",
     "test:hashmap-cache": "node scripts/test-hashmap-cache.mjs",
     "test:backup": "node scripts/test-backup-reminder.mjs",
     "test:study-archive": "node scripts/test-study-archive.mjs",
@@ -35,6 +37,7 @@
   "dependencies": {
     "@vitejs/plugin-react": "^4.3.4",
     "canvas-confetti": "^1.9.4",
+    "compromise": "^14.22.0",
     "i18next": "^26.4.7",
     "qrcode.react": "^4.2.0",
     "react": "^19.0.0",

@@ -10,6 +10,7 @@ export type IntentionValidationStatus =
 export interface IntentionValidationResult {
   status: IntentionValidationStatus;
   matchedPattern?: string;
+  matchedText?: string;
 }
 
 type ValidatableIntention = MentalIntention & {
@@ -252,7 +253,8 @@ export function validateIntention(
     try {
       const regex = new RegExp(pattern, englishRules ? "i" : "iu");
       validPatterns += 1;
-      if (regex.test(text)) return { status: "found", matchedPattern: pattern };
+      const match = regex.exec(text);
+      if (match) return { status: "found", matchedPattern: pattern, matchedText: match[0].trim() };
     } catch {
       console.warn("Padrão de intenção inválido:", pattern);
     }
