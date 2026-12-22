@@ -1,3 +1,4 @@
+import { FrameworkAnalysis } from "./framework/FrameworkAnalysis";
 import { speakStudyAudio, cancelStudyAudio } from "../features/study/studyAudio";
 import { useTrainingStudy, type TrainingStudyReporter } from "../features/study/useTrainingStudy";
 import { TrainingStudyTime } from "../features/study/TrainingStudyTime";
@@ -1361,6 +1362,7 @@ export function AdvancedTraining({
                   recordStudyActivity();
                 }}
               />
+              {language === "en-US" && <FrameworkAnalysis authorMode={isAuthorMode()} text={sentenceOne} framework="Auto" />}
               {draftCopyStatus.sentenceOne !== "idle" && (
                 <p role="status" aria-live="polite" style={{ margin: "0.35rem 0 0", fontSize: "0.85rem", color: draftCopyStatus.sentenceOne === "copied" ? "var(--good)" : "var(--bad)" }}>
                   {draftCopyStatus.sentenceOne === "copied" ? t("advancedTraining.sentence1Copied") : t("advancedTraining.couldNotCopySentence1")}
@@ -1545,6 +1547,7 @@ export function AdvancedTraining({
                   recordStudyActivity();
                 }}
               />
+              {language === "en-US" && <FrameworkAnalysis authorMode={isAuthorMode()} text={sentenceTwo} framework="Auto" />}
               {draftCopyStatus.sentenceTwo !== "idle" && (
                 <p role="status" aria-live="polite" style={{ margin: "0.35rem 0 0", fontSize: "0.85rem", color: draftCopyStatus.sentenceTwo === "copied" ? "var(--good)" : "var(--bad)" }}>
                   {draftCopyStatus.sentenceTwo === "copied" ? t("advancedTraining.sentence2Copied") : t("advancedTraining.couldNotCopySentence2")}
@@ -1793,6 +1796,7 @@ export function AdvancedTraining({
                 recordStudyActivity();
               }}
             />
+            {language === "en-US" && <FrameworkAnalysis authorMode={isAuthorMode()} text={combinedSentence} framework="Auto" />}
 
             {renderIntentionFeedback(combinedSentenceValidation)}
 
