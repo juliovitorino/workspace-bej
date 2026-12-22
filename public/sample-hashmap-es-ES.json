@@ -6,7 +6,7 @@
     "language": "es-ES",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1352,
+    "totalIntentions": 1421,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -59502,6 +59502,2835 @@
       "category": "phrasal-verb",
       "related": [],
       "level": "A2"
+    },
+    {
+      "id": "odeio-dizer-nao-mas-2f5724c5-0702-45c1-b23a-c0b57fc0d109",
+      "intention": "Odio decir que no, pero...",
+      "pattern": "«Odio decir que no, pero» + motivo de la negativa",
+      "description": "Suaviza una negativa cuando te gustaría atender una petición o aceptar una invitación.",
+      "category": "politeness",
+      "searchTerms": [
+        "odio decir que no, pero",
+        "rechazar una invitación",
+        "negativa educada"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Odio\\s+decir\\s+que\\s+no,\\s+pero(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversación",
+        "bloque-de-lenguaje",
+        "rechazar-una-invitación",
+        "negativa-educada"
+      ],
+      "related": [],
+      "structure": "Odio decir que no, pero",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "7e9ac199-3e99-4cba-88c9-180f97921080",
+          "exampleItem": "Odio decir que no, pero hoy no puedo quedarme hasta más tarde.",
+          "intent": "Odio decir que no, pero"
+        },
+        {
+          "id": "036e58ea-d455-40bd-bf8e-55b5e02d0607",
+          "exampleItem": "Odio decir que no, pero ya tengo planes para el sábado.",
+          "intent": "Odio decir que no, pero"
+        },
+        {
+          "id": "1af30e27-3b46-4f65-a310-902a5f92be23",
+          "exampleItem": "Odio decir que no, pero esta vez no voy a poder ayudarte.",
+          "intent": "Odio decir que no, pero"
+        }
+      ]
+    },
+    {
+      "id": "eu-detestaria-perder-isso-mas-47511bfe-6ed4-4b5a-bed1-cb57624af258",
+      "intention": "Me daría mucha pena perdérmelo, pero...",
+      "pattern": "«Me daría mucha pena perdérmelo, pero» + impedimento",
+      "description": "Expresa que quieres asistir a un evento aunque algo pueda impedirlo.",
+      "category": "politeness",
+      "searchTerms": [
+        "me daría mucha pena perdérmelo, pero",
+        "rechazar una invitación",
+        "lamentar una ausencia"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Me\\s+daría\\s+mucha\\s+pena\\s+perdérmelo,\\s+pero(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversación",
+        "bloque-de-lenguaje",
+        "rechazar-una-invitación",
+        "lamentar-una-ausencia"
+      ],
+      "related": [],
+      "structure": "Me daría mucha pena perdérmelo, pero",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "992876b2-cae4-4fb5-a97c-ee6306035e5c",
+          "exampleItem": "Me daría mucha pena perdérmelo, pero quizá tenga que trabajar el domingo.",
+          "intent": "Me daría mucha pena perdérmelo, pero"
+        },
+        {
+          "id": "fc32ebd0-5254-4719-9f78-4313e214f39d",
+          "exampleItem": "Me daría mucha pena perdérmelo, pero mi vuelo no llega hasta las diez.",
+          "intent": "Me daría mucha pena perdérmelo, pero"
+        },
+        {
+          "id": "cb7c50c9-6061-48f8-adee-9c3910eab407",
+          "exampleItem": "Me daría mucha pena perdérmelo, pero todavía no he encontrado a nadie que cuide de los niños.",
+          "intent": "Me daría mucha pena perdérmelo, pero"
+        }
+      ]
+    },
+    {
+      "id": "posso-so-acrescentar-78e95256-19ae-4aa9-92ee-df896dfee136",
+      "intention": "¿Puedo añadir...?",
+      "pattern": "«Puedo añadir» + detalle en forma de pregunta",
+      "description": "Pide la palabra con delicadeza para aportar información.",
+      "category": "turn-taking",
+      "searchTerms": [
+        "puedo añadir",
+        "pedir la palabra",
+        "interrumpir con educación"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Puedo\\s+añadir(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversación",
+        "bloque-de-lenguaje",
+        "pedir-la-palabra",
+        "interrumpir-con-educación"
+      ],
+      "related": [],
+      "structure": "Puedo añadir",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "eaaed46b-f314-4ff8-bbf2-42a511ed5ef4",
+          "exampleItem": "¿Puedo añadir una cosa?",
+          "intent": "Puedo añadir"
+        },
+        {
+          "id": "4b25d34e-c43a-4126-b8dc-4801244b4732",
+          "exampleItem": "¿Puedo añadir un detalle antes de que sigas?",
+          "intent": "Puedo añadir"
+        },
+        {
+          "id": "7289584a-88c7-4756-8e33-f886d76b301e",
+          "exampleItem": "¿Puedo añadir que la entrada es gratuita?",
+          "intent": "Puedo añadir"
+        }
+      ]
+    },
+    {
+      "id": "como-eu-estava-dizendo-629c5bab-f5f6-4d1b-9e9e-9ea0ef81d40d",
+      "intention": "Como iba diciendo...",
+      "pattern": "«Como iba diciendo» + idea que se retoma",
+      "description": "Retoma lo que estabas contando antes de una interrupción o un cambio de tema.",
+      "category": "turn-taking",
+      "searchTerms": [
+        "como iba diciendo",
+        "retomar la conversación",
+        "volver al tema"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Como\\s+iba\\s+diciendo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversación",
+        "bloque-de-lenguaje",
+        "retomar-la-conversación",
+        "volver-al-tema"
+      ],
+      "related": [],
+      "structure": "Como iba diciendo",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "81d01e91-edc1-4057-8e0f-19842fe5f464",
+          "exampleItem": "Como iba diciendo, nos conocimos en una sala de conversación.",
+          "intent": "Como iba diciendo"
+        },
+        {
+          "id": "3c88e49b-18fb-44c1-9829-7929319881ff",
+          "exampleItem": "Como iba diciendo, el problema solo aparece en el móvil.",
+          "intent": "Como iba diciendo"
+        },
+        {
+          "id": "6be63165-b0fd-4254-8cff-ae4ef67fb180",
+          "exampleItem": "Como iba diciendo, aún estamos a tiempo de coger el último autobús.",
+          "intent": "Como iba diciendo"
+        }
+      ]
+    },
+    {
+      "id": "entao-so-para-esclarecer-e0b4844c-c9b5-4e13-b19f-8d086a1bb72e",
+      "intention": "Entonces, solo para aclararlo...",
+      "pattern": "«Entonces, solo para aclararlo» + pregunta de confirmación",
+      "description": "Confirma un detalle de lo que ha dicho la otra persona para evitar malentendidos.",
+      "category": "clarification",
+      "searchTerms": [
+        "entonces, solo para aclararlo",
+        "confirmar un detalle",
+        "resolver una duda"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Entonces,\\s+solo\\s+para\\s+aclararlo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversación",
+        "bloque-de-lenguaje",
+        "confirmar-un-detalle",
+        "resolver-una-duda"
+      ],
+      "related": [],
+      "structure": "Entonces, solo para aclararlo",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a16339a1-30e7-47d4-839a-25f34ce2ee7b",
+          "exampleItem": "Entonces, solo para aclararlo, ¿la reunión es el viernes?",
+          "intent": "Entonces, solo para aclararlo"
+        },
+        {
+          "id": "fef8644c-b259-4e58-88ad-1a58bbbc50b4",
+          "exampleItem": "Entonces, solo para aclararlo, ¿cada uno paga su parte?",
+          "intent": "Entonces, solo para aclararlo"
+        },
+        {
+          "id": "fceed49a-3aa0-438c-966d-723957434793",
+          "exampleItem": "Entonces, solo para aclararlo, ¿quieres que envíe los dos archivos?",
+          "intent": "Entonces, solo para aclararlo"
+        }
+      ]
+    },
+    {
+      "id": "enfim-tenho-que-538f5fbf-745d-48e1-9ad6-3aa7d024cf3f",
+      "intention": "En fin, tengo que...",
+      "pattern": "«En fin, tengo que» + infinitivo y complemento",
+      "description": "Señala que la conversación está llegando a su fin y explica el motivo de la despedida.",
+      "category": "conversation-connectors",
+      "searchTerms": [
+        "en fin, tengo que",
+        "terminar la conversación",
+        "despedida"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])En\\s+fin,\\s+tengo\\s+que(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversación",
+        "bloque-de-lenguaje",
+        "terminar-la-conversación",
+        "despedida"
+      ],
+      "related": [],
+      "structure": "En fin, tengo que",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "e439923a-0051-4519-978d-26bb6c8ab616",
+          "exampleItem": "En fin, tengo que volver al trabajo.",
+          "intent": "En fin, tengo que"
+        },
+        {
+          "id": "6a4e08c6-03f2-4f46-9c9c-8afe3adafc59",
+          "exampleItem": "En fin, tengo que salir ahora para no perder el autobús.",
+          "intent": "En fin, tengo que"
+        },
+        {
+          "id": "d484647f-e28e-4ead-83eb-54896154c8af",
+          "exampleItem": "En fin, tengo que irme a dormir porque mañana madrugo.",
+          "intent": "En fin, tengo que"
+        }
+      ]
+    },
+    {
+      "id": "vou-ver-se-consigo-9340134f-171e-4c8c-be97-0d8117343cd8",
+      "intention": "Voy a ver si puedo...",
+      "pattern": "«Voy a ver si puedo» + infinitivo",
+      "description": "Indica que vas a comprobar si puedes hacer algo antes de comprometerte.",
+      "category": "future-plans",
+      "searchTerms": [
+        "voy a ver si puedo",
+        "comprobar disponibilidad",
+        "responder a una invitación"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Voy\\s+a\\s+ver\\s+si\\s+puedo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversación",
+        "bloque-de-lenguaje",
+        "comprobar-disponibilidad",
+        "responder-a-una-invitación"
+      ],
+      "related": [],
+      "structure": "Voy a ver si puedo",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "e5942585-dbda-4f79-bec0-77ba1c72935e",
+          "exampleItem": "Voy a ver si puedo llegar antes de las ocho.",
+          "intent": "Voy a ver si puedo"
+        },
+        {
+          "id": "377826ab-f65b-4f73-8b01-4766fe365e64",
+          "exampleItem": "Voy a ver si puedo cambiar el turno con alguien.",
+          "intent": "Voy a ver si puedo"
+        },
+        {
+          "id": "5a147640-8f83-4401-8198-8e53420122e1",
+          "exampleItem": "Voy a ver si puedo ayudarte después de comer.",
+          "intent": "Voy a ver si puedo"
+        }
+      ]
+    },
+    {
+      "id": "nao-prometo-nada-mas-be0e9eb2-c3b6-45d7-babc-6cd1ea9adacc",
+      "intention": "No prometo nada, pero...",
+      "pattern": "«No prometo nada, pero» + posibilidad o intento",
+      "description": "Muestra disposición a intentar algo sin garantizar el resultado.",
+      "category": "conversation-connectors",
+      "searchTerms": [
+        "no prometo nada, pero",
+        "evitar promesas",
+        "hacer una salvedad"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])No\\s+prometo\\s+nada,\\s+pero(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversación",
+        "bloque-de-lenguaje",
+        "evitar-promesas",
+        "hacer-una-salvedad"
+      ],
+      "related": [],
+      "structure": "No prometo nada, pero",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "64e87014-b5f8-4ead-af79-3f1d4c62e4c9",
+          "exampleItem": "No prometo nada, pero hablaré con la encargada.",
+          "intent": "No prometo nada, pero"
+        },
+        {
+          "id": "c201053c-85d1-4f35-8631-dd906c5a12ea",
+          "exampleItem": "No prometo nada, pero quizá consiga dos entradas.",
+          "intent": "No prometo nada, pero"
+        },
+        {
+          "id": "8be3a4f5-a384-44c0-b402-8e4bf036326a",
+          "exampleItem": "No prometo nada, pero puedo intentar pasarme mañana.",
+          "intent": "No prometo nada, pero"
+        }
+      ]
+    },
+    {
+      "id": "te-aviso-quando-4824f119-4fd8-437f-91ac-f1819807bfc5",
+      "intention": "Te aviso cuando...",
+      "pattern": "«Te aviso cuando» + oración en presente de subjuntivo",
+      "description": "Indica cuándo darás una respuesta o comunicarás una novedad. Usa el presente de subjuntivo: «sepa», «llegue» o «tenga».",
+      "category": "daily-life",
+      "searchTerms": [
+        "te aviso cuando",
+        "dar una respuesta",
+        "acordar un aviso"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Te\\s+aviso\\s+cuando(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversación",
+        "bloque-de-lenguaje",
+        "dar-una-respuesta",
+        "acordar-un-aviso"
+      ],
+      "related": [],
+      "structure": "Te aviso cuando",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "97ce0f45-e6db-497a-9309-6aa523cbc269",
+          "exampleItem": "Te aviso cuando sepa el resultado.",
+          "intent": "Te aviso cuando"
+        },
+        {
+          "id": "c4ccd94c-851e-41e2-99fa-4e8fe0dfce80",
+          "exampleItem": "Te aviso cuando llegue a casa.",
+          "intent": "Te aviso cuando"
+        },
+        {
+          "id": "b3a46339-00a6-44a2-bb31-a94e4829c748",
+          "exampleItem": "Te aviso cuando tenga una fecha confirmada.",
+          "intent": "Te aviso cuando"
+        }
+      ]
+    },
+    {
+      "id": "sinto-muito-por-nao-poder-ade3990a-6788-40c3-8f99-341ad998238c",
+      "intention": "Siento no poder...",
+      "pattern": "«Siento no poder» + infinitivo",
+      "description": "Expresa pesar por no poder aceptar una invitación o atender una petición.",
+      "category": "politeness",
+      "searchTerms": [
+        "siento no poder",
+        "pedir disculpas",
+        "rechazar con educación"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Siento\\s+no\\s+poder(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversación",
+        "bloque-de-lenguaje",
+        "pedir-disculpas",
+        "rechazar-con-educación"
+      ],
+      "related": [],
+      "structure": "Siento no poder",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "fa609068-df7f-4080-977f-819836b7ebe0",
+          "exampleItem": "Siento no poder ir a tu cumpleaños.",
+          "intent": "Siento no poder"
+        },
+        {
+          "id": "7cb100ac-866b-4795-8d2a-cc4ede7b2d1b",
+          "exampleItem": "Siento no poder quedarme un poco más.",
+          "intent": "Siento no poder"
+        },
+        {
+          "id": "38098d84-38e5-4a6e-83ea-bb55cbd8da17",
+          "exampleItem": "Siento no poder acompañarte a la consulta.",
+          "intent": "Siento no poder"
+        }
+      ]
+    },
+    {
+      "id": "tenho-que-discordar-06589077-367d-4f51-9267-897822b1cb56",
+      "intention": "Tengo que discrepar...",
+      "pattern": "«Tengo que discrepar» + de una idea o con alguien",
+      "description": "Introduce una opinión contraria. Usa «de» para indicar la idea de la que discrepas o «contigo» para referirte a la otra persona.",
+      "category": "opinion",
+      "searchTerms": [
+        "tengo que discrepar",
+        "expresar desacuerdo",
+        "opinión contraria"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Tengo\\s+que\\s+discrepar(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversación",
+        "bloque-de-lenguaje",
+        "expresar-desacuerdo",
+        "opinión-contraria"
+      ],
+      "related": [],
+      "structure": "Tengo que discrepar",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "1d7cb2a0-e3fc-4a1c-881e-493e16c073ec",
+          "exampleItem": "Tengo que discrepar contigo en este punto.",
+          "intent": "Tengo que discrepar"
+        },
+        {
+          "id": "bafbcbfe-75a6-40b5-ad92-adb6b305420d",
+          "exampleItem": "Tengo que discrepar de esa conclusión.",
+          "intent": "Tengo que discrepar"
+        },
+        {
+          "id": "d75a2f0f-27f3-4333-bb51-aa2e5a843e8d",
+          "exampleItem": "Tengo que discrepar de quienes dicen que ya es tarde para aprender.",
+          "intent": "Tengo que discrepar"
+        }
+      ]
+    },
+    {
+      "id": "foi-muito-bom-cae1768e-6e48-4ae5-824c-ae7027b344fa",
+      "intention": "Fue estupendo...",
+      "pattern": "«Fue estupendo» + infinitivo",
+      "description": "Valora positivamente una experiencia que ya ha terminado.",
+      "category": "daily-conversation",
+      "searchTerms": [
+        "fue estupendo",
+        "experiencia pasada",
+        "mostrar satisfacción"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Fue\\s+estupendo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversación",
+        "bloque-de-lenguaje",
+        "experiencia-pasada",
+        "mostrar-satisfacción"
+      ],
+      "related": [],
+      "structure": "Fue estupendo",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "7e2c8233-58ae-4955-bd4e-683ebf5118e4",
+          "exampleItem": "Fue estupendo conocer a tu familia.",
+          "intent": "Fue estupendo"
+        },
+        {
+          "id": "77b669c0-4491-498b-9ef7-412cbdd6fded",
+          "exampleItem": "Fue estupendo escuchar tu versión de la historia.",
+          "intent": "Fue estupendo"
+        },
+        {
+          "id": "2b5191a3-400c-4ae7-b578-e492219809b8",
+          "exampleItem": "Fue estupendo volver a tocar la guitarra después de tantos años.",
+          "intent": "Fue estupendo"
+        }
+      ]
+    },
+    {
+      "id": "tem-sido-otimo-efa7b4d1-7dce-435c-b7a1-ecd398d26ee5",
+      "intention": "Está siendo genial...",
+      "pattern": "«Está siendo genial» + infinitivo",
+      "description": "Expresa satisfacción con una experiencia que empezó en el pasado y continúa hasta ahora.",
+      "category": "daily-conversation",
+      "searchTerms": [
+        "está siendo genial",
+        "experiencia en curso",
+        "mostrar satisfacción"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Está\\s+siendo\\s+genial(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversación",
+        "bloque-de-lenguaje",
+        "experiencia-en-curso",
+        "mostrar-satisfacción"
+      ],
+      "related": [],
+      "structure": "Está siendo genial",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "f72dcbbf-5f7f-48d6-85a6-b6e90e1253c4",
+          "exampleItem": "Está siendo genial practicar inglés contigo todas las semanas.",
+          "intent": "Está siendo genial"
+        },
+        {
+          "id": "c31b44ca-58d2-486b-b54a-572398dd190c",
+          "exampleItem": "Está siendo genial trabajar desde casa.",
+          "intent": "Está siendo genial"
+        },
+        {
+          "id": "1b35861e-d834-4674-b267-027e559c0e61",
+          "exampleItem": "Está siendo genial pasar más tiempo con mis hijos.",
+          "intent": "Está siendo genial"
+        }
+      ]
+    },
+    {
+      "id": "vamos-comer-alguma-coisa-3b3e1a7b-85a3-4268-a709-f1f60c9c2910",
+      "intention": "¿Comemos algo...?",
+      "pattern": "«Comemos algo» + indicación de tiempo o lugar",
+      "description": "Invita a alguien a comer y sugiere cuándo o dónde quedar.",
+      "category": "socializing",
+      "searchTerms": [
+        "comemos algo",
+        "hacer una invitación",
+        "salir a comer"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Comemos\\s+algo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversación",
+        "bloque-de-lenguaje",
+        "hacer-una-invitación",
+        "salir-a-comer"
+      ],
+      "related": [],
+      "structure": "Comemos algo",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "9746277a-b42a-420b-9d78-7e862bf7250e",
+          "exampleItem": "¿Comemos algo después de clase?",
+          "intent": "Comemos algo"
+        },
+        {
+          "id": "0368ff90-344f-4aa1-a6df-10f5bde192ac",
+          "exampleItem": "¿Comemos algo en esa panadería de la esquina?",
+          "intent": "Comemos algo"
+        },
+        {
+          "id": "5d0ab56c-5a23-4e13-bd96-a53a74101ab6",
+          "exampleItem": "¿Comemos algo antes de salir de viaje?",
+          "intent": "Comemos algo"
+        }
+      ]
+    },
+    {
+      "id": "nao-faca-nada-que-ad568e54-fecb-45cb-80fa-fbf72f9ec943",
+      "intention": "No hagas nada que...",
+      "pattern": "«No hagas nada que» + oración en subjuntivo",
+      "description": "Advierte a alguien de que evite una acción que pueda tener consecuencias indeseadas.",
+      "category": "warnings",
+      "searchTerms": [
+        "no hagas nada que",
+        "dar un consejo",
+        "advertir sobre riesgos"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])No\\s+hagas\\s+nada\\s+que(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversación",
+        "bloque-de-lenguaje",
+        "dar-un-consejo",
+        "advertir-sobre-riesgos"
+      ],
+      "related": [],
+      "structure": "No hagas nada que",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a0efc942-82fc-4795-9dd3-b92353996c94",
+          "exampleItem": "No hagas nada que ponga en riesgo tu seguridad.",
+          "intent": "No hagas nada que"
+        },
+        {
+          "id": "ba5c16c4-dc39-4100-b5ab-3eff6c16d8b3",
+          "exampleItem": "No hagas nada que pueda perjudicar a tu equipo.",
+          "intent": "No hagas nada que"
+        },
+        {
+          "id": "b56ceabe-88fe-4423-91f7-e08dfa51049a",
+          "exampleItem": "No hagas nada que no quieras explicar después.",
+          "intent": "No hagas nada que"
+        }
+      ]
+    },
+    {
+      "id": "como-anda-a-vida-be6e65ac-9177-475d-93a0-767b328f13fb",
+      "intention": "¿Qué tal te va la vida?",
+      "pattern": "«Qué tal te va la vida»",
+      "description": "Pregunta de manera informal cómo le ha ido a alguien.",
+      "category": "chunk",
+      "searchTerms": [
+        "qué tal te va la vida",
+        "reencuentro"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Qué\\s+tal\\s+te\\s+va\\s+la\\s+vida(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "reencuentro"
+      ],
+      "related": [],
+      "structure": "Qué tal te va la vida",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "fe7b9966-d9c7-4ba0-b982-59b85923f621",
+          "exampleItem": "¿Qué tal te va la vida?",
+          "intent": "Qué tal te va la vida"
+        },
+        {
+          "id": "17a6cbe9-a814-4fd6-ac0f-12d3a725f726",
+          "exampleItem": "¡Cuánto tiempo! ¿Qué tal te va la vida?",
+          "intent": "Qué tal te va la vida"
+        },
+        {
+          "id": "381db8bb-cb6f-4b7e-846f-6d932b586450",
+          "exampleItem": "¿Qué tal te va la vida? ¿Sigues viviendo en Río?",
+          "intent": "Qué tal te va la vida"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "como-vai-o-trabalho-7f3d2dc9-2ff6-47b7-b3bb-484f7203d319",
+      "intention": "¿Qué tal el trabajo?",
+      "pattern": "«Qué tal el trabajo»",
+      "description": "Muestra interés por la vida profesional de alguien.",
+      "category": "chunk",
+      "searchTerms": [
+        "qué tal el trabajo",
+        "trabajo"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Qué\\s+tal\\s+el\\s+trabajo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "trabajo"
+      ],
+      "related": [],
+      "structure": "Qué tal el trabajo",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "422266d6-5783-4f08-8faa-fe462caeac21",
+          "exampleItem": "¿Qué tal el trabajo?",
+          "intent": "Qué tal el trabajo"
+        },
+        {
+          "id": "c92072fb-0aa8-405b-8c9b-fa316359037f",
+          "exampleItem": "Has cambiado de equipo, ¿verdad? ¿Qué tal el trabajo?",
+          "intent": "Qué tal el trabajo"
+        },
+        {
+          "id": "dace1dde-56a3-4809-b391-dbddbd6eac0b",
+          "exampleItem": "¿Qué tal el trabajo? ¿Ya te has acostumbrado al nuevo horario?",
+          "intent": "Qué tal el trabajo"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "faz-tempo-demais-f6ceefc2-7d5a-4d65-bc66-40d4721824ed",
+      "intention": "¡Ha pasado demasiado tiempo!",
+      "pattern": "«Ha pasado demasiado tiempo»",
+      "description": "Muestra que has echado de menos a alguien tras una larga ausencia.",
+      "category": "chunk",
+      "searchTerms": [
+        "ha pasado demasiado tiempo",
+        "reencuentro"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Ha\\s+pasado\\s+demasiado\\s+tiempo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "reencuentro"
+      ],
+      "related": [],
+      "structure": "Ha pasado demasiado tiempo",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "561f77cc-ef6f-4cf1-9aa5-16ae6360b04c",
+          "exampleItem": "¡Ha pasado demasiado tiempo!",
+          "intent": "Ha pasado demasiado tiempo"
+        },
+        {
+          "id": "8562257c-5585-4003-bc1d-c5cb222f1079",
+          "exampleItem": "¡Dos años sin vernos! ¡Ha pasado demasiado tiempo!",
+          "intent": "Ha pasado demasiado tiempo"
+        },
+        {
+          "id": "e2366be3-1aaf-4653-873a-0f9037b19fc2",
+          "exampleItem": "¡Ha pasado demasiado tiempo! Tenemos que vernos más a menudo.",
+          "intent": "Ha pasado demasiado tiempo"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "ei-o-que-voce-vai-fazer-neste-fim-de-semana-ca47e986-0c74-4a1a-a0bb-4d09d6061ff8",
+      "intention": "Oye, ¿qué vas a hacer este fin de semana?",
+      "pattern": "«Oye, ¿qué vas a hacer este fin de semana»",
+      "description": "Pregunta por los planes de alguien antes de hacerle una invitación.",
+      "category": "chunk",
+      "searchTerms": [
+        "oye, ¿qué vas a hacer este fin de semana",
+        "planes"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Oye,\\s+¿qué\\s+vas\\s+a\\s+hacer\\s+este\\s+fin\\s+de\\s+semana(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "planes"
+      ],
+      "related": [],
+      "structure": "Oye, ¿qué vas a hacer este fin de semana",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "3d55f78f-dc88-43bc-b58a-9c0a682ad840",
+          "exampleItem": "Oye, ¿qué vas a hacer este fin de semana?",
+          "intent": "Oye, ¿qué vas a hacer este fin de semana"
+        },
+        {
+          "id": "a730830a-53c7-4ed5-bd61-131f4790136e",
+          "exampleItem": "Estoy pensando en ir a la playa. Oye, ¿qué vas a hacer este fin de semana?",
+          "intent": "Oye, ¿qué vas a hacer este fin de semana"
+        },
+        {
+          "id": "85c78f52-301c-447a-b311-ca657a7f6db2",
+          "exampleItem": "Oye, ¿qué vas a hacer este fin de semana? ¿Te apetece hacer una ruta de senderismo?",
+          "intent": "Oye, ¿qué vas a hacer este fin de semana"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "prazer-em-conhecer-voce-45737a19-b602-49d1-8c61-3d9d72104387",
+      "intention": "Encantado de conocerte.",
+      "pattern": "«Encantado de conocerte»",
+      "description": "Saluda a alguien cuando os presentan por primera vez.",
+      "category": "chunk",
+      "searchTerms": [
+        "encantado de conocerte",
+        "presentación"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Encantado\\s+de\\s+conocerte(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "presentación"
+      ],
+      "related": [],
+      "structure": "Encantado de conocerte",
+      "level": "A1",
+      "examples": [
+        {
+          "id": "1afa53f3-4b11-45c7-b05a-a4c17335a597",
+          "exampleItem": "Encantado de conocerte.",
+          "intent": "Encantado de conocerte"
+        },
+        {
+          "id": "3c0fdda3-8078-40d0-a639-42714ce721dd",
+          "exampleItem": "Hola, soy Júlio. Encantado de conocerte.",
+          "intent": "Encantado de conocerte"
+        },
+        {
+          "id": "38251490-e417-4ee1-80bf-3c6b9c7a6522",
+          "exampleItem": "Encantado de conocerte. Ana ya me ha hablado mucho de ti.",
+          "intent": "Encantado de conocerte"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "como-vai-tudo-aeaf8ef9-8832-4b3b-a9b8-ea954ce8a70c",
+      "intention": "¿Qué tal todo?",
+      "pattern": "«Qué tal todo»",
+      "description": "Abre una conversación preguntando en general cómo está la otra persona.",
+      "category": "chunk",
+      "searchTerms": [
+        "qué tal todo",
+        "saludo"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Qué\\s+tal\\s+todo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "saludo"
+      ],
+      "related": [],
+      "structure": "Qué tal todo",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "f9fa8ef6-efd9-46d1-9ae1-1a8d67a7ee10",
+          "exampleItem": "¿Qué tal todo?",
+          "intent": "Qué tal todo"
+        },
+        {
+          "id": "6ecc701d-0f86-41b9-85df-5818cb96e52e",
+          "exampleItem": "¡Hola, Bia! ¿Qué tal todo?",
+          "intent": "Qué tal todo"
+        },
+        {
+          "id": "8c7c2974-34ae-4fa0-8201-07beaa0dd062",
+          "exampleItem": "¿Qué tal todo? ¿Y la familia, está bien?",
+          "intent": "Qué tal todo"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "estou-otimo-obrigado-e-voce-59589e45-62e3-47bd-a3d4-155b9faa86ba",
+      "intention": "Estoy muy bien, gracias. ¿Y tú?",
+      "pattern": "«Estoy muy bien, gracias. ¿Y tú»",
+      "description": "Responde a un saludo y devuelve la pregunta.",
+      "category": "chunk",
+      "searchTerms": [
+        "estoy muy bien, gracias. ¿y tú",
+        "saludo"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Estoy\\s+muy\\s+bien,\\s+gracias\\.\\s+¿Y\\s+tú(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "saludo"
+      ],
+      "related": [],
+      "structure": "Estoy muy bien, gracias. ¿Y tú",
+      "level": "A1",
+      "examples": [
+        {
+          "id": "f08efa40-5142-4024-9787-b6d65c363ddb",
+          "exampleItem": "Estoy muy bien, gracias. ¿Y tú?",
+          "intent": "Estoy muy bien, gracias. ¿Y tú"
+        },
+        {
+          "id": "3aba591c-cef3-4d65-91f4-e664500f5a49",
+          "exampleItem": "¡Hola, Carlos! Estoy muy bien, gracias. ¿Y tú?",
+          "intent": "Estoy muy bien, gracias. ¿Y tú"
+        },
+        {
+          "id": "0e31f724-82a4-4d7d-9788-d239e7003cd9",
+          "exampleItem": "Estoy muy bien, gracias. ¿Y tú? ¿Qué tal el viaje?",
+          "intent": "Estoy muy bien, gracias. ¿Y tú"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "nao-poderia-estar-melhor-ffec4262-5cdf-4f7f-b47e-cf166eeccdb6",
+      "intention": "¡No podría estar mejor!",
+      "pattern": "«No podría estar mejor»",
+      "description": "Expresa con entusiasmo que todo va muy bien.",
+      "category": "chunk",
+      "searchTerms": [
+        "no podría estar mejor",
+        "bienestar"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])No\\s+podría\\s+estar\\s+mejor(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "bienestar"
+      ],
+      "related": [],
+      "structure": "No podría estar mejor",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "c93a279c-3905-4484-bf8d-050a755fa89a",
+          "exampleItem": "¡No podría estar mejor!",
+          "intent": "No podría estar mejor"
+        },
+        {
+          "id": "4bf6166a-4099-4e0f-8cdc-f97c4052ee5b",
+          "exampleItem": "Acabo de recibir una noticia estupenda. ¡No podría estar mejor!",
+          "intent": "No podría estar mejor"
+        },
+        {
+          "id": "5c6c87f9-21a7-4b13-8c65-b089c27a1994",
+          "exampleItem": "¡No podría estar mejor! Hoy empiezo las vacaciones.",
+          "intent": "No podría estar mejor"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "estou-maravilhosamente-bem-e-voce-c64001e3-246b-427e-a86d-0e4d802ed81a",
+      "intention": "Estoy de maravilla. ¿Y tú?",
+      "pattern": "«Estoy de maravilla. ¿Y tú»",
+      "description": "Responde con entusiasmo y pregunta cómo está la otra persona.",
+      "category": "chunk",
+      "searchTerms": [
+        "estoy de maravilla. ¿y tú",
+        "bienestar"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Estoy\\s+de\\s+maravilla\\.\\s+¿Y\\s+tú(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "bienestar"
+      ],
+      "related": [],
+      "structure": "Estoy de maravilla. ¿Y tú",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "38d3d923-b770-4215-b51e-ac85f47f3747",
+          "exampleItem": "Estoy de maravilla. ¿Y tú?",
+          "intent": "Estoy de maravilla. ¿Y tú"
+        },
+        {
+          "id": "cbd90e8e-3407-4465-9472-7f30781ccb65",
+          "exampleItem": "¡Qué alegría hablar contigo! Estoy de maravilla. ¿Y tú?",
+          "intent": "Estoy de maravilla. ¿Y tú"
+        },
+        {
+          "id": "0cbedb2e-fed6-4f28-af08-c26b10e54522",
+          "exampleItem": "Estoy de maravilla. ¿Y tú? ¿Qué tal el día?",
+          "intent": "Estoy de maravilla. ¿Y tú"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "nada-a-reclamar-761a1e28-1ff1-4a3f-8174-545a9792cb7b",
+      "intention": "No me puedo quejar.",
+      "pattern": "«No me puedo quejar»",
+      "description": "Indica que las cosas van bien sin mostrar demasiado entusiasmo.",
+      "category": "chunk",
+      "searchTerms": [
+        "no me puedo quejar",
+        "bienestar"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])No\\s+me\\s+puedo\\s+quejar(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "bienestar"
+      ],
+      "related": [],
+      "structure": "No me puedo quejar",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "256c11e0-a2db-410e-85dd-294169e2ac95",
+          "exampleItem": "No me puedo quejar.",
+          "intent": "No me puedo quejar"
+        },
+        {
+          "id": "8e97551f-c215-4f96-b011-646765bc21a4",
+          "exampleItem": "Por aquí todo está tranquilo. No me puedo quejar.",
+          "intent": "No me puedo quejar"
+        },
+        {
+          "id": "2fb8a379-c7ba-4913-a915-c2f68d5ddcd1",
+          "exampleItem": "No me puedo quejar. Me han recibido muy bien.",
+          "intent": "No me puedo quejar"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "na-verdade-nao-estou-muito-bem-a48e0934-ac15-4029-9980-83430998c98f",
+      "intention": "La verdad es que no estoy muy bien.",
+      "pattern": "«La verdad es que no estoy muy bien»",
+      "description": "Admite con sinceridad que algo no va bien.",
+      "category": "chunk",
+      "searchTerms": [
+        "la verdad es que no estoy muy bien",
+        "bienestar"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])La\\s+verdad\\s+es\\s+que\\s+no\\s+estoy\\s+muy\\s+bien(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "bienestar"
+      ],
+      "related": [],
+      "structure": "La verdad es que no estoy muy bien",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "dd967a80-0406-4322-a7b5-5c6702749717",
+          "exampleItem": "La verdad es que no estoy muy bien.",
+          "intent": "La verdad es que no estoy muy bien"
+        },
+        {
+          "id": "57f1756b-8606-4c30-b62f-abdf87f8e72e",
+          "exampleItem": "Gracias por preguntar. La verdad es que no estoy muy bien.",
+          "intent": "La verdad es que no estoy muy bien"
+        },
+        {
+          "id": "174aef5a-cd80-4df2-84c9-defc15ae9ffa",
+          "exampleItem": "La verdad es que no estoy muy bien. ¿Podemos hablar un poco?",
+          "intent": "La verdad es que no estoy muy bien"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "agradeco-muito-por-isso-a3893f03-b0fa-404b-acbd-560b55c44022",
+      "intention": "Te lo agradezco mucho.",
+      "pattern": "«Te lo agradezco mucho»",
+      "description": "Agradece una ayuda o un gesto concretos.",
+      "category": "chunk",
+      "searchTerms": [
+        "te lo agradezco mucho",
+        "gratitud"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Te\\s+lo\\s+agradezco\\s+mucho(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "gratitud"
+      ],
+      "related": [],
+      "structure": "Te lo agradezco mucho",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "7869b286-cd91-4483-a8e5-5b91f62db79b",
+          "exampleItem": "Te lo agradezco mucho.",
+          "intent": "Te lo agradezco mucho"
+        },
+        {
+          "id": "ee9d8494-0a80-41e2-b5f0-5cf83041ed37",
+          "exampleItem": "Te has quedado hasta más tarde para ayudarme. Te lo agradezco mucho.",
+          "intent": "Te lo agradezco mucho"
+        },
+        {
+          "id": "164fd272-de41-47ab-a521-521c1e5950e5",
+          "exampleItem": "Te lo agradezco mucho. Ha sido fundamental.",
+          "intent": "Te lo agradezco mucho"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "sou-muito-grato-f70752f7-20df-4926-9d76-61589810d96c",
+      "intention": "Estoy muy agradecido.",
+      "pattern": "«Estoy muy agradecido»",
+      "description": "Expresa gratitud personal de forma enfática.",
+      "category": "chunk",
+      "searchTerms": [
+        "estoy muy agradecido",
+        "gratitud"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Estoy\\s+muy\\s+agradecido(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "gratitud"
+      ],
+      "related": [],
+      "structure": "Estoy muy agradecido",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "50685dfc-0e1b-4a54-a9a3-7f777127ceb2",
+          "exampleItem": "Estoy muy agradecido.",
+          "intent": "Estoy muy agradecido"
+        },
+        {
+          "id": "6e0d9e95-0888-402a-ad6b-f25b611ae166",
+          "exampleItem": "Habéis creído en mí desde el principio. Estoy muy agradecido.",
+          "intent": "Estoy muy agradecido"
+        },
+        {
+          "id": "0014a7cc-1f06-44ca-8e15-b224771a2483",
+          "exampleItem": "Estoy muy agradecido. Nunca olvidaré lo que habéis hecho por mí.",
+          "intent": "Estoy muy agradecido"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "que-gentileza-da-sua-parte-8e867ac6-5e20-468d-8882-ec76144a3abf",
+      "intention": "¡Qué amable por tu parte!",
+      "pattern": "«Qué amable por tu parte»",
+      "description": "Reconoce un gesto atento de otra persona.",
+      "category": "chunk",
+      "searchTerms": [
+        "qué amable por tu parte",
+        "gratitud"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Qué\\s+amable\\s+por\\s+tu\\s+parte(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "gratitud"
+      ],
+      "related": [],
+      "structure": "Qué amable por tu parte",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "01d36864-46e0-4ff3-a2db-580c405f8a9c",
+          "exampleItem": "¡Qué amable por tu parte!",
+          "intent": "Qué amable por tu parte"
+        },
+        {
+          "id": "420dfb42-6694-4da8-a8ba-0252f2b837ab",
+          "exampleItem": "¿Me has guardado un sitio? ¡Qué amable por tu parte!",
+          "intent": "Qué amable por tu parte"
+        },
+        {
+          "id": "b57298f2-b224-4b9d-a67b-74394eb7c74f",
+          "exampleItem": "¡Qué amable por tu parte! Ni siquiera he tenido que pedírtelo.",
+          "intent": "Qué amable por tu parte"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "voce-e-incrivel-0854c31b-9812-4cdf-bc95-5fafd4f8a244",
+      "intention": "¡Eres increíble!",
+      "pattern": "«Eres increíble»",
+      "description": "Elogia a alguien por algo que ha hecho o conseguido.",
+      "category": "chunk",
+      "searchTerms": [
+        "eres increíble",
+        "elogio"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Eres\\s+increíble(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "elogio"
+      ],
+      "related": [],
+      "structure": "Eres increíble",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "a7db8889-cafe-423b-ad03-bd5788d7e4a4",
+          "exampleItem": "¡Eres increíble!",
+          "intent": "Eres increíble"
+        },
+        {
+          "id": "2402b794-a8ba-402f-baee-5d47ca6224ad",
+          "exampleItem": "¿Lo has terminado todo tú solo? ¡Eres increíble!",
+          "intent": "Eres increíble"
+        },
+        {
+          "id": "39fdb301-eb8e-4efa-8382-41956e94b00e",
+          "exampleItem": "¡Eres increíble! ¿Cómo lo has hecho tan rápido?",
+          "intent": "Eres increíble"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "voce-e-demais-665f434b-1a29-402b-afe8-53dcdd90828a",
+      "intention": "¡Eres un sol!",
+      "pattern": "«Eres un sol»",
+      "description": "Agradece un favor con entusiasmo.",
+      "category": "chunk",
+      "searchTerms": [
+        "eres un sol",
+        "elogio"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Eres\\s+un\\s+sol(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "elogio"
+      ],
+      "related": [],
+      "structure": "Eres un sol",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "700b9e70-b825-4514-9ac8-8a158c4678c0",
+          "exampleItem": "¡Eres un sol!",
+          "intent": "Eres un sol"
+        },
+        {
+          "id": "a3fd2517-f977-4e68-95c2-28c07287bf7c",
+          "exampleItem": "¡Has conseguido las entradas! ¡Eres un sol!",
+          "intent": "Eres un sol"
+        },
+        {
+          "id": "10c47189-43ac-4390-b5a4-8c02d16a9ac4",
+          "exampleItem": "¡Eres un sol! Me has salvado el día.",
+          "intent": "Eres un sol"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "otimo-te-vejo-la-cf8a188a-b1f7-44b1-b12f-ea821cd78863",
+      "intention": "¡Genial! Nos vemos allí.",
+      "pattern": "«Genial! Nos vemos allí»",
+      "description": "Confirma que vas a asistir a una cita acordada.",
+      "category": "chunk",
+      "searchTerms": [
+        "genial! nos vemos allí",
+        "invitación"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Genial!\\s+Nos\\s+vemos\\s+allí(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "invitación"
+      ],
+      "related": [],
+      "structure": "Genial! Nos vemos allí",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "bbb63188-8479-47d8-97e2-117710ecdf96",
+          "exampleItem": "¡Genial! Nos vemos allí.",
+          "intent": "Genial! Nos vemos allí"
+        },
+        {
+          "id": "84053ede-d48c-4a59-9335-b20c5fff0874",
+          "exampleItem": "¿A las ocho en la entrada del cine? ¡Genial! Nos vemos allí.",
+          "intent": "Genial! Nos vemos allí"
+        },
+        {
+          "id": "cab7d75e-f167-4aba-a617-c923d59a8f65",
+          "exampleItem": "¡Genial! Nos vemos allí. Llevaré las entradas.",
+          "intent": "Genial! Nos vemos allí"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "vou-ver-se-consigo-ir-07ebb8e6-5b95-49c1-abc6-13df897a928f",
+      "intention": "Voy a ver si puedo ir.",
+      "pattern": "«Voy a ver si puedo ir»",
+      "description": "Responde a una invitación sin confirmar la asistencia.",
+      "category": "chunk",
+      "searchTerms": [
+        "voy a ver si puedo ir",
+        "invitación"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Voy\\s+a\\s+ver\\s+si\\s+puedo\\s+ir(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "invitación"
+      ],
+      "related": [],
+      "structure": "Voy a ver si puedo ir",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "f644133f-40a3-4af7-a390-f36bce06438d",
+          "exampleItem": "Voy a ver si puedo ir.",
+          "intent": "Voy a ver si puedo ir"
+        },
+        {
+          "id": "e2cc2e1f-d7bd-4c5f-b635-1aaaac4d1b0a",
+          "exampleItem": "Todavía no sé si trabajaré el sábado. Voy a ver si puedo ir.",
+          "intent": "Voy a ver si puedo ir"
+        },
+        {
+          "id": "e97e94d9-7e2c-42d0-821a-3a9d7b25a511",
+          "exampleItem": "Voy a ver si puedo ir. Te doy una respuesta mañana.",
+          "intent": "Voy a ver si puedo ir"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "nao-prometo-nada-mas-vou-conferir-minha-agenda-eb566a0d-e2c0-4710-9d93-b9f209902d08",
+      "intention": "No prometo nada, pero voy a mirar mi agenda.",
+      "pattern": "«No prometo nada, pero voy a mirar mi agenda»",
+      "description": "Se ofrece a comprobar la disponibilidad sin comprometerse.",
+      "category": "chunk",
+      "searchTerms": [
+        "no prometo nada, pero voy a mirar mi agenda",
+        "invitación"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])No\\s+prometo\\s+nada,\\s+pero\\s+voy\\s+a\\s+mirar\\s+mi\\s+agenda(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "invitación"
+      ],
+      "related": [],
+      "structure": "No prometo nada, pero voy a mirar mi agenda",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "edce72a8-d904-417d-a6d1-6a08ba6a2d1a",
+          "exampleItem": "No prometo nada, pero voy a mirar mi agenda.",
+          "intent": "No prometo nada, pero voy a mirar mi agenda"
+        },
+        {
+          "id": "5cfed091-76ef-438e-b08e-129e29c35ad0",
+          "exampleItem": "¿El jueves por la noche? No prometo nada, pero voy a mirar mi agenda.",
+          "intent": "No prometo nada, pero voy a mirar mi agenda"
+        },
+        {
+          "id": "6aa465fb-7efb-441a-9ac8-60f4f80113af",
+          "exampleItem": "No prometo nada, pero voy a mirar mi agenda. ¿Necesitas saberlo hoy?",
+          "intent": "No prometo nada, pero voy a mirar mi agenda"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "vou-ter-que-conferir-minha-agenda-primeiro-mas-parece-divertido-04a84e1b-aa47-4b6a-bbd5-3725ea9faa69",
+      "intention": "Tendré que mirar mi agenda primero, pero parece divertido.",
+      "pattern": "«Tendré que mirar mi agenda primero, pero parece divertido»",
+      "description": "Muestra interés por una invitación sin confirmar la asistencia.",
+      "category": "chunk",
+      "searchTerms": [
+        "tendré que mirar mi agenda primero, pero parece divertido",
+        "invitación"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Tendré\\s+que\\s+mirar\\s+mi\\s+agenda\\s+primero,\\s+pero\\s+parece\\s+divertido(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "invitación"
+      ],
+      "related": [],
+      "structure": "Tendré que mirar mi agenda primero, pero parece divertido",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "42c7e5e2-0169-43a4-a9a3-e87c87167034",
+          "exampleItem": "Tendré que mirar mi agenda primero, pero parece divertido.",
+          "intent": "Tendré que mirar mi agenda primero, pero parece divertido"
+        },
+        {
+          "id": "21d9d0a2-6e72-4583-9aa8-402cf7295485",
+          "exampleItem": "¿Una clase de baile? Tendré que mirar mi agenda primero, pero parece divertido.",
+          "intent": "Tendré que mirar mi agenda primero, pero parece divertido"
+        },
+        {
+          "id": "b83bdce5-1e81-46a2-a075-92ccfa5d8a6e",
+          "exampleItem": "Tendré que mirar mi agenda primero, pero parece divertido. ¿Hasta cuándo puedo confirmar?",
+          "intent": "Tendré que mirar mi agenda primero, pero parece divertido"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "te-aviso-quando-tiver-certeza-2d88f4db-d350-4357-ab68-2298a6e25083",
+      "intention": "Te aviso cuando lo sepa seguro.",
+      "pattern": "«Te aviso cuando lo sepa seguro»",
+      "description": "Promete una respuesta en cuanto se resuelva la duda.",
+      "category": "chunk",
+      "searchTerms": [
+        "te aviso cuando lo sepa seguro",
+        "confirmación"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Te\\s+aviso\\s+cuando\\s+lo\\s+sepa\\s+seguro(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "confirmación"
+      ],
+      "related": [],
+      "structure": "Te aviso cuando lo sepa seguro",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "aa120871-2322-443c-b7d9-b4e3e1a290af",
+          "exampleItem": "Te aviso cuando lo sepa seguro.",
+          "intent": "Te aviso cuando lo sepa seguro"
+        },
+        {
+          "id": "cd125d19-9d6f-4873-977b-74922def954f",
+          "exampleItem": "Todavía estoy esperando la confirmación del vuelo. Te aviso cuando lo sepa seguro.",
+          "intent": "Te aviso cuando lo sepa seguro"
+        },
+        {
+          "id": "6bb5ec5a-1377-4432-8533-1547a1306e53",
+          "exampleItem": "Te aviso cuando lo sepa seguro. ¿Puede ser mañana?",
+          "intent": "Te aviso cuando lo sepa seguro"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "podemos-deixar-para-outra-ocasiao-5ebe5a68-c1da-454b-9368-8b6a3bed3bc0",
+      "intention": "¿Podemos dejarlo para otra ocasión?",
+      "pattern": "«Podemos dejarlo para otra ocasión»",
+      "description": "Aplaza una invitación mostrando interés en aceptarla en otro momento.",
+      "category": "chunk",
+      "searchTerms": [
+        "podemos dejarlo para otra ocasión",
+        "invitación"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Podemos\\s+dejarlo\\s+para\\s+otra\\s+ocasión(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "invitación"
+      ],
+      "related": [],
+      "structure": "Podemos dejarlo para otra ocasión",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "f3b87ede-cb33-4a47-894d-8a27af9c6ba4",
+          "exampleItem": "¿Podemos dejarlo para otra ocasión?",
+          "intent": "Podemos dejarlo para otra ocasión"
+        },
+        {
+          "id": "acf6b15e-5027-4549-b308-19e01dcf2685",
+          "exampleItem": "Hoy no puedo salir. ¿Podemos dejarlo para otra ocasión?",
+          "intent": "Podemos dejarlo para otra ocasión"
+        },
+        {
+          "id": "4061d802-7b12-4f68-ab4d-8c0603963011",
+          "exampleItem": "¿Podemos dejarlo para otra ocasión? La semana que viene estoy libre.",
+          "intent": "Podemos dejarlo para otra ocasión"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "sinto-muito-por-nao-poder-ir-mas-agradeco-pelo-convite-d08f69a0-4a13-44e7-918c-2b533b5a2cde",
+      "intention": "Siento no poder ir, pero gracias por la invitación.",
+      "pattern": "«Siento no poder ir, pero gracias por la invitación»",
+      "description": "Rechaza una invitación cordialmente y agradece que hayan contado contigo.",
+      "category": "chunk",
+      "searchTerms": [
+        "siento no poder ir, pero gracias por la invitación",
+        "invitación"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Siento\\s+no\\s+poder\\s+ir,\\s+pero\\s+gracias\\s+por\\s+la\\s+invitación(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "invitación"
+      ],
+      "related": [],
+      "structure": "Siento no poder ir, pero gracias por la invitación",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "e972ab32-8ecb-41f2-8dd3-86be7dc260e1",
+          "exampleItem": "Siento no poder ir, pero gracias por la invitación.",
+          "intent": "Siento no poder ir, pero gracias por la invitación"
+        },
+        {
+          "id": "a841d083-3f5a-41ef-83df-0609b93ffe9a",
+          "exampleItem": "Ya tengo un compromiso el domingo. Siento no poder ir, pero gracias por la invitación.",
+          "intent": "Siento no poder ir, pero gracias por la invitación"
+        },
+        {
+          "id": "8611380d-f482-4c06-95de-12bf798244ce",
+          "exampleItem": "Siento no poder ir, pero gracias por la invitación. ¡Espero que la fiesta sea estupenda!",
+          "intent": "Siento no poder ir, pero gracias por la invitación"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "onde-eu-estava-mesmo-d2d68b85-8421-4a0e-aea4-4c95ab1f17e0",
+      "intention": "¿Por dónde iba?",
+      "pattern": "«Por dónde iba»",
+      "description": "Retoma el hilo después de una distracción.",
+      "category": "chunk",
+      "searchTerms": [
+        "por dónde iba",
+        "retomar el hilo"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Por\\s+dónde\\s+iba(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "retomar-el-hilo"
+      ],
+      "related": [],
+      "structure": "Por dónde iba",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "8cba94fa-caf0-44fd-9ee7-62107689c345",
+          "exampleItem": "¿Por dónde iba?",
+          "intent": "Por dónde iba"
+        },
+        {
+          "id": "090c9af4-1a98-4de1-99d7-4466dad8fd1a",
+          "exampleItem": "Ya está, he apagado el móvil. ¿Por dónde iba?",
+          "intent": "Por dónde iba"
+        },
+        {
+          "id": "faa63d42-cb5b-4c15-8d0c-f326c9cb098e",
+          "exampleItem": "¿Por dónde iba? ¡Ah, sí, el viaje!",
+          "intent": "Por dónde iba"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "desculpe-o-que-voce-estava-dizendo-4deca266-53ae-4049-a81f-bd4798383142",
+      "intention": "Perdona, ¿qué estabas diciendo?",
+      "pattern": "«Perdona, ¿qué estabas diciendo»",
+      "description": "Devuelve la palabra a alguien tras una interrupción.",
+      "category": "chunk",
+      "searchTerms": [
+        "perdona, ¿qué estabas diciendo",
+        "retomar el hilo"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Perdona,\\s+¿qué\\s+estabas\\s+diciendo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "retomar-el-hilo"
+      ],
+      "related": [],
+      "structure": "Perdona, ¿qué estabas diciendo",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "ac1f0681-5666-437e-9c4d-5d89477b7ffc",
+          "exampleItem": "Perdona, ¿qué estabas diciendo?",
+          "intent": "Perdona, ¿qué estabas diciendo"
+        },
+        {
+          "id": "83957664-6bfa-4cd0-b2aa-ea6ee934e9f7",
+          "exampleItem": "Se ha cortado la llamada. Perdona, ¿qué estabas diciendo?",
+          "intent": "Perdona, ¿qué estabas diciendo"
+        },
+        {
+          "id": "69b48fa1-9c1f-4c26-be09-50d94ebb3b3a",
+          "exampleItem": "Perdona, ¿qué estabas diciendo? Quiero escuchar el resto de la historia.",
+          "intent": "Perdona, ¿qué estabas diciendo"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "nao-quero-melindrar-ninguem-8b5db2ca-d2c5-4b7e-ae3f-56cdb9f1473e",
+      "intention": "No quiero herir susceptibilidades.",
+      "pattern": "«No quiero herir susceptibilidades»",
+      "description": "Expresa el deseo de evitar ofender o irritar a alguien al tratar un tema delicado.",
+      "category": "chunk",
+      "searchTerms": [
+        "no quiero herir susceptibilidades",
+        "diplomacia"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])No\\s+quiero\\s+herir\\s+susceptibilidades(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "diplomacia"
+      ],
+      "related": [],
+      "structure": "No quiero herir susceptibilidades",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "3ec5a1db-3d25-47a7-abbf-1b8e8816fc12",
+          "exampleItem": "No quiero herir susceptibilidades.",
+          "intent": "No quiero herir susceptibilidades"
+        },
+        {
+          "id": "a30cf688-211f-4987-9646-a36c9e7c56b7",
+          "exampleItem": "Tengo que elegir bien las palabras. No quiero herir susceptibilidades.",
+          "intent": "No quiero herir susceptibilidades"
+        },
+        {
+          "id": "414bf8d2-db7e-4533-8850-499db50bfc7a",
+          "exampleItem": "No quiero herir susceptibilidades. Solo quiero entender qué ha pasado.",
+          "intent": "No quiero herir susceptibilidades"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "pare-de-fazer-rodeios-8a2f077a-a7d9-4a8d-9873-4a47f0f24543",
+      "intention": "Deja de andarte por las ramas.",
+      "pattern": "«Deja de andarte por las ramas»",
+      "description": "Pide directamente que alguien vaya al grano.",
+      "category": "chunk",
+      "searchTerms": [
+        "deja de andarte por las ramas",
+        "franqueza"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Deja\\s+de\\s+andarte\\s+por\\s+las\\s+ramas(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "franqueza"
+      ],
+      "related": [],
+      "structure": "Deja de andarte por las ramas",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "ab0b72c6-c0df-4905-9830-77336696ad45",
+          "exampleItem": "Deja de andarte por las ramas.",
+          "intent": "Deja de andarte por las ramas"
+        },
+        {
+          "id": "991a1399-0c7f-49b0-b773-80b54dce9e62",
+          "exampleItem": "Ya he entendido el contexto. Deja de andarte por las ramas.",
+          "intent": "Deja de andarte por las ramas"
+        },
+        {
+          "id": "d5e7846b-81ff-4279-b1b2-5941630c40c8",
+          "exampleItem": "Deja de andarte por las ramas. ¿Qué ha pasado de verdad?",
+          "intent": "Deja de andarte por las ramas"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "nao-vamos-fazer-rodeios-72bf8cf9-afdd-4efe-a5de-b95971f1947f",
+      "intention": "No nos andemos por las ramas.",
+      "pattern": "«No nos andemos por las ramas»",
+      "description": "Propone ir directamente al asunto.",
+      "category": "chunk",
+      "searchTerms": [
+        "no nos andemos por las ramas",
+        "franqueza"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])No\\s+nos\\s+andemos\\s+por\\s+las\\s+ramas(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "franqueza"
+      ],
+      "related": [],
+      "structure": "No nos andemos por las ramas",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "f6002cc4-edf2-46cb-b1de-a57be0f242ab",
+          "exampleItem": "No nos andemos por las ramas.",
+          "intent": "No nos andemos por las ramas"
+        },
+        {
+          "id": "47184e66-c6d6-4473-a02a-918162be12c7",
+          "exampleItem": "Tenemos poco tiempo. No nos andemos por las ramas.",
+          "intent": "No nos andemos por las ramas"
+        },
+        {
+          "id": "f425386b-17b1-44bb-836b-a04650da7b44",
+          "exampleItem": "No nos andemos por las ramas. Tenemos que hablar de los costes.",
+          "intent": "No nos andemos por las ramas"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "exatamente-37974a19-7702-4e95-be4a-85a8886bb039",
+      "intention": "¡Exactamente!",
+      "pattern": "«Exactamente»",
+      "description": "Confirma que alguien ha entendido exactamente lo que querías decir.",
+      "category": "chunk",
+      "searchTerms": [
+        "exactamente",
+        "acuerdo"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Exactamente(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "acuerdo"
+      ],
+      "related": [],
+      "structure": "Exactamente",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "4acabb42-76aa-4b2b-987e-1d5e80400059",
+          "exampleItem": "¡Exactamente!",
+          "intent": "Exactamente"
+        },
+        {
+          "id": "1535fe10-fe1e-4b8f-8500-675ee1ae1b41",
+          "exampleItem": "Lo has entendido perfectamente. ¡Exactamente!",
+          "intent": "Exactamente"
+        },
+        {
+          "id": "48acdcb4-652b-400a-8ddf-becd6a4ef0de",
+          "exampleItem": "¡Exactamente! Eso es lo que quería decir.",
+          "intent": "Exactamente"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "com-toda-a-certeza-1ab8663c-9914-468e-9e57-0794d497402a",
+      "intention": "¡Sin ninguna duda!",
+      "pattern": "«Sin ninguna duda»",
+      "description": "Responde afirmativamente y con mucha convicción.",
+      "category": "chunk",
+      "searchTerms": [
+        "sin ninguna duda",
+        "acuerdo"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Sin\\s+ninguna\\s+duda(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "acuerdo"
+      ],
+      "related": [],
+      "structure": "Sin ninguna duda",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "c1ca3d34-dbbc-4b77-a4eb-231e8a1e7661",
+          "exampleItem": "¡Sin ninguna duda!",
+          "intent": "Sin ninguna duda"
+        },
+        {
+          "id": "599b3e55-f5f2-4cbb-b924-9bab1946d3e7",
+          "exampleItem": "¿Que si lo volvería a hacer? ¡Sin ninguna duda!",
+          "intent": "Sin ninguna duda"
+        },
+        {
+          "id": "a4bc1bd2-b5e0-4f71-b5e5-41095a0877f6",
+          "exampleItem": "¡Sin ninguna duda! Puedes contar conmigo.",
+          "intent": "Sin ninguna duda"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "isso-e-tao-verdade-bc1eea45-fa97-4e9e-90cb-84a31db0c115",
+      "intention": "¡Qué gran verdad!",
+      "pattern": "«Qué gran verdad»",
+      "description": "Muestra acuerdo con una observación que también refleja tu experiencia.",
+      "category": "chunk",
+      "searchTerms": [
+        "qué gran verdad",
+        "acuerdo"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Qué\\s+gran\\s+verdad(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "acuerdo"
+      ],
+      "related": [],
+      "structure": "Qué gran verdad",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "4a053247-bd1a-483a-97b8-bd13a6bf6fbb",
+          "exampleItem": "¡Qué gran verdad!",
+          "intent": "Qué gran verdad"
+        },
+        {
+          "id": "246c514f-3879-4ef9-9519-8baa98d03846",
+          "exampleItem": "La práctica marca la diferencia. ¡Qué gran verdad!",
+          "intent": "Qué gran verdad"
+        },
+        {
+          "id": "ef2c83c7-1259-48d2-bdf4-69907703f4fa",
+          "exampleItem": "¡Qué gran verdad! Me pasó ayer.",
+          "intent": "Qué gran verdad"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "cem-por-cento-cedf88a9-bb42-4445-b6e4-da6cd0fc5969",
+      "intention": "¡Al cien por cien!",
+      "pattern": "«Al cien por cien»",
+      "description": "Expresa un acuerdo total en una conversación informal.",
+      "category": "chunk",
+      "searchTerms": [
+        "al cien por cien",
+        "acuerdo"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Al\\s+cien\\s+por\\s+cien(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "acuerdo"
+      ],
+      "related": [],
+      "structure": "Al cien por cien",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "1ca33962-735d-4857-a8f1-06ed485ae016",
+          "exampleItem": "¡Al cien por cien!",
+          "intent": "Al cien por cien"
+        },
+        {
+          "id": "0f8b76ff-7b9c-49ba-a6bc-33f9ee7b3f13",
+          "exampleItem": "¿Que si estoy de acuerdo? ¡Al cien por cien!",
+          "intent": "Al cien por cien"
+        },
+        {
+          "id": "4ced97a3-c283-4951-b248-dd695fa50d9f",
+          "exampleItem": "¡Al cien por cien! Es exactamente lo que pienso.",
+          "intent": "Al cien por cien"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "sim-2a537fed-6f13-4c95-86e1-5200a60492b4",
+      "intention": "¡Sí!",
+      "pattern": "«Sí»",
+      "description": "Da una respuesta afirmativa breve e informal.",
+      "category": "chunk",
+      "searchTerms": [
+        "sí",
+        "confirmación"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Sí(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "confirmación"
+      ],
+      "related": [],
+      "structure": "Sí",
+      "level": "A1",
+      "examples": [
+        {
+          "id": "87913501-9acf-418f-bc5d-6caaa94e9e91",
+          "exampleItem": "¡Sí!",
+          "intent": "Sí"
+        },
+        {
+          "id": "1633f9ef-5b1a-4185-bbbe-92f7664405e3",
+          "exampleItem": "¿Quieres saber si voy a ir? ¡Sí!",
+          "intent": "Sí"
+        },
+        {
+          "id": "118879ea-0a93-4960-b270-a40efc01b9a5",
+          "exampleItem": "¡Sí! Estoy listo.",
+          "intent": "Sí"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "com-certeza-b999cc5e-7298-4807-8d05-4d2517d843c5",
+      "intention": "¡Claro que sí!",
+      "pattern": "«Claro que sí»",
+      "description": "Confirma algo con naturalidad en una conversación informal.",
+      "category": "chunk",
+      "searchTerms": [
+        "claro que sí",
+        "confirmación"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Claro\\s+que\\s+sí(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "confirmación"
+      ],
+      "related": [],
+      "structure": "Claro que sí",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "7b8eed37-1c61-4124-8556-5c51ac53336c",
+          "exampleItem": "¡Claro que sí!",
+          "intent": "Claro que sí"
+        },
+        {
+          "id": "9c715d93-80e7-4f4f-9ce1-11d0de831079",
+          "exampleItem": "Déjalo en mis manos. ¡Claro que sí!",
+          "intent": "Claro que sí"
+        },
+        {
+          "id": "3d31ff24-8eec-47f2-94ba-c5a942f27394",
+          "exampleItem": "¡Claro que sí! Nos vemos mañana.",
+          "intent": "Claro que sí"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "entendo-isso-78faef10-e885-43b6-9660-1fd5557a860f",
+      "intention": "Lo entiendo.",
+      "pattern": "«Lo entiendo»",
+      "description": "Muestra que comprendes la reacción de alguien sin estar necesariamente de acuerdo.",
+      "category": "chunk",
+      "searchTerms": [
+        "lo entiendo",
+        "comprensión"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Lo\\s+entiendo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "comprensión"
+      ],
+      "related": [],
+      "structure": "Lo entiendo",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "aeae7679-f6d9-42b5-bf55-5f4a78f45132",
+          "exampleItem": "Lo entiendo.",
+          "intent": "Lo entiendo"
+        },
+        {
+          "id": "d392864c-1f57-4177-8d1d-6eb8ca883211",
+          "exampleItem": "Necesitas tiempo. Lo entiendo.",
+          "intent": "Lo entiendo"
+        },
+        {
+          "id": "bf788281-3ddc-438b-ac7a-fd5eadfa7ba0",
+          "exampleItem": "Lo entiendo. Yo también he pasado por algo parecido.",
+          "intent": "Lo entiendo"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "eu-vejo-isso-de-uma-forma-um-pouco-diferente-86fa7bc6-104c-4256-b725-128ee3ca922c",
+      "intention": "Yo lo veo de una manera un poco diferente.",
+      "pattern": "«Yo lo veo de una manera un poco diferente»",
+      "description": "Presenta otro punto de vista sin enfrentarte directamente a la otra persona.",
+      "category": "chunk",
+      "searchTerms": [
+        "yo lo veo de una manera un poco diferente",
+        "desacuerdo"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Yo\\s+lo\\s+veo\\s+de\\s+una\\s+manera\\s+un\\s+poco\\s+diferente(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "desacuerdo"
+      ],
+      "related": [],
+      "structure": "Yo lo veo de una manera un poco diferente",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "1b38c30b-e2ee-40db-9502-be3e32e23fdc",
+          "exampleItem": "Yo lo veo de una manera un poco diferente.",
+          "intent": "Yo lo veo de una manera un poco diferente"
+        },
+        {
+          "id": "e6d49744-bb88-496d-b8a7-b6eff70f81ac",
+          "exampleItem": "Entiendo tu argumento. Yo lo veo de una manera un poco diferente.",
+          "intent": "Yo lo veo de una manera un poco diferente"
+        },
+        {
+          "id": "4c8b0ca6-abdf-453c-8f75-2ec2c3b6a167",
+          "exampleItem": "Yo lo veo de una manera un poco diferente. ¿Puedo explicar por qué?",
+          "intent": "Yo lo veo de una manera un poco diferente"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "com-todo-o-respeito-tenho-que-discordar-7f8f124d-0ebd-4f4a-8f69-69790bef518d",
+      "intention": "Con todo el respeto, tengo que discrepar.",
+      "pattern": "«Con todo el respeto, tengo que discrepar»",
+      "description": "Expresa un desacuerdo firme y educado.",
+      "category": "chunk",
+      "searchTerms": [
+        "con todo el respeto, tengo que discrepar",
+        "desacuerdo"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Con\\s+todo\\s+el\\s+respeto,\\s+tengo\\s+que\\s+discrepar(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "desacuerdo"
+      ],
+      "related": [],
+      "structure": "Con todo el respeto, tengo que discrepar",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "2c1f6437-a421-47aa-a508-bfbf1e4d8a39",
+          "exampleItem": "Con todo el respeto, tengo que discrepar.",
+          "intent": "Con todo el respeto, tengo que discrepar"
+        },
+        {
+          "id": "5c91e787-0d10-4b85-bc52-233d44fc2b00",
+          "exampleItem": "He leído el informe entero. Con todo el respeto, tengo que discrepar.",
+          "intent": "Con todo el respeto, tengo que discrepar"
+        },
+        {
+          "id": "0a8eb104-fb83-4474-a16b-bab0c0afa988",
+          "exampleItem": "Con todo el respeto, tengo que discrepar. Los datos muestran otra cosa.",
+          "intent": "Con todo el respeto, tengo que discrepar"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "tenho-um-compromisso-66feea0a-e1be-4615-b72f-062f7db81f78",
+      "intention": "Tengo un compromiso.",
+      "pattern": "«Tengo un compromiso»",
+      "description": "Explica por qué tienes que marcharte.",
+      "category": "chunk",
+      "searchTerms": [
+        "tengo un compromiso",
+        "despedida"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Tengo\\s+un\\s+compromiso(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "despedida"
+      ],
+      "related": [],
+      "structure": "Tengo un compromiso",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "f1a53f2e-da7d-4c66-bbed-f400570c76ed",
+          "exampleItem": "Tengo un compromiso.",
+          "intent": "Tengo un compromiso"
+        },
+        {
+          "id": "14d5b44e-7de8-480b-b53c-06727624a592",
+          "exampleItem": "Tengo que irme ahora. Tengo un compromiso.",
+          "intent": "Tengo un compromiso"
+        },
+        {
+          "id": "5e59f120-0799-44bc-b82e-7df5234ca37d",
+          "exampleItem": "Tengo un compromiso. ¿Podemos seguir mañana?",
+          "intent": "Tengo un compromiso"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "bom-e-melhor-eu-ir-indo-df1a905d-d6c3-4a91-841f-7cdeb5d49f55",
+      "intention": "Bueno, será mejor que me vaya.",
+      "pattern": "«Bueno, será mejor que me vaya»",
+      "description": "Prepara el final de la conversación en un tono informal.",
+      "category": "chunk",
+      "searchTerms": [
+        "bueno, será mejor que me vaya",
+        "despedida"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Bueno,\\s+será\\s+mejor\\s+que\\s+me\\s+vaya(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "despedida"
+      ],
+      "related": [],
+      "structure": "Bueno, será mejor que me vaya",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "7ab71ab9-9531-41b1-88c6-ba2816b97561",
+          "exampleItem": "Bueno, será mejor que me vaya.",
+          "intent": "Bueno, será mejor que me vaya"
+        },
+        {
+          "id": "7584f377-b59d-4deb-b3a1-b76586a018df",
+          "exampleItem": "Se está haciendo tarde. Bueno, será mejor que me vaya.",
+          "intent": "Bueno, será mejor que me vaya"
+        },
+        {
+          "id": "9c17f4ef-d370-4778-a58c-d70492096f3e",
+          "exampleItem": "Bueno, será mejor que me vaya. Todavía tengo que coger el autobús.",
+          "intent": "Bueno, será mejor que me vaya"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "preciso-estar-em-outro-lugar-desculpe-7c742927-106d-4cce-8cbd-a1f52177afda",
+      "intention": "Tengo que estar en otro sitio. ¡Lo siento!",
+      "pattern": "«Tengo que estar en otro sitio. ¡Lo siento»",
+      "description": "Pide disculpas por tener que marcharte a otro compromiso.",
+      "category": "chunk",
+      "searchTerms": [
+        "tengo que estar en otro sitio. ¡lo siento",
+        "despedida"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Tengo\\s+que\\s+estar\\s+en\\s+otro\\s+sitio\\.\\s+¡Lo\\s+siento(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "despedida"
+      ],
+      "related": [],
+      "structure": "Tengo que estar en otro sitio. ¡Lo siento",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "c99e3470-bed9-4052-8c2d-2180ee060313",
+          "exampleItem": "Tengo que estar en otro sitio. ¡Lo siento!",
+          "intent": "Tengo que estar en otro sitio. ¡Lo siento"
+        },
+        {
+          "id": "50d28149-f7d0-41bc-85f9-379ece8efce0",
+          "exampleItem": "Me gustaría quedarme un poco más. Tengo que estar en otro sitio. ¡Lo siento!",
+          "intent": "Tengo que estar en otro sitio. ¡Lo siento"
+        },
+        {
+          "id": "364b165c-51bf-43aa-b6e0-97ccba5523b7",
+          "exampleItem": "Tengo que estar en otro sitio. ¡Lo siento! Te llamo más tarde.",
+          "intent": "Tengo que estar en otro sitio. ¡Lo siento"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "foi-muito-bom-te-ver-8146fe2d-8fde-49ac-abb6-3c2ee0646c23",
+      "intention": "Me ha alegrado mucho verte.",
+      "pattern": "«Me ha alegrado mucho verte»",
+      "description": "Expresa que te ha gustado reencontrarte con alguien.",
+      "category": "chunk",
+      "searchTerms": [
+        "me ha alegrado mucho verte",
+        "despedida"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Me\\s+ha\\s+alegrado\\s+mucho\\s+verte(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "despedida"
+      ],
+      "related": [],
+      "structure": "Me ha alegrado mucho verte",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "14dda5d5-ded6-4936-977e-a54dabf82515",
+          "exampleItem": "Me ha alegrado mucho verte.",
+          "intent": "Me ha alegrado mucho verte"
+        },
+        {
+          "id": "51572ded-632f-40df-b660-5e8fa59f7bb6",
+          "exampleItem": "¡Qué sorpresa encontrarte aquí! Me ha alegrado mucho verte.",
+          "intent": "Me ha alegrado mucho verte"
+        },
+        {
+          "id": "17ffb718-b9b7-4559-be41-c809ff71db20",
+          "exampleItem": "Me ha alegrado mucho verte. Quedemos para tomar otro café.",
+          "intent": "Me ha alegrado mucho verte"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "foi-otimo-colocar-o-papo-em-dia-7051f342-d8a5-4390-9294-67101bddbedb",
+      "intention": "Ha sido genial ponernos al día.",
+      "pattern": "«Ha sido genial ponernos al día»",
+      "description": "Expresa que te ha gustado intercambiar novedades con alguien tras un tiempo sin veros.",
+      "category": "chunk",
+      "searchTerms": [
+        "ha sido genial ponernos al día",
+        "reencuentro"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Ha\\s+sido\\s+genial\\s+ponernos\\s+al\\s+día(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "reencuentro"
+      ],
+      "related": [],
+      "structure": "Ha sido genial ponernos al día",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "e847fb71-0b35-437c-9805-595fe181f599",
+          "exampleItem": "Ha sido genial ponernos al día.",
+          "intent": "Ha sido genial ponernos al día"
+        },
+        {
+          "id": "3ec7a28c-2a89-4140-bd20-33adbbfb6e38",
+          "exampleItem": "La tarde se ha pasado volando. Ha sido genial ponernos al día.",
+          "intent": "Ha sido genial ponernos al día"
+        },
+        {
+          "id": "f04f5869-de5a-429e-8cf8-31d14e80f0d7",
+          "exampleItem": "Ha sido genial ponernos al día. ¡No esperemos otro año!",
+          "intent": "Ha sido genial ponernos al día"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "foi-muito-bom-conversar-com-voce-053a9b16-32c2-4d9c-8ab5-5161087f207f",
+      "intention": "Ha sido un placer hablar contigo.",
+      "pattern": "«Ha sido un placer hablar contigo»",
+      "description": "Termina una conversación de manera cálida.",
+      "category": "chunk",
+      "searchTerms": [
+        "ha sido un placer hablar contigo",
+        "despedida"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Ha\\s+sido\\s+un\\s+placer\\s+hablar\\s+contigo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "despedida"
+      ],
+      "related": [],
+      "structure": "Ha sido un placer hablar contigo",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "6e823c57-38ca-4b25-8fe1-fa02a2ae2720",
+          "exampleItem": "Ha sido un placer hablar contigo.",
+          "intent": "Ha sido un placer hablar contigo"
+        },
+        {
+          "id": "3fe19316-0b22-4599-938e-958701951a0c",
+          "exampleItem": "Gracias por escucharme. Ha sido un placer hablar contigo.",
+          "intent": "Ha sido un placer hablar contigo"
+        },
+        {
+          "id": "73a0c28e-8c87-41ae-90b2-b0d6e04fe5fc",
+          "exampleItem": "Ha sido un placer hablar contigo. Espero que volvamos a hablar.",
+          "intent": "Ha sido un placer hablar contigo"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "vamos-comer-alguma-coisa-juntos-em-breve-5a86e536-6a27-4bf7-a1d1-39f3d34d97dc",
+      "intention": "¿Quedamos para comer algo juntos pronto?",
+      "pattern": "«Quedamos para comer algo juntos pronto»",
+      "description": "Sugiere un encuentro informal para comer sin fijar una fecha.",
+      "category": "chunk",
+      "searchTerms": [
+        "quedamos para comer algo juntos pronto",
+        "invitación"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Quedamos\\s+para\\s+comer\\s+algo\\s+juntos\\s+pronto(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "invitación"
+      ],
+      "related": [],
+      "structure": "Quedamos para comer algo juntos pronto",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "662b4e64-4544-4e1a-82c4-c2da48c0673e",
+          "exampleItem": "¿Quedamos para comer algo juntos pronto?",
+          "intent": "Quedamos para comer algo juntos pronto"
+        },
+        {
+          "id": "804d9880-d549-45ed-830b-ec41e107b319",
+          "exampleItem": "Hay una cafetería nueva aquí cerca. ¿Quedamos para comer algo juntos pronto?",
+          "intent": "Quedamos para comer algo juntos pronto"
+        },
+        {
+          "id": "abc44372-8569-483c-9ec4-1899b8cdaaa5",
+          "exampleItem": "¿Quedamos para comer algo juntos pronto? ¿Qué tal el viernes?",
+          "intent": "Quedamos para comer algo juntos pronto"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "vamos-sair-para-beber-alguma-coisa-de-novo-em-breve-2d7b8060-5b03-4d1f-b83c-b4046135df20",
+      "intention": "¿Volvemos a quedar para tomar algo pronto?",
+      "pattern": "«Volvemos a quedar para tomar algo pronto»",
+      "description": "Propone repetir un encuentro para tomar algo juntos.",
+      "category": "chunk",
+      "searchTerms": [
+        "volvemos a quedar para tomar algo pronto",
+        "invitación"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Volvemos\\s+a\\s+quedar\\s+para\\s+tomar\\s+algo\\s+pronto(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "invitación"
+      ],
+      "related": [],
+      "structure": "Volvemos a quedar para tomar algo pronto",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "f92c5888-9794-44e3-a9ed-f68ec7dae170",
+          "exampleItem": "¿Volvemos a quedar para tomar algo pronto?",
+          "intent": "Volvemos a quedar para tomar algo pronto"
+        },
+        {
+          "id": "421c007f-e6d3-42b2-a6d4-5feac865f0a0",
+          "exampleItem": "Me gustó aquel bar. ¿Volvemos a quedar para tomar algo pronto?",
+          "intent": "Volvemos a quedar para tomar algo pronto"
+        },
+        {
+          "id": "48df7b5b-88dd-45e6-ae80-006fad4a216b",
+          "exampleItem": "¿Volvemos a quedar para tomar algo pronto? Esta vez invito a Ana.",
+          "intent": "Volvemos a quedar para tomar algo pronto"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "vamos-sair-juntos-de-novo-em-breve-1c48d7d0-15da-4f31-8eac-e15e682c5b31",
+      "intention": "¿Volvemos a salir juntos pronto?",
+      "pattern": "«Volvemos a salir juntos pronto»",
+      "description": "Sugiere otro encuentro informal entre amigos.",
+      "category": "chunk",
+      "searchTerms": [
+        "volvemos a salir juntos pronto",
+        "invitación"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Volvemos\\s+a\\s+salir\\s+juntos\\s+pronto(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "invitación"
+      ],
+      "related": [],
+      "structure": "Volvemos a salir juntos pronto",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "b1b9f5bd-85d7-4eeb-8e93-561f15c3cf68",
+          "exampleItem": "¿Volvemos a salir juntos pronto?",
+          "intent": "Volvemos a salir juntos pronto"
+        },
+        {
+          "id": "c105fce2-61df-4dc0-b7ea-8f1299c5c907",
+          "exampleItem": "Me encantó la excursión. ¿Volvemos a salir juntos pronto?",
+          "intent": "Volvemos a salir juntos pronto"
+        },
+        {
+          "id": "b48d4c54-81d5-4a10-81c0-82ec29e6c690",
+          "exampleItem": "¿Volvemos a salir juntos pronto? Podemos avisar al resto del grupo.",
+          "intent": "Volvemos a salir juntos pronto"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "a-gente-se-fala-mais-tarde-2aa01ec7-9a9d-429c-93c3-e62d2b61328d",
+      "intention": "Hablamos más tarde.",
+      "pattern": "«Hablamos más tarde»",
+      "description": "Termina la conversación con la intención de retomarla más tarde.",
+      "category": "chunk",
+      "searchTerms": [
+        "hablamos más tarde",
+        "despedida"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Hablamos\\s+más\\s+tarde(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "despedida"
+      ],
+      "related": [],
+      "structure": "Hablamos más tarde",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "60f312b4-b51c-4e45-9ad0-98e88a4097e9",
+          "exampleItem": "Hablamos más tarde.",
+          "intent": "Hablamos más tarde"
+        },
+        {
+          "id": "1f956204-993b-4a49-93b3-9de850d317de",
+          "exampleItem": "Voy a entrar en una reunión. Hablamos más tarde.",
+          "intent": "Hablamos más tarde"
+        },
+        {
+          "id": "4ca974ad-b763-4351-8afa-46b010271380",
+          "exampleItem": "Hablamos más tarde. Te llamo después de cenar.",
+          "intent": "Hablamos más tarde"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "tchau-730b3cc6-8e6d-4c20-bc81-2118eb4d6841",
+      "intention": "¡Adiós!",
+      "pattern": "«Adiós»",
+      "description": "Se despide de manera breve e informal.",
+      "category": "chunk",
+      "searchTerms": [
+        "adiós",
+        "despedida"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Adiós(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "despedida"
+      ],
+      "related": [],
+      "structure": "Adiós",
+      "level": "A1",
+      "examples": [
+        {
+          "id": "ddc8ece4-0f76-432f-80e5-879e1e40c39f",
+          "exampleItem": "¡Adiós!",
+          "intent": "Adiós"
+        },
+        {
+          "id": "f7acddea-e507-424a-8ec0-ba9dc08f4434",
+          "exampleItem": "¡Hasta mañana! ¡Adiós!",
+          "intent": "Adiós"
+        },
+        {
+          "id": "ae5efe31-1444-430b-a72f-ab30a836914b",
+          "exampleItem": "¡Adiós! ¡Buen viaje!",
+          "intent": "Adiós"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "valeu-9a02a688-888a-4062-ae45-928a686b4c42",
+      "intention": "¡Hasta luego!",
+      "pattern": "«Hasta luego»",
+      "description": "Se despide de manera informal y amistosa entre conocidos.",
+      "category": "chunk",
+      "searchTerms": [
+        "hasta luego",
+        "despedida"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Hasta\\s+luego(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "despedida"
+      ],
+      "related": [],
+      "structure": "Hasta luego",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "36c46c1a-049c-4479-9b5e-8c091f15bccc",
+          "exampleItem": "¡Hasta luego!",
+          "intent": "Hasta luego"
+        },
+        {
+          "id": "89a18697-785f-46e8-998d-48a61282bb5a",
+          "exampleItem": "Nos vemos el lunes. ¡Hasta luego!",
+          "intent": "Hasta luego"
+        },
+        {
+          "id": "efadb845-6f22-4169-b5bc-b2a7ac93c00f",
+          "exampleItem": "¡Hasta luego! ¡Hasta la próxima!",
+          "intent": "Hasta luego"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "tenha-um-otimo-dia-b949349c-2401-4ee4-b604-278757700d92",
+      "intention": "¡Que tengas un buen día!",
+      "pattern": "«Que tengas un buen día»",
+      "description": "Desea que el resto del día de la otra persona sea agradable.",
+      "category": "chunk",
+      "searchTerms": [
+        "que tengas un buen día",
+        "despedida"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Que\\s+tengas\\s+un\\s+buen\\s+día(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "despedida"
+      ],
+      "related": [],
+      "structure": "Que tengas un buen día",
+      "level": "A1",
+      "examples": [
+        {
+          "id": "d232258f-c931-4c69-9a22-696c3fc3e3ef",
+          "exampleItem": "¡Que tengas un buen día!",
+          "intent": "Que tengas un buen día"
+        },
+        {
+          "id": "748c45a1-f163-431b-a26d-ea85723deadb",
+          "exampleItem": "Gracias por la visita. ¡Que tengas un buen día!",
+          "intent": "Que tengas un buen día"
+        },
+        {
+          "id": "29af43b2-9854-45e9-95d3-69a6f6b1d39a",
+          "exampleItem": "¡Que tengas un buen día! Ha sido un placer atenderte.",
+          "intent": "Que tengas un buen día"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "ate-breve-4c1fe091-2ff8-40d7-9b08-125ecd4fdae1",
+      "intention": "¡Hasta pronto!",
+      "pattern": "«Hasta pronto»",
+      "description": "Se despide con la expectativa de volver a verse pronto.",
+      "category": "chunk",
+      "searchTerms": [
+        "hasta pronto",
+        "despedida"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Hasta\\s+pronto(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "despedida"
+      ],
+      "related": [],
+      "structure": "Hasta pronto",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "8ac3a6dd-37f6-4c68-be25-978d440a7a19",
+          "exampleItem": "¡Hasta pronto!",
+          "intent": "Hasta pronto"
+        },
+        {
+          "id": "265b203c-036a-4398-8e37-1968a500643c",
+          "exampleItem": "Me ha encantado la visita. ¡Hasta pronto!",
+          "intent": "Hasta pronto"
+        },
+        {
+          "id": "68059ced-54a8-4d86-8359-f68aa86b7537",
+          "exampleItem": "¡Hasta pronto! Nos vemos en la próxima clase.",
+          "intent": "Hasta pronto"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "espero-te-ver-de-novo-em-breve-d1336d28-5775-49d3-bb21-c35f2372758d",
+      "intention": "¡Espero volver a verte pronto!",
+      "pattern": "«Espero volver a verte pronto»",
+      "description": "Expresa el deseo de volver a ver a alguien sin fijar una fecha.",
+      "category": "chunk",
+      "searchTerms": [
+        "espero volver a verte pronto",
+        "despedida"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Espero\\s+volver\\s+a\\s+verte\\s+pronto(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "despedida"
+      ],
+      "related": [],
+      "structure": "Espero volver a verte pronto",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "f53489c2-f9bc-4d48-b644-0b2089777367",
+          "exampleItem": "¡Espero volver a verte pronto!",
+          "intent": "Espero volver a verte pronto"
+        },
+        {
+          "id": "ee2fce92-de9f-4358-9d5f-0a8112ac3dc6",
+          "exampleItem": "Ha sido una sorpresa estupenda. ¡Espero volver a verte pronto!",
+          "intent": "Espero volver a verte pronto"
+        },
+        {
+          "id": "12c8fc2f-1cde-4fc9-8531-4b9d4b8bf544",
+          "exampleItem": "¡Espero volver a verte pronto! Avísame cuando vuelvas a la ciudad.",
+          "intent": "Espero volver a verte pronto"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "nao-se-meta-em-encrenca-49c1275e-a690-4d03-bfd3-c71d60cf29eb",
+      "intention": "¡No te metas en líos!",
+      "pattern": "«No te metas en líos»",
+      "description": "Se despide de alguien cercano con una recomendación en tono de broma.",
+      "category": "chunk",
+      "searchTerms": [
+        "no te metas en líos",
+        "broma"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])No\\s+te\\s+metas\\s+en\\s+líos(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "broma"
+      ],
+      "related": [],
+      "structure": "No te metas en líos",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "5a0a9235-9b52-4e0b-839f-fb64302d3999",
+          "exampleItem": "¡No te metas en líos!",
+          "intent": "No te metas en líos"
+        },
+        {
+          "id": "a89a2a06-2b15-4508-a738-49ef18d6200f",
+          "exampleItem": "¡Pásalo bien en el viaje! ¡No te metas en líos!",
+          "intent": "No te metas en líos"
+        },
+        {
+          "id": "d3534e23-42f6-4d62-8552-d77edf271fe8",
+          "exampleItem": "¡No te metas en líos! ¡Y da señales de vida!",
+          "intent": "No te metas en líos"
+        }
+      ],
+      "allowLanguageChunkPractice": true
+    },
+    {
+      "id": "nao-faca-nada-que-eu-nao-faria-297bba4c-3051-44d8-a707-00e28ed7d663",
+      "intention": "¡No hagas nada que yo no haría!",
+      "pattern": "«No hagas nada que yo no haría»",
+      "description": "Bromea con un amigo al despedirse, insinuando que debe portarse bien.",
+      "category": "chunk",
+      "searchTerms": [
+        "no hagas nada que yo no haría",
+        "broma"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])No\\s+hagas\\s+nada\\s+que\\s+yo\\s+no\\s+haría(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "listo-para-usar",
+        "inglés-hablado",
+        "broma"
+      ],
+      "related": [],
+      "structure": "No hagas nada que yo no haría",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "2d5c0325-cf3b-47c6-b7eb-cbbe888d92b6",
+          "exampleItem": "¡No hagas nada que yo no haría!",
+          "intent": "No hagas nada que yo no haría"
+        },
+        {
+          "id": "08109683-b1ae-4695-8133-75fa09b0e405",
+          "exampleItem": "¡Disfruta de la fiesta! ¡No hagas nada que yo no haría!",
+          "intent": "No hagas nada que yo no haría"
+        },
+        {
+          "id": "131b376f-7aee-44d1-bbe0-06ad935f1c7d",
+          "exampleItem": "¡No hagas nada que yo no haría! Mañana me lo cuentas todo.",
+          "intent": "No hagas nada que yo no haría"
+        }
+      ],
+      "allowLanguageChunkPractice": true
     }
   ]
 }

@@ -6,7 +6,7 @@
     "language": "en-US",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1352,
+    "totalIntentions": 1421,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -83373,6 +83373,2836 @@
           "id": "5425242a-b44a-4d3d-b2ef-3de5e15f5081",
           "exampleItem": "Before throwing that T-shirt away, see if you can use it as a floor rag.",
           "intent": "throwing that T-shirt away"
+        }
+      ]
+    },
+    {
+      "id": "odeio-dizer-nao-mas-2f5724c5-0702-45c1-b23a-c0b57fc0d109",
+      "intention": "I hate to say no, but...",
+      "description": "Softens a refusal when you would like to accept a request or invitation.",
+      "pattern": "«I hate to say no, but» + reason for declining",
+      "structure": "I hate to say no, but",
+      "searchTerms": [
+        "i hate to say no, but",
+        "decline an invitation",
+        "polite refusal"
+      ],
+      "tags": [
+        "conversation",
+        "language chunk",
+        "decline an invitation",
+        "polite refusal"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])I\\s+hate\\s+to\\s+say\\s+no,\\s+but(?![A-Za-z0-9_])"
+      ],
+      "category": "politeness",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "7e9ac199-3e99-4cba-88c9-180f97921080",
+          "exampleItem": "I hate to say no, but I can't stay late today.",
+          "intent": "I hate to say no, but"
+        },
+        {
+          "id": "036e58ea-d455-40bd-bf8e-55b5e02d0607",
+          "exampleItem": "I hate to say no, but I already have plans for Saturday.",
+          "intent": "I hate to say no, but"
+        },
+        {
+          "id": "1af30e27-3b46-4f65-a310-902a5f92be23",
+          "exampleItem": "I hate to say no, but I won't be able to help you this time.",
+          "intent": "I hate to say no, but"
+        }
+      ]
+    },
+    {
+      "id": "eu-detestaria-perder-isso-mas-47511bfe-6ed4-4b5a-bed1-cb57624af258",
+      "intention": "I'd hate to miss it, but...",
+      "description": "Shows that you want to attend an event even though something may prevent you from going.",
+      "pattern": "«I'd hate to miss it, but» + obstacle",
+      "structure": "I'd hate to miss it, but",
+      "searchTerms": [
+        "i'd hate to miss it, but",
+        "decline an invitation",
+        "regret missing an event"
+      ],
+      "tags": [
+        "conversation",
+        "language chunk",
+        "decline an invitation",
+        "regret missing an event"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])I'd\\s+hate\\s+to\\s+miss\\s+it,\\s+but(?![A-Za-z0-9_])"
+      ],
+      "category": "politeness",
+      "related": [],
+      "level": "B2",
+      "examples": [
+        {
+          "id": "992876b2-cae4-4fb5-a97c-ee6306035e5c",
+          "exampleItem": "I'd hate to miss it, but I might have to work on Sunday.",
+          "intent": "I'd hate to miss it, but"
+        },
+        {
+          "id": "fc32ebd0-5254-4719-9f78-4313e214f39d",
+          "exampleItem": "I'd hate to miss it, but my flight doesn't arrive until ten.",
+          "intent": "I'd hate to miss it, but"
+        },
+        {
+          "id": "cb7c50c9-6061-48f8-adee-9c3910eab407",
+          "exampleItem": "I'd hate to miss it, but I still haven't found anyone to watch the kids.",
+          "intent": "I'd hate to miss it, but"
+        }
+      ]
+    },
+    {
+      "id": "posso-so-acrescentar-78e95256-19ae-4aa9-92ee-df896dfee136",
+      "intention": "Can I just add...?",
+      "description": "Politely asks for a turn to contribute some information.",
+      "pattern": "«Can I just add» + detail phrased as a question",
+      "structure": "Can I just add",
+      "searchTerms": [
+        "can i just add",
+        "ask for a turn to speak",
+        "interrupt politely"
+      ],
+      "tags": [
+        "conversation",
+        "language chunk",
+        "ask for a turn to speak",
+        "interrupt politely"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Can\\s+I\\s+just\\s+add(?![A-Za-z0-9_])"
+      ],
+      "category": "turn-taking",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "eaaed46b-f314-4ff8-bbf2-42a511ed5ef4",
+          "exampleItem": "Can I just add one thing?",
+          "intent": "Can I just add"
+        },
+        {
+          "id": "4b25d34e-c43a-4126-b8dc-4801244b4732",
+          "exampleItem": "Can I just add one detail before you continue?",
+          "intent": "Can I just add"
+        },
+        {
+          "id": "7289584a-88c7-4756-8e33-f886d76b301e",
+          "exampleItem": "Can I just add that admission is free?",
+          "intent": "Can I just add"
+        }
+      ]
+    },
+    {
+      "id": "como-eu-estava-dizendo-629c5bab-f5f6-4d1b-9e9e-9ea0ef81d40d",
+      "intention": "As I was saying...",
+      "description": "Returns to what you were saying before an interruption or change of subject.",
+      "pattern": "«As I was saying» + resumed idea",
+      "structure": "As I was saying",
+      "searchTerms": [
+        "as i was saying",
+        "resume the conversation",
+        "return to the subject"
+      ],
+      "tags": [
+        "conversation",
+        "language chunk",
+        "resume the conversation",
+        "return to the subject"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])As\\s+I\\s+was\\s+saying(?![A-Za-z0-9_])"
+      ],
+      "category": "turn-taking",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "81d01e91-edc1-4057-8e0f-19842fe5f464",
+          "exampleItem": "As I was saying, we met in a conversation room.",
+          "intent": "As I was saying"
+        },
+        {
+          "id": "3c88e49b-18fb-44c1-9829-7929319881ff",
+          "exampleItem": "As I was saying, the problem only happens on phones.",
+          "intent": "As I was saying"
+        },
+        {
+          "id": "6be63165-b0fd-4254-8cff-ae4ef67fb180",
+          "exampleItem": "As I was saying, there's still time to catch the last bus.",
+          "intent": "As I was saying"
+        }
+      ]
+    },
+    {
+      "id": "entao-so-para-esclarecer-e0b4844c-c9b5-4e13-b19f-8d086a1bb72e",
+      "intention": "So, just to clarify...",
+      "description": "Checks a detail of what the other person said to avoid a misunderstanding.",
+      "pattern": "«So, just to clarify» + confirmation question",
+      "structure": "So, just to clarify",
+      "searchTerms": [
+        "so, just to clarify",
+        "confirm a detail",
+        "clear up a question"
+      ],
+      "tags": [
+        "conversation",
+        "language chunk",
+        "confirm a detail",
+        "clear up a question"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])So,\\s+just\\s+to\\s+clarify(?![A-Za-z0-9_])"
+      ],
+      "category": "clarification",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a16339a1-30e7-47d4-839a-25f34ce2ee7b",
+          "exampleItem": "So, just to clarify, is the meeting on Friday now?",
+          "intent": "So, just to clarify"
+        },
+        {
+          "id": "fef8644c-b259-4e58-88ad-1a58bbbc50b4",
+          "exampleItem": "So, just to clarify, is everyone paying their own share?",
+          "intent": "So, just to clarify"
+        },
+        {
+          "id": "fceed49a-3aa0-438c-966d-723957434793",
+          "exampleItem": "So, just to clarify, do you want me to send both files?",
+          "intent": "So, just to clarify"
+        }
+      ]
+    },
+    {
+      "id": "enfim-tenho-que-538f5fbf-745d-48e1-9ad6-3aa7d024cf3f",
+      "intention": "Anyway, I have to...",
+      "description": "Signals that the conversation is ending and gives a reason for leaving.",
+      "pattern": "«Anyway, I have to» + base verb + complement",
+      "structure": "Anyway, I have to",
+      "searchTerms": [
+        "anyway, i have to",
+        "end the conversation",
+        "farewell"
+      ],
+      "tags": [
+        "conversation",
+        "language chunk",
+        "end the conversation",
+        "farewell"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Anyway,\\s+I\\s+have\\s+to(?![A-Za-z0-9_])"
+      ],
+      "category": "conversation-connectors",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "e439923a-0051-4519-978d-26bb6c8ab616",
+          "exampleItem": "Anyway, I have to get back to work.",
+          "intent": "Anyway, I have to"
+        },
+        {
+          "id": "6a4e08c6-03f2-4f46-9c9c-8afe3adafc59",
+          "exampleItem": "Anyway, I have to leave now so I don't miss the bus.",
+          "intent": "Anyway, I have to"
+        },
+        {
+          "id": "d484647f-e28e-4ead-83eb-54896154c8af",
+          "exampleItem": "Anyway, I have to go to bed because I'm getting up early tomorrow.",
+          "intent": "Anyway, I have to"
+        }
+      ]
+    },
+    {
+      "id": "vou-ver-se-consigo-9340134f-171e-4c8c-be97-0d8117343cd8",
+      "intention": "I'll see if I can...",
+      "description": "Indicates that you will check whether you can do something before committing.",
+      "pattern": "«I'll see if I can» + base verb",
+      "structure": "I'll see if I can",
+      "searchTerms": [
+        "i'll see if i can",
+        "check availability",
+        "respond to an invitation"
+      ],
+      "tags": [
+        "conversation",
+        "language chunk",
+        "check availability",
+        "respond to an invitation"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])I'll\\s+see\\s+if\\s+I\\s+can(?![A-Za-z0-9_])"
+      ],
+      "category": "future-plans",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "e5942585-dbda-4f79-bec0-77ba1c72935e",
+          "exampleItem": "I'll see if I can get there before eight.",
+          "intent": "I'll see if I can"
+        },
+        {
+          "id": "377826ab-f65b-4f73-8b01-4766fe365e64",
+          "exampleItem": "I'll see if I can swap shifts with someone.",
+          "intent": "I'll see if I can"
+        },
+        {
+          "id": "5a147640-8f83-4401-8198-8e53420122e1",
+          "exampleItem": "I'll see if I can help you after lunch.",
+          "intent": "I'll see if I can"
+        }
+      ]
+    },
+    {
+      "id": "nao-prometo-nada-mas-be0e9eb2-c3b6-45d7-babc-6cd1ea9adacc",
+      "intention": "No promises, but...",
+      "description": "Shows willingness to try without guaranteeing the outcome.",
+      "pattern": "«No promises, but» + possibility or attempt",
+      "structure": "No promises, but",
+      "searchTerms": [
+        "no promises, but",
+        "avoid promises",
+        "add a caveat"
+      ],
+      "tags": [
+        "conversation",
+        "language chunk",
+        "avoid promises",
+        "add a caveat"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])No\\s+promises,\\s+but(?![A-Za-z0-9_])"
+      ],
+      "category": "conversation-connectors",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "64e87014-b5f8-4ead-af79-3f1d4c62e4c9",
+          "exampleItem": "No promises, but I'll talk to the manager.",
+          "intent": "No promises, but"
+        },
+        {
+          "id": "c201053c-85d1-4f35-8631-dd906c5a12ea",
+          "exampleItem": "No promises, but I might be able to get two tickets.",
+          "intent": "No promises, but"
+        },
+        {
+          "id": "8be3a4f5-a384-44c0-b402-8e4bf036326a",
+          "exampleItem": "No promises, but I can try to stop by tomorrow.",
+          "intent": "No promises, but"
+        }
+      ]
+    },
+    {
+      "id": "te-aviso-quando-4824f119-4fd8-437f-91ac-f1819807bfc5",
+      "intention": "I'll let you know when...",
+      "description": "Says when you will give an answer or share an update. Use a present-tense clause after “when,” as in “I know,” “I get home,” or “I have a date.”",
+      "pattern": "«I'll let you know when» + present-tense time clause",
+      "structure": "I'll let you know when",
+      "searchTerms": [
+        "i'll let you know when",
+        "give an update",
+        "arrange an update"
+      ],
+      "tags": [
+        "conversation",
+        "language chunk",
+        "give an update",
+        "arrange an update"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])I'll\\s+let\\s+you\\s+know\\s+when(?![A-Za-z0-9_])"
+      ],
+      "category": "daily-life",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "97ce0f45-e6db-497a-9309-6aa523cbc269",
+          "exampleItem": "I'll let you know when I get the results.",
+          "intent": "I'll let you know when"
+        },
+        {
+          "id": "c4ccd94c-851e-41e2-99fa-4e8fe0dfce80",
+          "exampleItem": "I'll let you know when I get home.",
+          "intent": "I'll let you know when"
+        },
+        {
+          "id": "b3a46339-00a6-44a2-bb31-a94e4829c748",
+          "exampleItem": "I'll let you know when I have a confirmed date.",
+          "intent": "I'll let you know when"
+        }
+      ]
+    },
+    {
+      "id": "sinto-muito-por-nao-poder-ade3990a-6788-40c3-8f99-341ad998238c",
+      "intention": "I'm sorry I can't...",
+      "description": "Expresses regret about being unable to accept an invitation or fulfill a request.",
+      "pattern": "«I'm sorry I can't» + base verb",
+      "structure": "I'm sorry I can't",
+      "searchTerms": [
+        "i'm sorry i can't",
+        "apologize",
+        "decline politely"
+      ],
+      "tags": [
+        "conversation",
+        "language chunk",
+        "apologize",
+        "decline politely"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])I'm\\s+sorry\\s+I\\s+can't(?![A-Za-z0-9_])"
+      ],
+      "category": "politeness",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "fa609068-df7f-4080-977f-819836b7ebe0",
+          "exampleItem": "I'm sorry I can't come to your birthday party.",
+          "intent": "I'm sorry I can't"
+        },
+        {
+          "id": "7cb100ac-866b-4795-8d2a-cc4ede7b2d1b",
+          "exampleItem": "I'm sorry I can't stay a little longer.",
+          "intent": "I'm sorry I can't"
+        },
+        {
+          "id": "38098d84-38e5-4a6e-83ea-bb55cbd8da17",
+          "exampleItem": "I'm sorry I can't go with you to your appointment.",
+          "intent": "I'm sorry I can't"
+        }
+      ]
+    },
+    {
+      "id": "tenho-que-discordar-06589077-367d-4f51-9267-897822b1cb56",
+      "intention": "I have to disagree...",
+      "description": "Introduces a different opinion. Use “with” to identify the person or idea you disagree with.",
+      "pattern": "«I have to disagree» + with + person or idea",
+      "structure": "I have to disagree",
+      "searchTerms": [
+        "i have to disagree",
+        "express disagreement",
+        "different opinion"
+      ],
+      "tags": [
+        "conversation",
+        "language chunk",
+        "express disagreement",
+        "different opinion"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])I\\s+have\\s+to\\s+disagree(?![A-Za-z0-9_])"
+      ],
+      "category": "opinion",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "1d7cb2a0-e3fc-4a1c-881e-493e16c073ec",
+          "exampleItem": "I have to disagree with you on that point.",
+          "intent": "I have to disagree"
+        },
+        {
+          "id": "bafbcbfe-75a6-40b5-ad92-adb6b305420d",
+          "exampleItem": "I have to disagree with that conclusion.",
+          "intent": "I have to disagree"
+        },
+        {
+          "id": "d75a2f0f-27f3-4333-bb51-aa2e5a843e8d",
+          "exampleItem": "I have to disagree with anyone who says it's too late to learn.",
+          "intent": "I have to disagree"
+        }
+      ]
+    },
+    {
+      "id": "foi-muito-bom-cae1768e-6e48-4ae5-824c-ae7027b344fa",
+      "intention": "It was really nice to...",
+      "description": "Expresses a positive view of an experience that has ended.",
+      "pattern": "«It was really nice to» + base verb",
+      "structure": "It was really nice to",
+      "searchTerms": [
+        "it was really nice to",
+        "past experience",
+        "express satisfaction"
+      ],
+      "tags": [
+        "conversation",
+        "language chunk",
+        "past experience",
+        "express satisfaction"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])It\\s+was\\s+really\\s+nice\\s+to(?![A-Za-z0-9_])"
+      ],
+      "category": "daily-conversation",
+      "related": [],
+      "level": "A2",
+      "examples": [
+        {
+          "id": "7e2c8233-58ae-4955-bd4e-683ebf5118e4",
+          "exampleItem": "It was really nice to meet your family.",
+          "intent": "It was really nice to"
+        },
+        {
+          "id": "77b669c0-4491-498b-9ef7-412cbdd6fded",
+          "exampleItem": "It was really nice to hear your side of the story.",
+          "intent": "It was really nice to"
+        },
+        {
+          "id": "2b5191a3-400c-4ae7-b578-e492219809b8",
+          "exampleItem": "It was really nice to play guitar again after so many years.",
+          "intent": "It was really nice to"
+        }
+      ]
+    },
+    {
+      "id": "tem-sido-otimo-efa7b4d1-7dce-435c-b7a1-ecd398d26ee5",
+      "intention": "It's been great to...",
+      "description": "Expresses satisfaction with an experience that began in the past and continues into the present.",
+      "pattern": "«It's been great to» + base verb",
+      "structure": "It's been great to",
+      "searchTerms": [
+        "it's been great to",
+        "ongoing experience",
+        "express satisfaction"
+      ],
+      "tags": [
+        "conversation",
+        "language chunk",
+        "ongoing experience",
+        "express satisfaction"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])It's\\s+been\\s+great\\s+to(?![A-Za-z0-9_])"
+      ],
+      "category": "daily-conversation",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "f72dcbbf-5f7f-48d6-85a6-b6e90e1253c4",
+          "exampleItem": "It's been great to practice English with you every week.",
+          "intent": "It's been great to"
+        },
+        {
+          "id": "c31b44ca-58d2-486b-b54a-572398dd190c",
+          "exampleItem": "It's been great to work from home.",
+          "intent": "It's been great to"
+        },
+        {
+          "id": "1b35861e-d834-4674-b267-027e559c0e61",
+          "exampleItem": "It's been great to spend more time with my kids.",
+          "intent": "It's been great to"
+        }
+      ]
+    },
+    {
+      "id": "vamos-comer-alguma-coisa-3b3e1a7b-85a3-4268-a709-f1f60c9c2910",
+      "intention": "Let's grab a bite...",
+      "description": "Invites someone to eat and suggests when or where to meet.",
+      "pattern": "«Let's grab a bite» + time or place",
+      "structure": "Let's grab a bite",
+      "searchTerms": [
+        "let's grab a bite",
+        "make an invitation",
+        "go out to eat"
+      ],
+      "tags": [
+        "conversation",
+        "language chunk",
+        "make an invitation",
+        "go out to eat"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Let's\\s+grab\\s+a\\s+bite(?![A-Za-z0-9_])"
+      ],
+      "category": "socializing",
+      "related": [],
+      "level": "A2",
+      "examples": [
+        {
+          "id": "9746277a-b42a-420b-9d78-7e862bf7250e",
+          "exampleItem": "Let's grab a bite after class.",
+          "intent": "Let's grab a bite"
+        },
+        {
+          "id": "0368ff90-344f-4aa1-a6df-10f5bde192ac",
+          "exampleItem": "Let's grab a bite at that bakery on the corner.",
+          "intent": "Let's grab a bite"
+        },
+        {
+          "id": "5d0ab56c-5a23-4e13-bd96-a53a74101ab6",
+          "exampleItem": "Let's grab a bite before we hit the road.",
+          "intent": "Let's grab a bite"
+        }
+      ]
+    },
+    {
+      "id": "nao-faca-nada-que-ad568e54-fecb-45cb-80fa-fbf72f9ec943",
+      "intention": "Don't do anything that...",
+      "description": "Warns someone to avoid an action that could have an unwanted consequence.",
+      "pattern": "«Don't do anything that» + relative clause",
+      "structure": "Don't do anything that",
+      "searchTerms": [
+        "don't do anything that",
+        "give advice",
+        "warn about risks"
+      ],
+      "tags": [
+        "conversation",
+        "language chunk",
+        "give advice",
+        "warn about risks"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Don't\\s+do\\s+anything\\s+that(?![A-Za-z0-9_])"
+      ],
+      "category": "warnings",
+      "related": [],
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a0efc942-82fc-4795-9dd3-b92353996c94",
+          "exampleItem": "Don't do anything that puts your safety at risk.",
+          "intent": "Don't do anything that"
+        },
+        {
+          "id": "ba5c16c4-dc39-4100-b5ab-3eff6c16d8b3",
+          "exampleItem": "Don't do anything that could hurt your team.",
+          "intent": "Don't do anything that"
+        },
+        {
+          "id": "b56ceabe-88fe-4423-91f7-e08dfa51049a",
+          "exampleItem": "Don't do anything that you wouldn't want to explain later.",
+          "intent": "Don't do anything that"
+        }
+      ]
+    },
+    {
+      "id": "como-anda-a-vida-be6e65ac-9177-475d-93a0-767b328f13fb",
+      "intention": "How's life?",
+      "description": "Casually asks how someone has been.",
+      "pattern": "«How's life?»",
+      "structure": "How's life",
+      "searchTerms": [
+        "how's life",
+        "reunion"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "reunion"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])How's\\s+life(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "fe7b9966-d9c7-4ba0-b982-59b85923f621",
+          "exampleItem": "How's life?",
+          "intent": "How's life"
+        },
+        {
+          "id": "17a6cbe9-a814-4fd6-ac0f-12d3a725f726",
+          "exampleItem": "Long time no see! How's life?",
+          "intent": "How's life"
+        },
+        {
+          "id": "381db8bb-cb6f-4b7e-846f-6d932b586450",
+          "exampleItem": "How's life? Are you still living in Rio?",
+          "intent": "How's life"
+        }
+      ]
+    },
+    {
+      "id": "como-vai-o-trabalho-7f3d2dc9-2ff6-47b7-b3bb-484f7203d319",
+      "intention": "How's work?",
+      "description": "Shows interest in someone's working life.",
+      "pattern": "«How's work?»",
+      "structure": "How's work",
+      "searchTerms": [
+        "how's work",
+        "work"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "work"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])How's\\s+work(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "422266d6-5783-4f08-8faa-fe462caeac21",
+          "exampleItem": "How's work?",
+          "intent": "How's work"
+        },
+        {
+          "id": "c92072fb-0aa8-405b-8c9b-fa316359037f",
+          "exampleItem": "You switched teams, right? How's work?",
+          "intent": "How's work"
+        },
+        {
+          "id": "dace1dde-56a3-4809-b391-dbddbd6eac0b",
+          "exampleItem": "How's work? Have you gotten used to the new schedule?",
+          "intent": "How's work"
+        }
+      ]
+    },
+    {
+      "id": "faz-tempo-demais-f6ceefc2-7d5a-4d65-bc66-40d4721824ed",
+      "intention": "It's been way too long!",
+      "description": "Shows that you have missed someone after a long time apart.",
+      "pattern": "«It's been way too long!»",
+      "structure": "It's been way too long",
+      "searchTerms": [
+        "it's been way too long",
+        "reunion"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "reunion"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])It's\\s+been\\s+way\\s+too\\s+long(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "561f77cc-ef6f-4cf1-9aa5-16ae6360b04c",
+          "exampleItem": "It's been way too long!",
+          "intent": "It's been way too long"
+        },
+        {
+          "id": "8562257c-5585-4003-bc1d-c5cb222f1079",
+          "exampleItem": "Two years without seeing each other! It's been way too long!",
+          "intent": "It's been way too long"
+        },
+        {
+          "id": "e2366be3-1aaf-4653-873a-0f9037b19fc2",
+          "exampleItem": "It's been way too long! We need to get together more often.",
+          "intent": "It's been way too long"
+        }
+      ]
+    },
+    {
+      "id": "ei-o-que-voce-vai-fazer-neste-fim-de-semana-ca47e986-0c74-4a1a-a0bb-4d09d6061ff8",
+      "intention": "Hey, what are you doing this weekend?",
+      "description": "Asks about someone's plans before making an invitation.",
+      "pattern": "«Hey, what are you doing this weekend?»",
+      "structure": "Hey, what are you doing this weekend",
+      "searchTerms": [
+        "hey, what are you doing this weekend",
+        "plans"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "plans"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Hey,\\s+what\\s+are\\s+you\\s+doing\\s+this\\s+weekend(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "3d55f78f-dc88-43bc-b58a-9c0a682ad840",
+          "exampleItem": "Hey, what are you doing this weekend?",
+          "intent": "Hey, what are you doing this weekend"
+        },
+        {
+          "id": "a730830a-53c7-4ed5-bd61-131f4790136e",
+          "exampleItem": "I'm thinking about going to the beach. Hey, what are you doing this weekend?",
+          "intent": "Hey, what are you doing this weekend"
+        },
+        {
+          "id": "85c78f52-301c-447a-b311-ca657a7f6db2",
+          "exampleItem": "Hey, what are you doing this weekend? Want to go hiking?",
+          "intent": "Hey, what are you doing this weekend"
+        }
+      ]
+    },
+    {
+      "id": "prazer-em-conhecer-voce-45737a19-b602-49d1-8c61-3d9d72104387",
+      "intention": "Nice to meet you.",
+      "description": "Greets someone when you are first introduced.",
+      "pattern": "«Nice to meet you.»",
+      "structure": "Nice to meet you",
+      "searchTerms": [
+        "nice to meet you",
+        "introduction"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "introduction"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Nice\\s+to\\s+meet\\s+you(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A1",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "1afa53f3-4b11-45c7-b05a-a4c17335a597",
+          "exampleItem": "Nice to meet you.",
+          "intent": "Nice to meet you"
+        },
+        {
+          "id": "3c0fdda3-8078-40d0-a639-42714ce721dd",
+          "exampleItem": "Hi, I'm Júlio. Nice to meet you.",
+          "intent": "Nice to meet you"
+        },
+        {
+          "id": "38251490-e417-4ee1-80bf-3c6b9c7a6522",
+          "exampleItem": "Nice to meet you. Ana has told me a lot about you.",
+          "intent": "Nice to meet you"
+        }
+      ]
+    },
+    {
+      "id": "como-vai-tudo-aeaf8ef9-8832-4b3b-a9b8-ea954ce8a70c",
+      "intention": "How's everything?",
+      "description": "Opens a conversation by asking generally how someone is doing.",
+      "pattern": "«How's everything?»",
+      "structure": "How's everything",
+      "searchTerms": [
+        "how's everything",
+        "greeting"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "greeting"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])How's\\s+everything(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "f9fa8ef6-efd9-46d1-9ae1-1a8d67a7ee10",
+          "exampleItem": "How's everything?",
+          "intent": "How's everything"
+        },
+        {
+          "id": "6ecc701d-0f86-41b9-85df-5818cb96e52e",
+          "exampleItem": "Hi, Bia! How's everything?",
+          "intent": "How's everything"
+        },
+        {
+          "id": "8c7c2974-34ae-4fa0-8201-07beaa0dd062",
+          "exampleItem": "How's everything? Is your family doing well?",
+          "intent": "How's everything"
+        }
+      ]
+    },
+    {
+      "id": "estou-otimo-obrigado-e-voce-59589e45-62e3-47bd-a3d4-155b9faa86ba",
+      "intention": "I'm great, thanks. How about you?",
+      "description": "Responds to a greeting and asks the same question in return.",
+      "pattern": "«I'm great, thanks. How about you?»",
+      "structure": "I'm great, thanks. How about you",
+      "searchTerms": [
+        "i'm great, thanks. how about you",
+        "greeting"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "greeting"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])I'm\\s+great,\\s+thanks\\.\\s+How\\s+about\\s+you(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A1",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "f08efa40-5142-4024-9787-b6d65c363ddb",
+          "exampleItem": "I'm great, thanks. How about you?",
+          "intent": "I'm great, thanks. How about you"
+        },
+        {
+          "id": "3aba591c-cef3-4d65-91f4-e664500f5a49",
+          "exampleItem": "Hi, Carlos! I'm great, thanks. How about you?",
+          "intent": "I'm great, thanks. How about you"
+        },
+        {
+          "id": "0e31f724-82a4-4d7d-9788-d239e7003cd9",
+          "exampleItem": "I'm great, thanks. How about you? How was your trip?",
+          "intent": "I'm great, thanks. How about you"
+        }
+      ]
+    },
+    {
+      "id": "nao-poderia-estar-melhor-ffec4262-5cdf-4f7f-b47e-cf166eeccdb6",
+      "intention": "Couldn't be better!",
+      "description": "Enthusiastically says that everything is going very well.",
+      "pattern": "«Couldn't be better!»",
+      "structure": "Couldn't be better",
+      "searchTerms": [
+        "couldn't be better",
+        "well-being"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "well-being"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Couldn't\\s+be\\s+better(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "c93a279c-3905-4484-bf8d-050a755fa89a",
+          "exampleItem": "Couldn't be better!",
+          "intent": "Couldn't be better"
+        },
+        {
+          "id": "4bf6166a-4099-4e0f-8cdc-f97c4052ee5b",
+          "exampleItem": "I just got some great news. Couldn't be better!",
+          "intent": "Couldn't be better"
+        },
+        {
+          "id": "5c6c87f9-21a7-4b13-8c65-b089c27a1994",
+          "exampleItem": "Couldn't be better! My vacation starts today.",
+          "intent": "Couldn't be better"
+        }
+      ]
+    },
+    {
+      "id": "estou-maravilhosamente-bem-e-voce-c64001e3-246b-427e-a86d-0e4d802ed81a",
+      "intention": "I'm doing fantastic. How about you?",
+      "description": "Responds enthusiastically and asks how the other person is doing.",
+      "pattern": "«I'm doing fantastic. How about you?»",
+      "structure": "I'm doing fantastic. How about you",
+      "searchTerms": [
+        "i'm doing fantastic. how about you",
+        "well-being"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "well-being"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])I'm\\s+doing\\s+fantastic\\.\\s+How\\s+about\\s+you(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "38d3d923-b770-4215-b51e-ac85f47f3747",
+          "exampleItem": "I'm doing fantastic. How about you?",
+          "intent": "I'm doing fantastic. How about you"
+        },
+        {
+          "id": "cbd90e8e-3407-4465-9472-7f30781ccb65",
+          "exampleItem": "It's so good to talk to you! I'm doing fantastic. How about you?",
+          "intent": "I'm doing fantastic. How about you"
+        },
+        {
+          "id": "0cbedb2e-fed6-4f28-af08-c26b10e54522",
+          "exampleItem": "I'm doing fantastic. How about you? How was your day?",
+          "intent": "I'm doing fantastic. How about you"
+        }
+      ]
+    },
+    {
+      "id": "nada-a-reclamar-761a1e28-1ff1-4a3f-8174-545a9792cb7b",
+      "intention": "Can't complain.",
+      "description": "Indicates that things are going well without showing much enthusiasm.",
+      "pattern": "«Can't complain.»",
+      "structure": "Can't complain",
+      "searchTerms": [
+        "can't complain",
+        "well-being"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "well-being"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Can't\\s+complain(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "256c11e0-a2db-410e-85dd-294169e2ac95",
+          "exampleItem": "Can't complain.",
+          "intent": "Can't complain"
+        },
+        {
+          "id": "8e97551f-c215-4f96-b011-646765bc21a4",
+          "exampleItem": "Everything's pretty quiet here. Can't complain.",
+          "intent": "Can't complain"
+        },
+        {
+          "id": "2fb8a379-c7ba-4913-a915-c2f68d5ddcd1",
+          "exampleItem": "Can't complain. Everyone made me feel welcome.",
+          "intent": "Can't complain"
+        }
+      ]
+    },
+    {
+      "id": "na-verdade-nao-estou-muito-bem-a48e0934-ac15-4029-9980-83430998c98f",
+      "intention": "Actually, I'm not doing too well.",
+      "description": "Honestly admits that things are not going well.",
+      "pattern": "«Actually, I'm not doing too well.»",
+      "structure": "Actually, I'm not doing too well",
+      "searchTerms": [
+        "actually, i'm not doing too well",
+        "well-being"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "well-being"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Actually,\\s+I'm\\s+not\\s+doing\\s+too\\s+well(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "dd967a80-0406-4322-a7b5-5c6702749717",
+          "exampleItem": "Actually, I'm not doing too well.",
+          "intent": "Actually, I'm not doing too well"
+        },
+        {
+          "id": "57f1756b-8606-4c30-b62f-abdf87f8e72e",
+          "exampleItem": "Thanks for asking. Actually, I'm not doing too well.",
+          "intent": "Actually, I'm not doing too well"
+        },
+        {
+          "id": "174aef5a-cd80-4df2-84c9-defc15ae9ffa",
+          "exampleItem": "Actually, I'm not doing too well. Can we talk for a bit?",
+          "intent": "Actually, I'm not doing too well"
+        }
+      ]
+    },
+    {
+      "id": "agradeco-muito-por-isso-a3893f03-b0fa-404b-acbd-560b55c44022",
+      "intention": "I really appreciate it.",
+      "description": "Thanks someone for a specific act of kindness or help.",
+      "pattern": "«I really appreciate it.»",
+      "structure": "I really appreciate it",
+      "searchTerms": [
+        "i really appreciate it",
+        "gratitude"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "gratitude"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])I\\s+really\\s+appreciate\\s+it(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "7869b286-cd91-4483-a8e5-5b91f62db79b",
+          "exampleItem": "I really appreciate it.",
+          "intent": "I really appreciate it"
+        },
+        {
+          "id": "ee9d8494-0a80-41e2-b5f0-5cf83041ed37",
+          "exampleItem": "You stayed late to help me. I really appreciate it.",
+          "intent": "I really appreciate it"
+        },
+        {
+          "id": "164fd272-de41-47ab-a521-521c1e5950e5",
+          "exampleItem": "I really appreciate it. It made all the difference.",
+          "intent": "I really appreciate it"
+        }
+      ]
+    },
+    {
+      "id": "sou-muito-grato-f70752f7-20df-4926-9d76-61589810d96c",
+      "intention": "I'm so grateful.",
+      "description": "Emphatically expresses personal gratitude.",
+      "pattern": "«I'm so grateful.»",
+      "structure": "I'm so grateful",
+      "searchTerms": [
+        "i'm so grateful",
+        "gratitude"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "gratitude"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])I'm\\s+so\\s+grateful(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "50685dfc-0e1b-4a54-a9a3-7f777127ceb2",
+          "exampleItem": "I'm so grateful.",
+          "intent": "I'm so grateful"
+        },
+        {
+          "id": "6e0d9e95-0888-402a-ad6b-f25b611ae166",
+          "exampleItem": "You believed in me from the beginning. I'm so grateful.",
+          "intent": "I'm so grateful"
+        },
+        {
+          "id": "0014a7cc-1f06-44ca-8e15-b224771a2483",
+          "exampleItem": "I'm so grateful. I'll never forget what you did for me.",
+          "intent": "I'm so grateful"
+        }
+      ]
+    },
+    {
+      "id": "que-gentileza-da-sua-parte-8e867ac6-5e20-468d-8882-ec76144a3abf",
+      "intention": "That's so kind of you!",
+      "description": "Acknowledges someone's thoughtful gesture.",
+      "pattern": "«That's so kind of you!»",
+      "structure": "That's so kind of you",
+      "searchTerms": [
+        "that's so kind of you",
+        "gratitude"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "gratitude"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])That's\\s+so\\s+kind\\s+of\\s+you(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "01d36864-46e0-4ff3-a2db-580c405f8a9c",
+          "exampleItem": "That's so kind of you!",
+          "intent": "That's so kind of you"
+        },
+        {
+          "id": "420dfb42-6694-4da8-a8ba-0252f2b837ab",
+          "exampleItem": "You saved me a seat? That's so kind of you!",
+          "intent": "That's so kind of you"
+        },
+        {
+          "id": "b57298f2-b224-4b9d-a67b-74394eb7c74f",
+          "exampleItem": "That's so kind of you! I didn't even have to ask.",
+          "intent": "That's so kind of you"
+        }
+      ]
+    },
+    {
+      "id": "voce-e-incrivel-0854c31b-9812-4cdf-bc95-5fafd4f8a244",
+      "intention": "You're amazing!",
+      "description": "Praises someone for something they did or achieved.",
+      "pattern": "«You're amazing!»",
+      "structure": "You're amazing",
+      "searchTerms": [
+        "you're amazing",
+        "praise"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "praise"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])You're\\s+amazing(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "a7db8889-cafe-423b-ad03-bd5788d7e4a4",
+          "exampleItem": "You're amazing!",
+          "intent": "You're amazing"
+        },
+        {
+          "id": "2402b794-a8ba-402f-baee-5d47ca6224ad",
+          "exampleItem": "You finished everything by yourself? You're amazing!",
+          "intent": "You're amazing"
+        },
+        {
+          "id": "39fdb301-eb8e-4efa-8382-41956e94b00e",
+          "exampleItem": "You're amazing! How did you do that so fast?",
+          "intent": "You're amazing"
+        }
+      ]
+    },
+    {
+      "id": "voce-e-demais-665f434b-1a29-402b-afe8-53dcdd90828a",
+      "intention": "You rock!",
+      "description": "Enthusiastically thanks someone for a favor.",
+      "pattern": "«You rock!»",
+      "structure": "You rock",
+      "searchTerms": [
+        "you rock",
+        "praise"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "praise"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])You\\s+rock(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "700b9e70-b825-4514-9ac8-8a158c4678c0",
+          "exampleItem": "You rock!",
+          "intent": "You rock"
+        },
+        {
+          "id": "a3fd2517-f977-4e68-95c2-28c07287bf7c",
+          "exampleItem": "You got the tickets! You rock!",
+          "intent": "You rock"
+        },
+        {
+          "id": "10c47189-43ac-4390-b5a4-8c02d16a9ac4",
+          "exampleItem": "You rock! You made my day.",
+          "intent": "You rock"
+        }
+      ]
+    },
+    {
+      "id": "otimo-te-vejo-la-cf8a188a-b1f7-44b1-b12f-ea821cd78863",
+      "intention": "Great! See you there.",
+      "description": "Confirms that you will attend an arranged meeting.",
+      "pattern": "«Great! See you there.»",
+      "structure": "Great! See you there",
+      "searchTerms": [
+        "great! see you there",
+        "invitation"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "invitation"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Great!\\s+See\\s+you\\s+there(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "bbb63188-8479-47d8-97e2-117710ecdf96",
+          "exampleItem": "Great! See you there.",
+          "intent": "Great! See you there"
+        },
+        {
+          "id": "84053ede-d48c-4a59-9335-b20c5fff0874",
+          "exampleItem": "Eight o'clock at the movie theater entrance? Great! See you there.",
+          "intent": "Great! See you there"
+        },
+        {
+          "id": "cab7d75e-f167-4aba-a617-c923d59a8f65",
+          "exampleItem": "Great! See you there. I'll bring the tickets.",
+          "intent": "Great! See you there"
+        }
+      ]
+    },
+    {
+      "id": "vou-ver-se-consigo-ir-07ebb8e6-5b95-49c1-abc6-13df897a928f",
+      "intention": "I'll see if I can make it.",
+      "description": "Responds to an invitation without confirming attendance.",
+      "pattern": "«I'll see if I can make it.»",
+      "structure": "I'll see if I can make it",
+      "searchTerms": [
+        "i'll see if i can make it",
+        "invitation"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "invitation"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])I'll\\s+see\\s+if\\s+I\\s+can\\s+make\\s+it(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "f644133f-40a3-4af7-a390-f36bce06438d",
+          "exampleItem": "I'll see if I can make it.",
+          "intent": "I'll see if I can make it"
+        },
+        {
+          "id": "e2cc2e1f-d7bd-4c5f-b635-1aaaac4d1b0a",
+          "exampleItem": "I still don't know if I'm working on Saturday. I'll see if I can make it.",
+          "intent": "I'll see if I can make it"
+        },
+        {
+          "id": "e97e94d9-7e2c-42d0-821a-3a9d7b25a511",
+          "exampleItem": "I'll see if I can make it. I'll give you an answer tomorrow.",
+          "intent": "I'll see if I can make it"
+        }
+      ]
+    },
+    {
+      "id": "nao-prometo-nada-mas-vou-conferir-minha-agenda-eb566a0d-e2c0-4710-9d93-b9f209902d08",
+      "intention": "No promises, but I'll check my calendar.",
+      "description": "Offers to check availability without making a commitment.",
+      "pattern": "«No promises, but I'll check my calendar.»",
+      "structure": "No promises, but I'll check my calendar",
+      "searchTerms": [
+        "no promises, but i'll check my calendar",
+        "invitation"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "invitation"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])No\\s+promises,\\s+but\\s+I'll\\s+check\\s+my\\s+calendar(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "B1",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "edce72a8-d904-417d-a6d1-6a08ba6a2d1a",
+          "exampleItem": "No promises, but I'll check my calendar.",
+          "intent": "No promises, but I'll check my calendar"
+        },
+        {
+          "id": "5cfed091-76ef-438e-b08e-129e29c35ad0",
+          "exampleItem": "Thursday night? No promises, but I'll check my calendar.",
+          "intent": "No promises, but I'll check my calendar"
+        },
+        {
+          "id": "6aa465fb-7efb-441a-9ac8-60f4f80113af",
+          "exampleItem": "No promises, but I'll check my calendar. Do you need to know today?",
+          "intent": "No promises, but I'll check my calendar"
+        }
+      ]
+    },
+    {
+      "id": "vou-ter-que-conferir-minha-agenda-primeiro-mas-parece-divertido-04a84e1b-aa47-4b6a-bbd5-3725ea9faa69",
+      "intention": "I'll have to check my calendar first, but it sounds fun.",
+      "description": "Shows interest in an invitation without confirming attendance.",
+      "pattern": "«I'll have to check my calendar first, but it sounds fun.»",
+      "structure": "I'll have to check my calendar first, but it sounds fun",
+      "searchTerms": [
+        "i'll have to check my calendar first, but it sounds fun",
+        "invitation"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "invitation"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])I'll\\s+have\\s+to\\s+check\\s+my\\s+calendar\\s+first,\\s+but\\s+it\\s+sounds\\s+fun(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "B1",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "42c7e5e2-0169-43a4-a9a3-e87c87167034",
+          "exampleItem": "I'll have to check my calendar first, but it sounds fun.",
+          "intent": "I'll have to check my calendar first, but it sounds fun"
+        },
+        {
+          "id": "21d9d0a2-6e72-4583-9aa8-402cf7295485",
+          "exampleItem": "A dance class? I'll have to check my calendar first, but it sounds fun.",
+          "intent": "I'll have to check my calendar first, but it sounds fun"
+        },
+        {
+          "id": "b83bdce5-1e81-46a2-a075-92ccfa5d8a6e",
+          "exampleItem": "I'll have to check my calendar first, but it sounds fun. When do you need an answer?",
+          "intent": "I'll have to check my calendar first, but it sounds fun"
+        }
+      ]
+    },
+    {
+      "id": "te-aviso-quando-tiver-certeza-2d88f4db-d350-4357-ab68-2298a6e25083",
+      "intention": "I'll let you know when I'm sure.",
+      "description": "Promises a response once the uncertainty is resolved.",
+      "pattern": "«I'll let you know when I'm sure.»",
+      "structure": "I'll let you know when I'm sure",
+      "searchTerms": [
+        "i'll let you know when i'm sure",
+        "confirmation"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "confirmation"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])I'll\\s+let\\s+you\\s+know\\s+when\\s+I'm\\s+sure(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "aa120871-2322-443c-b7d9-b4e3e1a290af",
+          "exampleItem": "I'll let you know when I'm sure.",
+          "intent": "I'll let you know when I'm sure"
+        },
+        {
+          "id": "cd125d19-9d6f-4873-977b-74922def954f",
+          "exampleItem": "I'm still waiting for my flight confirmation. I'll let you know when I'm sure.",
+          "intent": "I'll let you know when I'm sure"
+        },
+        {
+          "id": "6bb5ec5a-1377-4432-8533-1547a1306e53",
+          "exampleItem": "I'll let you know when I'm sure. Would tomorrow be okay?",
+          "intent": "I'll let you know when I'm sure"
+        }
+      ]
+    },
+    {
+      "id": "podemos-deixar-para-outra-ocasiao-5ebe5a68-c1da-454b-9368-8b6a3bed3bc0",
+      "intention": "Can I take a rain check?",
+      "description": "Postpones an invitation while showing interest in accepting another time.",
+      "pattern": "«Can I take a rain check?»",
+      "structure": "Can I take a rain check",
+      "searchTerms": [
+        "can i take a rain check",
+        "invitation"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "invitation"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Can\\s+I\\s+take\\s+a\\s+rain\\s+check(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "B1",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "f3b87ede-cb33-4a47-894d-8a27af9c6ba4",
+          "exampleItem": "Can I take a rain check?",
+          "intent": "Can I take a rain check"
+        },
+        {
+          "id": "acf6b15e-5027-4549-b308-19e01dcf2685",
+          "exampleItem": "I can't go out today. Can I take a rain check?",
+          "intent": "Can I take a rain check"
+        },
+        {
+          "id": "4061d802-7b12-4f68-ab4d-8c0603963011",
+          "exampleItem": "Can I take a rain check? I'm free next week.",
+          "intent": "Can I take a rain check"
+        }
+      ]
+    },
+    {
+      "id": "sinto-muito-por-nao-poder-ir-mas-agradeco-pelo-convite-d08f69a0-4a13-44e7-918c-2b533b5a2cde",
+      "intention": "I'm sorry I can't make it, but thanks for the invitation.",
+      "description": "Politely declines an invitation and thanks the person for thinking of you.",
+      "pattern": "«I'm sorry I can't make it, but thanks for the invitation.»",
+      "structure": "I'm sorry I can't make it, but thanks for the invitation",
+      "searchTerms": [
+        "i'm sorry i can't make it, but thanks for the invitation",
+        "invitation"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "invitation"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])I'm\\s+sorry\\s+I\\s+can't\\s+make\\s+it,\\s+but\\s+thanks\\s+for\\s+the\\s+invitation(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "B1",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "e972ab32-8ecb-41f2-8dd3-86be7dc260e1",
+          "exampleItem": "I'm sorry I can't make it, but thanks for the invitation.",
+          "intent": "I'm sorry I can't make it, but thanks for the invitation"
+        },
+        {
+          "id": "a841d083-3f5a-41ef-83df-0609b93ffe9a",
+          "exampleItem": "I already have plans on Sunday. I'm sorry I can't make it, but thanks for the invitation.",
+          "intent": "I'm sorry I can't make it, but thanks for the invitation"
+        },
+        {
+          "id": "8611380d-f482-4c06-95de-12bf798244ce",
+          "exampleItem": "I'm sorry I can't make it, but thanks for the invitation. I hope you have a great party!",
+          "intent": "I'm sorry I can't make it, but thanks for the invitation"
+        }
+      ]
+    },
+    {
+      "id": "onde-eu-estava-mesmo-d2d68b85-8421-4a0e-aea4-4c95ab1f17e0",
+      "intention": "Where was I?",
+      "description": "Returns to your train of thought after a distraction.",
+      "pattern": "«Where was I?»",
+      "structure": "Where was I",
+      "searchTerms": [
+        "where was i",
+        "resuming a conversation"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "resuming a conversation"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Where\\s+was\\s+I(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "8cba94fa-caf0-44fd-9ee7-62107689c345",
+          "exampleItem": "Where was I?",
+          "intent": "Where was I"
+        },
+        {
+          "id": "090c9af4-1a98-4de1-99d7-4466dad8fd1a",
+          "exampleItem": "Okay, I turned my phone off. Where was I?",
+          "intent": "Where was I"
+        },
+        {
+          "id": "faa63d42-cb5b-4c15-8d0c-f326c9cb098e",
+          "exampleItem": "Where was I? Oh, right, the trip!",
+          "intent": "Where was I"
+        }
+      ]
+    },
+    {
+      "id": "desculpe-o-que-voce-estava-dizendo-4deca266-53ae-4049-a81f-bd4798383142",
+      "intention": "Sorry, what were you saying?",
+      "description": "Gives someone the floor again after an interruption.",
+      "pattern": "«Sorry, what were you saying?»",
+      "structure": "Sorry, what were you saying",
+      "searchTerms": [
+        "sorry, what were you saying",
+        "resuming a conversation"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "resuming a conversation"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Sorry,\\s+what\\s+were\\s+you\\s+saying(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "ac1f0681-5666-437e-9c4d-5d89477b7ffc",
+          "exampleItem": "Sorry, what were you saying?",
+          "intent": "Sorry, what were you saying"
+        },
+        {
+          "id": "83957664-6bfa-4cd0-b2aa-ea6ee934e9f7",
+          "exampleItem": "The call dropped. Sorry, what were you saying?",
+          "intent": "Sorry, what were you saying"
+        },
+        {
+          "id": "69b48fa1-9c1f-4c26-be09-50d94ebb3b3a",
+          "exampleItem": "Sorry, what were you saying? I want to hear the rest of the story.",
+          "intent": "Sorry, what were you saying"
+        }
+      ]
+    },
+    {
+      "id": "nao-quero-melindrar-ninguem-8b5db2ca-d2c5-4b7e-ae3f-56cdb9f1473e",
+      "intention": "I don't want to ruffle any feathers.",
+      "description": "Shows that you want to avoid offending or upsetting anyone when discussing a sensitive subject.",
+      "pattern": "«I don't want to ruffle any feathers.»",
+      "structure": "I don't want to ruffle any feathers",
+      "searchTerms": [
+        "i don't want to ruffle any feathers",
+        "diplomacy"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "diplomacy"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])I\\s+don't\\s+want\\s+to\\s+ruffle\\s+any\\s+feathers(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "B1",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "3ec5a1db-3d25-47a7-abbf-1b8e8816fc12",
+          "exampleItem": "I don't want to ruffle any feathers.",
+          "intent": "I don't want to ruffle any feathers"
+        },
+        {
+          "id": "a30cf688-211f-4987-9646-a36c9e7c56b7",
+          "exampleItem": "I need to choose my words carefully. I don't want to ruffle any feathers.",
+          "intent": "I don't want to ruffle any feathers"
+        },
+        {
+          "id": "414bf8d2-db7e-4533-8850-499db50bfc7a",
+          "exampleItem": "I don't want to ruffle any feathers. I just want to understand what happened.",
+          "intent": "I don't want to ruffle any feathers"
+        }
+      ]
+    },
+    {
+      "id": "pare-de-fazer-rodeios-8a2f077a-a7d9-4a8d-9873-4a47f0f24543",
+      "intention": "Stop beating around the bush.",
+      "description": "Directly asks someone to get to the point.",
+      "pattern": "«Stop beating around the bush.»",
+      "structure": "Stop beating around the bush",
+      "searchTerms": [
+        "stop beating around the bush",
+        "directness"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "directness"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Stop\\s+beating\\s+around\\s+the\\s+bush(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "B1",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "ab0b72c6-c0df-4905-9830-77336696ad45",
+          "exampleItem": "Stop beating around the bush.",
+          "intent": "Stop beating around the bush"
+        },
+        {
+          "id": "991a1399-0c7f-49b0-b773-80b54dce9e62",
+          "exampleItem": "I get the background already. Stop beating around the bush.",
+          "intent": "Stop beating around the bush"
+        },
+        {
+          "id": "d5e7846b-81ff-4279-b1b2-5941630c40c8",
+          "exampleItem": "Stop beating around the bush. What really happened?",
+          "intent": "Stop beating around the bush"
+        }
+      ]
+    },
+    {
+      "id": "nao-vamos-fazer-rodeios-72bf8cf9-afdd-4efe-a5de-b95971f1947f",
+      "intention": "Let's not beat around the bush.",
+      "description": "Suggests getting straight to the point.",
+      "pattern": "«Let's not beat around the bush.»",
+      "structure": "Let's not beat around the bush",
+      "searchTerms": [
+        "let's not beat around the bush",
+        "directness"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "directness"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Let's\\s+not\\s+beat\\s+around\\s+the\\s+bush(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "B1",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "f6002cc4-edf2-46cb-b1de-a57be0f242ab",
+          "exampleItem": "Let's not beat around the bush.",
+          "intent": "Let's not beat around the bush"
+        },
+        {
+          "id": "47184e66-c6d6-4473-a02a-918162be12c7",
+          "exampleItem": "We don't have much time. Let's not beat around the bush.",
+          "intent": "Let's not beat around the bush"
+        },
+        {
+          "id": "f425386b-17b1-44bb-836b-a04650da7b44",
+          "exampleItem": "Let's not beat around the bush. We need to talk about costs.",
+          "intent": "Let's not beat around the bush"
+        }
+      ]
+    },
+    {
+      "id": "exatamente-37974a19-7702-4e95-be4a-85a8886bb039",
+      "intention": "Exactly!",
+      "description": "Confirms that someone understood exactly what you meant.",
+      "pattern": "«Exactly!»",
+      "structure": "Exactly",
+      "searchTerms": [
+        "exactly",
+        "agreement"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "agreement"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Exactly(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "4acabb42-76aa-4b2b-987e-1d5e80400059",
+          "exampleItem": "Exactly!",
+          "intent": "Exactly"
+        },
+        {
+          "id": "1535fe10-fe1e-4b8f-8500-675ee1ae1b41",
+          "exampleItem": "You understood it perfectly. Exactly!",
+          "intent": "Exactly"
+        },
+        {
+          "id": "48acdcb4-652b-400a-8ddf-becd6a4ef0de",
+          "exampleItem": "Exactly! That's what I meant.",
+          "intent": "Exactly"
+        }
+      ]
+    },
+    {
+      "id": "com-toda-a-certeza-1ab8663c-9914-468e-9e57-0794d497402a",
+      "intention": "Absolutely!",
+      "description": "Responds affirmatively and with strong conviction.",
+      "pattern": "«Absolutely!»",
+      "structure": "Absolutely",
+      "searchTerms": [
+        "absolutely",
+        "agreement"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "agreement"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Absolutely(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "c1ca3d34-dbbc-4b77-a4eb-231e8a1e7661",
+          "exampleItem": "Absolutely!",
+          "intent": "Absolutely"
+        },
+        {
+          "id": "599b3e55-f5f2-4cbb-b924-9bab1946d3e7",
+          "exampleItem": "Would I do it all again? Absolutely!",
+          "intent": "Absolutely"
+        },
+        {
+          "id": "a4bc1bd2-b5e0-4f71-b5e5-41095a0877f6",
+          "exampleItem": "Absolutely! You can count on me.",
+          "intent": "Absolutely"
+        }
+      ]
+    },
+    {
+      "id": "isso-e-tao-verdade-bc1eea45-fa97-4e9e-90cb-84a31db0c115",
+      "intention": "That's so true!",
+      "description": "Agrees with an observation that also reflects your experience.",
+      "pattern": "«That's so true!»",
+      "structure": "That's so true",
+      "searchTerms": [
+        "that's so true",
+        "agreement"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "agreement"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])That's\\s+so\\s+true(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "4a053247-bd1a-483a-97b8-bd13a6bf6fbb",
+          "exampleItem": "That's so true!",
+          "intent": "That's so true"
+        },
+        {
+          "id": "246c514f-3879-4ef9-9519-8baa98d03846",
+          "exampleItem": "Practice really does make a difference. That's so true!",
+          "intent": "That's so true"
+        },
+        {
+          "id": "ef2c83c7-1259-48d2-bdf4-69907703f4fa",
+          "exampleItem": "That's so true! It happened to me yesterday.",
+          "intent": "That's so true"
+        }
+      ]
+    },
+    {
+      "id": "cem-por-cento-cedf88a9-bb42-4445-b6e4-da6cd0fc5969",
+      "intention": "One hundred percent!",
+      "description": "Expresses total agreement in an informal conversation.",
+      "pattern": "«One hundred percent!»",
+      "structure": "One hundred percent",
+      "searchTerms": [
+        "one hundred percent",
+        "agreement"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "agreement"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])One\\s+hundred\\s+percent(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "1ca33962-735d-4857-a8f1-06ed485ae016",
+          "exampleItem": "One hundred percent!",
+          "intent": "One hundred percent"
+        },
+        {
+          "id": "0f8b76ff-7b9c-49ba-a6bc-33f9ee7b3f13",
+          "exampleItem": "Do I agree? One hundred percent!",
+          "intent": "One hundred percent"
+        },
+        {
+          "id": "4ced97a3-c283-4951-b248-dd695fa50d9f",
+          "exampleItem": "One hundred percent! That's exactly what I think.",
+          "intent": "One hundred percent"
+        }
+      ]
+    },
+    {
+      "id": "sim-2a537fed-6f13-4c95-86e1-5200a60492b4",
+      "intention": "Yep!",
+      "description": "Gives a brief, informal affirmative answer.",
+      "pattern": "«Yep!»",
+      "structure": "Yep",
+      "searchTerms": [
+        "yep",
+        "confirmation"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "confirmation"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Yep(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A1",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "87913501-9acf-418f-bc5d-6caaa94e9e91",
+          "exampleItem": "Yep!",
+          "intent": "Yep"
+        },
+        {
+          "id": "1633f9ef-5b1a-4185-bbbe-92f7664405e3",
+          "exampleItem": "You want to know if I'm going? Yep!",
+          "intent": "Yep"
+        },
+        {
+          "id": "118879ea-0a93-4960-b270-a40efc01b9a5",
+          "exampleItem": "Yep! I'm ready.",
+          "intent": "Yep"
+        }
+      ]
+    },
+    {
+      "id": "com-certeza-b999cc5e-7298-4807-8d05-4d2517d843c5",
+      "intention": "For sure!",
+      "description": "Naturally confirms something in an informal conversation.",
+      "pattern": "«For sure!»",
+      "structure": "For sure",
+      "searchTerms": [
+        "for sure",
+        "confirmation"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "confirmation"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])For\\s+sure(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "7b8eed37-1c61-4124-8556-5c51ac53336c",
+          "exampleItem": "For sure!",
+          "intent": "For sure"
+        },
+        {
+          "id": "9c715d93-80e7-4f4f-9ce1-11d0de831079",
+          "exampleItem": "Leave it to me. For sure!",
+          "intent": "For sure"
+        },
+        {
+          "id": "3d31ff24-8eec-47f2-94ba-c5a942f27394",
+          "exampleItem": "For sure! See you tomorrow.",
+          "intent": "For sure"
+        }
+      ]
+    },
+    {
+      "id": "entendo-isso-78faef10-e885-43b6-9660-1fd5557a860f",
+      "intention": "I get that.",
+      "description": "Shows that you understand someone's reaction without necessarily agreeing.",
+      "pattern": "«I get that.»",
+      "structure": "I get that",
+      "searchTerms": [
+        "i get that",
+        "understanding"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "understanding"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])I\\s+get\\s+that(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "aeae7679-f6d9-42b5-bf55-5f4a78f45132",
+          "exampleItem": "I get that.",
+          "intent": "I get that"
+        },
+        {
+          "id": "d392864c-1f57-4177-8d1d-6eb8ca883211",
+          "exampleItem": "You need some time. I get that.",
+          "intent": "I get that"
+        },
+        {
+          "id": "bf788281-3ddc-438b-ac7a-fd5eadfa7ba0",
+          "exampleItem": "I get that. I've been through something similar.",
+          "intent": "I get that"
+        }
+      ]
+    },
+    {
+      "id": "eu-vejo-isso-de-uma-forma-um-pouco-diferente-86fa7bc6-104c-4256-b725-128ee3ca922c",
+      "intention": "I see it a little differently.",
+      "description": "Introduces another point of view without directly confronting the other person.",
+      "pattern": "«I see it a little differently.»",
+      "structure": "I see it a little differently",
+      "searchTerms": [
+        "i see it a little differently",
+        "disagreement"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "disagreement"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])I\\s+see\\s+it\\s+a\\s+little\\s+differently(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "B1",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "1b38c30b-e2ee-40db-9502-be3e32e23fdc",
+          "exampleItem": "I see it a little differently.",
+          "intent": "I see it a little differently"
+        },
+        {
+          "id": "e6d49744-bb88-496d-b8a7-b6eff70f81ac",
+          "exampleItem": "I understand your argument. I see it a little differently.",
+          "intent": "I see it a little differently"
+        },
+        {
+          "id": "4c8b0ca6-abdf-453c-8f75-2ec2c3b6a167",
+          "exampleItem": "I see it a little differently. Can I explain why?",
+          "intent": "I see it a little differently"
+        }
+      ]
+    },
+    {
+      "id": "com-todo-o-respeito-tenho-que-discordar-7f8f124d-0ebd-4f4a-8f69-69790bef518d",
+      "intention": "With all due respect, I have to disagree.",
+      "description": "Expresses firm but polite disagreement.",
+      "pattern": "«With all due respect, I have to disagree.»",
+      "structure": "With all due respect, I have to disagree",
+      "searchTerms": [
+        "with all due respect, i have to disagree",
+        "disagreement"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "disagreement"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])With\\s+all\\s+due\\s+respect,\\s+I\\s+have\\s+to\\s+disagree(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "B1",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "2c1f6437-a421-47aa-a508-bfbf1e4d8a39",
+          "exampleItem": "With all due respect, I have to disagree.",
+          "intent": "With all due respect, I have to disagree"
+        },
+        {
+          "id": "5c91e787-0d10-4b85-bc52-233d44fc2b00",
+          "exampleItem": "I read the entire report. With all due respect, I have to disagree.",
+          "intent": "With all due respect, I have to disagree"
+        },
+        {
+          "id": "0a8eb104-fb83-4474-a16b-bab0c0afa988",
+          "exampleItem": "With all due respect, I have to disagree. The data tells a different story.",
+          "intent": "With all due respect, I have to disagree"
+        }
+      ]
+    },
+    {
+      "id": "tenho-um-compromisso-66feea0a-e1be-4615-b72f-062f7db81f78",
+      "intention": "I have an appointment.",
+      "description": "Explains why you need to leave.",
+      "pattern": "«I have an appointment.»",
+      "structure": "I have an appointment",
+      "searchTerms": [
+        "i have an appointment",
+        "farewell"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "farewell"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])I\\s+have\\s+an\\s+appointment(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "f1a53f2e-da7d-4c66-bbed-f400570c76ed",
+          "exampleItem": "I have an appointment.",
+          "intent": "I have an appointment"
+        },
+        {
+          "id": "14d5b44e-7de8-480b-b53c-06727624a592",
+          "exampleItem": "I need to go now. I have an appointment.",
+          "intent": "I have an appointment"
+        },
+        {
+          "id": "5e59f120-0799-44bc-b82e-7df5234ca37d",
+          "exampleItem": "I have an appointment. Can we pick this up tomorrow?",
+          "intent": "I have an appointment"
+        }
+      ]
+    },
+    {
+      "id": "bom-e-melhor-eu-ir-indo-df1a905d-d6c3-4a91-841f-7cdeb5d49f55",
+      "intention": "Well, I'd better get going.",
+      "description": "Prepares to end a conversation in an informal tone.",
+      "pattern": "«Well, I'd better get going.»",
+      "structure": "Well, I'd better get going",
+      "searchTerms": [
+        "well, i'd better get going",
+        "farewell"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "farewell"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Well,\\s+I'd\\s+better\\s+get\\s+going(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "7ab71ab9-9531-41b1-88c6-ba2816b97561",
+          "exampleItem": "Well, I'd better get going.",
+          "intent": "Well, I'd better get going"
+        },
+        {
+          "id": "7584f377-b59d-4deb-b3a1-b76586a018df",
+          "exampleItem": "It's getting late. Well, I'd better get going.",
+          "intent": "Well, I'd better get going"
+        },
+        {
+          "id": "9c17f4ef-d370-4778-a58c-d70492096f3e",
+          "exampleItem": "Well, I'd better get going. I still have to catch the bus.",
+          "intent": "Well, I'd better get going"
+        }
+      ]
+    },
+    {
+      "id": "preciso-estar-em-outro-lugar-desculpe-7c742927-106d-4cce-8cbd-a1f52177afda",
+      "intention": "I have to be somewhere else. Sorry!",
+      "description": "Apologizes for having to leave for another commitment.",
+      "pattern": "«I have to be somewhere else. Sorry!»",
+      "structure": "I have to be somewhere else. Sorry",
+      "searchTerms": [
+        "i have to be somewhere else. sorry",
+        "farewell"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "farewell"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])I\\s+have\\s+to\\s+be\\s+somewhere\\s+else\\.\\s+Sorry(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "c99e3470-bed9-4052-8c2d-2180ee060313",
+          "exampleItem": "I have to be somewhere else. Sorry!",
+          "intent": "I have to be somewhere else. Sorry"
+        },
+        {
+          "id": "50d28149-f7d0-41bc-85f9-379ece8efce0",
+          "exampleItem": "I wish I could stay a little longer. I have to be somewhere else. Sorry!",
+          "intent": "I have to be somewhere else. Sorry"
+        },
+        {
+          "id": "364b165c-51bf-43aa-b6e0-97ccba5523b7",
+          "exampleItem": "I have to be somewhere else. Sorry! I'll call you later.",
+          "intent": "I have to be somewhere else. Sorry"
+        }
+      ]
+    },
+    {
+      "id": "foi-muito-bom-te-ver-8146fe2d-8fde-49ac-abb6-3c2ee0646c23",
+      "intention": "It was really good to see you.",
+      "description": "Shows that you enjoyed seeing someone again.",
+      "pattern": "«It was really good to see you.»",
+      "structure": "It was really good to see you",
+      "searchTerms": [
+        "it was really good to see you",
+        "farewell"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "farewell"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])It\\s+was\\s+really\\s+good\\s+to\\s+see\\s+you(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "14dda5d5-ded6-4936-977e-a54dabf82515",
+          "exampleItem": "It was really good to see you.",
+          "intent": "It was really good to see you"
+        },
+        {
+          "id": "51572ded-632f-40df-b660-5e8fa59f7bb6",
+          "exampleItem": "What a surprise running into you here! It was really good to see you.",
+          "intent": "It was really good to see you"
+        },
+        {
+          "id": "17ffb718-b9b7-4559-be41-c809ff71db20",
+          "exampleItem": "It was really good to see you. Let's get coffee again sometime.",
+          "intent": "It was really good to see you"
+        }
+      ]
+    },
+    {
+      "id": "foi-otimo-colocar-o-papo-em-dia-7051f342-d8a5-4390-9294-67101bddbedb",
+      "intention": "It was great catching up.",
+      "description": "Says that you enjoyed exchanging news after some time apart.",
+      "pattern": "«It was great catching up.»",
+      "structure": "It was great catching up",
+      "searchTerms": [
+        "it was great catching up",
+        "reunion"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "reunion"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])It\\s+was\\s+great\\s+catching\\s+up(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "B1",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "e847fb71-0b35-437c-9805-595fe181f599",
+          "exampleItem": "It was great catching up.",
+          "intent": "It was great catching up"
+        },
+        {
+          "id": "3ec7a28c-2a89-4140-bd20-33adbbfb6e38",
+          "exampleItem": "The afternoon flew by. It was great catching up.",
+          "intent": "It was great catching up"
+        },
+        {
+          "id": "f04f5869-de5a-429e-8cf8-31d14e80f0d7",
+          "exampleItem": "It was great catching up. Let's not wait another year!",
+          "intent": "It was great catching up"
+        }
+      ]
+    },
+    {
+      "id": "foi-muito-bom-conversar-com-voce-053a9b16-32c2-4d9c-8ab5-5161087f207f",
+      "intention": "It was really nice talking to you.",
+      "description": "Warmly brings a conversation to a close.",
+      "pattern": "«It was really nice talking to you.»",
+      "structure": "It was really nice talking to you",
+      "searchTerms": [
+        "it was really nice talking to you",
+        "farewell",
+        "well, it was really nice talking to you"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "farewell"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])It\\s+was\\s+really\\s+nice\\s+talking\\s+to\\s+you(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "6e823c57-38ca-4b25-8fe1-fa02a2ae2720",
+          "exampleItem": "It was really nice talking to you.",
+          "intent": "It was really nice talking to you"
+        },
+        {
+          "id": "3fe19316-0b22-4599-938e-958701951a0c",
+          "exampleItem": "Thanks for listening. It was really nice talking to you.",
+          "intent": "It was really nice talking to you"
+        },
+        {
+          "id": "73a0c28e-8c87-41ae-90b2-b0d6e04fe5fc",
+          "exampleItem": "It was really nice talking to you. I hope we get to talk again.",
+          "intent": "It was really nice talking to you"
+        }
+      ]
+    },
+    {
+      "id": "vamos-comer-alguma-coisa-juntos-em-breve-5a86e536-6a27-4bf7-a1d1-39f3d34d97dc",
+      "intention": "Let's grab a bite together soon.",
+      "description": "Suggests an informal meal together without setting a date.",
+      "pattern": "«Let's grab a bite together soon.»",
+      "structure": "Let's grab a bite together soon",
+      "searchTerms": [
+        "let's grab a bite together soon",
+        "invitation"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "invitation"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Let's\\s+grab\\s+a\\s+bite\\s+together\\s+soon(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "662b4e64-4544-4e1a-82c4-c2da48c0673e",
+          "exampleItem": "Let's grab a bite together soon.",
+          "intent": "Let's grab a bite together soon"
+        },
+        {
+          "id": "804d9880-d549-45ed-830b-ec41e107b319",
+          "exampleItem": "There's a new café nearby. Let's grab a bite together soon.",
+          "intent": "Let's grab a bite together soon"
+        },
+        {
+          "id": "abc44372-8569-483c-9ec4-1899b8cdaaa5",
+          "exampleItem": "Let's grab a bite together soon. How about Friday?",
+          "intent": "Let's grab a bite together soon"
+        }
+      ]
+    },
+    {
+      "id": "vamos-sair-para-beber-alguma-coisa-de-novo-em-breve-2d7b8060-5b03-4d1f-b83c-b4046135df20",
+      "intention": "Let's go out for drinks again soon.",
+      "description": "Suggests meeting again to have a drink together.",
+      "pattern": "«Let's go out for drinks again soon.»",
+      "structure": "Let's go out for drinks again soon",
+      "searchTerms": [
+        "let's go out for drinks again soon",
+        "invitation"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "invitation"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Let's\\s+go\\s+out\\s+for\\s+drinks\\s+again\\s+soon(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "f92c5888-9794-44e3-a9ed-f68ec7dae170",
+          "exampleItem": "Let's go out for drinks again soon.",
+          "intent": "Let's go out for drinks again soon"
+        },
+        {
+          "id": "421c007f-e6d3-42b2-a6d4-5feac865f0a0",
+          "exampleItem": "I liked that little bar. Let's go out for drinks again soon.",
+          "intent": "Let's go out for drinks again soon"
+        },
+        {
+          "id": "48df7b5b-88dd-45e6-ae80-006fad4a216b",
+          "exampleItem": "Let's go out for drinks again soon. I'll invite Ana this time.",
+          "intent": "Let's go out for drinks again soon"
+        }
+      ]
+    },
+    {
+      "id": "vamos-sair-juntos-de-novo-em-breve-1c48d7d0-15da-4f31-8eac-e15e682c5b31",
+      "intention": "Let's hang out again soon.",
+      "description": "Suggests another informal get-together with friends.",
+      "pattern": "«Let's hang out again soon.»",
+      "structure": "Let's hang out again soon",
+      "searchTerms": [
+        "let's hang out again soon",
+        "invitation"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "invitation"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Let's\\s+hang\\s+out\\s+again\\s+soon(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "b1b9f5bd-85d7-4eeb-8e93-561f15c3cf68",
+          "exampleItem": "Let's hang out again soon.",
+          "intent": "Let's hang out again soon"
+        },
+        {
+          "id": "c105fce2-61df-4dc0-b7ea-8f1299c5c907",
+          "exampleItem": "I loved our outing. Let's hang out again soon.",
+          "intent": "Let's hang out again soon"
+        },
+        {
+          "id": "b48d4c54-81d5-4a10-81c0-82ec29e6c690",
+          "exampleItem": "Let's hang out again soon. We could invite the rest of the group.",
+          "intent": "Let's hang out again soon"
+        }
+      ]
+    },
+    {
+      "id": "a-gente-se-fala-mais-tarde-2aa01ec7-9a9d-429c-93c3-e62d2b61328d",
+      "intention": "Talk to you later.",
+      "description": "Ends a conversation with the intention of talking again later.",
+      "pattern": "«Talk to you later.»",
+      "structure": "Talk to you later",
+      "searchTerms": [
+        "talk to you later",
+        "farewell"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "farewell"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Talk\\s+to\\s+you\\s+later(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "60f312b4-b51c-4e45-9ad0-98e88a4097e9",
+          "exampleItem": "Talk to you later.",
+          "intent": "Talk to you later"
+        },
+        {
+          "id": "1f956204-993b-4a49-93b3-9de850d317de",
+          "exampleItem": "I'm about to join a meeting. Talk to you later.",
+          "intent": "Talk to you later"
+        },
+        {
+          "id": "4ca974ad-b763-4351-8afa-46b010271380",
+          "exampleItem": "Talk to you later. I'll call you after dinner.",
+          "intent": "Talk to you later"
+        }
+      ]
+    },
+    {
+      "id": "tchau-730b3cc6-8e6d-4c20-bc81-2118eb4d6841",
+      "intention": "Bye!",
+      "description": "Says goodbye briefly and informally.",
+      "pattern": "«Bye!»",
+      "structure": "Bye",
+      "searchTerms": [
+        "bye",
+        "farewell"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "farewell"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Bye(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A1",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "ddc8ece4-0f76-432f-80e5-879e1e40c39f",
+          "exampleItem": "Bye!",
+          "intent": "Bye"
+        },
+        {
+          "id": "f7acddea-e507-424a-8ec0-ba9dc08f4434",
+          "exampleItem": "See you tomorrow! Bye!",
+          "intent": "Bye"
+        },
+        {
+          "id": "ae5efe31-1444-430b-a72f-ab30a836914b",
+          "exampleItem": "Bye! Have a good trip!",
+          "intent": "Bye"
+        }
+      ]
+    },
+    {
+      "id": "valeu-9a02a688-888a-4062-ae45-928a686b4c42",
+      "intention": "See ya!",
+      "description": "Uses a friendly, informal farewell with people you know.",
+      "pattern": "«See ya!»",
+      "structure": "See ya",
+      "searchTerms": [
+        "see ya",
+        "farewell"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "farewell"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])See\\s+ya(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "36c46c1a-049c-4479-9b5e-8c091f15bccc",
+          "exampleItem": "See ya!",
+          "intent": "See ya"
+        },
+        {
+          "id": "89a18697-785f-46e8-998d-48a61282bb5a",
+          "exampleItem": "See you on Monday. See ya!",
+          "intent": "See ya"
+        },
+        {
+          "id": "efadb845-6f22-4169-b5bc-b2a7ac93c00f",
+          "exampleItem": "See ya! Until next time!",
+          "intent": "See ya"
+        }
+      ]
+    },
+    {
+      "id": "tenha-um-otimo-dia-b949349c-2401-4ee4-b604-278757700d92",
+      "intention": "Have a great day!",
+      "description": "Wishes someone a pleasant rest of the day.",
+      "pattern": "«Have a great day!»",
+      "structure": "Have a great day",
+      "searchTerms": [
+        "have a great day",
+        "farewell"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "farewell"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Have\\s+a\\s+great\\s+day(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A1",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "d232258f-c931-4c69-9a22-696c3fc3e3ef",
+          "exampleItem": "Have a great day!",
+          "intent": "Have a great day"
+        },
+        {
+          "id": "748c45a1-f163-431b-a26d-ea85723deadb",
+          "exampleItem": "Thanks for stopping by. Have a great day!",
+          "intent": "Have a great day"
+        },
+        {
+          "id": "29af43b2-9854-45e9-95d3-69a6f6b1d39a",
+          "exampleItem": "Have a great day! It was a pleasure helping you.",
+          "intent": "Have a great day"
+        }
+      ]
+    },
+    {
+      "id": "ate-breve-4c1fe091-2ff8-40d7-9b08-125ecd4fdae1",
+      "intention": "See you soon!",
+      "description": "Says goodbye while expressing the expectation of meeting again soon.",
+      "pattern": "«See you soon!»",
+      "structure": "See you soon",
+      "searchTerms": [
+        "see you soon",
+        "farewell"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "farewell"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])See\\s+you\\s+soon(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "8ac3a6dd-37f6-4c68-be25-978d440a7a19",
+          "exampleItem": "See you soon!",
+          "intent": "See you soon"
+        },
+        {
+          "id": "265b203c-036a-4398-8e37-1968a500643c",
+          "exampleItem": "I loved your visit. See you soon!",
+          "intent": "See you soon"
+        },
+        {
+          "id": "68059ced-54a8-4d86-8359-f68aa86b7537",
+          "exampleItem": "See you soon! See you in the next class.",
+          "intent": "See you soon"
+        }
+      ]
+    },
+    {
+      "id": "espero-te-ver-de-novo-em-breve-d1336d28-5775-49d3-bb21-c35f2372758d",
+      "intention": "Hope to see you again soon!",
+      "description": "Expresses a wish to see someone again without setting a date.",
+      "pattern": "«Hope to see you again soon!»",
+      "structure": "Hope to see you again soon",
+      "searchTerms": [
+        "hope to see you again soon",
+        "farewell"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "farewell"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Hope\\s+to\\s+see\\s+you\\s+again\\s+soon(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "f53489c2-f9bc-4d48-b644-0b2089777367",
+          "exampleItem": "Hope to see you again soon!",
+          "intent": "Hope to see you again soon"
+        },
+        {
+          "id": "ee2fce92-de9f-4358-9d5f-0a8112ac3dc6",
+          "exampleItem": "That was a lovely surprise. Hope to see you again soon!",
+          "intent": "Hope to see you again soon"
+        },
+        {
+          "id": "12c8fc2f-1cde-4fc9-8531-4b9d4b8bf544",
+          "exampleItem": "Hope to see you again soon! Let me know when you're back in town.",
+          "intent": "Hope to see you again soon"
+        }
+      ]
+    },
+    {
+      "id": "nao-se-meta-em-encrenca-49c1275e-a690-4d03-bfd3-c71d60cf29eb",
+      "intention": "Stay out of trouble!",
+      "description": "Says goodbye to someone close with a lighthearted warning.",
+      "pattern": "«Stay out of trouble!»",
+      "structure": "Stay out of trouble",
+      "searchTerms": [
+        "stay out of trouble",
+        "joking"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "joking"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Stay\\s+out\\s+of\\s+trouble(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "A2",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "5a0a9235-9b52-4e0b-839f-fb64302d3999",
+          "exampleItem": "Stay out of trouble!",
+          "intent": "Stay out of trouble"
+        },
+        {
+          "id": "a89a2a06-2b15-4508-a738-49ef18d6200f",
+          "exampleItem": "Have fun on your trip! Stay out of trouble!",
+          "intent": "Stay out of trouble"
+        },
+        {
+          "id": "d3534e23-42f6-4d62-8552-d77edf271fe8",
+          "exampleItem": "Stay out of trouble! And keep in touch!",
+          "intent": "Stay out of trouble"
+        }
+      ]
+    },
+    {
+      "id": "nao-faca-nada-que-eu-nao-faria-297bba4c-3051-44d8-a707-00e28ed7d663",
+      "intention": "Don't do anything I wouldn't do!",
+      "description": "Jokingly tells a friend to behave when saying goodbye.",
+      "pattern": "«Don't do anything I wouldn't do!»",
+      "structure": "Don't do anything I wouldn't do",
+      "searchTerms": [
+        "don't do anything i wouldn't do",
+        "joking"
+      ],
+      "tags": [
+        "language chunk",
+        "ready to use",
+        "spoken English",
+        "joking"
+      ],
+      "validationPatterns": [
+        "(?<![A-Za-z0-9_])Don't\\s+do\\s+anything\\s+I\\s+wouldn't\\s+do(?![A-Za-z0-9_])"
+      ],
+      "category": "chunk",
+      "related": [],
+      "level": "B1",
+      "allowLanguageChunkPractice": true,
+      "examples": [
+        {
+          "id": "2d5c0325-cf3b-47c6-b7eb-cbbe888d92b6",
+          "exampleItem": "Don't do anything I wouldn't do!",
+          "intent": "Don't do anything I wouldn't do"
+        },
+        {
+          "id": "08109683-b1ae-4695-8133-75fa09b0e405",
+          "exampleItem": "Enjoy the party! Don't do anything I wouldn't do!",
+          "intent": "Don't do anything I wouldn't do"
+        },
+        {
+          "id": "131b376f-7aee-44d1-bbe0-06ad935f1c7d",
+          "exampleItem": "Don't do anything I wouldn't do! Tell me all about it tomorrow.",
+          "intent": "Don't do anything I wouldn't do"
         }
       ]
     }
