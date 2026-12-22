@@ -125,6 +125,10 @@ export function SmallTalkPage({ onRecord, onStudyState, onWalkingChange, deepLin
     ? topics.filter(entry => pendingTopicIds.includes(entry.id))
     : pendingTopicsOnly ? [] : topics, [topics, pendingTopicsOnly, pendingTopicIds]);
   const groupTopics = useMemo(() => selectableTopics.filter(t => group.ids.includes(t.id)), [selectableTopics, group.ids]);
+  const selectedChips = useMemo(() => {
+    const byId = new Map(groupTopics.map(t => [t.id, t] as const));
+    return Array.from(new Set(group.ids)).flatMap(id => byId.get(id) ?? []);
+  }, [group.ids, groupTopics]);
   const requestedGroup = groupMode ? groupTopics : null;
   const topicId = groupMode ? ALL_TOPICS : singleTopicId;
   const allTopicsSelected = topicId === ALL_TOPICS;
@@ -1331,6 +1335,18 @@ export function SmallTalkPage({ onRecord, onStudyState, onWalkingChange, deepLin
         <summary style={{ cursor: 'pointer', paddingBlock: '0.75rem' }}>
           <strong aria-live="polite">Tópicos selecionados ({groupTopics.length}) · {loading || (!groupReady && !error) ? 'Carregando…' : walkItems.length + ' perguntas'}</strong>
         </summary>
+        {selectedChips.length > 0 && (
+          <div className="small-talk-selected-chips" role="group" aria-label="Tópicos selecionados">
+            {selectedChips.map(t => {
+              const name = topicDisplayName(t.sourceTitle);
+              return <span key={t.id}>
+                {name}
+                <button type="button" aria-label={`Remover ${name}`}
+                  onClick={() => changeGroup(true, group.ids.filter(id => id !== t.id))}>×</button>
+              </span>;
+            })}
+          </div>
+        )}
         <label>Pesquisar tópico<input type="search" value={groupQuery} onChange={e => setGroupQuery(e.target.value)} placeholder="Digite o nome do tópico" /></label>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBlock: '0.75rem' }}>
           <button type="button" className="secondary-button" disabled={!selectableTopics.length} onClick={() => changeGroup(true, selectableTopics.map(t => t.id))}>Selecionar todos</button>
