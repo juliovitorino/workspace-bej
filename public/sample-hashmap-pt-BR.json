@@ -2,11 +2,11 @@
   "metadata": {
     "name": "Mental Hashmap",
     "version": "1.0.0",
-    "updatedAt": "2026-10-14",
+    "updatedAt": "2026-12-22",
     "language": "pt-BR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1351,
+    "totalIntentions": 1357,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -59421,6 +59421,252 @@
           "id": "5425242a-b44a-4d3d-b2ef-3de5e15f5081",
           "exampleItem": "Antes de jogar essa camiseta fora, veja se dá pra usar como pano de chão.",
           "intent": "jogar essa camiseta fora"
+        }
+      ]
+    },
+    {
+      "id": "odeio-dizer-nao-mas-2f5724c5-0702-45c1-b23a-c0b57fc0d109",
+      "intention": "Odeio dizer não, mas...",
+      "pattern": "«Odeio dizer não, mas» + motivo da recusa",
+      "description": "Suaviza uma recusa quando você gostaria de atender a um pedido ou aceitar um convite.",
+      "category": "politeness",
+      "searchTerms": [
+        "odeio dizer não, mas",
+        "recusar um convite",
+        "recusa educada"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Odeio\\s+dizer\\s+não,?\\s+mas(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversação",
+        "bloco-de-linguagem",
+        "recusar-um-convite",
+        "recusa-educada"
+      ],
+      "related": [],
+      "structure": "Odeio dizer não, mas",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "7e9ac199-3e99-4cba-88c9-180f97921080",
+          "exampleItem": "Odeio dizer não, mas hoje não posso ficar até mais tarde.",
+          "intent": "Odeio dizer não, mas"
+        },
+        {
+          "id": "036e58ea-d455-40bd-bf8e-55b5e02d0607",
+          "exampleItem": "Odeio dizer não, mas já tenho planos para sábado.",
+          "intent": "Odeio dizer não, mas"
+        },
+        {
+          "id": "1af30e27-3b46-4f65-a310-902a5f92be23",
+          "exampleItem": "Odeio dizer não, mas dessa vez não vou poder te ajudar.",
+          "intent": "Odeio dizer não, mas"
+        }
+      ]
+    },
+    {
+      "id": "eu-detestaria-perder-isso-mas-47511bfe-6ed4-4b5a-bed1-cb57624af258",
+      "intention": "Eu detestaria perder isso, mas...",
+      "pattern": "«Eu detestaria perder isso, mas» + impedimento",
+      "description": "Mostra que você quer participar de um evento, mesmo que algo possa impedir sua presença.",
+      "category": "politeness",
+      "searchTerms": [
+        "eu detestaria perder isso, mas",
+        "recusar um convite",
+        "lamentar uma ausência"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Eu\\s+detestaria\\s+perder\\s+isso,?\\s+mas(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversação",
+        "bloco-de-linguagem",
+        "recusar-um-convite",
+        "lamentar-uma-ausencia"
+      ],
+      "related": [],
+      "structure": "Eu detestaria perder isso, mas",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "992876b2-cae4-4fb5-a97c-ee6306035e5c",
+          "exampleItem": "Eu detestaria perder isso, mas talvez eu tenha que trabalhar no domingo.",
+          "intent": "Eu detestaria perder isso, mas"
+        },
+        {
+          "id": "fc32ebd0-5254-4719-9f78-4313e214f39d",
+          "exampleItem": "Eu detestaria perder isso, mas meu voo só chega às dez.",
+          "intent": "Eu detestaria perder isso, mas"
+        },
+        {
+          "id": "cb7c50c9-6061-48f8-adee-9c3910eab407",
+          "exampleItem": "Eu detestaria perder isso, mas ainda não consegui alguém para ficar com as crianças.",
+          "intent": "Eu detestaria perder isso, mas"
+        }
+      ]
+    },
+    {
+      "id": "posso-so-acrescentar-78e95256-19ae-4aa9-92ee-df896dfee136",
+      "intention": "Posso só acrescentar...?",
+      "pattern": "«Posso só acrescentar» + detalhe em forma de pergunta",
+      "description": "Pede a palavra com delicadeza para contribuir com uma informação.",
+      "category": "turn-taking",
+      "searchTerms": [
+        "posso só acrescentar",
+        "pedir a palavra",
+        "interromper com educação"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Posso\\s+só\\s+acrescentar(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversação",
+        "bloco-de-linguagem",
+        "pedir-a-palavra",
+        "interromper-com-educacao"
+      ],
+      "related": [],
+      "structure": "Posso só acrescentar",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "eaaed46b-f314-4ff8-bbf2-42a511ed5ef4",
+          "exampleItem": "Posso só acrescentar uma coisa?",
+          "intent": "Posso só acrescentar"
+        },
+        {
+          "id": "4b25d34e-c43a-4126-b8dc-4801244b4732",
+          "exampleItem": "Posso só acrescentar um detalhe antes de você continuar?",
+          "intent": "Posso só acrescentar"
+        },
+        {
+          "id": "7289584a-88c7-4756-8e33-f886d76b301e",
+          "exampleItem": "Posso só acrescentar que a entrada é gratuita?",
+          "intent": "Posso só acrescentar"
+        }
+      ]
+    },
+    {
+      "id": "como-eu-estava-dizendo-629c5bab-f5f6-4d1b-9e9e-9ea0ef81d40d",
+      "intention": "Como eu estava dizendo...",
+      "pattern": "«Como eu estava dizendo» + retomada da ideia",
+      "description": "Retoma o que você estava falando antes de uma interrupção ou mudança de assunto.",
+      "category": "turn-taking",
+      "searchTerms": [
+        "como eu estava dizendo",
+        "retomar a conversa",
+        "voltar ao assunto"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Como\\s+eu\\s+estava\\s+dizendo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversação",
+        "bloco-de-linguagem",
+        "retomar-a-conversa",
+        "voltar-ao-assunto"
+      ],
+      "related": [],
+      "structure": "Como eu estava dizendo",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "81d01e91-edc1-4057-8e0f-19842fe5f464",
+          "exampleItem": "Como eu estava dizendo, a gente se conheceu numa sala de conversação.",
+          "intent": "Como eu estava dizendo"
+        },
+        {
+          "id": "3c88e49b-18fb-44c1-9829-7929319881ff",
+          "exampleItem": "Como eu estava dizendo, o problema só aparece no celular.",
+          "intent": "Como eu estava dizendo"
+        },
+        {
+          "id": "6be63165-b0fd-4254-8cff-ae4ef67fb180",
+          "exampleItem": "Como eu estava dizendo, ainda dá tempo de pegar o último ônibus.",
+          "intent": "Como eu estava dizendo"
+        }
+      ]
+    },
+    {
+      "id": "entao-so-para-esclarecer-e0b4844c-c9b5-4e13-b19f-8d086a1bb72e",
+      "intention": "Então, só para esclarecer...",
+      "pattern": "«Então, só para esclarecer» + pergunta de confirmação",
+      "description": "Confirma um detalhe do que a outra pessoa disse para evitar um mal-entendido.",
+      "category": "clarification",
+      "searchTerms": [
+        "então, só para esclarecer",
+        "confirmar um detalhe",
+        "tirar uma dúvida"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Então,?\\s+só\\s+para\\s+esclarecer(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversação",
+        "bloco-de-linguagem",
+        "confirmar-um-detalhe",
+        "tirar-uma-duvida"
+      ],
+      "related": [],
+      "structure": "Então, só para esclarecer",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a16339a1-30e7-47d4-839a-25f34ce2ee7b",
+          "exampleItem": "Então, só para esclarecer, a reunião ficou para sexta?",
+          "intent": "Então, só para esclarecer"
+        },
+        {
+          "id": "fef8644c-b259-4e58-88ad-1a58bbbc50b4",
+          "exampleItem": "Então, só para esclarecer, cada um paga a sua parte?",
+          "intent": "Então, só para esclarecer"
+        },
+        {
+          "id": "fceed49a-3aa0-438c-966d-723957434793",
+          "exampleItem": "Então, só para esclarecer, você quer que eu envie os dois arquivos?",
+          "intent": "Então, só para esclarecer"
+        }
+      ]
+    },
+    {
+      "id": "enfim-tenho-que-538f5fbf-745d-48e1-9ad6-3aa7d024cf3f",
+      "intention": "Enfim, tenho que...",
+      "pattern": "«Enfim, tenho que» + verbo no infinitivo + complemento",
+      "description": "Sinaliza que a conversa está chegando ao fim e apresenta o motivo da despedida.",
+      "category": "conversation-connectors",
+      "searchTerms": [
+        "enfim, tenho que",
+        "encerrar a conversa",
+        "despedida"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Enfim,?\\s+tenho\\s+que(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "conversação",
+        "bloco-de-linguagem",
+        "encerrar-a-conversa",
+        "despedida"
+      ],
+      "related": [],
+      "structure": "Enfim, tenho que",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "e439923a-0051-4519-978d-26bb6c8ab616",
+          "exampleItem": "Enfim, tenho que voltar ao trabalho.",
+          "intent": "Enfim, tenho que"
+        },
+        {
+          "id": "6a4e08c6-03f2-4f46-9c9c-8afe3adafc59",
+          "exampleItem": "Enfim, tenho que sair agora para não perder o ônibus.",
+          "intent": "Enfim, tenho que"
+        },
+        {
+          "id": "d484647f-e28e-4ead-83eb-54896154c8af",
+          "exampleItem": "Enfim, tenho que ir dormir porque amanhã acordo cedo.",
+          "intent": "Enfim, tenho que"
         }
       ]
     }
