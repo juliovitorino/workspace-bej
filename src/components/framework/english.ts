@@ -1,3 +1,4 @@
+import nlp from "compromise/two";
 export type Framework = "Simplified" | "Full";
 type Status = "valid" | "pending" | "unknown" | "error" | "hint";
 export type Part = {
@@ -465,6 +466,189 @@ function invertedPerfect(
   };
 }
 
+// Contextual fallback for declarative clauses outside the hand-written verb
+// table. Require a complete subject and predicate; POS tags alone do not
+// establish agreement or the correctness of an arbitrary complement.
+function contextualAnalysis(sentence: string): ClauseResult | undefined {
+  if (sentence.length > 2400 || /[?]/.test(sentence)) return;
+  const tagged: { text: string; tags: string[]; post: string }[] = nlp(sentence)
+    .terms()
+    .json()
+    .map(
+      (entry: { terms: { text: string; tags: string[]; post: string }[] }) =>
+        entry.terms[0],
+    );
+  if (!tagged.length) return;
+  const w = tagged.map((t) => t.text.toLowerCase());
+  const has = (i: number, tag: string) =>
+    tagged[i]?.tags.includes(tag) ?? false;
+  const surface = (a: number, b: number) =>
+    tagged
+      .slice(a, b)
+      .map(
+        (t, j) =>
+          t.text + (a + j + 1 < b && !t.post.includes(",") ? t.post : ""),
+      )
+      .join("")
+      .trim();
+  const parts: Part[] = [];
+  const tenses: string[] = [];
+  const emit = (
+    a: number,
+    b: number,
+    role: string,
+    status: Status = "valid",
+    note?: string,
+  ) => {
+    if (b > a) parts.push({ text: surface(a, b), role, status, note });
+  };
+  const knownVerb = (i: number) => forms.has(w[i]) || nlp(w[i]).has("#Verb");
+  const noun = (i: number) => has(i, "Noun") || has(i, "Pronoun");
+  const phrase = (a: number, b: number) =>
+    b > a &&
+    noun(b - 1) &&
+    w.slice(a, b).every((_, j) => {
+      const k = a + j;
+      return (
+        noun(k) ||
+        [
+          "Determiner",
+          "Adjective",
+          "Adverb",
+          "Value",
+          "Hyphenated",
+          "Preposition",
+          "Possessive",
+        ].some((t) => has(k, t))
+      );
+    });
+  const find = (a: number, b: number, test: (i: number) => boolean) => {
+    for (let i = a; i < b; i++) if (test(i)) return i;
+    return b;
+  };
+  const preposition = (i: number) => has(i, "Preposition") && w[i] !== "that";
+  const prepositional = (a: number, b: number) => {
+    while (a < b) {
+      if (!preposition(a)) return false;
+      const next = find(a + 1, b, preposition);
+      if (!phrase(a + 1, next)) return false;
+      emit(a, next, "Prepositional phrase");
+      a = next;
+    }
+    return true;
+  };
+  const parse = (a: number, b: number, depth: number): boolean => {
+    if (depth >= 12 || a >= b) return false;
+    const comma = find(a, b, (i) => tagged[i].post.includes(","));
+    if (comma < b) {
+      if (!preposition(a)) return false;
+      const p = find(
+        a + 1,
+        comma + 1,
+        (i) =>
+          has(i, "Verb") &&
+          (has(i, "Gerund") || has(i, "PastTense") || has(i, "Participle")),
+      );
+      if (!phrase(a + 1, p)) return false;
+      emit(a, a + 1, "Preposition");
+      emit(a + 1, p, "Object of preposition");
+      if (p <= comma) {
+        emit(p, p + 1, "Participial modifier");
+        if (!prepositional(p + 1, comma + 1)) return false;
+      }
+      return parse(comma + 1, b, depth + 1);
+    }
+    const v = find(a, b, (i) => has(i, "Verb") && !has(i, "Gerund"));
+    if (v === b || !phrase(a, v)) return false;
+    emit(a, v, "Subject");
+    let i = v;
+    const isModal = modal.has(w[i]);
+    if (isModal) {
+      emit(i, i + 1, "Modal");
+      i++;
+      while (i < b && has(i, "Adverb")) {
+        emit(i, i + 1, "Adverb");
+        i++;
+      }
+      if (i >= b || !has(i, "Verb") || auxiliary(w[i])) return false;
+      const base = forms.get(w[i])?.[0];
+      const valid = base ? base === w[i] : has(i, "Infinitive") && knownVerb(i);
+      emit(
+        i,
+        i + 1,
+        "Main verb",
+        valid ? "valid" : base ? "error" : "unknown",
+        !valid && base ? "Use a forma base → " + base : undefined,
+      );
+      tenses.push("Modal + infinitive");
+    } else {
+      if (auxiliary(w[i]) && !be.has(w[i])) return false;
+      const past = has(i, "PastTense") || ["was", "were"].includes(w[i]);
+      if (!past && !has(i, "PresentTense") && !be.has(w[i])) return false;
+      if (!knownVerb(i) && !be.has(w[i])) return false;
+      const linking = has(i + 1, "Adjective") || be.has(w[i]);
+      const plural = has(v - 1, "Plural");
+      const singular = has(v - 1, "Singular") && !has(v - 1, "Pronoun");
+      const simpleSubject = !w.slice(a, v).some((_, j) => preposition(a + j));
+      const pronoun = has(v - 1, "Pronoun") ? w[v - 1] : "";
+      const agreementSubject =
+        pronoun ||
+        (simpleSubject ? (plural ? "they" : singular ? "it" : "") : "");
+      const expected =
+        be.has(w[i]) && agreementSubject
+          ? agree(w[i], agreementSubject)
+          : !past && agreementSubject
+            ? (forms.get(w[i])?.[Number(third.has(agreementSubject))] ?? w[i])
+            : w[i];
+      emit(
+        i,
+        i + 1,
+        linking ? "Linking verb" : "Main verb",
+        expected === w[i] ? "valid" : "error",
+        expected === w[i] ? undefined : "Concordância → " + expected,
+      );
+      tenses.push(past ? "Past Simple" : "Present Simple");
+    }
+    i++;
+    const that = find(
+      i,
+      b,
+      (j) => w[j] === "that" && find(j + 1, b, (k) => has(k, "Verb")) < b,
+    );
+    if (i < that && has(i, "Adjective")) {
+      emit(i, i + 1, "Subject complement");
+      i++;
+    }
+    while (i < that && has(i, "Adverb")) {
+      emit(i, i + 1, "Adverb");
+      i++;
+    }
+    if (i < that && !preposition(i)) {
+      const end = find(i, that, preposition);
+      if (!phrase(i, end)) return false;
+      emit(i, end, "Direct object");
+      i = end;
+    }
+    if (!prepositional(i, that)) return false;
+    if (that === b) return true;
+    emit(that, that + 1, "Subordinating conjunction");
+    return parse(that + 1, b, depth + 1);
+  };
+  if (!parse(0, w.length, 0)) return;
+  if (w.some((word) => word === "not" || word.endsWith("n't"))) return;
+  const normalize = (s: string) => s.replace(/[,\s.!]/g, "");
+  if (normalize(parts.map((p) => p.text).join(" ")) !== normalize(sentence))
+    return;
+  return {
+    parts,
+    tense: tenses.join(" · "),
+    kind:
+      tenses.length > 1
+        ? "Complex affirmative sentence"
+        : "Affirmative sentence",
+  };
+}
+
 export function analyzeEnglish(text: string, mode: FrameworkMode = "Auto") {
   return (text.match(/[^.!?\n]+[.!?]*/g) ?? [])
     .filter((s) => s.trim())
@@ -473,7 +657,31 @@ export function analyzeEnglish(text: string, mode: FrameworkMode = "Auto") {
         mode === "Auto"
           ? selectFramework(sentence)
           : { framework: mode, reason: undefined };
-      return { framework, reason, ...clause(sentence, framework) };
+      const result = clause(sentence, framework);
+      if (
+        result.parts.some(
+          (p) => p.status === "unknown" || p.role === "Unclassified",
+        ) &&
+        !result.parts.some((p) => p.status === "error") &&
+        !/^had\b/i.test(sentence.trim())
+      ) {
+        const context = contextualAnalysis(sentence);
+        if (context) {
+          const complex = context.parts.some(
+            (p) =>
+              p.role === "Participial modifier" ||
+              p.role === "Subordinating conjunction",
+          );
+          if (mode === "Auto" && complex)
+            return {
+              framework: "Full" as const,
+              reason: "Estrutura de orações",
+              ...context,
+            };
+          return { framework, reason, ...context };
+        }
+      }
+      return { framework, reason, ...result };
     });
 }
 
@@ -483,7 +691,7 @@ function clause(
   depth = 0,
 ): ClauseResult {
   const full = framework === "Full";
-  const tokens = sentence.match(/[\p{L}\d]+(?:['’][\p{L}]+)*|,/gu) ?? [];
+  const tokens = sentence.match(/[\p{L}\d]+(?:['’-][\p{L}]+)*|,/gu) ?? [];
   const w = tokens.map((t) => t.toLowerCase().replaceAll("’", "'"));
   const parts: Part[] = [];
   if (full) {

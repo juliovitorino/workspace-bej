@@ -253,3 +253,67 @@ test("Recursive Full: typing, editing and depth limit", () => {
     "I want " + "to try ".repeat(40) + "to read",
   );
 });
+
+const evidence =
+  "Despite the overwhelming evidence pointing to an imminent failure, the committee remained steadfast in its conviction that a last-minute breakthrough would inevitably materialize.";
+test("Context: participial phrase, linking verb and embedded modal", () => {
+  const [r] = analyzeEnglish(evidence);
+  assert.equal(r.framework, "Full");
+  assert.equal(r.tense, "Past Simple · Modal + infinitive");
+  assert.equal(r.kind, "Complex affirmative sentence");
+  assert.deepEqual(
+    r.parts.map((p) => p.text),
+    [
+      "Despite",
+      "the overwhelming evidence",
+      "pointing",
+      "to an imminent failure",
+      "the committee",
+      "remained",
+      "steadfast",
+      "in its conviction",
+      "that",
+      "a last-minute breakthrough",
+      "would",
+      "inevitably",
+      "materialize",
+    ],
+  );
+  assert.ok(r.parts.every((p) => p.status === "valid"));
+  assert.equal(r.parts[2].role, "Participial modifier");
+  assert.equal(r.parts[5].role, "Linking verb");
+  assert.equal(r.parts[8].role, "Subordinating conjunction");
+});
+test("Context: different lexical choices and noun subjects", () => {
+  for (const s of [
+    "The scientists believed that the new treatment could eventually succeed.",
+    "Despite the warnings issued by experts, the board insisted that the project would fail.",
+    "The children near the river watched the birds.",
+    "The new device works well.",
+  ]) {
+    const [r] = analyzeEnglish(s);
+    assert.ok(
+      r.parts.every((p) => p.status === "valid"),
+      s,
+    );
+    assert.ok(
+      r.parts.some((p) => p.role === "Subject"),
+      s,
+    );
+  }
+});
+test("Context: retain uncertainty and diagnose agreement", () => {
+  assert.ok(
+    analyzeEnglish("The engineer work here.")[0].parts.some(
+      (p) => p.status === "error",
+    ),
+  );
+  assert.ok(
+    analyzeEnglish(
+      evidence.replace("materialize.", "materialized."),
+    )[0].parts.some((p) => p.status !== "valid"),
+  );
+  assert.ok(
+    analyzeEnglish("I xyz.")[0].parts.some((p) => p.status === "unknown"),
+  );
+});
