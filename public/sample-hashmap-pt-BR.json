@@ -6,7 +6,7 @@
     "language": "pt-BR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1420,
+    "totalIntentions": 1470,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -62251,6 +62251,2104 @@
           "id": "131b376f-7aee-44d1-bbe0-06ad935f1c7d",
           "exampleItem": "Não faça nada que eu não faria! Amanhã você me conta tudo.",
           "intent": "Não faça nada que eu não faria"
+        }
+      ]
+    },
+    {
+      "id": "porra-fuck-a0027eba-1b93-4da4-950d-84277bca055c",
+      "intention": "Porra!",
+      "pattern": "«Porra»",
+      "description": "Reagir de imediato a um susto ou contratempo, sem dirigir a fala a alguém.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "porra",
+        "linguagem vulgar",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Porra(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-vulgar",
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Porra",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "9d86aeb7-f695-4172-9ed6-8b6efd45b296",
+          "exampleItem": "Porra!",
+          "intent": "Porra"
+        },
+        {
+          "id": "ee300be0-b45a-439d-8f8e-a9848d2c3bcb",
+          "exampleItem": "Porra! Perdi o voo!",
+          "intent": "Porra"
+        },
+        {
+          "id": "86318c72-b994-4a8a-9753-3373b230f826",
+          "exampleItem": "Porra! A tela quebrou!",
+          "intent": "Porra"
+        }
+      ]
+    },
+    {
+      "id": "que-porra-e-essa-what-the-fuck-386f1404-6d1c-4fd0-bf5d-c661e601ae20",
+      "intention": "Que porra é essa?",
+      "pattern": "«Que porra é essa»",
+      "description": "Expressar choque ou indignação diante de algo inesperado.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "que porra é essa",
+        "linguagem vulgar",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Que\\s+porra\\s+é\\s+essa(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-vulgar",
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Que porra é essa",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "20851cb4-1ba4-4d0f-b00f-9a8007657b1f",
+          "exampleItem": "Que porra é essa?",
+          "intent": "Que porra é essa"
+        },
+        {
+          "id": "233c7739-a700-45ae-9d59-3fcb327ca45d",
+          "exampleItem": "Que porra é essa? Quem mexeu nas minhas coisas?",
+          "intent": "Que porra é essa"
+        },
+        {
+          "id": "72faf547-7f4c-4916-9a73-5b88c27c8145",
+          "exampleItem": "Que porra é essa? Eu não pedi isso!",
+          "intent": "Que porra é essa"
+        }
+      ]
+    },
+    {
+      "id": "vai-se-foder-fuck-you-b2616f43-87c5-4737-9a6a-43893d54ebc9",
+      "intention": "Vai se foder!",
+      "pattern": "«Vai se foder»",
+      "description": "Atacar diretamente o interlocutor com uma rejeição agressiva.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "vai se foder",
+        "xingamento",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Vai\\s+se\\s+foder(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "xingamento",
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Vai se foder",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "e4269b60-8224-49a7-a097-437dc670cc9a",
+          "exampleItem": "Vai se foder!",
+          "intent": "Vai se foder"
+        },
+        {
+          "id": "8cf4f2ce-a87f-4944-bafb-24b58fffd428",
+          "exampleItem": "Vai se foder! Já chega!",
+          "intent": "Vai se foder"
+        },
+        {
+          "id": "b6d05cbc-5b67-4d3d-82c8-55855999efea",
+          "exampleItem": "Vai se foder! Não quero mais te ver.",
+          "intent": "Vai se foder"
+        }
+      ]
+    },
+    {
+      "id": "fiz-merda-i-fucked-up-f4c1a230-014a-4f0d-b85b-f8ddbef696c5",
+      "intention": "Fiz merda.",
+      "pattern": "«Fiz merda»",
+      "description": "Admitir um erro grave em linguagem bem informal.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "fiz merda",
+        "linguagem vulgar",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Fiz\\s+merda(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-vulgar",
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Fiz merda",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "b44ebaac-12b1-4536-bb2c-84cca7357a38",
+          "exampleItem": "Fiz merda.",
+          "intent": "Fiz merda"
+        },
+        {
+          "id": "cc6b8875-42e1-4ec0-b47e-9a5c682c01e5",
+          "exampleItem": "Fiz merda. Apaguei o arquivo errado.",
+          "intent": "Fiz merda"
+        },
+        {
+          "id": "830c4e1f-5967-4f50-916c-d9185c3c2295",
+          "exampleItem": "Fiz merda. Devia ter ouvido você.",
+          "intent": "Fiz merda"
+        }
+      ]
+    },
+    {
+      "id": "ah-merda-oh-shit-6688f7c2-29ca-45f7-911e-3572a7b2cb14",
+      "intention": "Ah, merda!",
+      "pattern": "«Ah, merda»",
+      "description": "Reagir ao perceber que algo deu errado.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "ah, merda",
+        "linguagem vulgar",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Ah,?\\s+merda(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-vulgar",
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Ah, merda",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "1cef111e-9c0c-4353-8aaa-3794bd37c737",
+          "exampleItem": "Ah, merda!",
+          "intent": "Ah, merda"
+        },
+        {
+          "id": "ceec8116-f3c1-4636-aca6-ca8b36470170",
+          "exampleItem": "Ah, merda! Deixei a chave no carro.",
+          "intent": "Ah, merda"
+        },
+        {
+          "id": "3ad31b95-b420-46ea-83b9-55fac83f5aa4",
+          "exampleItem": "Ah, merda! Era hoje a prova!",
+          "intent": "Ah, merda"
+        }
+      ]
+    },
+    {
+      "id": "arruma-tuas-tralhas-pack-your-shit-6ff1cc10-480f-4863-bad2-537c5c2a6f91",
+      "intention": "Arruma tuas tralhas!",
+      "pattern": "«Arruma tuas tralhas»",
+      "description": "Mandar alguém juntar os próprios pertences em tom grosseiro.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "arruma tuas tralhas",
+        "linguagem vulgar",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Arruma\\s+tuas\\s+tralhas(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-vulgar",
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Arruma tuas tralhas",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "da53d305-9bb1-4880-9e43-885dd92ff808",
+          "exampleItem": "Arruma tuas tralhas!",
+          "intent": "Arruma tuas tralhas"
+        },
+        {
+          "id": "47fb8422-8035-40d1-9478-d6e20fc3d781",
+          "exampleItem": "Arruma tuas tralhas! A gente vai embora agora.",
+          "intent": "Arruma tuas tralhas"
+        },
+        {
+          "id": "01c78e25-8ed6-4a7e-b6ed-1e01f1730b2e",
+          "exampleItem": "Arruma tuas tralhas! O táxi já chegou.",
+          "intent": "Arruma tuas tralhas"
+        }
+      ]
+    },
+    {
+      "id": "conversa-fiada-bullshit-4462512f-e4ea-4244-9196-940a6045f12e",
+      "intention": "Conversa fiada!",
+      "pattern": "«Conversa fiada»",
+      "description": "Rejeitar uma afirmação como mentira. O equivalente americano é mais grosseiro que a tradução.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "conversa fiada",
+        "linguagem vulgar",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Conversa\\s+fiada(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-vulgar",
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Conversa fiada",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "4e27b6ce-5934-420f-a9bc-1bca24b7bbc5",
+          "exampleItem": "Conversa fiada!",
+          "intent": "Conversa fiada"
+        },
+        {
+          "id": "4a85cb3b-8470-4694-b92e-a50df3206dd6",
+          "exampleItem": "Conversa fiada! Eu vi o que aconteceu.",
+          "intent": "Conversa fiada"
+        },
+        {
+          "id": "d3012958-6e15-4039-987f-1e334c892235",
+          "exampleItem": "Conversa fiada! Ninguém acredita nessa desculpa.",
+          "intent": "Conversa fiada"
+        }
+      ]
+    },
+    {
+      "id": "filho-da-puta-motherfucker-e44fc18b-f4b4-438d-afde-80b874dc34c6",
+      "intention": "Filho da puta!",
+      "pattern": "«Filho da puta»",
+      "description": "Insulto pesado de uma só palavra em inglês. O uso brincalhão depende de intimidade e tom.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "filho da puta",
+        "xingamento",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Filho\\s+da\\s+puta(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "xingamento",
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Filho da puta",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "76fe2139-813c-4ec5-a18f-d9d402c759d0",
+          "exampleItem": "Filho da puta!",
+          "intent": "Filho da puta"
+        },
+        {
+          "id": "13e8708c-4ea5-4ec2-add3-252d2c6d3cb9",
+          "exampleItem": "Filho da puta! Ele roubou meu dinheiro!",
+          "intent": "Filho da puta"
+        },
+        {
+          "id": "b813edd4-252f-43e2-8797-3f4bce908718",
+          "exampleItem": "Filho da puta! Ele fez isso de propósito!",
+          "intent": "Filho da puta"
+        }
+      ]
+    },
+    {
+      "id": "que-pessoa-escrota-cunt-f16eea2b-43a1-46e5-a848-d20e337e6485",
+      "intention": "Que pessoa escrota!",
+      "pattern": "«Que pessoa escrota»",
+      "description": "Aproximação de um insulto extremamente ofensivo nos EUA, frequentemente misógino. A tradução suaviza a agressão. Priorize a compreensão.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "que pessoa escrota",
+        "xingamento",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Que\\s+pessoa\\s+escrota(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "xingamento",
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Que pessoa escrota",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "e7c76713-3df9-4749-8e0b-69ed9534595f",
+          "exampleItem": "Que pessoa escrota!",
+          "intent": "Que pessoa escrota"
+        },
+        {
+          "id": "85f78417-42c8-400d-a07b-a8ada09df80b",
+          "exampleItem": "Que pessoa escrota! Humilhou o garçom na frente de todos.",
+          "intent": "Que pessoa escrota"
+        },
+        {
+          "id": "7962de93-175c-47a8-8a7b-64701f3d40ae",
+          "exampleItem": "Que pessoa escrota! Ele riu quando eu caí.",
+          "intent": "Que pessoa escrota"
+        }
+      ]
+    },
+    {
+      "id": "vadia-bitch-48311109-5e57-47a6-a4fb-06298e373dd9",
+      "intention": "Vadia!",
+      "pattern": "«Vadia»",
+      "description": "Insulto depreciativo que pode ter caráter misógino. Evite dirigir a alguém.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "vadia",
+        "xingamento",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Vadia(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "xingamento",
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Vadia",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "a13e7ff3-93ff-413e-ae80-339e282f6b0c",
+          "exampleItem": "Vadia!",
+          "intent": "Vadia"
+        },
+        {
+          "id": "1f66c717-b699-4161-a155-991ea7a3b6e0",
+          "exampleItem": "Ela gritou “Vadia!” na rua.",
+          "intent": "Vadia"
+        },
+        {
+          "id": "ac4aab24-523d-4d46-a87a-240e837a09ad",
+          "exampleItem": "Ele escreveu “Vadia!” no bilhete.",
+          "intent": "Vadia"
+        }
+      ]
+    },
+    {
+      "id": "para-de-reclamar-stop-bitching-798f9d5b-2bce-435e-8933-e86854ba1287",
+      "intention": "Para de reclamar!",
+      "pattern": "«Para de reclamar»",
+      "description": "Mandar alguém parar de se queixar. Em inglês o verbo é grosseiro.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "para de reclamar",
+        "linguagem vulgar",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Para\\s+de\\s+reclamar(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-vulgar",
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Para de reclamar",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "57143c95-480f-4410-aabd-556952b6d681",
+          "exampleItem": "Para de reclamar!",
+          "intent": "Para de reclamar"
+        },
+        {
+          "id": "327d0a02-1fdb-469f-aa35-f9a8eb7bfa55",
+          "exampleItem": "Para de reclamar! Vamos resolver isso.",
+          "intent": "Para de reclamar"
+        },
+        {
+          "id": "622c042f-06e4-4e43-a07e-8ddea8938f27",
+          "exampleItem": "Para de reclamar! Você já repetiu isso três vezes.",
+          "intent": "Para de reclamar"
+        }
+      ]
+    },
+    {
+      "id": "aquela-prova-foi-um-inferno-that-test-was-a-bitch-8456d9cd-947a-4270-8488-00243aa101d8",
+      "intention": "Aquela prova foi um inferno!",
+      "pattern": "«Aquela prova foi um inferno»",
+      "description": "Dizer que uma prova foi muito difícil, sem insultar uma pessoa.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "aquela prova foi um inferno",
+        "linguagem vulgar",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Aquela\\s+prova\\s+foi\\s+um\\s+inferno(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-vulgar",
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Aquela prova foi um inferno",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "2a43c329-592b-4dd3-8481-ae955f646caa",
+          "exampleItem": "Aquela prova foi um inferno!",
+          "intent": "Aquela prova foi um inferno"
+        },
+        {
+          "id": "61ffd673-646f-4f71-953b-c33fce7a3b2b",
+          "exampleItem": "Aquela prova foi um inferno! Não consegui terminar.",
+          "intent": "Aquela prova foi um inferno"
+        },
+        {
+          "id": "7b07840d-bb8f-4d83-9a98-3c1d78aafac2",
+          "exampleItem": "Aquela prova foi um inferno! Até a primeira questão era difícil.",
+          "intent": "Aquela prova foi um inferno"
+        }
+      ]
+    },
+    {
+      "id": "que-babaca-asshole-4dc7d6a0-aef9-4c64-94a4-934be80c447f",
+      "intention": "Que babaca!",
+      "pattern": "«Que babaca»",
+      "description": "Reprovar de modo grosseiro uma atitude egoísta ou desrespeitosa.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "que babaca",
+        "xingamento",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Que\\s+babaca(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "xingamento",
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Que babaca",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "e9233af9-f03a-46ba-bdc8-a92a485c4faa",
+          "exampleItem": "Que babaca!",
+          "intent": "Que babaca"
+        },
+        {
+          "id": "b65ca855-9c2a-47c0-93b0-e96365d79b66",
+          "exampleItem": "Que babaca! Ele furou a fila.",
+          "intent": "Que babaca"
+        },
+        {
+          "id": "27fef37b-3590-47a8-8eaa-2928a230d199",
+          "exampleItem": "Que babaca! Ele fechou meu carro de propósito.",
+          "intent": "Que babaca"
+        }
+      ]
+    },
+    {
+      "id": "que-otario-dick-f62323d5-8dcf-4b67-84a7-c5bb54a3510b",
+      "intention": "Que otário!",
+      "pattern": "«Que otário»",
+      "description": "Insulto vulgar para alguém que age de forma desagradável.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "que otário",
+        "xingamento",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Que\\s+otário(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "xingamento",
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Que otário",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "a3031172-f42a-4608-9b0e-5490b85a391d",
+          "exampleItem": "Que otário!",
+          "intent": "Que otário"
+        },
+        {
+          "id": "09a255b5-6818-43fb-9baa-da916b93122d",
+          "exampleItem": "Que otário! Ele fez piada com o novato.",
+          "intent": "Que otário"
+        },
+        {
+          "id": "200ef1e8-916b-4e16-a6af-8619d7f22281",
+          "exampleItem": "Que otário! Ele escondeu minha mochila.",
+          "intent": "Que otário"
+        }
+      ]
+    },
+    {
+      "id": "seu-idiota-dickhead-ec685f6e-8d98-4178-90a1-381dacd152f6",
+      "intention": "Seu idiota!",
+      "pattern": "«Seu idiota»",
+      "description": "Insultar diretamente alguém por uma atitude estúpida. O termo americano é vulgar.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "seu idiota",
+        "xingamento",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Seu\\s+idiota(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "xingamento",
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Seu idiota",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "ee41fa6a-3e2f-46a5-a13a-9cde5543e6e0",
+          "exampleItem": "Seu idiota!",
+          "intent": "Seu idiota"
+        },
+        {
+          "id": "8ebc20f2-2563-4d1d-8427-d7cabb7d9bbf",
+          "exampleItem": "Seu idiota! Olha por onde anda!",
+          "intent": "Seu idiota"
+        },
+        {
+          "id": "588e17e9-dbaf-42c3-b32d-250c793eaa28",
+          "exampleItem": "Seu idiota! Você quase me derrubou!",
+          "intent": "Seu idiota"
+        }
+      ]
+    },
+    {
+      "id": "seu-canalha-bastard-af8740bd-9941-461a-bdd3-8d36334506cb",
+      "intention": "Seu canalha!",
+      "pattern": "«Seu canalha»",
+      "description": "Condenar alguém por deslealdade ou crueldade.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "seu canalha",
+        "xingamento",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Seu\\s+canalha(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "xingamento",
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Seu canalha",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "5185e55c-c2e5-40c2-83a7-800aa338e01b",
+          "exampleItem": "Seu canalha!",
+          "intent": "Seu canalha"
+        },
+        {
+          "id": "b76b2f4c-96bc-4969-8f2b-328173b0d2e1",
+          "exampleItem": "Seu canalha! Você mentiu pra mim!",
+          "intent": "Seu canalha"
+        },
+        {
+          "id": "3946f144-a28f-4e66-8dd5-981624cd1e7f",
+          "exampleItem": "Seu canalha! Eu confiei em você!",
+          "intent": "Seu canalha"
+        }
+      ]
+    },
+    {
+      "id": "seu-filho-da-puta-son-of-a-bitch-58d81358-69e5-41d0-9136-b85a722728bd",
+      "intention": "Seu filho da puta!",
+      "pattern": "«Seu filho da puta»",
+      "description": "Insulto direto e agressivo que faz referência à mãe da pessoa.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "seu filho da puta",
+        "xingamento",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Seu\\s+filho\\s+da\\s+puta(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "xingamento",
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Seu filho da puta",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "36910d26-873c-49c0-96bf-4bc9b1e9b7db",
+          "exampleItem": "Seu filho da puta!",
+          "intent": "Seu filho da puta"
+        },
+        {
+          "id": "c23deb62-5a19-49df-9dfd-293d55b8e0fe",
+          "exampleItem": "Seu filho da puta! Você me enganou!",
+          "intent": "Seu filho da puta"
+        },
+        {
+          "id": "02966981-31ba-4573-9118-b409affdf299",
+          "exampleItem": "Seu filho da puta! Devolve meu dinheiro!",
+          "intent": "Seu filho da puta"
+        }
+      ]
+    },
+    {
+      "id": "droga-damn-5d217665-078a-47f5-93d6-cd0c59871498",
+      "intention": "Droga!",
+      "pattern": "«Droga»",
+      "description": "Soltar uma exclamação de irritação ao enfrentar um contratempo.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "droga",
+        "linguagem informal",
+        "ênfase"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Droga(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-informal",
+        "bloco-de-linguagem",
+        "pronto-para-uso"
+      ],
+      "related": [],
+      "structure": "Droga",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "0aefccb3-afd9-454c-b003-b33cb071ff03",
+          "exampleItem": "Droga!",
+          "intent": "Droga"
+        },
+        {
+          "id": "86e5d0ba-2223-41d5-b4b9-e0eaa5b8442d",
+          "exampleItem": "Droga! O ônibus já saiu.",
+          "intent": "Droga"
+        },
+        {
+          "id": "aecdd119-16ee-4005-a0c8-4c082199db32",
+          "exampleItem": "Droga! Errei de novo.",
+          "intent": "Droga"
+        }
+      ]
+    },
+    {
+      "id": "droga-esqueci-minhas-chaves-damn-i-forgot-my-keys-1b08913a-eead-4dc3-b908-5e73b40bc1ea",
+      "intention": "Droga, esqueci minhas chaves!",
+      "pattern": "«Droga, esqueci minhas chaves»",
+      "description": "Reagir ao perceber um esquecimento cotidiano.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "droga, esqueci minhas chaves",
+        "linguagem informal",
+        "ênfase"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Droga,?\\s+esqueci\\s+minhas\\s+chaves(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-informal",
+        "bloco-de-linguagem",
+        "pronto-para-uso"
+      ],
+      "related": [],
+      "structure": "Droga, esqueci minhas chaves",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "626999a2-218f-40bd-9af2-26c62574c511",
+          "exampleItem": "Droga, esqueci minhas chaves!",
+          "intent": "Droga, esqueci minhas chaves"
+        },
+        {
+          "id": "462ac531-4721-4cef-8100-f74a10a23c55",
+          "exampleItem": "Droga, esqueci minhas chaves! Vou ter que voltar.",
+          "intent": "Droga, esqueci minhas chaves"
+        },
+        {
+          "id": "e65a2ada-5f16-4e01-b87b-bce75b6f2d4d",
+          "exampleItem": "Droga, esqueci minhas chaves! Você tem uma cópia?",
+          "intent": "Droga, esqueci minhas chaves"
+        }
+      ]
+    },
+    {
+      "id": "esse-cafe-e-bom-pra-caramba-damn-good-coffee-9406c12b-4c1b-4300-bf39-1053aed8ed5b",
+      "intention": "Esse café é bom pra caramba!",
+      "pattern": "«Esse café é bom pra caramba»",
+      "description": "Usar um intensificador informal para elogiar o café.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "esse café é bom pra caramba",
+        "linguagem informal",
+        "ênfase"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Esse\\s+café\\s+é\\s+bom\\s+pra\\s+caramba(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-informal",
+        "bloco-de-linguagem",
+        "pronto-para-uso"
+      ],
+      "related": [],
+      "structure": "Esse café é bom pra caramba",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "7b241282-9071-4111-9fe2-f4c9881bce48",
+          "exampleItem": "Esse café é bom pra caramba!",
+          "intent": "Esse café é bom pra caramba"
+        },
+        {
+          "id": "a3126a2b-e44e-45af-9285-d41788de6b17",
+          "exampleItem": "Esse café é bom pra caramba! Onde você comprou?",
+          "intent": "Esse café é bom pra caramba"
+        },
+        {
+          "id": "8f515c1e-5c31-41ed-a323-d8c493985ee0",
+          "exampleItem": "Esse café é bom pra caramba! Quero mais uma xícara.",
+          "intent": "Esse café é bom pra caramba"
+        }
+      ]
+    },
+    {
+      "id": "que-diabos-e-isso-what-the-hell-7a5fc1c2-5e58-4659-a528-f9380e2d0112",
+      "intention": "Que diabos é isso?",
+      "pattern": "«Que diabos é isso»",
+      "description": "Mostrar espanto com um tom impaciente que pode soar rude.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "que diabos é isso",
+        "linguagem informal",
+        "ênfase"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Que\\s+diabos\\s+é\\s+isso(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-informal",
+        "bloco-de-linguagem",
+        "pronto-para-uso"
+      ],
+      "related": [],
+      "structure": "Que diabos é isso",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "3f383488-6d7f-4fc9-a696-f6c4611d7df6",
+          "exampleItem": "Que diabos é isso?",
+          "intent": "Que diabos é isso"
+        },
+        {
+          "id": "b99c8e55-266b-4f7e-b951-ac94386b88b6",
+          "exampleItem": "Que diabos é isso? Tem algo no meu sapato.",
+          "intent": "Que diabos é isso"
+        },
+        {
+          "id": "6b1bcf9e-6820-41f4-9250-4c4d65f930c2",
+          "exampleItem": "Que diabos é isso? Nunca vi nada parecido.",
+          "intent": "Que diabos é isso"
+        }
+      ]
+    },
+    {
+      "id": "vai-pro-inferno-go-to-hell-e9a48d1f-8ec1-4642-93ec-d8403c40d1d0",
+      "intention": "Vai pro inferno!",
+      "pattern": "«Vai pro inferno»",
+      "description": "Mandar alguém embora de forma hostil.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "vai pro inferno",
+        "xingamento",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Vai\\s+pro\\s+inferno(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "xingamento",
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Vai pro inferno",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "508f141c-2138-4161-b447-2692be684147",
+          "exampleItem": "Vai pro inferno!",
+          "intent": "Vai pro inferno"
+        },
+        {
+          "id": "662fb670-e52f-479a-96e7-8e6406de07df",
+          "exampleItem": "Vai pro inferno! Me deixa em paz!",
+          "intent": "Vai pro inferno"
+        },
+        {
+          "id": "f9898ec7-b166-4339-8a5a-3830f6ad39e3",
+          "exampleItem": "Vai pro inferno! Cansei das suas mentiras.",
+          "intent": "Vai pro inferno"
+        }
+      ]
+    },
+    {
+      "id": "seu-preguicoso-do-caramba-lazy-ass-2c6337b5-bf25-4922-8c78-c67d90843bdb",
+      "intention": "Seu preguiçoso do caramba!",
+      "pattern": "«Seu preguiçoso do caramba»",
+      "description": "Criticar alguém por não fazer esforço. Pode soar humilhante.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "seu preguiçoso do caramba",
+        "xingamento",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Seu\\s+preguiçoso\\s+do\\s+caramba(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "xingamento",
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Seu preguiçoso do caramba",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "9b8d0e05-50d5-4376-bd6d-570d9828de8c",
+          "exampleItem": "Seu preguiçoso do caramba!",
+          "intent": "Seu preguiçoso do caramba"
+        },
+        {
+          "id": "3a6ed569-432e-456e-b76d-2c28f3307c82",
+          "exampleItem": "Seu preguiçoso do caramba! Levanta desse sofá!",
+          "intent": "Seu preguiçoso do caramba"
+        },
+        {
+          "id": "967d12a6-abe5-4ea1-a1e5-49214d443b73",
+          "exampleItem": "Seu preguiçoso do caramba! Faz a sua parte!",
+          "intent": "Seu preguiçoso do caramba"
+        }
+      ]
+    },
+    {
+      "id": "olha-so-o-espertinho-smartass-362893e6-9c1d-460e-9bf9-cc33b88168f7",
+      "intention": "Olha só o espertinho!",
+      "pattern": "«Olha só o espertinho»",
+      "description": "Ironizar quem faz comentários provocadores para parecer inteligente.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "olha só o espertinho",
+        "xingamento",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Olha\\s+só\\s+o\\s+espertinho(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "xingamento",
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Olha só o espertinho",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "f0dc8ad8-bb1e-4e38-b964-d80e855096bc",
+          "exampleItem": "Olha só o espertinho!",
+          "intent": "Olha só o espertinho"
+        },
+        {
+          "id": "cda45e97-8afe-4bc8-92e1-291d6a00f7a6",
+          "exampleItem": "Olha só o espertinho! Tem resposta pra tudo, né?",
+          "intent": "Olha só o espertinho"
+        },
+        {
+          "id": "c90b5119-412e-4793-af19-77b4f2cc20f7",
+          "exampleItem": "Olha só o espertinho! Quero ver você resolver isso.",
+          "intent": "Olha só o espertinho"
+        }
+      ]
+    },
+    {
+      "id": "ela-e-muito-foda-badass-9b4d7124-7f30-4da3-b4d8-a4b0219e7a8d",
+      "intention": "Ela é muito foda!",
+      "pattern": "«Ela é muito foda»",
+      "description": "Elogiar a coragem ou competência de alguém em tom informal.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "ela é muito foda",
+        "linguagem vulgar",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Ela\\s+é\\s+muito\\s+foda(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-vulgar",
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Ela é muito foda",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "3076b018-3bd5-4350-8a52-7510584bb01e",
+          "exampleItem": "Ela é muito foda!",
+          "intent": "Ela é muito foda"
+        },
+        {
+          "id": "d11648f4-ca80-428e-8865-cd4a8ddeb846",
+          "exampleItem": "Ela é muito foda! Ela enfrentou a campeã.",
+          "intent": "Ela é muito foda"
+        },
+        {
+          "id": "4111d3c3-e3fe-48c2-8c81-3e7bbd0de982",
+          "exampleItem": "Ela é muito foda! Ela consertou tudo sozinha.",
+          "intent": "Ela é muito foda"
+        }
+      ]
+    },
+    {
+      "id": "puxa-vida-fudge-dd5648d2-b584-4d58-9e32-b1f44bdf8d10",
+      "intention": "Puxa vida!",
+      "pattern": "«Puxa vida»",
+      "description": "Substituir uma exclamação forte por uma palavra inofensiva ao cometer um erro.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "puxa vida",
+        "expressão suavizada",
+        "alternativa a palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Puxa\\s+vida(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "expressão-suavizada",
+        "bloco-de-linguagem",
+        "pronto-para-uso"
+      ],
+      "related": [],
+      "structure": "Puxa vida",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "cc13cea5-2692-4f12-abe0-329fe3fd0bb5",
+          "exampleItem": "Puxa vida!",
+          "intent": "Puxa vida"
+        },
+        {
+          "id": "f8e47d7c-e130-4dc5-8f08-445e7b87089e",
+          "exampleItem": "Puxa vida! Derramei o suco.",
+          "intent": "Puxa vida"
+        },
+        {
+          "id": "08010867-af61-4c46-b3fd-3d67d3380324",
+          "exampleItem": "Puxa vida! Esqueci a senha de novo.",
+          "intent": "Puxa vida"
+        }
+      ]
+    },
+    {
+      "id": "que-saco-frick-89d4b333-fc76-4150-b767-e9189f1cd2f7",
+      "intention": "Que saco!",
+      "pattern": "«Que saco»",
+      "description": "Expressar irritação com uma versão atenuada de um palavrão forte.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "que saco",
+        "expressão suavizada",
+        "alternativa a palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Que\\s+saco(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "expressão-suavizada",
+        "bloco-de-linguagem",
+        "pronto-para-uso"
+      ],
+      "related": [],
+      "structure": "Que saco",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "cd0e0275-a9d9-42b2-87cd-cc3b65062b4c",
+          "exampleItem": "Que saco!",
+          "intent": "Que saco"
+        },
+        {
+          "id": "bc911d4d-47f5-442c-b8b9-621805785811",
+          "exampleItem": "Que saco! O aplicativo travou.",
+          "intent": "Que saco"
+        },
+        {
+          "id": "b7af4436-8a8b-4278-9acd-90d7aabc93d9",
+          "exampleItem": "Que saco! Lá vem a chuva de novo.",
+          "intent": "Que saco"
+        }
+      ]
+    },
+    {
+      "id": "voce-so-pode-estar-de-brincadeira-comigo-are-you-freaking-kidding-me-1bda6111-d513-4d8b-a538-42d41b842894",
+      "intention": "Você só pode estar de brincadeira comigo!",
+      "pattern": "«Você só pode estar de brincadeira comigo»",
+      "description": "Intensificar uma reação de incredulidade sem usar o palavrão original. O tom ainda pode ser agressivo.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "você só pode estar de brincadeira comigo",
+        "expressão suavizada",
+        "alternativa a palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Você\\s+só\\s+pode\\s+estar\\s+de\\s+brincadeira\\s+comigo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "expressão-suavizada",
+        "bloco-de-linguagem",
+        "pronto-para-uso"
+      ],
+      "related": [],
+      "structure": "Você só pode estar de brincadeira comigo",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "2fde30b1-cdb0-4616-89e7-9fe2da2cff75",
+          "exampleItem": "Você só pode estar de brincadeira comigo!",
+          "intent": "Você só pode estar de brincadeira comigo"
+        },
+        {
+          "id": "25371a79-af4d-4200-b6f0-0cce1a0e5afa",
+          "exampleItem": "Você só pode estar de brincadeira comigo! Outra reunião agora?",
+          "intent": "Você só pode estar de brincadeira comigo"
+        },
+        {
+          "id": "d9ee1036-c670-4691-bf34-a5851114f18c",
+          "exampleItem": "Você só pode estar de brincadeira comigo! Vão cobrar de novo?",
+          "intent": "Você só pode estar de brincadeira comigo"
+        }
+      ]
+    },
+    {
+      "id": "ah-droga-oh-shoot-f27f71c7-b558-4303-b4b4-f1fd3f96442c",
+      "intention": "Ah, droga!",
+      "pattern": "«Ah, droga»",
+      "description": "Reagir a um pequeno erro com uma interjeição suavizada.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "ah, droga",
+        "expressão suavizada",
+        "alternativa a palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Ah,?\\s+droga(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "expressão-suavizada",
+        "bloco-de-linguagem",
+        "pronto-para-uso"
+      ],
+      "related": [],
+      "structure": "Ah, droga",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "10c4a5ed-6e5f-40e9-bb9e-9a04f4e98047",
+          "exampleItem": "Ah, droga!",
+          "intent": "Ah, droga"
+        },
+        {
+          "id": "f359bf80-ff1f-40ce-b2f6-2d8918067072",
+          "exampleItem": "Ah, droga! Perdi a hora.",
+          "intent": "Ah, droga"
+        },
+        {
+          "id": "f3066f17-eda2-48e6-beb0-f4e52dd7b04e",
+          "exampleItem": "Ah, droga! Enviei a mensagem sem o anexo.",
+          "intent": "Ah, droga"
+        }
+      ]
+    },
+    {
+      "id": "ai-caramba-sugar-c979ff5d-7af3-442b-9ae8-0cea699a4f67",
+      "intention": "Ai, caramba!",
+      "pattern": "«Ai, caramba»",
+      "description": "Disfarçar um palavrão ao reagir a um contratempo. Esse uso é menos comum no inglês americano.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "ai, caramba",
+        "expressão suavizada",
+        "alternativa a palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Ai,?\\s+caramba(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "expressão-suavizada",
+        "bloco-de-linguagem",
+        "pronto-para-uso"
+      ],
+      "related": [],
+      "structure": "Ai, caramba",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "9e892470-8f6f-41d4-a916-13d3c91a7404",
+          "exampleItem": "Ai, caramba!",
+          "intent": "Ai, caramba"
+        },
+        {
+          "id": "d7015c53-6ac6-4ea1-a837-f120986dc46e",
+          "exampleItem": "Ai, caramba! Manchei a camisa.",
+          "intent": "Ai, caramba"
+        },
+        {
+          "id": "87df4b51-5805-4eef-9727-08bcef154c1b",
+          "exampleItem": "Ai, caramba! Deixei o bolo queimar.",
+          "intent": "Ai, caramba"
+        }
+      ]
+    },
+    {
+      "id": "que-porcaria-crap-a428edc9-05c2-432b-b8f8-0b53364de050",
+      "intention": "Que porcaria!",
+      "pattern": "«Que porcaria»",
+      "description": "Expressar desagrado com um termo que ainda pode soar grosseiro.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "que porcaria",
+        "linguagem informal",
+        "ênfase"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Que\\s+porcaria(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-informal",
+        "bloco-de-linguagem",
+        "pronto-para-uso"
+      ],
+      "related": [],
+      "structure": "Que porcaria",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "6e34c3fc-a735-4de1-994b-17b2adfacbd8",
+          "exampleItem": "Que porcaria!",
+          "intent": "Que porcaria"
+        },
+        {
+          "id": "b2005fb8-20f7-4aaa-b3e0-c0910e038ba9",
+          "exampleItem": "Que porcaria! Isso já veio quebrado.",
+          "intent": "Que porcaria"
+        },
+        {
+          "id": "4d4118df-8fbf-40bd-97d8-72024751b2af",
+          "exampleItem": "Que porcaria! A tela apagou de novo.",
+          "intent": "Que porcaria"
+        }
+      ]
+    },
+    {
+      "id": "poxa-darn-3adb75ce-6e0b-4565-8e41-13e5275986c6",
+      "intention": "Poxa!",
+      "pattern": "«Poxa»",
+      "description": "Expressar decepção sem usar uma exclamação mais forte.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "poxa",
+        "expressão suavizada",
+        "alternativa a palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Poxa(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "expressão-suavizada",
+        "bloco-de-linguagem",
+        "pronto-para-uso"
+      ],
+      "related": [],
+      "structure": "Poxa",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "c4b84cad-1c17-4b19-b3e4-6d82bcf6df10",
+          "exampleItem": "Poxa!",
+          "intent": "Poxa"
+        },
+        {
+          "id": "6532d783-9883-41ec-b1a1-e96a8ea7d2b8",
+          "exampleItem": "Poxa! Eu queria tanto ir.",
+          "intent": "Poxa"
+        },
+        {
+          "id": "26f522c1-82bb-41bf-9c00-a646d85a27bc",
+          "exampleItem": "Poxa! Acabaram os ingressos.",
+          "intent": "Poxa"
+        }
+      ]
+    },
+    {
+      "id": "mas-que-droga-dang-it-deffc69d-bdb5-45d3-9bba-1612f1614dd8",
+      "intention": "Mas que droga!",
+      "pattern": "«Mas que droga»",
+      "description": "Demonstrar irritação com uma exclamação atenuada.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "mas que droga",
+        "expressão suavizada",
+        "alternativa a palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Mas\\s+que\\s+droga(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "expressão-suavizada",
+        "bloco-de-linguagem",
+        "pronto-para-uso"
+      ],
+      "related": [],
+      "structure": "Mas que droga",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "98999046-f72f-499c-aa3d-26adc29c87ae",
+          "exampleItem": "Mas que droga!",
+          "intent": "Mas que droga"
+        },
+        {
+          "id": "3e6741f1-f8a3-4d51-bf61-9a1260ebcee7",
+          "exampleItem": "Mas que droga! Esqueci de salvar.",
+          "intent": "Mas que droga"
+        },
+        {
+          "id": "68beaf77-052a-4ecd-91af-da49e94afc83",
+          "exampleItem": "Mas que droga! Perdi por um ponto!",
+          "intent": "Mas que droga"
+        }
+      ]
+    },
+    {
+      "id": "que-raios-e-isso-what-the-heck-94db5ec1-1833-467c-9399-9e6e514dca69",
+      "intention": "Que raios é isso?",
+      "pattern": "«Que raios é isso»",
+      "description": "Expressar surpresa com uma alternativa mais branda a uma pergunta ríspida.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "que raios é isso",
+        "expressão suavizada",
+        "alternativa a palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Que\\s+raios\\s+é\\s+isso(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "expressão-suavizada",
+        "bloco-de-linguagem",
+        "pronto-para-uso"
+      ],
+      "related": [],
+      "structure": "Que raios é isso",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "bebe8e53-8f0a-48f3-8f97-9f6cc87a6f8e",
+          "exampleItem": "Que raios é isso?",
+          "intent": "Que raios é isso"
+        },
+        {
+          "id": "905e92ef-e763-45fe-8869-563a22db4efc",
+          "exampleItem": "Que raios é isso? De onde veio esse barulho?",
+          "intent": "Que raios é isso"
+        },
+        {
+          "id": "8ac57880-c90b-4054-ac02-8b60b31dd09d",
+          "exampleItem": "Que raios é isso? Tem algo piscando ali.",
+          "intent": "Que raios é isso"
+        }
+      ]
+    },
+    {
+      "id": "fazer-merda-fuck-up-05fe3242-3e5e-410c-a381-0eda56e26a86",
+      "intention": "Fazer merda...",
+      "pattern": "verbo auxiliar + «fazer merda» + contexto",
+      "description": "Admitir ou prever um erro sério em linguagem grosseira.",
+      "category": "expressions",
+      "searchTerms": [
+        "fazer merda",
+        "linguagem vulgar",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Fazer\\s+merda(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-vulgar",
+        "bloco-de-linguagem",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Fazer merda",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "9c2d15c7-b3db-4204-b4d0-d8628b2ba080",
+          "exampleItem": "Eu posso fazer merda se me apressar.",
+          "intent": "fazer merda"
+        },
+        {
+          "id": "91e74ea3-ce0c-4c7e-af89-df4c44552336",
+          "exampleItem": "Não quero fazer merda de novo.",
+          "intent": "fazer merda"
+        },
+        {
+          "id": "ac22b924-c0e5-4471-9213-bcec7ff6b3c3",
+          "exampleItem": "Tenho medo de fazer merda na entrevista.",
+          "intent": "fazer merda"
+        }
+      ]
+    },
+    {
+      "id": "que-diabos-what-the-hell-982c7f0e-a820-45a2-a170-c926531f14a5",
+      "intention": "Que diabos...",
+      "pattern": "«Que diabos» + oração interrogativa",
+      "description": "Pedir uma explicação com espanto ou irritação.",
+      "category": "expressions",
+      "searchTerms": [
+        "que diabos",
+        "linguagem informal",
+        "ênfase"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Que\\s+diabos(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-informal",
+        "bloco-de-linguagem"
+      ],
+      "related": [],
+      "structure": "Que diabos",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "05a53aa1-b864-4026-b2da-0f327dcf5418",
+          "exampleItem": "Que diabos você está fazendo?",
+          "intent": "Que diabos"
+        },
+        {
+          "id": "0719ffb6-5b94-4600-bacb-090e1cd5e074",
+          "exampleItem": "Que diabos aconteceu aqui?",
+          "intent": "Que diabos"
+        },
+        {
+          "id": "64e3d3df-d286-4f87-bbb8-1a2762f9327b",
+          "exampleItem": "Que diabos ele quis dizer?",
+          "intent": "Que diabos"
+        }
+      ]
+    },
+    {
+      "id": "que-raios-what-the-heck-abf63683-10c7-42f2-a6e7-e8254e5ddacb",
+      "intention": "Que raios...",
+      "pattern": "«Que raios» + oração interrogativa",
+      "description": "Perguntar com surpresa usando uma forma atenuada.",
+      "category": "expressions",
+      "searchTerms": [
+        "que raios",
+        "expressão suavizada",
+        "alternativa a palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Que\\s+raios(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "expressão-suavizada",
+        "bloco-de-linguagem"
+      ],
+      "related": [],
+      "structure": "Que raios",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "c98ad77e-7772-4fa2-927f-3a648605e868",
+          "exampleItem": "Que raios você achou na gaveta?",
+          "intent": "Que raios"
+        },
+        {
+          "id": "c401c5f3-735b-47a5-881a-027ed2a6a14f",
+          "exampleItem": "Que raios está acontecendo lá fora?",
+          "intent": "Que raios"
+        },
+        {
+          "id": "fe1f1c33-d8a9-4cda-bc90-5dc603f83002",
+          "exampleItem": "Que raios eles estão esperando?",
+          "intent": "Que raios"
+        }
+      ]
+    },
+    {
+      "id": "estou-cansado-pra-caralho-de-im-fucking-tired-of-54683d9c-2a06-4256-aea5-6b6e51115f91",
+      "intention": "Estou cansado pra caralho de...",
+      "pattern": "«Estou cansado pra caralho de» + substantivo ou infinitivo",
+      "description": "Expressar exaustão ou irritação extrema com uma situação repetida.",
+      "category": "expressions",
+      "searchTerms": [
+        "estou cansado pra caralho de",
+        "linguagem vulgar",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Estou\\s+cansado\\s+pra\\s+caralho\\s+de(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-vulgar",
+        "bloco-de-linguagem",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Estou cansado pra caralho de",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "07508391-4d02-40ab-82b1-a77c112919ba",
+          "exampleItem": "Estou cansado pra caralho de esperar por uma resposta.",
+          "intent": "Estou cansado pra caralho de"
+        },
+        {
+          "id": "cb71c19b-f4c8-48a6-b729-d798cfc61cf0",
+          "exampleItem": "Estou cansado pra caralho de ouvir essa desculpa.",
+          "intent": "Estou cansado pra caralho de"
+        },
+        {
+          "id": "8106d00f-76da-45bb-b162-b57751dabd44",
+          "exampleItem": "Estou cansado pra caralho de tanta burocracia.",
+          "intent": "Estou cansado pra caralho de"
+        }
+      ]
+    },
+    {
+      "id": "para-de-reclamar-de-stop-bitching-about-75f19c6c-718e-4247-855e-863e745cdfad",
+      "intention": "Para de reclamar de...",
+      "pattern": "«Para de reclamar de» + assunto da reclamação",
+      "description": "Repreender de forma ríspida quem insiste em se queixar de algo.",
+      "category": "expressions",
+      "searchTerms": [
+        "para de reclamar de",
+        "linguagem vulgar",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Para\\s+de\\s+reclamar\\s+de(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-vulgar",
+        "bloco-de-linguagem",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Para de reclamar de",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "9ca6d701-fa55-4a67-bbef-3aeb3ecf4b6e",
+          "exampleItem": "Para de reclamar de tudo.",
+          "intent": "Para de reclamar de"
+        },
+        {
+          "id": "69f58459-6b09-4fa6-9fe6-da209ff68ed2",
+          "exampleItem": "Para de reclamar de mim pelas costas.",
+          "intent": "Para de reclamar de"
+        },
+        {
+          "id": "37580379-d80c-45c5-966e-9589c94e46f7",
+          "exampleItem": "Para de reclamar de coisas tão pequenas.",
+          "intent": "Para de reclamar de"
+        }
+      ]
+    },
+    {
+      "id": "nao-sou-obrigado-a-aguentar-dont-have-to-put-up-with-a379e3db-1e1a-4cb9-b4d6-10cce9de9c2f",
+      "intention": "Não sou obrigado a aguentar...",
+      "pattern": "«Não sou obrigado a aguentar» + situação ou comportamento",
+      "description": "Estabelecer um limite diante de algo inaceitável. A construção não contém palavrão.",
+      "category": "expressions",
+      "searchTerms": [
+        "não sou obrigado a aguentar",
+        "linguagem informal",
+        "ênfase"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Não\\s+sou\\s+obrigado\\s+a\\s+aguentar(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-informal",
+        "bloco-de-linguagem"
+      ],
+      "related": [],
+      "structure": "Não sou obrigado a aguentar",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "c3ba3ca2-e508-4599-84d7-f15e2e5e3579",
+          "exampleItem": "Não sou obrigado a aguentar isso.",
+          "intent": "Não sou obrigado a aguentar"
+        },
+        {
+          "id": "a5e4ad69-5fb3-469f-ad54-31741024df39",
+          "exampleItem": "Não sou obrigado a aguentar seus gritos.",
+          "intent": "Não sou obrigado a aguentar"
+        },
+        {
+          "id": "77758948-ee99-459d-bc43-11c300d70ef1",
+          "exampleItem": "Não sou obrigado a aguentar esse tipo de comentário.",
+          "intent": "Não sou obrigado a aguentar"
+        }
+      ]
+    },
+    {
+      "id": "que-merda-de-what-a-shitty-085596ec-a835-46b4-b519-b689a7baa39d",
+      "intention": "Que merda de...",
+      "pattern": "«Que merda de» + substantivo",
+      "description": "Avaliar algo de maneira muito negativa.",
+      "category": "expressions",
+      "searchTerms": [
+        "que merda de",
+        "linguagem vulgar",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Que\\s+merda\\s+de(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-vulgar",
+        "bloco-de-linguagem",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Que merda de",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "4f754058-8a01-412e-b4ad-6b37b1b7b6db",
+          "exampleItem": "Que merda de dia!",
+          "intent": "Que merda de"
+        },
+        {
+          "id": "981a0f15-0cc6-4915-923b-1e59ea2c8663",
+          "exampleItem": "Que merda de filme!",
+          "intent": "Que merda de"
+        },
+        {
+          "id": "a3ee5dff-dbf6-4159-a8c4-540fc1cee628",
+          "exampleItem": "Que merda de desculpa!",
+          "intent": "Que merda de"
+        }
+      ]
+    },
+    {
+      "id": "que-porra-de-what-the-fuck-8689ca52-5408-45fc-8001-ab002b47cd79",
+      "intention": "Que porra de...",
+      "pattern": "«Que porra de» + substantivo e continuação da pergunta",
+      "description": "Questionar algo com indignação explícita.",
+      "category": "expressions",
+      "searchTerms": [
+        "que porra de",
+        "linguagem vulgar",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Que\\s+porra\\s+de(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-vulgar",
+        "bloco-de-linguagem",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Que porra de",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "5bdad36b-5dd2-4e9b-80c4-0a2b355cdd4f",
+          "exampleItem": "Que porra de barulho é esse?",
+          "intent": "Que porra de"
+        },
+        {
+          "id": "c27ca2a4-de6c-4628-aeeb-f3f58a048101",
+          "exampleItem": "Que porra de lugar é este?",
+          "intent": "Que porra de"
+        },
+        {
+          "id": "a829c286-0ab9-42c5-b8d2-468e1de155ac",
+          "exampleItem": "Que porra de história é essa?",
+          "intent": "Que porra de"
+        }
+      ]
+    },
+    {
+      "id": "quem-diabos-who-the-hell-9dab7e51-d652-4dbe-a670-a7bfa5912724",
+      "intention": "Quem diabos...",
+      "pattern": "«Quem diabos» + continuação da pergunta",
+      "description": "Usar uma pergunta enfática para identificar uma pessoa. Pode soar hostil.",
+      "category": "expressions",
+      "searchTerms": [
+        "quem diabos",
+        "linguagem informal",
+        "ênfase"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Quem\\s+diabos(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-informal",
+        "bloco-de-linguagem"
+      ],
+      "related": [],
+      "structure": "Quem diabos",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a451b5bd-7109-4a6f-94f3-44ab35f4fdf4",
+          "exampleItem": "Quem diabos te contou isso?",
+          "intent": "Quem diabos"
+        },
+        {
+          "id": "db6c4929-a8f0-4fdc-a35c-a1b90ec5bce9",
+          "exampleItem": "Quem diabos deixou a porta aberta?",
+          "intent": "Quem diabos"
+        },
+        {
+          "id": "153639de-3c61-4a33-ac1e-4b208769a9cb",
+          "exampleItem": "Quem diabos inventou essa regra?",
+          "intent": "Quem diabos"
+        }
+      ]
+    },
+    {
+      "id": "quem-caralhos-who-the-fuck-73c9d96d-92e1-4eee-9391-fa8ed70e909e",
+      "intention": "Quem caralhos...",
+      "pattern": "«Quem caralhos» + continuação da pergunta",
+      "description": "Usar uma pergunta muito vulgar para identificar uma pessoa. Pode soar hostil.",
+      "category": "expressions",
+      "searchTerms": [
+        "quem caralhos",
+        "linguagem vulgar",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Quem\\s+caralhos(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-vulgar",
+        "bloco-de-linguagem",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Quem caralhos",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "2c8ad7bf-3794-46b3-930f-d8cfb7e7a891",
+          "exampleItem": "Quem caralhos te contou isso?",
+          "intent": "Quem caralhos"
+        },
+        {
+          "id": "5eaaf901-4bbe-4c1f-802a-a05b5f8285ec",
+          "exampleItem": "Quem caralhos deixou a porta aberta?",
+          "intent": "Quem caralhos"
+        },
+        {
+          "id": "37ee57e6-3746-4718-bdf0-8bbf263a6ae1",
+          "exampleItem": "Quem caralhos inventou essa regra?",
+          "intent": "Quem caralhos"
+        }
+      ]
+    },
+    {
+      "id": "onde-diabos-where-the-hell-f317ad50-afa7-4d17-8e90-fd1f7ea44bad",
+      "intention": "Onde diabos...",
+      "pattern": "«Onde diabos» + continuação da pergunta",
+      "description": "Usar uma pergunta enfática para localizar algo ou alguém. Pode soar hostil.",
+      "category": "expressions",
+      "searchTerms": [
+        "onde diabos",
+        "linguagem informal",
+        "ênfase"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Onde\\s+diabos(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-informal",
+        "bloco-de-linguagem"
+      ],
+      "related": [],
+      "structure": "Onde diabos",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "c92a440b-0eab-42b2-ae96-b405be6b46f3",
+          "exampleItem": "Onde diabos está meu celular?",
+          "intent": "Onde diabos"
+        },
+        {
+          "id": "61523f9e-d6e0-4080-801f-00497e4772be",
+          "exampleItem": "Onde diabos você se meteu?",
+          "intent": "Onde diabos"
+        },
+        {
+          "id": "09fc8aad-6df0-4cad-af5f-cfa1199e23cb",
+          "exampleItem": "Onde diabos eu deixei as chaves?",
+          "intent": "Onde diabos"
+        }
+      ]
+    },
+    {
+      "id": "onde-caralhos-where-the-fuck-7220d727-6e5e-4afa-bdff-402ddad4ef91",
+      "intention": "Onde caralhos...",
+      "pattern": "«Onde caralhos» + continuação da pergunta",
+      "description": "Usar uma pergunta muito vulgar para localizar algo ou alguém. Pode soar hostil.",
+      "category": "expressions",
+      "searchTerms": [
+        "onde caralhos",
+        "linguagem vulgar",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Onde\\s+caralhos(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-vulgar",
+        "bloco-de-linguagem",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Onde caralhos",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "0bddf48c-5ab6-415e-95b0-54ff2572d86a",
+          "exampleItem": "Onde caralhos está meu celular?",
+          "intent": "Onde caralhos"
+        },
+        {
+          "id": "2efe97e5-8efc-4fa7-8393-382ba7fa032f",
+          "exampleItem": "Onde caralhos você se meteu?",
+          "intent": "Onde caralhos"
+        },
+        {
+          "id": "14d6bb89-defe-4503-accb-6a019b64d62c",
+          "exampleItem": "Onde caralhos eu deixei as chaves?",
+          "intent": "Onde caralhos"
+        }
+      ]
+    },
+    {
+      "id": "por-que-diabos-why-the-hell-ade9851c-b628-4202-88e9-4a2f4c11e3c0",
+      "intention": "Por que diabos...",
+      "pattern": "«Por que diabos» + continuação da pergunta",
+      "description": "Usar uma pergunta enfática para questionar um motivo. Pode soar hostil.",
+      "category": "expressions",
+      "searchTerms": [
+        "por que diabos",
+        "linguagem informal",
+        "ênfase"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Por\\s+que\\s+diabos(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-informal",
+        "bloco-de-linguagem"
+      ],
+      "related": [],
+      "structure": "Por que diabos",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "91f859a4-cf30-438d-88bb-354e272753b0",
+          "exampleItem": "Por que diabos você fez isso?",
+          "intent": "Por que diabos"
+        },
+        {
+          "id": "9f500ba8-c393-45c8-a092-27418a601205",
+          "exampleItem": "Por que diabos ninguém me avisou?",
+          "intent": "Por que diabos"
+        },
+        {
+          "id": "9e7d549e-3877-4bff-901e-483198aa4a44",
+          "exampleItem": "Por que diabos a gente ainda está aqui?",
+          "intent": "Por que diabos"
+        }
+      ]
+    },
+    {
+      "id": "por-que-caralhos-why-the-fuck-f78ce099-4d36-436d-afdb-52b7c27f2ecb",
+      "intention": "Por que caralhos...",
+      "pattern": "«Por que caralhos» + continuação da pergunta",
+      "description": "Usar uma pergunta muito vulgar para questionar um motivo. Pode soar hostil.",
+      "category": "expressions",
+      "searchTerms": [
+        "por que caralhos",
+        "linguagem vulgar",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Por\\s+que\\s+caralhos(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-vulgar",
+        "bloco-de-linguagem",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Por que caralhos",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "535c7052-2467-4925-ada0-8d7be56e5c76",
+          "exampleItem": "Por que caralhos você fez isso?",
+          "intent": "Por que caralhos"
+        },
+        {
+          "id": "55add486-3079-4205-bfa5-b28c5a5b6e0b",
+          "exampleItem": "Por que caralhos ninguém me avisou?",
+          "intent": "Por que caralhos"
+        },
+        {
+          "id": "696b2316-f9bf-4632-8135-37e97f7f0eb5",
+          "exampleItem": "Por que caralhos a gente ainda está aqui?",
+          "intent": "Por que caralhos"
+        }
+      ]
+    },
+    {
+      "id": "como-diabos-how-the-hell-ed3c575b-810d-460b-a8f0-c2d01c793846",
+      "intention": "Como diabos...",
+      "pattern": "«Como diabos» + continuação da pergunta",
+      "description": "Usar uma pergunta enfática para entender como algo foi possível. Pode soar hostil.",
+      "category": "expressions",
+      "searchTerms": [
+        "como diabos",
+        "linguagem informal",
+        "ênfase"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Como\\s+diabos(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-informal",
+        "bloco-de-linguagem"
+      ],
+      "related": [],
+      "structure": "Como diabos",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a1b695a5-197e-4e3e-a5d6-99c90b1a3739",
+          "exampleItem": "Como diabos você conseguiu entrar?",
+          "intent": "Como diabos"
+        },
+        {
+          "id": "4b04f061-8d95-4f6b-9402-a5ef95f8a6f6",
+          "exampleItem": "Como diabos isso aconteceu?",
+          "intent": "Como diabos"
+        },
+        {
+          "id": "72b0f241-4357-4c6a-bc26-a1ef501f94b1",
+          "exampleItem": "Como diabos eu vou explicar isso?",
+          "intent": "Como diabos"
+        }
+      ]
+    },
+    {
+      "id": "como-caralhos-how-the-fuck-66ee811c-e561-4c32-845a-0686b06ad9bf",
+      "intention": "Como caralhos...",
+      "pattern": "«Como caralhos» + continuação da pergunta",
+      "description": "Usar uma pergunta muito vulgar para entender como algo foi possível. Pode soar hostil.",
+      "category": "expressions",
+      "searchTerms": [
+        "como caralhos",
+        "linguagem vulgar",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Como\\s+caralhos(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "inglês-falado",
+        "linguagem-vulgar",
+        "bloco-de-linguagem",
+        "palavrões"
+      ],
+      "related": [],
+      "structure": "Como caralhos",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "c2bdbeb5-8339-40f5-96b5-6ad64f631083",
+          "exampleItem": "Como caralhos você conseguiu entrar?",
+          "intent": "Como caralhos"
+        },
+        {
+          "id": "0f634cfb-3ce8-42ca-86d4-e796e2be0c33",
+          "exampleItem": "Como caralhos isso aconteceu?",
+          "intent": "Como caralhos"
+        },
+        {
+          "id": "dcd24ee6-aa33-4f92-a1d3-67f2b0b80798",
+          "exampleItem": "Como caralhos eu vou explicar isso?",
+          "intent": "Como caralhos"
         }
       ]
     }
