@@ -54,7 +54,7 @@ export function FrameworkAnalysis({ text, framework }: Props) {
         }
       }}
     >
-      <summary>🧠 Framework Analysis</summary>
+      <summary>🧠 Framework Analysis (experimental)</summary>
       {results.map(
         (
           { parts, tense, kind, framework: selectedFramework, reason },
