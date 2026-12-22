@@ -1,3 +1,8 @@
+import {
+  buildConstituents,
+  validateConstituents,
+  type Term,
+} from "./constituents.ts";
 import nlp from "compromise/two";
 export type Framework = "Simplified" | "Full";
 type Status = "valid" | "pending" | "unknown" | "error" | "hint";
@@ -466,8 +471,8 @@ function invertedPerfect(
 // Pre-analysis of declarative clauses outside the hand-written verb
 // table. Require a complete subject and predicate; POS tags alone do not
 // establish agreement or the correctness of an arbitrary complement.
-function contextualAnalysis(sentence: string): ClauseResult | undefined {
-  if (sentence.length > 2400 || /[?]/.test(sentence)) return;
+function classifyTerms(sentence: string): Term[] {
+  if (sentence.length > 2400 || /[?]/.test(sentence)) return [];
   const tagged: { text: string; tags: string[]; post: string }[] = nlp(sentence)
     .terms()
     .json()
@@ -475,6 +480,12 @@ function contextualAnalysis(sentence: string): ClauseResult | undefined {
       (entry: { terms: { text: string; tags: string[]; post: string }[] }) =>
         entry.terms[0],
     );
+  return tagged;
+}
+function contextualAnalysis(
+  sentence: string,
+  tagged: Term[],
+): ClauseResult | undefined {
   if (!tagged.length) return;
   const w = tagged.map((t) => t.text.toLowerCase());
   const has = (i: number, tag: string) =>
@@ -780,7 +791,9 @@ function retryReason(
 
 function analyzeSentence(sentence: string, mode: FrameworkMode) {
   // Build the contextual candidate once, before either grammar pass.
-  const context = contextualAnalysis(sentence);
+  const terms = classifyTerms(sentence);
+  const tree = buildConstituents(sentence, terms);
+  const context = contextualAnalysis(sentence, terms);
   const nested = context?.parts.some(
     (p) =>
       p.role === "Subordinating conjunction" ||
@@ -790,9 +803,23 @@ function analyzeSentence(sentence: string, mode: FrameworkMode) {
     p.role.startsWith("Infinitive"),
   );
   const attempts: Framework[] = [];
+  let needsFull = false;
   const run = (framework: Framework) => {
     attempts.push(framework);
+    const validation =
+      tree && validateConstituents(tree, terms, framework, forms);
+    if (tree && !validation) needsFull = true;
+    if (validation?.structural) return validation;
     const parsed = clause(sentence, framework);
+    // Retain specialized analyses for perfect forms, reported speech and
+    // relatives. Simple trees can validate a known subject/verb directly.
+    if (
+      validation &&
+      !validation.kind.startsWith("Complex") &&
+      parsed.parts.every((p) => p.status === "valid") &&
+      validation.parts.some((p) => p.status === "error")
+    )
+      return validation;
     if (!context) return parsed;
     const unresolved = parsed.parts.some(
       (p) =>
@@ -821,14 +848,20 @@ function analyzeSentence(sentence: string, mode: FrameworkMode) {
   const first = mode === "Full" ? undefined : run("Simplified");
   const reason =
     mode === "Auto" && first
-      ? nested
+      ? nested || needsFull
         ? "Estrutura de orações"
         : retryReason(sentence, first)
       : undefined;
   if (first && !reason)
-    return { framework: "Simplified" as const, reason, attempts, ...first };
+    return {
+      framework: "Simplified" as const,
+      reason,
+      attempts,
+      tree,
+      ...first,
+    };
   const result = run("Full");
-  return { framework: "Full" as const, reason, attempts, ...result };
+  return { framework: "Full" as const, reason, attempts, tree, ...result };
 }
 
 export function selectFramework(sentence: string) {

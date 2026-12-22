@@ -425,3 +425,96 @@ test("No false past-tense correction while typing after an infinitive", () => {
     );
   }
 });
+
+const renewable =
+  "Although the initial projections suggested that the transition to renewable energy would be both financially burdensome and logistically challenging, the long-term economic benefits and environmental sustainability eventually outweighed the upfront costs, persuading even the most skeptical stakeholders to endorse the initiative.";
+function checkPartition(node) {
+  if (!node.children.length) {
+    assert.ok(node.text);
+    return [node];
+  }
+  let cursor = node.start;
+  const leaves = [];
+  for (const child of node.children) {
+    assert.equal(child.start, cursor);
+    assert.ok(child.end > cursor);
+    cursor = child.end;
+    leaves.push(...checkPartition(child));
+  }
+  assert.equal(cursor, node.end);
+  return leaves;
+}
+test("AST: nested content, adjective coordination, compound subject and result clause", () => {
+  const [r] = analyzeEnglish(renewable);
+  assert.deepEqual(r.attempts, ["Simplified", "Full"]);
+  assert.deepEqual(
+    r.tree.children.map((c) => c.kind),
+    ["Adverbial clause", "Finite clause", "Participial clause"],
+  );
+  const leaves = checkPartition(r.tree);
+  assert.deepEqual(
+    leaves.map((l) => l.text),
+    r.parts.map((p) => p.text),
+  );
+  assert.equal(r.parts.length, 27);
+  assert.equal(
+    r.parts.map((p) => p.text).join(" "),
+    renewable.replace(/[,.]/g, ""),
+  );
+  assert.equal(r.tense, "Past Simple · Modal + infinitive · Past Simple");
+  assert.ok(r.parts.every((p) => p.status === "valid"));
+  assert.equal(r.tree.children[1].children[0].kind, "Coordinated Subject");
+  assert.equal(r.parts.find((p) => p.text === "challenging").role, "Adjective");
+  assert.equal(r.parts.find((p) => p.text === "endorse").role, "Infinitive");
+  assert.equal(
+    r.parts.find((p) => p.text === "that").role,
+    "Subordinating conjunction",
+  );
+});
+test("AST: independent and recombined structures", () => {
+  for (const s of [
+    "The engineers and the designers work together.",
+    "The children and their parents play outside.",
+    "The engineers and the designers eventually approved the plan, encouraging the team to begin the work.",
+    "Although the analysts predicted that the change would be both costly and difficult, the results surprised the board.",
+    "The results surprised the board although the analysts expected delays.",
+    "The researchers and the teachers agreed that the solution would be both efficient and reliable.",
+  ]) {
+    const [r] = analyzeEnglish(s);
+    assert.ok(r.tree, s);
+    checkPartition(r.tree);
+    assert.equal(r.framework, "Full");
+    assert.ok(
+      r.parts.every((p) => p.status === "valid"),
+      s,
+    );
+  }
+});
+test("AST: flag agreement, base form and correlative errors locally", () => {
+  for (const [s, word, fix] of [
+    [
+      "The scientists and the engineers was both calm and confident.",
+      "was",
+      "were",
+    ],
+    [
+      "The scientists and the engineers were both calm or confident.",
+      "or",
+      "and",
+    ],
+    [
+      "The engineers approved the plan, encouraging the team to began the work.",
+      "began",
+      "begin",
+    ],
+  ]) {
+    const [r] = analyzeEnglish(s);
+    assert.ok(r.tree, s);
+    const errors = r.parts.filter((p) => p.status === "error");
+    assert.deepEqual(
+      errors.map((p) => p.text),
+      [word],
+    );
+    assert.ok(errors[0].note.endsWith(fix));
+  }
+});
