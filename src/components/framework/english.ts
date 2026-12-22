@@ -1,0 +1,1476 @@
+import {
+  buildConstituents,
+  validateConstituents,
+  type Term,
+} from "./constituents.ts";
+import nlp from "compromise/two";
+export type Framework = "Simplified" | "Full";
+type Status = "valid" | "pending" | "unknown" | "error" | "hint";
+export type Part = {
+  text: string;
+  role: string;
+  status: Status;
+  note?: string;
+  slot?: AdverbSlot;
+};
+const words = (list: string) => new Set(list.split(" "));
+const subjects = words("i you he she it we they this that everyone someone");
+const third = words("he she it this that everyone someone");
+const modal = words("can could would should will may might must shall");
+const be = words("am is are was were be been being");
+const have = words("have has had");
+const support = words("do does did");
+const adverbGroups = {
+  adverb_habit: words(
+    "always usually normally frequently often sometimes occasionally rarely seldom never ever regularly repeatedly",
+  ),
+  adverb_window: words(
+    "already just still recently lately previously originally formerly once finally eventually",
+  ),
+  adverb_emphasis: words(
+    "really definitely absolutely certainly clearly actually indeed even surely truly",
+  ),
+  adverb_degree: words(
+    "very extremely incredibly almost nearly quite too rather completely totally deeply particularly especially barely hardly",
+  ),
+  adverb_manner: words(
+    "carefully quickly slowly easily quietly deliberately politely calmly patiently happily successfully",
+  ),
+};
+type AdverbSlot = keyof typeof adverbGroups;
+const adverbLabels: Record<AdverbSlot, string> = {
+  adverb_habit: "Frequency",
+  adverb_window: "Time",
+  adverb_emphasis: "Emphasis",
+  adverb_degree: "Degree",
+  adverb_manner: "Manner",
+};
+function adverbSlot(word: string, next?: string): AdverbSlot | undefined {
+  if (
+    word === "really" &&
+    next &&
+    !forms.has(next) &&
+    !auxiliary(next) &&
+    nlp(next.split(" ")[0]).has("#Adjective")
+  )
+    return "adverb_degree";
+  return (Object.keys(adverbGroups) as AdverbSlot[]).find((key) =>
+    adverbGroups[key].has(word),
+  );
+}
+const durations =
+  /^for (?:.+ )?(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?|decades?)$/i;
+function labelModifiers(parts: Part[]) {
+  for (const [index, p] of parts.entries()) {
+    if (p.role === "Prepositional phrase" && durations.test(p.text))
+      p.role = "Duration";
+    if (!["Adverb", "Frequency", "Emphasis"].includes(p.role)) continue;
+    const slot = adverbSlot(
+      p.text.toLowerCase(),
+      parts[index + 1]?.text.toLowerCase(),
+    );
+    if (slot) p.slot = slot;
+  }
+}
+export function describePart(p: Part) {
+  return p.slot ? adverbLabels[p.slot] + " adverb · " + p.slot : p.role;
+}
+const connector = words(
+  "if because but and or although when while so since unless",
+);
+const neg = new Map(
+  Object.entries({
+    "won't": "will",
+    "can't": "can",
+    "shan't": "shall",
+    cannot: "can",
+  }),
+);
+const positive = (s = "") => neg.get(s) ?? s.replace(/n't$/, "");
+const auxiliary = (s: string) =>
+  [modal, be, have, support].some((group) => group.has(positive(s)));
+const forms = new Map<string, string[]>();
+// Base, third person, simple past, participle, progressive.
+for (const row of [
+  "hold holds held held holding",
+  "pause pauses paused paused pausing",
+  "stop stops stopped stopped stopping",
+  "reconsider reconsiders reconsidered reconsidered reconsidering",
+  "review reviews reviewed reviewed reviewing",
+  "return returns returned returned returning",
+  "choose chooses chose chosen choosing",
+  "recommend recommends recommended recommended recommending",
+  "go goes went gone going",
+  "do does did done doing",
+  "have has had had having",
+  "see sees saw seen seeing",
+  "eat eats ate eaten eating",
+  "take takes took taken taking",
+  "write writes wrote written writing",
+  "speak speaks spoke spoken speaking",
+  "get gets got gotten getting",
+  "make makes made made making",
+  "say says said said saying",
+  "tell tells told told telling",
+  "know knows knew known knowing",
+  "come comes came come coming",
+  "think thinks thought thought thinking",
+  "read reads read read reading",
+  "buy buys bought bought buying",
+  "feel feels felt felt feeling",
+  "find finds found found finding",
+  "give gives gave given giving",
+  "run runs ran run running",
+  "drink drinks drank drunk drinking",
+  "sleep sleeps slept slept sleeping",
+  "leave leaves left left leaving",
+  "meet meets met met meeting",
+  "teach teaches taught taught teaching",
+  "understand understands understood understood understanding",
+  "forget forgets forgot forgotten forgetting",
+  "drive drives drove driven driving",
+  "begin begins began begun beginning",
+  "send sends sent sent sending",
+  "build builds built built building",
+  "wake wakes woke woken waking",
+  "be is was been being",
+  ...Array.from(
+    words(
+      "agree study work learn play like love live want need practice walk watch listen talk travel cook visit call ask help wait use start finish enjoy try look open close improve prefer clean explain rain stay check change dance create move arrive show remember hate believe hope plan",
+    ),
+    (v) => {
+      const y = /[^aeiou]y$/.test(v);
+      const past =
+        v === "plan"
+          ? "planned"
+          : y
+            ? v.slice(0, -1) + "ied"
+            : v.replace(/e$/, "") + "ed";
+      return [
+        v,
+        y ? v.slice(0, -1) + "ies" : v + (/ch$/.test(v) ? "es" : "s"),
+        past,
+        past,
+        (v === "plan" ? "plann" : v.replace(/e$/, "")) + "ing",
+      ].join(" ");
+    },
+  ),
+]) {
+  const entries = row.split(" ");
+  for (const entry of entries) forms.set(entry, entries);
+}
+const agreement: Record<string, string[]> = {
+  do: ["do", "does"],
+  have: ["have", "has"],
+  is: ["are", "is"],
+  was: ["were", "was"],
+};
+function agree(verb: string, subject: string) {
+  const key =
+    Object.keys(agreement).find((k) => agreement[k].includes(verb)) ??
+    (verb === "am" ? "is" : "");
+  if (!key) return verb;
+  if (key === "is" && subject === "i") return "am";
+  return agreement[key][
+    Number(third.has(subject) || (subject === "i" && key === "was"))
+  ];
+}
+
+export type FrameworkMode = Framework | "Auto";
+
+const advancedPatterns = [
+  [/^had\s+[^,]+\s+been\b[^,?]*$/i, "Possível inversão condicional"],
+  [/^(?:had|were|should)\b[^,]+,\s*\S/i, "Inversão condicional"],
+  [
+    /^(?:never|rarely|seldom|hardly)\s+(?:do|does|did|have|has|had)\b/i,
+    "Inversão com advérbio",
+  ],
+  [
+    /,\s*(?:\w+n['’]t|is|are|was|were|do|does|did|can|could|will|would|have|has|had)\s+(?:he|she|they|it|you|we|i)\s*\??$/i,
+    "Tag question",
+  ],
+  [
+    /\b(?:said|told|thought|reported|explained)\s+(?:\w+\s+)?(?:that|he|she|they|i|we|you|it)\b/i,
+    "Discurso indireto",
+  ],
+  [
+    /\b(?:might|must|would|should|could|may|will|can)(?:n['’]t)?\s+(?:(?:not|well|\w+ly)\s+)*have\b/i,
+    "Modal + perfect",
+  ],
+  [
+    /\b(?:being|going to (?:be|have)|not even)\b/i,
+    "Estrutura verbal expandida",
+  ],
+  [/\S+\s+(?:who|which|that)\s+\w+\s+\w+/i, "Possível oração subordinada"],
+  [/\bif\b.+\b(?:would|could|might)\b/i, "Condicional"],
+  [
+    /\b(?:usually|often|never|always|rarely|sometimes|ever|just|recently|already)\s+(?:usually|often|never|always|rarely|sometimes|ever|just|recently|already)\b/i,
+    "Combinação de advérbios",
+  ],
+] as const;
+
+function advancedStructure(sentence: string): string | undefined {
+  if (
+    /\b(?:know|knew|knows|think|thought|believe|believed|say|said)\s+(?:that\s+)?(?:that|this|these|those|the|my|your|our|their|he|she|it|they|we|you|i)\s+(?:\w+\s+){0,4}(?:is|are|am|was|were)\b/i.test(
+      sentence,
+    )
+  ) {
+    return "Oração subordinada substantiva";
+  }
+  if (
+    !/^had\b[^,]+,/i.test(sentence.trim()) &&
+    /\b(?:paused?|stopped|went|came|left|returned)\s+to\s+\w+|\b\w+\s+(?:i|he|she|we|they|you)\s+(?:had|has|have)\b/i.test(
+      sentence,
+    )
+  ) {
+    return "Possível oração encaixada";
+  }
+  const reason = advancedPatterns.find(([pattern]) =>
+    pattern.test(sentence.trim()),
+  )?.[1];
+  return reason;
+}
+
+type ClauseResult = { parts: Part[]; kind: string; tense: string };
+const relativeSubjects = words("i you he she it we they");
+const relativeMarkers = words("that which whom");
+const purposeVerbs = words(
+  "pause stop go come leave wait travel run walk return",
+);
+const perfectAdverbs = words(
+  "previously recently originally formerly once finally carefully already just never always often actually repeatedly",
+);
+
+// A child consumes a strictly shorter suffix. Limit depth for pasted text.
+// Return undefined when the ordinary complement parser should keep control.
+function nestedTail(
+  tokens: string[],
+  w: string[],
+  start: number,
+  parent: string,
+  depth: number,
+  punctuation: string,
+): ClauseResult | undefined {
+  if (start >= w.length || w.indexOf(",", start) >= 0) return;
+  const parts: Part[] = [];
+  const result = { parts, kind: "", tense: "" };
+  const span = (
+    a: number,
+    b: number,
+    role: string,
+    status: Status = "valid",
+    note?: string,
+  ) => {
+    parts.push({ text: tokens.slice(a, b).join(" "), role, status, note });
+  };
+  if (depth >= 12) {
+    span(start, w.length, "Nested clause", "unknown");
+    return result;
+  }
+  if (w[start] === "to") {
+    const verb = w[start + 1];
+    const row = forms.get(verb);
+    if (!row) {
+      if (
+        !punctuation &&
+        start + 2 >= w.length &&
+        (!verb || [...forms.keys()].some((f) => f.startsWith(verb)))
+      ) {
+        span(start, w.length, "Infinitive", "pending");
+        return result;
+      }
+      return;
+    }
+    const purpose = purposeVerbs.has(forms.get(parent)?.[0] ?? parent);
+    span(
+      start,
+      start + 2,
+      purpose ? "Infinitive of purpose" : "To-infinitive",
+      verb === row[0] ? "valid" : "error",
+      verb === row[0] ? undefined : "Após to, use a forma base → " + row[0],
+    );
+    if (start + 2 === w.length) return result;
+    const child = nestedTail(
+      tokens,
+      w,
+      start + 2,
+      verb,
+      depth + 1,
+      punctuation,
+    );
+    if (child) {
+      parts.push(...child.parts);
+      result.tense = child.tense;
+    } else {
+      const rest = w.slice(start + 2);
+      const uncertain = rest.some(
+        (word) =>
+          auxiliary(word) ||
+          connector.has(word) ||
+          relativeSubjects.has(word) ||
+          word === "to",
+      );
+      span(
+        start + 2,
+        w.length,
+        "Direct object",
+        uncertain ? "unknown" : "valid",
+      );
+    }
+    return result;
+  }
+  // Object relatives can omit the marker: "the book (that) I read".
+  let subject = start + 1;
+  while (subject < w.length && !relativeSubjects.has(w[subject])) {
+    if (connector.has(w[subject]) || auxiliary(w[subject])) return;
+    subject++;
+  }
+  if (subject === w.length || connector.has(w[subject - 1])) return;
+  const explicit = relativeMarkers.has(w[subject - 1]);
+  const end = subject - Number(explicit);
+  if (
+    end <= start ||
+    connector.has(w[start]) ||
+    ["because", "if", "when", "and", "but", "so"].includes(w[start])
+  )
+    return;
+  const next = w[subject + 1];
+  if (!next && !explicit) return;
+  if (
+    next &&
+    !auxiliary(next) &&
+    !forms.has(next) &&
+    !explicit &&
+    !next.endsWith("ed")
+  )
+    return;
+  span(start, end, "Direct object");
+  if (explicit) span(end, subject, "Relative pronoun");
+  const child = clause(
+    tokens.slice(subject).join(" ") + punctuation,
+    "Full",
+    depth + 1,
+  );
+  const first = child.parts[0];
+  if (first?.role === "Subject")
+    first.role = explicit
+      ? "Relative clause · Subject"
+      : "Relative clause · Subject (omitted relative pronoun)";
+  parts.push(...child.parts);
+  result.tense = child.tense;
+  return result;
+}
+
+// Parse the boundaries of an inverted perfect conditional before the
+// question parser sees its leading auxiliary. Keep unsupported spans visible.
+function invertedPerfect(
+  sentence: string,
+  tokens: string[],
+  w: string[],
+  depth: number,
+) {
+  const comma = w.indexOf(",");
+  if (
+    w[0] === "had" &&
+    comma < 0 &&
+    w.includes("been") &&
+    !/[.?!]\s*$/.test(sentence)
+  ) {
+    return {
+      parts: [
+        {
+          text: sentence.trim(),
+          role: "Conditional or question",
+          status: "pending",
+        } as Part,
+      ],
+      kind: "Em análise",
+      tense: "",
+    };
+  }
+  if (w[0] !== "had" || comma < 3 || sentence.trim().endsWith("?")) return;
+  const parts: Part[] = [];
+  const add = (
+    start: number,
+    end: number,
+    role: string,
+    status: Status = "valid",
+    note?: string,
+  ) => {
+    if (end > start)
+      parts.push({
+        text: tokens.slice(start, end).join(" "),
+        role,
+        status,
+        note,
+      });
+  };
+  const participle = (j: number) =>
+    !!w[j] && (forms.get(w[j])?.[3] === w[j] || /ed$/.test(w[j]));
+  const pastVerb = (j: number) =>
+    !!w[j] && (forms.get(w[j])?.[2] === w[j] || /ed$/.test(w[j]));
+  const passive = w.indexOf("been", 2);
+  const first =
+    passive > 1 && passive < comma
+      ? passive
+      : w.findIndex((_, j) => j >= 2 && j < comma && participle(j));
+  if (first < 0) return;
+  const verb = (j: number) => {
+    const form = forms.get(w[j]);
+    add(
+      j,
+      j + 1,
+      "Past participle",
+      participle(j) ? "valid" : form ? "error" : "unknown",
+      form && !participle(j) ? "Use o particípio → " + form[3] : undefined,
+    );
+  };
+  add(0, 1, "Conditional inversion");
+  add(1, first, "Subject");
+  let i = first;
+  if (first === passive) {
+    add(i, i + 1, "Passive auxiliary");
+    i++;
+  }
+  if (i >= comma) return;
+  verb(i++);
+  const tenses = [first === passive ? "Past Perfect Passive" : "Past Perfect"];
+  const temporal = w.findIndex(
+    (s, j) => j >= i && j < comma && ["before", "after", "when"].includes(s),
+  );
+  const boundary = temporal < 0 ? comma : temporal;
+  const adverb = w[boundary - 1].endsWith("ly");
+  add(
+    i,
+    boundary,
+    adverb ? "Adverbial phrase" : "Complement",
+    adverb || first !== passive ? "valid" : "unknown",
+  );
+  if (temporal >= 0) {
+    add(temporal, temporal + 1, "Temporal connector");
+    if (temporal + 2 < comma && pastVerb(comma - 1)) {
+      add(temporal + 1, comma - 1, "Subject");
+      add(comma - 1, comma, "Simple Past");
+      tenses.push("Simple Past");
+    } else add(temporal + 1, comma, "Temporal clause", "unknown");
+  }
+  i = comma + 1;
+  const m = w.findIndex((s, j) => j > i && modal.has(s));
+  const incomplete = () => {
+    add(
+      i,
+      w.length,
+      "Main clause",
+      /[.!]\s*$/.test(sentence) ? "unknown" : "pending",
+    );
+    if (i >= w.length)
+      parts.push({ text: "…", role: "Continuation", status: "pending" });
+    return { parts, kind: "Conditional inversion", tense: tenses.join(" · ") };
+  };
+  if (m < 0) return incomplete();
+  const relative = w.findIndex(
+    (s, j) => j > i && j < m && ["that", "which", "who"].includes(s),
+  );
+  add(i, relative < 0 ? m : relative, "Subject");
+  if (relative >= 0) {
+    add(relative, relative + 1, "Relative pronoun");
+    i = relative + 1;
+    while (i < m && w[i].endsWith("ly")) {
+      add(i, i + 1, "Adverb");
+      i++;
+    }
+    if (i >= m) return incomplete();
+    if (pastVerb(i)) {
+      add(i, i + 1, "Simple Past");
+      add(i + 1, m, "Object");
+      if (!tenses.includes("Simple Past")) tenses.push("Simple Past");
+    } else add(i, m, "Relative clause", "unknown");
+  }
+  add(m, m + 1, "Modal");
+  i = m + 1;
+  while (w[i] === "well" || w[i] === "not" || w[i]?.endsWith("ly")) {
+    add(i, i + 1, w[i] === "not" ? "Negation" : "Adverb");
+    i++;
+  }
+  if (w[i] !== "have") return incomplete();
+  add(i, i + 1, "Perfect auxiliary");
+  i++;
+  const isPassive = w[i] === "been";
+  if (isPassive) {
+    add(i, i + 1, "Passive auxiliary");
+    i++;
+  }
+  if (i >= w.length) return incomplete();
+  verb(i++);
+  tenses.push(isPassive ? "Modal Perfect Passive" : "Modal Perfect");
+  const tail = nestedTail(
+    tokens,
+    w,
+    i,
+    w[i - 1],
+    depth,
+    sentence.trim().match(/[.!?]$/)?.[0] ?? "",
+  );
+  if (tail) {
+    parts.push(...tail.parts);
+    if (tail.tense) tenses.push(tail.tense);
+  } else add(i, w.length, "Complement", "unknown");
+  return {
+    parts,
+    kind: "Third Conditional with Inversion",
+    tense: tenses.join(" · "),
+  };
+}
+
+// Pre-analysis of declarative clauses outside the hand-written verb
+// table. Require a complete subject and predicate; POS tags alone do not
+// establish agreement or the correctness of an arbitrary complement.
+function classifyTerms(sentence: string): Term[] {
+  if (sentence.length > 2400 || /[?]/.test(sentence)) return [];
+  const tagged: { text: string; tags: string[]; post: string }[] = nlp(sentence)
+    .terms()
+    .json()
+    .map(
+      (entry: { terms: { text: string; tags: string[]; post: string }[] }) =>
+        entry.terms[0],
+    );
+  return tagged;
+}
+function contextualAnalysis(
+  sentence: string,
+  tagged: Term[],
+): ClauseResult | undefined {
+  if (!tagged.length) return;
+  const w = tagged.map((t) => t.text.toLowerCase());
+  const has = (i: number, tag: string) =>
+    tagged[i]?.tags.includes(tag) ?? false;
+  const surface = (a: number, b: number) =>
+    tagged
+      .slice(a, b)
+      .map(
+        (t, j) =>
+          t.text + (a + j + 1 < b && !t.post.includes(",") ? t.post : ""),
+      )
+      .join("")
+      .trim();
+  const parts: Part[] = [];
+  const tenses: string[] = [];
+  const emit = (
+    a: number,
+    b: number,
+    role: string,
+    status: Status = "valid",
+    note?: string,
+  ) => {
+    if (b > a) parts.push({ text: surface(a, b), role, status, note });
+  };
+  // POS inference sometimes treats a past form in isolation as an adjective.
+  const knownVerb = (i: number) =>
+    forms.has(w[i]) ||
+    nlp(w[i]).has("#Verb") ||
+    (has(i, "PastTense") &&
+      w[i].endsWith("ed") &&
+      [w[i].slice(0, -1), w[i].slice(0, -2)].some(
+        (base) => base.length > 2 && nlp(base).has("#Infinitive"),
+      ));
+  const subordinates = words(
+    "though although because while since when once unless if whenever before after until",
+  );
+  const compoundConnectors = new Set([
+    "even though",
+    "even if",
+    "as if",
+    "as though",
+    "now that",
+    "so that",
+  ]);
+  const compoundPrepositions = new Set([
+    "ahead of",
+    "instead of",
+    "because of",
+    "out of",
+    "apart from",
+    "according to",
+    "prior to",
+  ]);
+  const pair = (i: number) => w[i] + " " + w[i + 1];
+  const noun = (i: number) => has(i, "Noun") || has(i, "Pronoun");
+  const phrase = (a: number, b: number) =>
+    b > a &&
+    noun(b - 1) &&
+    w.slice(a, b).every((_, j) => {
+      const k = a + j;
+      return (
+        noun(k) ||
+        [
+          "Determiner",
+          "Adjective",
+          "Adverb",
+          "Value",
+          "Hyphenated",
+          "Preposition",
+          "Possessive",
+        ].some((t) => has(k, t))
+      );
+    });
+  const find = (a: number, b: number, test: (i: number) => boolean) => {
+    for (let i = a; i < b; i++) if (test(i)) return i;
+    return b;
+  };
+  const preposition = (i: number) =>
+    compoundPrepositions.has(pair(i)) ||
+    (has(i, "Preposition") && w[i] !== "that");
+  const prepositional = (a: number, b: number) => {
+    while (a < b) {
+      if (!preposition(a)) return false;
+      const object = a + (compoundPrepositions.has(pair(a)) ? 2 : 1);
+      if (object >= b) return false;
+      const next = find(object, b, preposition);
+      const temporal =
+        (w[a] === "at" &&
+          (has(object, "Ordinal") ||
+            ["last", "once", "night"].includes(w[object]))) ||
+        pair(a) === "ahead of";
+      if (!phrase(object, next) && !(temporal && next === object + 1))
+        return false;
+      emit(
+        a,
+        next,
+        temporal ? "Adverbial phrase of time" : "Prepositional phrase",
+      );
+      a = next;
+    }
+    return true;
+  };
+  const parse = (a: number, b: number, depth: number): boolean => {
+    if (depth >= 12 || a >= b) return false;
+    // A separator belongs to the parent, not to the final word of its child.
+    const comma = find(a, b - 1, (i) => tagged[i].post.includes(","));
+    const width = compoundConnectors.has(pair(a))
+      ? 2
+      : subordinates.has(w[a])
+        ? 1
+        : 0;
+    if (
+      width &&
+      comma < b - 1 &&
+      find(a + width, comma + 1, (k) => has(k, "Verb")) <= comma
+    ) {
+      emit(a, a + width, "Subordinating conjunction");
+      return (
+        parse(a + width, comma + 1, depth + 1) && parse(comma + 1, b, depth + 1)
+      );
+    }
+    if (comma < b - 1) {
+      if (!preposition(a)) return false;
+      const p = find(
+        a + 1,
+        comma + 1,
+        (i) =>
+          has(i, "Verb") &&
+          (has(i, "Gerund") || has(i, "PastTense") || has(i, "Participle")),
+      );
+      if (!phrase(a + 1, p)) return false;
+      emit(a, a + 1, "Preposition");
+      emit(a + 1, p, "Object of preposition");
+      if (p <= comma) {
+        emit(p, p + 1, "Participial modifier");
+        if (!prepositional(p + 1, comma + 1)) return false;
+      }
+      return parse(comma + 1, b, depth + 1);
+    }
+    const v = find(a, b, (i) => has(i, "Verb") && !has(i, "Gerund"));
+    if (v === b || !phrase(a, v)) return false;
+    emit(a, v, "Subject");
+    let i = v;
+    const isModal = modal.has(w[i]);
+    if (isModal) {
+      emit(i, i + 1, "Modal");
+      i++;
+      while (i < b && has(i, "Adverb")) {
+        emit(i, i + 1, "Adverb");
+        i++;
+      }
+      if (i >= b || !has(i, "Verb") || auxiliary(w[i])) return false;
+      const base = forms.get(w[i])?.[0];
+      const valid = base ? base === w[i] : has(i, "Infinitive") && knownVerb(i);
+      emit(
+        i,
+        i + 1,
+        "Main verb",
+        valid ? "valid" : base ? "error" : "unknown",
+        !valid && base ? "Use a forma base → " + base : undefined,
+      );
+      tenses.push("Modal + infinitive");
+    } else {
+      if (auxiliary(w[i]) && !be.has(w[i])) return false;
+      const past = has(i, "PastTense") || ["was", "were"].includes(w[i]);
+      if (!past && !has(i, "PresentTense") && !be.has(w[i])) return false;
+      if (!knownVerb(i) && !be.has(w[i])) return false;
+      const linking = has(i + 1, "Adjective") || be.has(w[i]);
+      const plural = has(v - 1, "Plural");
+      const singular = has(v - 1, "Singular") && !has(v - 1, "Pronoun");
+      const simpleSubject = !w.slice(a, v).some((_, j) => preposition(a + j));
+      const pronoun = has(v - 1, "Pronoun") ? w[v - 1] : "";
+      const agreementSubject =
+        pronoun ||
+        (simpleSubject ? (plural ? "they" : singular ? "it" : "") : "");
+      const expected =
+        be.has(w[i]) && agreementSubject
+          ? agree(w[i], agreementSubject)
+          : !past && agreementSubject
+            ? (forms.get(w[i])?.[Number(third.has(agreementSubject))] ?? w[i])
+            : w[i];
+      emit(
+        i,
+        i + 1,
+        linking ? "Linking verb" : "Main verb",
+        expected === w[i] ? "valid" : "error",
+        expected === w[i] ? undefined : "Concordância → " + expected,
+      );
+      tenses.push(past ? "Past Simple" : "Present Simple");
+    }
+    i++;
+    if (
+      i < b &&
+      w[i] === "to" &&
+      !be.has(w[v]) &&
+      (i + 1 === b || has(i + 1, "Verb") || forms.has(w[i + 1]))
+    ) {
+      if (i + 1 === b) {
+        emit(i, b, "Infinitive complement", "pending");
+        return true;
+      }
+      const base = forms.get(w[i + 1])?.[0];
+      const valid = base
+        ? base === w[i + 1]
+        : has(i + 1, "Infinitive") && knownVerb(i + 1);
+      if (valid)
+        emit(
+          i,
+          i + 2,
+          purposeVerbs.has(forms.get(w[v])?.[0] ?? w[v])
+            ? "Infinitive of purpose"
+            : "Infinitive complement",
+        );
+      else {
+        emit(i, i + 1, "Infinitive marker");
+        emit(
+          i + 1,
+          i + 2,
+          "Infinitive complement",
+          base ? "error" : "unknown",
+          base ? "Após to, use a forma base → " + base : undefined,
+        );
+      }
+      i += 2;
+    }
+    const unfinishedTail = (from: number) => {
+      if (b !== w.length || /[.!?]\s*$/.test(sentence) || from >= b)
+        return false;
+      emit(from, b, "Continuation", "pending");
+      return true;
+    };
+    const that = find(
+      i,
+      b,
+      (j) => w[j] === "that" && find(j + 1, b, (k) => has(k, "Verb")) < b,
+    );
+    if (i < that && has(i, "Adjective") && !preposition(i)) {
+      emit(i, i + 1, "Subject complement");
+      i++;
+    }
+    while (i < that && has(i, "Adverb")) {
+      emit(i, i + 1, "Adverb");
+      i++;
+    }
+    if (i < that && !preposition(i)) {
+      const end = find(i, that, preposition);
+      if (!phrase(i, end)) return unfinishedTail(i);
+      emit(i, end, "Direct object");
+      i = end;
+    }
+    const beforePrep = parts.length;
+    if (!prepositional(i, that)) {
+      parts.length = beforePrep;
+      return unfinishedTail(i);
+    }
+    if (that === b) return true;
+    emit(that, that + 1, "Subordinating conjunction");
+    return parse(that + 1, b, depth + 1);
+  };
+  if (!parse(0, w.length, 0)) return;
+  if (w.some((word) => word === "not" || word.endsWith("n't"))) return;
+  const normalize = (s: string) => s.replace(/[,\s.!]/g, "");
+  if (normalize(parts.map((p) => p.text).join(" ")) !== normalize(sentence))
+    return;
+  return {
+    parts,
+    tense: tenses.join(" · "),
+    kind:
+      tenses.length > 1
+        ? "Complex affirmative sentence"
+        : "Affirmative sentence",
+  };
+}
+
+// Decide only after the Simplified parser has attempted the whole sentence.
+// A catch-all complement may hide a clause even if every token was consumed.
+function retryReason(
+  sentence: string,
+  first: ClauseResult,
+): string | undefined {
+  if (
+    first.parts.some((p) => p.role === "Main verb") &&
+    /\bhow\s+\w+\s+(?:it|they|we|you|he|she|i)\s+(?:is|was|are|were|am)\b/i.test(
+      sentence,
+    )
+  )
+    return "Oração de grau com how";
+  const structure = advancedStructure(sentence);
+  if (structure) return structure;
+  if (first.parts.some((p) => p.status === "error" || p.status === "hint"))
+    return "Revisão de concordância ou forma verbal";
+  if (
+    first.parts.some((p) => p.status === "unknown" || p.role === "Unclassified")
+  )
+    return "Análise parcial no Simplified";
+  if (
+    /[.!?]\s*$/.test(sentence) &&
+    first.parts.some((p) => p.status === "pending")
+  )
+    return "Estrutura incompleta no Simplified";
+  if (first.parts.some((p) => p.status === "pending" && p.role === "Main verb"))
+    return "Verificação do verbo";
+  const normalize = (s: string) => s.toLowerCase().replace(/[^\p{L}\d]/gu, "");
+  if (
+    normalize(first.parts.map((p) => p.text).join("")) !== normalize(sentence)
+  )
+    return "Trechos sem classificação";
+  return undefined;
+}
+
+function analyzeSentence(sentence: string, mode: FrameworkMode) {
+  // Build the contextual candidate once, before either grammar pass.
+  const terms = classifyTerms(sentence);
+  const tree = buildConstituents(sentence, terms);
+  const context = contextualAnalysis(sentence, terms);
+  const nested = context?.parts.some(
+    (p) =>
+      p.role === "Subordinating conjunction" ||
+      p.role === "Participial modifier",
+  );
+  const infinitive = context?.parts.some((p) =>
+    p.role.startsWith("Infinitive"),
+  );
+  const attempts: Framework[] = [];
+  let needsFull = false;
+  const run = (framework: Framework) => {
+    attempts.push(framework);
+    const validation =
+      tree && validateConstituents(tree, terms, framework, forms);
+    if (tree && !validation) needsFull = true;
+    if (validation?.structural) return validation;
+    const parsed = clause(sentence, framework);
+    // Retain specialized analyses for perfect forms, reported speech and
+    // relatives. Simple trees can validate a known subject/verb directly.
+    if (
+      validation &&
+      !validation.kind.startsWith("Complex") &&
+      parsed.parts.every((p) => p.status === "valid") &&
+      validation.parts.some((p) => p.status === "error")
+    )
+      return validation;
+    if (!context) return parsed;
+    const unresolved = parsed.parts.some(
+      (p) =>
+        p.status === "unknown" ||
+        p.role === "Unclassified" ||
+        (p.status === "pending" && p.role === "Main verb"),
+    );
+    // Complete clause boundaries outrank a verb guessed after an unparsed subject.
+    const introductory = context.parts[0]?.role === "Subordinating conjunction";
+    const specific = parsed.parts.some(
+      (p) =>
+        p.role === "Reported speech" ||
+        p.role.includes("demonstrative") ||
+        p.role.startsWith("Relative clause"),
+    );
+    if (
+      framework === "Full" &&
+      !specific &&
+      (introductory || infinitive || unresolved)
+    )
+      return context;
+    if (framework === "Simplified" && infinitive && !nested && !unresolved)
+      return context;
+    return parsed;
+  };
+  const first = mode === "Full" ? undefined : run("Simplified");
+  const reason =
+    mode === "Auto" && first
+      ? nested || needsFull
+        ? "Estrutura de orações"
+        : retryReason(sentence, first)
+      : undefined;
+  if (first && !reason)
+    return {
+      framework: "Simplified" as const,
+      reason,
+      attempts,
+      tree,
+      ...first,
+    };
+  const result = run("Full");
+  return { framework: "Full" as const, reason, attempts, tree, ...result };
+}
+
+export function selectFramework(sentence: string) {
+  const { framework, reason } = analyzeSentence(sentence, "Auto");
+  return { framework, reason };
+}
+
+export function analyzeEnglish(text: string, mode: FrameworkMode = "Auto") {
+  return (text.match(/[^.!?\n]+[.!?]*/g) ?? [])
+    .filter((s) => s.trim())
+    .map((sentence) => {
+      const result = analyzeSentence(sentence, mode);
+      labelModifiers(result.parts);
+      return result;
+    });
+}
+function clause(
+  sentence: string,
+  framework: Framework,
+  depth = 0,
+): ClauseResult {
+  const full = framework === "Full";
+  const tokens = sentence.match(/[\p{L}\d]+(?:['’-][\p{L}]+)*|,/gu) ?? [];
+  const w = tokens.map((t) => t.toLowerCase().replaceAll("’", "'"));
+  const parts: Part[] = [];
+  if (full) {
+    const conditional = invertedPerfect(sentence, tokens, w, depth);
+    if (conditional) return conditional;
+  }
+  let contentClause = false;
+  const tenses = new Set<string>();
+  let i = 0,
+    subject = "",
+    finite = "",
+    tense = "",
+    negative = false,
+    question = false,
+    imperative = false;
+  let complete = false;
+  let habits = 0;
+  const add = (
+    role: string,
+    status: Status = "valid",
+    note?: string,
+    length = 1,
+  ) => {
+    parts.push({
+      text: tokens.slice(i, i + length).join(" "),
+      role,
+      status,
+      note,
+    });
+    i += length;
+  };
+  const pending = (note: string) =>
+    parts.push({ text: "…", role: "Continuation", status: "pending", note });
+  const isSubject = (s: string) => subjects.has(s?.split("'")[0]);
+  const lastOpen = () => i === w.length - 1 && !/[.!?]\s*$/.test(sentence);
+  const readAdverbs = () => {
+    while (i < w.length) {
+      const word = w[i];
+      if (word === "not") {
+        negative = true;
+        add("Negation");
+        continue;
+      }
+      const slot = adverbSlot(word, w[i + 1]);
+      if (
+        !slot ||
+        (word === "too" && w[i + 1] === ",") ||
+        (word === "even" && ["though", "if"].includes(w[i + 1]))
+      )
+        break;
+      if (word === "never") negative = true;
+      const hint =
+        slot === "adverb_habit" &&
+        ++habits > 1 &&
+        ["always", "never"].includes(word);
+      add(
+        "Adverb",
+        hint ? "hint" : "valid",
+        hint ? "Confira a combinação dos advérbios de frequência." : undefined,
+      );
+    }
+  };
+  const readAux = (sub: string) => {
+    const raw = w[i],
+      v = positive(raw);
+    const expected = agree(v, sub);
+    if (raw !== v) negative = true;
+    const fix = expected + (raw !== v ? "n't" : "");
+    add(
+      modal.has(v) ? "Modal" : "Auxiliary",
+      expected === v ? "valid" : "error",
+      expected === v
+        ? undefined
+        : "Concordância com " +
+            sub +
+            " → " +
+            (fix === "amn't" ? "am not" : fix),
+    );
+    return v;
+  };
+  if (!w.some((s) => s !== ",")) {
+    pending("Aguardando texto.");
+    return { parts, kind: "Em análise", tense: "" };
+  }
+  const leadingWH = words("what where when why how which who").has(w[i]);
+  if (leadingWH && w[0] !== "who" && !(w[0] === "when" && isSubject(w[1]))) {
+    question = true;
+    add(
+      "WH",
+      "valid",
+      undefined,
+      w[0] === "how" && ["long", "often", "much", "many", "far"].includes(w[1])
+        ? 2
+        : 1,
+    );
+  }
+  while (i < w.length) {
+    if (w[i] === ",") {
+      i++;
+      if (
+        full &&
+        finite &&
+        auxiliary(w[i]) &&
+        isSubject(w[i + 1]) &&
+        i + 2 === w.length
+      ) {
+        question = true;
+        const check =
+          positive(w[i]) !== finite ||
+          (positive(w[i]) !== w[i]) === negative ||
+          subject !== w[i + 1];
+        add(
+          "Tag question",
+          check ? "hint" : "valid",
+          check
+            ? "Confira o auxiliar, o pronome e a polaridade da tag."
+            : undefined,
+          2,
+        );
+        break;
+      }
+      continue;
+    }
+    if (
+      connector.has(w[i]) ||
+      (full && w[i] === "that" && isSubject(w[i + 1]))
+    ) {
+      add(w[i] === "that" ? "Reported speech" : "Connector");
+      complete = false;
+      if (i === w.length) pending("Aguardando a próxima oração.");
+      continue;
+    }
+    imperative = false;
+    habits = 0;
+    negative = false;
+    finite = "";
+    subject = "";
+    readAdverbs();
+    let aux = "";
+    if (auxiliary(w[i]) && i + 1 === w.length) {
+      add("Auxiliary", "pending");
+      break;
+    }
+    if (auxiliary(w[i]) && isSubject(w[i + 1])) {
+      question = true;
+      aux = readAux(w[i + 1]);
+    }
+    if (isSubject(w[i]) || w[i] === "who") {
+      const [s, suffix] = w[i].split("'");
+      subject = s === "who" ? "he" : s;
+      if (suffix) {
+        const short: Record<string, string> = {
+          m: "am",
+          re: "are",
+          ve: "have",
+          ll: "will",
+          s: forms.get(w[i + 1])?.[3] === w[i + 1] && w[i + 1] ? "has" : "is",
+          d: "would",
+        };
+        aux = short[suffix] ?? "";
+        add(
+          "Subject + auxiliary",
+          !aux || suffix === "d" ? "unknown" : "valid",
+        );
+      } else add("Subject");
+    } else if (i < w.length && forms.get(w[i])?.[0] === w[i]) imperative = true;
+    else {
+      if (i < w.length) add("Unclassified", lastOpen() ? "pending" : "unknown");
+      else pending("Aguardando sujeito ou verbo.");
+      continue;
+    }
+    readAdverbs();
+    if (!aux && auxiliary(w[i]) && !imperative) aux = readAux(subject);
+    finite = aux;
+    readAdverbs();
+    const past = ["was", "were", "did", "had"].includes(aux);
+    const time = past ? "Past" : aux === "will" ? "Future" : "Present";
+    let need = aux ? "base" : "finite";
+    tense =
+      aux && modal.has(aux) && aux !== "will" ? "Modal" : time + " Simple";
+    if (
+      full &&
+      modal.has(aux) &&
+      (w[i] === "well" || w[i]?.endsWith("ly")) &&
+      w[i + 1] === "have"
+    )
+      add("Adverb");
+    if (modal.has(aux) && ["have", "be"].includes(w[i])) {
+      aux = w[i];
+      add("Auxiliary");
+      readAdverbs();
+    }
+    if (have.has(aux)) {
+      if (full) while (perfectAdverbs.has(w[i])) add("Adverb");
+      need = "participle";
+      tense = modal.has(finite) ? "Modal Perfect" : time + " Perfect";
+      if (w[i] === "been") {
+        add("Past participle");
+        readAdverbs();
+        aux = "been";
+      } else if (
+        w[i] &&
+        !depth &&
+        !forms.has(w[i]) &&
+        !/ed$/.test(w[i]) &&
+        w[i] !== ","
+      ) {
+        need = "complement";
+        tense = time + " Simple";
+      }
+    }
+    if (be.has(aux)) {
+      if (
+        w[i] === "going" &&
+        w[i + 1] === "to" &&
+        (!w[i + 2] || forms.has(w[i + 2]))
+      ) {
+        add("Going to", "valid", undefined, 2);
+        need = "base";
+        tense = "Going to";
+        if (full && (w[i] === "have" || w[i] === "be")) {
+          const futureAux = w[i];
+          add("Auxiliary");
+          need = futureAux === "have" ? "participle" : "complement";
+          if (futureAux === "have" && w[i] === "been") {
+            add("Past participle");
+            need = "complement";
+          }
+          if (need === "complement" && w[i]?.endsWith("ing")) need = "ing";
+        }
+      } else if (w[i]?.endsWith("ing")) {
+        need = "ing";
+        tense =
+          aux === "been" ? time + " Perfect Continuous" : time + " Continuous";
+      } else if (
+        w[i] &&
+        (forms.get(w[i])?.[3] === w[i] || w[i].endsWith("ed"))
+      ) {
+        need = "participle";
+        tense += " · Passive";
+      } else need = forms.has(w[i]) && w[i] !== "like" ? "ing" : "complement";
+    }
+    const v = w[i],
+      row = forms.get(v);
+    if (!v || v === ",") {
+      pending("Aguardando continuação da frase.");
+      continue;
+    }
+    if (need !== "complement") {
+      let fix = "";
+      if (row) {
+        if (need === "finite" && !imperative) {
+          const isPast = row[2] === v;
+          if (isPast) tense = "Past Simple";
+          const conjugated = row[Number(third.has(subject))];
+          if (!isPast && v !== conjugated) fix = conjugated;
+          finite = isPast ? "did" : third.has(subject) ? "does" : "do";
+        } else {
+          const target = row[need === "base" ? 0 : need === "ing" ? 4 : 3];
+          if (target !== v && !(need === "participle" && v === "got"))
+            fix = target;
+        }
+      }
+      const rule =
+        need === "base"
+          ? "Use a forma base"
+          : need === "participle"
+            ? "Use o particípio"
+            : need === "ing"
+              ? "Confira a forma em -ing"
+              : "Confira a conjugação";
+      // A lost clause boundary must never make an infinitive agree with
+      // an earlier subject or turn it into a past-tense imperative.
+      if (need === "finite" && i > 0 && w[i - 1] === "to" && row) {
+        fix = row[0] === v ? "" : row[0];
+        add(
+          "Infinitive",
+          fix ? "error" : "valid",
+          fix ? "Após to, use a forma base → " + fix : undefined,
+        );
+        continue;
+      }
+      const partial = lastOpen() && (!row || (fix && fix.startsWith(v)));
+      add(
+        depth && need === "participle" ? "Past participle" : "Main verb",
+        partial ? "pending" : !row ? "unknown" : fix ? "error" : "valid",
+        partial ? undefined : fix ? rule + " → " + fix : undefined,
+      );
+    }
+    if (
+      need === "complement" &&
+      lastOpen() &&
+      !forms.has(v) &&
+      [...forms.keys()].some((f) => f.startsWith(v))
+    ) {
+      add("Continuation", "pending");
+      continue;
+    }
+    tenses.add(tense);
+    complete = true;
+    // Embedded degree clause: how + adjective + subject + linking verb.
+    if (
+      full &&
+      w[i] === "how" &&
+      isSubject(w[i + 2]) &&
+      ["am", "is", "are", "was", "were"].includes(w[i + 3])
+    ) {
+      contentClause = true;
+      add("Degree construction", "valid", undefined, 2);
+      const embeddedSubject = w[i];
+      add("Subject");
+      const copula = w[i],
+        expected = agree(copula, embeddedSubject);
+      tenses.add(
+        ["was", "were"].includes(copula) ? "Past Simple" : "Present Simple",
+      );
+      add(
+        "Linking verb",
+        expected === copula ? "valid" : "error",
+        expected === copula ? undefined : "Concordância → " + expected,
+      );
+      if (w[i] === "to") {
+        if (!w[i + 1]) {
+          add("Infinitive", "pending");
+          continue;
+        }
+        const base = forms.get(w[i + 1])?.[0];
+        const particle = [
+          "around",
+          "up",
+          "out",
+          "off",
+          "away",
+          "back",
+        ].includes(w[i + 2]);
+        const valid = base
+          ? base === w[i + 1]
+          : nlp(w[i + 1]).has("#Infinitive");
+        add(
+          particle ? "Phrasal verb · Infinitive" : "Infinitive",
+          valid
+            ? "valid"
+            : base
+              ? "error"
+              : i + 2 === w.length && !/[.!?]\s*$/.test(sentence)
+                ? "pending"
+                : "unknown",
+          !valid && base ? "Após to, use a forma base → " + base : undefined,
+          particle ? 3 : 2,
+        );
+      }
+    } else if (full && need !== "complement") {
+      const tail = nestedTail(
+        tokens,
+        w,
+        i,
+        v,
+        depth,
+        sentence.trim().match(/[.!?]$/)?.[0] ?? "",
+      );
+      if (tail) {
+        parts.push(...tail.parts);
+        if (tail.tense) tenses.add(tail.tense);
+        break;
+      }
+    }
+    // A leading "that" can belong to the NP ("that decision") or
+    // introduce it ("that the decision", "that that decision").
+    if (
+      full &&
+      ["know", "think", "believe", "say"].includes(row?.[0] ?? "") &&
+      i < w.length
+    ) {
+      const determiners = words(
+        "that this these those the a an my your our their his her",
+      );
+      const copula = w.findIndex(
+        (word, j) =>
+          j > i &&
+          j <= i + 6 &&
+          ["am", "is", "are", "was", "were"].includes(word),
+      );
+      const explicit =
+        w[i] === "that" &&
+        copula > i + 1 &&
+        (determiners.has(w[i + 1]) || subjects.has(w[i + 1]));
+      const start = i + Number(explicit);
+      const size = copula - start;
+      const det = determiners.has(w[start]);
+      const nounPhrase =
+        det &&
+        size >= 2 &&
+        w
+          .slice(start + 1, copula)
+          .every(
+            (word) =>
+              !connector.has(word) &&
+              !auxiliary(word) &&
+              word !== "," &&
+              !subjects.has(word),
+          );
+      if (nounPhrase || (size === 1 && subjects.has(w[start]))) {
+        contentClause = true;
+        if (explicit) add("Subordinating conjunction");
+        const head = w[start];
+        add(
+          nounPhrase && ["that", "this", "those", "these"].includes(head)
+            ? "Subject · demonstrative + noun"
+            : "Subject",
+          "valid",
+          undefined,
+          size,
+        );
+        const form = w[i];
+        const expected = nounPhrase
+          ? ["this", "that", "a", "an"].includes(head)
+            ? agree(form, "it")
+            : ["these", "those"].includes(head)
+              ? agree(form, "they")
+              : form
+          : agree(form, head);
+        add(
+          "Linking verb · to be",
+          expected === form ? "valid" : "error",
+          expected === form
+            ? undefined
+            : "Concordância com o sujeito → " + expected,
+        );
+        tenses.add(
+          ["was", "were"].includes(form) ? "Past Simple" : "Present Simple",
+        );
+        if (w[i] === "not") add("Negation");
+        const begin = i;
+        if (["so", "very", "really", "too", "quite"].includes(w[i])) i++;
+        const degree = i > begin;
+        while (
+          i < w.length &&
+          w[i] !== "," &&
+          !connector.has(w[i]) &&
+          !auxiliary(w[i])
+        )
+          i++;
+        const length = i - begin;
+        i = begin;
+        if (length)
+          add(
+            "Subject complement",
+            degree && length === 1 ? "pending" : "valid",
+            undefined,
+            length,
+          );
+        else pending("Aguardando complemento do sujeito.");
+        continue;
+      }
+    }
+    while (i < w.length && w[i] !== ",") {
+      if (
+        (connector.has(w[i]) || (full && w[i] === "that")) &&
+        (isSubject(w[i + 1]) || i + 1 === w.length)
+      )
+        break;
+      if (
+        full &&
+        ["said", "told", "think", "thought"].includes(v) &&
+        isSubject(w[i])
+      )
+        break;
+      if (
+        adverbSlot(w[i]) &&
+        (i === w.length - 1 || w[i + 1] === "," || connector.has(w[i + 1]))
+      ) {
+        add("Adverb");
+        continue;
+      }
+      const start = i;
+      const prep = words(
+        "for since at in on to from with by about of after before",
+      );
+      const isPrep = prep.has(w[i]);
+      let end = i + 1;
+      while (
+        end < w.length &&
+        w[end] !== "," &&
+        !(end === w.length - 1 && adverbSlot(w[end])) &&
+        !prep.has(w[end]) &&
+        !connector.has(w[end]) &&
+        !(full && w[end] === "that")
+      )
+        end++;
+      const unfinished = isPrep && end === start + 1;
+      const uncertain = w
+        .slice(start, end)
+        .some(
+          (word, n) =>
+            n > 0 &&
+            !(isPrep && n === 1 && word === "you") &&
+            (auxiliary(word) || isSubject(word)) &&
+            word !== "it" &&
+            word !== "that" &&
+            word !== "this",
+        );
+      // Group complements for display without declaring embedded clauses correct.
+      add(
+        isPrep
+          ? "Prepositional phrase"
+          : be.has(aux) && need === "complement"
+            ? "Complement"
+            : "Object / complement",
+        unfinished ? "pending" : uncertain ? "unknown" : "valid",
+        unfinished ? "Aguardando complemento." : undefined,
+        end - start,
+      );
+    }
+  }
+  const kind =
+    question || sentence.trim().endsWith("?")
+      ? "Question"
+      : imperative
+        ? "Imperative"
+        : negative
+          ? "Negative sentence"
+          : "Affirmative sentence";
+  return {
+    parts,
+    kind: contentClause ? "Complex " + kind.toLowerCase() : kind,
+    tense: complete ? [...tenses].join(" · ") : "",
+  };
+}
