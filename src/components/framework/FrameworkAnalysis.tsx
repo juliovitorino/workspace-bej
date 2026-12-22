@@ -1,3 +1,7 @@
+import { inspectIntention } from "./intentionPattern";
+import type { MentalIntention } from "../../types/hashmap";
+import type { IntentionValidationResult } from "../../services/intentionValidator";
+import { IntentionPattern } from "./IntentionPatternPanel";
 import { FrameworkInspector } from "./FrameworkInspector";
 import { useEffect, useState, useMemo } from "react";
 import { analyzeEnglish, describePart, type FrameworkMode } from "./english";
@@ -17,7 +21,13 @@ const labels = {
   unknown: "Classificação incerta",
   hint: "Sugestão",
 };
-type Props = { text: string; framework: FrameworkMode; authorMode?: boolean };
+type Props = {
+  text: string;
+  framework: FrameworkMode;
+  authorMode?: boolean;
+  intention?: MentalIntention;
+  validation?: IntentionValidationResult;
+};
 
 function usePreference(name: string) {
   const key = "bej.framework.inspector." + name;
@@ -44,6 +54,8 @@ export function FrameworkAnalysis({
   text,
   framework,
   authorMode = false,
+  intention,
+  validation,
 }: Props) {
   const [visible, setVisible] = usePreference("visible");
   const [complete, setComplete] = usePreference("complete");
@@ -70,13 +82,21 @@ export function FrameworkAnalysis({
     const id = setTimeout(() => setReady(text), 350);
     return () => clearTimeout(id);
   }, [open, text]);
-  const results = useMemo(
+  const grammar = useMemo(
     () =>
       open && ready === text && text.trim()
         ? analyzeEnglish(text, framework)
         : [],
     [open, ready, text, framework],
   );
+  const intentionResult = useMemo(
+    () =>
+      intention && grammar.length
+        ? inspectIntention(text, intention, grammar, validation)
+        : undefined,
+    [intention, text, grammar, validation],
+  );
+  const results = intentionResult?.refined ?? grammar;
   if (!text.trim()) return null;
   return (
     <details
@@ -149,6 +169,9 @@ export function FrameworkAnalysis({
             Framework completo
           </button>
         </div>
+      )}
+      {inspecting && intentionResult && (
+        <IntentionPattern result={intentionResult} />
       )}
       {results.map(
         (
