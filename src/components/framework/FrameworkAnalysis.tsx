@@ -170,12 +170,8 @@ export function FrameworkAnalysis({
           </button>
         </div>
       )}
-      {intention && intentionResult && (
-        <IntentionPattern
-          intention={intention}
-          result={intentionResult}
-          inspecting={inspecting}
-        />
+      {inspecting && intentionResult && (
+        <IntentionPattern result={intentionResult} />
       )}
       {results.map(
         (

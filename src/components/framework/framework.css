@@ -131,22 +131,3 @@
   font-size: 0.85rem;
   opacity: 0.85;
 }
-
-.bej-intention-pattern {
-  margin-block: .7rem;
-  padding: .7rem .85rem;
-  background: color-mix(in srgb, #38bdf8 7%, transparent);
-  border-inline-start: 3px solid #38bdf8;
-  border-radius: .4rem;
-  overflow-wrap: anywhere;
-}
-.bej-intention-pattern code {
-  white-space: pre-wrap;
-  color: inherit;
-}
-.bej-intention-pattern mark {
-  color: inherit;
-  background: color-mix(in srgb, #38bdf8 20%, transparent);
-  padding: .08rem .24rem;
-  border-radius: .3rem;
-}
