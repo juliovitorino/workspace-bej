@@ -1,3 +1,4 @@
+import { FrameworkAnalysis } from "./framework/FrameworkAnalysis";
 import { useExampleAudio } from "../features/study/useExampleAudio";
 import { speakStudyAudio, cancelStudyAudio } from "../features/study/studyAudio";
 import { useTrainingStudy, type TrainingStudyReporter } from "../features/study/useTrainingStudy";
@@ -1267,6 +1268,7 @@ export function BasicTraining({
                 recordStudyActivity();
               }}
             />
+            {language === "en-US" && <FrameworkAnalysis text={studentText} framework="Simplified" />}
 
             {intentionValidation.status !== "empty" && (
               <p
