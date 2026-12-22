@@ -42,6 +42,7 @@ type Props = {onSettings?:(settings:Settings)=>void;onSkipSilences?:(skip:boolea
 const noCuts:Cut[]=[];
 const studio="http://127.0.0.1:4789";
 const examplesFilter=-2;
+const rulerHeight=24;
 const clock=(time:number)=>new Date(Math.round(time*1000)).toISOString().slice(11,23);
 const contains=(c:Cut,t:number)=>c.startSeconds<=t && t<c.endSeconds;
 const message=(error:unknown)=>error instanceof Error?error.message:"Falha no Studio local.";
@@ -437,7 +438,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
       node.scrollLeft=Math.max(0,item.start*scale-inset);
       setLeft(node.scrollLeft);
       const y=model.offsets[item.track]+(item.track>=8?extraLane:0)+item.row*29;
-      if(y<stack.current.scrollTop||y+29>stack.current.scrollTop+stack.current.clientHeight)
+      if(y<stack.current.scrollTop+rulerHeight||y+29>stack.current.scrollTop+stack.current.clientHeight)
         stack.current.scrollTop=y-stack.current.clientHeight/2;
     }
   }
@@ -515,7 +516,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     list.current?.querySelector('[aria-current="true"]')?.scrollIntoView({block:"nearest"});
     const y=model.offsets[0]+active.row*29;
     const node=stack.current;
-    if(node&&(y<node.scrollTop||y+29>node.scrollTop+node.clientHeight))node.scrollTop=y-node.clientHeight/2;
+    if(node&&(y<node.scrollTop+rulerHeight||y+29>node.scrollTop+node.clientHeight))node.scrollTop=y-node.clientHeight/2;
   },[active,model]);
   function removeCue(index:number){
     const correctedSubtitles=baseProject?.correctedSubtitles?.filter((_,i)=>i!==index)??[];
@@ -1340,6 +1341,11 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   }
   const stripHeight=model?model.height+extraLane:undefined;
   const tick=[.05,.1,.2,.5,1,2,5,10,15,30,60,120,300,600].find(s=>s*scale>=94)??1200;
+  const ticks=Array.from({length:Math.ceil(width/(tick*scale))+1},(_,i)=>{
+    const t=(Math.floor(left/(tick*scale))+i)*tick;
+    return <small key={i} style={{left:t*scale-(model?left:0)}}>{clock(t).slice(3)}</small>;
+  });
+  const headLeft=Math.min(time*scale,width*zoom-2);
   const tiles=Array.from({length:Math.ceil(width/84)+1},(_,i)=>Math.floor(left/84)+i);
   const bounds=(cut:Cut)=>({left:cut.startSeconds*scale,width:(cut.endSeconds-cut.startSeconds)*scale});
   const player=<video ref={video} src={studio+(original?"/original-proxy/":"/final-proxy/")+encodeURIComponent(intentionId)+"?v="+source}
@@ -1682,6 +1688,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     </div>
     <div ref={stack} className={model?"fc-stack":undefined} style={model?undefined:{display:"contents"}}>
     {model&&<div className="fc-labels" style={{height:stripHeight}}>
+      <span className="fc-ruler-corner" aria-hidden="true" style={{height:rulerHeight}}/>
       <div style={{top:38}}>Vídeo</div><div style={{top:104}}>Áudio</div>
       {tracks.map(([name,color],i)=>i===5&&hideSilences?null:<div key={name} style={{top:model.offsets[i]+(i>=8?extraLane:0),color,whiteSpace:"nowrap"}}>
         {i===5?<button title="Configurar silêncios" aria-label="Configurar silêncios" onClick={showSilencePanel}
@@ -1710,12 +1717,26 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
         </button>}
       </div>)}
     </div>}
+    {/* Keep the ruler outside the horizontal scroller so sticky follows the track stack. */}
+    {model&&<div className="fc-ruler" style={{height:rulerHeight}}
+      onPointerDown={e=>{
+        if(!e.isPrimary||e.button!==0)return;
+        strip.current?.setPointerCapture(e.pointerId);
+        scrub(e.clientX,false);
+      }}
+      onWheel={e=>{
+        const delta=e.deltaX||(e.shiftKey?e.deltaY:0);
+        if(delta&&scroll.current)scroll.current.scrollLeft+=delta;
+      }}>
+      {ticks}
+      <i className="fc-head" style={{left:headLeft-left}}/>
+    </div>}
     <div ref={scroll} className="fc-scroll" onScroll={e=>setLeft(e.currentTarget.scrollLeft)}>
       <div ref={strip} className="fc-strip" data-crosshair={(crosshair||!!box)||undefined} onPointerDownCapture={startSelection} style={{width:width*zoom,height:stripHeight}}
         onPointerDown={e=>{
           const y=e.clientY-e.currentTarget.getBoundingClientRect().top;
           if(model&&y>=150&&active?.phrase===undefined&&active?.track!==8)setProjectTab(true);
-          e.currentTarget.setPointerCapture(e.pointerId);scrub(e.clientX,y>24);
+          e.currentTarget.setPointerCapture(e.pointerId);scrub(e.clientX,y>rulerHeight);
         }}
         onPointerMove={e=>{
           if(marquee.current){updateBox(e);return;}
@@ -1749,10 +1770,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           if(cueDrag.current?.id===e.pointerId)finishCue(true);
           if(gesture.current?.pointer?.id===e.pointerId)finishImage(true);
         }}>
-        {Array.from({length:Math.ceil(width/(tick*scale))+1},(_,i)=>{
-          const t=(Math.floor(left/(tick*scale))+i)*tick;
-          return <small key={i} style={{left:t*scale}}>{clock(t).slice(3)}</small>;
-        })}
+        {!model&&ticks}
         {tiles.map(i=><img key={i} draggable={false} alt="" style={{left:i*84}}
           src={"data:image/jpeg;base64,"+thumbs[Math.min(thumbs.length-1,Math.floor(i*84/scale/step))]}/>)}
         {model&&<div className="fc-wave"><Wave peaks={peaks} left={left} width={width} scale={scale}/></div>}
@@ -1861,7 +1879,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           </div>;
         })}
         {mark!==undefined&&<i style={{left:mark*scale,background:"#ffd261"}}/>}
-        <i className="fc-head" style={{left:Math.min(time*scale,width*zoom-2)}}/>
+        <i className="fc-head" style={{left:headLeft}}/>
       </div>
     </div>
     </div>
