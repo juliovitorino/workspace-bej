@@ -7,7 +7,7 @@ import { celebrateCompletedSession } from "../../utils/achievements";
 import type { HashmapExampleV4, MentalIntention } from "../../types/hashmap";
 import { DailyPhraseCardActions } from "./DailyPhraseCardActions";
 import { cancelStudyAudio } from "../study/studyAudio";
-import { playNeuralExampleAudio, type NeuralPlaybackSource } from "../study/neuralExampleAudio";
+import { playNeuralExampleAudio } from "../study/neuralExampleAudio";
 import { PresentationStudyClock } from "../../components/PresentationStudyClock";
 import "./dailyPhrasesPresentation.css";
 import { ShuffleIcon } from "./ShuffleIcon";
@@ -169,7 +169,6 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
   const lastMessageRef = useRef<number | null>(null);
   const [audioEnabled, setAudioEnabled] = useState(true);
   const [audioPlaybackError, setAudioPlaybackError] = useState(false);
-  const [playedSource, setPlayedSource] = useState<{ cardId: string; source: NeuralPlaybackSource } | null>(null);
   const [authorMode, setAuthorMode] = useState(isAuthorMode);
   const [curationIds, setCurationIds] = useState<string[]>(readCurationIds);
   const [curationFeedback, setCurationFeedback] = useState<"marked" | "unmarked" | "copied" | "error" | "cleared" | null>(null);
@@ -288,14 +287,10 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
     if (!current) return;
     const request = ++audioRequestRef.current;
     setAudioPlaybackError(false);
-    if (chunkMode) setPlayedSource(null);
     void playNeuralExampleAudio({
       example: current.audioExample,
       language: currentLanguage,
       presentationMedia: chunkMode ? media : undefined,
-      onSource: chunkMode ? source => {
-        if (request === audioRequestRef.current) setPlayedSource({ cardId: current.id, source });
-      } : undefined,
       onError: () => {
         // A browser may reject automatic playback after the first slide.
         // Keep the audio preference ON and expose a user-initiated retry.
@@ -649,11 +644,6 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
           <button type="button" onClick={() => setControlsVisible(false)} aria-label="Ocultar controles" title="Ocultar controles"><PresentationIcon name="eyeOff" /></button>
           <button type="button" onClick={() => onClose(indexRef.current)} aria-label="Sair da apresentação" title="Sair da apresentação"><PresentationIcon name="exit" /></button>
         </div>
-        {resetChunkAudio && audioEnabled && !celebrating && playedSource && playedSource.cardId === card.id && (
-          <span className="daily-presentation-time" title={playedSource.source.type === "mp3" ? "Gravação MP3 reproduzida" : playedSource.source.reason === "mp3-failed" ? "Falha ao iniciar o MP3; reprodução alternativa" : "Sem gravação MP3 cadastrada para a voz selecionada"}>
-            {playedSource.source.type === "mp3" ? `${playedSource.source.voice === "cedar" ? "Cedar" : "Marin"} · MP3` : playedSource.source.reason === "mp3-failed" ? "Sintetizador · falha no MP3" : "Sintetizador · sem MP3"}
-          </span>
-        )}
         {audioEnabled && audioPlaybackError && <span role="status" className="daily-presentation-time">Áudio não iniciado · toque no alto-falante para tentar novamente</span>}
         <span className="daily-presentation-time">{paused ? "Pausado" : celebrating ? "Parabéns!" : `${Math.ceil(remaining / 1000)}s`}</span>
       </div>

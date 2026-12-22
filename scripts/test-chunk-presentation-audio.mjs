@@ -198,3 +198,11 @@ test('chunk entry point prepares the media on click and passes it only to chunk 
   assert.match(presentation, /presentationMedia: chunkMode \? media : undefined/);
   assert.match(chunks, /matches\.find\(example => example.id === favoriteId\)/);
 });
+
+// The audio-source callback is diagnostic-only; never render a label over
+// the presentation control bar or store it in presentation state.
+test('presentation does not render the temporary audio source indicator', () => {
+  const presentation = readFileSync('src/features/daily-phrases/DailyPhrasesPresentation.tsx', 'utf8');
+  assert.doesNotMatch(presentation, /playedSource|setPlayedSource|Sintetizador ·|Gravação MP3 reproduzida/);
+  assert.match(presentation, /presentationMedia: chunkMode \? media : undefined/);
+});
