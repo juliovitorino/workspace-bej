@@ -1,5 +1,6 @@
 import { readPresentationDuration, type PresentationDurationKey } from "../../utils/presentationDuration";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { startChunkPresentationCycle } from "../../utils/chunkPresentationCycle";
 import type { SourceLanguage, StudentLanguage } from "../../config/languages";
 import { LANGUAGES } from "../../config/languages";
 import { celebrateCompletedSession } from "../../utils/achievements";
@@ -153,6 +154,9 @@ function previousUnseenIndex(cards: PresentationCard[], seen: Set<string>, curre
 export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, language, sourceLanguage, onClose, shuffle, onToggleShuffle, onShowDetails, onToggleFavorite, presentationKind = "daily-phrases", durationKey, onPresentationStudyState }: Props) {
   const slideSeconds = useRef(readPresentationDuration(durationKey ?? (presentationKind === "chunks" ? "chunk-flashcards" : "daily-phrases"))).current;
   const slideDurationMs = slideSeconds * 1000;
+  // Other presentations retain their existing audio and countdown behavior.
+  const resetChunkAudio = presentationKind === "chunks" && (durationKey === "chunk-favorites" || durationKey === "chunk-flashcards");
+  const [chunkSlideRevision, setChunkSlideRevision] = useState(0);
   const [index, setIndex] = useState(initialIndex % cards.length);
   const [paused, setPaused] = useState(false);
   const [slideLocked, setSlideLocked] = useState(false);
@@ -299,7 +303,9 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
     setRemaining(remainingRef.current);
     deadlineRef.current = null;
     setIndex(nextIndex);
-  }, [stopAudio]);
+    // Even navigating back to the same index must restart a chunk.
+    if (resetChunkAudio) setChunkSlideRevision(value => value + 1);
+  }, [stopAudio, resetChunkAudio, slideDurationMs]);
 
   const pickNext = useCallback(() => {
     const currentId = cards[indexRef.current]?.id;
@@ -432,9 +438,44 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
     return () => onPresentationStudyState?.(false);
   }, [paused, celebrating, onPresentationStudyState]);
 
+  // Chunks use one synchronized lifecycle for automatic playback and progress.
+  // Keep navigation current without restarting playback on parent re-renders.
+  const advanceRef = useRef(advance);
+  advanceRef.current = advance;
+  const chunkSlideId = cards[index]?.id;
+  const previousChunkSlideRef = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!resetChunkAudio) return;
+    if (previousChunkSlideRef.current !== chunkSlideId) {
+      previousChunkSlideRef.current = chunkSlideId;
+      remainingRef.current = slideDurationMs;
+      setRemaining(slideDurationMs);
+      deadlineRef.current = null;
+    }
+    setAudioPlaybackError(false);
+    if (paused || celebrating || !chunkSlideId) return;
+    return startChunkPresentationCycle({
+      durationMs: slideDurationMs,
+      audioEnabled,
+      audioStartTimerRef,
+      deadlineRef,
+      remainingRef,
+      isCurrent: () => indexRef.current === index &&
+        audioSourceRef.current.cards[index]?.id === chunkSlideId &&
+        audioSourceRef.current.audioEnabled === audioEnabled &&
+        !pausedRef.current && !celebrationRef.current,
+      isLocked: () => slideLockedRef.current,
+      stopAudio,
+      speak,
+      onRemaining: setRemaining,
+      onAdvance: () => advanceRef.current()
+    });
+  }, [resetChunkAudio, index, chunkSlideId, chunkSlideRevision, paused, celebrating, audioEnabled, slideDurationMs, stopAudio, speak]);
+
   // A slide transition owns its playback lifecycle. Cancel the previous phrase
   // before scheduling the next one, and never let an obsolete timer start audio.
   useEffect(() => {
+    if (resetChunkAudio) return;
     stopAudio();
     setAudioPlaybackError(false);
     if (paused || celebrating || !audioEnabled) return;
@@ -445,9 +486,10 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
       speak();
     }, AUDIO_START_DELAY_MS);
     return stopAudio;
-  }, [index, paused, celebrating, audioEnabled, speak, stopAudio]);
+  }, [resetChunkAudio, index, paused, celebrating, audioEnabled, speak, stopAudio]);
 
   useEffect(() => {
+    if (resetChunkAudio) return;
     if (paused || celebrating) { deadlineRef.current = null; return; }
     deadlineRef.current = Date.now() + remainingRef.current;
     const interval = setInterval(() => {
@@ -481,7 +523,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
         deadlineRef.current = null;
       }
     };
-  }, [index, paused, celebrating, advance, speak]);
+  }, [resetChunkAudio, index, paused, celebrating, advance, speak]);
 
   useEffect(() => {
     const onVisibility = () => {

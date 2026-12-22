@@ -274,11 +274,11 @@ export function ChunkFlashcards({
 
   }, [chunks, walking, mode]);
 
-  // O WalkingMode gerencia seu próprio áudio. Cancelar aqui após trocar
-  // currentId interrompe a primeira fala do próximo chunk.
+  // Caminhada e apresentação gerenciam seu próprio áudio. O cartão manual
+  // não pode cancelar a fala desses modos ao trocar currentId ou catálogo.
   useEffect(() => {
-    if (!walking) cancelStudyAudio();
-  }, [language, sourceLanguage, currentId, studyChunk, walking]);
+    if (!walking && !presenting) cancelStudyAudio();
+  }, [language, sourceLanguage, currentId, studyChunk, walking, presenting]);
 
   const retainedWalkingChunk = useRef<MentalIntention | null>(null);
   const activeCurrentId = walking ? walkingCurrentId : currentId;
