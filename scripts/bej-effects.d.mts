@@ -1,6 +1,10 @@
-export const effectCatalog:{monochrome:{label:string;css:(amount:number)=>string;ffmpeg:(amount:string)=>string}};
+export const effectCatalog:{pixelate:{label:string};conceal:{label:string};monochrome:{label:string;css:(amount:number)=>string;ffmpeg:(amount:string)=>string}};
 export const effectScopes:{recording:string;media:string;frame:string};
+export type Region={x:number;y:number;w:number;h:number;block:number;shape:"rect"|"ellipse";feather:number};
+export const defaultRegion:Region;
+export function regionPixels(r:Region,horizontal:boolean):number[];
 export type VisualEffect={
+ region?:Region;
  kind:keyof typeof effectCatalog;scope:keyof typeof effectScopes;startSeconds:number;durationSeconds:number;
  intensity:number;fadeInSeconds:number;fadeOutSeconds:number;timelineLocked:boolean;protectFromSilenceCuts:boolean;
 };
@@ -8,4 +12,4 @@ export function validateEffects(value?:unknown,duration?:number):VisualEffect[];
 export function effectProtection(clips?:VisualEffect[]):{start:number;end:number}[];
 export function ramps(c:VisualEffect):number[];
 export function previewEffects(clips:VisualEffect[]|undefined,scope:VisualEffect["scope"],time:number):string|undefined;
-export function renderEffects(clips:VisualEffect[],scope:VisualEffect["scope"]):string;
+export function renderEffects(clips:VisualEffect[],scope:VisualEffect["scope"],horizontal?:boolean):string;
