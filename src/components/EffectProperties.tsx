@@ -74,7 +74,7 @@ export function EffectProperties({time,jump,playing,draw,clip,change,begin,finis
     </>}
     <label><input type="checkbox" checked={clip.protectFromSilenceCuts}
       onChange={e=>patch({protectFromSilenceCuts:e.target.checked})}/> Proteger nos cortes de silêncio</label>
-    <button disabled={animated} onClick={play}>Reproduzir efeito</button>
+    <button onClick={play}>Reproduzir efeito</button>
     <button onClick={duplicate}>Duplicar na agulha</button>
     <button disabled={locked&&!!r} className="fc-delete" onClick={remove}>Excluir efeito</button>
   </section>;

@@ -48,5 +48,5 @@ for(const kind of ["pixelate","conceal"])test(kind+" project JSON round trip and
   const [moved]=validateEffects([{...saved,startSeconds:120}]);
   assert.deepEqual(regionAt(saved.region,saved.keyframes,32-saved.startSeconds),
     regionAt(moved.region,moved.keyframes,123-moved.startSeconds));
-  assert.throws(()=>renderEffects([moved],"frame"),/Keyframes/);
+  assert.match(renderEffects([moved],"frame"),/overlay=/);
 });

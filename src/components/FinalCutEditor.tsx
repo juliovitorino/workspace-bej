@@ -365,8 +365,6 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   const [checkError,setCheckError]=useState("");
   async function openRender(){
     if(!project||analyzing||renderOpen)return;
-    if(project.visualEffects?.some(c=>c.keyframes?.length))
-      return notify("Este projeto tem Keyframes. Exporte o JSON para salvar. A geração de MP4 com trajetória ainda não está disponível.");
     sceneVideo.current?.pause();video.current?.pause();setAudition(undefined);
     setCheckError("");setRenderOpen(true);
     if(project.skipSilenceCuts||model?.stats||!project.silenceSettings)return;

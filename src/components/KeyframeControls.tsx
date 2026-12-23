@@ -33,6 +33,6 @@ export function KeyframeControls({clip,time,jump,change,playing}:{
       {clip.timelineLocked?"Destrave o efeito para editar.":playing?"Pause para editar.":!inside?"Clique na faixa verde da régua ou use os botões acima.":
         (current?"◆ ":"")+"+"+at.toFixed(3)+" s · "+(count?"Arraste para criar ou ajustar um ponto.":"Adicione o primeiro ponto para iniciar a trajetória.")}
     </small>
-    {!!count&&<p style={{color:"#ffd590",marginBottom:0}}>Confira as posições com o vídeo pausado. Reprodução da trajetória e geração do MP4 ainda indisponíveis. Exporte o JSON para salvar.</p>}
+    {!!count&&<p style={{color:"#ffd590",marginBottom:0}}>Use Reproduzir efeito para conferir a trajetória. Para dados sensíveis, prefira cobertura opaca e revise o MP4 antes de publicar.</p>}
   </fieldset>;
 }

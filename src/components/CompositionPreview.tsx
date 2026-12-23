@@ -1,3 +1,4 @@
+import {regionAt} from "../../scripts/bej-region-keyframes.mjs";
 import {editPose,keyCursor} from "../../scripts/bej-keyframe-edit.mjs";
 import {RegionSelector,useMaskPreview,type MaskEditor} from "./RegionMask";
 import {slideAt} from "../../scripts/bej-slide.mjs";
@@ -139,9 +140,9 @@ export function CompositionPreview({editor,insert,scenePlayer,audioGain=1,durati
   const bottom=horizontal?10:area?.bottomPercent??28;
   const margin=horizontal||!area||area.preset==="legacy"?245:Math.round(19.2*bottom);
   const effects=!insert&&enabled&&simulateEffects?project.visualEffects:undefined;
-  // Paused editing only. Moving masks are not simulated during playback yet.
   const poses=effects?.map(c=>{
-    if(playing||!c.keyframes?.length)return c;
+    if(!c.region||!c.keyframes?.length)return c;
+    if(playing)return {...c,region:regionAt(c.region,c.keyframes,time-c.startSeconds)};
     const pose=editPose(c,time);
     // Show an anchor exactly at the exclusive out point while editing.
     if(keyCursor(c,time).current?.time===c.durationSeconds)

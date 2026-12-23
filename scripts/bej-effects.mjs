@@ -1,3 +1,4 @@
+import {movingMaskGraph} from "./bej-moving-mask.mjs";
 import {validBounds,validateKeyframes} from "./bej-region-keyframes.mjs";
 // Each entry defines both renderers. Project files store only the catalog key.
 export const effectCatalog = {
@@ -58,8 +59,6 @@ export function previewEffects(clips=[],scope,time){
 // Only validated numbers enter the graph. All scopes use the original clock.
 export function renderEffects(clips,scope,horizontal=false){
   // Keep opaque masks last so another effect cannot soften a privacy boundary.
-  if(clips.some(c=>c.scope===scope&&c.keyframes?.length))
-    throw Error("Este Studio ainda não renderiza regiões com Keyframes. Exportação interrompida para evitar exposição da imagem.");
   const rank={monochrome:0,pixelate:1,conceal:2};
   const active=clips.filter(c=>c.scope===scope&&c.intensity);
   return active.sort((a,b)=>rank[a.kind]-rank[b.kind]).map((c,i)=>{
@@ -68,6 +67,7 @@ export function renderEffects(clips,scope,horizontal=false){
     const amount=c.intensity/100+"*min(1,min("+rise+","+fall+"))";
     const enable=":enable='gte(t,"+start+")*lt(t,"+end+")'";
     if(c.kind==="monochrome")return effectCatalog[c.kind].ffmpeg(amount)+enable;
+    if(c.keyframes?.length)return movingMaskGraph(c,i,horizontal,enable,amount);
     return regionGraph(c,i,horizontal,enable,amount);
   }).join(",");
 }
