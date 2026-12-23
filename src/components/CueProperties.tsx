@@ -9,7 +9,7 @@ export type Cue=NonNullable<ReviewPatch["correctedSubtitles"]>[number];
 type Props={
   mediaBase:string;project:ReviewPatch;index:number;duration:number;playing:boolean;repeat:boolean;
   change:(patch:ReviewPatch,index:number,group?:symbol)=>void;
-  remove:()=>void;listen:(loop:boolean)=>void;notify:(s:string)=>void;
+  previewWords:()=>void;remove:()=>void;listen:(loop:boolean)=>void;notify:(s:string)=>void;
 };
 const clock=(t:number)=>new Date(Math.round(t*1000)).toISOString().slice(11,23);
 function BrollThumbnail({src}:{src:string}){
@@ -21,7 +21,7 @@ function BrollThumbnail({src}:{src:string}){
       :<img loading="lazy" alt="" src={src} onError={()=>setFailed(true)}/>}
   </span>;
 }
-export function CueProperties({mediaBase,project,index,duration,playing,repeat,change,remove,listen,notify}:Props){
+export function CueProperties({mediaBase,project,index,duration,playing,repeat,change,remove,listen,previewWords,notify}:Props){
   const {correctedSubtitles:cues=[],timelineCuts:cuts=[],imageOverlays:images=[],textOverlays:phrases=[]}=project;
   const cue=cues[index];
   const {wordHighlight,text,start,end}=cue;
@@ -124,7 +124,8 @@ export function CueProperties({mediaBase,project,index,duration,playing,repeat,c
       <label><input type="checkbox" checked={!!wordHighlight} disabled={cue.timelineLocked}
         onChange={e=>patch({wordHighlight:e.target.checked?"proportional":undefined})}/> Ativar destaque sincronizado</label>
       {wordHighlight&&<>
-        <p>Tempos estimados pelo tamanho das palavras do texto principal. O destaque aparece na prévia de Composição. O MP4 ainda sai sem destaque.</p>
+        <button type="button" disabled={!timings.length} onClick={previewWords}>▶ Testar destaque</button>
+        <p>O teste reproduz só este trecho, sem B-roll. Tempos estimados pelo tamanho das palavras do texto principal. O destaque aparece na prévia de Composição. O MP4 ainda sai sem destaque.</p>
         <div style={{maxHeight:180,overflow:"auto",overflowWrap:"anywhere"}}>
           {timings.length?timings.map(t=><div key={t.offset}>
             <strong>{t.word}</strong> <small>{clock(t.start)} – {clock(t.end)}</small>
