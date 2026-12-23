@@ -425,7 +425,7 @@
   border-bottom: 1px solid #33435e; background: #111e32;
 }
 .small-talk-presentation-header strong { font-size: clamp(1rem, 2.5vw, 1.2rem); }
-.small-talk-presentation-toolbar { display: flex; gap: .5rem; align-items: center; }
+.small-talk-presentation-toolbar { display: flex; flex-wrap: wrap; max-width: 100%; gap: .5rem; align-items: center; }
 .small-talk-presentation-toolbar button {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 44px; min-height: 44px; padding: .35rem .65rem;
