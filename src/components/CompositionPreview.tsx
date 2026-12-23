@@ -1,3 +1,4 @@
+import {RegionSelector,useMaskPreview,type MaskEditor} from "./RegionMask";
 import {slideAt} from "../../scripts/bej-slide.mjs";
 import {splitPair} from "../../scripts/bej-split.mjs";
 import {GreenKey} from "./GreenKey";
@@ -95,8 +96,8 @@ function Caption({cue,opacity,margin,secondary=false,highlight}:{cue:Cue;opacity
     WebkitTextStroke:cue.reverseStyle?undefined:"8px black"}}>{content}</div>;
 }
 
-export function CompositionPreview({insert,scenePlayer,audioGain=1,duration,children,project,time,playing,enabled,simulateEffects,simulateTransitions,guides,base,horizontal,onToggle}:Clock & {
-  insert?:VideoImageOverlay;scenePlayer?:ReactNode;audioGain?:number;duration:number;onToggle:()=>void;children:ReactNode;project:Partial<VideoProject>;enabled:boolean;simulateEffects:boolean;simulateTransitions:boolean;guides:boolean;base:string;horizontal:boolean;
+export function CompositionPreview({editor,insert,scenePlayer,audioGain=1,duration,children,project,time,playing,enabled,simulateEffects,simulateTransitions,guides,base,horizontal,onToggle}:Clock & {
+  editor?:MaskEditor;insert?:VideoImageOverlay;scenePlayer?:ReactNode;audioGain?:number;duration:number;onToggle:()=>void;children:ReactNode;project:Partial<VideoProject>;enabled:boolean;simulateEffects:boolean;simulateTransitions:boolean;guides:boolean;base:string;horizontal:boolean;
 }){
   const box=useRef<HTMLDivElement>(null);
   const [scale,setScale]=useState(0);
@@ -137,10 +138,12 @@ export function CompositionPreview({insert,scenePlayer,audioGain=1,duration,chil
   const bottom=horizontal?10:area?.bottomPercent??28;
   const margin=horizontal||!area||area.preset==="legacy"?245:Math.round(19.2*bottom);
   const effects=!insert&&enabled&&simulateEffects?project.visualEffects:undefined;
+  const mask=useMaskPreview(effects,time,horizontal);
   const start=project.usagePatternStart??0;
   return <div className="fc-monitor" ref={box} onClick={onToggle}>
     <div className="fc-stage" style={{width:w,height:h,transform:"translate(-50%,-50%) scale("+scale+")"}}>
-      <div data-effect-scope="frame" style={{position:"absolute",inset:0,filter:previewEffects(effects,"frame",time)}}>
+      {mask.defs}
+      <div data-effect-scope="frame" style={{position:"absolute",inset:0,filter:[previewEffects(effects,"frame",time),mask.filter].filter(Boolean).join(" ")||undefined}}>
       <div data-effect-scope="media" style={{position:"absolute",inset:0,filter:previewEffects(effects,"media",time)}}>
       <div className="fc-presenter" data-effect-scope="recording" style={{...presenter,translate:push.x||push.y?push.x+"px "+push.y+"px":undefined,filter:previewEffects(effects,"recording",time),overflow:"hidden",background:"black"}} data-split={split>=0}>
         <div style={{width:"100%",height:"100%",transform:camera?"scale("+camera.scale+")":undefined,
@@ -217,6 +220,9 @@ export function CompositionPreview({insert,scenePlayer,audioGain=1,duration,chil
           style={{position:"absolute",inset:0,background:clipColor(clip),opacity,pointerEvents:"none"}}/>:null;
       })}
       </div>
+      {mask.covers}
+      {editor&&effects&&!playing&&time>=editor.clip.startSeconds&&time<editor.clip.startSeconds+editor.clip.durationSeconds&&
+        <RegionSelector {...editor}/>}
       {guides&&enabled&&<div className="fc-guides" style={safe?{left:margins.leftPercent+"%",right:margins.rightPercent+"%",top:margins.topPercent+"%",bottom:bottom+"%"}:{bottom:bottom+"%"}}/>}
     </div>
   </div>;

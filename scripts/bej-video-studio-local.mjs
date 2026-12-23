@@ -454,7 +454,7 @@ async function renderIntermediates(x){
  const look={
   recording:renderEffects(visualEffects,"recording"),
   media:renderEffects(visualEffects,"media"),
-  frame:renderEffects(visualEffects,"frame")
+  frame:renderEffects(visualEffects,"frame",format==="16:9")
  };
  const transitionClips=validateTransitionClips(x.transitionClips,duration);
  const project={correctedSubtitles:cues,imageOverlays:overlays,textOverlays,transitionClips};

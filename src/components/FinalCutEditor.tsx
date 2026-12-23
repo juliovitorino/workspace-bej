@@ -15,7 +15,7 @@ type ReviewPatch=CuePatch & Pick<TrackProject,"questionBoxes"|"usagePattern"|"us
 import type {SilenceReview,SilenceDecision} from "../../scripts/bej-silence-plan.mjs";
 import { Speaker,videoBroll,Field,BrollProperties,BrollLock,TapeButton,LockIcon } from "./BrollProperties";
 import {EffectProperties} from "./EffectProperties";
-import {validateEffects,type VisualEffect} from "../../scripts/bej-effects.mjs";
+import {defaultRegion,validateEffects,type VisualEffect} from "../../scripts/bej-effects.mjs";
 import {PhraseProperties} from "./PhraseProperties";
 import {QuestionBoxFields} from "./QuestionBoxEditor";
 import type {VideoQuestionBox} from "../services/videoProject";
@@ -228,6 +228,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
       durationSeconds:visual.durationSeconds,filename:"",widthPercent:100,position:"center" as const}))];
   const firstTransition=mediaCount+(project?.zoomClips?.length??0);
   const firstEffect=firstTransition+(project?.transitionClips?.length??0);
+  const [drawRegion,setDrawRegion]=useState<number>();
   const [simulateEffects,setSimulateEffects]=useState(true);
   const [simulateTransitions,setSimulateTransitions]=useState(true);
   const attached=useMemo(()=>linkedClips(project??{},duration),[project,duration]);
@@ -283,6 +284,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   const [audition,setAudition]=useState<{start:number;end:number;repeat:boolean;effect?:boolean;parts?:Block["parts"]}>();
   const history=useRef<{past:Action[];future:Action[]}>({past:[],future:[]});
   const [editing,setEditing]=useState<number>();
+  useEffect(()=>{if(drawRegion!==editing)setDrawRegion(undefined);},[editing,drawRegion]);
   type Gesture={index:number;before:Image[];after:Image[];time:number;
     pointer?:{id:number;x:number;grip:Grip;targets:number[];moved:boolean}};
   const gesture=useRef<Gesture|undefined>(undefined);
@@ -822,13 +824,14 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     if(list[change.index].timelineEnabled!==false)seek(list[change.index].startSeconds);
     notify(redo?"Alteração refeita.":"Alteração desfeita.");
   }
-  function addEffect(copy?:VisualEffect){
+  function addEffect(copy?:VisualEffect,mask=false){
     if((project?.visualEffects?.length??0)>=100)return notify("Máximo de 100 efeitos visuais.");
     const startSeconds=ms(time);
     const durationSeconds=copy?.durationSeconds??Math.min(5,Math.floor((duration-startSeconds)*1000)/1000);
     if(durationSeconds<.05||startSeconds+durationSeconds>duration+.001)
       return notify("Posicione a agulha onde haja espaço para o efeito.");
-    const visual:VisualEffect={kind:"monochrome",scope:"recording",intensity:100,fadeInSeconds:0,fadeOutSeconds:0,
+    if(mask){video.current?.pause();setDrawRegion(images.length);}
+    const visual:VisualEffect={kind:mask?"pixelate":"monochrome",scope:mask?"frame":"recording",...(mask?{region:{...defaultRegion}}:{}),intensity:100,fadeInSeconds:0,fadeOutSeconds:0,
       protectFromSilenceCuts:true,...copy,startSeconds,durationSeconds,timelineLocked:false};
     const index=images.length;
     saveImages({index,before:images,after:[...images,{filename:"",position:"center",widthPercent:100,startSeconds,durationSeconds,visual}]});
@@ -1390,7 +1393,11 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
       <div ref={screen} tabIndex={-1} className="fc-screen" data-expanded={expanded}
         onPointerMove={expanded?revealControls:undefined} onPointerDown={expanded?revealControls:undefined}
         onFocus={expanded?revealControls:undefined}>
-      {project?<CompositionPreview insert={insert} scenePlayer={insert&&<video className="fc-overlay" playsInline
+      {project?<CompositionPreview insert={insert}
+        editor={editing!==undefined&&editingImage?.visual?.region&&!editingImage.timelineLocked&&!projectTab?{
+          clip:editingImage.visual,drawing:drawRegion===editing,begin:()=>beginImage(editing),finish:cancel=>{setDrawRegion(undefined);finishImage(cancel);},
+          change:region=>changeImage(editing,{...editingImage,visual:{...editingImage.visual!,region}})
+        }:undefined} scenePlayer={insert&&<video className="fc-overlay" playsInline
         style={{width:"100%",height:"100%",left:0,top:0,objectFit:intentionId.startsWith("video-")?"contain":"cover"}} ref={sceneVideo} src={mediaBase+encodeURIComponent(insert.filename)} muted={insert.audioMuted!==false}
         onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
         onError={()=>{notify("Mídia da cena indisponível.");finishScene();}}/>} duration={duration} project={{...project,transitionClips:[...project.transitionClips??[],...attached.filter(c=>!c.audioOnly)]}} horizontal={intentionId.startsWith("video-")}
@@ -1504,7 +1511,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
               change={free=>changeImage(active.overlay!,{...images[active.overlay!],free,startSeconds:free.startSeconds,durationSeconds:free.durationSeconds})}
               play={()=>playEffect(images[active.overlay!])} remove={()=>removeTransition(active.overlay!)}/>:
             active.track===8&&active.overlay!==undefined&&images[active.overlay]?.visual?
-            <EffectProperties key={active.overlay} clip={images[active.overlay].visual!} duration={duration} notify={notify}
+            <EffectProperties draw={()=>{setDrawRegion(active.overlay);video.current?.pause();setComposition(true);setSimulateEffects(true);seek(images[active.overlay!].startSeconds);}} key={active.overlay} clip={images[active.overlay].visual!} duration={duration} notify={notify}
               begin={()=>beginImage(active.overlay!)} finish={finishImage}
               change={visual=>changeImage(active.overlay!,{...images[active.overlay!],visual,startSeconds:visual.startSeconds,durationSeconds:visual.durationSeconds})}
               play={()=>{setSimulateEffects(true);playEffect(images[active.overlay!]);}}
@@ -1693,6 +1700,9 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
       {tracks.map(([name,color],i)=>i===5&&hideSilences?null:<div key={name} style={{top:model.offsets[i]+(i>=8?extraLane:0),color,whiteSpace:"nowrap"}}>
         {i===5?<button title="Configurar silêncios" aria-label="Configurar silêncios" onClick={showSilencePanel}
           style={{color,margin:0,fontSize:12}}>Silêncios ⚙</button>:name}
+        {i===8&&<button style={{marginLeft:2,padding:1,color:"#62ded0"}} title="Pixelizar região na agulha · arraste na prévia" aria-label="Pixelizar região" onClick={()=>addEffect(undefined,true)}>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M1 1h4v4H1zM11 1h4v4h-4zM6 6h4v4H6zM1 11h4v4H1zM11 11h4v4h-4z"/></svg>
+        </button>}
         {i===8&&<button aria-label="Inserir efeito" title="Inserir efeito na agulha" onClick={()=>addEffect()}>
           <svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="2"><path d="M10 2v16M2 10h16"/></svg>
         </button>}
