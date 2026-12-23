@@ -1,10 +1,11 @@
+import type {Bounds,RegionKeyframe} from "./bej-region-keyframes.mjs";
 export const effectCatalog:{pixelate:{label:string};conceal:{label:string};monochrome:{label:string;css:(amount:number)=>string;ffmpeg:(amount:string)=>string}};
 export const effectScopes:{recording:string;media:string;frame:string};
-export type Region={x:number;y:number;w:number;h:number;block:number;shape:"rect"|"ellipse";feather:number};
+export type Region=Bounds & {block:number;shape:"rect"|"ellipse";feather:number};
 export const defaultRegion:Region;
 export function regionPixels(r:Region,horizontal:boolean):number[];
 export type VisualEffect={
- region?:Region;
+ region?:Region;keyframes?:RegionKeyframe[];
  kind:keyof typeof effectCatalog;scope:keyof typeof effectScopes;startSeconds:number;durationSeconds:number;
  intensity:number;fadeInSeconds:number;fadeOutSeconds:number;timelineLocked:boolean;protectFromSilenceCuts:boolean;
 };

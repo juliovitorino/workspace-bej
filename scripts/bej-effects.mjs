@@ -1,3 +1,4 @@
+import {validBounds,validateKeyframes} from "./bej-region-keyframes.mjs";
 // Each entry defines both renderers. Project files store only the catalog key.
 export const effectCatalog = {
   pixelate:{label:"Pixelização"},
@@ -26,6 +27,10 @@ export function validateEffects(value=[],duration=Infinity){
        typeof timelineLocked!=="boolean"||typeof protectFromSilenceCuts!=="boolean")
       throw Error("Efeito visual inválido ou fora da gravação na posição "+(i+1)+".");
     const region=kind==="monochrome"?{}:validateRegion(v);
+    if(v.keyframes!==undefined){
+      if(kind==="monochrome")throw Error("Keyframes de região exigem pixelização ou cobertura opaca.");
+      region.keyframes=validateKeyframes(v.keyframes,durationSeconds);
+    }
     return {...region,kind,scope,startSeconds,durationSeconds,intensity,fadeInSeconds,fadeOutSeconds,timelineLocked,protectFromSilenceCuts};
   });
 }
@@ -53,6 +58,8 @@ export function previewEffects(clips=[],scope,time){
 // Only validated numbers enter the graph. All scopes use the original clock.
 export function renderEffects(clips,scope,horizontal=false){
   // Keep opaque masks last so another effect cannot soften a privacy boundary.
+  if(clips.some(c=>c.scope===scope&&c.keyframes?.length))
+    throw Error("Este Studio ainda não renderiza regiões com Keyframes. Exportação interrompida para evitar exposição da imagem.");
   const rank={monochrome:0,pixelate:1,conceal:2};
   const active=clips.filter(c=>c.scope===scope&&c.intensity);
   return active.sort((a,b)=>rank[a.kind]-rank[b.kind]).map((c,i)=>{
@@ -69,8 +76,7 @@ export const defaultRegion={x:25,y:35,w:50,h:30,shape:"rect",block:32,feather:0}
 function validateRegion(c){
   const r=c.region;
   if(!r||c.scope!=="frame"||!["rect","ellipse"].includes(r.shape)||
-    ![r.x,r.y,r.w,r.h,r.feather].every(Number.isFinite)||
-    r.x<0||r.y<0||r.w<.5||r.h<.5||r.x+r.w>100.00001||r.y+r.h>100.00001||
+    !validBounds(r)||!Number.isFinite(r.feather)||
     !Number.isInteger(r.block)||r.block<2||r.block>100||r.feather<0||r.feather>100||
     (c.kind==="conceal"&&(r.feather||c.intensity!==100||c.fadeInSeconds||c.fadeOutSeconds)))
     throw Error("Região de ocultação inválida. Confira os limites e a opacidade.");
