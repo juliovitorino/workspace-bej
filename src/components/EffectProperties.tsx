@@ -1,10 +1,12 @@
+import {KeyframeControls} from "./KeyframeControls";
+import {changePose,editPose,keyCursor} from "../../scripts/bej-keyframe-edit.mjs";
 import {defaultRegion,type Region,effectCatalog,effectScopes,ramps,type VisualEffect} from "../../scripts/bej-effects.mjs";
 import {Field} from "./BrollProperties";
 import {ms} from "./brollTiming";
 
 const clock=(s:number)=>new Date(Math.round(s*1000)).toISOString().slice(11,23);
-export function EffectProperties({draw,clip,change,begin,finish,play,duplicate,remove,notify,duration}:{
-  draw:()=>void;clip:VisualEffect;change:(v:VisualEffect)=>void;begin:()=>void;finish:(cancel:boolean)=>void;
+export function EffectProperties({time,jump,playing,draw,clip,change,begin,finish,play,duplicate,remove,notify,duration}:{
+  time:number;jump:(time:number)=>void;playing:boolean;draw:()=>void;clip:VisualEffect;change:(v:VisualEffect)=>void;begin:()=>void;finish:(cancel:boolean)=>void;
   play:()=>void;duplicate:()=>void;remove:()=>void;notify:(s:string)=>void;duration:number;
 }){
   const {startSeconds:start,durationSeconds:length,timelineLocked:locked}=clip;
@@ -16,26 +18,29 @@ export function EffectProperties({draw,clip,change,begin,finish,play,duplicate,r
       return notify("Mantenha o efeito dentro da gravação, com duração de 0,05 a 600 s.");
     change(next);
   }
-  const r=clip.region;
+  const r=editPose(clip,time).region;
+  const animated=!!clip.keyframes?.length;
+  const editable=!animated||(!playing&&keyCursor(clip,time).inside);
   function update(values:Partial<Region>){
-    patch({region:{...defaultRegion,...r,...values}});
+    if(editable)change(changePose(clip,time,values));
   }
   return <section className="fc-properties" aria-label="Editar efeito visual">
     <label>Efeito visual<select disabled={locked} value={clip.kind} onChange={e=>{
       const kind=e.target.value as VisualEffect["kind"];
       if(kind==="monochrome")return patch({kind,region:undefined});
-      draw();
-      patch({kind,scope:"frame",region:{...defaultRegion,...r,feather:0},intensity:100,fadeInSeconds:0,fadeOutSeconds:0});
+      if(!animated)draw();
+      patch({kind,scope:"frame",region:{...defaultRegion,...clip.region,feather:0},intensity:100,fadeInSeconds:0,fadeOutSeconds:0});
     }}>
-      {Object.entries(effectCatalog).map(([key,v])=><option key={key} value={key}>{v.label}</option>)}
+      {Object.entries(effectCatalog).map(([key,v])=><option disabled={animated&&key==="monochrome"} key={key} value={key}>{v.label}</option>)}
     </select></label>
+    {r&&<KeyframeControls {...{clip,time,jump,change,playing}}/>}
     {r?<fieldset disabled={locked} style={{margin:0,minWidth:0,padding:6}}>
       <legend>Área do frame final</legend>
       <button type="button" onClick={draw}>Marcar na prévia</button>
       <small>Clique em Marcar e arraste na prévia. Para redesenhar, use Shift e arraste. Mova pelo centro e ajuste pelas alças.</small>
-      <p>Área fixa. Para placas, rostos e URLs, prefira cobertura opaca e confira todo o trecho. A área não acompanha o movimento.</p>
-      <button type="button" onClick={()=>update({x:0,y:0,w:100,h:100,shape:"rect"})}>Tela inteira</button>
-      <button type="button" onClick={()=>update({...defaultRegion,block:r.block})}>Centralizar área</button>
+      {!animated&&<p>Área fixa. Para placas, rostos e URLs, prefira cobertura opaca e confira todo o trecho.</p>}
+      <button type="button" disabled={!editable} onClick={()=>update({x:0,y:0,w:100,h:100,shape:"rect"})}>Tela inteira</button>
+      <button type="button" disabled={!editable} onClick={()=>update({...defaultRegion,block:r.block})}>Centralizar área</button>
       <label>Formato<select value={r.shape} onChange={e=>update({shape:e.target.value as Region["shape"]})}>
         <option value="rect">Retângulo</option><option value="ellipse">Elipse</option>
       </select></label>
@@ -44,14 +49,14 @@ export function EffectProperties({draw,clip,change,begin,finish,play,duplicate,r
         if(clip.kind==="conceal"&&(px||key==="feather"))return null;
         const max={x:100-r.w,y:100-r.h,w:100-r.x,h:100-r.y,block:100,feather:100}[key];
         return <label key={key}>{{x:"Posição X",y:"Posição Y",w:"Largura",h:"Altura",block:"Tamanho do bloco",feather:"Suavização das bordas"}[key]} · {r[key].toFixed(px?0:1)}{px?" px":"%"}
-          <input type="range" min={px?2:(key==="w"||key==="h")?0.5:0} max={max} step={px?1:.1} value={r[key]}
+          <input type="range" disabled={!editable} min={px?2:(key==="w"||key==="h")?0.5:0} max={max} step={px?1:.1} value={r[key]}
             onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);begin();}}
             onPointerUp={()=>finish(false)} onPointerCancel={()=>finish(true)}
             onChange={e=>update({[key]:e.target.valueAsNumber})}/>
         </label>;
       })}
     </fieldset>:<label>Alcance<select value={clip.scope} onChange={e=>patch({scope:e.target.value as VisualEffect["scope"]})}>
-      {Object.entries(effectScopes).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+      {Object.entries(effectScopes).map(([key,label])=><option disabled={animated&&key==="monochrome"} key={key} value={key}>{label}</option>)}
     </select></label>}
     {clip.kind!=="conceal"&&<label>{r?"Opacidade":"Intensidade"} · {clip.intensity}%
       <input type="range" disabled={locked} min={0} max={100} value={clip.intensity} aria-label="Intensidade do efeito"
@@ -71,6 +76,6 @@ export function EffectProperties({draw,clip,change,begin,finish,play,duplicate,r
       onChange={e=>patch({protectFromSilenceCuts:e.target.checked})}/> Proteger nos cortes de silêncio</label>
     <button onClick={play}>Reproduzir efeito</button>
     <button onClick={duplicate}>Duplicar na agulha</button>
-    <button className="fc-delete" onClick={remove}>Excluir efeito</button>
+    <button disabled={locked&&!!r} className="fc-delete" onClick={remove}>Excluir efeito</button>
   </section>;
 }

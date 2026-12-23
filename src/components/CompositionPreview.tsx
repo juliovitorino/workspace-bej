@@ -1,3 +1,5 @@
+import {regionAt} from "../../scripts/bej-region-keyframes.mjs";
+import {editPose,keyCursor} from "../../scripts/bej-keyframe-edit.mjs";
 import {RegionSelector,useMaskPreview,type MaskEditor} from "./RegionMask";
 import {slideAt} from "../../scripts/bej-slide.mjs";
 import {splitPair} from "../../scripts/bej-split.mjs";
@@ -138,7 +140,16 @@ export function CompositionPreview({editor,insert,scenePlayer,audioGain=1,durati
   const bottom=horizontal?10:area?.bottomPercent??28;
   const margin=horizontal||!area||area.preset==="legacy"?245:Math.round(19.2*bottom);
   const effects=!insert&&enabled&&simulateEffects?project.visualEffects:undefined;
-  const mask=useMaskPreview(effects,time,horizontal);
+  const poses=effects?.map(c=>{
+    if(!c.region||!c.keyframes?.length)return c;
+    if(playing)return {...c,region:regionAt(c.region,c.keyframes,time-c.startSeconds)};
+    const pose=editPose(c,time);
+    // Show an anchor exactly at the exclusive out point while editing.
+    if(keyCursor(c,time).current?.time===c.durationSeconds)
+      return {...pose,durationSeconds:c.durationSeconds+.001};
+    return pose;
+  });
+  const mask=useMaskPreview(poses,time,horizontal);
   const start=project.usagePatternStart??0;
   return <div className="fc-monitor" ref={box} onClick={onToggle}>
     <div className="fc-stage" style={{width:w,height:h,transform:"translate(-50%,-50%) scale("+scale+")"}}>
@@ -221,7 +232,7 @@ export function CompositionPreview({editor,insert,scenePlayer,audioGain=1,durati
       })}
       </div>
       {mask.covers}
-      {editor&&effects&&!playing&&time>=editor.clip.startSeconds&&time<editor.clip.startSeconds+editor.clip.durationSeconds&&
+      {editor&&effects&&!playing&&keyCursor(editor.clip,time).inside&&
         <RegionSelector {...editor}/>}
       {guides&&enabled&&<div className="fc-guides" style={safe?{left:margins.leftPercent+"%",right:margins.rightPercent+"%",top:margins.topPercent+"%",bottom:bottom+"%"}:{bottom:bottom+"%"}}/>}
     </div>

@@ -38,14 +38,15 @@ function sum(terms) {
 
 // Large filter graphs can exceed the Windows process command line limit.
 export async function withReviewGraph(args, render) {
-  const index = args.indexOf("-filter_complex");
+  const complex = args.includes("-filter_complex");
+  const index = args.indexOf(complex ? "-filter_complex" : "-vf");
   if (index < 0 || args[index + 1].length < 24000) return render(args);
   const dir = await mkdtemp(join(tmpdir(), "bej-cuts-"));
   try {
     const file = join(dir, "graph.txt");
     await writeFile(file, args[index + 1]);
     const shortArgs = [...args];
-    shortArgs.splice(index, 2, "-filter_complex_script", file);
+    shortArgs.splice(index, 2, complex ? "-filter_complex_script" : "-filter_script:v", file);
     return await render(shortArgs);
   } finally {
     await rm(dir, {recursive:true, force:true});

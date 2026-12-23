@@ -1,3 +1,5 @@
+import {movingMaskGraph} from "./bej-moving-mask.mjs";
+import {validBounds,validateKeyframes} from "./bej-region-keyframes.mjs";
 // Each entry defines both renderers. Project files store only the catalog key.
 export const effectCatalog = {
   pixelate:{label:"Pixelização"},
@@ -26,6 +28,10 @@ export function validateEffects(value=[],duration=Infinity){
        typeof timelineLocked!=="boolean"||typeof protectFromSilenceCuts!=="boolean")
       throw Error("Efeito visual inválido ou fora da gravação na posição "+(i+1)+".");
     const region=kind==="monochrome"?{}:validateRegion(v);
+    if(v.keyframes!==undefined){
+      if(kind==="monochrome")throw Error("Keyframes de região exigem pixelização ou cobertura opaca.");
+      region.keyframes=validateKeyframes(v.keyframes,durationSeconds);
+    }
     return {...region,kind,scope,startSeconds,durationSeconds,intensity,fadeInSeconds,fadeOutSeconds,timelineLocked,protectFromSilenceCuts};
   });
 }
@@ -61,6 +67,7 @@ export function renderEffects(clips,scope,horizontal=false){
     const amount=c.intensity/100+"*min(1,min("+rise+","+fall+"))";
     const enable=":enable='gte(t,"+start+")*lt(t,"+end+")'";
     if(c.kind==="monochrome")return effectCatalog[c.kind].ffmpeg(amount)+enable;
+    if(c.keyframes?.length)return movingMaskGraph(c,i,horizontal,enable,amount);
     return regionGraph(c,i,horizontal,enable,amount);
   }).join(",");
 }
@@ -69,8 +76,7 @@ export const defaultRegion={x:25,y:35,w:50,h:30,shape:"rect",block:32,feather:0}
 function validateRegion(c){
   const r=c.region;
   if(!r||c.scope!=="frame"||!["rect","ellipse"].includes(r.shape)||
-    ![r.x,r.y,r.w,r.h,r.feather].every(Number.isFinite)||
-    r.x<0||r.y<0||r.w<.5||r.h<.5||r.x+r.w>100.00001||r.y+r.h>100.00001||
+    !validBounds(r)||!Number.isFinite(r.feather)||
     !Number.isInteger(r.block)||r.block<2||r.block>100||r.feather<0||r.feather>100||
     (c.kind==="conceal"&&(r.feather||c.intensity!==100||c.fadeInSeconds||c.fadeOutSeconds)))
     throw Error("Região de ocultação inválida. Confira os limites e a opacidade.");

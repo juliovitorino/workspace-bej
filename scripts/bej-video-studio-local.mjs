@@ -558,7 +558,7 @@ async function renderIntermediates(x){
    const args=await imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions,duration,look);
    const estimate=x.imported&&format==="9:16";
    const start=Date.now();
-   await run("ffmpeg",[...args,"-t",String(duration),tmp],composition,estimate?describeEstimate("Renderização com legendas revisadas",duration):undefined,cache,duration);
+   await withReviewGraph([...args,"-t",String(duration),tmp],argv=>run("ffmpeg",argv,composition,estimate?describeEstimate("Renderização com legendas revisadas",duration):undefined,cache,duration));
    if(estimate)recordStage("Renderização com legendas revisadas",Date.now()-start,duration);
   }
  },assertVideoStream);
