@@ -13,6 +13,7 @@ import {transitionRanges,linkedClips,linkedSpans,linkedFields,transition,transit
 import {transitionArgs,clipFilters} from "./bej-transition-render.mjs";
 import {validateMotion,validateZooms} from "./bej-motion.mjs";
 import {motionFilter} from "./bej-motion-filter.mjs";
+import {captionWordPlan} from "./bej-word-timing.mjs";
 import {captionRows} from "./bej-caption-layout.mjs";
 import {validateFinalMarks,projectFinalMarks,validateSilenceReview,silencePlan,union} from "./bej-silence-plan.mjs";
 import {prepareEditor} from "./bej-final-editor.mjs";
@@ -497,18 +498,21 @@ async function renderIntermediates(x){
  const options=[...safeCaptionArgs(id,subtitleSafeArea),...traditionalBrollCaptionArgs(overlays)];
  if(x.visual&&!cues.length)options.push("--allow-empty-cues");
  const layout=options.includes("--safe-bottom-percent")?cues.map(c=>captionRows(c,subtitleSafeArea)):null;
+ const wordPlan=captionWordPlan(cues);
  const fades=cues.map(c=>elementSpans(c,duration));
  const captions=await cache.stage("captions",captionLabel,{
-  version:1,tool:await cache.hash(join(root,tool)),script:await cache.hash(scriptFile),cues,options,layout,fades,
+  version:1,tool:await cache.hash(join(root,tool)),script:await cache.hash(scriptFile),cues,options,layout,fades,wordPlan,
   pattern:pattern?.trim()?[pattern.trim(),patternStart,patternDuration]:null,algorithm:String(addUsagePatternOverlay)
  },ass,async tmp=>{
   const plan=tmp+".layout.json";
   try{
    writeFileSync(plan+".fades",JSON.stringify(fades));
+   if(wordPlan)writeFileSync(plan+".words",JSON.stringify(wordPlan));
    if(layout)writeFileSync(plan,JSON.stringify(layout));
    await run(python,[tool,preview,"--output",tmp,"--script",scriptFile,"--cues-input",corrections,...options,"--caption-fades",plan+".fades",
+    ...(wordPlan?["--caption-words",plan+".words"]:[]),
     ...(layout?["--caption-layout",plan]:[])],captionLabel);
-  }finally{rmSync(plan+".fades",{force:true});if(layout)rmSync(plan,{force:true});}
+  }finally{if(wordPlan)rmSync(plan+".words",{force:true});rmSync(plan+".fades",{force:true});if(layout)rmSync(plan,{force:true});}
   if(pattern?.trim())addUsagePatternOverlay(tmp,pattern.trim(),patternStart,patternDuration);
  },file=>{
   if(!readFileSync(file,"utf8").includes("[Events]"))throw Error("Arquivo de legendas ASS inválido.");
@@ -1341,11 +1345,12 @@ const server=createServer(async(req,res)=>{
     if(!value||!Number.isFinite(value.start)||!Number.isFinite(value.end)||value.start<0||value.end<=value.start||typeof value.text!=="string"||!value.text.trim()||value.text.length>500||/[\r\n]/.test(value.text))throw Error("Legenda importada inválida na linha "+(i+1)+".");
     if(value.simultaneousText!==undefined&&(typeof value.simultaneousText!=="string"||value.simultaneousText.length>500||/[\r\n]/.test(value.simultaneousText)))throw Error("Texto simultâneo inválido na linha "+(i+1)+".");
      if(value.position!==undefined&&!["bottom","center","top"].includes(value.position))throw Error("Posição de legenda inválida.");
+     if(value.wordHighlight!==undefined&&value.wordHighlight!=="proportional")throw Error("Destaque sincronizado inválido.");
      if(value.reverseStyle!==undefined&&typeof value.reverseStyle!=="boolean")throw Error("Estilo reverso inválido.");
      if(value.reverseBackgroundColor!==undefined&&(typeof value.reverseBackgroundColor!=="string"||!/^#[0-9a-fA-F]{6}$/.test(value.reverseBackgroundColor)))throw Error("Cor reversa inválida.");
      if(value.uppercase!==undefined&&typeof value.uppercase!=="boolean")throw Error("Maiúsculas inválidas.");
      if(value.fontSize!==undefined&&(!Number.isInteger(value.fontSize)||value.fontSize<28||value.fontSize>88))throw Error("Tamanho de fonte inválido.");
-     return {...linkedFields(value),start:value.start,end:value.end,text:value.text.trim(),...(value.simultaneousText?.trim()?{simultaneousText:value.simultaneousText.trim()}:{}),...(value.position?{position:value.position}:{}),...(value.reverseStyle!==undefined?{reverseStyle:value.reverseStyle}:{}),...(value.reverseBackgroundColor?{reverseBackgroundColor:value.reverseBackgroundColor}:{}),...(value.uppercase!==undefined?{uppercase:value.uppercase}:{}),...(value.fontSize!==undefined?{fontSize:value.fontSize}:{})};
+     return {...linkedFields(value),wordHighlight:value.wordHighlight,start:value.start,end:value.end,text:value.text.trim(),...(value.simultaneousText?.trim()?{simultaneousText:value.simultaneousText.trim()}:{}),...(value.position?{position:value.position}:{}),...(value.reverseStyle!==undefined?{reverseStyle:value.reverseStyle}:{}),...(value.reverseBackgroundColor?{reverseBackgroundColor:value.reverseBackgroundColor}:{}),...(value.uppercase!==undefined?{uppercase:value.uppercase}:{}),...(value.fontSize!==undefined?{fontSize:value.fontSize}:{})};
    });
    if(corrected.some((cue,i)=>i>0&&cue.start<corrected[i-1].start))throw Error("Legendas importadas fora de ordem.");
    const renderedCues=corrected;
@@ -1415,11 +1420,12 @@ const server=createServer(async(req,res)=>{
     if(!value||typeof value.text!=="string"||!value.text.trim()||value.text.length>500||/[\r\n]/.test(value.text))throw Error("Texto inválido na legenda "+(i+1));
     if(value.simultaneousText!==undefined&&(typeof value.simultaneousText!=="string"||value.simultaneousText.length>500||/[\r\n]/.test(value.simultaneousText)))throw Error("Texto simultâneo inválido na legenda "+(i+1));
      if(value.position!==undefined&&!["bottom","center","top"].includes(value.position))throw Error("Posição de legenda inválida.");
+     if(value.wordHighlight!==undefined&&value.wordHighlight!=="proportional")throw Error("Destaque sincronizado inválido.");
      if(value.reverseStyle!==undefined&&typeof value.reverseStyle!=="boolean")throw Error("Estilo reverso inválido.");
      if(value.reverseBackgroundColor!==undefined&&(typeof value.reverseBackgroundColor!=="string"||!/^#[0-9a-fA-F]{6}$/.test(value.reverseBackgroundColor)))throw Error("Cor reversa inválida.");
      if(value.uppercase!==undefined&&typeof value.uppercase!=="boolean")throw Error("Maiúsculas inválidas.");
      if(value.fontSize!==undefined&&(!Number.isInteger(value.fontSize)||value.fontSize<28||value.fontSize>88))throw Error("Tamanho de fonte inválido.");
-     return {...cue,...linkedFields(value),text:value.text.trim(),...(value.simultaneousText?.trim()?{simultaneousText:value.simultaneousText.trim()}:{simultaneousText:undefined}),position:value.position,reverseStyle:value.reverseStyle,reverseBackgroundColor:value.reverseBackgroundColor,uppercase:value.uppercase,fontSize:value.fontSize};
+     return {...cue,...linkedFields(value),wordHighlight:value.wordHighlight,text:value.text.trim(),...(value.simultaneousText?.trim()?{simultaneousText:value.simultaneousText.trim()}:{simultaneousText:undefined}),position:value.position,reverseStyle:value.reverseStyle,reverseBackgroundColor:value.reverseBackgroundColor,uppercase:value.uppercase,fontSize:value.fontSize};
    });
    writeFileSync(draftFile,JSON.stringify(corrected,null,2)+"\n","utf-8");
    if(req.url==="/save-subtitles"){res.end(JSON.stringify({ok:true,saved:true}));return;}

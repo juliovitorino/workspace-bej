@@ -96,7 +96,7 @@ def contrasting_text_color(hex_color):
     luminance = sum(a * b for a, b in zip(linear, (0.2126, 0.7152, 0.0722)))
     return "#000000" if luminance > 0.179 else "#FFFFFF"
 
-def write_ass(path, cues, script, bottom_percent=None, hidden_ranges=(), layout=None, fades=None):
+def write_ass(path, cues, script, bottom_percent=None, hidden_ranges=(), layout=None, fades=None, word_plan=None):
     phrases = re.findall(r"(?<!\*)\*([^*\n]+)\*(?!\*)", script)
     spoken = [(i, j, norm(w)) for i, (_, _, words, *_) in enumerate(cues) for j, w in enumerate(words)]
     spoken = [item for item in spoken if item[2]]
@@ -185,8 +185,37 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if reverse_style:
             # Opaque-box captions need explicit border padding to show a visible background.
             placement += r"{\bord12\shad0}"
+        # Repeat the whole line transparently on a separate opaque-box layer.
+        # libass lays it out with the same font, margins and breaks as the base.
+        def markers(fragments, tags, margin, intervals, offset=0, split=None):
+            if not word_plan or not word_plan[i]:
+                return
+            width = sum(map(len, fragments))
+            for step in word_plan[i]:
+                if step["to"] <= offset or step["from"] >= offset + width:
+                    continue
+                cursor = offset
+                pieces = []
+                for k, fragment in enumerate(fragments):
+                    if k:
+                        pieces.append(r"\N" if k == split else " ")
+                    clean = fragment.replace("{", "(").replace("}", ")").replace("\\", "/")
+                    left = max(0, step["from"] - cursor)
+                    right = min(len(clean), step["to"] - cursor)
+                    if left < right:
+                        clean = (clean[:left] + r"{\alpha&H00&}" + clean[left:right]
+                                 + r"{\alpha&HFF&}" + clean[right:])
+                    pieces.append(clean)
+                    cursor += len(fragment)
+                paint = r"{\bord2\shad0\1c&H111111&\3c&H36DBFF&\alpha&HFF&}"
+                for a, b in intervals:
+                    lo, hi = max(a, step["start"]), min(b, step["end"])
+                    if hi > lo and ass_time(lo) != ass_time(hi):
+                        lines.append(f"Dialogue: 2,{ass_time(lo)},{ass_time(hi)},Reverse,,0,0,{margin},,{tags}{paint}{''.join(pieces)}\n")
+
         if layout is not None:
             intervals = visible_caption_intervals(start, end, hidden_ranges)
+            offset = 0
             for row in layout[i]:
                 second = row["secondary"]
                 style = ("Reverse" if reverse_style else "") + ("Simultaneous" if second else "")
@@ -196,6 +225,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                         tags += r"{\bord12\shad0\3c&H00D7FF&\4c&H00D7FF&}"
                     else:
                         tags += r"{\bord12\shad0\1c" + ass_color(text_color) + r"\3c" + ass_color(background_color) + r"\4c" + ass_color(background_color) + "}"
+                if not second and word_plan and word_plan[i]:
+                    raw = [part for _, part in row["parts"]]
+                    markers(raw, tags, 0, intervals, offset)
+                    offset += sum(map(len, raw))
                 fragments = []
                 for index, word in row["parts"]:
                     clean = word.replace("{", "(").replace("}", ")").replace("\\", "/")
@@ -211,6 +244,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             placement += r"{\pos(540,960)}" if not simultaneous else r"{\pos(540,850)}"
         style = "Reverse" if reverse_style else "Default"
         visible_intervals = visible_caption_intervals(start, end, hidden_ranges)
+        markers(words, placement, primary_margin, visible_intervals, split=break_at)
         for visible_start, visible_end in visible_intervals:
             lines.append(f"Dialogue: 0,{ass_time(visible_start)},{ass_time(visible_end)},{style},,0,0,{primary_margin},,{fade_tag(visible_start)}{placement}{rendered}\n")
         if simultaneous:
@@ -237,6 +271,7 @@ def main():
     parser.add_argument("--allow-empty-cues", action="store_true", help="Permite uma montagem sem legendas no editor visual.")
     parser.add_argument("--cues-input", type=Path, help="Regera ASS de trechos revisados sem executar Whisper.")
     parser.add_argument("--caption-fades", type=Path)
+    parser.add_argument("--caption-words", type=Path)
     parser.add_argument("--caption-layout", type=Path)
     parser.add_argument("--safe-bottom-percent", type=float, help="Área inferior reservada (10 a 40 por cento da altura 9:16).")
     parser.add_argument("--hide-captions-ranges", default="[]", help="JSON de intervalos [início,fim] para ocultar legendas durante B-roll tradicional.")
@@ -280,7 +315,8 @@ def main():
             normalized.append((a, b, cue["text"].split(), simultaneous.strip(), position, reverse_style, background_color, uppercase, font_size))
         write_ass(args.output, normalized, script, args.safe_bottom_percent, hidden_ranges,
                   json.loads(args.caption_layout.read_text(encoding="utf-8")) if args.caption_layout else None,
-                  json.loads(args.caption_fades.read_text(encoding="utf-8")) if args.caption_fades else None)
+                  json.loads(args.caption_fades.read_text(encoding="utf-8")) if args.caption_fades else None,
+                  json.loads(args.caption_words.read_text(encoding="utf-8")) if args.caption_words else None)
         return
     try:
         from faster_whisper import WhisperModel

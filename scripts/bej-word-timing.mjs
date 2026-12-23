@@ -27,3 +27,16 @@ export function activeWordRange(cue, timings, time) {
   const from = length(cue.text.slice(0, active.offset));
   return {from, to:from + length(active.word)};
 }
+
+// Python indexes Unicode code points, unlike JavaScript's UTF-16 string offsets.
+export function captionWordPlan(cues) {
+  if (!cues.some(c => c.wordHighlight === "proportional")) return undefined;
+  return cues.map(cue => {
+    if (!cue.wordHighlight) return null;
+    const length = text => Array.from((cue.uppercase ? text.toUpperCase() : text).replace(/\s/g, "")).length;
+    return wordTimings(cue).map(({start,end,word,offset}) => {
+      const from = length(cue.text.slice(0,offset));
+      return {start,end,from,to:from+length(word)};
+    });
+  });
+}

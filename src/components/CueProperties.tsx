@@ -125,7 +125,7 @@ export function CueProperties({mediaBase,project,index,duration,playing,repeat,c
         onChange={e=>patch({wordHighlight:e.target.checked?"proportional":undefined})}/> Ativar destaque sincronizado</label>
       {wordHighlight&&<>
         <button type="button" disabled={!timings.length} onClick={previewWords}>▶ Testar destaque</button>
-        <p>O teste reproduz só este trecho, sem B-roll. Tempos estimados pelo tamanho das palavras do texto principal. O destaque aparece na prévia de Composição. O MP4 ainda sai sem destaque.</p>
+        <p>O teste reproduz só este trecho, sem B-roll. Tempos estimados pelo tamanho das palavras do texto principal. O destaque aparece na prévia de Composição e no MP4 final.</p>
         <div style={{maxHeight:180,overflow:"auto",overflowWrap:"anywhere"}}>
           {timings.length?timings.map(t=><div key={t.offset}>
             <strong>{t.word}</strong> <small>{clock(t.start)} – {clock(t.end)}</small>
