@@ -85,7 +85,7 @@ function Overlay({gain,item,url,time,playing,w,h,panel,alpha,core,mask,paired}:C
   </>;
 }
 
-// One cursor per cue and render, shared across its primary rows only.
+// Keep the cursor local to one render. React can replay a component with the same props.
 function wordMarker(range:ReturnType<typeof activeWordRange>){
   if(!range)return undefined;
   let offset=0;
@@ -101,7 +101,8 @@ function wordMarker(range:ReturnType<typeof activeWordRange>){
   };
 }
 
-function Caption({cue,opacity,margin,secondary=false,highlight,marker}:{marker?:ReturnType<typeof wordMarker>;cue:Cue;opacity:number;margin:number;secondary?:boolean;highlight?:Set<number>}){
+function Caption({cue,opacity,margin,secondary=false,highlight,range}:{range?:ReturnType<typeof activeWordRange>;cue:Cue;opacity:number;margin:number;secondary?:boolean;highlight?:Set<number>}){
+  const marker=wordMarker(range);
   const both=!!cue.simultaneousText;
   const bg=secondary?"#ffd700":cue.reverseBackgroundColor??"#000000";
   const text=secondary?cue.simultaneousText:wrapCaption(cue.uppercase?cue.text.toUpperCase():cue.text);
@@ -208,7 +209,7 @@ export function CompositionPreview({editor,insert,scenePlayer,audioGain=1,durati
             {parts.map(([index,word],j)=><span key={j} style={{color:!secondary&&!cue.reverseStyle&&highlight?.has(index)?"#ffd700":undefined}}>{j?" ":""}{!secondary&&marker?marker(word):word}</span>)}
           </div>;
         });}):<>
-        {cues.map(({cue,highlight,timings},i)=><Caption marker={wordMarker(activeWordRange(cue,timings,time))} opacity={alpha(cue)} key={i} highlight={highlight} cue={cue} margin={margin}/>)}
+        {cues.map(({cue,highlight,timings},i)=><Caption range={activeWordRange(cue,timings,time)} opacity={alpha(cue)} key={i} highlight={highlight} cue={cue} margin={margin}/>)}
         {cues.map(({cue},i)=>cue.simultaneousText&&<Caption opacity={alpha(cue)} key={i} cue={cue} margin={margin} secondary/>)}
         </>}
         {project.usagePattern?.trim()&&visible(time,start,start+(project.usagePatternDuration??5))&&
