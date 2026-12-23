@@ -39,3 +39,13 @@ A resposta contém `ok`, `algorithm`, `status`, `trackedFrames`, `totalFrames`, 
 - Cancelar a requisição interrompe o processo associado. Uma seleção inválida ou um erro de processamento retorna HTTP 422.
 
 A API não grava alterações no projeto. Movimentos bruscos, desfoque e oclusões podem provocar perda ou troca de alvo. Para privacidade, use cobertura opaca com margem e confira o MP4 inteiro antes de publicar.
+
+## Fase 2.3 — Cobertura e revisão
+
+Ajuste a margem de 0 a 50% por lado. Ela amplia a cobertura na prévia e no MP4 sem alterar a seleção usada pelo OpenCV. As bordas do vídeo limitam a expansão, especialmente em máscaras elípticas.
+
+Na linha do tempo, amarelo indica revisão pendente e vermelho destaca intervalos sem rastreamento confirmado. Use o botão de horário para ir ao início de uma lacuna. Corrija a posição e retome o rastreamento. Confira também o intervalo entre a perda e a retomada.
+
+Depois de conferir toda a duração, clique em **Revisei todo o efeito**. Alterar a trajetória, a margem ou os tempos pode reabrir a revisão. O JSON guarda a margem e o estado de revisão. Projetos antigos com keyframes começam com revisão pendente e margem zero.
+
+O editor permite gerar um MP4 para revisão mesmo com avisos. A comparação visual pode falhar com oclusões, alvos parecidos e mudanças de iluminação. Confira o arquivo final antes de publicar, inclusive nos cortes e nas entradas e saídas do alvo.

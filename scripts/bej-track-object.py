@@ -49,6 +49,22 @@ def patch(frame, box):
     return cv.resize(cv.cvtColor(frame[y:y+h, x:x+w], cv.COLOR_BGR2GRAY), (48, 48))
 
 
+def appearance_score(sample, reference):
+    # Small center errors and scale jitter should not look like a lost target.
+    # Compare an interior template with a local search, never the full scene.
+    template = reference[5:-5, 5:-5]
+    if template.std() < 4:
+        template = reference
+    best = -1.0
+    for size in (48, 46, 50, 44, 52):
+        candidate = sample if size == 48 else cv.resize(sample, (size, size))
+        if size < template.shape[0]:
+            continue
+        scores = cv.matchTemplate(candidate, template, cv.TM_CCOEFF_NORMED)
+        best = max(best, cv.minMaxLoc(scores)[1])
+    return best
+
+
 def read_frames(video, data):
     # Decode small forward batches in reverse order without buffering the whole clip.
     first = data["first"]
@@ -111,10 +127,15 @@ def run(data, video):
             if not found or min(nx,ny) < 0 or nx+nw > width or ny+nh > height or min(nw,nh) < 5:
                 lost = time
                 break
+            # Do not accept an abrupt jump to a different object or a scale collapse.
+            jump = math.hypot((nx+nw/2-x-w/2)/w, (ny+nh/2-y-h/2)/h)
+            if jump > .85 or max(w/nw,nw/w,h/nh,nh/h) > 1.6:
+                lost = time
+                break
             box = (nx,ny,nw,nh)
             sample = patch(frame, box)
-            score = cv.matchTemplate(sample, reference, cv.TM_CCOEFF_NORMED).item()
-            if not math.isfinite(score) or score < .20:
+            score = appearance_score(sample, reference)
+            if not math.isfinite(score) or score < .28 or cv.meanStdDev(sample)[1].item() < 4:
                 lost = time
                 break
         x,y,w,h = box

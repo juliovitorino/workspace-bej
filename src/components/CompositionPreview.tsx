@@ -1,3 +1,4 @@
+import {coveredMask} from "../../scripts/bej-mask-review.mjs";
 import {regionAt} from "../../scripts/bej-region-keyframes.mjs";
 import {editPose,keyCursor} from "../../scripts/bej-keyframe-edit.mjs";
 import {RegionSelector,useMaskPreview,type MaskEditor} from "./RegionMask";
@@ -140,7 +141,7 @@ export function CompositionPreview({editor,insert,scenePlayer,audioGain=1,durati
   const bottom=horizontal?10:area?.bottomPercent??28;
   const margin=horizontal||!area||area.preset==="legacy"?245:Math.round(19.2*bottom);
   const effects=!insert&&enabled&&simulateEffects?project.visualEffects:undefined;
-  const poses=effects?.map(c=>{
+  const poses=effects?.map(coveredMask).map(c=>{
     if(!c.region||!c.keyframes?.length)return c;
     if(playing)return {...c,region:regionAt(c.region,c.keyframes,time-c.startSeconds)};
     const pose=editPose(c,time);

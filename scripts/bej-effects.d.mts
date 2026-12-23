@@ -5,6 +5,7 @@ export type Region=Bounds & {block:number;shape:"rect"|"ellipse";feather:number}
 export const defaultRegion:Region;
 export function regionPixels(r:Region,horizontal:boolean):number[];
 export type VisualEffect={
+ marginPercent?:number;review?:import("./bej-mask-review.mjs").MaskReview;
  region?:Region;keyframes?:RegionKeyframe[];
  kind:keyof typeof effectCatalog;scope:keyof typeof effectScopes;startSeconds:number;durationSeconds:number;
  intensity:number;fadeInSeconds:number;fadeOutSeconds:number;timelineLocked:boolean;protectFromSilenceCuts:boolean;

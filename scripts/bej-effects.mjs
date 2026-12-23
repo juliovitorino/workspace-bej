@@ -1,3 +1,4 @@
+import {coveredMask,validateMaskOptions} from "./bej-mask-review.mjs";
 import {movingMaskGraph} from "./bej-moving-mask.mjs";
 import {validBounds,validateKeyframes} from "./bej-region-keyframes.mjs";
 // Each entry defines both renderers. Project files store only the catalog key.
@@ -27,7 +28,7 @@ export function validateEffects(value=[],duration=Infinity){
        !between(fadeInSeconds,600)||!between(fadeOutSeconds,600)||
        typeof timelineLocked!=="boolean"||typeof protectFromSilenceCuts!=="boolean")
       throw Error("Efeito visual inválido ou fora da gravação na posição "+(i+1)+".");
-    const region=kind==="monochrome"?{}:validateRegion(v);
+    const region=kind==="monochrome"?{}:{...validateRegion(v),...validateMaskOptions(v)};
     if(v.keyframes!==undefined){
       if(kind==="monochrome")throw Error("Keyframes de região exigem pixelização ou cobertura opaca.");
       region.keyframes=validateKeyframes(v.keyframes,durationSeconds);
@@ -60,7 +61,7 @@ export function previewEffects(clips=[],scope,time){
 export function renderEffects(clips,scope,horizontal=false){
   // Keep opaque masks last so another effect cannot soften a privacy boundary.
   const rank={monochrome:0,pixelate:1,conceal:2};
-  const active=clips.filter(c=>c.scope===scope&&c.intensity);
+  const active=clips.filter(c=>c.scope===scope&&c.intensity).map(coveredMask);
   return active.sort((a,b)=>rank[a.kind]-rank[b.kind]).map((c,i)=>{
     const [a,b]=ramps(c),start=c.startSeconds,end=start+c.durationSeconds;
     const rise=a?"(t-"+start+")/"+a:"1",fall=b?"("+end+"-t)/"+b:"1";

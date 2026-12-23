@@ -29,7 +29,7 @@ export function EffectProperties({media,time,jump,playing,draw,clip,change,begin
   return <section className="fc-properties" aria-label="Editar efeito visual">
     <label>Efeito visual<select disabled={locked} value={clip.kind} onChange={e=>{
       const kind=e.target.value as VisualEffect["kind"];
-      if(kind==="monochrome")return patch({kind,region:undefined});
+      if(kind==="monochrome")return patch({kind,region:undefined,review:undefined,marginPercent:undefined});
       if(!animated)draw();
       patch({kind,scope:"frame",region:{...defaultRegion,...clip.region,feather:0},intensity:100,fadeInSeconds:0,fadeOutSeconds:0});
     }}>

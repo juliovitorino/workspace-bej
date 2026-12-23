@@ -1,3 +1,4 @@
+import {pendingReview,reviewAfterRun} from "../../scripts/bej-mask-review.mjs";
 import {useEffect,useRef,useState} from "react";
 import type {VisualEffect} from "../../scripts/bej-effects.mjs";
 import {keyCursor} from "../../scripts/bej-keyframe-edit.mjs";
@@ -50,7 +51,8 @@ export function TrackingControls({media,clip,time,playing,jump,change}:Props){
   }
   function apply(suggestion:Suggestion){
     if(clip.timelineLocked||playing)return;
-    change(mergeTracking(clip,suggestion.keyframes));
+    const merged=mergeTracking(clip,suggestion.keyframes);
+    change({...merged,review:reviewAfterRun(clip,suggestion.keyframes,direction,suggestion.lostAt)});
     setPending(undefined);
     const lost=suggestion.lostAt;
     setResume(lost!==null);
@@ -64,6 +66,21 @@ export function TrackingControls({media,clip,time,playing,jump,change}:Props){
     <legend>Rastreamento local</legend>
     <small>Usa a gravação original, sem zoom, tela dividida ou B-rolls. Posicione a região sobre o alvo com o vídeo pausado.</small>
     {!result&&!busy&&<>
+      <label>Margem por lado · {clip.marginPercent??0}%
+        <input type="range" min={0} max={50} step={1} value={clip.marginPercent??0}
+          disabled={clip.timelineLocked||playing} onChange={e=>change({...clip,marginPercent:e.target.valueAsNumber})}/>
+      </label>
+      <small>A margem amplia a cobertura sem mudar o alvo. Para placas e rostos, prefira cobertura opaca.</small>
+      {(clip.review||!!clip.keyframes?.length)&&<div style={{borderLeft:"3px solid "+(pendingReview(clip)?"#ffc145":"#67e8da"),paddingLeft:7}}>
+        <strong>{pendingReview(clip)?"Revisão pendente":"✓ Revisado manualmente"}</strong>
+        {pendingReview(clip)&&<small style={{display:"block"}}>Confira todo o efeito. Trechos vermelhos não têm acompanhamento automático confirmado.</small>}
+        {clip.review?.gaps.map(g=><button key={g.start} type="button" style={{display:"block",width:"100%",marginTop:4,color:"#ffb0aa"}}
+          onClick={()=>jump(clip.startSeconds+g.start)}>Ir para {clock(clip.startSeconds+g.start)} – {clock(clip.startSeconds+g.end)}</button>)}
+        <button type="button" style={{marginTop:6}} disabled={playing||clip.timelineLocked} onClick={()=>{
+          change({...clip,review:{confirmed:pendingReview(clip),gaps:clip.review?.gaps??[]}});
+          setMessage("");setResume(false);
+        }}>{pendingReview(clip)?"Revisei todo o efeito":"Reabrir revisão"}</button>
+      </div>}
       <label>Algoritmo<select value={algorithm} disabled={clip.timelineLocked} onChange={e=>setAlgorithm(e.target.value)}>
         <option value="CSRT">CSRT · ajusta o tamanho</option>
         <option value="KCF">KCF · tamanho fixo</option>
