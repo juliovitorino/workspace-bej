@@ -1360,6 +1360,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
       selectBatch(next);
     }else if(batch.size)clearBatch();
   }
+  const selectedEffect=active?.track===8&&active.overlay!==undefined?images[active.overlay]?.visual:undefined;
   const stripHeight=model?model.height+extraLane:undefined;
   const tick=[.05,.1,.2,.5,1,2,5,10,15,30,60,120,300,600].find(s=>s*scale>=94)??1200;
   const ticks=Array.from({length:Math.ceil(width/(tick*scale))+1},(_,i)=>{
@@ -1760,6 +1761,11 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
         const delta=e.deltaX||(e.shiftKey?e.deltaY:0);
         if(delta&&scroll.current)scroll.current.scrollLeft+=delta;
       }}>
+      {selectedEffect?.region&&<span aria-hidden="true" data-keyframe-range="" style={{
+        left:selectedEffect.startSeconds*scale-left,width:selectedEffect.durationSeconds*scale,
+        bottom:0,boxSizing:"border-box",background:"rgba(45,212,191,.2)",
+        borderInline:"1px solid #67e8da",borderBottom:"3px solid #67e8da",pointerEvents:"none"
+      }}/>}
       {ticks}
       <i className="fc-head" style={{left:headLeft-left}}/>
     </div>}
