@@ -1,3 +1,4 @@
+import {pendingReview,effectWarning} from "../../scripts/bej-mask-review.mjs";
 import {scenePlan,sceneMarks,sceneTime} from "../../scripts/bej-scenes.mjs";
 import {useEditingTake} from "../features/recording/useEditingTake";
 import {useEffect,useRef,useState} from "react";
@@ -70,6 +71,12 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
     (finalMarks&&finalMarks.source!==source?"As marcas de corte final pertencem a outra gravação.":"")||
     (!project.skipSilenceCuts&&model.stats?.pending.length?"Resolva as decisões de silêncio incompatíveis no rolo.":"")||
     (estimate<.001?"Os cortes removeriam o vídeo inteiro. Revise os intervalos.":"");
+  const warnings=(project.visualEffects??[]).flatMap((clip,index)=>{
+    const issues=effectWarning(clip);
+    if(!issues.length)return [];
+    const gaps=pendingReview(clip)?clip.review?.gaps??[]:[];
+    return [{index,clip,issues,gaps}];
+  });
   async function generate(){
     if(running||problem)return;
     const id=crypto.randomUUID();
@@ -99,7 +106,7 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
     {result?<div role="status">
       <p>Duração do vídeo <strong>{clock(result.youtube.seconds)}</strong></p>
       <p>Tempo de processamento · {result.timings.total}</p>
-      <p>Arquivo pronto para publicação</p>
+      <p>{warnings.length?"Confira as regiões sinalizadas no MP4 antes de publicar.":"Arquivo gerado."}</p>
       <code>{result.youtube.file}</code>
       <p>{result.summary}</p>
       <details><summary>Etapas concluídas</summary>
@@ -114,6 +121,15 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
       <p>Mantenha o Studio e esta janela abertos.</p>
     </div>:<>
       {problem?<p role="alert">{problem}</p>:<>
+        {!!warnings.length&&<section role="alert" style={{background:"#381d20",color:"#ffe1cb",border:"2px solid #ed9959",padding:10,borderRadius:8}}>
+          <strong>Confira a cobertura antes de publicar</strong>
+          {warnings.map(({index,clip,issues,gaps})=><div key={index} style={{marginTop:6}}>
+            <b>Efeito {index+1} · {clock(clip.startSeconds)} – {clock(clip.startSeconds+clip.durationSeconds)}</b>
+            <div>{issues.join(" · ")}</div>
+            {gaps.map(g=><div key={g.start}>Sem acompanhamento confirmado · {clock(clip.startSeconds+g.start)} – {clock(clip.startSeconds+g.end)}</div>)}
+          </div>)}
+          <small>Volte ao editor para conferir os trechos ou gere uma cópia para revisão. A geração não marca os efeitos como revisados.</small>
+        </section>}
         {!!project.visualEffects?.length&&<p>Efeitos visuais · {project.visualEffects.length} · Incluídos mesmo com a simulação desligada.</p>}
         {!!project.transitionClips?.length&&<p>Transições livres · {project.transitionClips.length} · Incluídas mesmo com a simulação desligada.</p>}
         {!!plan.effects.length&&<p>Transições na cópia final · {plan.effects.length} · Duração limitada pelo espaço entre emendas.</p>}
@@ -131,7 +147,7 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
     </>}
     {!running&&<footer>
       <button onClick={close}>Voltar ao editor</button>
-      {!result&&!problem&&<button className="fc-primary" onClick={generate}>{error?"Tentar novamente":"Confirmar geração"}</button>}
+      {!result&&!problem&&<button className="fc-primary" onClick={generate}>{error?"Tentar novamente":warnings.length?"Gerar para revisão":"Confirmar geração"}</button>}
     </footer>}
   </dialog>;
 }

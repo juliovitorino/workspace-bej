@@ -1,3 +1,4 @@
+import {trackObject,trackingPython} from "./bej-tracking.mjs";
 import {slideFields,slideFilters} from "./bej-slide.mjs";
 import {editorCaptions} from "./bej-editor-captions.mjs";
 import {validateQuestionBoxes,questionBoxCanvasRect} from "./bej-question-boxes.mjs";
@@ -1100,12 +1101,34 @@ const server=createServer(async(req,res)=>{
    return;
   }
  }
- if(req.method!=="POST"||!["/clear-silences","/transition-preview","/analyze-silences","/prepare-original-editor","/prepare-final-editor","/clear-render-cache","/transcribe-original","/generate","/review-cuts","/render-subtitles","/save-subtitles","/render-imported-subtitles","/render-visual","/prepare-imported-preview","/render-final-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
+ if(req.method!=="POST"||!["/track-object","/clear-silences","/transition-preview","/analyze-silences","/prepare-original-editor","/prepare-final-editor","/clear-render-cache","/transcribe-original","/generate","/review-cuts","/render-subtitles","/save-subtitles","/render-imported-subtitles","/render-visual","/prepare-imported-preview","/render-final-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
  if(busy){res.writeHead(409);res.end(JSON.stringify({error:"Já existe uma renderização em andamento."}));return;}
  let body="";for await(const chunk of req){body+=chunk;if(body.length>1024*1024){res.writeHead(413);res.end();return;}}
  let data;try{data=JSON.parse(body);}catch{res.writeHead(400);res.end(JSON.stringify({error:"Roteiro inválido."}));return;}
  if(!intentionFolder.test(data.intentionId||"")){res.writeHead(400);res.end(JSON.stringify({error:"ID da intenção obrigatório ou inválido."}));return;}
  if(busy){res.writeHead(409);res.end(JSON.stringify({error:"Já existe uma renderização em andamento."}));return;}
+ if(req.url==="/track-object"){
+  const controller=new AbortController();
+  res.once("close",()=>{if(!res.writableEnded)controller.abort();});
+  const stream=data.stream===true;
+  if(stream)res.setHeader("Content-Type","application/x-ndjson; charset=utf-8");
+  const onProgress=stream?(done,total)=>{
+   if(!res.destroyed)res.write(JSON.stringify({type:"progress",done,total})+"\n");
+  }:undefined;
+  busy=true;
+  try{
+   const paths=productionPaths(data.intentionId);
+   const result=await trackObject({paths,cache:new RenderCache(paths.work,false,log),data,
+     python:trackingPython(root,python),signal:controller.signal,onProgress});
+   if(!res.destroyed)res.end(JSON.stringify({ok:true,...result})+"\n");
+  }catch(error){
+   if(!res.destroyed){
+    if(!res.headersSent)res.writeHead(422);
+    res.end(JSON.stringify({ok:false,error:error.message})+"\n");
+   }
+  }finally{busy=false;}
+  return;
+ }
  if(req.url==="/transition-preview"){
   const paths=productionPaths(data.intentionId);
   const file=join(paths.work,".pilula-transition-preview.mp4");

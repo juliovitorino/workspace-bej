@@ -43,7 +43,7 @@ export async function renderIncrementalComposition({
  for(const window of windows){
   const label="Intermediário 1 · segmento "+(window.index+1)+"/"+windows.length;
   const file=join(folder,".pilula-composition-segment-"+String(window.index).padStart(3,"0")+".mp4");
-  const effects=windowEffects(visualEffects,window);
+  const effects=windowEffects(visualEffects,window).map(({review,...visual})=>visual);
   const segmentLook=visualEffects.some(c=>c.keyframes?.length)
     ? {...look,frame:renderEffects(effects,"frame",horizontal)} : look;
   const inputs={

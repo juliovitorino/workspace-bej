@@ -1,3 +1,4 @@
+import {pendingReview,reviewEdit} from "../../scripts/bej-mask-review.mjs";
 import {changePose,editPose,keyCursor} from "../../scripts/bej-keyframe-edit.mjs";
 import {BatchCaptions} from "./BatchCaptions";
 import {scenePlan} from "../../scripts/bej-scenes.mjs";
@@ -447,6 +448,13 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   }
   function saveImages(change:Change){
     if(!onImages||JSON.stringify(change.before)===JSON.stringify(change.after))return;
+    const item=change.after[change.index];
+    if(item?.visual&&change.before.length===change.after.length){
+      const visual=reviewEdit(change.before[change.index]?.visual,{
+        ...item.visual,startSeconds:item.startSeconds,durationSeconds:item.durationSeconds
+      });
+      change={...change,after:change.after.map((entry,i)=>i===change.index?{...entry,visual}:entry)};
+    }
     try{
       const next=splitMedia(change.after);
       validateZooms(next.zoomClips);
@@ -844,6 +852,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     if(mask){video.current?.pause();setDrawRegion(images.length);}
     const visual:VisualEffect={kind:mask?"pixelate":"monochrome",scope:mask?"frame":"recording",...(mask?{region:{...defaultRegion}}:{}),intensity:100,fadeInSeconds:0,fadeOutSeconds:0,
       protectFromSilenceCuts:true,...copy,startSeconds,durationSeconds,timelineLocked:false};
+    if(copy?.review)visual.review={confirmed:false,gaps:[{start:0,end:durationSeconds}]};
     const index=images.length;
     saveImages({index,before:images,after:[...images,{filename:"",position:"center",widthPercent:100,startSeconds,durationSeconds,visual}]});
     setDrawing(undefined);setSelected(undefined);setCueIndex(undefined);setEditing(index);
@@ -1528,7 +1537,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
               change={free=>changeImage(active.overlay!,{...images[active.overlay!],free,startSeconds:free.startSeconds,durationSeconds:free.durationSeconds})}
               play={()=>playEffect(images[active.overlay!])} remove={()=>removeTransition(active.overlay!)}/>:
             active.track===8&&active.overlay!==undefined&&images[active.overlay]?.visual?
-            <EffectProperties time={time} playing={playing} jump={jumpToKey} draw={()=>{
+            <EffectProperties media={{studio,intentionId,source}} time={time} playing={playing} jump={jumpToKey} draw={()=>{
                 const clip=images[active.overlay!].visual!;
                 jumpToKey(keyCursor(clip,time).inside?time:clip.startSeconds);
                 setDrawRegion(active.overlay);
@@ -1889,6 +1898,12 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
               {!!fx.fadeOutSeconds&&<path d="M22 12V2L27 12Z" fill="currentColor"/>}
             </svg>}
             {item.file&&picture(item.file)}{item.label}
+            {visual&&pendingReview(visual)&&<>
+              <span aria-label="Revisão pendente" style={{position:"absolute",bottom:0,left:0,right:0,height:4,background:"#ffc145",pointerEvents:"none"}}/>
+              {visual.review?.gaps.map(g=><span key={g.start} aria-hidden="true" style={{position:"absolute",bottom:0,height:7,
+                left:100*g.start/visual.durationSeconds+"%",width:100*(g.end-g.start)/visual.durationSeconds+"%",
+                background:"#e02b38",pointerEvents:"none"}}/>)}
+            </>}
             {visual?.keyframes?.map(point=><span key={point.time} data-keyframe={point.time}
               title={"Keyframe · "+clock(visual.startSeconds+point.time)}
               onPointerDown={e=>e.stopPropagation()}

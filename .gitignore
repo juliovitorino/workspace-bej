@@ -125,3 +125,4 @@ secrets.json
 # Python transcription environment
 .venv/
 .venv-whisper/
+.venv-tracking/

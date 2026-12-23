@@ -75,3 +75,11 @@ test("Long trajectories work in both FFmpeg graph modes",async()=>{
     assert.equal(raw[(y+h/2)*1920+x+w/2],16);
   }
 });
+test("Independent simultaneous margins match the expected edges in the exported frames",async()=>{
+  const masks=[10,65].map((x,i)=>({...clip,marginPercent:i?25:10,
+    keyframes:[{time:0,x,y:30,w:20,h:20},{time:1.5,x:x+5,y:30,w:20,h:20}]}));
+  const raw=await frames(masks,true,30,1);
+  const pixel=x=>raw[432*1920+Math.round(19.2*x)];
+  for(const x of [11,33,63,92])assert.equal(pixel(x),16);
+  for(const x of [8,36,60,94])assert.equal(pixel(x),235);
+});
