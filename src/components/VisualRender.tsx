@@ -63,7 +63,8 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
     (b.parts??[]).map(p=>({start:p.start,transition:b.decision?.transition})):[]);
   const plan=transitionPlan(length,[],cuts,[...anchors,...(finalMarks?.intervals??[])].map(a=>({...a,start:sceneTime(a.start,before.ranges,scenes)})),project.edgeFades);
   const estimate=plan.length;
-  const highlighted=cues.filter(c=>c.wordHighlight==="proportional").length;
+  const shown=cues.filter(c=>c.visible!==false);
+  const highlighted=shown.filter(c=>c.wordHighlight==="proportional").length;
   const invalid=cues.findIndex(c=>!c.text.trim()||c.end>duration+.15);
   const problem=checkError||
     (scenes.some((s,i)=>i>0&&s.at===scenes[i-1].at)?"Escolha pontos diferentes para inserir as cenas comentadas.":"")||
@@ -136,8 +137,8 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
         {!!plan.effects.length&&<p>Transições na cópia final · {plan.effects.length} · Duração limitada pelo espaço entre emendas.</p>}
         {!!scenes.length&&<p>Cenas comentadas · {scenes.length} · +{clock(scenes.reduce((n,s)=>n+s.seconds,0))}</p>}
         <p>Duração estimada <strong>{clock(estimate)}</strong></p>
-        <p>{cues.length} legendas · {project.imageOverlays?.filter(i=>i.timelineEnabled!==false).length??0} B-rolls · {project.zoomClips?.length??0} zooms · {project.textOverlays?.length??0} frases</p>
-        {highlighted>0&&<p>Legendas com destaque sincronizado no MP4 · {highlighted} de {cues.length} · Tempos proporcionais</p>}
+        <p>{shown.length} legendas{shown.length<cues.length&&" visíveis · "+(cues.length-shown.length)+" ocultas"} · {project.imageOverlays?.filter(i=>i.timelineEnabled!==false).length??0} B-rolls · {project.zoomClips?.length??0} zooms · {project.textOverlays?.length??0} frases</p>
+        {highlighted>0&&<p>Legendas com destaque sincronizado no MP4 · {highlighted} de {shown.length} · Tempos proporcionais</p>}
         <p>Cortes manuais · {(project.timelineCuts?.length??0)+approved.length}　 Marcas finais · {finalMarks?.intervals.length??0}</p>
         <p>Supressão de silêncios · {project.skipSilenceCuts?"desativada":clock(model.stats?.saved??0)}</p>
         {!!legacy.length&&<p>Inclui {legacy.length} corte(s) do MP4 editado, fora da simulação do rolo original.</p>}

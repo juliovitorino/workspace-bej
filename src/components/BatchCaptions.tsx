@@ -2,7 +2,7 @@ import {useRef} from "react";
 import type {LinkedFade,Side} from "../../scripts/bej-transitions.mjs";
 import type {Cue} from "./CueProperties";
 
-type Style=Pick<Cue,"position"|"fontSize"|"uppercase"|"reverseStyle"|"reverseBackgroundColor"|"isExample">;
+type Style=Pick<Cue,"visible"|"position"|"fontSize"|"uppercase"|"reverseStyle"|"reverseBackgroundColor"|"isExample">;
 const initial:LinkedFade={type:"fade",scope:"element",durationSeconds:.5,intensity:100,color:"#000000",audio:false};
 export function BatchCaptions({rows,change,clear}:{rows:Cue[];change:(patch:Style|((cue:Cue)=>Pick<Cue,"transitions">),group?:symbol)=>void;clear:()=>void}){
   const group=useRef<symbol|undefined>(undefined);
@@ -12,6 +12,7 @@ export function BatchCaptions({rows,change,clear}:{rows:Cue[];change:(patch:Styl
     const values=editable.map(read);
     return values.every(v=>v===values[0])?values[0]:undefined;
   }
+  const visible=shared(c=>c.visible!==false);
   const size=shared(c=>c.fontSize??52);
   const position=shared(c=>c.position??"bottom");
   const color=shared(c=>c.reverseBackgroundColor??"#000000");
@@ -74,6 +75,14 @@ export function BatchCaptions({rows,change,clear}:{rows:Cue[];change:(patch:Styl
     <strong>Legendas selecionadas · {rows.length}</strong>
     {locked>0&&<small>{locked} travada(s) · {editable.length} editável(is)</small>}
     {!!editable.length&&<>
+      <label>Visibilidade
+        <select aria-label="Visibilidade das legendas" value={visible===undefined?"":String(visible)}
+          onChange={e=>change({visible:e.target.value==="false"?false:undefined})}>
+          <option disabled value="">Mista</option>
+          <option value="true">Exibir</option>
+          <option value="false">Ocultar</option>
+        </select>
+      </label>
       <label>Posição
         <select aria-label="Posição das legendas" value={position??""} onChange={e=>change({position:e.target.value as Cue["position"]})}>
           <option disabled value="">Misto</option>

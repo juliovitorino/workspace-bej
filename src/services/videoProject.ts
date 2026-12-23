@@ -130,7 +130,7 @@ export interface VideoProject {
   silenceSettings?: {minSilence:number;minCut:number;margin:number};
   skipSilenceCuts?: boolean;
   silenceReview?: SilenceReview;
-  correctedSubtitles?: {wordHighlight?:WordHighlight;timelineLocked?:boolean;isExample?:boolean;transitions?:LinkedTransitions;start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number}[];
+  correctedSubtitles?: {visible?:boolean;wordHighlight?:WordHighlight;timelineLocked?:boolean;isExample?:boolean;transitions?:LinkedTransitions;start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number}[];
   subtitleSafeArea?: SubtitleSafeArea;
   highlights: VideoHighlight[];
   cuts: VideoCut[];
@@ -274,11 +274,12 @@ export function toVideoProject(value: unknown): VideoProject {
       if(p.correctedSubtitles===undefined)return undefined;
       if(!Array.isArray(p.correctedSubtitles)||p.correctedSubtitles.length>10000)throw new Error("Legendas corrigidas inválidas");
       return p.correctedSubtitles.map((value:unknown)=>{
-        const cue=value as {wordHighlight?:unknown;timelineLocked?:boolean;isExample?:boolean;start?:number;end?:number;text?:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number}|null;
+        const cue=value as {visible?:unknown;wordHighlight?:unknown;timelineLocked?:boolean;isExample?:boolean;start?:number;end?:number;text?:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number}|null;
         if(!cue||typeof cue.start!=="number"||!Number.isFinite(cue.start)||cue.start<0||
           typeof cue.end!=="number"||!Number.isFinite(cue.end)||cue.end<=cue.start||
           typeof cue.text!=="string"||!cue.text.trim()||cue.text.length>500||/[\r\n]/.test(cue.text))
           throw new Error("Legenda corrigida inválida");
+        if(cue.visible!==undefined && typeof cue.visible!=="boolean") throw new Error("Visibilidade de legenda inválida");
         if(cue.wordHighlight!==undefined && cue.wordHighlight!=="proportional") throw new Error("Destaque sincronizado inválido");
         if(cue.position!==undefined&&!["bottom","center","top"].includes(cue.position))throw new Error("Posição de legenda inválida");
          if(cue.reverseStyle!==undefined&&typeof cue.reverseStyle!=="boolean")throw new Error("Estilo reverso inválido");
@@ -286,7 +287,7 @@ export function toVideoProject(value: unknown): VideoProject {
          if(cue.uppercase!==undefined&&typeof cue.uppercase!=="boolean")throw new Error("Maiúsculas inválidas");
          if(cue.fontSize!==undefined&&(!Number.isInteger(cue.fontSize)||cue.fontSize<28||cue.fontSize>88))throw new Error("Tamanho de fonte inválido");
          if(cue.simultaneousText!==undefined&&(typeof cue.simultaneousText!=="string"||cue.simultaneousText.length>500||/[\r\n]/.test(cue.simultaneousText)))throw new Error("Texto simultâneo inválido");
-        return {...linkedFields(cue),...(cue.wordHighlight?{wordHighlight:cue.wordHighlight as WordHighlight}:{}),...(cue.timelineLocked===true?{timelineLocked:true}:{}),...(cue.isExample===true?{isExample:true}:{}),start:cue.start,end:cue.end,text:cue.text.trim(),...(cue.simultaneousText?.trim()?{simultaneousText:cue.simultaneousText.trim()}:{}),...(cue.position?{position:cue.position}:{}),...(cue.reverseStyle!==undefined?{reverseStyle:cue.reverseStyle}:{}),...(cue.reverseBackgroundColor?{reverseBackgroundColor:cue.reverseBackgroundColor}:{}),...(cue.uppercase!==undefined?{uppercase:cue.uppercase}:{}),...(cue.fontSize!==undefined?{fontSize:cue.fontSize}:{})};
+        return {...linkedFields(cue),...(cue.visible===false?{visible:false}:{}),...(cue.wordHighlight?{wordHighlight:cue.wordHighlight as WordHighlight}:{}),...(cue.timelineLocked===true?{timelineLocked:true}:{}),...(cue.isExample===true?{isExample:true}:{}),start:cue.start,end:cue.end,text:cue.text.trim(),...(cue.simultaneousText?.trim()?{simultaneousText:cue.simultaneousText.trim()}:{}),...(cue.position?{position:cue.position}:{}),...(cue.reverseStyle!==undefined?{reverseStyle:cue.reverseStyle}:{}),...(cue.reverseBackgroundColor?{reverseBackgroundColor:cue.reverseBackgroundColor}:{}),...(cue.uppercase!==undefined?{uppercase:cue.uppercase}:{}),...(cue.fontSize!==undefined?{fontSize:cue.fontSize}:{})};
       });
     })(),
     textOverlays: normalizeTextOverlays(p.textOverlays),

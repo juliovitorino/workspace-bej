@@ -77,3 +77,16 @@ for(const [size,safe] of [["960x540",false],["540x960",true]]){
     }
   });
 }
+
+test("Hidden captions omit both lines and markers without shifting the next cue",t=>{
+  const cwd=workspace(t);
+  const hidden={...cue,visible:false,simultaneousText:"Hidden translation"};
+  assert.equal(captionWordPlan([hidden]),undefined);
+  for(const safe of [false,true]){
+    assert.doesNotMatch(generate(cwd,[hidden],safe),/^Dialogue:/m);
+    const next={...plain,wordHighlight:"proportional"};
+    const after=generate(cwd,[hidden,next],safe);
+    assert.equal(after,generate(cwd,[next],safe));
+    assert.match(after,/^Dialogue: 2,/m);
+  }
+});

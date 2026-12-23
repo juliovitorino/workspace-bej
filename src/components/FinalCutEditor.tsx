@@ -98,6 +98,14 @@ export function FinalCutEditor(props:Props){
   </dialog>,document.body);
 }
 
+function CaptionEye({hidden}:{hidden:boolean}){
+  return <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{flex:"none",pointerEvents:"none"}}>
+    <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>
+    {hidden&&<path d="M3 3L21 21" strokeWidth="3"/>}
+  </svg>;
+}
+
 function frameAt(frames:number[],t:number){
   let l=0,r=frames.length;
   while(l+1<r){
@@ -619,6 +627,18 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     if(b.question!==undefined)return !!questions[b.question]?.locked;
     if(b.track===3)return !!project?.usagePatternLocked;
     return b.overlay!==undefined&&!!images[b.overlay]?.timelineLocked;
+  }
+  function captionVisibility(b:Block){
+    const index=b.cue;
+    const cues=project?.correctedSubtitles;
+    if(index===undefined||!cues?.[index])return null;
+    const cue=cues[index],hidden=cue.visible===false;
+    const label=hidden?"Exibir legenda":"Ocultar legenda";
+    return <button type="button" className="fc-lock" title={cue.timelineLocked?"Destrave a legenda para alterar a visibilidade":label}
+      aria-label={label} disabled={cue.timelineLocked} style={{color:hidden?"#ffda81":undefined}}
+      onClick={()=>review({correctedSubtitles:cues.map((c,i)=>i===index?{...c,visible:hidden?undefined:false}:c)},index)}>
+      <CaptionEye hidden={hidden}/>
+    </button>;
   }
   function timeLock(b:Block){
     if(b.cue===undefined&&b.phrase===undefined&&b.question===undefined&&b.track!==6&&b.track!==8&&!(b.track===7&&b.overlay!==undefined))return null;
@@ -1410,6 +1430,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           <button className="fc-entry" aria-current={id===selected} data-batch={item.cue!==undefined&&batch.has(item.cue)||undefined}
           style={{borderLeftColor:item.color??tracks[item.track][1]}} onClick={()=>pick(item,id)}>
           <small>{item.offTape?"Fora da fita":clock(item.start)} · {tracks[item.track][0]}
+            {item.cue!==undefined&&project?.correctedSubtitles?.[item.cue]?.visible===false&&" · Oculta"}
             {item.isExample&&<strong style={{marginLeft:6,padding:"1px 5px",borderRadius:4,background:"#f4cf72",color:"#192537"}}>Exemplo</strong>}
             {item.phrase!==undefined&&occurrence.has(item.phrase)&&" · "+occurrence.get(item.phrase)}
           </small>{item.label}</button>
@@ -1470,7 +1491,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
             review({correctedSubtitles},undefined,group);
           }}/>}
         {!batch.size&&active&&<>{active.cue===undefined&&<strong style={{color:active.color??tracks[active.track][1]}}>{tracks[active.track][0]}</strong>}
-          {timeLock(active)}
+          {timeLock(active)} {captionVisibility(active)}
           {active.question!==undefined&&questions[active.question]?<section className="fc-properties fc-cue">
             <strong>❓ Caixinha · Propriedades completas</strong>
             <div style={{display:"flex",gap:6,flexWrap:"wrap",marginTop:8}}>
@@ -1847,9 +1868,10 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           const currentKey=visual?.keyframes?.length?keyCursor(visual,time).current:undefined;
           const fx=item.overlay===undefined?undefined:images[item.overlay].effects;
           const locked=isLocked(item);
+          const hidden=item.cue!==undefined&&project?.correctedSubtitles?.[item.cue]?.visible===false;
           return <button data-effect={item.track===8?item.overlay!-firstEffect:undefined} data-phrase={item.phrase} data-pattern={item.track===3||undefined} data-locked={locked||undefined} key={item.overlay===undefined?id:"broll-"+item.overlay} className="fc-block" data-transition={item.track===7?item.overlay!-firstTransition:undefined} data-zoom={item.track===6?item.overlay!-mediaCount:undefined} data-broll={item.overlay} data-cue={item.cue} data-batch={item.cue!==undefined&&batch.has(item.cue)||undefined} data-final={item.finalIndex} aria-current={selected===id}
-            title={item.cue!==undefined?(locked?"Tempos travados · ":"")+item.label+" · "+clock(item.start)+" – "+clock(item.end)+" · Shift + arraste para selecionar várias legendas":locked&&item.track===3?"Padrão travado":locked?"Tempos travados · "+item.label:item.label+" · "+clock(item.start)+" – "+clock(item.end)}
-            style={{top:model.offsets[item.track]+(item.track===8?extraLane:0)+2+item.row*29,left:x,width:Math.max(2,end-x),background:item.background??tracks[item.track][1]}}
+            title={item.cue!==undefined?(hidden?"Oculta · ":"")+(locked?"Tempos travados · ":"")+item.label+" · "+clock(item.start)+" – "+clock(item.end)+" · Shift + arraste para selecionar várias legendas":locked&&item.track===3?"Padrão travado":locked?"Tempos travados · "+item.label:item.label+" · "+clock(item.start)+" – "+clock(item.end)}
+            style={{opacity:hidden ? 0.55 : undefined,top:model.offsets[item.track]+(item.track===8?extraLane:0)+2+item.row*29,left:x,width:Math.max(2,end-x),background:item.background??tracks[item.track][1]}}
             onPointerDown={e=>{
               e.stopPropagation();
               if(locked||e.button!==0||!e.isPrimary||gesture.current||cueDrag.current||silenceDrag.current)return;
@@ -1894,6 +1916,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
                   initial:baseProject!.correctedSubtitles![item.cue]};
               }else if(item.overlay!==undefined)beginImage(item.overlay,{id:e.pointerId,x:e.clientX,grip:grip??"move",targets,moved:false});
             }} onClick={e=>{if(item.cue!==undefined&&(e.ctrlKey||e.metaKey||e.shiftKey))return;if(item.question!==undefined||locked||(item.phrase===undefined&&item.track!==3&&item.overlay===undefined&&item.cue===undefined)||!e.detail)pick(item,id,true);}}>
+            {hidden&&<CaptionEye hidden/>}
             {locked&&<LockIcon locked/>}
             {item.overlay!==undefined&&item.overlay<mediaCount&&<Speaker item={images[item.overlay]}/>}
             {fx&&<svg aria-label="Efeitos" style={{flex:"none",pointerEvents:"none"}} width="28" height="14" viewBox="0 0 28 14" stroke="currentColor" fill="none">

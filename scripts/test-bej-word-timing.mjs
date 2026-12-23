@@ -61,3 +61,10 @@ test("Preview accounts for uppercase expansion, punctuation and reflow",()=>{
   assert.deepEqual(activeWordRange(row,timings,2),{from:0,to:7});
   assert.deepEqual(activeWordRange(row,timings,4.99),{from:8,to:10});
 });
+
+test("Visibility is optional, validated and independent of the saved word highlight",()=>{
+  const hidden={...cue,visible:false,simultaneousText:"Tradução"};
+  const restored=toVideoProject(JSON.parse(JSON.stringify({...project,correctedSubtitles:[legacy,hidden]})));
+  assert.deepEqual(restored.correctedSubtitles,[legacy,hidden]);
+  assert.throws(()=>toVideoProject({...project,correctedSubtitles:[{...cue,visible:"false"}]}),/Visibilidade/);
+});

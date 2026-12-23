@@ -96,7 +96,7 @@ def contrasting_text_color(hex_color):
     luminance = sum(a * b for a, b in zip(linear, (0.2126, 0.7152, 0.0722)))
     return "#000000" if luminance > 0.179 else "#FFFFFF"
 
-def write_ass(path, cues, script, bottom_percent=None, hidden_ranges=(), layout=None, fades=None, word_plan=None):
+def write_ass(path, cues, script, bottom_percent=None, hidden_ranges=(), layout=None, fades=None, word_plan=None, hidden_cues=()):
     phrases = re.findall(r"(?<!\*)\*([^*\n]+)\*(?!\*)", script)
     spoken = [(i, j, norm(w)) for i, (_, _, words, *_) in enumerate(cues) for j, w in enumerate(words)]
     spoken = [item for item in spoken if item[2]]
@@ -143,6 +143,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     base_margin = 245 if bottom_percent is None else round(1920 * bottom_percent / 100)
     lines = [header]
     for i, (start, end, words, simultaneous, position, reverse_style, background_color, uppercase, font_size) in enumerate(cues):
+        if i in hidden_cues:
+            continue
         effects = {s["side"]: s for s in fades[i]} if fades else {}
         core_start, core_end = start, end
         if "in" in effects:
@@ -290,9 +292,14 @@ def main():
         if not isinstance(cues, list) or (not cues and not args.allow_empty_cues) or len(cues) > 10000:
             raise ValueError("Lista de legendas inválida.")
         normalized = []
-        for cue in cues:
+        hidden_cues = set()
+        for index, cue in enumerate(cues):
             if not isinstance(cue, dict) or not isinstance(cue.get("text"), str) or not cue["text"].strip() or len(cue["text"]) > 500:
                 raise ValueError("Texto de legenda inválido.")
+            if not isinstance(cue.get("visible", True), bool):
+                raise ValueError("Visibilidade de legenda inválida.")
+            if cue.get("visible") is False:
+                hidden_cues.add(index)
             a, b = cue.get("start"), cue.get("end")
             if not isinstance(a, (float, int)) or not isinstance(b, (float, int)) or a < 0 or b <= a:
                 raise ValueError("Timestamp de legenda inválido.")
@@ -316,7 +323,7 @@ def main():
         write_ass(args.output, normalized, script, args.safe_bottom_percent, hidden_ranges,
                   json.loads(args.caption_layout.read_text(encoding="utf-8")) if args.caption_layout else None,
                   json.loads(args.caption_fades.read_text(encoding="utf-8")) if args.caption_fades else None,
-                  json.loads(args.caption_words.read_text(encoding="utf-8")) if args.caption_words else None)
+                  json.loads(args.caption_words.read_text(encoding="utf-8")) if args.caption_words else None, hidden_cues)
         return
     try:
         from faster_whisper import WhisperModel

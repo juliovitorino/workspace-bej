@@ -155,9 +155,9 @@ export function CompositionPreview({editor,insert,scenePlayer,audioGain=1,durati
   const indexed=useMemo(()=>{
     const all=project.correctedSubtitles??[];
     const selected=highlightedWords(all,project.script??"");
-    return all.map((cue,id)=>({cue,highlight:selected.get(id),timings:cue.wordHighlight?wordTimings(cue):undefined}));
+    return all.map((cue,id)=>({cue,highlight:selected.get(id),timings:cue.visible!==false&&cue.wordHighlight?wordTimings(cue):undefined}));
   },[project.correctedSubtitles,project.script]);
-  const cues=enabled&&!hide?indexed.filter(({cue})=>alpha(cue)>0):[];
+  const cues=enabled&&!hide?indexed.filter(({cue})=>cue.visible!==false&&alpha(cue)>0):[];
   const area=project.subtitleSafeArea;
   const safe=!horizontal&&area&&area.preset!=="legacy"?area:undefined;
   const margins=safeMargins(safe);

@@ -119,12 +119,13 @@ export function CueProperties({mediaBase,project,index,duration,playing,repeat,c
     </div>
     <label><input type="checkbox" checked={cue.isExample===true}
       onChange={e=>patch({isExample:e.target.checked||undefined})}/> Marcar como exemplo</label>
+    {cue.visible===false&&<p>Legenda oculta na prévia e no MP4. Use o olho ao lado do cadeado para exibi-la.</p>}
     <details>
       <summary>Destaque sincronizado{wordHighlight?" · Proporcional":""}</summary>
       <label><input type="checkbox" checked={!!wordHighlight} disabled={cue.timelineLocked}
         onChange={e=>patch({wordHighlight:e.target.checked?"proportional":undefined})}/> Ativar destaque sincronizado</label>
       {wordHighlight&&<>
-        <button type="button" disabled={!timings.length} onClick={previewWords}>▶ Testar destaque</button>
+        <button type="button" disabled={cue.visible===false||!timings.length} onClick={previewWords}>▶ Testar destaque</button>
         <p>O teste reproduz só este trecho, sem B-roll. Tempos estimados pelo tamanho das palavras do texto principal. O destaque aparece na prévia de Composição e no MP4 final.</p>
         <div style={{maxHeight:180,overflow:"auto",overflowWrap:"anywhere"}}>
           {timings.length?timings.map(t=><div key={t.offset}>
