@@ -1,0 +1,11 @@
+export type WordHighlight = "proportional";
+export type WordTiming = {word:string; offset:number; start:number; end:number};
+export function wordTimings(cue:{text:string; start:number; end:number; wordHighlight?:WordHighlight;chunkBreaks?:number[];highlightStyle?:HighlightStyle}):WordTiming[];
+export function activeWordRange(cue:{text:string;uppercase?:boolean},timings:WordTiming[]|undefined,time:number):{from:number;to:number}|undefined;
+export function captionWordPlan(cues:(Parameters<typeof wordTimings>[0] & {uppercase?:boolean;visible?:boolean})[]):({start:number;end:number;from:number;to:number;style?:HighlightStyle}[]|null)[]|undefined;
+export type HighlightStyle={kind:"marker"|"color"|"underline";color:string;background:string;opacity:number;scale:number;radius:number};
+export type HighlightFields={highlightStyle?:HighlightStyle;chunkBreaks?:number[]};
+export const defaultStyle:HighlightStyle;
+export function individualWords(cue:Parameters<typeof wordTimings>[0]):WordTiming[];
+export function validateStyle(value:unknown):HighlightStyle;
+export function highlightFields(value:unknown):HighlightFields;

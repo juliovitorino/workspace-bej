@@ -1,3 +1,4 @@
+import {defaultStyle,type HighlightStyle} from "../../scripts/bej-word-timing.mjs";
 import {pendingReview,reviewEdit} from "../../scripts/bej-mask-review.mjs";
 import {changePose,editPose,keyCursor} from "../../scripts/bej-keyframe-edit.mjs";
 import {BatchCaptions} from "./BatchCaptions";
@@ -96,6 +97,14 @@ export function FinalCutEditor(props:Props){
     {media?<Timeline {...props} media={media} busy={busy} setBusy={setBusy}/>:
       <p role="status">{error||"Preparando vídeo, miniaturas e forma de onda… A primeira abertura pode demorar."}</p>}
   </dialog>,document.body);
+}
+
+function CaptionEye({hidden}:{hidden:boolean}){
+  return <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{flex:"none",pointerEvents:"none"}}>
+    <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>
+    {hidden&&<path d="M3 3L21 21" strokeWidth="3"/>}
+  </svg>;
 }
 
 function frameAt(frames:number[],t:number){
@@ -283,7 +292,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   const markDrag=useRef<{id:number;x:number;time:number;index:number;row:number;initial:Mark;grip:Grip|"draw";next?:Mark}|undefined>(undefined);
   type Action=Change|{edges:true;before?:Edges;after?:Edges}|{marks:true;before:Mark[];after:Mark[];index:number}|{silence:true;before?:SilenceReview;after?:SilenceReview;start:number}|{review:true;before:ReviewPatch;after:ReviewPatch;from?:number;to?:number;group?:symbol};
   const [cueIndex,setCueIndex]=useState<number>();
-  const [audition,setAudition]=useState<{start:number;end:number;repeat:boolean;effect?:boolean;parts?:Block["parts"]}>();
+  const [audition,setAudition]=useState<{start:number;end:number;repeat:boolean;words?:boolean;effect?:boolean;parts?:Block["parts"]}>();
   const history=useRef<{past:Action[];future:Action[]}>({past:[],future:[]});
   const [editing,setEditing]=useState<number>();
   useEffect(()=>{if(drawRegion!==editing)setDrawRegion(undefined);},[editing,drawRegion]);
@@ -308,13 +317,14 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   const hasManual=model?.items.some(item=>item.track===4&&item.finalIndex===undefined);
   const hasSilence=!!model?.stats?.candidates.length;
   const [questionStyle,setQuestionStyle]=useState<Partial<VideoQuestionBox>|null>(null);
+  const [captionBrush,setCaptionBrush]=useState<HighlightStyle>();
   const [paintQuestions,setPaintQuestions]=useState<"once"|"multiple"|null>(null);
   useEffect(()=>{
-    if(!paintQuestions)return;
-    const cancel=(e:KeyboardEvent)=>{if(e.key==="Escape")setPaintQuestions(null);};
+    if(!paintQuestions&&!captionBrush)return;
+    const cancel=(e:KeyboardEvent)=>{if(e.key==="Escape"){setPaintQuestions(null);setCaptionBrush(undefined);}};
     window.addEventListener("keydown",cancel);
     return ()=>window.removeEventListener("keydown",cancel);
-  },[paintQuestions]);
+  },[paintQuestions,captionBrush]);
   const [picked,setPicked]=useState<number>();
   const [target,setTarget]=useState<Block>();
   const [markIndex,setMarkIndex]=useState<number>();
@@ -418,6 +428,15 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     // Always select the clicked item, even when the format painter is active.
     // Otherwise the destination sidebar remains stuck on the source question box.
     setProjectTab(false);setSelected(id);setEditing(item.overlay);setCueIndex(item.cue);
+    if(captionBrush){
+      setCaptionBrush(undefined);
+      const cues=project?.correctedSubtitles;
+      if(item.cue!==undefined&&cues){
+        if(cues[item.cue].timelineLocked){notify("Destrave a legenda para aplicar o estilo.");return;}
+        review({correctedSubtitles:cues.map((c,i)=>i===item.cue?{...c,wordHighlight:"proportional",highlightStyle:captionBrush}:c)},item.cue);
+        return;
+      }
+    }
     if(paintQuestions){
       if(item.question!==undefined&&questionStyle){
         if(questions[item.question]?.locked){
@@ -489,7 +508,9 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     history.current.future=[];
     onReview(after);setSelected(undefined);setEditing(undefined);setCueIndex(to);
     const c=to===undefined?undefined:after.correctedSubtitles?.[to];
-    if(c&&(cueIndex===undefined||c.start!==project.correctedSubtitles?.[cueIndex]?.start||time<c.start||time>=c.end||audition))seek(c.start);
+    const activating=c?.wordHighlight && to!==undefined && !project.correctedSubtitles?.[to]?.wordHighlight;
+    if(activating)setComposition(true);
+    if(c&&(activating||cueIndex===undefined||c.start!==project.correctedSubtitles?.[cueIndex]?.start||time<c.start||time>=c.end||audition))seek(c.start);
     notify("Revisão atualizada no Studio. Exporte o JSON para guardar as alterações.");
   }
   function duplicateMedia(index:number,atPlayhead:boolean){
@@ -617,6 +638,18 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     if(b.question!==undefined)return !!questions[b.question]?.locked;
     if(b.track===3)return !!project?.usagePatternLocked;
     return b.overlay!==undefined&&!!images[b.overlay]?.timelineLocked;
+  }
+  function captionVisibility(b:Block){
+    const index=b.cue;
+    const cues=project?.correctedSubtitles;
+    if(index===undefined||!cues?.[index])return null;
+    const cue=cues[index],hidden=cue.visible===false;
+    const label=hidden?"Exibir legenda":"Ocultar legenda";
+    return <button type="button" className="fc-lock" title={cue.timelineLocked?"Destrave a legenda para alterar a visibilidade":label}
+      aria-label={label} disabled={cue.timelineLocked} style={{color:hidden?"#ffda81":undefined}}
+      onClick={()=>review({correctedSubtitles:cues.map((c,i)=>i===index?{...c,visible:hidden?undefined:false}:c)},index)}>
+      <CaptionEye hidden={hidden}/>
+    </button>;
   }
   function timeLock(b:Block){
     if(b.cue===undefined&&b.phrase===undefined&&b.question===undefined&&b.track!==6&&b.track!==8&&!(b.track===7&&b.overlay!==undefined))return null;
@@ -1000,14 +1033,17 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   useLayoutEffect(()=>{
     scroll.current!.scrollLeft=time*scale-width/2;
   },[zoom,width]);
-  function listen(repeat:boolean,range?:Block){
+  function listen(repeat:boolean,range?:Block,words=false){
     const cue=range??(cueIndex===undefined?undefined:project?.correctedSubtitles?.[cueIndex]);
     if(!cue)return;
     const v=video.current!;
-    if(playing&&audition?.repeat===repeat){v.pause();setAudition(undefined);return;}
+    if(words){
+      setComposition(true);
+      setInsert(undefined);
+    }else if(playing&&audition?.repeat===repeat){v.pause();setAudition(undefined);return;}
     setLoop(false);
     const end=Math.min(duration,cue.end);
-    setAudition({start:cue.start,end,repeat});
+    setAudition({start:cue.start,end,repeat,words});
     v.currentTime=cue.start;
     setTime(cue.start);
     void v.play().catch(()=>{setAudition(undefined);notify("Não foi possível tocar a fala.");});
@@ -1405,6 +1441,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           <button className="fc-entry" aria-current={id===selected} data-batch={item.cue!==undefined&&batch.has(item.cue)||undefined}
           style={{borderLeftColor:item.color??tracks[item.track][1]}} onClick={()=>pick(item,id)}>
           <small>{item.offTape?"Fora da fita":clock(item.start)} · {tracks[item.track][0]}
+            {item.cue!==undefined&&project?.correctedSubtitles?.[item.cue]?.visible===false&&" · Oculta"}
             {item.isExample&&<strong style={{marginLeft:6,padding:"1px 5px",borderRadius:4,background:"#f4cf72",color:"#192537"}}>Exemplo</strong>}
             {item.phrase!==undefined&&occurrence.has(item.phrase)&&" · "+occurrence.get(item.phrase)}
           </small>{item.label}</button>
@@ -1426,7 +1463,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
         }:undefined} scenePlayer={insert&&<video className="fc-overlay" playsInline
         style={{width:"100%",height:"100%",left:0,top:0,objectFit:intentionId.startsWith("video-")?"contain":"cover"}} ref={sceneVideo} src={mediaBase+encodeURIComponent(insert.filename)} muted={insert.audioMuted!==false}
         onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
-        onError={()=>{notify("Mídia da cena indisponível.");finishScene();}}/>} duration={duration} project={{...project,transitionClips:[...project.transitionClips??[],...attached.filter(c=>!c.audioOnly)]}} horizontal={intentionId.startsWith("video-")}
+        onError={()=>{notify("Mídia da cena indisponível.");finishScene();}}/>} duration={duration} project={{...project,imageOverlays:audition?.words?[]:project.imageOverlays,transitionClips:[...project.transitionClips??[],...attached.filter(c=>!c.audioOnly)]}} horizontal={intentionId.startsWith("video-")}
         base={mediaBase} audioGain={transitionGain} time={time} playing={playing}
         enabled={composition} simulateEffects={simulateEffects} simulateTransitions={simulateTransitions} guides={guides} onToggle={toggle}>{player}</CompositionPreview>:player}
       {expanded&&<div className="fc-floating" data-visible={controls||!playing} role="group" aria-label="Controles de tela cheia">
@@ -1465,7 +1502,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
             review({correctedSubtitles},undefined,group);
           }}/>}
         {!batch.size&&active&&<>{active.cue===undefined&&<strong style={{color:active.color??tracks[active.track][1]}}>{tracks[active.track][0]}</strong>}
-          {timeLock(active)}
+          {timeLock(active)} {captionVisibility(active)}
           {active.question!==undefined&&questions[active.question]?<section className="fc-properties fc-cue">
             <strong>❓ Caixinha · Propriedades completas</strong>
             <div style={{display:"flex",gap:6,flexWrap:"wrap",marginTop:8}}>
@@ -1530,7 +1567,9 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
             <button onClick={()=>listenPause(active,false)}>Ouvir original</button>
             <button disabled={!active.parts?.length} onClick={()=>listenPause(active,true)}>Ouvir emenda</button>
           </section>:active.cue!==undefined&&project?<CueProperties mediaBase={studio+"/images/"+encodeURIComponent(intentionId)+"/"} key={"cue-"+active.cue+"-"+project.correctedSubtitles?.length} index={active.cue} project={project}
-            change={review} remove={()=>removeCue(active.cue!)} notify={notify} duration={duration} listen={listen}
+            change={review} painting={!!captionBrush}
+            paint={()=>{setPaintQuestions(null);setCaptionBrush(captionBrush?undefined:project.correctedSubtitles?.[active.cue!]?.highlightStyle??defaultStyle);}}
+            selectAllCues={()=>selectBatch(new Set(project.correctedSubtitles?.map((_,i)=>i)))} previewWords={()=>listen(false,undefined,true)} remove={()=>removeCue(active.cue!)} notify={notify} duration={duration} listen={listen}
             playing={playing&&!!audition} repeat={!!audition?.repeat}/>:active.track===7&&active.overlay!==undefined&&images[active.overlay]?.free?
             <FreeTransition key={active.overlay} duration={duration} clip={images[active.overlay].free!} notify={notify}
               begin={()=>beginImage(active.overlay!)} finish={finishImage}
@@ -1842,14 +1881,18 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           const currentKey=visual?.keyframes?.length?keyCursor(visual,time).current:undefined;
           const fx=item.overlay===undefined?undefined:images[item.overlay].effects;
           const locked=isLocked(item);
+          const hidden=item.cue!==undefined&&project?.correctedSubtitles?.[item.cue]?.visible===false;
           return <button data-effect={item.track===8?item.overlay!-firstEffect:undefined} data-phrase={item.phrase} data-pattern={item.track===3||undefined} data-locked={locked||undefined} key={item.overlay===undefined?id:"broll-"+item.overlay} className="fc-block" data-transition={item.track===7?item.overlay!-firstTransition:undefined} data-zoom={item.track===6?item.overlay!-mediaCount:undefined} data-broll={item.overlay} data-cue={item.cue} data-batch={item.cue!==undefined&&batch.has(item.cue)||undefined} data-final={item.finalIndex} aria-current={selected===id}
-            title={item.cue!==undefined?(locked?"Tempos travados · ":"")+item.label+" · "+clock(item.start)+" – "+clock(item.end)+" · Shift + arraste para selecionar várias legendas":locked&&item.track===3?"Padrão travado":locked?"Tempos travados · "+item.label:item.label+" · "+clock(item.start)+" – "+clock(item.end)}
-            style={{top:model.offsets[item.track]+(item.track===8?extraLane:0)+2+item.row*29,left:x,width:Math.max(2,end-x),background:item.background??tracks[item.track][1]}}
+            title={item.cue!==undefined?(hidden?"Oculta · ":"")+(locked?"Tempos travados · ":"")+item.label+" · "+clock(item.start)+" – "+clock(item.end)+" · Shift + arraste para selecionar várias legendas":locked&&item.track===3?"Padrão travado":locked?"Tempos travados · "+item.label:item.label+" · "+clock(item.start)+" – "+clock(item.end)}
+            style={{top:model.offsets[item.track]+(item.track===8?extraLane:0)+2+item.row*29,left:x,width:Math.max(2,end-x),
+              background:hidden?"#a3a3a3":item.background??tracks[item.track][1],
+              boxShadow:hidden?"none":undefined,paddingLeft:hidden&&!locked?Math.min(10,Math.max(0,end-x-18)):undefined}}
             onPointerDown={e=>{
               e.stopPropagation();
               if(locked||e.button!==0||!e.isPrimary||gesture.current||cueDrag.current||silenceDrag.current)return;
               setProjectTab(false);
               const grip=(e.target as HTMLElement).dataset.grip as Grip|undefined;
+              if(item.cue!==undefined&&captionBrush){pick(item,id,true);return;}
               if(item.question!==undefined){
                 if(paintQuestions){pick(item,id,true);return;}
                 video.current?.pause();setAudition(undefined);
@@ -1889,6 +1932,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
                   initial:baseProject!.correctedSubtitles![item.cue]};
               }else if(item.overlay!==undefined)beginImage(item.overlay,{id:e.pointerId,x:e.clientX,grip:grip??"move",targets,moved:false});
             }} onClick={e=>{if(item.cue!==undefined&&(e.ctrlKey||e.metaKey||e.shiftKey))return;if(item.question!==undefined||locked||(item.phrase===undefined&&item.track!==3&&item.overlay===undefined&&item.cue===undefined)||!e.detail)pick(item,id,true);}}>
+            {hidden&&<CaptionEye hidden/>}
             {locked&&<LockIcon locked/>}
             {item.overlay!==undefined&&item.overlay<mediaCount&&<Speaker item={images[item.overlay]}/>}
             {fx&&<svg aria-label="Efeitos" style={{flex:"none",pointerEvents:"none"}} width="28" height="14" viewBox="0 0 28 14" stroke="currentColor" fill="none">

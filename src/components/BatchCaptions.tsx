@@ -1,8 +1,9 @@
+import {CaptionStyle} from "./CaptionHighlights";
 import {useRef} from "react";
 import type {LinkedFade,Side} from "../../scripts/bej-transitions.mjs";
 import type {Cue} from "./CueProperties";
 
-type Style=Pick<Cue,"position"|"fontSize"|"uppercase"|"reverseStyle"|"reverseBackgroundColor"|"isExample">;
+type Style=Pick<Cue,"wordHighlight"|"highlightStyle"|"visible"|"position"|"fontSize"|"uppercase"|"reverseStyle"|"reverseBackgroundColor"|"isExample">;
 const initial:LinkedFade={type:"fade",scope:"element",durationSeconds:.5,intensity:100,color:"#000000",audio:false};
 export function BatchCaptions({rows,change,clear}:{rows:Cue[];change:(patch:Style|((cue:Cue)=>Pick<Cue,"transitions">),group?:symbol)=>void;clear:()=>void}){
   const group=useRef<symbol|undefined>(undefined);
@@ -12,6 +13,8 @@ export function BatchCaptions({rows,change,clear}:{rows:Cue[];change:(patch:Styl
     const values=editable.map(read);
     return values.every(v=>v===values[0])?values[0]:undefined;
   }
+  const enabled=shared(c=>!!c.wordHighlight);
+  const visible=shared(c=>c.visible!==false);
   const size=shared(c=>c.fontSize??52);
   const position=shared(c=>c.position??"bottom");
   const color=shared(c=>c.reverseBackgroundColor??"#000000");
@@ -74,6 +77,25 @@ export function BatchCaptions({rows,change,clear}:{rows:Cue[];change:(patch:Styl
     <strong>Legendas selecionadas · {rows.length}</strong>
     {locked>0&&<small>{locked} travada(s) · {editable.length} editável(is)</small>}
     {!!editable.length&&<>
+      <label>Destaque sincronizado
+        <select aria-label="Destaque das legendas" value={enabled===undefined?"":String(enabled)}
+          onChange={e=>change({wordHighlight:e.target.value==="true"?"proportional":undefined})}>
+          <option disabled value="">Misto</option>
+          <option value="true">Ativar</option><option value="false">Desativar</option>
+        </select>
+      </label>
+      <small>Aplicar um estilo ativa o destaque nas legendas editáveis e mantém os chunks de cada uma.</small>
+      <div onFocus={()=>{group.current=Symbol();}} onBlur={()=>{group.current=undefined;}}>
+        <CaptionStyle rows={editable} apply={(highlightStyle,merge)=>change({wordHighlight:"proportional",highlightStyle},merge?group.current:undefined)}/>
+      </div>
+      <label>Visibilidade
+        <select aria-label="Visibilidade das legendas" value={visible===undefined?"":String(visible)}
+          onChange={e=>change({visible:e.target.value==="false"?false:undefined})}>
+          <option disabled value="">Mista</option>
+          <option value="true">Exibir</option>
+          <option value="false">Ocultar</option>
+        </select>
+      </label>
       <label>Posição
         <select aria-label="Posição das legendas" value={position??""} onChange={e=>change({position:e.target.value as Cue["position"]})}>
           <option disabled value="">Misto</option>
