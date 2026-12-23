@@ -1,4 +1,4 @@
-import type {WordHighlight} from "../../scripts/bej-word-timing.mjs";
+import {highlightFields,type HighlightFields,type WordHighlight} from "../../scripts/bej-word-timing.mjs";
 import {slideFields,type Slide} from "../../scripts/bej-slide.mjs";
 import {sceneFields,type Scene} from "../../scripts/bej-scenes.mjs";
 import {validateEffects,type VisualEffect} from "../../scripts/bej-effects.mjs";
@@ -130,7 +130,7 @@ export interface VideoProject {
   silenceSettings?: {minSilence:number;minCut:number;margin:number};
   skipSilenceCuts?: boolean;
   silenceReview?: SilenceReview;
-  correctedSubtitles?: {visible?:boolean;wordHighlight?:WordHighlight;timelineLocked?:boolean;isExample?:boolean;transitions?:LinkedTransitions;start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number}[];
+  correctedSubtitles?: (HighlightFields & {visible?:boolean;wordHighlight?:WordHighlight;timelineLocked?:boolean;isExample?:boolean;transitions?:LinkedTransitions;start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number})[];
   subtitleSafeArea?: SubtitleSafeArea;
   highlights: VideoHighlight[];
   cuts: VideoCut[];
@@ -287,7 +287,7 @@ export function toVideoProject(value: unknown): VideoProject {
          if(cue.uppercase!==undefined&&typeof cue.uppercase!=="boolean")throw new Error("Maiúsculas inválidas");
          if(cue.fontSize!==undefined&&(!Number.isInteger(cue.fontSize)||cue.fontSize<28||cue.fontSize>88))throw new Error("Tamanho de fonte inválido");
          if(cue.simultaneousText!==undefined&&(typeof cue.simultaneousText!=="string"||cue.simultaneousText.length>500||/[\r\n]/.test(cue.simultaneousText)))throw new Error("Texto simultâneo inválido");
-        return {...linkedFields(cue),...(cue.visible===false?{visible:false}:{}),...(cue.wordHighlight?{wordHighlight:cue.wordHighlight as WordHighlight}:{}),...(cue.timelineLocked===true?{timelineLocked:true}:{}),...(cue.isExample===true?{isExample:true}:{}),start:cue.start,end:cue.end,text:cue.text.trim(),...(cue.simultaneousText?.trim()?{simultaneousText:cue.simultaneousText.trim()}:{}),...(cue.position?{position:cue.position}:{}),...(cue.reverseStyle!==undefined?{reverseStyle:cue.reverseStyle}:{}),...(cue.reverseBackgroundColor?{reverseBackgroundColor:cue.reverseBackgroundColor}:{}),...(cue.uppercase!==undefined?{uppercase:cue.uppercase}:{}),...(cue.fontSize!==undefined?{fontSize:cue.fontSize}:{})};
+        return {...linkedFields(cue),...highlightFields(cue),...(cue.visible===false?{visible:false}:{}),...(cue.wordHighlight?{wordHighlight:cue.wordHighlight as WordHighlight}:{}),...(cue.timelineLocked===true?{timelineLocked:true}:{}),...(cue.isExample===true?{isExample:true}:{}),start:cue.start,end:cue.end,text:cue.text.trim(),...(cue.simultaneousText?.trim()?{simultaneousText:cue.simultaneousText.trim()}:{}),...(cue.position?{position:cue.position}:{}),...(cue.reverseStyle!==undefined?{reverseStyle:cue.reverseStyle}:{}),...(cue.reverseBackgroundColor?{reverseBackgroundColor:cue.reverseBackgroundColor}:{}),...(cue.uppercase!==undefined?{uppercase:cue.uppercase}:{}),...(cue.fontSize!==undefined?{fontSize:cue.fontSize}:{})};
       });
     })(),
     textOverlays: normalizeTextOverlays(p.textOverlays),

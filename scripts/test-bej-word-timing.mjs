@@ -68,3 +68,29 @@ test("Visibility is optional, validated and independent of the saved word highli
   assert.deepEqual(restored.correctedSubtitles,[legacy,hidden]);
   assert.throws(()=>toVideoProject({...project,correctedSubtitles:[{...cue,visible:"false"}]}),/Visibilidade/);
 });
+
+test("Chunks join word intervals and preserve punctuation inside each group",()=>{
+  const row={...cue,text:"I was going to call you, but it slipped my mind.",chunkBreaks:[4,6,7]};
+  const groups=wordTimings(row);
+  assert.deepEqual(groups.map(g=>g.word),["I was going to","call you","but","it slipped my mind"]);
+  const words=wordTimings({...row,chunkBreaks:undefined});
+  assert.equal(groups[0].end,words[4].start);
+  assert.equal(groups[3].end,row.end);
+  assert.equal(wordTimings({...row,chunkBreaks:[]}).length,1);
+  assert.deepEqual(wordTimings({...row,wordHighlight:undefined}),[]);
+  assert.deepEqual(activeWordRange(row,groups,groups[1].start),{from:11,to:18});
+  assert.equal(wordTimings({...cue,text:"I'm here,  I'm here.",chunkBreaks:[]})[0].word,"I'm here,  I'm here");
+});
+
+test("JSON preserves group boundaries and styles, rejects malformed controls",()=>{
+  const highlightStyle={kind:"marker",color:"#111111",background:"#62ded0",opacity:70,scale:110,radius:12};
+  const row={...cue,chunkBreaks:[1],highlightStyle};
+  const restore=c=>toVideoProject(JSON.parse(JSON.stringify({...project,correctedSubtitles:[c]}))).correctedSubtitles[0];
+  assert.deepEqual(restore(row),row);
+  for(const patch of [{kind:"invalid"},{radius:25},{scale:0},{opacity:101},{color:"invalid"}]){
+    assert.throws(()=>restore({...row,highlightStyle:{...highlightStyle,...patch}}),/Estilo/);
+  }
+  for(const chunkBreaks of [[-1],[2,1],[1,1],[0],true]){
+    assert.throws(()=>restore({...row,chunkBreaks}),/chunks/);
+  }
+});

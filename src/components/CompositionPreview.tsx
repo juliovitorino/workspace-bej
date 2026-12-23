@@ -1,4 +1,4 @@
-import {activeWordRange,wordTimings} from "../../scripts/bej-word-timing.mjs";
+import {defaultStyle,activeWordRange,wordTimings} from "../../scripts/bej-word-timing.mjs";
 import {coveredMask} from "../../scripts/bej-mask-review.mjs";
 import {regionAt} from "../../scripts/bej-region-keyframes.mjs";
 import {editPose,keyCursor} from "../../scripts/bej-keyframe-edit.mjs";
@@ -85,34 +85,56 @@ function Overlay({gain,item,url,time,playing,w,h,panel,alpha,core,mask,paired}:C
   </>;
 }
 
-// Keep the cursor local to one render. React can replay a component with the same props.
-function wordMarker(range:ReturnType<typeof activeWordRange>){
+// Each render owns its cursor. A wrapped chunk gets one marker per line.
+function wordMarker(range:ReturnType<typeof activeWordRange>,cue:Cue,highlight?:Set<number>){
   if(!range)return undefined;
+  const style=cue.highlightStyle??defaultStyle;
   let offset=0;
-  return (fragment:string)=>{
-    const from=Math.max(0,range.from-offset);
-    const to=Math.min(fragment.length,range.to-offset);
-    offset+=fragment.length;
-    if(to<=from)return fragment;
-    return <>{fragment.slice(0,from)}<span data-active-word="" style={{
-      font:"inherit",backgroundColor:"#ffdb36",color:"#111",WebkitTextStroke:"0",
-      textShadow:"none",borderRadius:5,boxShadow:"0 0 0 2px #ffdb36"
-    }}>{fragment.slice(from,to)}</span>{fragment.slice(to)}</>;
+  return (parts:[number,string][])=>{
+    const out:ReactNode[]=[];
+    let active="";
+    function flush(){
+      if(!active)return;
+      out.push(<span key={"active"+out.length} data-active-word="" style={{
+        font:"inherit",color:style.color,WebkitTextStroke:"0",textShadow:"none",
+        fontSize:style.scale+"%",textDecoration:style.kind==="underline"?"underline":undefined,
+        ...(style.kind==="marker"?{
+          backgroundColor:style.background+Math.round(255*style.opacity/100).toString(16).padStart(2,"0"),
+          borderRadius:style.radius,paddingBlock:2
+        }:{})
+      }}>{active}</span>);
+      active="";
+    }
+    parts.forEach(([index,word],j)=>{
+      const from=Math.max(0,range.from-offset);
+      const to=Math.min(word.length,range.to-offset);
+      offset+=word.length;
+      const plain=(value:string)=>{
+        if(value)out.push(!cue.reverseStyle&&highlight?.has(index)?
+          <mark key={out.length} style={{background:"none",color:"#ffd700"}}>{value}</mark>:value);
+      };
+      if(to<=from||from>0)flush();
+      if(j&&!active)out.push(" ");
+      if(to<=from){plain(word);return;}
+      plain(word.slice(0,from));
+      active+=(active?" ":"")+word.slice(from,to);
+      if(to<word.length){flush();plain(word.slice(to));}
+    });
+    flush();
+    return out;
   };
 }
 
 function Caption({cue,opacity,margin,secondary=false,highlight,range}:{range?:ReturnType<typeof activeWordRange>;cue:Cue;opacity:number;margin:number;secondary?:boolean;highlight?:Set<number>}){
-  const marker=wordMarker(range);
+  const marker=wordMarker(range,cue,highlight);
   const both=!!cue.simultaneousText;
   const bg=secondary?"#ffd700":cue.reverseBackgroundColor??"#000000";
   const text=secondary?cue.simultaneousText:wrapCaption(cue.uppercase?cue.text.toUpperCase():cue.text);
-  const content=secondary||(!marker&&(cue.reverseStyle||!highlight))?text:text?.split(/(\s+)/).map((word,i)=>{
-    if(i%2)return word;
-    const value=marker?marker(word):word;
-    return !cue.reverseStyle&&highlight?.has(i/2)
-      ? <mark key={i} style={{background:"none",color:"#ffd700"}}>{value}</mark>
-      : marker?<span key={i}>{value}</span>:word;
-  });
+  let wordIndex=0;
+  const content=marker&&text?text.split("\n").map((line,i)=>
+    <span key={i}>{i>0?"\n":""}{marker(line.split(" ").map(word=>[wordIndex++,word]))}</span>
+  ):secondary||cue.reverseStyle||!highlight?text:text?.split(/(\s+)/).map((word,i)=>
+    highlight.has(i/2)?<mark key={i} style={{background:"none",color:"#ffd700"}}>{word}</mark>:word);
   const y=cue.position==="top"?(secondary?410:270):cue.position==="center"?(secondary?1070:both?850:960):
     1920-margin-(secondary?120:both?230:0);
   const offset=cue.position==="top"?0:cue.position==="center"?-50:-100;
@@ -199,14 +221,14 @@ export function CompositionPreview({editor,insert,scenePlayer,audioGain=1,durati
       </div>
       {!insert&&enabled&&<div className="fc-ass" style={{left:(w-1080*h/1920)/2,transform:"scale("+h/1920+")"}}>
         {safe?cues.flatMap(({cue,highlight,timings},i)=>{
-          const marker=wordMarker(activeWordRange(cue,timings,time));
+          const marker=wordMarker(activeWordRange(cue,timings,time),cue,highlight);
           return captionRows(cue,safe).map(({x,y,parts,size,secondary},line)=>{
           const bg=secondary?"#ffd700":cue.reverseBackgroundColor??"#000000";
           return <div className="fc-caption" key={i+"-"+line} style={{opacity:alpha(cue),left:x,top:y,transform:"translate(-50%,-50%)",
             fontSize:.88*size,color:cue.reverseStyle?contrast(bg):secondary?"#ffd700":"white",
             background:cue.reverseStyle?bg:undefined,padding:cue.reverseStyle?12:0,
             WebkitTextStroke:cue.reverseStyle?undefined:"8px black"}}>
-            {parts.map(([index,word],j)=><span key={j} style={{color:!secondary&&!cue.reverseStyle&&highlight?.has(index)?"#ffd700":undefined}}>{j?" ":""}{!secondary&&marker?marker(word):word}</span>)}
+            {!secondary&&marker?marker(parts):parts.map(([index,word],j)=><span key={j} style={{color:!secondary&&!cue.reverseStyle&&highlight?.has(index)?"#ffd700":undefined}}>{j?" ":""}{word}</span>)}
           </div>;
         });}):<>
         {cues.map(({cue,highlight,timings},i)=><Caption range={activeWordRange(cue,timings,time)} opacity={alpha(cue)} key={i} highlight={highlight} cue={cue} margin={margin}/>)}

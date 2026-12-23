@@ -19,8 +19,9 @@ function workspace(t){
   t.after(()=>rmSync(cwd,{recursive:true,force:true}));
   return cwd;
 }
-function generate(cwd,cues,safe=false,hidden=[]){
+function generate(cwd,cues,safe=false,hidden=[],wide=false){
   const args=[tool,"unused","--output","test.ass","--cues-input","cues.json","--hide-captions-ranges",JSON.stringify(hidden)];
+  if(wide)args.push("--wide-captions");
   const write=(name,value)=>writeFileSync(join(cwd,name),JSON.stringify(value));
   write("cues.json",cues);
   const plan=captionWordPlan(cues);
@@ -89,4 +90,36 @@ test("Hidden captions omit both lines and markers without shifting the next cue"
     assert.equal(after,generate(cwd,[next],safe));
     assert.match(after,/^Dialogue: 2,/m);
   }
+});
+
+for(const wide of [true,false]){
+  test("Rounded chunk markers stay over the first and last words "+(wide?"16:9":"9:16"),t=>{
+    const cwd=workspace(t);
+    const highlightStyle={kind:"marker",color:"#111111",background:"#62ded0",opacity:85,scale:110,radius:12};
+    const row={...cue,chunkBreaks:[2,4],highlightStyle};
+    const ass=generate(cwd,[row],!wide,[],wide);
+    assert.equal(ass.match(/^Dialogue: 2,/gm).length,3);
+    assert.equal(ass.match(/\\clip\(m /g).length,3);
+    const [w,h]=wide?[960,540]:[540,960];
+    const frames=execFileSync("ffmpeg",["-loglevel","error","-f","lavfi","-i","color=gray:s="+w+"x"+h+":r=10:d=1.4",
+      "-vf","ass=test.ass,select='eq(n,6)+eq(n,9)+eq(n,12)'","-fps_mode","vfr","-pix_fmt","rgb24","-f","rawvideo","-"],
+      {cwd,maxBuffer:6000000});
+    let last=-1;
+    for(let frame=0;frame<3;frame++){
+      let count=0,sum=0;
+      for(let j=frame*w*h*3;j<(frame+1)*w*h*3;j+=3){
+        if(frames[j+1]-frames[j]>50&&frames[j+2]-frames[j]>40){sum+=(j/3)%w;count++;}
+      }
+      assert.ok(count>100&&sum/count>last,"visible mint marker "+frame);
+      last=sum/count;
+    }
+  });
+}
+test("Color and underline support long chunks, uppercasing and hidden captions",t=>{
+  const cwd=workspace(t);
+  const style={kind:"underline",color:"#00aaff",background:"#ffdb36",opacity:90,scale:100,radius:10};
+  const row={...cue,text:"I was going to call you, but it slipped my mind.",chunkBreaks:[],highlightStyle:style,uppercase:true};
+  assert.match(generate(cwd,[row]),/\\u1\}I WAS GOING TO CALL YOU,\\NBUT IT SLIPPED MY MIND/);
+  assert.match(generate(cwd,[{...row,highlightStyle:{...style,kind:"color"}}]),/\\3a&HFF&\\u0/);
+  assert.doesNotMatch(generate(cwd,[{...row,visible:false}]),/^Dialogue:/m);
 });

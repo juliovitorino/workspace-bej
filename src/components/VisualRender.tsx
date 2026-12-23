@@ -65,6 +65,7 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
   const estimate=plan.length;
   const shown=cues.filter(c=>c.visible!==false);
   const highlighted=shown.filter(c=>c.wordHighlight==="proportional").length;
+  const chunks=shown.filter(c=>c.wordHighlight&&c.chunkBreaks).length;
   const invalid=cues.findIndex(c=>!c.text.trim()||c.end>duration+.15);
   const problem=checkError||
     (scenes.some((s,i)=>i>0&&s.at===scenes[i-1].at)?"Escolha pontos diferentes para inserir as cenas comentadas.":"")||
@@ -138,7 +139,7 @@ export function VisualRender({project,model,duration,source,intentionId,studio,c
         {!!scenes.length&&<p>Cenas comentadas · {scenes.length} · +{clock(scenes.reduce((n,s)=>n+s.seconds,0))}</p>}
         <p>Duração estimada <strong>{clock(estimate)}</strong></p>
         <p>{shown.length} legendas{shown.length<cues.length&&" visíveis · "+(cues.length-shown.length)+" ocultas"} · {project.imageOverlays?.filter(i=>i.timelineEnabled!==false).length??0} B-rolls · {project.zoomClips?.length??0} zooms · {project.textOverlays?.length??0} frases</p>
-        {highlighted>0&&<p>Legendas com destaque sincronizado no MP4 · {highlighted} de {shown.length} · Tempos proporcionais</p>}
+        {highlighted>0&&<p>Legendas com destaque sincronizado no MP4 · {highlighted} de {shown.length} · {highlighted-chunks} por palavra · {chunks} por chunks · Tempos proporcionais</p>}
         <p>Cortes manuais · {(project.timelineCuts?.length??0)+approved.length}　 Marcas finais · {finalMarks?.intervals.length??0}</p>
         <p>Supressão de silêncios · {project.skipSilenceCuts?"desativada":clock(model.stats?.saved??0)}</p>
         {!!legacy.length&&<p>Inclui {legacy.length} corte(s) do MP4 editado, fora da simulação do rolo original.</p>}

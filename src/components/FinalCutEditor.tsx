@@ -1,3 +1,4 @@
+import {defaultStyle,type HighlightStyle} from "../../scripts/bej-word-timing.mjs";
 import {pendingReview,reviewEdit} from "../../scripts/bej-mask-review.mjs";
 import {changePose,editPose,keyCursor} from "../../scripts/bej-keyframe-edit.mjs";
 import {BatchCaptions} from "./BatchCaptions";
@@ -316,13 +317,14 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   const hasManual=model?.items.some(item=>item.track===4&&item.finalIndex===undefined);
   const hasSilence=!!model?.stats?.candidates.length;
   const [questionStyle,setQuestionStyle]=useState<Partial<VideoQuestionBox>|null>(null);
+  const [captionBrush,setCaptionBrush]=useState<HighlightStyle>();
   const [paintQuestions,setPaintQuestions]=useState<"once"|"multiple"|null>(null);
   useEffect(()=>{
-    if(!paintQuestions)return;
-    const cancel=(e:KeyboardEvent)=>{if(e.key==="Escape")setPaintQuestions(null);};
+    if(!paintQuestions&&!captionBrush)return;
+    const cancel=(e:KeyboardEvent)=>{if(e.key==="Escape"){setPaintQuestions(null);setCaptionBrush(undefined);}};
     window.addEventListener("keydown",cancel);
     return ()=>window.removeEventListener("keydown",cancel);
-  },[paintQuestions]);
+  },[paintQuestions,captionBrush]);
   const [picked,setPicked]=useState<number>();
   const [target,setTarget]=useState<Block>();
   const [markIndex,setMarkIndex]=useState<number>();
@@ -426,6 +428,15 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     // Always select the clicked item, even when the format painter is active.
     // Otherwise the destination sidebar remains stuck on the source question box.
     setProjectTab(false);setSelected(id);setEditing(item.overlay);setCueIndex(item.cue);
+    if(captionBrush){
+      setCaptionBrush(undefined);
+      const cues=project?.correctedSubtitles;
+      if(item.cue!==undefined&&cues){
+        if(cues[item.cue].timelineLocked){notify("Destrave a legenda para aplicar o estilo.");return;}
+        review({correctedSubtitles:cues.map((c,i)=>i===item.cue?{...c,wordHighlight:"proportional",highlightStyle:captionBrush}:c)},item.cue);
+        return;
+      }
+    }
     if(paintQuestions){
       if(item.question!==undefined&&questionStyle){
         if(questions[item.question]?.locked){
@@ -1556,7 +1567,9 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
             <button onClick={()=>listenPause(active,false)}>Ouvir original</button>
             <button disabled={!active.parts?.length} onClick={()=>listenPause(active,true)}>Ouvir emenda</button>
           </section>:active.cue!==undefined&&project?<CueProperties mediaBase={studio+"/images/"+encodeURIComponent(intentionId)+"/"} key={"cue-"+active.cue+"-"+project.correctedSubtitles?.length} index={active.cue} project={project}
-            change={review} previewWords={()=>listen(false,undefined,true)} remove={()=>removeCue(active.cue!)} notify={notify} duration={duration} listen={listen}
+            change={review} painting={!!captionBrush}
+            paint={()=>{setPaintQuestions(null);setCaptionBrush(captionBrush?undefined:project.correctedSubtitles?.[active.cue!]?.highlightStyle??defaultStyle);}}
+            selectAllCues={()=>selectBatch(new Set(project.correctedSubtitles?.map((_,i)=>i)))} previewWords={()=>listen(false,undefined,true)} remove={()=>removeCue(active.cue!)} notify={notify} duration={duration} listen={listen}
             playing={playing&&!!audition} repeat={!!audition?.repeat}/>:active.track===7&&active.overlay!==undefined&&images[active.overlay]?.free?
             <FreeTransition key={active.overlay} duration={duration} clip={images[active.overlay].free!} notify={notify}
               begin={()=>beginImage(active.overlay!)} finish={finishImage}
@@ -1879,6 +1892,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
               if(locked||e.button!==0||!e.isPrimary||gesture.current||cueDrag.current||silenceDrag.current)return;
               setProjectTab(false);
               const grip=(e.target as HTMLElement).dataset.grip as Grip|undefined;
+              if(item.cue!==undefined&&captionBrush){pick(item,id,true);return;}
               if(item.question!==undefined){
                 if(paintQuestions){pick(item,id,true);return;}
                 video.current?.pause();setAudition(undefined);
