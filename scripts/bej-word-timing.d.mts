@@ -1,0 +1,3 @@
+export type WordHighlight = "proportional";
+export type WordTiming = {word:string; offset:number; start:number; end:number};
+export function wordTimings(cue:{text:string; start:number; end:number; wordHighlight?:WordHighlight}):WordTiming[];

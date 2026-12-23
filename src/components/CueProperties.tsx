@@ -1,4 +1,5 @@
-import {useRef,useState,useEffect} from "react";
+import {wordTimings} from "../../scripts/bej-word-timing.mjs";
+import {useMemo,useRef,useState,useEffect} from "react";
 import type {VideoProject} from "../services/videoProject";
 import {Field} from "./BrollProperties";
 import {duplicateBroll,copyPhrase,ms} from "./brollTiming";
@@ -23,6 +24,9 @@ function BrollThumbnail({src}:{src:string}){
 export function CueProperties({mediaBase,project,index,duration,playing,repeat,change,remove,listen,notify}:Props){
   const {correctedSubtitles:cues=[],timelineCuts:cuts=[],imageOverlays:images=[],textOverlays:phrases=[]}=project;
   const cue=cues[index];
+  const {wordHighlight,text,start,end}=cue;
+  const timings=useMemo(()=>wordHighlight ? wordTimings({wordHighlight,text,start,end}) : [],
+    [wordHighlight,text,start,end]);
   const [copyMedia,setCopyMedia]=useState(true);
   const [picker,setPicker]=useState<"image"|"phrase">();
   const group=useRef<symbol|undefined>(undefined);
@@ -115,6 +119,19 @@ export function CueProperties({mediaBase,project,index,duration,playing,repeat,c
     </div>
     <label><input type="checkbox" checked={cue.isExample===true}
       onChange={e=>patch({isExample:e.target.checked||undefined})}/> Marcar como exemplo</label>
+    <details>
+      <summary>Destaque sincronizado{wordHighlight?" · Proporcional":""}</summary>
+      <label><input type="checkbox" checked={!!wordHighlight} disabled={cue.timelineLocked}
+        onChange={e=>patch({wordHighlight:e.target.checked?"proportional":undefined})}/> Ativar destaque sincronizado</label>
+      {wordHighlight&&<>
+        <p>Tempos estimados pelo tamanho das palavras do texto principal. Nesta etapa, a prévia e o MP4 continuam sem destaque.</p>
+        <div style={{maxHeight:180,overflow:"auto",overflowWrap:"anywhere"}}>
+          {timings.length?timings.map(t=><div key={t.offset}>
+            <strong>{t.word}</strong> <small>{clock(t.start)} – {clock(t.end)}</small>
+          </div>):"Nenhuma palavra para sincronizar."}
+        </div>
+      </>}
+    </details>
     {picker&&<div className="fc-options">
       {picker==="image"&&<label>Ação para a B-roll
         <select value={copyMedia?"copy":"move"} onChange={e=>setCopyMedia(e.target.value==="copy")}>
