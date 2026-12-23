@@ -192,3 +192,92 @@ test('walking speech delay defaults for older settings, preserves zero and respe
   assert.equal(normalizeSpeechDelay(377), 400);
   assert.equal(normalizeSpeechDelay(3000), 2000);
 });
+
+
+test('walking keeps pause and translator available regardless of answer visibility', () => {
+  const ast = ts.createSourceFile('SmallTalkWalking.tsx', walking, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  assert.equal(ast.parseDiagnostics.length, 0);
+  let toolbar;
+  function visit(node) {
+    if (ts.isJsxElement(node) && node.openingElement.getText(ast).includes('aria-label="Controles do modo caminhada"')) toolbar = node;
+    ts.forEachChild(node, visit);
+  }
+  visit(ast);
+  assert.ok(toolbar);
+  const directButtons = toolbar.children.filter(node => ts.isJsxElement(node) && node.openingElement.tagName.getText(ast) === 'button');
+  const pause = directButtons.find(node => node.openingElement.getText(ast).includes('onClick={togglePause}'));
+  const translate = directButtons.find(node => node.openingElement.getText(ast).includes('onClick={openGoogleTranslate}'));
+  assert.ok(pause, 'play/pause must be outside the visibility conditions');
+  assert.ok(translate, 'translator must be outside the visibility conditions');
+  assert.match(pause.getText(ast), /paused \? 'play' : 'pause'/);
+  assert.match(pause.getText(ast), /disabled=\{editing\}/);
+});
+
+function walkingActionContext({ paused = false, phase = 'thinking', answer = 'My current answer.', editing = false } = {}) {
+  const ast = ts.createSourceFile('SmallTalkWalking.tsx', walking, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const functions = [];
+  function visit(node) {
+    if (ts.isFunctionDeclaration(node) && ['pauseWalking', 'togglePause', 'openGoogleTranslate'].includes(node.name?.text)) functions.push(node.getText(ast));
+    ts.forEachChild(node, visit);
+  }
+  visit(ast);
+  assert.equal(functions.length, 3);
+  const events = [];
+  const context = {
+    paused, phase, editing, current: { question: { text: '  What do you like?  ' } },
+    Date: { now: () => 1000 }, URL,
+    thinkingDeadline: { current: 3600 },
+    thinkingRemainingRef: { current: paused ? 2600 : null },
+    resumeThinking: { current: paused },
+    activeAnswer: () => answer,
+    setThinkingRemainingMs: value => events.push(['countdown', value]),
+    stopAudio: () => events.push(['stop']),
+    setPaused: value => { context.paused = value; events.push(['paused', value]); },
+    setPhase: value => { context.phase = value; },
+    setCopyMessage() {},
+    window: { open(url, target, features) { events.push(['open', url, target, features, context.paused]); } }
+  };
+  vm.runInNewContext(functions.join('\n') + '\nthis.actions = { pauseWalking, togglePause, openGoogleTranslate };', context);
+  return { context, events };
+}
+
+test('walking translator freezes the countdown before opening and play resumes the same remaining time', () => {
+  const { context, events } = walkingActionContext();
+  context.actions.openGoogleTranslate();
+  assert.deepEqual(events.slice(0, 3), [['countdown', 2600], ['stop'], ['paused', true]]);
+  assert.equal(context.phase, 'paused');
+  assert.equal(context.resumeThinking.current, true);
+  const [, url, target, features, pausedAtOpen] = events[3];
+  assert.equal(pausedAtOpen, true);
+  assert.equal(target, '_blank');
+  assert.equal(features, 'noopener,noreferrer');
+  const params = new URL(url).searchParams;
+  assert.equal(params.get('text'), 'What do you like?\n\nMy current answer.');
+  assert.equal(params.get('sl'), 'en');
+  assert.equal(params.get('tl'), 'pt');
+  context.actions.togglePause();
+  assert.equal(context.paused, false);
+  assert.equal(context.thinkingRemainingRef.current, 2600);
+  assert.equal(context.resumeThinking.current, true);
+});
+
+test('opening translator while already paused does not reset or resume the exercise', () => {
+  const { context, events } = walkingActionContext({ paused: true, phase: 'paused', answer: '' });
+  context.actions.openGoogleTranslate();
+  assert.equal(events.length, 1);
+  assert.equal(events[0][0], 'open');
+  assert.equal(new URL(events[0][1]).searchParams.get('text'), 'What do you like?');
+  assert.equal(context.paused, true);
+  assert.equal(context.thinkingRemainingRef.current, 2600);
+});
+
+test('the shared walking pause stops audio and remains disabled while editing', () => {
+  const { context, events } = walkingActionContext({ phase: 'question' });
+  context.actions.togglePause();
+  assert.deepEqual(events, [['stop'], ['paused', true]]);
+  assert.equal(context.phase, 'paused');
+  context.editing = true;
+  context.actions.togglePause();
+  assert.equal(context.paused, true);
+  assert.equal(events.length, 2);
+});
