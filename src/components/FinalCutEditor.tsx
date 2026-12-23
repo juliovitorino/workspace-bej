@@ -1871,7 +1871,9 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           const hidden=item.cue!==undefined&&project?.correctedSubtitles?.[item.cue]?.visible===false;
           return <button data-effect={item.track===8?item.overlay!-firstEffect:undefined} data-phrase={item.phrase} data-pattern={item.track===3||undefined} data-locked={locked||undefined} key={item.overlay===undefined?id:"broll-"+item.overlay} className="fc-block" data-transition={item.track===7?item.overlay!-firstTransition:undefined} data-zoom={item.track===6?item.overlay!-mediaCount:undefined} data-broll={item.overlay} data-cue={item.cue} data-batch={item.cue!==undefined&&batch.has(item.cue)||undefined} data-final={item.finalIndex} aria-current={selected===id}
             title={item.cue!==undefined?(hidden?"Oculta · ":"")+(locked?"Tempos travados · ":"")+item.label+" · "+clock(item.start)+" – "+clock(item.end)+" · Shift + arraste para selecionar várias legendas":locked&&item.track===3?"Padrão travado":locked?"Tempos travados · "+item.label:item.label+" · "+clock(item.start)+" – "+clock(item.end)}
-            style={{opacity:hidden ? 0.55 : undefined,top:model.offsets[item.track]+(item.track===8?extraLane:0)+2+item.row*29,left:x,width:Math.max(2,end-x),background:item.background??tracks[item.track][1]}}
+            style={{top:model.offsets[item.track]+(item.track===8?extraLane:0)+2+item.row*29,left:x,width:Math.max(2,end-x),
+              background:hidden?"#a3a3a3":item.background??tracks[item.track][1],
+              boxShadow:hidden?"none":undefined,paddingLeft:hidden&&!locked?Math.min(10,Math.max(0,end-x-18)):undefined}}
             onPointerDown={e=>{
               e.stopPropagation();
               if(locked||e.button!==0||!e.isPrimary||gesture.current||cueDrag.current||silenceDrag.current)return;
