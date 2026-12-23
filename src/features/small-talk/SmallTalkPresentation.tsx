@@ -1,3 +1,4 @@
+import { SmallTalkTeleprompter } from './SmallTalkTeleprompter';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { PresentationStudyClock } from '../../components/PresentationStudyClock';
 import { createPortal } from 'react-dom';
@@ -25,7 +26,7 @@ interface PresentationNavigation {
   getItem: (index: number) => SmallTalkPresentationData;
 }
 
-export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer, onSaveQuestion, onLoadPendingReport, onPrintCard }: { data: SmallTalkPresentationData; onClose: () => void; navigation?: PresentationNavigation; onSaveAnswer: (id: string, answer: string | null) => void; onSaveQuestion: (id: string, question: string) => void; onPrintCard?: (id: string) => void; onLoadPendingReport?: () => Promise<SmallTalkPendingTopic[]> }) {
+export function SmallTalkPresentation({ data, language = "en-US", onClose, navigation, onSaveAnswer, onSaveQuestion, onLoadPendingReport, onPrintCard }: { language?: string; data: SmallTalkPresentationData; onClose: () => void; navigation?: PresentationNavigation; onSaveAnswer: (id: string, answer: string | null) => void; onSaveQuestion: (id: string, question: string) => void; onPrintCard?: (id: string) => void; onLoadPendingReport?: () => Promise<SmallTalkPendingTopic[]> }) {
   const [position, setPosition] = useState(navigation?.initialIndex ?? 0);
   const [answeredOnly, setAnsweredOnly] = useState(false);
   const [pendingReportOpen, setPendingReportOpen] = useState(false);
@@ -254,9 +255,36 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
     if (((editing && draft !== current.answer) || (editingQuestion && questionDraft !== current.question)) && !window.confirm('Descartar as alterações não salvas?')) return;
     stopPresentationAudio(); resetEditor(); navigate(offset);
   }
+  const [reading, setReading] = useState(false);
+  const readingRef = useRef(false);
+  const savedScroll = useRef(0);
+  const session = useRef('');
+  const returning = useRef(false);
+  function pushLevel(level: 'presentation' | 'reader') {
+    history.pushState({ ...history.state, bejSmallTalk: session.current, bejSmallTalkLevel: level }, '');
+  }
+  function showReader(push = true) {
+    if (readingRef.current || returning.current) return;
+    stopPresentationAudio();
+    savedScroll.current = scrollRef.current?.scrollTop ?? 0;
+    if (push) pushLevel('reader');
+    readingRef.current = true;
+    setReading(true);
+  }
+  function closeReader() {
+    if (returning.current || !readingRef.current) return;
+    returning.current = true;
+    history.back();
+  }
   function requestClose() {
     if (pendingReportOpen) { closePendingReport(); return; }
     if (((editing && draft !== current.answer) || (editingQuestion && questionDraft !== current.question)) && !window.confirm('Descartar as alterações não salvas?')) return;
+    if (returning.current || readingRef.current) return;
+    if (history.state?.bejSmallTalk === session.current) {
+      returning.current = true;
+      history.back();
+      return;
+    }
     stopPresentationAudio(); resetEditor(); onClose();
   }
   useEffect(() => () => {
@@ -288,12 +316,51 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
   const onCloseRef = useRef(onClose);
   onCloseRef.current = requestClose;
 
+  // Keep the presentation mounted. Both browser Back and the reader's close
+  // button go through the same popstate path, one history entry at a time.
+  const onHistory = useRef(() => {});
+  onHistory.current = () => {
+    const explicitClose = returning.current;
+    const own = history.state?.bejSmallTalk === session.current;
+    returning.current = false;
+    if (own && history.state.bejSmallTalkLevel === 'reader') { showReader(false); return; }
+    if (readingRef.current) {
+      if (!own) pushLevel('presentation');
+      readingRef.current = false;
+      setReading(false);
+      return;
+    }
+    if (!own) {
+      if (pendingReportOpen) { closePendingReport(); pushLevel('presentation'); return; }
+      if (!explicitClose && ((editing && draft !== current.answer) || (editingQuestion && questionDraft !== current.question)) &&
+          !window.confirm('Descartar as alterações não salvas?')) {
+        pushLevel('presentation');
+        return;
+      }
+      stopPresentationAudio(); resetEditor(); onClose();
+    }
+  };
+  useEffect(() => {
+    if (!session.current) {
+      session.current = Date.now().toString(36) + Math.random().toString(36);
+      pushLevel('presentation');
+    }
+    const pop = () => onHistory.current();
+    window.addEventListener('popstate', pop);
+    return () => window.removeEventListener('popstate', pop);
+  }, []);
+  useEffect(() => {
+    if (reading || !scrollRef.current) return;
+    scrollRef.current.scrollTop = savedScroll.current;
+  }, [reading]);
+
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     document.body.style.overflow = 'hidden';
     closeRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
+      if (readingRef.current || event.defaultPrevented || (event.repeat && event.key === 'Escape')) return;
       if (event.key === 'Escape') { event.preventDefault(); onCloseRef.current(); }
       if (event.key === 'Tab') {
         const focusable = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), [tabindex="0"]') ?? []);
@@ -320,6 +387,10 @@ export function SmallTalkPresentation({ data, onClose, navigation, onSaveAnswer,
           <button type="button" onClick={toggleAnsweredOnly} aria-pressed={answeredOnly} aria-label="Somente perguntas respondidas" title={answeredOnly ? 'Filtro ativado: somente respondidas' : 'Filtro desativado: todas as perguntas'} className={answeredOnly ? 'small-talk-presentation-filter-active' : undefined}><SmallTalkIcon name={answeredOnly ? 'answered-only' : 'all-questions'}/></button>
           <button type="button" onClick={openGoogleTranslate} disabled={!current.question.trim() && !current.answer.trim()} aria-label="Traduzir pergunta e resposta no Google Tradutor" title="Abrir Google Tradutor"><SmallTalkIcon name="translate"/></button>
           {onPrintCard && <button type="button" onClick={() => onPrintCard(current.id)} disabled={!current.question.trim()} aria-label="Imprimir esta pergunta e resposta" title="Imprimir apenas este card (A4)"><SmallTalkIcon name="printer"/></button>}
+          {!noAnsweredQuestions && <SmallTalkTeleprompter
+            question={editingQuestion ? questionDraft : current.question}
+            answer={editing ? draft : current.answer} language={language}
+            presentation={{ open: reading, show: () => showReader(), close: closeReader }} />}
           <button type="button" aria-label="Diminuir fonte" title="Diminuir fonte" disabled={fontSize <= 18} onClick={() => setFontSize(v => Math.max(18, v - 2))}>A−</button>
           <button type="button" aria-label="Aumentar fonte" title="Aumentar fonte" disabled={fontSize >= 48} onClick={() => setFontSize(v => Math.min(48, v + 2))}>A+</button>
           <button ref={closeRef} type="button" aria-label="Fechar apresentação" title="Voltar ao Small Talk" onClick={requestClose}><SmallTalkIcon name="close"/></button>
