@@ -1,3 +1,5 @@
+import {TrackingControls} from "./TrackingControls";
+import type {TrackingSource} from "./trackingClient";
 import {KeyframeControls} from "./KeyframeControls";
 import {changePose,editPose,keyCursor} from "../../scripts/bej-keyframe-edit.mjs";
 import {defaultRegion,type Region,effectCatalog,effectScopes,ramps,type VisualEffect} from "../../scripts/bej-effects.mjs";
@@ -5,8 +7,8 @@ import {Field} from "./BrollProperties";
 import {ms} from "./brollTiming";
 
 const clock=(s:number)=>new Date(Math.round(s*1000)).toISOString().slice(11,23);
-export function EffectProperties({time,jump,playing,draw,clip,change,begin,finish,play,duplicate,remove,notify,duration}:{
-  time:number;jump:(time:number)=>void;playing:boolean;draw:()=>void;clip:VisualEffect;change:(v:VisualEffect)=>void;begin:()=>void;finish:(cancel:boolean)=>void;
+export function EffectProperties({media,time,jump,playing,draw,clip,change,begin,finish,play,duplicate,remove,notify,duration}:{
+  media:TrackingSource;time:number;jump:(time:number)=>void;playing:boolean;draw:()=>void;clip:VisualEffect;change:(v:VisualEffect)=>void;begin:()=>void;finish:(cancel:boolean)=>void;
   play:()=>void;duplicate:()=>void;remove:()=>void;notify:(s:string)=>void;duration:number;
 }){
   const {startSeconds:start,durationSeconds:length,timelineLocked:locked}=clip;
@@ -34,6 +36,7 @@ export function EffectProperties({time,jump,playing,draw,clip,change,begin,finis
       {Object.entries(effectCatalog).map(([key,v])=><option disabled={animated&&key==="monochrome"} key={key} value={key}>{v.label}</option>)}
     </select></label>
     {r&&<KeyframeControls {...{clip,time,jump,change,playing}}/>}
+    {r&&<TrackingControls {...{media,clip,time,jump,change,playing}}/>}
     {r?<fieldset disabled={locked} style={{margin:0,minWidth:0,padding:6}}>
       <legend>Área do frame final</legend>
       <button type="button" onClick={draw}>Marcar na prévia</button>

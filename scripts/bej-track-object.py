@@ -2,6 +2,7 @@
 import json
 import math
 import sys
+import time as clock
 
 try:
     import cv2 as cv
@@ -48,6 +49,31 @@ def patch(frame, box):
     return cv.resize(cv.cvtColor(frame[y:y+h, x:x+w], cv.COLOR_BGR2GRAY), (48, 48))
 
 
+def read_frames(video, data):
+    # Decode small forward batches in reverse order without buffering the whole clip.
+    first = data["first"]
+    reverse = data["reverse"]
+    remaining = len(data["times"])
+    while remaining:
+        count = min(24, remaining) if reverse else remaining
+        start = first-count+1 if reverse else first
+        if (not video.set(cv.CAP_PROP_POS_FRAMES, start) or
+                abs(video.get(cv.CAP_PROP_POS_FRAMES)-start) > .5):
+            raise ValueError("Não foi possível localizar o quadro inicial.")
+        batch = []
+        for _ in range(count):
+            ok, frame = video.read()
+            if not ok:
+                raise ValueError("Falha de leitura antes do fim do trecho.")
+            if reverse:
+                batch.append(frame)
+            else:
+                yield frame
+        yield from reversed(batch)
+        remaining -= count
+        first -= count
+
+
 def run(data, video):
     width = int(video.get(cv.CAP_PROP_FRAME_WIDTH))
     height = int(video.get(cv.CAP_PROP_FRAME_HEIGHT))
@@ -64,17 +90,11 @@ def run(data, video):
     h = min(height, math.ceil(ch*(r["y"]+r["h"])/100-dy))-y
     if min(w,h) < 8:
         raise ValueError("Selecione uma área maior dentro da gravação (mínimo de 8 pixels na prévia).")
-    first = data["first"]
-    if first and (not video.set(cv.CAP_PROP_POS_FRAMES, first) or
-                  abs(video.get(cv.CAP_PROP_POS_FRAMES)-first) > .5):
-        raise ValueError("Não foi possível localizar o quadro inicial.")
     tracker = tracker_for(data["algorithm"])
     points = []
     lost = None
-    for index, time in enumerate(data["times"]):
-        ok, frame = video.read()
-        if not ok:
-            raise ValueError("Falha de leitura antes do fim do trecho.")
+    last_update = 0
+    for index, (time, frame) in enumerate(zip(data["times"], read_frames(video, data))):
         if index == 0:
             box = (x,y,w,h)
             tolerance = min(3.0, max(1.0, min(w,h)*.045))
@@ -99,6 +119,9 @@ def run(data, video):
                 break
         x,y,w,h = box
         points.append((time,(x,y,x+w,y+h)))
+        if data["progress"] and (clock.monotonic()-last_update >= .15 or index+1 == len(data["times"])):
+            print("BEJ_FRAME", index+1, file=sys.stderr, flush=True)
+            last_update = clock.monotonic()
     keys = [{"time":t, "x":100*(x+dx)/cw, "y":100*(y+dy)/ch,
              "w":100*(right-x)/cw, "h":100*(bottom-y)/ch}
             for t,(x,y,right,bottom) in simplify(points, tolerance)]

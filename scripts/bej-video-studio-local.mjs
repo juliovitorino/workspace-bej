@@ -1,4 +1,4 @@
-import {trackObject} from "./bej-tracking.mjs";
+import {trackObject,trackingPython} from "./bej-tracking.mjs";
 import {slideFields,slideFilters} from "./bej-slide.mjs";
 import {editorCaptions} from "./bej-editor-captions.mjs";
 import {validateQuestionBoxes,questionBoxCanvasRect} from "./bej-question-boxes.mjs";
@@ -1110,14 +1110,22 @@ const server=createServer(async(req,res)=>{
  if(req.url==="/track-object"){
   const controller=new AbortController();
   res.once("close",()=>{if(!res.writableEnded)controller.abort();});
+  const stream=data.stream===true;
+  if(stream)res.setHeader("Content-Type","application/x-ndjson; charset=utf-8");
+  const onProgress=stream?(done,total)=>{
+   if(!res.destroyed)res.write(JSON.stringify({type:"progress",done,total})+"\n");
+  }:undefined;
   busy=true;
   try{
    const paths=productionPaths(data.intentionId);
    const result=await trackObject({paths,cache:new RenderCache(paths.work,false,log),data,
-     python:process.env.BEJ_TRACKING_PYTHON||python,signal:controller.signal});
-   res.end(JSON.stringify({ok:true,...result}));
+     python:trackingPython(root,python),signal:controller.signal,onProgress});
+   if(!res.destroyed)res.end(JSON.stringify({ok:true,...result})+"\n");
   }catch(error){
-   if(!res.destroyed){res.writeHead(422);res.end(JSON.stringify({ok:false,error:error.message}));}
+   if(!res.destroyed){
+    if(!res.headersSent)res.writeHead(422);
+    res.end(JSON.stringify({ok:false,error:error.message})+"\n");
+   }
   }finally{busy=false;}
   return;
  }

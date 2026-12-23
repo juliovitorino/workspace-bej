@@ -1,12 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {spawn,execFileSync} from "node:child_process";
-import {mkdirSync,mkdtempSync,rmSync} from "node:fs";
+import {mkdirSync,mkdtempSync,rmSync,writeFileSync} from "node:fs";
 import {join,basename} from "node:path";
 import {fileURLToPath} from "node:url";
 import {once} from "node:events";
 import {defaultRegion,validateEffects} from "./bej-effects.mjs";
-import {trackingPlan} from "./bej-tracking.mjs";
+import {tmpdir} from "node:os";
+import {trackingPlan,trackingPython} from "./bej-tracking.mjs";
 import {regionAt} from "./bej-region-keyframes.mjs";
 
 const effect={kind:"conceal",scope:"frame",intensity:100,startSeconds:.4,durationSeconds:1,region:defaultRegion};
@@ -17,10 +18,27 @@ test("Presentation times, half-open interval and validation",()=>{
   assert.deepEqual(plan.times,[0,.55-.4,.62-.4,1.15-.4]);
   for(const patch of [{timelineLocked:true},{durationSeconds:5},{kind:"monochrome"},{region:{...defaultRegion,x:-1}}])
     assert.throws(()=>trackingPlan({effect:{...effect,...patch},intentionId:"abc"},timeline));
+  const back=trackingPlan({effect,intentionId:"abc",from:.75,direction:"backward"},timeline);
+  assert.equal(back.first,4);
+  assert.deepEqual(back.times,[.75,.62-.4,.55-.4]);
+  for(const opt of [{from:-1},{from:2},{direction:"sideways"},{from:1,direction:"forward"}])
+    assert.throws(()=>trackingPlan({effect,intentionId:"abc",...opt},timeline));
   assert.throws(()=>trackingPlan({effect,algorithm:"invalid"},timeline));
 });
 
-test("Studio API tracks moving targets locally and stops on loss",{timeout:90000},async t=>{
+test("Isolated Python environment and explicit override",t=>{
+  const root=mkdtempSync(join(tmpdir(),"bej-python-"));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  assert.equal(trackingPython(root,"fallback",""),"fallback");
+  const bin=join(root,".venv-tracking",process.platform==="win32"?"Scripts":"bin");
+  mkdirSync(bin,{recursive:true});
+  const local=join(bin,process.platform==="win32"?"python.exe":"python");
+  writeFileSync(local,"");
+  assert.equal(trackingPython(root,"fallback",""),local);
+  assert.equal(trackingPython(root,"fallback","explicit"),"explicit");
+});
+
+test("Studio API tracks moving targets locally and stops on loss",{timeout:180000},async t=>{
   const root=fileURLToPath(new URL("../",import.meta.url));
   mkdirSync(join(root,"videos"),{recursive:true});
   const server=spawn(process.execPath,["scripts/bej-video-studio-local.mjs"],{cwd:root,
@@ -62,6 +80,18 @@ test("Studio API tracks moving targets locally and stops on loss",{timeout:90000
       assert.ok(Math.abs(lost.lostAt-1.1)<.06);
       assert.ok(lost.keyframes.at(-1).time<lost.lostAt);
       assert.equal(lost.requiresReview,true);
+      const reverse={...data,algorithm,direction:"backward",from:1.45,stream:true,
+        effect:{...data.effect,startSeconds:0,durationSeconds:1.5,region:{...region,x:100/w*100}}};
+      const response=await fetch(url+"/track-object",{method:"POST",headers:{origin:"http://localhost:5173","Content-Type":"application/json"},body:JSON.stringify(reverse)});
+      const lines=(await response.text()).trim().split("\n").map(line=>JSON.parse(line));
+      const back=lines.pop();
+      assert.equal(back.status,"complete",JSON.stringify(back));
+      assert.equal(back.trackedFrames,30);
+      assert.equal(lines[0].done,0);
+      assert.equal(lines.at(-1).done,30);
+      assert.equal(back.keyframes[0].time,0);
+      assert.equal(back.keyframes.at(-1).time,1.45);
+      assert.ok(Math.abs(back.keyframes[0].x*w/100-42)<8);
       t.diagnostic(algorithm+" "+w+"x"+h+": "+result.trackedFrames+" frames, "+result.keyframes.length+" keyframes");
     }
   }

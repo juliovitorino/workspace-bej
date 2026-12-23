@@ -1528,7 +1528,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
               change={free=>changeImage(active.overlay!,{...images[active.overlay!],free,startSeconds:free.startSeconds,durationSeconds:free.durationSeconds})}
               play={()=>playEffect(images[active.overlay!])} remove={()=>removeTransition(active.overlay!)}/>:
             active.track===8&&active.overlay!==undefined&&images[active.overlay]?.visual?
-            <EffectProperties time={time} playing={playing} jump={jumpToKey} draw={()=>{
+            <EffectProperties media={{studio,intentionId,source}} time={time} playing={playing} jump={jumpToKey} draw={()=>{
                 const clip=images[active.overlay!].visual!;
                 jumpToKey(keyCursor(clip,time).inside?time:clip.startSeconds);
                 setDrawRegion(active.overlay);
