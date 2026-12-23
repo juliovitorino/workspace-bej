@@ -1,3 +1,4 @@
+import { SmallTalkTeleprompter } from './SmallTalkTeleprompter';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { SmallTalkPresentation, type SmallTalkPresentationData, type SmallTalkPendingTopic } from './SmallTalkPresentation';
@@ -1536,6 +1537,8 @@ export function SmallTalkPage({ onRecord, onStudyState, onWalkingChange, deepLin
           <ShareStudyButton className="small-talk-icon-button" label="Compartilhar somente a pergunta"
             content={() => studyShareText([`❓ ${questionFor(item).trim()}`], createStudyDeepLink({ module: 'small-talk', id: item.id, topic: topicId, source: sourceLanguage, target: language }))} />
           {editorId !== item.id && <button type="button" className="small-talk-icon-button" aria-label={shown ? 'Ocultar resposta' : 'Ver resposta'} title={shown ? 'Ocultar resposta' : 'Ver resposta'} aria-pressed={shown} onClick={() => reveal(item.id)}><SmallTalkIcon name={shown ? 'eye-off' : 'eye'}/></button>}
+          <SmallTalkTeleprompter question={questionFor(item)} answer={original}
+            language={language} onStudyState={onStudyState} />
           <button type="button" className="small-talk-icon-button" aria-label="Apresentar pergunta e resposta em tela ampliada" title="Apresentar pergunta e resposta" onClick={() => { setPresentationItemId(item.id); setPresentation({ id: item.id, question: questionFor(item), answer: answerFor(item), number: String(printNumbers[item.id] ?? '—'), topic: topicDisplayName(item.source?.section || topic?.title || 'Small Talk') }); }}>
             <SmallTalkIcon name="presentation"/>
           </button>
