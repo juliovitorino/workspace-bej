@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {wordTimings} from "./bej-word-timing.mjs";
+import {activeWordRange,wordTimings} from "./bej-word-timing.mjs";
 import {toVideoProject} from "../src/services/videoProject.ts";
 
 const cue={start:2,end:5,text:"It goes!",wordHighlight:"proportional"};
@@ -42,4 +42,22 @@ test("JSON round trip preserves mixed captions without adding legacy fields",()=
 });
 test("Reject unsupported methods",()=>{
   assert.throws(()=>toVideoProject({...project,correctedSubtitles:[{...cue,wordHighlight:true}]}),/Destaque/);
+});
+
+test("Preview uses half-open times and supports backward seeks",()=>{
+  const row={...cue,text:"Go go! Go."};
+  const at=time=>activeWordRange(row,wordTimings(row),time);
+  assert.equal(at(1.99),undefined);
+  assert.deepEqual(at(2),{from:0,to:2});
+  assert.deepEqual(at(3),{from:2,to:4});
+  assert.deepEqual(at(4.99),{from:5,to:7});
+  assert.equal(at(5),undefined);
+  assert.deepEqual(at(2.1),at(2));
+  assert.equal(activeWordRange(row,undefined,3),undefined);
+});
+test("Preview accounts for uppercase expansion, punctuation and reflow",()=>{
+  const row={...cue,text:"   Straße,   já!  ",uppercase:true};
+  const timings=wordTimings(row);
+  assert.deepEqual(activeWordRange(row,timings,2),{from:0,to:7});
+  assert.deepEqual(activeWordRange(row,timings,4.99),{from:8,to:10});
 });

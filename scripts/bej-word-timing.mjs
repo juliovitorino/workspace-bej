@@ -17,3 +17,13 @@ export function wordTimings(cue) {
     return {word, offset, start:from, end:next};
   });
 }
+
+// Both preview layouts reflow whitespace and may split long words across rows.
+// Use UTF-16 offsets in the displayed text without whitespace for both layouts.
+export function activeWordRange(cue, timings, time) {
+  const active = timings?.find(t => t.start <= time && time < t.end);
+  if (!active) return undefined;
+  const length = text => (cue.uppercase ? text.toUpperCase() : text).replace(/\s/g, "").length;
+  const from = length(cue.text.slice(0, active.offset));
+  return {from, to:from + length(active.word)};
+}

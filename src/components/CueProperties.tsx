@@ -124,7 +124,7 @@ export function CueProperties({mediaBase,project,index,duration,playing,repeat,c
       <label><input type="checkbox" checked={!!wordHighlight} disabled={cue.timelineLocked}
         onChange={e=>patch({wordHighlight:e.target.checked?"proportional":undefined})}/> Ativar destaque sincronizado</label>
       {wordHighlight&&<>
-        <p>Tempos estimados pelo tamanho das palavras do texto principal. Nesta etapa, a prévia e o MP4 continuam sem destaque.</p>
+        <p>Tempos estimados pelo tamanho das palavras do texto principal. O destaque aparece na prévia de Composição. O MP4 ainda sai sem destaque.</p>
         <div style={{maxHeight:180,overflow:"auto",overflowWrap:"anywhere"}}>
           {timings.length?timings.map(t=><div key={t.offset}>
             <strong>{t.word}</strong> <small>{clock(t.start)} – {clock(t.end)}</small>
