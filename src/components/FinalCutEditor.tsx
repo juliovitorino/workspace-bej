@@ -1,3 +1,4 @@
+import {changePose,editPose,keyCursor} from "../../scripts/bej-keyframe-edit.mjs";
 import {BatchCaptions} from "./BatchCaptions";
 import {scenePlan} from "../../scripts/bej-scenes.mjs";
 import {useEditingTake} from "../features/recording/useEditingTake";
@@ -364,6 +365,8 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   const [checkError,setCheckError]=useState("");
   async function openRender(){
     if(!project||analyzing||renderOpen)return;
+    if(project.visualEffects?.some(c=>c.keyframes?.length))
+      return notify("Este projeto tem Keyframes. Exporte o JSON para salvar. A geração de MP4 com trajetória ainda não está disponível.");
     sceneVideo.current?.pause();video.current?.pause();setAudition(undefined);
     setCheckError("");setRenderOpen(true);
     if(project.skipSilenceCuts||model?.stats||!project.silenceSettings)return;
@@ -821,8 +824,18 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     }
     setCueIndex(undefined);
     onImages(list);setEditing(change.index);
-    if(list[change.index].timelineEnabled!==false)seek(list[change.index].startSeconds);
+    const restored=list[change.index];
+    if(restored.timelineEnabled!==false){
+      const stay=restored.visual?.region&&keyCursor(restored.visual,time).inside;
+      seek(stay?time:restored.startSeconds);
+    }
     notify(redo?"Alteração refeita.":"Alteração desfeita.");
+  }
+  function jumpToKey(t:number){
+    setDrawRegion(undefined);
+    setComposition(true);
+    setSimulateEffects(true);
+    seek(Math.min(duration,t));
   }
   function addEffect(copy?:VisualEffect,mask=false){
     if((project?.visualEffects?.length??0)>=100)return notify("Máximo de 100 efeitos visuais.");
@@ -856,6 +869,8 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     notify("Transição inserida na agulha. Arraste o bloco ou ajuste as bordas.");
   }
   function removeTransition(index:number){
+    if(images[index]?.visual?.region&&images[index].timelineLocked)
+      return notify("Destrave a região para excluir o efeito.");
     saveImages({index,before:images,after:images.filter((_,i)=>i!==index)});
     setSelected(undefined);setEditing(undefined);setCueIndex(undefined);
   }
@@ -934,7 +949,10 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     if(item.timelineEnabled===false)return;
     const end=item.startSeconds+item.durationSeconds;
     if(g?.pointer?.grip==="end")seek(Math.max(item.startSeconds,end-.003));
-    else if(g?.pointer||time<item.startSeconds||time>=end||item.startSeconds!==before[index].startSeconds)seek(item.startSeconds);
+    else {
+      const outside=item.visual?.region?!keyCursor(item.visual,time).inside:time<item.startSeconds||time>=end;
+      if(g?.pointer||outside||item.startSeconds!==before[index].startSeconds)seek(item.startSeconds);
+    }
   }
   function finishImage(cancel:boolean){
     const g=gesture.current;
@@ -1395,8 +1413,8 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
         onFocus={expanded?revealControls:undefined}>
       {project?<CompositionPreview insert={insert}
         editor={editing!==undefined&&editingImage?.visual?.region&&!editingImage.timelineLocked&&!projectTab?{
-          clip:editingImage.visual,drawing:drawRegion===editing,begin:()=>beginImage(editing),finish:cancel=>{setDrawRegion(undefined);finishImage(cancel);},
-          change:region=>changeImage(editing,{...editingImage,visual:{...editingImage.visual!,region}})
+          clip:editPose(editingImage.visual,time),drawing:drawRegion===editing,begin:()=>beginImage(editing),finish:cancel=>{setDrawRegion(undefined);finishImage(cancel);},
+          change:region=>changeImage(editing,{...editingImage,visual:changePose(editingImage.visual!,time,region)})
         }:undefined} scenePlayer={insert&&<video className="fc-overlay" playsInline
         style={{width:"100%",height:"100%",left:0,top:0,objectFit:intentionId.startsWith("video-")?"contain":"cover"}} ref={sceneVideo} src={mediaBase+encodeURIComponent(insert.filename)} muted={insert.audioMuted!==false}
         onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
@@ -1511,7 +1529,11 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
               change={free=>changeImage(active.overlay!,{...images[active.overlay!],free,startSeconds:free.startSeconds,durationSeconds:free.durationSeconds})}
               play={()=>playEffect(images[active.overlay!])} remove={()=>removeTransition(active.overlay!)}/>:
             active.track===8&&active.overlay!==undefined&&images[active.overlay]?.visual?
-            <EffectProperties draw={()=>{setDrawRegion(active.overlay);video.current?.pause();setComposition(true);setSimulateEffects(true);seek(images[active.overlay!].startSeconds);}} key={active.overlay} clip={images[active.overlay].visual!} duration={duration} notify={notify}
+            <EffectProperties time={time} playing={playing} jump={jumpToKey} draw={()=>{
+                const clip=images[active.overlay!].visual!;
+                jumpToKey(keyCursor(clip,time).inside?time:clip.startSeconds);
+                setDrawRegion(active.overlay);
+              }} key={active.overlay} clip={images[active.overlay].visual!} duration={duration} notify={notify}
               begin={()=>beginImage(active.overlay!)} finish={finishImage}
               change={visual=>changeImage(active.overlay!,{...images[active.overlay!],visual,startSeconds:visual.startSeconds,durationSeconds:visual.durationSeconds})}
               play={()=>{setSimulateEffects(true);playEffect(images[active.overlay!]);}}
@@ -1803,6 +1825,8 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
               selected={selected===id} select={()=>pick(item,id,true)}
               resize={seconds=>effect&&editLink(owner,side,{...effect,durationSeconds:seconds})}/>;
           }
+          const visual=item.overlay===undefined?undefined:images[item.overlay]?.visual;
+          const currentKey=visual?.keyframes?.length?keyCursor(visual,time).current:undefined;
           const fx=item.overlay===undefined?undefined:images[item.overlay].effects;
           const locked=isLocked(item);
           return <button data-effect={item.track===8?item.overlay!-firstEffect:undefined} data-phrase={item.phrase} data-pattern={item.track===3||undefined} data-locked={locked||undefined} key={item.overlay===undefined?id:"broll-"+item.overlay} className="fc-block" data-transition={item.track===7?item.overlay!-firstTransition:undefined} data-zoom={item.track===6?item.overlay!-mediaCount:undefined} data-broll={item.overlay} data-cue={item.cue} data-batch={item.cue!==undefined&&batch.has(item.cue)||undefined} data-final={item.finalIndex} aria-current={selected===id}
@@ -1861,6 +1885,13 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
               {!!fx.fadeOutSeconds&&<path d="M22 12V2L27 12Z" fill="currentColor"/>}
             </svg>}
             {item.file&&picture(item.file)}{item.label}
+            {visual?.keyframes?.map(point=><span key={point.time} data-keyframe={point.time}
+              title={"Keyframe · "+clock(visual.startSeconds+point.time)}
+              onPointerDown={e=>e.stopPropagation()}
+              onClick={e=>{e.stopPropagation();pick(item,id,true);jumpToKey(visual.startSeconds+point.time);}}
+              style={{position:"absolute",zIndex:2,top:3,left:"clamp(6px,"+(100*point.time/visual.durationSeconds)+"%,calc(100% - 6px))",
+                width:9,height:9,boxSizing:"border-box",border:"1px solid #09233c",background:currentKey===point?"#ffbf36":"#fff",
+                transform:"translateX(-50%) rotate(45deg)",cursor:"pointer",pointerEvents:"auto"}}/>)}
             {item.pause&&selected===id&&canTrim&&item.decision?.action!=="keep"&&<>
               <b data-grip="start" title="Início da supressão" style={{left:100*(limits(item).from-item.start)/(item.end-item.start)+"%"}}/>
               <b data-grip="end" title="Fim da supressão" style={{right:100*(item.end-limits(item).to)/(item.end-item.start)+"%"}}/>
