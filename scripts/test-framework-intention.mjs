@@ -181,3 +181,105 @@ test("Chunks: longest match and independent sentences", () => {
   );
   assert(blocks.some((b) => b.text === "work"));
 });
+
+const entry = (id, ...chunks) => ({ id, intention: id, ...catalog(...chunks) });
+const active = entry("acredite", "Believe it or not");
+const forgotten = entry("esqueci", "it slipped my mind", "It slipped my mind");
+function multi(text, items, current = active) {
+  const result = inspectIntention(
+    text,
+    current,
+    analyzeEnglish(text),
+    undefined,
+    items,
+  );
+  return { result, blocks: result.refined.flatMap((a) => fullBlocks(a.parts)) };
+}
+test("Catalog: identify both origins and keep the active validation independent", () => {
+  const items = [active, forgotten];
+  const { blocks } = multi("Believe it or not, it slipped my mind.", items);
+  assert.deepEqual(
+    blocks.map((b) => [
+      b.label,
+      b.source.chunkOrigins[0].id,
+      b.source.chunkOrigins[0].active,
+    ]),
+    [
+      ["[chunk]", "acredite", true],
+      ["[chunk]", "esqueci", false],
+    ],
+  );
+  const external = multi("It slipped my mind.", items);
+  assert.equal(external.blocks[0].source.chunkOrigins.length, 1);
+  assert.equal(external.result.rule.status, "missing");
+  assert.equal(external.result.state, "missing");
+});
+test("Catalog: three chunks leave the infinitive and complement available", () => {
+  const items = [
+    active,
+    { ...hard, ...entry("dificil", "I find it hard to") },
+    entry("antes", "like I used to"),
+  ];
+  const { blocks } = multi(
+    "Believe it or not, I find it hard to speak English like I used to.",
+    items,
+  );
+  assert.deepEqual(
+    blocks.map((b) => b.label),
+    [
+      "[chunk]",
+      "[chunk]",
+      "[verb infinitive]",
+      "<complement | object>",
+      "[chunk]",
+    ],
+  );
+  assert.ok(blocks.every((b) => b.status === "valid"));
+});
+test("Catalog: current match wins even when it starts later, otherwise longest wins", () => {
+  const short = entry("short", "slipped my mind");
+  const all = [short, forgotten, entry("other", "it slipped")];
+  const text = "It slipped my mind.";
+  assert.equal(
+    multi(text, all, short).blocks.find((b) => b.label === "[chunk]").text,
+    "slipped my mind",
+  );
+  assert.equal(multi(text, all).blocks[0].text, "It slipped my mind");
+});
+test("Catalog: shared index, accents in apostrophes, duplicates and sentence boundaries", () => {
+  const first = entry("first", "I've got this");
+  let reads = 0;
+  const items = [
+    {
+      id: "second",
+      get examples() {
+        reads++;
+        return first.examples;
+      },
+    },
+    first,
+  ];
+  const text = "I’ve got this!";
+  assert.equal(multi(text, items).blocks[0].source.chunkOrigins.length, 2);
+  assert(
+    !multi("I've got. This!", items).blocks.some((b) => b.label === "[chunk]"),
+  );
+  assert.equal(reads, 1);
+  assert(!multi(text, [forgotten]).blocks.some((b) => b.label === "[chunk]"));
+});
+test("Catalog: one-word chunks preserve agreement and can supply an infinitive", () => {
+  const items = [
+    entry("hate", "hate"),
+    { ...hard, ...entry("dificil", "I find it hard to") },
+  ];
+  assert(
+    multi("She hate her doctor.", items).blocks.some(
+      (b) => b.status === "error",
+    ),
+  );
+  assert(
+    !multi("I find it hard to hate her doctor.", items).blocks.some(
+      (b) => b.status === "missing",
+    ),
+  );
+});
