@@ -45,3 +45,53 @@ test("Inspector: errors, ambiguity, incomplete input and independent sentences",
   assert.equal(inspect(rs[1]).counts.unknown, 1);
   assert.equal(inspect(rs[2]).counts.pending, 1);
 });
+
+import { fullBlocks } from "../src/components/framework/english.ts";
+const blocks = (text, mode = "Auto") =>
+  fullBlocks(analyzeEnglish(text, mode)[0].parts);
+test("Full Framework: WH extension and a single complement across modes", () => {
+  for (const mode of ["Auto", "Simplified", "Full"]) {
+    const text = "How much does it cost to hate her doctor?";
+    const result = blocks(text, mode);
+    assert.deepEqual(
+      result.map((b) => b.label),
+      [
+        "[ WH ]",
+        "[object:optional]",
+        "[auxiliary verb]",
+        "[<Subject>]",
+        "[verb infinitive]",
+        "<complement | object>",
+      ],
+    );
+    assert.deepEqual(
+      result.map((b) => b.text),
+      ["How", "much", "does", "it", "cost", "to hate her doctor"],
+    );
+    assert.ok(result.every((b) => b.status === "valid"));
+    assert.equal(inspect(analyzeEnglish(text, mode)[0]).groups.length, 1);
+  }
+});
+test("Full Framework: incomplete and invalid forms after does", () => {
+  const tail = blocks("How much does it").slice(-2);
+  assert.deepEqual(
+    tail.map((b) => b.status),
+    ["missing", "pending"],
+  );
+  assert.equal(tail[0].label, "[verb infinitive]");
+  assert.equal(blocks("How much does it costs?").at(-1).status, "error");
+  assert.equal(blocks("How much does it cost?").at(-1).status, "valid");
+});
+test("Full Framework: optional WH, auxiliaries and frequency constraints", () => {
+  assert.equal(blocks("Which book do you like?")[1].label, "[object:optional]");
+  assert.equal(blocks("What color is it?")[1].label, "[object:optional]");
+  assert.equal(blocks("Where do you work?")[1].label, "[auxiliary verb]");
+  assert.equal(blocks("I have been studying.").at(-1).label, "[verb ING]");
+  assert.equal(blocks("I usually work.")[1].label, "[frequency_habit]");
+  assert.equal(blocks("I often already really work.")[1].status, "error");
+  assert.equal(blocks("I often really work.")[1].status, "error");
+  assert.equal(
+    blocks("I was told that it was easy.")[3].label,
+    "[report speech tag]",
+  );
+});

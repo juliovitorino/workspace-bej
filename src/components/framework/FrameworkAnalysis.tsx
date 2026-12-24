@@ -4,10 +4,11 @@ import type { IntentionValidationResult } from "../../services/intentionValidato
 import { IntentionPattern } from "./IntentionPatternPanel";
 import { FrameworkInspector } from "./FrameworkInspector";
 import { useEffect, useState, useMemo } from "react";
-import { analyzeEnglish, describePart, type FrameworkMode } from "./english";
+import { analyzeEnglish, fullBlocks, type FrameworkMode } from "./english";
 import "./framework.css";
 
 const marks = {
+  missing: "🔴",
   valid: "🟢",
   error: "🔴",
   pending: "🔵",
@@ -15,6 +16,7 @@ const marks = {
   hint: "🟡",
 };
 const labels = {
+  missing: "Bloco necessário ausente",
   valid: "Reconhecido",
   error: "Revisar",
   pending: "Em construção",
@@ -178,10 +180,12 @@ export function FrameworkAnalysis({
           { parts, tense, kind, framework: selectedFramework, reason },
           index,
         ) => {
+          const blocks = fullBlocks(parts);
           const status = (
-            ["error", "hint", "unknown", "pending"] as const
-          ).find((s) => parts.some((p) => p.status === s));
+            ["error", "missing", "hint", "unknown", "pending"] as const
+          ).find((s) => blocks.some((p) => p.status === s));
           const messages = {
+            missing: "Complete os blocos em vermelho.",
             error: "Revise os trechos em vermelho.",
             hint: "Confira os trechos em amarelo.",
             unknown:
@@ -203,44 +207,46 @@ export function FrameworkAnalysis({
               <div>
                 <strong>Tipo</strong> {kind}
               </div>
+              <strong>Blocos gramaticais · Full Framework</strong>
               <div className="bej-framework-parts">
-                {parts.map((p, n) => {
+                {blocks.map((p, n) => {
                   const id = index + "-" + n;
                   return (
                     <button
                       type="button"
                       key={id}
                       aria-pressed={selected === id}
-                      title={describePart(p)}
+                      title={p.label}
                       aria-label={
-                        p.text +
-                        " · " +
-                        describePart(p) +
-                        " · " +
-                        labels[p.status]
+                        p.text + " · " + p.label + " · " + labels[p.status]
                       }
                       onClick={() => select(selected === id ? "" : id)}
                     >
-                      <span aria-hidden="true">{marks[p.status]}</span>{" "}
-                      <code>{p.text}</code>
+                      {n > 0 && <span aria-hidden="true">→</span>}
+                      <span aria-hidden="true">{marks[p.status]}</span>
+                      <span style={{ display: "grid", textAlign: "left" }}>
+                        <code>{p.label}</code>
+                        <span>{p.text}</span>
+                      </span>
                     </button>
                   );
                 })}
               </div>
-              {parts.map(
+              {blocks.map(
                 (p, n) =>
                   selected === index + "-" + n && (
                     <div key={n}>
-                      <b>{p.text}</b> · {describePart(p)} · {labels[p.status]}
+                      <b>{p.text}</b> · {p.label} · {labels[p.status]}
                     </div>
                   ),
               )}
               <div role="status">
                 {status ? marks[status] : "✅"} {messages[status ?? "valid"]}
               </div>
-              {parts.map(
+              {blocks.map(
                 (p, n) =>
                   p.note &&
+                  blocks.findIndex((b) => b.note === p.note) === n &&
                   p.status !== "pending" && (
                     <div key={n}>
                       <b>{p.text}</b> · {p.note}

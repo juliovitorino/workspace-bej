@@ -112,7 +112,16 @@ export function inspect(result: Analysis) {
         );
       const subject =
         /Subject/.test(part.role) && !part.role.includes("complement");
-      if (!groups.length || (predicate && (boundary || subject))) {
+      const inverted =
+        subject &&
+        !groups.at(-1)?.parts.some((p) => /^Subject/.test(p.role)) &&
+        /Auxiliary|Modal|Conditional inversion/.test(
+          groups.at(-1)?.parts.at(-1)?.role ?? "",
+        );
+      if (
+        !groups.length ||
+        (predicate && (boundary || (subject && !inverted)))
+      ) {
         groups.push({
           title:
             part.role === "Degree construction" ? "Oração subordinada" : "",
