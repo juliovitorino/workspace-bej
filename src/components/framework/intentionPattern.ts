@@ -4,7 +4,7 @@ import {
   type IntentionValidationResult,
 } from "../../services/intentionValidator.ts";
 import type { MentalIntention } from "../../types/hashmap";
-import type { Part } from "./english.ts";
+import { analyzeEnglish, type Part } from "./english.ts";
 import type { Analysis } from "./inspection.ts";
 
 type Slot = {
@@ -294,7 +294,7 @@ export function inspectIntention(
     }));
   }
   return {
-    refined,
+    refined: applyChunks(text, intention, refined, slots),
     pattern,
     rule,
     rows,
@@ -306,4 +306,208 @@ export function inspectIntention(
     required: reference ? slots.length : 0,
     hits: reference ? score : 0,
   } as const;
+}
+
+// Only localized example spans are chunks. A regex alone can match a prefix,
+// an entire exercise, or the verb the student is still expected to supply.
+function applyChunks(
+  text: string,
+  intention: MentalIntention,
+  analyses: Analysis[],
+  slots: Slot[],
+) {
+  const examples = intention.examples ?? [];
+  const candidates = examples
+    .map((e) => words(e.enIntent ?? "").map(normalize))
+    .filter((c) => c.length)
+    .sort((a, b) => b.length - a.length);
+  if (!candidates.length) return analyses;
+  const sentences = (text.match(/[^.!?\n]+[.!?]*/g) ?? []).filter((s) =>
+    s.trim(),
+  );
+  if (sentences.length !== analyses.length) return analyses;
+  const expectsBase = slots.at(-1)?.type === "base";
+  const prefix = expectsBase ? slots.slice(0, -1) : slots;
+  const subjects = new Set<string>();
+  const allowVariants =
+    intention.validationPatterns?.length &&
+    prefix.length &&
+    candidates.some(
+      (c) =>
+        c.length === prefix.length &&
+        c.every((w, k) => matches(prefix[k], w, subjects)),
+    );
+  return analyses.map((analysis, index) => {
+    const sentence = sentences[index];
+    const tokens = [...sentence.matchAll(/[\p{L}\d]+(?:['’‐-][\p{L}\d]+)*/gu)];
+    const input = tokens.map((t) => normalize(t[0]));
+    const spans: { start: number; end: number; base: boolean }[] = [];
+    for (let start = 0; start < input.length; start++) {
+      let length = candidates.find((c) =>
+        c.every((word, k) => input[start + k] === word),
+      )?.length;
+      // A structural alternative must match the same fixed boundaries as a
+      // registered example and be explicitly authorized for this sentence.
+      if (
+        !length &&
+        allowVariants &&
+        prefix.every(
+          (s, k) =>
+            input[start + k] &&
+            (matches(s, input[start + k], subjects) ||
+              (s.type === "literal" &&
+                s.choices.length === 1 &&
+                k > 0 &&
+                k < prefix.length - 1)),
+        )
+      ) {
+        const sample = input.slice(start, start + slots.length);
+        const match = validateIntention(
+          sample.join(" "),
+          intention,
+        ).matchedText;
+        const offset = prefix[0].type === "subject" ? 1 : 0;
+        if (
+          match &&
+          normalize(match) === sample.slice(offset).join(" ") &&
+          sample.length === slots.length
+        )
+          length = prefix.length;
+      }
+      if (!length) continue;
+      const end = start + length;
+      spans.push({ start, end, base: expectsBase && input[end - 1] === "to" });
+      start = end - 1;
+    }
+    if (!spans.length) return analysis;
+    const slice = (a: number, b: number) =>
+      sentence.slice(
+        tokens[a].index,
+        tokens[b - 1].index + tokens[b - 1][0].length,
+      );
+    // A parenthetical must not separate a subject from its predicate.
+    const first = spans[0];
+    if (
+      spans.length === 1 &&
+      first.start > 0 &&
+      first.end < input.length &&
+      !first.base
+    ) {
+      const left = sentence.slice(0, tokens[first.start].index);
+      const right = sentence.slice(
+        tokens[first.end - 1].index + tokens[first.end - 1][0].length,
+      );
+      if (/[,—]\s*$/.test(left) && /^\s*[,—]/.test(right)) {
+        const [outside] = analyzeEnglish(
+          left.replace(/[,—]\s*$/, " ") + right.replace(/^\s*[,—]/, ""),
+          analysis.framework,
+        );
+        let count = 0;
+        const boundary = outside?.parts.findIndex((p) => {
+          const before = count;
+          count += words(p.text).length;
+          return before === first.start;
+        });
+        if (outside && boundary >= 0) {
+          const parts = outside.parts.slice();
+          parts.splice(boundary, 0, {
+            role: "Chunk",
+            text: slice(first.start, first.end),
+            status: "valid",
+          });
+          return { ...outside, parts, tree: undefined };
+        }
+      }
+    }
+    let cursor = 0;
+    const ranges = analysis.parts.map((p) => {
+      const start = cursor;
+      cursor += words(p.text).length;
+      return { start, end: cursor, p };
+    });
+    if (cursor !== input.length) return analysis;
+    const parts: Part[] = [];
+    function keep(a: number, b: number) {
+      if (a >= b) return;
+      for (const { start, end, p } of ranges) {
+        if (start >= b || end <= a) continue;
+        if (start >= a && end <= b) parts.push(p);
+        else
+          parts.push({
+            ...p,
+            text: slice(Math.max(a, start), Math.min(b, end)),
+          });
+      }
+    }
+    cursor = 0;
+    let info = analysis;
+    for (const [n, span] of spans.entries()) {
+      keep(cursor, span.start);
+      parts.push({
+        role: "Chunk",
+        text: slice(span.start, span.end),
+        status: "valid",
+      });
+      cursor = span.end;
+      const limit = spans[n + 1]?.start ?? input.length;
+      if (span.base) {
+        if (cursor === limit) {
+          parts.push({
+            role: "Chunk continuation",
+            text: "…",
+            status: "pending",
+          });
+        } else {
+          const term = nlp(input[cursor]);
+          const valid = term.has("#Infinitive");
+          const unfinished =
+            cursor + 1 === input.length && !/[.!?]$/.test(sentence);
+          parts.push({
+            role: "Chunk continuation",
+            text: tokens[cursor][0],
+            status: valid
+              ? "valid"
+              : unfinished
+                ? "pending"
+                : term.has("#Verb")
+                  ? "error"
+                  : "unknown",
+            note:
+              valid || unfinished
+                ? undefined
+                : "Após to, use o verbo na forma base.",
+          });
+          cursor++;
+        }
+      } else if (
+        span.start === 0 &&
+        limit === input.length &&
+        cursor < limit &&
+        (/[,;:—]/.test(
+          sentence.slice(tokens[cursor - 1].index, tokens[cursor].index),
+        ) ||
+          /^(i|you|he|she|it|we|they)$/.test(input[cursor]))
+      ) {
+        const [rest] = analyzeEnglish(
+          sentence.slice(tokens[cursor].index),
+          analysis.framework,
+        );
+        if (rest) {
+          info = rest;
+          parts.push(...rest.parts);
+          cursor = limit;
+        }
+      }
+    }
+    keep(cursor, input.length);
+    if (cursor < input.length && analysis.parts.at(-1)?.role === "Continuation")
+      parts.push(analysis.parts.at(-1)!);
+    const alone = parts.every((p) => p.role === "Chunk");
+    return {
+      ...info,
+      parts,
+      tree: undefined,
+      ...(alone ? { tense: "", kind: "[chunk]", reason: undefined } : {}),
+    };
+  });
 }
