@@ -1494,6 +1494,7 @@ const frequencies = {
   adverb_emphasis: "[frequency_emphasis]",
 };
 export const fullSlots = [
+  "[chunk]",
   "[connectors]",
   "[if]",
   "[frequency]",
@@ -1583,6 +1584,16 @@ export function fullBlocks(parts: Part[]): FullBlock[] {
       } else if (have.has(aux)) gap("[verb past participle]");
       else if (!aux && !verb) gap(baseBlock);
       else if (!(wh && be.has(aux))) gap(tailBlock);
+      continue;
+    }
+    if (role === "Chunk") {
+      emit("[chunk]");
+      continue;
+    }
+    if (role === "Chunk continuation") {
+      if (p.text === "…") gap(baseBlock, true);
+      else emit(baseBlock);
+      verb = true;
       continue;
     }
     if (role === "WH") {
