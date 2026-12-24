@@ -1326,7 +1326,7 @@ export function InterpretationPanel({
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+        .replace(/'/g, "&var(--accent-hover);");
 
     const exerciseParagraphs = story.paragraphs
       .map(
@@ -1351,46 +1351,22 @@ export function InterpretationPanel({
       )
       .join("");
 
-    // Keep the reader in place even when the browser omits afterprint on cancel.
-    document.getElementById("bej-story-print")?.remove();
-    const frame = document.createElement("iframe");
-    frame.id = "bej-story-print";
-    frame.title = "Impressão da história";
-    frame.tabIndex = -1;
-    frame.setAttribute("aria-hidden", "true");
-    frame.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;pointer-events:none";
-    frame.onload = () => {
-      frame.onload = null;
-      const target = frame.contentWindow;
-      if (!target) {
-        frame.remove();
-        return;
-      }
-      target.addEventListener("afterprint", () => window.setTimeout(() => frame.remove(), 0), { once: true });
-      try {
-        target.print();
-      } catch {
-        frame.remove();
-        setError("Não foi possível imprimir a história neste navegador.");
-      }
-    };
-    frame.srcdoc = `
+    const printWindow = window.open("", "_blank", "width=900,height=700");
+
+    if (!printWindow) {
+      setError(
+        t("stories.yourBrowserBlockedThePrintWindowAllowPopUpsTo")
+      );
+      return;
+    }
+
+    printWindow.document.write(`
       <!doctype html>
       <html lang="pt-BR">
         <head>
           <meta charset="utf-8" />
           <title>${escapeHtml(story.titlePt)} - Mental Hashmap</title>
           <style>
-            :root {
-              --text: #111;
-              --surface: white;
-              --border-strong: #333;
-              --muted: #444;
-              --border: #aaa;
-              --surface-raised: #fafafa;
-              --text-secondary: #333;
-            }
-
             @page {
               size: A4;
               margin: 14mm 16mm;
@@ -1534,10 +1510,25 @@ export function InterpretationPanel({
             </section>
           </main>
 
+          <script>
+            window.addEventListener("load", function () {
+              function closePrintWindow() {
+                window.setTimeout(function () { window.close(); }, 0);
+              }
+              window.addEventListener("afterprint", closePrintWindow, { once: true });
+              const printMedia = window.matchMedia("print");
+              printMedia.addEventListener("change", function (event) {
+                if (!event.matches) closePrintWindow();
+              });
+              window.focus();
+              window.print();
+            });
+          </script>
         </body>
       </html>
-    `;
-    document.body.appendChild(frame);
+    `);
+
+    printWindow.document.close();
   }
 
   function handleDownloadJson() {
