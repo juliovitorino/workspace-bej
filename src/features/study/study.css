@@ -201,19 +201,26 @@
 .bej-monthly-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; }
 .study-dashboard .bej-monthly-heading h3 { margin:0 0 5px; font-size:clamp(1.2rem,2vw,1.55rem); }
 .bej-monthly-heading p { margin:0; color:var(--muted); font-size:.9rem; }
-.study-dashboard .bej-monthly-year { width:130px; margin:0; font-weight:600; }
+
 .bej-monthly-total { display:flex; align-items:baseline; gap:12px; margin:16px 0 22px; color:var(--muted); }
 .bej-monthly-total strong { font-size:clamp(1.5rem,3vw,2.3rem); color:var(--text); font-variant-numeric:tabular-nums; }
 .bej-month-bars { min-height:210px; display:flex; align-items:stretch; gap:clamp(8px,1.7vw,22px); overflow-x:auto; padding:8px 4px 2px; }
-.bej-month-column { flex:1 0 0; min-width:54px; max-width:160px; height:210px; display:flex; flex-direction:column; align-items:center; gap:7px; }
+.bej-month-column { flex:1 0 0; min-width:70px; max-width:160px; height:210px; display:flex; flex-direction:column; align-items:center; gap:7px; }
 .bej-month-value { font-size:.77rem; font-weight:700; color:var(--text); white-space:nowrap; font-variant-numeric:tabular-nums; }
 .bej-month-bar-space { flex:1; min-height:0; width:100%; display:flex; align-items:end; border-bottom:1px solid var(--border); background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),rgb(128 148 181 / .12) 25%); }
 .bej-month-bar-fill { width:100%; background:linear-gradient(180deg,#5799ff,#3975eb); border-radius:6px 6px 0 0; }
-.bej-month-name { font-size:.82rem; font-weight:600; color:var(--muted); }
+.bej-month-name { white-space:nowrap; font-size:.82rem; font-weight:600; color:var(--muted); }
 .bej-monthly-empty { color:var(--muted); padding:35px 0; text-align:center; }
 /* Monthly module comparison: preserve the original single-bar chart for "all". */
-.bej-monthly-filters { display:flex; align-items:flex-start; gap:12px; flex-wrap:wrap; }
-.study-dashboard .bej-monthly-module { width:min(230px,100%); margin:0; font-weight:600; }
+.bej-monthly-filters {
+  display:grid;
+  width:min(100%, 440px);
+  min-width:0;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  align-items:start;
+}
+.study-dashboard .bej-monthly-filters label { margin:0; font-weight:600; grid-template-columns:minmax(0,1fr); }
 .bej-monthly-module-total { display:flex; flex-wrap:wrap; align-items:baseline; gap:10px; margin:-12px 0 16px; color:var(--muted); }
 .bej-monthly-module-total strong { color:var(--text); font-variant-numeric:tabular-nums; }
 .bej-monthly-legend { display:flex; flex-wrap:wrap; gap:12px; margin:0 0 12px; font-size:.8rem; color:var(--muted); }
@@ -228,8 +235,6 @@
 .bej-month-bar-pair .bej-month-bar-module { background:linear-gradient(180deg,#fbbf24,#d97706); }
 @media(max-width:740px) {
   .bej-monthly-filters { width:100%; }
-  .study-dashboard .bej-monthly-module { flex:1 1 155px; min-width:0; }
-  .study-dashboard .bej-monthly-year { flex:0 0 100px; width:100px; }
   .bej-month-bars-comparison .bej-month-column { flex:0 0 124px; min-width:124px; }
 }
 
@@ -246,7 +251,11 @@
 .bej-gauge-numbers strong { font-size:1.25rem; font-variant-numeric:tabular-nums; }
 .bej-gauge-numbers span,.bej-gauge-remaining,.bej-gauge-monthly { color:var(--muted); font-size:.85rem; }
 .bej-gauge-remaining,.bej-gauge-monthly { margin:8px 0 0; }
-@media(max-width:740px) { .study-dashboard .bej-monthly-overview,.study-dashboard .bej-goal-gauges { padding:17px; } .bej-month-column { min-width:48px; } .bej-month-bars { gap:9px; } }
+.bej-monthly-heading { container-type:inline-size; }
+@container (max-width:381px) {
+  .bej-monthly-filters { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:740px) { .study-dashboard .bej-monthly-overview,.study-dashboard .bej-goal-gauges { padding:17px; } .bej-month-column { min-width:70px; } .bej-month-bars { gap:9px; } }
 
 
 /* Subtle warning for extra-activity categories with zero study days this week. */
