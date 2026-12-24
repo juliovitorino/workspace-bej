@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { analyzeEnglish } from "../src/components/framework/english.ts";
+import {
+  analyzeEnglish,
+  fullBlocks,
+} from "../src/components/framework/english.ts";
 import { inspectIntention } from "../src/components/framework/intentionPattern.ts";
 import { validateIntention } from "../src/services/intentionValidator.ts";
 const hard = {
@@ -81,4 +84,100 @@ test("Example chunks, apostrophes, unavailable rules and boundaries", () => {
   );
   assert.notEqual(check("I find it. Hard to work.").state, "found");
   assert.equal(check("I work. I find it hard to speak.").state, "found");
+});
+
+const catalog = (...chunks) => ({
+  examples: chunks.map((enIntent) => ({ enIntent })),
+});
+const show = (text, intention) =>
+  check(text, intention).refined.flatMap((a) => fullBlocks(a.parts));
+const greeting = catalog("long time no see");
+const intro = {
+  ...catalog("Believe it or not"),
+  validationPatterns: [String.raw`\bbelieve\s+it\b`],
+};
+test("Chunks: whole greeting, capitalization and apostrophes", () => {
+  const blocks = show("Long time no see!", greeting);
+  assert.deepEqual(
+    blocks.map((b) => [b.label, b.text, b.status]),
+    [["[chunk]", "Long time no see", "valid"]],
+  );
+  assert.equal(
+    show("I’ve got this!", catalog("I've got this"))[0].label,
+    "[chunk]",
+  );
+  assert.equal(
+    show("It slipped my mind.", catalog("it slipped my mind"))[0].label,
+    "[chunk]",
+  );
+});
+test("Chunks: no invented, partial, cross-sentence or unrelated match", () => {
+  for (const [s, i] of [
+    ["Believe it.", intro],
+    ["Long time no see!", intro],
+    ["Long time no seeing.", greeting],
+    ["Long time. No see!", greeting],
+    ["Long time no see!", { pattern: "Long time no see!" }],
+  ]) {
+    assert(!show(s, i).some((b) => b.label === "[chunk]"));
+  }
+});
+test("Chunks: preserve subject, verb and object around an expression", () => {
+  for (const s of [
+    "Believe it or not, I passed the exam.",
+    "I, believe it or not, passed the exam.",
+    "I passed the exam, believe it or not.",
+  ]) {
+    const result = show(s, intro);
+    assert.equal(result.filter((b) => b.label === "[chunk]").length, 1);
+    assert.deepEqual(
+      result.filter((b) => b.label !== "[chunk]").map((b) => b.label),
+      ["[<Subject>]", '[verb + "ED"]', "<complement | object>"],
+    );
+  }
+  assert(
+    show("Believe it or not, she go home.", intro).some(
+      (b) => b.status === "error",
+    ),
+  );
+});
+test("Chunks: separate a required infinitive and its diagnostics", () => {
+  const i = { ...hard, ...catalog("I find it hard to") };
+  assert.deepEqual(
+    show("I find it hard to understand her.", i).map((b) => [b.label, b.text]),
+    [
+      ["[chunk]", "I find it hard to"],
+      ["[verb infinitive]", "understand"],
+      ["<complement | object>", "her"],
+    ],
+  );
+  assert.equal(show("I find it hard to", i)[1].status, "missing");
+  assert.equal(show("I find it hard to went home.", i)[1].status, "error");
+});
+test("Chunks: only accept a structural variation backed by the active rule", () => {
+  const i = {
+    ...catalog("I find it hard to"),
+    pattern: "subject + find(s)/found + it + hard to + base verb",
+    validationPatterns: [
+      String.raw`\b(?:find|finds|found)\s+it\s+(?:hard|difficult)\s+to\s+[a-z]+\b`,
+    ],
+  };
+  assert.equal(
+    show("She found it difficult to speak.", i)[0].text,
+    "She found it difficult to",
+  );
+  assert(
+    !show("She found it easy to speak.", i).some((b) => b.label === "[chunk]"),
+  );
+});
+test("Chunks: longest match and independent sentences", () => {
+  const blocks = show(
+    "Long time no see! I work. Long time no see!",
+    catalog("long time", "long time no see"),
+  );
+  assert.deepEqual(
+    blocks.filter((b) => b.label === "[chunk]").map((b) => b.text),
+    ["Long time no see", "Long time no see"],
+  );
+  assert(blocks.some((b) => b.text === "work"));
 });
