@@ -12,6 +12,7 @@ export type Part = {
   status: Status;
   note?: string;
   slot?: AdverbSlot;
+  chunkOrigins?: { id: string; title: string; active: boolean }[];
 };
 const words = (list: string) => new Set(list.split(" "));
 const subjects = words("i you he she it we they this that everyone someone");
