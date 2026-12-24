@@ -12,6 +12,7 @@ export type Part = {
   status: Status;
   note?: string;
   slot?: AdverbSlot;
+  chunkOrigins?: { id: string; title: string; active: boolean }[];
 };
 const words = (list: string) => new Set(list.split(" "));
 const subjects = words("i you he she it we they this that everyone someone");
@@ -1494,6 +1495,7 @@ const frequencies = {
   adverb_emphasis: "[frequency_emphasis]",
 };
 export const fullSlots = [
+  "[chunk]",
   "[connectors]",
   "[if]",
   "[frequency]",
@@ -1583,6 +1585,16 @@ export function fullBlocks(parts: Part[]): FullBlock[] {
       } else if (have.has(aux)) gap("[verb past participle]");
       else if (!aux && !verb) gap(baseBlock);
       else if (!(wh && be.has(aux))) gap(tailBlock);
+      continue;
+    }
+    if (role === "Chunk") {
+      emit("[chunk]");
+      continue;
+    }
+    if (role === "Chunk continuation") {
+      if (p.text === "…") gap(baseBlock, true);
+      else emit(baseBlock);
+      verb = true;
       continue;
     }
     if (role === "WH") {

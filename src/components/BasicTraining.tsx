@@ -106,6 +106,7 @@ function renderHighlightedText(
 }
 
 interface BasicTrainingProps {
+  catalog?: readonly MentalIntention[];
   onStudyState?: TrainingStudyReporter;
   intention: MentalIntention;
   language: StudentLanguage;
@@ -170,6 +171,7 @@ function pickRandom<T>(items: T[]): T | null {
 }
 
 export function BasicTraining({
+  catalog,
   onStudyState,
   intention,
   language,
@@ -1268,7 +1270,7 @@ export function BasicTraining({
                 recordStudyActivity();
               }}
             />
-            {language === "en-US" && <FrameworkAnalysis authorMode={isAuthorMode()} text={studentText} intention={intention} validation={intentionValidation} framework="Auto" />}
+            {language === "en-US" && <FrameworkAnalysis catalog={catalog} authorMode={isAuthorMode()} text={studentText} intention={intention} validation={intentionValidation} framework="Auto" />}
 
             {intentionValidation.status !== "empty" && (
               <p

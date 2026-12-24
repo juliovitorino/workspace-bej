@@ -841,6 +841,7 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
               trainingMode === "basic" &&
               trainingIntention && (
                 <BasicTraining
+                  catalog={data.mentalMap}
                   onStudyState={reportTraining}
                   sourceLanguage={sourceLanguage}
                   language={language}
@@ -854,6 +855,7 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
               trainingMode === "advanced" &&
               trainingIntention && (
                 <AdvancedTraining
+                  catalog={data.mentalMap}
                   onStudyState={reportTraining}
                   language={language}
                   intention={trainingIntention}

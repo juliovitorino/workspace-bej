@@ -28,6 +28,7 @@ type Props = {
   framework: FrameworkMode;
   authorMode?: boolean;
   intention?: MentalIntention;
+  catalog?: readonly MentalIntention[];
   validation?: IntentionValidationResult;
 };
 
@@ -57,6 +58,7 @@ export function FrameworkAnalysis({
   framework,
   authorMode = false,
   intention,
+  catalog,
   validation,
 }: Props) {
   const [visible, setVisible] = usePreference("visible");
@@ -94,9 +96,9 @@ export function FrameworkAnalysis({
   const intentionResult = useMemo(
     () =>
       intention && grammar.length
-        ? inspectIntention(text, intention, grammar, validation)
+        ? inspectIntention(text, intention, grammar, validation, catalog)
         : undefined,
-    [intention, text, grammar, validation],
+    [intention, text, grammar, validation, catalog],
   );
   const results = intentionResult?.refined ?? grammar;
   if (!text.trim()) return null;
@@ -237,6 +239,12 @@ export function FrameworkAnalysis({
                   selected === index + "-" + n && (
                     <div key={n}>
                       <b>{p.text}</b> · {p.label} · {labels[p.status]}
+                      {p.source.chunkOrigins?.map(origin => (
+                        <div key={origin.id}>
+                          <strong>{origin.active ? "Intenção atual" : "Catálogo BEJ"}</strong>
+                          {" · "}{origin.title} · ID <code>{origin.id}</code>
+                        </div>
+                      ))}
                     </div>
                   ),
               )}
