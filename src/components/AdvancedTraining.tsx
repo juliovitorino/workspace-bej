@@ -105,6 +105,7 @@ function renderHighlightedText(
 }
 
 interface AdvancedTrainingProps {
+  catalog?: readonly MentalIntention[];
   onStudyState?: TrainingStudyReporter;
   intention: MentalIntention;
   language: StudentLanguage;
@@ -237,6 +238,7 @@ function renderIntentionFeedback(validation: ReturnType<typeof validateIntention
 }
 
 export function AdvancedTraining({
+  catalog,
   onStudyState,
   intention,
   language,
@@ -1362,7 +1364,7 @@ export function AdvancedTraining({
                   recordStudyActivity();
                 }}
               />
-              {language === "en-US" && <FrameworkAnalysis authorMode={isAuthorMode()} text={sentenceOne} intention={intention} framework="Auto" />}
+              {language === "en-US" && <FrameworkAnalysis catalog={catalog} authorMode={isAuthorMode()} text={sentenceOne} intention={intention} framework="Auto" />}
               {draftCopyStatus.sentenceOne !== "idle" && (
                 <p role="status" aria-live="polite" style={{ margin: "0.35rem 0 0", fontSize: "0.85rem", color: draftCopyStatus.sentenceOne === "copied" ? "var(--good)" : "var(--bad)" }}>
                   {draftCopyStatus.sentenceOne === "copied" ? t("advancedTraining.sentence1Copied") : t("advancedTraining.couldNotCopySentence1")}
@@ -1547,7 +1549,7 @@ export function AdvancedTraining({
                   recordStudyActivity();
                 }}
               />
-              {language === "en-US" && <FrameworkAnalysis authorMode={isAuthorMode()} text={sentenceTwo} intention={intention} framework="Auto" />}
+              {language === "en-US" && <FrameworkAnalysis catalog={catalog} authorMode={isAuthorMode()} text={sentenceTwo} intention={intention} framework="Auto" />}
               {draftCopyStatus.sentenceTwo !== "idle" && (
                 <p role="status" aria-live="polite" style={{ margin: "0.35rem 0 0", fontSize: "0.85rem", color: draftCopyStatus.sentenceTwo === "copied" ? "var(--good)" : "var(--bad)" }}>
                   {draftCopyStatus.sentenceTwo === "copied" ? t("advancedTraining.sentence2Copied") : t("advancedTraining.couldNotCopySentence2")}
@@ -1796,7 +1798,7 @@ export function AdvancedTraining({
                 recordStudyActivity();
               }}
             />
-            {language === "en-US" && <FrameworkAnalysis authorMode={isAuthorMode()} text={combinedSentence} intention={intention} validation={combinedSentenceValidation} framework="Auto" />}
+            {language === "en-US" && <FrameworkAnalysis catalog={catalog} authorMode={isAuthorMode()} text={combinedSentence} intention={intention} validation={combinedSentenceValidation} framework="Auto" />}
 
             {renderIntentionFeedback(combinedSentenceValidation)}
 
