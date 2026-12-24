@@ -89,6 +89,7 @@ export function inspectIntention(
   intention: MentalIntention,
   analyses: Analysis[],
   validation?: IntentionValidationResult,
+  catalog?: readonly MentalIntention[],
 ) {
   const rule = validation ?? validateIntention(text, intention, "en-US");
   const pattern =
@@ -294,7 +295,7 @@ export function inspectIntention(
     }));
   }
   return {
-    refined: applyChunks(text, intention, refined, slots),
+    refined: applyChunks(text, intention, refined, slots, catalog),
     pattern,
     rule,
     rows,
@@ -308,6 +309,96 @@ export function inspectIntention(
   } as const;
 }
 
+type Span = {
+  start: number;
+  end: number;
+  base: boolean;
+  origins: NonNullable<Part["chunkOrigins"]>;
+};
+type ChunkNode = {
+  children: Map<string, ChunkNode>;
+  owners?: Map<string, { item: MentalIntention; base: boolean }>;
+};
+// Share a token trie between all training fields. Replacing the catalog
+// invalidates the cache without retaining previous language selections.
+const indexes = new WeakMap<readonly MentalIntention[], ChunkNode>();
+function catalogIndex(catalog: readonly MentalIntention[]) {
+  const cached = indexes.get(catalog);
+  if (cached) return cached;
+  const root: ChunkNode = { children: new Map() };
+  for (const item of catalog) {
+    const base =
+      compile(item.pattern?.trim() || item.structure?.trim() || "").at(-1)
+        ?.type === "base";
+    for (const example of item.examples ?? []) {
+      const tokens = words(example.enIntent ?? "").map(normalize);
+      if (!tokens.length) continue;
+      let node = root;
+      for (const token of tokens) {
+        let child = node.children.get(token);
+        if (!child) {
+          child = { children: new Map() };
+          node.children.set(token, child);
+        }
+        node = child;
+      }
+      node.owners ??= new Map();
+      node.owners.set(item.id, { item, base });
+    }
+  }
+  indexes.set(catalog, root);
+  return root;
+}
+function origin(item: MentalIntention, active: boolean) {
+  return { id: item.id, title: item.intention, active };
+}
+
+function fillCatalogSpans(
+  input: string[],
+  spans: Span[],
+  catalog: readonly MentalIntention[],
+  current: MentalIntention,
+) {
+  const root = catalogIndex(catalog);
+  const taken = new Set<number>();
+  function reserve(span: Span) {
+    for (let i = span.start; i < span.end; i++) taken.add(i);
+  }
+  spans.forEach(reserve);
+  const matches: Span[] = [];
+  for (let start = 0; start < input.length; start++) {
+    let node: ChunkNode | undefined = root;
+    for (let i = start; i < input.length && !taken.has(i); i++) {
+      node = node.children.get(input[i]);
+      if (!node) break;
+      if (!node.owners) continue;
+      const entries = [...node.owners.values()].filter(
+        ({ item }) =>
+          item !== current && (!current.id || item.id !== current.id),
+      );
+      if (entries.length)
+        matches.push({
+          start,
+          end: i + 1,
+          base: input[i] === "to" && entries.every((entry) => entry.base),
+          origins: entries.map(({ item }) => origin(item, false)),
+        });
+    }
+  }
+  matches.sort(
+    (a, b) => b.end - b.start - (a.end - a.start) || a.start - b.start,
+  );
+  for (const hit of matches) {
+    if (
+      input.slice(hit.start, hit.end).some((_, i) => taken.has(hit.start + i))
+    )
+      continue;
+    reserve(hit);
+    spans.push(hit);
+  }
+  spans.sort((a, b) => a.start - b.start);
+}
+
 // Only localized example spans are chunks. A regex alone can match a prefix,
 // an entire exercise, or the verb the student is still expected to supply.
 function applyChunks(
@@ -315,13 +406,14 @@ function applyChunks(
   intention: MentalIntention,
   analyses: Analysis[],
   slots: Slot[],
+  catalog?: readonly MentalIntention[],
 ) {
   const examples = intention.examples ?? [];
   const candidates = examples
     .map((e) => words(e.enIntent ?? "").map(normalize))
     .filter((c) => c.length)
     .sort((a, b) => b.length - a.length);
-  if (!candidates.length) return analyses;
+  if (!candidates.length && !catalog?.length) return analyses;
   const sentences = (text.match(/[^.!?\n]+[.!?]*/g) ?? []).filter((s) =>
     s.trim(),
   );
@@ -341,7 +433,7 @@ function applyChunks(
     const sentence = sentences[index];
     const tokens = [...sentence.matchAll(/[\p{L}\d]+(?:['’‐-][\p{L}\d]+)*/gu)];
     const input = tokens.map((t) => normalize(t[0]));
-    const spans: { start: number; end: number; base: boolean }[] = [];
+    const spans: Span[] = [];
     for (let start = 0; start < input.length; start++) {
       let length = candidates.find((c) =>
         c.every((word, k) => input[start + k] === word),
@@ -376,9 +468,15 @@ function applyChunks(
       }
       if (!length) continue;
       const end = start + length;
-      spans.push({ start, end, base: expectsBase && input[end - 1] === "to" });
+      spans.push({
+        start,
+        end,
+        origins: [origin(intention, true)],
+        base: expectsBase && input[end - 1] === "to",
+      });
       start = end - 1;
     }
+    if (catalog?.length) fillCatalogSpans(input, spans, catalog, intention);
     if (!spans.length) return analysis;
     const slice = (a: number, b: number) =>
       sentence.slice(
@@ -412,6 +510,7 @@ function applyChunks(
           const parts = outside.parts.slice();
           parts.splice(boundary, 0, {
             role: "Chunk",
+            chunkOrigins: first.origins,
             text: slice(first.start, first.end),
             status: "valid",
           });
@@ -443,14 +542,32 @@ function applyChunks(
     let info = analysis;
     for (const [n, span] of spans.entries()) {
       keep(cursor, span.start);
+      // A single-word catalog entry cannot erase a local agreement error.
+      const local =
+        span.end === span.start + 1
+          ? ranges.find(
+              (r) =>
+                r.start === span.start &&
+                r.end === span.end &&
+                r.p.status === "error",
+            )?.p
+          : undefined;
+      const previous = spans[n - 1];
+      const needsBase = previous?.base && previous.end === span.start;
+      const badBase = needsBase && !nlp(input[span.start]).has("#Infinitive");
       parts.push({
         role: "Chunk",
+        chunkOrigins: span.origins,
         text: slice(span.start, span.end),
-        status: "valid",
+        status: local || badBase ? "error" : "valid",
+        note:
+          local?.note ??
+          (badBase ? "Após to, use o verbo na forma base." : undefined),
       });
       cursor = span.end;
       const limit = spans[n + 1]?.start ?? input.length;
       if (span.base) {
+        if (cursor === limit && spans[n + 1]) continue;
         if (cursor === limit) {
           parts.push({
             role: "Chunk continuation",
@@ -481,7 +598,6 @@ function applyChunks(
         }
       } else if (
         span.start === 0 &&
-        limit === input.length &&
         cursor < limit &&
         (/[,;:—]/.test(
           sentence.slice(tokens[cursor - 1].index, tokens[cursor].index),
@@ -489,7 +605,9 @@ function applyChunks(
           /^(i|you|he|she|it|we|they)$/.test(input[cursor]))
       ) {
         const [rest] = analyzeEnglish(
-          sentence.slice(tokens[cursor].index),
+          limit === input.length
+            ? sentence.slice(tokens[cursor].index)
+            : slice(cursor, limit) + ".",
           analysis.framework,
         );
         if (rest) {
