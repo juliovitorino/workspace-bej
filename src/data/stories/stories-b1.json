@@ -1,6 +1,139 @@
 {
   "stories": [
     {
+      "id": "712b03d7-8b9e-48d7-8152-03c777df8ee6",
+      "englishLevel": "B1",
+      "topic": "Music",
+      "titlePt": "Querida, posso te abraçar?",
+      "titleEn": "Baby Can I Hold You",
+      "titleEs": "Cariño, ¿puedo abrazarte?",
+      "titleFr": "Bébé, puis-je te prendre dans mes bras ?",
+      "hqImage": "",
+      "paragraphs": [
+        {
+          "pt": "\"Desculpe\"\nÉ tudo o que você não consegue dizer\nAnos se passaram e, ainda assim,\nAs palavras não vêm com facilidade\nComo \"desculpe\", como \"desculpe\"",
+          "en": "Sorry\nIs all that you can't say\nYears gone by and still\nWords don't come easily\nLike sorry like sorry",
+          "es": "\"Disculparse\"\nEs todo lo que no logras decir\nHan pasado los años y, aun así,\nLas palabras no llegan con facilidad\nComo \"perdón\", como \"perdón\"",
+          "fr": "« Désolé »\nC’est tout ce que tu n’arrives pas à dire\nLes années ont passé et, pourtant,\nLes mots ne viennent pas facilement\nComme « désolé », comme « désolé »",
+          "intentions": [],
+          "id": "f23ec26a-c52f-4f2a-a763-7263776d92bf",
+          "mp3": {
+            "en-US": {
+              "cedar": "",
+              "marin": ""
+            }
+          },
+          "hashmp3": {
+            "en-US": {
+              "cedar": "",
+              "marin": ""
+            }
+          }
+        },
+        {
+          "pt": "\"Perdoe-me\"\nÉ tudo o que você não consegue dizer\nAnos se passaram e, ainda assim,\nAs palavras não vêm com facilidade\nComo um \"perdoe-me\", \"perdoe-me\"",
+          "en": "Forgive me\nIs all that you can't say\nYears gone by and still\nWords don't come easily\nLike forgive me forgive me",
+          "es": "«Perdóname»\nes todo lo que no logras decir.\nHan pasado los años y, aun así,\nlas palabras no surgen con facilidad;\ncomo un «perdóname», un «perdóname».",
+          "fr": "« Pardonne-moi »\nC’est tout ce que tu ne parviens pas à dire\nLes années ont passé et, pourtant,\nLes mots ne viennent pas facilement\nComme un « pardonne-moi, pardonne-moi »",
+          "intentions": [],
+          "id": "58372ee9-4d88-475a-823e-cbcc092d210c",
+          "mp3": {
+            "en-US": {
+              "cedar": "",
+              "marin": ""
+            }
+          },
+          "hashmp3": {
+            "en-US": {
+              "cedar": "",
+              "marin": ""
+            }
+          }
+        },
+        {
+          "pt": "Mas você pode dizer, meu bem\nMeu bem, posso te abraçar esta noite?\nTalvez, se eu tivesse te dito as palavras certas\nNo momento certo, você seria minha",
+          "en": "But you can say baby\nBaby can I hold you tonight\nmaybe if I'd told you the right words\nAt the right time you'd be mine",
+          "es": "Pero puedes decir: «Cariño...»\nCariño, ¿puedo abrazarte esta noche?\nQuizás, si te hubiera dicho las palabras adecuadas\nen el momento oportuno, serías mía.",
+          "fr": "Mais tu peux dire, mon amour,\nMon amour, puis-je te serrer dans mes bras ce soir ?\nPeut-être que si je t'avais dit les mots qu'il fallait,\nAu bon moment, tu serais à moi.",
+          "intentions": [],
+          "id": "57637348-d549-4b71-9db1-4de913573532",
+          "mp3": {
+            "en-US": {
+              "cedar": "",
+              "marin": ""
+            }
+          },
+          "hashmp3": {
+            "en-US": {
+              "cedar": "",
+              "marin": ""
+            }
+          }
+        },
+        {
+          "pt": "\"Eu te amo\"\nÉ tudo o que você não consegue dizer\nAnos se passaram e, ainda assim,\nAs palavras não vêm com facilidade\nComo um \"eu te amo\", \"eu te amo\"",
+          "en": "I love you\nIs all that you can't say\nYears gone by and still\nWords don't come easily\nLike I love you I love you",
+          "es": "«Te amo»\nes todo lo que no logras decir.\nHan pasado los años y, aun así,\nlas palabras no salen con facilidad;\ncomo un «te amo», un «te amo».",
+          "fr": "« Je t'aime »\nC'est tout ce que tu ne parviens pas à dire\nLes années ont passé, et pourtant\nLes mots ne viennent pas facilement\nComme « je t'aime », « je t'aime »",
+          "intentions": [],
+          "id": "e024d878-7bf1-4a8e-a25d-14be963beb61",
+          "mp3": {
+            "en-US": {
+              "cedar": "",
+              "marin": ""
+            }
+          },
+          "hashmp3": {
+            "en-US": {
+              "cedar": "",
+              "marin": ""
+            }
+          }
+        },
+        {
+          "pt": "Mas você pode dizer, querida\nQuerida, posso te abraçar esta noite?\nTalvez, se eu tivesse te dito as palavras certas\nno momento certo, você seria minha",
+          "en": "But you can say baby\nBaby can I hold you tonight\nMaybe if I'd told you the right words\nat the right time you'd be mine",
+          "es": "Pero puedes decirme, cariño:\n«Cariño, ¿puedo abrazarte esta noche?»\nQuizás, si te hubiera dicho las palabras adecuadas\nen el momento oportuno, serías mía.",
+          "fr": "Mais tu peux dire, mon amour…\nMon amour, puis-je te serrer dans mes bras ce soir ?\nPeut-être que si je t’avais dit les bons mots\nau bon moment, tu serais à moi.",
+          "intentions": [],
+          "id": "f0c24382-ef8b-4377-88c8-b669ed987548",
+          "mp3": {
+            "en-US": {
+              "cedar": "",
+              "marin": ""
+            }
+          },
+          "hashmp3": {
+            "en-US": {
+              "cedar": "",
+              "marin": ""
+            }
+          }
+        },
+        {
+          "pt": "Amor, posso te abraçar esta noite?\nTalvez, se eu tivesse te dito as palavras certas\nno momento certo, você seria minha\nVocê seria minha\nVocê seria minha...",
+          "en": "Baby can I hold you tonight\nMaybe if I'd told you the right words\nat the right time you'd be mine\nYou'd be mine\nYou'd be mine....",
+          "es": "Cariño, ¿puedo abrazarte esta noche?\nQuizás, si te hubiera dicho las palabras adecuadas\nen el momento oportuno, serías mía.\nSerías mía.\nSerías mía...",
+          "fr": "Bébé, est-ce que je peux te serrer dans mes bras ce soir ?\nPeut-être que si je t'avais dit les bons mots\nau bon moment, tu serais à moi\nTu serais à moi\nTu serais à moi...",
+          "intentions": [],
+          "id": "a406d135-0b9e-403d-84c8-5f6bd0f0547b",
+          "mp3": {
+            "en-US": {
+              "cedar": "",
+              "marin": ""
+            }
+          },
+          "hashmp3": {
+            "en-US": {
+              "cedar": "",
+              "marin": ""
+            }
+          }
+        }
+      ],
+      "intentionsUsed": []
+    },
+    {
       "id": "b1-daily-life-90deb595-3de4-46e2-bbfe-90d9ca5d7463",
       "englishLevel": "B1",
       "topic": "daily-life",
