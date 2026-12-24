@@ -1,3 +1,4 @@
+import { SmallTalkIcon } from "../features/small-talk/SmallTalkIcon";
 import { StoryTeleprompter } from "./StoryTeleprompter";
 import { speakStudyAudio, cancelStudyAudio } from "../features/study/studyAudio";
 import { t, languageName as localizedLanguageName } from "../i18n";
@@ -146,6 +147,18 @@ function shuffle<T>(items: T[]): T[] {
   return result;
 }
 
+const fontKey = "bej.interpretation.storyFontPx";
+const storyButtonStyle = { borderRadius: "999px", width: "3.5rem", minWidth: "3.5rem", height: "3rem", minHeight: "3rem", padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center" } as const;
+
+function readStoryFont() {
+  try {
+    const size = Number(localStorage.getItem(fontKey));
+    return Number.isFinite(size) && size >= 14 && size <= 42 ? size : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function InterpretationPanel({
   language = "en-US",
   sourceLanguage = "pt-BR",
@@ -209,6 +222,16 @@ export function InterpretationPanel({
   const [selectedIntentions, setSelectedIntentions] = useState<
     MentalIntention[]
   >([]);
+  const firstParagraph = useRef<HTMLParagraphElement>(null);
+  const [storyFont, setStoryFont] = useState(readStoryFont);
+  function adjustStoryFont(delta: number) {
+    const paragraph = firstParagraph.current;
+    const initial = paragraph ? parseFloat(getComputedStyle(paragraph).fontSize) : 16;
+    const size = Math.min(42, Math.max(14, Math.round(storyFont ?? initial) + delta));
+    setStoryFont(size);
+    try { localStorage.setItem(fontKey, String(size)); }
+    catch { /* Keep the in-memory setting when storage is unavailable. */ }
+  }
   const [showTarget, setShowTarget] = useState(false);
   const [storyPresentationOpen, setStoryPresentationOpen] = useState(false);
   const [storyPresentationShuffle, setStoryPresentationShuffle] = useState(false);
@@ -2080,15 +2103,27 @@ export function InterpretationPanel({
                 </button>
               )}
 
+              <button type="button" className="secondary-button" style={storyButtonStyle}
+                onClick={() => adjustStoryFont(-2)} disabled={storyFont === 14}
+                title="Diminuir fonte da história" aria-label="Diminuir fonte da história">
+                <SmallTalkIcon name="font-decrease" />
+              </button>
+              <button type="button" className="secondary-button" style={storyButtonStyle}
+                onClick={() => adjustStoryFont(2)} disabled={storyFont === 42}
+                title="Aumentar fonte da história" aria-label="Aumentar fonte da história">
+                <SmallTalkIcon name="font-increase" />
+              </button>
               {showTarget && (
                 <button
                   type="button"
                   className="secondary-button"
+                  style={storyButtonStyle}
+                  aria-label={speaking ? t("common.playing") : t("stories.listenToTheFullStoryInTargetlanguage", { targetLanguage: languageName })}
                   onClick={handleSpeakStory}
                   disabled={speaking}
                   title={t("stories.listenToTheFullStoryInTargetlanguage", { targetLanguage: (languageName) })}
                 >
-                  {speaking ? "🔊 " + t("common.playing") : "🔊 " + t("common.listenInTargetlanguage", { targetLanguage: (languageName) })}
+                  <SmallTalkIcon name="volume" />
                 </button>
               )}
 
@@ -2122,7 +2157,7 @@ export function InterpretationPanel({
                 className="interpretation-paragraph"
                 key={`${index}-${paragraph.sourceText}`}
               >
-                <p lang={sourceLanguage} className="interpretation-pt">
+                <p ref={index === 0 ? firstParagraph : undefined} style={{ fontSize: storyFont }} lang={sourceLanguage} className="interpretation-pt">
                   {renderHighlightedText(
                     paragraph.sourceText,
                     paragraph.sourceIntentions
@@ -2190,7 +2225,7 @@ export function InterpretationPanel({
                     <p
                       lang={language}
                       className="english interpretation-en"
-                      style={{ width: "100%", marginBottom: 0 }}
+                      style={{ width: "100%", marginBottom: 0, fontSize: storyFont }}
                     >
                       {renderHighlightedText(
                         paragraph.text,
@@ -2246,7 +2281,7 @@ export function InterpretationPanel({
                           flexShrink: 0
                         }}
                       >
-                        <span aria-hidden="true">🔊</span>
+                        <SmallTalkIcon name="volume" />
                       </button>
 
                     <button type="button" className="secondary-button"
