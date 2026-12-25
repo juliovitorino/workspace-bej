@@ -314,15 +314,7 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
     if (!current || editing) return;
     // Stop current speech/timers before opening. Closing does not resume the
     // exercise automatically, preserving the current question and repetition.
-    if (!paused && phase === 'thinking' && thinkingDeadline.current !== null) {
-      const remaining = Math.max(0, thinkingDeadline.current - Date.now());
-      thinkingRemainingRef.current = remaining;
-      setThinkingRemainingMs(remaining);
-      resumeThinking.current = true;
-    }
-    stopAudio();
-    setPaused(true);
-    setPhase('paused');
+    pauseWalking();
     setPresentationStartIndex(index);
     setPresentation(presentationItemAt(index));
   }
@@ -336,6 +328,8 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
     url.searchParams.set('tl', 'pt');
     url.searchParams.set('text', text);
     url.searchParams.set('op', 'translate');
+    // Freeze the current exercise before leaving; returning never auto-resumes it.
+    pauseWalking();
     // Synchronous user gesture keeps Safari's new-tab permission intact.
     window.open(url.toString(), '_blank', 'noopener,noreferrer');
   }
@@ -355,17 +349,26 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
   }
   function restart() { clearThinkingCountdown(); setEditing(false); skipped.current = 0; completionAnnounced.current = false; stopAudio(); setStarted(false); setPaused(false); setIndex(0); setRepetition(0); setCompleted(0); setError(''); setPhase('idle'); }
   function skip() { if (editing) return; clearThinkingCountdown(); skipped.current += 1; stopAudio(); setRepetition(0); setCompleted(v => v + 1); if (index === items.length - 1) setPhase('complete'); else setIndex(v => v + 1); }
-  function togglePause() {
-    if (editing) return;
-    if (!paused && phase === 'thinking' && thinkingDeadline.current !== null) {
+  function pauseWalking() {
+    if (paused) return;
+    if (phase === 'thinking' && thinkingDeadline.current !== null) {
       const remaining = Math.max(0, thinkingDeadline.current - Date.now());
       thinkingRemainingRef.current = remaining;
       setThinkingRemainingMs(remaining);
       resumeThinking.current = true;
     }
     stopAudio();
-    setPaused(value => !value);
+    setPaused(true);
     setPhase('paused');
+  }
+  function togglePause() {
+    if (editing) return;
+    if (paused) {
+      stopAudio();
+      setPaused(false);
+    } else {
+      pauseWalking();
+    }
     setCopyMessage('');
   }
   const remainingSeconds = Math.ceil((thinkingRemainingMs ?? 0) / 1000);
@@ -405,19 +408,19 @@ export function SmallTalkWalking({ items, questionNumbers, topicTitles, settings
           <text x="16" y="21" textAnchor="middle" fill="currentColor" fontSize="14" fontWeight="bold">{settings.repeatCount}</text>
         </svg>
       </button>
-      {!answerVisible && <>
       <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={togglePause} disabled={editing} aria-label={paused ? 'Continuar' : 'Pausar'} title={paused ? 'Continuar' : 'Pausar'}><SmallTalkIcon name={paused ? 'play' : 'pause'}/></button>
+      {!answerVisible && <>
       <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={skip} disabled={editing} aria-label="Pular pergunta" title="Pular pergunta"><SmallTalkIcon name="skip"/></button>
       <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={restart} disabled={editing} aria-label="Recomeçar" title="Recomeçar"><SmallTalkIcon name="restart"/></button>
       <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={() => { void copyQuestion(); }} aria-label="Copiar pergunta atual" title="Copiar pergunta atual"><SmallTalkIcon name="copy"/></button>
       {paused && <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={openAnswerEditor} disabled={editing} aria-label="Editar resposta atual" title="Editar resposta atual"><SmallTalkIcon name="edit"/></button>}
       <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={openPresentation} disabled={editing} aria-label="Apresentar pergunta e resposta em tela ampliada" title="Apresentar pergunta e resposta"><SmallTalkIcon name="presentation"/></button>
-      <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={openGoogleTranslate} aria-label="Traduzir pergunta e resposta no Google Tradutor" title="Abrir Google Tradutor"><SmallTalkIcon name="translate"/></button>
       </>}
       {answerVisible && <>
         <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={() => setAnswerFontSize(value => Math.max(14, value - 2))} disabled={answerFontSize <= 14} aria-label="Diminuir fonte da resposta" title="Diminuir fonte da resposta"><SmallTalkIcon name="font-decrease"/></button>
         <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={() => setAnswerFontSize(value => Math.min(42, value + 2))} disabled={answerFontSize >= 42} aria-label="Aumentar fonte da resposta" title="Aumentar fonte da resposta"><SmallTalkIcon name="font-increase"/></button>
       </>}
+      <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={openGoogleTranslate} aria-label="Traduzir pergunta e resposta no Google Tradutor" title="Abrir Google Tradutor"><SmallTalkIcon name="translate"/></button>
       <button type="button" className="secondary-button small-talk-walk-icon-button" onClick={() => { if (!current || !hasOriginal) return; setAnswerReveal(previous => ({ id: current.id, visible: !previous.visible })); }} disabled={!hasOriginal} aria-pressed={answerVisible} aria-controls="small-talk-walk-revealed-answer" aria-label={answerVisible ? "Ocultar resposta cadastrada" : "Mostrar resposta cadastrada"} title={!hasOriginal ? "Sem resposta cadastrada" : answerVisible ? "Ocultar resposta" : "Mostrar resposta"}><SmallTalkIcon name={answerVisible ? "eye-off" : "eye"}/></button>
     </div>}
     {answerVisible && revealedAnswer && <div ref={expandedAnswerRef} id="small-talk-walk-revealed-answer" className="small-talk-walk-revealed-answer" aria-label="Minha resposta cadastrada"><strong>Minha resposta</strong><p style={{ fontSize: `${answerFontSize}px` }}>{revealedAnswer}</p></div>}

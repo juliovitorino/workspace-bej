@@ -1,0 +1,260 @@
+{
+  "schemaVersion": "1.0.0",
+  "module": "small-talk",
+  "locale": "en-US",
+  "topicId": "christmas",
+  "title": "Christmas, Jesus, and My Catholic Faith",
+  "description": "From Christmas Eve in Brazil to the meaning of the birth of Jesus.",
+  "items": [
+    {
+      "id": "c9dd10cf-c6b3-4f3e-bfcd-0198631d8303",
+      "type": "question-answer",
+      "order": 1,
+      "enabled": true,
+      "level": "B1",
+      "question": {
+        "text": "What's Christmas like where you live?",
+        "audio": null
+      },
+      "answer": {
+        "text": "Here in Brazil, Christmas comes in the middle of summer. So when I see a Christmas movie with snow and people wearing sweaters, I always smile. For us, it's more like trying to find a seat close to the fan at Christmas dinner!",
+        "audio": null
+      },
+      "context": null,
+      "followUps": [],
+      "linkedIntentionIds": [],
+      "tags": [],
+      "source": {
+        "document": "BEJ catalog: public/small-talk/en-US/topics/christmas.json",
+        "section": "Christmas, Jesus, and My Catholic Faith",
+        "paragraphIndex": 1
+      },
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "3eb0aae0-66cd-409e-a892-4b183e2a7f7f",
+      "type": "question-answer",
+      "order": 2,
+      "enabled": true,
+      "level": "B1",
+      "question": {
+        "text": "What makes it feel like Christmas to you?",
+        "audio": null
+      },
+      "answer": {
+        "text": "For me, it's seeing a Nativity scene. We call it a presépio in Portuguese. I can walk past a hundred Christmas lights, but when I see Mary and Joseph looking down at baby Jesus, I want to stop for a minute and take it all in.",
+        "audio": null
+      },
+      "context": null,
+      "followUps": [],
+      "linkedIntentionIds": [],
+      "tags": [],
+      "source": {
+        "document": "BEJ catalog: public/small-talk/en-US/topics/christmas.json",
+        "section": "Christmas, Jesus, and My Catholic Faith",
+        "paragraphIndex": 2
+      },
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "343397c5-6a03-492f-bcce-134487079739",
+      "type": "question-answer",
+      "order": 3,
+      "enabled": true,
+      "level": "B1",
+      "question": {
+        "text": "Who would you love to spend Christmas Eve with, and why?",
+        "audio": null
+      },
+      "answer": {
+        "text": "I'd love to sit down with my son and have a long talk over dinner. He's an adult now, and I'd love to hear what this past year was like for him. You know, the kind of conversation you have when everyone's finished eating but nobody wants to leave the table.",
+        "audio": null
+      },
+      "context": null,
+      "followUps": [],
+      "linkedIntentionIds": [],
+      "tags": [],
+      "source": {
+        "document": "BEJ catalog: public/small-talk/en-US/topics/christmas.json",
+        "section": "Christmas, Jesus, and My Catholic Faith",
+        "paragraphIndex": 3
+      },
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "426516a5-d1a3-4b13-821d-8c2d19a1c595",
+      "type": "question-answer",
+      "order": 4,
+      "enabled": true,
+      "level": "B1",
+      "question": {
+        "text": "What holiday tradition would you like someone from another country to experience?",
+        "audio": null
+      },
+      "answer": {
+        "text": "I'd love to take them to Midnight Mass on Christmas Eve. In Brazil, we call it Missa do Galo. One of my favorite parts of the Christmas Gospel is when the angel tells the shepherds not to be afraid. I think a lot of us could use those words at the end of a long year.",
+        "audio": null
+      },
+      "context": null,
+      "followUps": [],
+      "linkedIntentionIds": [],
+      "tags": [],
+      "source": {
+        "document": "BEJ catalog: public/small-talk/en-US/topics/christmas.json",
+        "section": "Christmas, Jesus, and My Catholic Faith",
+        "paragraphIndex": 4
+      },
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "60a85b1f-63b5-4f8a-afcf-8d80f9312dde",
+      "type": "question-answer",
+      "order": 5,
+      "enabled": true,
+      "level": "B2",
+      "question": {
+        "text": "What does Christmas mean to you personally?",
+        "audio": null
+      },
+      "answer": {
+        "text": "Well, I'm Catholic, and for me, Christmas is about the birth of Jesus. What really gets me is that God chose to come into the world as a baby. He needed someone to hold Him, feed Him, and keep Him warm. That's how close God wanted to be to us.",
+        "audio": null
+      },
+      "context": null,
+      "followUps": [],
+      "linkedIntentionIds": [],
+      "tags": [],
+      "source": {
+        "document": "BEJ catalog: public/small-talk/en-US/topics/christmas.json",
+        "section": "Christmas, Jesus, and My Catholic Faith",
+        "paragraphIndex": 5
+      },
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "4cf022ef-0ff5-40f5-9c0a-abf0bc709de7",
+      "type": "question-answer",
+      "order": 6,
+      "enabled": true,
+      "level": "B2",
+      "question": {
+        "text": "When you think of Jesus, what comes to mind?",
+        "audio": null
+      },
+      "answer": {
+        "text": "I think of the way He stopped for people. There's a story in the Gospel about a blind man named Bartimaeus who kept calling out to Jesus. People told him to be quiet, but Jesus stopped and asked him what he wanted. That makes me wonder how often I'm too busy to really listen to someone.",
+        "audio": null
+      },
+      "context": null,
+      "followUps": [],
+      "linkedIntentionIds": [],
+      "tags": [],
+      "source": {
+        "document": "BEJ catalog: public/small-talk/en-US/topics/christmas.json",
+        "section": "Christmas, Jesus, and My Catholic Faith",
+        "paragraphIndex": 6
+      },
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "1d1104ab-c230-4c53-898e-06f1287b57ae",
+      "type": "question-answer",
+      "order": 7,
+      "enabled": true,
+      "level": "B2",
+      "question": {
+        "text": "What part of the Christmas story are you most curious about?",
+        "audio": null
+      },
+      "answer": {
+        "text": "I wonder what was going through Joseph's mind that night. As a father, I can imagine wanting to give your child the best of everything. And there he was, with a manger for a crib. I'd love to know what he said to Mary when they finally had a quiet moment together.",
+        "audio": null
+      },
+      "context": null,
+      "followUps": [],
+      "linkedIntentionIds": [],
+      "tags": [],
+      "source": {
+        "document": "BEJ catalog: public/small-talk/en-US/topics/christmas.json",
+        "section": "Christmas, Jesus, and My Catholic Faith",
+        "paragraphIndex": 7
+      },
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "a1379474-fbd3-4615-a72f-439ab92a3f19",
+      "type": "question-answer",
+      "order": 8,
+      "enabled": true,
+      "level": "B2",
+      "question": {
+        "text": "What helps you find peace when life gets busy?",
+        "audio": null
+      },
+      "answer": {
+        "text": "Sometimes, when I'm out for a walk at night, I like to talk to Jesus in my own words. I tell Him what's been on my mind. And if I can't find the words, a simple prayer like “Lord, be my strength today” is enough to get me started.",
+        "audio": null
+      },
+      "context": null,
+      "followUps": [],
+      "linkedIntentionIds": [],
+      "tags": [],
+      "source": {
+        "document": "BEJ catalog: public/small-talk/en-US/topics/christmas.json",
+        "section": "Christmas, Jesus, and My Catholic Faith",
+        "paragraphIndex": 8
+      },
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "de820b32-89e5-4841-921f-b58c2ca2f2a4",
+      "type": "question-answer",
+      "order": 9,
+      "enabled": true,
+      "level": "B2",
+      "question": {
+        "text": "How could you make Christmas a little easier for someone who's having a hard time?",
+        "audio": null
+      },
+      "answer": {
+        "text": "I'd start by thinking about someone who's spending Christmas alone. It's easy to send a quick “Merry Christmas” and move on. I'd like to pick up the phone and ask, “Hey, how are you really doing?” And then give them all the time they need to answer.",
+        "audio": null
+      },
+      "context": null,
+      "followUps": [],
+      "linkedIntentionIds": [],
+      "tags": [],
+      "source": {
+        "document": "BEJ catalog: public/small-talk/en-US/topics/christmas.json",
+        "section": "Christmas, Jesus, and My Catholic Faith",
+        "paragraphIndex": 9
+      },
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "52b4e4de-81dc-4dd9-9c10-dc2bb546fc72",
+      "type": "question-answer",
+      "order": 10,
+      "enabled": true,
+      "level": "B2",
+      "question": {
+        "text": "What's one thing you'd like to carry with you into the new year from this Christmas?",
+        "audio": null
+      },
+      "answer": {
+        "text": "I'd like to be quicker to forgive. I can spend a lot of time going over an argument in my head, thinking about what I should've said. This Christmas, I want to ask Jesus to help me make the first move, even if all I can say is, “Hey, can we talk?”",
+        "audio": null
+      },
+      "context": null,
+      "followUps": [],
+      "linkedIntentionIds": [],
+      "tags": [],
+      "source": {
+        "document": "BEJ catalog: public/small-talk/en-US/topics/christmas.json",
+        "section": "Christmas, Jesus, and My Catholic Faith",
+        "paragraphIndex": 10
+      },
+      "reviewStatus": "pending"
+    }
+  ]
+}

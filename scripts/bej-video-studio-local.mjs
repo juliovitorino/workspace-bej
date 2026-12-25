@@ -1,3 +1,4 @@
+import {trackObject,trackingPython} from "./bej-tracking.mjs";
 import {slideFields,slideFilters} from "./bej-slide.mjs";
 import {editorCaptions} from "./bej-editor-captions.mjs";
 import {validateQuestionBoxes,questionBoxCanvasRect} from "./bej-question-boxes.mjs";
@@ -12,6 +13,7 @@ import {transitionRanges,linkedClips,linkedSpans,linkedFields,transition,transit
 import {transitionArgs,clipFilters} from "./bej-transition-render.mjs";
 import {validateMotion,validateZooms} from "./bej-motion.mjs";
 import {motionFilter} from "./bej-motion-filter.mjs";
+import {captionWordPlan,highlightFields} from "./bej-word-timing.mjs";
 import {captionRows} from "./bej-caption-layout.mjs";
 import {validateFinalMarks,projectFinalMarks,validateSilenceReview,silencePlan,union} from "./bej-silence-plan.mjs";
 import {prepareEditor} from "./bej-final-editor.mjs";
@@ -454,7 +456,7 @@ async function renderIntermediates(x){
  const look={
   recording:renderEffects(visualEffects,"recording"),
   media:renderEffects(visualEffects,"media"),
-  frame:renderEffects(visualEffects,"frame")
+  frame:renderEffects(visualEffects,"frame",format==="16:9")
  };
  const transitionClips=validateTransitionClips(x.transitionClips,duration);
  const project={correctedSubtitles:cues,imageOverlays:overlays,textOverlays,transitionClips};
@@ -496,18 +498,22 @@ async function renderIntermediates(x){
  const options=[...safeCaptionArgs(id,subtitleSafeArea),...traditionalBrollCaptionArgs(overlays)];
  if(x.visual&&!cues.length)options.push("--allow-empty-cues");
  const layout=options.includes("--safe-bottom-percent")?cues.map(c=>captionRows(c,subtitleSafeArea)):null;
+ const wordPlan=captionWordPlan(cues);
+ if(wordPlan&&id.startsWith("video-"))options.push("--wide-captions");
  const fades=cues.map(c=>elementSpans(c,duration));
  const captions=await cache.stage("captions",captionLabel,{
-  version:1,tool:await cache.hash(join(root,tool)),script:await cache.hash(scriptFile),cues,options,layout,fades,
+  version:1,tool:await cache.hash(join(root,tool)),script:await cache.hash(scriptFile),cues,options,layout,fades,wordPlan,
   pattern:pattern?.trim()?[pattern.trim(),patternStart,patternDuration]:null,algorithm:String(addUsagePatternOverlay)
  },ass,async tmp=>{
   const plan=tmp+".layout.json";
   try{
    writeFileSync(plan+".fades",JSON.stringify(fades));
+   if(wordPlan)writeFileSync(plan+".words",JSON.stringify(wordPlan));
    if(layout)writeFileSync(plan,JSON.stringify(layout));
    await run(python,[tool,preview,"--output",tmp,"--script",scriptFile,"--cues-input",corrections,...options,"--caption-fades",plan+".fades",
+    ...(wordPlan?["--caption-words",plan+".words"]:[]),
     ...(layout?["--caption-layout",plan]:[])],captionLabel);
-  }finally{rmSync(plan+".fades",{force:true});if(layout)rmSync(plan,{force:true});}
+  }finally{if(wordPlan)rmSync(plan+".words",{force:true});rmSync(plan+".fades",{force:true});if(layout)rmSync(plan,{force:true});}
   if(pattern?.trim())addUsagePatternOverlay(tmp,pattern.trim(),patternStart,patternDuration);
  },file=>{
   if(!readFileSync(file,"utf8").includes("[Events]"))throw Error("Arquivo de legendas ASS inválido.");
@@ -558,7 +564,7 @@ async function renderIntermediates(x){
    const args=await imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions,duration,look);
    const estimate=x.imported&&format==="9:16";
    const start=Date.now();
-   await run("ffmpeg",[...args,"-t",String(duration),tmp],composition,estimate?describeEstimate("Renderização com legendas revisadas",duration):undefined,cache,duration);
+   await withReviewGraph([...args,"-t",String(duration),tmp],argv=>run("ffmpeg",argv,composition,estimate?describeEstimate("Renderização com legendas revisadas",duration):undefined,cache,duration));
    if(estimate)recordStage("Renderização com legendas revisadas",Date.now()-start,duration);
   }
  },assertVideoStream);
@@ -1100,12 +1106,34 @@ const server=createServer(async(req,res)=>{
    return;
   }
  }
- if(req.method!=="POST"||!["/clear-silences","/transition-preview","/analyze-silences","/prepare-original-editor","/prepare-final-editor","/clear-render-cache","/transcribe-original","/generate","/review-cuts","/render-subtitles","/save-subtitles","/render-imported-subtitles","/render-visual","/prepare-imported-preview","/render-final-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
+ if(req.method!=="POST"||!["/track-object","/clear-silences","/transition-preview","/analyze-silences","/prepare-original-editor","/prepare-final-editor","/clear-render-cache","/transcribe-original","/generate","/review-cuts","/render-subtitles","/save-subtitles","/render-imported-subtitles","/render-visual","/prepare-imported-preview","/render-final-cuts"].includes(req.url)||!origin||!allowed.has(origin)){res.writeHead(403);res.end(JSON.stringify({error:"Origem não autorizada."}));return;}
  if(busy){res.writeHead(409);res.end(JSON.stringify({error:"Já existe uma renderização em andamento."}));return;}
  let body="";for await(const chunk of req){body+=chunk;if(body.length>1024*1024){res.writeHead(413);res.end();return;}}
  let data;try{data=JSON.parse(body);}catch{res.writeHead(400);res.end(JSON.stringify({error:"Roteiro inválido."}));return;}
  if(!intentionFolder.test(data.intentionId||"")){res.writeHead(400);res.end(JSON.stringify({error:"ID da intenção obrigatório ou inválido."}));return;}
  if(busy){res.writeHead(409);res.end(JSON.stringify({error:"Já existe uma renderização em andamento."}));return;}
+ if(req.url==="/track-object"){
+  const controller=new AbortController();
+  res.once("close",()=>{if(!res.writableEnded)controller.abort();});
+  const stream=data.stream===true;
+  if(stream)res.setHeader("Content-Type","application/x-ndjson; charset=utf-8");
+  const onProgress=stream?(done,total)=>{
+   if(!res.destroyed)res.write(JSON.stringify({type:"progress",done,total})+"\n");
+  }:undefined;
+  busy=true;
+  try{
+   const paths=productionPaths(data.intentionId);
+   const result=await trackObject({paths,cache:new RenderCache(paths.work,false,log),data,
+     python:trackingPython(root,python),signal:controller.signal,onProgress});
+   if(!res.destroyed)res.end(JSON.stringify({ok:true,...result})+"\n");
+  }catch(error){
+   if(!res.destroyed){
+    if(!res.headersSent)res.writeHead(422);
+    res.end(JSON.stringify({ok:false,error:error.message})+"\n");
+   }
+  }finally{busy=false;}
+  return;
+ }
  if(req.url==="/transition-preview"){
   const paths=productionPaths(data.intentionId);
   const file=join(paths.work,".pilula-transition-preview.mp4");
@@ -1318,11 +1346,13 @@ const server=createServer(async(req,res)=>{
     if(!value||!Number.isFinite(value.start)||!Number.isFinite(value.end)||value.start<0||value.end<=value.start||typeof value.text!=="string"||!value.text.trim()||value.text.length>500||/[\r\n]/.test(value.text))throw Error("Legenda importada inválida na linha "+(i+1)+".");
     if(value.simultaneousText!==undefined&&(typeof value.simultaneousText!=="string"||value.simultaneousText.length>500||/[\r\n]/.test(value.simultaneousText)))throw Error("Texto simultâneo inválido na linha "+(i+1)+".");
      if(value.position!==undefined&&!["bottom","center","top"].includes(value.position))throw Error("Posição de legenda inválida.");
+     if(value.visible!==undefined&&typeof value.visible!=="boolean")throw Error("Visibilidade de legenda inválida.");
+     if(value.wordHighlight!==undefined&&value.wordHighlight!=="proportional")throw Error("Destaque sincronizado inválido.");
      if(value.reverseStyle!==undefined&&typeof value.reverseStyle!=="boolean")throw Error("Estilo reverso inválido.");
      if(value.reverseBackgroundColor!==undefined&&(typeof value.reverseBackgroundColor!=="string"||!/^#[0-9a-fA-F]{6}$/.test(value.reverseBackgroundColor)))throw Error("Cor reversa inválida.");
      if(value.uppercase!==undefined&&typeof value.uppercase!=="boolean")throw Error("Maiúsculas inválidas.");
      if(value.fontSize!==undefined&&(!Number.isInteger(value.fontSize)||value.fontSize<28||value.fontSize>88))throw Error("Tamanho de fonte inválido.");
-     return {...linkedFields(value),start:value.start,end:value.end,text:value.text.trim(),...(value.simultaneousText?.trim()?{simultaneousText:value.simultaneousText.trim()}:{}),...(value.position?{position:value.position}:{}),...(value.reverseStyle!==undefined?{reverseStyle:value.reverseStyle}:{}),...(value.reverseBackgroundColor?{reverseBackgroundColor:value.reverseBackgroundColor}:{}),...(value.uppercase!==undefined?{uppercase:value.uppercase}:{}),...(value.fontSize!==undefined?{fontSize:value.fontSize}:{})};
+     return {...linkedFields(value),...highlightFields(value),visible:value.visible,wordHighlight:value.wordHighlight,start:value.start,end:value.end,text:value.text.trim(),...(value.simultaneousText?.trim()?{simultaneousText:value.simultaneousText.trim()}:{}),...(value.position?{position:value.position}:{}),...(value.reverseStyle!==undefined?{reverseStyle:value.reverseStyle}:{}),...(value.reverseBackgroundColor?{reverseBackgroundColor:value.reverseBackgroundColor}:{}),...(value.uppercase!==undefined?{uppercase:value.uppercase}:{}),...(value.fontSize!==undefined?{fontSize:value.fontSize}:{})};
    });
    if(corrected.some((cue,i)=>i>0&&cue.start<corrected[i-1].start))throw Error("Legendas importadas fora de ordem.");
    const renderedCues=corrected;
@@ -1392,11 +1422,13 @@ const server=createServer(async(req,res)=>{
     if(!value||typeof value.text!=="string"||!value.text.trim()||value.text.length>500||/[\r\n]/.test(value.text))throw Error("Texto inválido na legenda "+(i+1));
     if(value.simultaneousText!==undefined&&(typeof value.simultaneousText!=="string"||value.simultaneousText.length>500||/[\r\n]/.test(value.simultaneousText)))throw Error("Texto simultâneo inválido na legenda "+(i+1));
      if(value.position!==undefined&&!["bottom","center","top"].includes(value.position))throw Error("Posição de legenda inválida.");
+     if(value.visible!==undefined&&typeof value.visible!=="boolean")throw Error("Visibilidade de legenda inválida.");
+     if(value.wordHighlight!==undefined&&value.wordHighlight!=="proportional")throw Error("Destaque sincronizado inválido.");
      if(value.reverseStyle!==undefined&&typeof value.reverseStyle!=="boolean")throw Error("Estilo reverso inválido.");
      if(value.reverseBackgroundColor!==undefined&&(typeof value.reverseBackgroundColor!=="string"||!/^#[0-9a-fA-F]{6}$/.test(value.reverseBackgroundColor)))throw Error("Cor reversa inválida.");
      if(value.uppercase!==undefined&&typeof value.uppercase!=="boolean")throw Error("Maiúsculas inválidas.");
      if(value.fontSize!==undefined&&(!Number.isInteger(value.fontSize)||value.fontSize<28||value.fontSize>88))throw Error("Tamanho de fonte inválido.");
-     return {...cue,...linkedFields(value),text:value.text.trim(),...(value.simultaneousText?.trim()?{simultaneousText:value.simultaneousText.trim()}:{simultaneousText:undefined}),position:value.position,reverseStyle:value.reverseStyle,reverseBackgroundColor:value.reverseBackgroundColor,uppercase:value.uppercase,fontSize:value.fontSize};
+     return {...cue,...linkedFields(value),...highlightFields(value),visible:value.visible,wordHighlight:value.wordHighlight,text:value.text.trim(),...(value.simultaneousText?.trim()?{simultaneousText:value.simultaneousText.trim()}:{simultaneousText:undefined}),position:value.position,reverseStyle:value.reverseStyle,reverseBackgroundColor:value.reverseBackgroundColor,uppercase:value.uppercase,fontSize:value.fontSize};
    });
    writeFileSync(draftFile,JSON.stringify(corrected,null,2)+"\n","utf-8");
    if(req.url==="/save-subtitles"){res.end(JSON.stringify({ok:true,saved:true}));return;}

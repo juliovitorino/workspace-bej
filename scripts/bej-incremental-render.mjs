@@ -1,3 +1,6 @@
+import {windowEffects} from "./bej-moving-mask.mjs";
+import {renderEffects} from "./bej-effects.mjs";
+import {withReviewGraph} from "./bej-review-cuts.mjs";
 import {readFileSync,writeFileSync,rmSync,statSync} from "node:fs";
 import {join} from "node:path";
 import {spawn} from "node:child_process";
@@ -40,6 +43,9 @@ export async function renderIncrementalComposition({
  for(const window of windows){
   const label="Intermediário 1 · segmento "+(window.index+1)+"/"+windows.length;
   const file=join(folder,".pilula-composition-segment-"+String(window.index).padStart(3,"0")+".mp4");
+  const effects=windowEffects(visualEffects,window).map(({review,...visual})=>visual);
+  const segmentLook=visualEffects.some(c=>c.keyframes?.length)
+    ? {...look,frame:renderEffects(effects,"frame",horizontal)} : look;
   const inputs={
    version:1,sourceHash,format,start:window.start,end:window.end,
    captions:assWindowSignature(captions,window),
@@ -48,16 +54,17 @@ export async function renderIncrementalComposition({
    texts:affectedItems(textOverlays,window),
    media:affectedItems(overlays,window,item=>item.startSeconds,item=>item.startSeconds+item.durationSeconds).map(item=>({item,sha256:mediaHashes[overlays.indexOf(item)]})),
    zooms:affectedItems(zooms,window,item=>item.startSeconds,item=>item.startSeconds+item.durationSeconds),
-   effects:affectedItems(visualEffects,window,item=>item.startSeconds,item=>item.startSeconds+item.durationSeconds),
+   effects,
+   ...(effects.some(c=>c.keyframes?.length)?{trajectoryGraph:segmentLook.frame}:{}),
    transitionClips:affectedItems(transitionClips,window,item=>item.startSeconds,item=>item.startSeconds+item.durationSeconds),
    algorithm:"absolute-ass-timeline-v7",fps,w,h
   };
   await cache.stage("composition-segment-"+window.index,label,inputs,file,async target=>{
    rendered++;
-   const args=await imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions,duration,look,window.start,true);
+   const args=await imageRenderArgs(preview,overlays,id,phraseFile,zooms,transitions,duration,segmentLook,window.start,true);
    // The graph is video-only; no dangling [mix] audio output is created.
    args.push("-an","-t",String(window.end-window.start),"-r",fps,"-fps_mode","cfr",target);
-   await run("ffmpeg",args,label,null,cache,window.end-window.start);
+   await withReviewGraph(args,argv=>run("ffmpeg",argv,label,null,cache,window.end-window.start));
   },async target=>{
    if(!statSync(target).size)throw Error("Segmento vazio: "+label);
   });

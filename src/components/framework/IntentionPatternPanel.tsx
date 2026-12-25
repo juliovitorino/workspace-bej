@@ -1,5 +1,4 @@
 import type { inspectIntention } from "./intentionPattern";
-import { describePart } from "./english";
 
 const icons = {
   hit: "🟢",
@@ -43,12 +42,6 @@ export function IntentionPattern({
             ))}
           </dl>
         </>
-      )}
-      {r.relatedParts.length > 0 && (
-        <div>
-          Blocos gramaticais no trecho ·{" "}
-          {r.relatedParts.map(describePart).join(" → ")}
-        </div>
       )}
     </div>
   );

@@ -1,3 +1,8 @@
+import {defaultStyle,activeWordRange,wordTimings} from "../../scripts/bej-word-timing.mjs";
+import {coveredMask} from "../../scripts/bej-mask-review.mjs";
+import {regionAt} from "../../scripts/bej-region-keyframes.mjs";
+import {editPose,keyCursor} from "../../scripts/bej-keyframe-edit.mjs";
+import {RegionSelector,useMaskPreview,type MaskEditor} from "./RegionMask";
 import {slideAt} from "../../scripts/bej-slide.mjs";
 import {splitPair} from "../../scripts/bej-split.mjs";
 import {GreenKey} from "./GreenKey";
@@ -80,11 +85,55 @@ function Overlay({gain,item,url,time,playing,w,h,panel,alpha,core,mask,paired}:C
   </>;
 }
 
-function Caption({cue,opacity,margin,secondary=false,highlight}:{cue:Cue;opacity:number;margin:number;secondary?:boolean;highlight?:Set<number>}){
+// Each render owns its cursor. A wrapped chunk gets one marker per line.
+function wordMarker(range:ReturnType<typeof activeWordRange>,cue:Cue,highlight?:Set<number>){
+  if(!range)return undefined;
+  const style=cue.highlightStyle??defaultStyle;
+  let offset=0;
+  return (parts:[number,string][])=>{
+    const out:ReactNode[]=[];
+    let active="";
+    function flush(){
+      if(!active)return;
+      out.push(<span key={"active"+out.length} data-active-word="" style={{
+        font:"inherit",color:style.color,WebkitTextStroke:"0",textShadow:"none",
+        fontSize:style.scale+"%",textDecoration:style.kind==="underline"?"underline":undefined,
+        ...(style.kind==="marker"?{
+          backgroundColor:style.background+Math.round(255*style.opacity/100).toString(16).padStart(2,"0"),
+          borderRadius:style.radius,paddingBlock:2
+        }:{})
+      }}>{active}</span>);
+      active="";
+    }
+    parts.forEach(([index,word],j)=>{
+      const from=Math.max(0,range.from-offset);
+      const to=Math.min(word.length,range.to-offset);
+      offset+=word.length;
+      const plain=(value:string)=>{
+        if(value)out.push(!cue.reverseStyle&&highlight?.has(index)?
+          <mark key={out.length} style={{background:"none",color:"#ffd700"}}>{value}</mark>:value);
+      };
+      if(to<=from||from>0)flush();
+      if(j&&!active)out.push(" ");
+      if(to<=from){plain(word);return;}
+      plain(word.slice(0,from));
+      active+=(active?" ":"")+word.slice(from,to);
+      if(to<word.length){flush();plain(word.slice(to));}
+    });
+    flush();
+    return out;
+  };
+}
+
+function Caption({cue,opacity,margin,secondary=false,highlight,range}:{range?:ReturnType<typeof activeWordRange>;cue:Cue;opacity:number;margin:number;secondary?:boolean;highlight?:Set<number>}){
+  const marker=wordMarker(range,cue,highlight);
   const both=!!cue.simultaneousText;
   const bg=secondary?"#ffd700":cue.reverseBackgroundColor??"#000000";
   const text=secondary?cue.simultaneousText:wrapCaption(cue.uppercase?cue.text.toUpperCase():cue.text);
-  const content=secondary||cue.reverseStyle||!highlight?text:text?.split(/(\s+)/).map((word,i)=>
+  let wordIndex=0;
+  const content=marker&&text?text.split("\n").map((line,i)=>
+    <span key={i}>{i>0?"\n":""}{marker(line.split(" ").map(word=>[wordIndex++,word]))}</span>
+  ):secondary||cue.reverseStyle||!highlight?text:text?.split(/(\s+)/).map((word,i)=>
     highlight.has(i/2)?<mark key={i} style={{background:"none",color:"#ffd700"}}>{word}</mark>:word);
   const y=cue.position==="top"?(secondary?410:270):cue.position==="center"?(secondary?1070:both?850:960):
     1920-margin-(secondary?120:both?230:0);
@@ -95,8 +144,8 @@ function Caption({cue,opacity,margin,secondary=false,highlight}:{cue:Cue;opacity
     WebkitTextStroke:cue.reverseStyle?undefined:"8px black"}}>{content}</div>;
 }
 
-export function CompositionPreview({insert,scenePlayer,audioGain=1,duration,children,project,time,playing,enabled,simulateEffects,simulateTransitions,guides,base,horizontal,onToggle}:Clock & {
-  insert?:VideoImageOverlay;scenePlayer?:ReactNode;audioGain?:number;duration:number;onToggle:()=>void;children:ReactNode;project:Partial<VideoProject>;enabled:boolean;simulateEffects:boolean;simulateTransitions:boolean;guides:boolean;base:string;horizontal:boolean;
+export function CompositionPreview({editor,insert,scenePlayer,audioGain=1,duration,children,project,time,playing,enabled,simulateEffects,simulateTransitions,guides,base,horizontal,onToggle}:Clock & {
+  editor?:MaskEditor;insert?:VideoImageOverlay;scenePlayer?:ReactNode;audioGain?:number;duration:number;onToggle:()=>void;children:ReactNode;project:Partial<VideoProject>;enabled:boolean;simulateEffects:boolean;simulateTransitions:boolean;guides:boolean;base:string;horizontal:boolean;
 }){
   const box=useRef<HTMLDivElement>(null);
   const [scale,setScale]=useState(0);
@@ -128,19 +177,30 @@ export function CompositionPreview({insert,scenePlayer,audioGain=1,duration,chil
   const indexed=useMemo(()=>{
     const all=project.correctedSubtitles??[];
     const selected=highlightedWords(all,project.script??"");
-    return all.map((cue,id)=>({cue,highlight:selected.get(id)}));
+    return all.map((cue,id)=>({cue,highlight:selected.get(id),timings:cue.visible!==false&&cue.wordHighlight?wordTimings(cue):undefined}));
   },[project.correctedSubtitles,project.script]);
-  const cues=enabled&&!hide?indexed.filter(({cue})=>alpha(cue)>0):[];
+  const cues=enabled&&!hide?indexed.filter(({cue})=>cue.visible!==false&&alpha(cue)>0):[];
   const area=project.subtitleSafeArea;
   const safe=!horizontal&&area&&area.preset!=="legacy"?area:undefined;
   const margins=safeMargins(safe);
   const bottom=horizontal?10:area?.bottomPercent??28;
   const margin=horizontal||!area||area.preset==="legacy"?245:Math.round(19.2*bottom);
   const effects=!insert&&enabled&&simulateEffects?project.visualEffects:undefined;
+  const poses=effects?.map(coveredMask).map(c=>{
+    if(!c.region||!c.keyframes?.length)return c;
+    if(playing)return {...c,region:regionAt(c.region,c.keyframes,time-c.startSeconds)};
+    const pose=editPose(c,time);
+    // Show an anchor exactly at the exclusive out point while editing.
+    if(keyCursor(c,time).current?.time===c.durationSeconds)
+      return {...pose,durationSeconds:c.durationSeconds+.001};
+    return pose;
+  });
+  const mask=useMaskPreview(poses,time,horizontal);
   const start=project.usagePatternStart??0;
   return <div className="fc-monitor" ref={box} onClick={onToggle}>
     <div className="fc-stage" style={{width:w,height:h,transform:"translate(-50%,-50%) scale("+scale+")"}}>
-      <div data-effect-scope="frame" style={{position:"absolute",inset:0,filter:previewEffects(effects,"frame",time)}}>
+      {mask.defs}
+      <div data-effect-scope="frame" style={{position:"absolute",inset:0,filter:[previewEffects(effects,"frame",time),mask.filter].filter(Boolean).join(" ")||undefined}}>
       <div data-effect-scope="media" style={{position:"absolute",inset:0,filter:previewEffects(effects,"media",time)}}>
       <div className="fc-presenter" data-effect-scope="recording" style={{...presenter,translate:push.x||push.y?push.x+"px "+push.y+"px":undefined,filter:previewEffects(effects,"recording",time),overflow:"hidden",background:"black"}} data-split={split>=0}>
         <div style={{width:"100%",height:"100%",transform:camera?"scale("+camera.scale+")":undefined,
@@ -160,16 +220,18 @@ export function CompositionPreview({insert,scenePlayer,audioGain=1,duration,chil
           panel={pair&&rear?pair.rear:pair&&face?pair.face:panelLayout(horizontal,item.layout==="split"?item:undefined).media}/></div>;})}
       </div>
       {!insert&&enabled&&<div className="fc-ass" style={{left:(w-1080*h/1920)/2,transform:"scale("+h/1920+")"}}>
-        {safe?cues.flatMap(({cue,highlight},i)=>captionRows(cue,safe).map(({x,y,parts,size,secondary},line)=>{
+        {safe?cues.flatMap(({cue,highlight,timings},i)=>{
+          const marker=wordMarker(activeWordRange(cue,timings,time),cue,highlight);
+          return captionRows(cue,safe).map(({x,y,parts,size,secondary},line)=>{
           const bg=secondary?"#ffd700":cue.reverseBackgroundColor??"#000000";
           return <div className="fc-caption" key={i+"-"+line} style={{opacity:alpha(cue),left:x,top:y,transform:"translate(-50%,-50%)",
             fontSize:.88*size,color:cue.reverseStyle?contrast(bg):secondary?"#ffd700":"white",
             background:cue.reverseStyle?bg:undefined,padding:cue.reverseStyle?12:0,
             WebkitTextStroke:cue.reverseStyle?undefined:"8px black"}}>
-            {parts.map(([index,word],j)=><span key={j} style={{color:!secondary&&!cue.reverseStyle&&highlight?.has(index)?"#ffd700":undefined}}>{j?" ":""}{word}</span>)}
+            {!secondary&&marker?marker(parts):parts.map(([index,word],j)=><span key={j} style={{color:!secondary&&!cue.reverseStyle&&highlight?.has(index)?"#ffd700":undefined}}>{j?" ":""}{word}</span>)}
           </div>;
-        })):<>
-        {cues.map(({cue,highlight},i)=><Caption opacity={alpha(cue)} key={i} highlight={highlight} cue={cue} margin={margin}/>)}
+        });}):<>
+        {cues.map(({cue,highlight,timings},i)=><Caption range={activeWordRange(cue,timings,time)} opacity={alpha(cue)} key={i} highlight={highlight} cue={cue} margin={margin}/>)}
         {cues.map(({cue},i)=>cue.simultaneousText&&<Caption opacity={alpha(cue)} key={i} cue={cue} margin={margin} secondary/>)}
         </>}
         {project.usagePattern?.trim()&&visible(time,start,start+(project.usagePatternDuration??5))&&
@@ -217,6 +279,9 @@ export function CompositionPreview({insert,scenePlayer,audioGain=1,duration,chil
           style={{position:"absolute",inset:0,background:clipColor(clip),opacity,pointerEvents:"none"}}/>:null;
       })}
       </div>
+      {mask.covers}
+      {editor&&effects&&!playing&&keyCursor(editor.clip,time).inside&&
+        <RegionSelector {...editor}/>}
       {guides&&enabled&&<div className="fc-guides" style={safe?{left:margins.leftPercent+"%",right:margins.rightPercent+"%",top:margins.topPercent+"%",bottom:bottom+"%"}:{bottom:bottom+"%"}}/>}
     </div>
   </div>;
