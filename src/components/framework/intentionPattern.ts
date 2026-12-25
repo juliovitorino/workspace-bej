@@ -364,6 +364,8 @@ const structuralLabels = new Set([
   "[modal verb]",
   "[auxiliary verb]",
   "[to be]",
+  "[been]",
+  "[being]",
   "[not]",
   "[even]",
   "[frequency]",
@@ -474,6 +476,7 @@ function applyChunks(
     const tokens = [...sentence.matchAll(/[\p{L}\d]+(?:['’‐-][\p{L}\d]+)*/gu)];
     const input = tokens.map((t) => normalize(t[0]));
     const spans: Span[] = [];
+    let structural: ReturnType<typeof structuralTokens> | undefined;
     for (let start = 0; start < input.length; start++) {
       let length = candidates.find((c) =>
         c.every((word, k) => input[start + k] === word),
@@ -508,6 +511,21 @@ function applyChunks(
       }
       if (!length) continue;
       const end = start + length;
+      // Keep a complete perfect auxiliary chain visible even in its own
+      // exercise. The catalog rule still validates the target independently.
+      if (length > 1 && input[end - 1] === "been") {
+        structural ??= structuralTokens(analysis.parts);
+        const labels = structural.slice(start, end);
+        if (
+          labels.at(-1) === "[been]" &&
+          labels.includes("[auxiliary verb]") &&
+          labels.every(
+            (label) =>
+              label && structuralLabels.has(label) && label !== "[<Subject>]",
+          )
+        )
+          continue;
+      }
       spans.push({
         start,
         end,
