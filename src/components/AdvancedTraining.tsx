@@ -1,3 +1,4 @@
+import { completedInput } from "./framework/inputBoundary";
 import { FrameworkAnalysis } from "./framework/FrameworkAnalysis";
 import { speakStudyAudio, cancelStudyAudio } from "../features/study/studyAudio";
 import { useTrainingStudy, type TrainingStudyReporter } from "../features/study/useTrainingStudy";
@@ -259,8 +260,11 @@ export function AdvancedTraining({
   const referenceExample = intention.examples?.[currentExampleIndex];
   useEffect(() => { setSelectedExampleIndex(0); }, [intention.id]);
   const [sentenceOne, setSentenceOne] = useState("");
+  const [sentenceOneSnapshot, setSentenceOneSnapshot] = useState("");
   const [sentenceTwo, setSentenceTwo] = useState("");
+  const [sentenceTwoSnapshot, setSentenceTwoSnapshot] = useState("");
   const [combinedSentence, setCombinedSentence] = useState("");
+  const [combinedSentenceSnapshot, setCombinedSentenceSnapshot] = useState("");
   // iOS keyboard dictation may revise spaces asynchronously; let the native
   // textarea retain its DOM value across React renders.
   const sentenceOneRef = useRef<HTMLTextAreaElement>(null);
@@ -269,14 +273,17 @@ export function AdvancedTraining({
   function updateSentenceOne(value: string) {
     if (sentenceOneRef.current) sentenceOneRef.current.value = value;
     setSentenceOne(value);
+    setSentenceOneSnapshot(value);
   }
   function updateSentenceTwo(value: string) {
     if (sentenceTwoRef.current) sentenceTwoRef.current.value = value;
     setSentenceTwo(value);
+    setSentenceTwoSnapshot(value);
   }
   function updateCombinedSentence(value: string) {
     if (combinedSentenceRef.current) combinedSentenceRef.current.value = value;
     setCombinedSentence(value);
+    setCombinedSentenceSnapshot(value);
   }
   const combinedSentenceValidation = useMemo(
     () => validateIntention(combinedSentence, intention),
@@ -1352,11 +1359,13 @@ export function AdvancedTraining({
                 placeholder={t("advancedTraining.createTheFirstSentenceInTargetlanguage", { targetLanguage: (languageName) })}
                 ref={sentenceOneRef}
                 defaultValue=""
-                onBlur={(event) => updateSentenceOne(event.currentTarget.value)}
-                onCompositionEnd={(event) => updateSentenceOne(event.currentTarget.value)}
+                onBlur={(event) => setSentenceOne(event.currentTarget.value)}
+                onCompositionEnd={(event) => setSentenceOne(event.currentTarget.value)}
                 onChange={(event) => {
                   // Update the controlled value before notifying study tracking.
                   setSentenceOne(event.target.value);
+                  const snapshot = completedInput(event.target.value, event.target.selectionStart, event.nativeEvent as InputEvent);
+                  if (snapshot !== undefined) setSentenceOneSnapshot(snapshot);
                   setDraftCopyStatus((current) => ({ ...current, sentenceOne: "idle" }));
                   setEvaluation(null);
     setEvaluationCopyStatus(null);
@@ -1364,7 +1373,7 @@ export function AdvancedTraining({
                   recordStudyActivity();
                 }}
               />
-              {language === "en-US" && <FrameworkAnalysis catalog={catalog} authorMode={isAuthorMode()} text={sentenceOne} intention={intention} framework="Auto" />}
+              {language === "en-US" && <FrameworkAnalysis catalog={catalog} authorMode={isAuthorMode()} text={sentenceOneSnapshot} intention={intention} framework="Auto" />}
               {draftCopyStatus.sentenceOne !== "idle" && (
                 <p role="status" aria-live="polite" style={{ margin: "0.35rem 0 0", fontSize: "0.85rem", color: draftCopyStatus.sentenceOne === "copied" ? "var(--good)" : "var(--bad)" }}>
                   {draftCopyStatus.sentenceOne === "copied" ? t("advancedTraining.sentence1Copied") : t("advancedTraining.couldNotCopySentence1")}
@@ -1537,11 +1546,13 @@ export function AdvancedTraining({
                 placeholder={t("advancedTraining.createTheSecondSentenceInTargetlanguage", { targetLanguage: (languageName) })}
                 ref={sentenceTwoRef}
                 defaultValue=""
-                onBlur={(event) => updateSentenceTwo(event.currentTarget.value)}
-                onCompositionEnd={(event) => updateSentenceTwo(event.currentTarget.value)}
+                onBlur={(event) => setSentenceTwo(event.currentTarget.value)}
+                onCompositionEnd={(event) => setSentenceTwo(event.currentTarget.value)}
                 onChange={(event) => {
                   // Update the controlled value before notifying study tracking.
                   setSentenceTwo(event.target.value);
+                  const snapshot = completedInput(event.target.value, event.target.selectionStart, event.nativeEvent as InputEvent);
+                  if (snapshot !== undefined) setSentenceTwoSnapshot(snapshot);
                   setDraftCopyStatus((current) => ({ ...current, sentenceTwo: "idle" }));
                   setEvaluation(null);
     setEvaluationCopyStatus(null);
@@ -1549,7 +1560,7 @@ export function AdvancedTraining({
                   recordStudyActivity();
                 }}
               />
-              {language === "en-US" && <FrameworkAnalysis catalog={catalog} authorMode={isAuthorMode()} text={sentenceTwo} intention={intention} framework="Auto" />}
+              {language === "en-US" && <FrameworkAnalysis catalog={catalog} authorMode={isAuthorMode()} text={sentenceTwoSnapshot} intention={intention} framework="Auto" />}
               {draftCopyStatus.sentenceTwo !== "idle" && (
                 <p role="status" aria-live="polite" style={{ margin: "0.35rem 0 0", fontSize: "0.85rem", color: draftCopyStatus.sentenceTwo === "copied" ? "var(--good)" : "var(--bad)" }}>
                   {draftCopyStatus.sentenceTwo === "copied" ? t("advancedTraining.sentence2Copied") : t("advancedTraining.couldNotCopySentence2")}
@@ -1777,11 +1788,13 @@ export function AdvancedTraining({
               placeholder={t("advancedTraining.useOneOrMoreConnectorsToCombineYourTwoSentences")}
               ref={combinedSentenceRef}
               defaultValue=""
-              onBlur={(event) => updateCombinedSentence(event.currentTarget.value)}
-              onCompositionEnd={(event) => updateCombinedSentence(event.currentTarget.value)}
+              onBlur={(event) => setCombinedSentence(event.currentTarget.value)}
+              onCompositionEnd={(event) => setCombinedSentence(event.currentTarget.value)}
               onChange={(event) => {
                 // Update the controlled value before notifying study tracking.
                 setCombinedSentence(event.target.value);
+                const snapshot = completedInput(event.target.value, event.target.selectionStart, event.nativeEvent as InputEvent);
+                if (snapshot !== undefined) setCombinedSentenceSnapshot(snapshot);
                 setCopyStatus("idle");
                 setEvaluation(null);
     setEvaluationCopyStatus(null);
@@ -1798,7 +1811,7 @@ export function AdvancedTraining({
                 recordStudyActivity();
               }}
             />
-            {language === "en-US" && <FrameworkAnalysis catalog={catalog} authorMode={isAuthorMode()} text={combinedSentence} intention={intention} validation={combinedSentenceValidation} framework="Auto" />}
+            {language === "en-US" && <FrameworkAnalysis catalog={catalog} authorMode={isAuthorMode()} text={combinedSentenceSnapshot} intention={intention} framework="Auto" />}
 
             {renderIntentionFeedback(combinedSentenceValidation)}
 
