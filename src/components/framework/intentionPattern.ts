@@ -4,7 +4,7 @@ import {
   type IntentionValidationResult,
 } from "../../services/intentionValidator.ts";
 import type { MentalIntention } from "../../types/hashmap";
-import { analyzeEnglish, type Part } from "./english.ts";
+import { analyzeEnglish, fullBlocks, type Part } from "./english.ts";
 import type { Analysis } from "./inspection.ts";
 
 type Slot = {
@@ -353,16 +353,49 @@ function origin(item: MentalIntention, active: boolean) {
   return { id: item.id, title: item.intention, active };
 }
 
+// Resolve roles in context, without a separate word list. A fixed expression
+// can contain structural words, but a chain of operators such as "will not"
+// must keep its individual slots unless it is the active exercise.
+const structuralLabels = new Set([
+  "[ WH ]",
+  "[object:optional]",
+  "[<Subject>]",
+  "[will]",
+  "[modal verb]",
+  "[auxiliary verb]",
+  "[to be]",
+  "[been]",
+  "[being]",
+  "[not]",
+  "[even]",
+  "[frequency]",
+  "[frequency_habit]",
+  "[frequency_window]",
+  "[frequency_emphasis]",
+]);
+function structuralTokens(parts: Part[]) {
+  const roles = new Map<Part, string>();
+  for (const block of fullBlocks(parts)) {
+    if (block.label !== "Ø" && block.text !== "Ø" && block.status !== "unknown")
+      roles.set(block.source, block.label);
+  }
+  return parts.flatMap((part) => words(part.text).map(() => roles.get(part)));
+}
+
 function fillCatalogSpans(
   input: string[],
   spans: Span[],
   catalog: readonly MentalIntention[],
   current: MentalIntention,
+  parts: Part[],
 ) {
+  const roles = structuralTokens(parts);
   const root = catalogIndex(catalog);
   const taken = new Set<number>();
+  const requiredVerbs = new Set<number>();
   function reserve(span: Span) {
     for (let i = span.start; i < span.end; i++) taken.add(i);
+    if (span.base) requiredVerbs.add(span.end);
   }
   spans.forEach(reserve);
   const matches: Span[] = [];
@@ -372,6 +405,14 @@ function fillCatalogSpans(
       node = node.children.get(input[i]);
       if (!node) break;
       if (!node.owners) continue;
+      if (start === i && roles[start]) continue;
+      if (
+        start !== i &&
+        roles
+          .slice(start, i + 1)
+          .every((label) => label && structuralLabels.has(label))
+      )
+        continue;
       const entries = [...node.owners.values()].filter(
         ({ item }) =>
           item !== current && (!current.id || item.id !== current.id),
@@ -389,6 +430,7 @@ function fillCatalogSpans(
     (a, b) => b.end - b.start - (a.end - a.start) || a.start - b.start,
   );
   for (const hit of matches) {
+    if (hit.end === hit.start + 1 && requiredVerbs.has(hit.start)) continue;
     if (
       input.slice(hit.start, hit.end).some((_, i) => taken.has(hit.start + i))
     )
@@ -434,6 +476,7 @@ function applyChunks(
     const tokens = [...sentence.matchAll(/[\p{L}\d]+(?:['’‐-][\p{L}\d]+)*/gu)];
     const input = tokens.map((t) => normalize(t[0]));
     const spans: Span[] = [];
+    let structural: ReturnType<typeof structuralTokens> | undefined;
     for (let start = 0; start < input.length; start++) {
       let length = candidates.find((c) =>
         c.every((word, k) => input[start + k] === word),
@@ -468,6 +511,21 @@ function applyChunks(
       }
       if (!length) continue;
       const end = start + length;
+      // Keep a complete perfect auxiliary chain visible even in its own
+      // exercise. The catalog rule still validates the target independently.
+      if (length > 1 && input[end - 1] === "been") {
+        structural ??= structuralTokens(analysis.parts);
+        const labels = structural.slice(start, end);
+        if (
+          labels.at(-1) === "[been]" &&
+          labels.includes("[auxiliary verb]") &&
+          labels.every(
+            (label) =>
+              label && structuralLabels.has(label) && label !== "[<Subject>]",
+          )
+        )
+          continue;
+      }
       spans.push({
         start,
         end,
@@ -476,7 +534,8 @@ function applyChunks(
       });
       start = end - 1;
     }
-    if (catalog?.length) fillCatalogSpans(input, spans, catalog, intention);
+    if (catalog?.length)
+      fillCatalogSpans(input, spans, catalog, intention, analysis.parts);
     if (!spans.length) return analysis;
     const slice = (a: number, b: number) =>
       sentence.slice(
