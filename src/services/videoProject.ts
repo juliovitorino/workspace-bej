@@ -1,3 +1,5 @@
+import {highlightFields,type HighlightFields,type WordHighlight} from "../../scripts/bej-word-timing.mjs";
+import {slideFields,type Slide} from "../../scripts/bej-slide.mjs";
 import {sceneFields,type Scene} from "../../scripts/bej-scenes.mjs";
 import {validateEffects,type VisualEffect} from "../../scripts/bej-effects.mjs";
 import {validateTransitionClips,type TransitionClip,validateEdges,type Edges} from "../../scripts/bej-transitions.mjs";
@@ -28,6 +30,7 @@ export interface VideoImageOverlay {
   elementY?: number;
   elementScale?: number;
   elementOpacity?: number;
+  slide?: Slide;
   featherPercent?: number;
   scene?: Scene;
   splitPercent?: number;
@@ -127,7 +130,7 @@ export interface VideoProject {
   silenceSettings?: {minSilence:number;minCut:number;margin:number};
   skipSilenceCuts?: boolean;
   silenceReview?: SilenceReview;
-  correctedSubtitles?: {timelineLocked?:boolean;isExample?:boolean;transitions?:LinkedTransitions;start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number}[];
+  correctedSubtitles?: (HighlightFields & {visible?:boolean;wordHighlight?:WordHighlight;timelineLocked?:boolean;isExample?:boolean;transitions?:LinkedTransitions;start:number;end:number;text:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number})[];
   subtitleSafeArea?: SubtitleSafeArea;
   highlights: VideoHighlight[];
   cuts: VideoCut[];
@@ -224,6 +227,7 @@ export function toVideoProject(value: unknown): VideoProject {
         throw new Error("Configuração de imagem inválida");
       return { filename: image.filename, startSeconds: image.startSeconds!, durationSeconds: image.durationSeconds!,
         position: image.position!, widthPercent: image.widthPercent!,
+        ...slideFields(image),
         ...sceneFields(image),
         ...linkedFields(image),
         ...(image.effects!==undefined?{effects:validateMotion(image.effects)}:{}),
@@ -270,18 +274,20 @@ export function toVideoProject(value: unknown): VideoProject {
       if(p.correctedSubtitles===undefined)return undefined;
       if(!Array.isArray(p.correctedSubtitles)||p.correctedSubtitles.length>10000)throw new Error("Legendas corrigidas inválidas");
       return p.correctedSubtitles.map((value:unknown)=>{
-        const cue=value as {timelineLocked?:boolean;isExample?:boolean;start?:number;end?:number;text?:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number}|null;
+        const cue=value as {visible?:unknown;wordHighlight?:unknown;timelineLocked?:boolean;isExample?:boolean;start?:number;end?:number;text?:string;simultaneousText?:string;position?:"bottom"|"center"|"top";reverseStyle?:boolean;reverseBackgroundColor?:string;uppercase?:boolean;fontSize?:number}|null;
         if(!cue||typeof cue.start!=="number"||!Number.isFinite(cue.start)||cue.start<0||
           typeof cue.end!=="number"||!Number.isFinite(cue.end)||cue.end<=cue.start||
           typeof cue.text!=="string"||!cue.text.trim()||cue.text.length>500||/[\r\n]/.test(cue.text))
           throw new Error("Legenda corrigida inválida");
+        if(cue.visible!==undefined && typeof cue.visible!=="boolean") throw new Error("Visibilidade de legenda inválida");
+        if(cue.wordHighlight!==undefined && cue.wordHighlight!=="proportional") throw new Error("Destaque sincronizado inválido");
         if(cue.position!==undefined&&!["bottom","center","top"].includes(cue.position))throw new Error("Posição de legenda inválida");
          if(cue.reverseStyle!==undefined&&typeof cue.reverseStyle!=="boolean")throw new Error("Estilo reverso inválido");
          if(cue.reverseBackgroundColor!==undefined&&!/^#[0-9a-fA-F]{6}$/.test(cue.reverseBackgroundColor))throw new Error("Cor de fundo reverso inválida");
          if(cue.uppercase!==undefined&&typeof cue.uppercase!=="boolean")throw new Error("Maiúsculas inválidas");
          if(cue.fontSize!==undefined&&(!Number.isInteger(cue.fontSize)||cue.fontSize<28||cue.fontSize>88))throw new Error("Tamanho de fonte inválido");
          if(cue.simultaneousText!==undefined&&(typeof cue.simultaneousText!=="string"||cue.simultaneousText.length>500||/[\r\n]/.test(cue.simultaneousText)))throw new Error("Texto simultâneo inválido");
-        return {...linkedFields(cue),...(cue.timelineLocked===true?{timelineLocked:true}:{}),...(cue.isExample===true?{isExample:true}:{}),start:cue.start,end:cue.end,text:cue.text.trim(),...(cue.simultaneousText?.trim()?{simultaneousText:cue.simultaneousText.trim()}:{}),...(cue.position?{position:cue.position}:{}),...(cue.reverseStyle!==undefined?{reverseStyle:cue.reverseStyle}:{}),...(cue.reverseBackgroundColor?{reverseBackgroundColor:cue.reverseBackgroundColor}:{}),...(cue.uppercase!==undefined?{uppercase:cue.uppercase}:{}),...(cue.fontSize!==undefined?{fontSize:cue.fontSize}:{})};
+        return {...linkedFields(cue),...highlightFields(cue),...(cue.visible===false?{visible:false}:{}),...(cue.wordHighlight?{wordHighlight:cue.wordHighlight as WordHighlight}:{}),...(cue.timelineLocked===true?{timelineLocked:true}:{}),...(cue.isExample===true?{isExample:true}:{}),start:cue.start,end:cue.end,text:cue.text.trim(),...(cue.simultaneousText?.trim()?{simultaneousText:cue.simultaneousText.trim()}:{}),...(cue.position?{position:cue.position}:{}),...(cue.reverseStyle!==undefined?{reverseStyle:cue.reverseStyle}:{}),...(cue.reverseBackgroundColor?{reverseBackgroundColor:cue.reverseBackgroundColor}:{}),...(cue.uppercase!==undefined?{uppercase:cue.uppercase}:{}),...(cue.fontSize!==undefined?{fontSize:cue.fontSize}:{})};
       });
     })(),
     textOverlays: normalizeTextOverlays(p.textOverlays),

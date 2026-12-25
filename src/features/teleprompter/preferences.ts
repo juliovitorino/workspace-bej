@@ -1,4 +1,4 @@
-export type ReaderProfile = "interpretation" | "recording" | "demo";
+export type ReaderProfile = "small-talk" | "interpretation" | "recording" | "demo";
 export type ReaderFormat = "9:16" | "16:9";
 export type DisplayMode = "left" | "right" | "both";
 export const defaults = {

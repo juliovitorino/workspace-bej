@@ -1,3 +1,6 @@
+import {defaultStyle,type HighlightStyle} from "../../scripts/bej-word-timing.mjs";
+import {pendingReview,reviewEdit} from "../../scripts/bej-mask-review.mjs";
+import {changePose,editPose,keyCursor} from "../../scripts/bej-keyframe-edit.mjs";
 import {BatchCaptions} from "./BatchCaptions";
 import {scenePlan} from "../../scripts/bej-scenes.mjs";
 import {useEditingTake} from "../features/recording/useEditingTake";
@@ -15,7 +18,7 @@ type ReviewPatch=CuePatch & Pick<TrackProject,"questionBoxes"|"usagePattern"|"us
 import type {SilenceReview,SilenceDecision} from "../../scripts/bej-silence-plan.mjs";
 import { Speaker,videoBroll,Field,BrollProperties,BrollLock,TapeButton,LockIcon } from "./BrollProperties";
 import {EffectProperties} from "./EffectProperties";
-import {validateEffects,type VisualEffect} from "../../scripts/bej-effects.mjs";
+import {defaultRegion,validateEffects,type VisualEffect} from "../../scripts/bej-effects.mjs";
 import {PhraseProperties} from "./PhraseProperties";
 import {QuestionBoxFields} from "./QuestionBoxEditor";
 import type {VideoQuestionBox} from "../services/videoProject";
@@ -42,6 +45,7 @@ type Props = {onSettings?:(settings:Settings)=>void;onSkipSilences?:(skip:boolea
 const noCuts:Cut[]=[];
 const studio="http://127.0.0.1:4789";
 const examplesFilter=-2;
+const rulerHeight=24;
 const clock=(time:number)=>new Date(Math.round(time*1000)).toISOString().slice(11,23);
 const contains=(c:Cut,t:number)=>c.startSeconds<=t && t<c.endSeconds;
 const message=(error:unknown)=>error instanceof Error?error.message:"Falha no Studio local.";
@@ -93,6 +97,14 @@ export function FinalCutEditor(props:Props){
     {media?<Timeline {...props} media={media} busy={busy} setBusy={setBusy}/>:
       <p role="status">{error||"Preparando vídeo, miniaturas e forma de onda… A primeira abertura pode demorar."}</p>}
   </dialog>,document.body);
+}
+
+function CaptionEye({hidden}:{hidden:boolean}){
+  return <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{flex:"none",pointerEvents:"none"}}>
+    <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>
+    {hidden&&<path d="M3 3L21 21" strokeWidth="3"/>}
+  </svg>;
 }
 
 function frameAt(frames:number[],t:number){
@@ -227,6 +239,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
       durationSeconds:visual.durationSeconds,filename:"",widthPercent:100,position:"center" as const}))];
   const firstTransition=mediaCount+(project?.zoomClips?.length??0);
   const firstEffect=firstTransition+(project?.transitionClips?.length??0);
+  const [drawRegion,setDrawRegion]=useState<number>();
   const [simulateEffects,setSimulateEffects]=useState(true);
   const [simulateTransitions,setSimulateTransitions]=useState(true);
   const attached=useMemo(()=>linkedClips(project??{},duration),[project,duration]);
@@ -279,9 +292,10 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   const markDrag=useRef<{id:number;x:number;time:number;index:number;row:number;initial:Mark;grip:Grip|"draw";next?:Mark}|undefined>(undefined);
   type Action=Change|{edges:true;before?:Edges;after?:Edges}|{marks:true;before:Mark[];after:Mark[];index:number}|{silence:true;before?:SilenceReview;after?:SilenceReview;start:number}|{review:true;before:ReviewPatch;after:ReviewPatch;from?:number;to?:number;group?:symbol};
   const [cueIndex,setCueIndex]=useState<number>();
-  const [audition,setAudition]=useState<{start:number;end:number;repeat:boolean;effect?:boolean;parts?:Block["parts"]}>();
+  const [audition,setAudition]=useState<{start:number;end:number;repeat:boolean;words?:boolean;effect?:boolean;parts?:Block["parts"]}>();
   const history=useRef<{past:Action[];future:Action[]}>({past:[],future:[]});
   const [editing,setEditing]=useState<number>();
+  useEffect(()=>{if(drawRegion!==editing)setDrawRegion(undefined);},[editing,drawRegion]);
   type Gesture={index:number;before:Image[];after:Image[];time:number;
     pointer?:{id:number;x:number;grip:Grip;targets:number[];moved:boolean}};
   const gesture=useRef<Gesture|undefined>(undefined);
@@ -303,13 +317,14 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   const hasManual=model?.items.some(item=>item.track===4&&item.finalIndex===undefined);
   const hasSilence=!!model?.stats?.candidates.length;
   const [questionStyle,setQuestionStyle]=useState<Partial<VideoQuestionBox>|null>(null);
+  const [captionBrush,setCaptionBrush]=useState<HighlightStyle>();
   const [paintQuestions,setPaintQuestions]=useState<"once"|"multiple"|null>(null);
   useEffect(()=>{
-    if(!paintQuestions)return;
-    const cancel=(e:KeyboardEvent)=>{if(e.key==="Escape")setPaintQuestions(null);};
+    if(!paintQuestions&&!captionBrush)return;
+    const cancel=(e:KeyboardEvent)=>{if(e.key==="Escape"){setPaintQuestions(null);setCaptionBrush(undefined);}};
     window.addEventListener("keydown",cancel);
     return ()=>window.removeEventListener("keydown",cancel);
-  },[paintQuestions]);
+  },[paintQuestions,captionBrush]);
   const [picked,setPicked]=useState<number>();
   const [target,setTarget]=useState<Block>();
   const [markIndex,setMarkIndex]=useState<number>();
@@ -413,6 +428,15 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     // Always select the clicked item, even when the format painter is active.
     // Otherwise the destination sidebar remains stuck on the source question box.
     setProjectTab(false);setSelected(id);setEditing(item.overlay);setCueIndex(item.cue);
+    if(captionBrush){
+      setCaptionBrush(undefined);
+      const cues=project?.correctedSubtitles;
+      if(item.cue!==undefined&&cues){
+        if(cues[item.cue].timelineLocked){notify("Destrave a legenda para aplicar o estilo.");return;}
+        review({correctedSubtitles:cues.map((c,i)=>i===item.cue?{...c,wordHighlight:"proportional",highlightStyle:captionBrush}:c)},item.cue);
+        return;
+      }
+    }
     if(paintQuestions){
       if(item.question!==undefined&&questionStyle){
         if(questions[item.question]?.locked){
@@ -437,12 +461,19 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
       node.scrollLeft=Math.max(0,item.start*scale-inset);
       setLeft(node.scrollLeft);
       const y=model.offsets[item.track]+(item.track>=8?extraLane:0)+item.row*29;
-      if(y<stack.current.scrollTop||y+29>stack.current.scrollTop+stack.current.clientHeight)
+      if(y<stack.current.scrollTop+rulerHeight||y+29>stack.current.scrollTop+stack.current.clientHeight)
         stack.current.scrollTop=y-stack.current.clientHeight/2;
     }
   }
   function saveImages(change:Change){
     if(!onImages||JSON.stringify(change.before)===JSON.stringify(change.after))return;
+    const item=change.after[change.index];
+    if(item?.visual&&change.before.length===change.after.length){
+      const visual=reviewEdit(change.before[change.index]?.visual,{
+        ...item.visual,startSeconds:item.startSeconds,durationSeconds:item.durationSeconds
+      });
+      change={...change,after:change.after.map((entry,i)=>i===change.index?{...entry,visual}:entry)};
+    }
     try{
       const next=splitMedia(change.after);
       validateZooms(next.zoomClips);
@@ -477,7 +508,9 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     history.current.future=[];
     onReview(after);setSelected(undefined);setEditing(undefined);setCueIndex(to);
     const c=to===undefined?undefined:after.correctedSubtitles?.[to];
-    if(c&&(cueIndex===undefined||c.start!==project.correctedSubtitles?.[cueIndex]?.start||time<c.start||time>=c.end||audition))seek(c.start);
+    const activating=c?.wordHighlight && to!==undefined && !project.correctedSubtitles?.[to]?.wordHighlight;
+    if(activating)setComposition(true);
+    if(c&&(activating||cueIndex===undefined||c.start!==project.correctedSubtitles?.[cueIndex]?.start||time<c.start||time>=c.end||audition))seek(c.start);
     notify("Revisão atualizada no Studio. Exporte o JSON para guardar as alterações.");
   }
   function duplicateMedia(index:number,atPlayhead:boolean){
@@ -515,7 +548,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     list.current?.querySelector('[aria-current="true"]')?.scrollIntoView({block:"nearest"});
     const y=model.offsets[0]+active.row*29;
     const node=stack.current;
-    if(node&&(y<node.scrollTop||y+29>node.scrollTop+node.clientHeight))node.scrollTop=y-node.clientHeight/2;
+    if(node&&(y<node.scrollTop+rulerHeight||y+29>node.scrollTop+node.clientHeight))node.scrollTop=y-node.clientHeight/2;
   },[active,model]);
   function removeCue(index:number){
     const correctedSubtitles=baseProject?.correctedSubtitles?.filter((_,i)=>i!==index)??[];
@@ -605,6 +638,18 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     if(b.question!==undefined)return !!questions[b.question]?.locked;
     if(b.track===3)return !!project?.usagePatternLocked;
     return b.overlay!==undefined&&!!images[b.overlay]?.timelineLocked;
+  }
+  function captionVisibility(b:Block){
+    const index=b.cue;
+    const cues=project?.correctedSubtitles;
+    if(index===undefined||!cues?.[index])return null;
+    const cue=cues[index],hidden=cue.visible===false;
+    const label=hidden?"Exibir legenda":"Ocultar legenda";
+    return <button type="button" className="fc-lock" title={cue.timelineLocked?"Destrave a legenda para alterar a visibilidade":label}
+      aria-label={label} disabled={cue.timelineLocked} style={{color:hidden?"#ffda81":undefined}}
+      onClick={()=>review({correctedSubtitles:cues.map((c,i)=>i===index?{...c,visible:hidden?undefined:false}:c)},index)}>
+      <CaptionEye hidden={hidden}/>
+    </button>;
   }
   function timeLock(b:Block){
     if(b.cue===undefined&&b.phrase===undefined&&b.question===undefined&&b.track!==6&&b.track!==8&&!(b.track===7&&b.overlay!==undefined))return null;
@@ -818,17 +863,29 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     }
     setCueIndex(undefined);
     onImages(list);setEditing(change.index);
-    if(list[change.index].timelineEnabled!==false)seek(list[change.index].startSeconds);
+    const restored=list[change.index];
+    if(restored.timelineEnabled!==false){
+      const stay=restored.visual?.region&&keyCursor(restored.visual,time).inside;
+      seek(stay?time:restored.startSeconds);
+    }
     notify(redo?"Alteração refeita.":"Alteração desfeita.");
   }
-  function addEffect(copy?:VisualEffect){
+  function jumpToKey(t:number){
+    setDrawRegion(undefined);
+    setComposition(true);
+    setSimulateEffects(true);
+    seek(Math.min(duration,t));
+  }
+  function addEffect(copy?:VisualEffect,mask=false){
     if((project?.visualEffects?.length??0)>=100)return notify("Máximo de 100 efeitos visuais.");
     const startSeconds=ms(time);
     const durationSeconds=copy?.durationSeconds??Math.min(5,Math.floor((duration-startSeconds)*1000)/1000);
     if(durationSeconds<.05||startSeconds+durationSeconds>duration+.001)
       return notify("Posicione a agulha onde haja espaço para o efeito.");
-    const visual:VisualEffect={kind:"monochrome",scope:"recording",intensity:100,fadeInSeconds:0,fadeOutSeconds:0,
+    if(mask){video.current?.pause();setDrawRegion(images.length);}
+    const visual:VisualEffect={kind:mask?"pixelate":"monochrome",scope:mask?"frame":"recording",...(mask?{region:{...defaultRegion}}:{}),intensity:100,fadeInSeconds:0,fadeOutSeconds:0,
       protectFromSilenceCuts:true,...copy,startSeconds,durationSeconds,timelineLocked:false};
+    if(copy?.review)visual.review={confirmed:false,gaps:[{start:0,end:durationSeconds}]};
     const index=images.length;
     saveImages({index,before:images,after:[...images,{filename:"",position:"center",widthPercent:100,startSeconds,durationSeconds,visual}]});
     setDrawing(undefined);setSelected(undefined);setCueIndex(undefined);setEditing(index);
@@ -852,6 +909,8 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     notify("Transição inserida na agulha. Arraste o bloco ou ajuste as bordas.");
   }
   function removeTransition(index:number){
+    if(images[index]?.visual?.region&&images[index].timelineLocked)
+      return notify("Destrave a região para excluir o efeito.");
     saveImages({index,before:images,after:images.filter((_,i)=>i!==index)});
     setSelected(undefined);setEditing(undefined);setCueIndex(undefined);
   }
@@ -930,7 +989,10 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     if(item.timelineEnabled===false)return;
     const end=item.startSeconds+item.durationSeconds;
     if(g?.pointer?.grip==="end")seek(Math.max(item.startSeconds,end-.003));
-    else if(g?.pointer||time<item.startSeconds||time>=end||item.startSeconds!==before[index].startSeconds)seek(item.startSeconds);
+    else {
+      const outside=item.visual?.region?!keyCursor(item.visual,time).inside:time<item.startSeconds||time>=end;
+      if(g?.pointer||outside||item.startSeconds!==before[index].startSeconds)seek(item.startSeconds);
+    }
   }
   function finishImage(cancel:boolean){
     const g=gesture.current;
@@ -971,14 +1033,17 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
   useLayoutEffect(()=>{
     scroll.current!.scrollLeft=time*scale-width/2;
   },[zoom,width]);
-  function listen(repeat:boolean,range?:Block){
+  function listen(repeat:boolean,range?:Block,words=false){
     const cue=range??(cueIndex===undefined?undefined:project?.correctedSubtitles?.[cueIndex]);
     if(!cue)return;
     const v=video.current!;
-    if(playing&&audition?.repeat===repeat){v.pause();setAudition(undefined);return;}
+    if(words){
+      setComposition(true);
+      setInsert(undefined);
+    }else if(playing&&audition?.repeat===repeat){v.pause();setAudition(undefined);return;}
     setLoop(false);
     const end=Math.min(duration,cue.end);
-    setAudition({start:cue.start,end,repeat});
+    setAudition({start:cue.start,end,repeat,words});
     v.currentTime=cue.start;
     setTime(cue.start);
     void v.play().catch(()=>{setAudition(undefined);notify("Não foi possível tocar a fala.");});
@@ -1338,8 +1403,14 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
       selectBatch(next);
     }else if(batch.size)clearBatch();
   }
+  const selectedEffect=active?.track===8&&active.overlay!==undefined?images[active.overlay]?.visual:undefined;
   const stripHeight=model?model.height+extraLane:undefined;
   const tick=[.05,.1,.2,.5,1,2,5,10,15,30,60,120,300,600].find(s=>s*scale>=94)??1200;
+  const ticks=Array.from({length:Math.ceil(width/(tick*scale))+1},(_,i)=>{
+    const t=(Math.floor(left/(tick*scale))+i)*tick;
+    return <small key={i} style={{left:t*scale-(model?left:0)}}>{clock(t).slice(3)}</small>;
+  });
+  const headLeft=Math.min(time*scale,width*zoom-2);
   const tiles=Array.from({length:Math.ceil(width/84)+1},(_,i)=>Math.floor(left/84)+i);
   const bounds=(cut:Cut)=>({left:cut.startSeconds*scale,width:(cut.endSeconds-cut.startSeconds)*scale});
   const player=<video ref={video} src={studio+(original?"/original-proxy/":"/final-proxy/")+encodeURIComponent(intentionId)+"?v="+source}
@@ -1370,6 +1441,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           <button className="fc-entry" aria-current={id===selected} data-batch={item.cue!==undefined&&batch.has(item.cue)||undefined}
           style={{borderLeftColor:item.color??tracks[item.track][1]}} onClick={()=>pick(item,id)}>
           <small>{item.offTape?"Fora da fita":clock(item.start)} · {tracks[item.track][0]}
+            {item.cue!==undefined&&project?.correctedSubtitles?.[item.cue]?.visible===false&&" · Oculta"}
             {item.isExample&&<strong style={{marginLeft:6,padding:"1px 5px",borderRadius:4,background:"#f4cf72",color:"#192537"}}>Exemplo</strong>}
             {item.phrase!==undefined&&occurrence.has(item.phrase)&&" · "+occurrence.get(item.phrase)}
           </small>{item.label}</button>
@@ -1384,10 +1456,14 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
       <div ref={screen} tabIndex={-1} className="fc-screen" data-expanded={expanded}
         onPointerMove={expanded?revealControls:undefined} onPointerDown={expanded?revealControls:undefined}
         onFocus={expanded?revealControls:undefined}>
-      {project?<CompositionPreview insert={insert} scenePlayer={insert&&<video className="fc-overlay" playsInline
+      {project?<CompositionPreview insert={insert}
+        editor={editing!==undefined&&editingImage?.visual?.region&&!editingImage.timelineLocked&&!projectTab?{
+          clip:editPose(editingImage.visual,time),drawing:drawRegion===editing,begin:()=>beginImage(editing),finish:cancel=>{setDrawRegion(undefined);finishImage(cancel);},
+          change:region=>changeImage(editing,{...editingImage,visual:changePose(editingImage.visual!,time,region)})
+        }:undefined} scenePlayer={insert&&<video className="fc-overlay" playsInline
         style={{width:"100%",height:"100%",left:0,top:0,objectFit:intentionId.startsWith("video-")?"contain":"cover"}} ref={sceneVideo} src={mediaBase+encodeURIComponent(insert.filename)} muted={insert.audioMuted!==false}
         onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
-        onError={()=>{notify("Mídia da cena indisponível.");finishScene();}}/>} duration={duration} project={{...project,transitionClips:[...project.transitionClips??[],...attached.filter(c=>!c.audioOnly)]}} horizontal={intentionId.startsWith("video-")}
+        onError={()=>{notify("Mídia da cena indisponível.");finishScene();}}/>} duration={duration} project={{...project,imageOverlays:audition?.words?[]:project.imageOverlays,transitionClips:[...project.transitionClips??[],...attached.filter(c=>!c.audioOnly)]}} horizontal={intentionId.startsWith("video-")}
         base={mediaBase} audioGain={transitionGain} time={time} playing={playing}
         enabled={composition} simulateEffects={simulateEffects} simulateTransitions={simulateTransitions} guides={guides} onToggle={toggle}>{player}</CompositionPreview>:player}
       {expanded&&<div className="fc-floating" data-visible={controls||!playing} role="group" aria-label="Controles de tela cheia">
@@ -1426,7 +1502,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
             review({correctedSubtitles},undefined,group);
           }}/>}
         {!batch.size&&active&&<>{active.cue===undefined&&<strong style={{color:active.color??tracks[active.track][1]}}>{tracks[active.track][0]}</strong>}
-          {timeLock(active)}
+          {timeLock(active)} {captionVisibility(active)}
           {active.question!==undefined&&questions[active.question]?<section className="fc-properties fc-cue">
             <strong>❓ Caixinha · Propriedades completas</strong>
             <div style={{display:"flex",gap:6,flexWrap:"wrap",marginTop:8}}>
@@ -1491,14 +1567,20 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
             <button onClick={()=>listenPause(active,false)}>Ouvir original</button>
             <button disabled={!active.parts?.length} onClick={()=>listenPause(active,true)}>Ouvir emenda</button>
           </section>:active.cue!==undefined&&project?<CueProperties mediaBase={studio+"/images/"+encodeURIComponent(intentionId)+"/"} key={"cue-"+active.cue+"-"+project.correctedSubtitles?.length} index={active.cue} project={project}
-            change={review} remove={()=>removeCue(active.cue!)} notify={notify} duration={duration} listen={listen}
+            change={review} painting={!!captionBrush}
+            paint={()=>{setPaintQuestions(null);setCaptionBrush(captionBrush?undefined:project.correctedSubtitles?.[active.cue!]?.highlightStyle??defaultStyle);}}
+            selectAllCues={()=>selectBatch(new Set(project.correctedSubtitles?.map((_,i)=>i)))} previewWords={()=>listen(false,undefined,true)} remove={()=>removeCue(active.cue!)} notify={notify} duration={duration} listen={listen}
             playing={playing&&!!audition} repeat={!!audition?.repeat}/>:active.track===7&&active.overlay!==undefined&&images[active.overlay]?.free?
             <FreeTransition key={active.overlay} duration={duration} clip={images[active.overlay].free!} notify={notify}
               begin={()=>beginImage(active.overlay!)} finish={finishImage}
               change={free=>changeImage(active.overlay!,{...images[active.overlay!],free,startSeconds:free.startSeconds,durationSeconds:free.durationSeconds})}
               play={()=>playEffect(images[active.overlay!])} remove={()=>removeTransition(active.overlay!)}/>:
             active.track===8&&active.overlay!==undefined&&images[active.overlay]?.visual?
-            <EffectProperties key={active.overlay} clip={images[active.overlay].visual!} duration={duration} notify={notify}
+            <EffectProperties media={{studio,intentionId,source}} time={time} playing={playing} jump={jumpToKey} draw={()=>{
+                const clip=images[active.overlay!].visual!;
+                jumpToKey(keyCursor(clip,time).inside?time:clip.startSeconds);
+                setDrawRegion(active.overlay);
+              }} key={active.overlay} clip={images[active.overlay].visual!} duration={duration} notify={notify}
               begin={()=>beginImage(active.overlay!)} finish={finishImage}
               change={visual=>changeImage(active.overlay!,{...images[active.overlay!],visual,startSeconds:visual.startSeconds,durationSeconds:visual.durationSeconds})}
               play={()=>{setSimulateEffects(true);playEffect(images[active.overlay!]);}}
@@ -1682,10 +1764,14 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
     </div>
     <div ref={stack} className={model?"fc-stack":undefined} style={model?undefined:{display:"contents"}}>
     {model&&<div className="fc-labels" style={{height:stripHeight}}>
+      <span className="fc-ruler-corner" aria-hidden="true" style={{height:rulerHeight}}/>
       <div style={{top:38}}>Vídeo</div><div style={{top:104}}>Áudio</div>
       {tracks.map(([name,color],i)=>i===5&&hideSilences?null:<div key={name} style={{top:model.offsets[i]+(i>=8?extraLane:0),color,whiteSpace:"nowrap"}}>
         {i===5?<button title="Configurar silêncios" aria-label="Configurar silêncios" onClick={showSilencePanel}
           style={{color,margin:0,fontSize:12}}>Silêncios ⚙</button>:name}
+        {i===8&&<button style={{marginLeft:2,padding:1,color:"#62ded0"}} title="Pixelizar região na agulha · arraste na prévia" aria-label="Pixelizar região" onClick={()=>addEffect(undefined,true)}>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M1 1h4v4H1zM11 1h4v4h-4zM6 6h4v4H6zM1 11h4v4H1zM11 11h4v4h-4z"/></svg>
+        </button>}
         {i===8&&<button aria-label="Inserir efeito" title="Inserir efeito na agulha" onClick={()=>addEffect()}>
           <svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="2"><path d="M10 2v16M2 10h16"/></svg>
         </button>}
@@ -1710,12 +1796,31 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
         </button>}
       </div>)}
     </div>}
+    {/* Keep the ruler outside the horizontal scroller so sticky follows the track stack. */}
+    {model&&<div className="fc-ruler" style={{height:rulerHeight}}
+      onPointerDown={e=>{
+        if(!e.isPrimary||e.button!==0)return;
+        strip.current?.setPointerCapture(e.pointerId);
+        scrub(e.clientX,false);
+      }}
+      onWheel={e=>{
+        const delta=e.deltaX||(e.shiftKey?e.deltaY:0);
+        if(delta&&scroll.current)scroll.current.scrollLeft+=delta;
+      }}>
+      {selectedEffect?.region&&<span aria-hidden="true" data-keyframe-range="" style={{
+        left:selectedEffect.startSeconds*scale-left,width:selectedEffect.durationSeconds*scale,
+        bottom:0,boxSizing:"border-box",background:"rgba(45,212,191,.2)",
+        borderInline:"1px solid #67e8da",borderBottom:"3px solid #67e8da",pointerEvents:"none"
+      }}/>}
+      {ticks}
+      <i className="fc-head" style={{left:headLeft-left}}/>
+    </div>}
     <div ref={scroll} className="fc-scroll" onScroll={e=>setLeft(e.currentTarget.scrollLeft)}>
       <div ref={strip} className="fc-strip" data-crosshair={(crosshair||!!box)||undefined} onPointerDownCapture={startSelection} style={{width:width*zoom,height:stripHeight}}
         onPointerDown={e=>{
           const y=e.clientY-e.currentTarget.getBoundingClientRect().top;
           if(model&&y>=150&&active?.phrase===undefined&&active?.track!==8)setProjectTab(true);
-          e.currentTarget.setPointerCapture(e.pointerId);scrub(e.clientX,y>24);
+          e.currentTarget.setPointerCapture(e.pointerId);scrub(e.clientX,y>rulerHeight);
         }}
         onPointerMove={e=>{
           if(marquee.current){updateBox(e);return;}
@@ -1749,10 +1854,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           if(cueDrag.current?.id===e.pointerId)finishCue(true);
           if(gesture.current?.pointer?.id===e.pointerId)finishImage(true);
         }}>
-        {Array.from({length:Math.ceil(width/(tick*scale))+1},(_,i)=>{
-          const t=(Math.floor(left/(tick*scale))+i)*tick;
-          return <small key={i} style={{left:t*scale}}>{clock(t).slice(3)}</small>;
-        })}
+        {!model&&ticks}
         {tiles.map(i=><img key={i} draggable={false} alt="" style={{left:i*84}}
           src={"data:image/jpeg;base64,"+thumbs[Math.min(thumbs.length-1,Math.floor(i*84/scale/step))]}/>)}
         {model&&<div className="fc-wave"><Wave peaks={peaks} left={left} width={width} scale={scale}/></div>}
@@ -1775,16 +1877,22 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
               selected={selected===id} select={()=>pick(item,id,true)}
               resize={seconds=>effect&&editLink(owner,side,{...effect,durationSeconds:seconds})}/>;
           }
+          const visual=item.overlay===undefined?undefined:images[item.overlay]?.visual;
+          const currentKey=visual?.keyframes?.length?keyCursor(visual,time).current:undefined;
           const fx=item.overlay===undefined?undefined:images[item.overlay].effects;
           const locked=isLocked(item);
+          const hidden=item.cue!==undefined&&project?.correctedSubtitles?.[item.cue]?.visible===false;
           return <button data-effect={item.track===8?item.overlay!-firstEffect:undefined} data-phrase={item.phrase} data-pattern={item.track===3||undefined} data-locked={locked||undefined} key={item.overlay===undefined?id:"broll-"+item.overlay} className="fc-block" data-transition={item.track===7?item.overlay!-firstTransition:undefined} data-zoom={item.track===6?item.overlay!-mediaCount:undefined} data-broll={item.overlay} data-cue={item.cue} data-batch={item.cue!==undefined&&batch.has(item.cue)||undefined} data-final={item.finalIndex} aria-current={selected===id}
-            title={item.cue!==undefined?(locked?"Tempos travados · ":"")+item.label+" · "+clock(item.start)+" – "+clock(item.end)+" · Shift + arraste para selecionar várias legendas":locked&&item.track===3?"Padrão travado":locked?"Tempos travados · "+item.label:item.label+" · "+clock(item.start)+" – "+clock(item.end)}
-            style={{top:model.offsets[item.track]+(item.track===8?extraLane:0)+2+item.row*29,left:x,width:Math.max(2,end-x),background:item.background??tracks[item.track][1]}}
+            title={item.cue!==undefined?(hidden?"Oculta · ":"")+(locked?"Tempos travados · ":"")+item.label+" · "+clock(item.start)+" – "+clock(item.end)+" · Shift + arraste para selecionar várias legendas":locked&&item.track===3?"Padrão travado":locked?"Tempos travados · "+item.label:item.label+" · "+clock(item.start)+" – "+clock(item.end)}
+            style={{top:model.offsets[item.track]+(item.track===8?extraLane:0)+2+item.row*29,left:x,width:Math.max(2,end-x),
+              background:hidden?"#a3a3a3":item.background??tracks[item.track][1],
+              boxShadow:hidden?"none":undefined,paddingLeft:hidden&&!locked?Math.min(10,Math.max(0,end-x-18)):undefined}}
             onPointerDown={e=>{
               e.stopPropagation();
               if(locked||e.button!==0||!e.isPrimary||gesture.current||cueDrag.current||silenceDrag.current)return;
               setProjectTab(false);
               const grip=(e.target as HTMLElement).dataset.grip as Grip|undefined;
+              if(item.cue!==undefined&&captionBrush){pick(item,id,true);return;}
               if(item.question!==undefined){
                 if(paintQuestions){pick(item,id,true);return;}
                 video.current?.pause();setAudition(undefined);
@@ -1824,6 +1932,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
                   initial:baseProject!.correctedSubtitles![item.cue]};
               }else if(item.overlay!==undefined)beginImage(item.overlay,{id:e.pointerId,x:e.clientX,grip:grip??"move",targets,moved:false});
             }} onClick={e=>{if(item.cue!==undefined&&(e.ctrlKey||e.metaKey||e.shiftKey))return;if(item.question!==undefined||locked||(item.phrase===undefined&&item.track!==3&&item.overlay===undefined&&item.cue===undefined)||!e.detail)pick(item,id,true);}}>
+            {hidden&&<CaptionEye hidden/>}
             {locked&&<LockIcon locked/>}
             {item.overlay!==undefined&&item.overlay<mediaCount&&<Speaker item={images[item.overlay]}/>}
             {fx&&<svg aria-label="Efeitos" style={{flex:"none",pointerEvents:"none"}} width="28" height="14" viewBox="0 0 28 14" stroke="currentColor" fill="none">
@@ -1833,6 +1942,19 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
               {!!fx.fadeOutSeconds&&<path d="M22 12V2L27 12Z" fill="currentColor"/>}
             </svg>}
             {item.file&&picture(item.file)}{item.label}
+            {visual&&pendingReview(visual)&&<>
+              <span aria-label="Revisão pendente" style={{position:"absolute",bottom:0,left:0,right:0,height:4,background:"#ffc145",pointerEvents:"none"}}/>
+              {visual.review?.gaps.map(g=><span key={g.start} aria-hidden="true" style={{position:"absolute",bottom:0,height:7,
+                left:100*g.start/visual.durationSeconds+"%",width:100*(g.end-g.start)/visual.durationSeconds+"%",
+                background:"#e02b38",pointerEvents:"none"}}/>)}
+            </>}
+            {visual?.keyframes?.map(point=><span key={point.time} data-keyframe={point.time}
+              title={"Keyframe · "+clock(visual.startSeconds+point.time)}
+              onPointerDown={e=>e.stopPropagation()}
+              onClick={e=>{e.stopPropagation();pick(item,id,true);jumpToKey(visual.startSeconds+point.time);}}
+              style={{position:"absolute",zIndex:2,top:3,left:"clamp(6px,"+(100*point.time/visual.durationSeconds)+"%,calc(100% - 6px))",
+                width:9,height:9,boxSizing:"border-box",border:"1px solid #09233c",background:currentKey===point?"#ffbf36":"#fff",
+                transform:"translateX(-50%) rotate(45deg)",cursor:"pointer",pointerEvents:"auto"}}/>)}
             {item.pause&&selected===id&&canTrim&&item.decision?.action!=="keep"&&<>
               <b data-grip="start" title="Início da supressão" style={{left:100*(limits(item).from-item.start)/(item.end-item.start)+"%"}}/>
               <b data-grip="end" title="Fim da supressão" style={{right:100*(item.end-limits(item).to)/(item.end-item.start)+"%"}}/>
@@ -1861,7 +1983,7 @@ function Timeline({onSettings,onSkipSilences,edgeFades,onEdges,onArea,media,orig
           </div>;
         })}
         {mark!==undefined&&<i style={{left:mark*scale,background:"#ffd261"}}/>}
-        <i className="fc-head" style={{left:Math.min(time*scale,width*zoom-2)}}/>
+        <i className="fc-head" style={{left:headLeft}}/>
       </div>
     </div>
     </div>

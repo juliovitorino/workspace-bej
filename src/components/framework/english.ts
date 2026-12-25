@@ -12,6 +12,7 @@ export type Part = {
   status: Status;
   note?: string;
   slot?: AdverbSlot;
+  chunkOrigins?: { id: string; title: string; active: boolean }[];
 };
 const words = (list: string) => new Set(list.split(" "));
 const subjects = words("i you he she it we they this that everyone someone");
@@ -92,6 +93,7 @@ const auxiliary = (s: string) =>
 const forms = new Map<string, string[]>();
 // Base, third person, simple past, participle, progressive.
 for (const row of [
+  "cost costs cost cost costing",
   "hold holds held held holding",
   "pause pauses paused paused pausing",
   "stop stops stopped stopped stopping",
@@ -1033,14 +1035,21 @@ function clause(
   const leadingWH = words("what where when why how which who").has(w[i]);
   if (leadingWH && w[0] !== "who" && !(w[0] === "when" && isSubject(w[1]))) {
     question = true;
-    add(
-      "WH",
-      "valid",
-      undefined,
-      w[0] === "how" && ["long", "often", "much", "many", "far"].includes(w[1])
-        ? 2
-        : 1,
-    );
+    add("WH");
+    // Only how, what and which can introduce the optional WH extension.
+    if (["how", "what", "which"].includes(w[0])) {
+      const end = w.findIndex(
+        (word, n) =>
+          n > 0 && (auxiliary(word) || isSubject(word) || word === ","),
+      );
+      if (end > i && auxiliary(w[end]))
+        add("object:optional", "valid", undefined, end - i);
+      else if (
+        w[0] === "how" &&
+        ["long", "often", "much", "many", "far"].includes(w[i])
+      )
+        add("object:optional");
+    }
   }
   while (i < w.length) {
     if (w[i] === ",") {
@@ -1473,4 +1482,245 @@ function clause(
     kind: contentClause ? "Complex " + kind.toLowerCase() : kind,
     tense: complete ? [...tenses].join(" · ") : "",
   };
+}
+
+// Canonical display layer. Preserve the parser's roles for intention matching.
+const subjectBlock = "[<Subject>]";
+const baseBlock = "[verb infinitive]";
+const auxBlock = "[auxiliary verb]";
+const tailBlock = "<complement | object>";
+const frequencies = {
+  adverb_habit: "[frequency_habit]",
+  adverb_window: "[frequency_window]",
+  adverb_emphasis: "[frequency_emphasis]",
+};
+export const fullSlots = [
+  "[chunk]",
+  "[connectors]",
+  "[if]",
+  "[frequency]",
+  "[ WH ]",
+  "[object:optional]",
+  "[modal verb]",
+  "[will]",
+  subjectBlock,
+  "[to be]",
+  auxBlock,
+  "[not]",
+  "[even]",
+  "[being]",
+  "[going to]",
+  ...Object.values(frequencies),
+  "[been]",
+  baseBlock,
+  '[verb infinitive + "s"]',
+  '[verb infinitive + "es"]',
+  "[verb ING]",
+  "[irregular verb]",
+  "[verb past participle]",
+  '[verb + "ED"]',
+  "[report speech tag]",
+  tailBlock,
+  "[, tag question ?]",
+];
+
+export type FullBlock = {
+  source: Part;
+  label: string;
+  text: string;
+  status: Status | "missing";
+  note?: string;
+};
+
+export function fullBlocks(parts: Part[]): FullBlock[] {
+  const blocks: FullBlock[] = [];
+  let aux = "",
+    subject = false,
+    verb = false,
+    wh = false;
+  let frequency: FullBlock[] = [];
+  function reset() {
+    aux = "";
+    subject = verb = wh = false;
+    frequency = [];
+  }
+  let source = parts[0];
+  function gap(label: string, required = false) {
+    blocks.push({
+      source,
+      label,
+      text: "Ø",
+      status: required ? "missing" : "pending",
+    });
+  }
+  for (const [i, p] of parts.entries()) {
+    source = p;
+    const word = p.text.toLowerCase().replaceAll("’", "'");
+    const role = p.role;
+    const next = parts[i + 1];
+    function emit(label: string, text = p.text, status = p.status) {
+      const block: FullBlock = { source, label, text, status, note: p.note };
+      blocks.push(block);
+      return block;
+    }
+    function auxiliaryBlock(raw: string, text: string) {
+      aux = positive(raw);
+      emit(
+        be.has(aux)
+          ? "[to be]"
+          : aux === "will"
+            ? "[will]"
+            : modal.has(aux)
+              ? "[modal verb]"
+              : auxBlock,
+        text,
+      );
+      if (aux !== raw) emit("[not]", raw === "cannot" ? "not" : "n't");
+    }
+    if (role === "Continuation") {
+      if (!subject && !verb) gap(subjectBlock);
+      else if (support.has(aux) || modal.has(aux) || aux === "going to") {
+        gap(baseBlock, true);
+        gap(tailBlock);
+      } else if (have.has(aux)) gap("[verb past participle]");
+      else if (!aux && !verb) gap(baseBlock);
+      else if (!(wh && be.has(aux))) gap(tailBlock);
+      continue;
+    }
+    if (role === "Chunk") {
+      emit("[chunk]");
+      continue;
+    }
+    if (role === "Chunk continuation") {
+      if (p.text === "…") gap(baseBlock, true);
+      else emit(baseBlock);
+      verb = true;
+      continue;
+    }
+    if (role === "WH") {
+      reset();
+      wh = true;
+      emit("[ WH ]");
+    } else if (role === "object:optional") emit("[object:optional]");
+    else if (
+      /connector|conjunction|reported speech|relative pronoun/i.test(role)
+    ) {
+      reset();
+      emit(
+        word === "if"
+          ? "[if]"
+          : word === "that" || role === "Reported speech"
+            ? "[report speech tag]"
+            : "[connectors]",
+      );
+    } else if (/\bSubject(?! complement)/i.test(role)) {
+      if (subject || verb) reset();
+      if (wh && !aux && next && next.role === "Main verb") gap(auxBlock, true);
+      subject = true;
+      const match =
+        role.includes("auxiliary") &&
+        p.text.match(/^(.+)(['’](?:m|re|ve|ll|s|d))$/i);
+      if (match) {
+        emit(subjectBlock, match[1]);
+        const suffix = match[2].slice(1).toLowerCase();
+        const participle =
+          next && (next.text === "been" || next.role === "Past participle");
+        const short: Record<string, string> = {
+          m: "am",
+          re: "are",
+          ve: "have",
+          ll: "will",
+          s: participle ? "has" : "is",
+          d: participle ? "had" : "would",
+        };
+        auxiliaryBlock(short[suffix], match[2]);
+      } else emit(subjectBlock);
+    } else if (
+      /auxiliary|linking verb|^modal|conditional inversion/i.test(role)
+    ) {
+      auxiliaryBlock(word, p.text);
+    } else if (role === "Negation") emit("[not]");
+    else if (role === "Going to") {
+      aux = "going to";
+      emit("[going to]");
+    } else if (word === "even" && parts[i - 1]?.role === "Negation")
+      emit("[even]");
+    else if (
+      p.slot &&
+      !subject &&
+      !verb &&
+      next &&
+      /^(do|does|did|have|has|had)$/i.test(next.text)
+    ) {
+      emit("[frequency]");
+    } else if (
+      p.slot &&
+      p.slot !== "adverb_degree" &&
+      p.slot !== "adverb_manner"
+    ) {
+      frequency.push(emit(frequencies[p.slot]));
+      if (
+        frequency.length > 2 ||
+        (frequency.length > 1 &&
+          frequency.some((b) => b.label === frequencies.adverb_emphasis))
+      ) {
+        for (const b of frequency) {
+          b.status = "error";
+          b.note =
+            "Máximo de dois blocos de frequência. frequency_emphasis é exclusivo.";
+        }
+      }
+    } else if (role === "Tag question") emit("[, tag question ?]");
+    else if (word === "been" && have.has(aux)) {
+      emit("[been]");
+      aux = word;
+    } else if (word === "being" && be.has(aux)) {
+      emit("[being]");
+      aux = "being";
+    } else if (
+      (aux === "being" &&
+        (forms.get(word)?.[3] === word || /ed$/.test(word))) ||
+      /main verb|simple past|present participle|gerund|past participle|^verb\b|^irregular verb/i.test(
+        role,
+      )
+    ) {
+      const row = forms.get(word);
+      let label = baseBlock;
+      if (support.has(aux) || modal.has(aux) || aux === "going to")
+        label = baseBlock;
+      else if (role === "Past participle") label = "[verb past participle]";
+      else if (word.endsWith("ing") && row?.[0] !== word) label = "[verb ING]";
+      else if (have.has(aux) || be.has(aux)) label = "[verb past participle]";
+      else if (row && row[1] === word)
+        label =
+          word === row[0] + "s"
+            ? '[verb infinitive + "s"]'
+            : word === row[0] + "es"
+              ? '[verb infinitive + "es"]'
+              : "[irregular verb]";
+      else if (word.endsWith("ed") && row?.[0] !== word)
+        label = '[verb + "ED"]';
+      else if (row && row[2] === word && row[0] !== word)
+        label = "[irregular verb]";
+      emit(label);
+      verb = true;
+    } else if (
+      /complement|object|infinitive|preposition|duration|modifier|adjunct|adjective|correlative opener|adverbial phrase|degree construction/i.test(
+        role,
+      )
+    ) {
+      const last = blocks.at(-1);
+      if (last?.label === tailBlock && last.status === p.status)
+        last.text += " " + p.text;
+      else emit(tailBlock);
+    } else emit("Ø", p.text, p.status === "valid" ? "unknown" : p.status);
+  }
+  if (!subject && !verb && aux && blocks.at(-1)?.label !== subjectBlock)
+    gap(subjectBlock, true);
+  else if (
+    blocks.at(-1)?.label === "[ WH ]" ||
+    blocks.at(-1)?.label === "[object:optional]"
+  )
+    gap("[to be | auxiliary verb]");
+  return blocks;
 }

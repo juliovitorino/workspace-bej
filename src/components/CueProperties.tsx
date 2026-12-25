@@ -1,4 +1,6 @@
-import {useRef,useState,useEffect} from "react";
+import {CaptionStyle,ChunkEditor} from "./CaptionHighlights";
+import {wordTimings} from "../../scripts/bej-word-timing.mjs";
+import {useMemo,useRef,useState,useEffect} from "react";
 import type {VideoProject} from "../services/videoProject";
 import {Field} from "./BrollProperties";
 import {duplicateBroll,copyPhrase,ms} from "./brollTiming";
@@ -8,7 +10,7 @@ export type Cue=NonNullable<ReviewPatch["correctedSubtitles"]>[number];
 type Props={
   mediaBase:string;project:ReviewPatch;index:number;duration:number;playing:boolean;repeat:boolean;
   change:(patch:ReviewPatch,index:number,group?:symbol)=>void;
-  remove:()=>void;listen:(loop:boolean)=>void;notify:(s:string)=>void;
+  paint:()=>void;painting:boolean;selectAllCues:()=>void;previewWords:()=>void;remove:()=>void;listen:(loop:boolean)=>void;notify:(s:string)=>void;
 };
 const clock=(t:number)=>new Date(Math.round(t*1000)).toISOString().slice(11,23);
 function BrollThumbnail({src}:{src:string}){
@@ -20,9 +22,12 @@ function BrollThumbnail({src}:{src:string}){
       :<img loading="lazy" alt="" src={src} onError={()=>setFailed(true)}/>}
   </span>;
 }
-export function CueProperties({mediaBase,project,index,duration,playing,repeat,change,remove,listen,notify}:Props){
+export function CueProperties({mediaBase,project,index,duration,playing,repeat,change,remove,listen,previewWords,selectAllCues,paint,painting,notify}:Props){
   const {correctedSubtitles:cues=[],timelineCuts:cuts=[],imageOverlays:images=[],textOverlays:phrases=[]}=project;
   const cue=cues[index];
+  const {wordHighlight,text,start,end,chunkBreaks}=cue;
+  const timings=useMemo(()=>wordHighlight ? wordTimings({wordHighlight,text,start,end,chunkBreaks}) : [],
+    [wordHighlight,text,start,end,chunkBreaks]);
   const [copyMedia,setCopyMedia]=useState(true);
   const [picker,setPicker]=useState<"image"|"phrase">();
   const group=useRef<symbol|undefined>(undefined);
@@ -33,6 +38,7 @@ export function CueProperties({mediaBase,project,index,duration,playing,repeat,c
   function patch(values:Partial<Cue>,merge=false){
     if(cue.timelineLocked&&("start" in values||"end" in values))return;
     const next={...cue,...values};
+    if(next.text!==cue.text&&next.chunkBreaks)next.chunkBreaks=[];
     if(!(next.start>=0&&next.end>next.start&&next.end<=duration+1e-6)&&("start" in values||"end" in values)){
       notify("Intervalo inválido. O fim deve vir depois do início e ficar dentro da gravação.");return;
     }
@@ -115,6 +121,28 @@ export function CueProperties({mediaBase,project,index,duration,playing,repeat,c
     </div>
     <label><input type="checkbox" checked={cue.isExample===true}
       onChange={e=>patch({isExample:e.target.checked||undefined})}/> Marcar como exemplo</label>
+    {cue.visible===false&&<p>Legenda oculta na prévia e no MP4. Use o olho ao lado do cadeado para exibi-la.</p>}
+    <details>
+      <summary>Destaque sincronizado{wordHighlight?(chunkBreaks?" · Chunks":" · Palavras"):""}</summary>
+      <label><input type="checkbox" checked={!!wordHighlight} disabled={cue.timelineLocked}
+        onChange={e=>patch({wordHighlight:e.target.checked?"proportional":undefined})}/> Ativar destaque sincronizado</label>
+      <button type="button" onClick={selectAllCues}>Selecionar todas as legendas</button>
+      {wordHighlight&&<>
+        <fieldset disabled={cue.timelineLocked} style={{minWidth:0}}>
+          <ChunkEditor cue={cue} change={chunkBreaks=>patch({chunkBreaks})}/>
+          <CaptionStyle rows={[cue]} apply={(highlightStyle,merge)=>patch({highlightStyle},merge)}/>
+        </fieldset>
+        <button type="button" aria-pressed={painting} onClick={paint}>{painting?"Cancelar pincel · Esc":"🖌 Pincel de destaque"}</button>
+        {painting&&<small>Clique na legenda de destino para aplicar o estilo.</small>}
+        <button type="button" disabled={cue.visible===false||!timings.length} onClick={previewWords}>▶ Testar destaque</button>
+        <p>O teste reproduz só este trecho, sem B-roll. Tempos estimados pelo tamanho das palavras do texto principal. O destaque aparece na prévia de Composição e no MP4 final.</p>
+        <div style={{maxHeight:180,overflow:"auto",overflowWrap:"anywhere"}}>
+          {timings.length?timings.map(t=><div key={t.offset}>
+            <strong>{t.word}</strong> <small>{clock(t.start)} – {clock(t.end)}</small>
+          </div>):"Nenhuma palavra para sincronizar."}
+        </div>
+      </>}
+    </details>
     {picker&&<div className="fc-options">
       {picker==="image"&&<label>Ação para a B-roll
         <select value={copyMedia?"copy":"move"} onChange={e=>setCopyMedia(e.target.value==="copy")}>

@@ -21,7 +21,7 @@ dialog.bej-final{width:100vw;height:100dvh;max-width:none;max-height:none;box-si
 .bej-final .fc-scroll{flex:none;overflow-x:auto;background:#192537;border-radius:6px}
 .bej-final .fc-strip{position:relative;height:150px;overflow:hidden;touch-action:none;user-select:none;cursor:crosshair}
 .bej-final .fc-strip>*{position:absolute;pointer-events:none}
-.bej-final .fc-strip small{border-left:1px solid #647990;padding-left:5px;font:11px/22px monospace;color:#adc1dd}
+.bej-final .fc-strip small,.bej-final .fc-ruler small{border-left:1px solid #647990;padding-left:5px;font:11px/22px monospace;color:#adc1dd}
 .bej-final .fc-strip img{width:84px;height:64px;top:24px;object-fit:cover;background:#080e18}
 .bej-final canvas{bottom:0}
 .bej-final .fc-strip i,.bej-final .fc-selection,.bej-final .fc-cut{top:24px;bottom:0}
@@ -46,6 +46,11 @@ dialog.bej-final{width:100vw;height:100dvh;max-width:none;max-height:none;box-si
 .bej-final .fc-picture img{width:100%;max-height:140px;object-fit:contain}
 .bej-final .fc-picture[data-missing]:after{content:"Imagem local indisponível";color:#ffadad}
 .bej-final .fc-stack{display:grid;grid-template-columns:100px minmax(0,1fr);flex:none;max-height:40dvh;overflow-y:auto;align-items:start}
+.bej-final .fc-stack>.fc-scroll,.bej-final .fc-ruler{grid-area:1/2;min-width:0}
+.bej-final .fc-ruler{position:sticky;top:0;z-index:10;overflow:hidden;background:#192537;box-shadow:inset 0 -1px #647990;cursor:crosshair;touch-action:none;user-select:none}
+.bej-final .fc-ruler>*{position:absolute;top:0;pointer-events:none;white-space:nowrap}
+.bej-final .fc-ruler .fc-head{bottom:0;width:2px;background:#79fff1}
+.bej-final .fc-ruler-corner{display:block;position:sticky;top:0;z-index:1;background:#101722}
 .bej-final .fc-labels{position:relative;background:#101722}
 .bej-final .fc-labels div{position:absolute;font:600 12px/29px system-ui}
 .bej-final .fc-labels button{display:inline-grid;place-items:center;vertical-align:middle;padding:2px;margin-left:6px;color:#ffaaaa}

@@ -38,14 +38,15 @@ function sum(terms) {
 
 // Large filter graphs can exceed the Windows process command line limit.
 export async function withReviewGraph(args, render) {
-  const index = args.indexOf("-filter_complex");
+  const complex = args.includes("-filter_complex");
+  const index = args.indexOf(complex ? "-filter_complex" : "-vf");
   if (index < 0 || args[index + 1].length < 24000) return render(args);
   const dir = await mkdtemp(join(tmpdir(), "bej-cuts-"));
   try {
     const file = join(dir, "graph.txt");
     await writeFile(file, args[index + 1]);
     const shortArgs = [...args];
-    shortArgs.splice(index, 2, "-filter_complex_script", file);
+    shortArgs.splice(index, 2, complex ? "-filter_complex_script" : "-filter_script:v", file);
     return await render(shortArgs);
   } finally {
     await rm(dir, {recursive:true, force:true});
@@ -68,7 +69,9 @@ export function reviewCutArgs(source, destination, cuts, duration, fps) {
   // comparisons at the same resolution and preserve variable presentation times.
   const boundary=t=>fps?t:Math.max(0,t-0.00000051).toFixed(8);
   const removed = sum(cuts.map(c => "gte(t,"+boundary(c.startSeconds)+")*lt(t,"+boundary(c.endSeconds)+")"));
-  const elapsed = sum(cuts.map(c => "gte(T,"+boundary(c.endSeconds)+")*"+(c.endSeconds-c.startSeconds)));
+  // After settb=AVTB compare integer microseconds. T can round below the
+  // exact cut end (e.g. 0.2), making the first kept frame jump ahead.
+  const elapsed = sum(cuts.map(c => "gte(PTS,"+Math.round(c.endSeconds*1e6)+")*"+(c.endSeconds-c.startSeconds)));
   const filters = [
     "[0:v]select='not("+removed+")',settb=AVTB,setpts='PTS-round(("+elapsed+")/TB)'"+(fps?",fps="+fps:"")+"[v]",
     ...keep.map(([start,end],i) => "[0:a]atrim=start="+start+":end="+end+",asetpts=PTS-STARTPTS[a"+i+"]"),
