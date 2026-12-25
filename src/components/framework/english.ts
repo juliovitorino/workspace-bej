@@ -1,3 +1,4 @@
+import { resolveSubjects, type NominalSubject } from "./subjectResolver.ts";
 import {
   buildConstituents,
   validateConstituents,
@@ -855,6 +856,13 @@ function retryReason(
 function analyzeSentence(sentence: string, mode: FrameworkMode) {
   // Build the contextual candidate once, before either grammar pass.
   const terms = classifyTerms(sentence);
+  const tokens = sentence.match(/[\p{L}\d]+(?:['’-][\p{L}]+)*|,/gu) ?? [];
+  const nominal = resolveSubjects(
+    tokens,
+    sentence.includes("?")
+      ? classifyTerms(sentence.replaceAll("?", "."))
+      : terms,
+  );
   const tree = buildConstituents(sentence, terms);
   const context = contextualAnalysis(sentence, terms);
   const nested = context?.parts.some(
@@ -872,8 +880,38 @@ function analyzeSentence(sentence: string, mode: FrameworkMode) {
     const validation =
       tree && validateConstituents(tree, terms, framework, forms);
     if (tree && !validation) needsFull = true;
+    // Only replace a structural tree if coordination is confined to the subject.
+    const simpleCoordination =
+      nominal.some((n) => n.coordinated) &&
+      !validation?.parts.some((p) =>
+        /correlative|adverbial|participial|subordinating/i.test(p.role),
+      );
+    let candidate: ClauseResult | undefined;
+    if (nominal.length && (!validation?.structural || simpleCoordination)) {
+      if (framework === "Simplified" && nominal.some((n) => n.length > 1))
+        needsFull = true;
+      candidate = clause(sentence, framework, 0, nominal);
+      if (
+        candidate.parts.some((p) => p.role === "Subject") &&
+        !candidate.parts.some(
+          (p) =>
+            p.status === "unknown" ||
+            p.role === "Unclassified" ||
+            (p.status === "pending" && p.role !== "Continuation"),
+        )
+      )
+        return candidate;
+    }
     if (validation?.structural) return validation;
-    const parsed = clause(sentence, framework);
+    const original = clause(sentence, framework);
+    const parsed =
+      candidate &&
+      candidate.parts.some((p) => p.role === "Subject") &&
+      original.parts.some((p) => p.role === "Unclassified") &&
+      candidate.parts.filter((p) => p.status === "unknown").length <
+        original.parts.filter((p) => p.status === "unknown").length
+        ? candidate
+        : original;
     // Retain specialized analyses for perfect forms, reported speech and
     // relatives. Simple trees can validate a known subject/verb directly.
     if (
@@ -945,6 +983,7 @@ function clause(
   sentence: string,
   framework: Framework,
   depth = 0,
+  nominal: NominalSubject[] = [],
 ): ClauseResult {
   const full = framework === "Full";
   const tokens = sentence.match(/[\p{L}\d]+(?:['’-][\p{L}]+)*|,/gu) ?? [];
@@ -953,6 +992,14 @@ function clause(
   if (full) {
     const conditional = invertedPerfect(sentence, tokens, w, depth);
     if (conditional) return conditional;
+  }
+  // Reuse the existing pronoun agreement rules without replacing display text.
+  const heads = new Map<string, string>();
+  for (const { start, length, plural, head } of [...nominal].reverse()) {
+    const phrase = tokens.slice(start, start + length).join(" ");
+    heads.set(phrase, head);
+    tokens.splice(start, length, phrase);
+    w.splice(start, length, plural ? "they" : "it");
   }
   let contentClause = false;
   const tenses = new Set<string>();
@@ -1022,7 +1069,7 @@ function clause(
       expected === v
         ? undefined
         : "Concordância com " +
-            sub +
+            (heads.get(tokens[i + 1]) ?? heads.get(tokens[i - 1]) ?? sub) +
             " → " +
             (fix === "amn't" ? "am not" : fix),
     );
@@ -1565,6 +1612,12 @@ export function fullBlocks(parts: Part[]): FullBlock[] {
     }
     function auxiliaryBlock(raw: string, text: string) {
       aux = positive(raw);
+      const stem =
+        aux === raw
+          ? text
+          : raw === "cannot"
+            ? text.slice(0, 3)
+            : text.slice(0, -3);
       emit(
         be.has(aux)
           ? "[to be]"
@@ -1573,7 +1626,7 @@ export function fullBlocks(parts: Part[]): FullBlock[] {
             : modal.has(aux)
               ? "[modal verb]"
               : auxBlock,
-        text,
+        stem,
       );
       if (aux !== raw) emit("[not]", raw === "cannot" ? "not" : "n't");
     }
