@@ -1,3 +1,4 @@
+import { completedInput } from "./framework/inputBoundary";
 import { FrameworkAnalysis } from "./framework/FrameworkAnalysis";
 import { useExampleAudio } from "../features/study/useExampleAudio";
 import { speakStudyAudio, cancelStudyAudio } from "../features/study/studyAudio";
@@ -198,6 +199,7 @@ export function BasicTraining({
   const printReferenceExample = exampleCount ? intention.examples?.[round % exampleCount] : undefined;
   useEffect(() => { setSelectedExampleIndex(0); }, [intention.id]);
   const [studentText, setStudentText] = useState("");
+  const [studentTextSnapshot, setStudentTextSnapshot] = useState("");
   // Keep the native textarea in charge of its DOM value. iOS keyboard dictation
   // revises words and spaces asynchronously; a controlled value can overwrite
   // those in-progress edits.
@@ -205,6 +207,7 @@ export function BasicTraining({
   function setAnswerText(value: string) {
     if (answerRef.current) answerRef.current.value = value;
     setStudentText(value);
+    setStudentTextSnapshot(value);
   }
   const intentionValidation = useMemo(
     () => validateIntention(studentText, intention, language),
@@ -1253,6 +1256,8 @@ export function BasicTraining({
               onChange={(event) => {
                 // Update the controlled value before notifying study tracking.
                 setStudentText(event.target.value);
+                const snapshot = completedInput(event.target.value, event.target.selectionStart, event.nativeEvent as InputEvent);
+                if (snapshot !== undefined) setStudentTextSnapshot(snapshot);
                 setCopyStatus("idle");
                 setEvaluation(null);
     setEvaluationCopyStatus(null);
@@ -1270,7 +1275,7 @@ export function BasicTraining({
                 recordStudyActivity();
               }}
             />
-            {language === "en-US" && <FrameworkAnalysis catalog={catalog} authorMode={isAuthorMode()} text={studentText} intention={intention} validation={intentionValidation} framework="Auto" />}
+            {language === "en-US" && <FrameworkAnalysis catalog={catalog} authorMode={isAuthorMode()} text={studentTextSnapshot} intention={intention} framework="Auto" />}
 
             {intentionValidation.status !== "empty" && (
               <p
