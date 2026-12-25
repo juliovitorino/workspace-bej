@@ -3,7 +3,7 @@ import type { MentalIntention } from "../../types/hashmap";
 import type { IntentionValidationResult } from "../../services/intentionValidator";
 import { IntentionPattern } from "./IntentionPatternPanel";
 import { FrameworkInspector } from "./FrameworkInspector";
-import { useEffect, useState, useMemo } from "react";
+import { memo, useEffect, useState, useMemo } from "react";
 import { analyzeEnglish, fullBlocks, type FrameworkMode } from "./english";
 import "./framework.css";
 
@@ -53,7 +53,7 @@ function usePreference(name: string) {
     },
   ] as const;
 }
-export function FrameworkAnalysis({
+export const FrameworkAnalysis = memo(function FrameworkAnalysis({
   text,
   framework,
   authorMode = false,
@@ -75,23 +75,13 @@ export function FrameworkAnalysis({
   const action = inspecting
     ? "Ocultar blocos do framework"
     : "Mostrar blocos do framework";
-  const [ready, setReady] = useState("");
   const [selected, select] = useState("");
   useEffect(() => {
     select("");
-    if (!open || !text.trim()) {
-      setReady("");
-      return;
-    }
-    const id = setTimeout(() => setReady(text), 350);
-    return () => clearTimeout(id);
   }, [open, text]);
   const grammar = useMemo(
-    () =>
-      open && ready === text && text.trim()
-        ? analyzeEnglish(text, framework)
-        : [],
-    [open, ready, text, framework],
+    () => (open && text.trim() ? analyzeEnglish(text, framework) : []),
+    [open, text, framework],
   );
   const intentionResult = useMemo(
     () =>
@@ -239,10 +229,13 @@ export function FrameworkAnalysis({
                   selected === index + "-" + n && (
                     <div key={n}>
                       <b>{p.text}</b> · {p.label} · {labels[p.status]}
-                      {p.source.chunkOrigins?.map(origin => (
+                      {p.source.chunkOrigins?.map((origin) => (
                         <div key={origin.id}>
-                          <strong>{origin.active ? "Intenção atual" : "Catálogo BEJ"}</strong>
-                          {" · "}{origin.title} · ID <code>{origin.id}</code>
+                          <strong>
+                            {origin.active ? "Intenção atual" : "Catálogo BEJ"}
+                          </strong>
+                          {" · "}
+                          {origin.title} · ID <code>{origin.id}</code>
                         </div>
                       ))}
                     </div>
@@ -273,4 +266,4 @@ export function FrameworkAnalysis({
       )}
     </details>
   );
-}
+});

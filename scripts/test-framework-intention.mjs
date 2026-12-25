@@ -283,3 +283,66 @@ test("Catalog: one-word chunks preserve agreement and can supply an infinitive",
     ),
   );
 });
+
+test("Catalog: both placements of normally preserve will and frequency_habit", () => {
+  const items = [
+    entry("modal", "will", "will not"),
+    entry("freq", "normally"),
+    entry("neg", "not"),
+  ];
+  const text =
+    "I will not normally write this way. I normally will not write this way.";
+  const { blocks } = multi(text, items);
+  const expected = [
+    "[<Subject>]",
+    "[will]",
+    "[not]",
+    "[frequency_habit]",
+    "[verb infinitive]",
+    "<complement | object>",
+  ];
+  assert.deepEqual(
+    blocks.map((b) => b.label),
+    [
+      ...expected,
+      expected[0],
+      expected[3],
+      expected[1],
+      expected[2],
+      ...expected.slice(4),
+    ],
+  );
+  assert.ok(blocks.every((b) => b.status === "valid"));
+});
+test("Catalog: current intention takes precedence and unknown tokens remain eligible", () => {
+  const modal = entry("modal", "will");
+  const current = multi("I will write.", [modal], modal).blocks;
+  assert.equal(current[1].label, "[chunk]");
+  assert.equal(current[1].source.chunkOrigins[0].active, true);
+  assert.equal(
+    multi("I xyz.", [entry("unknown", "xyz")]).blocks[1].label,
+    "[chunk]",
+  );
+});
+test("Catalog: preserve auxiliary, modal and WH roles and required verb after a chunk", () => {
+  const items = [
+    entry("operators", "can", "have", "do", "should", "how much", "hate"),
+    { ...hard, ...entry("hard", "I find it hard to") },
+  ];
+  for (const text of [
+    "I can write.",
+    "I have been studying.",
+    "Do you work?",
+    "I should work.",
+    "How much does it cost?",
+  ]) {
+    assert.deepEqual(
+      multi(text, items).blocks.map((b) => b.label),
+      fullBlocks(analyzeEnglish(text)[0].parts).map((b) => b.label),
+    );
+  }
+  assert.equal(
+    multi("I find it hard to hate her doctor.", items).blocks[1].label,
+    "[verb infinitive]",
+  );
+});

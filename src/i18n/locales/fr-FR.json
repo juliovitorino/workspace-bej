@@ -1196,6 +1196,11 @@
     "storageError": "Impossible d’enregistrer les favoris dans ce navigateur."
   },
   "bejOverview": {
+    "period": "Période",
+    "currentYear": "Année en cours",
+    "previousYear": "Année précédente",
+    "periodTotal": "Total sur la période",
+    "emptyPeriod": "Aucun temps d’étude enregistré pour cette période.",
     "currentWeek": "Semaine en cours",
     "consecutiveDays": "jours consécutifs",
     "weeklyActivity": "Activité quotidienne de la semaine",

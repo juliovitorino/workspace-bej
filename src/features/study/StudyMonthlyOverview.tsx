@@ -1,3 +1,4 @@
+import { monthlyOverview, parseMonthlyPeriod, type MonthlyPeriod } from "./monthlyPeriod";
 import { StudyCollapseToggle } from "./StudyCollapseToggle";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -25,11 +26,17 @@ const compactTime = (seconds: number) => {
   return `${hours}h ${minutes}m`;
 };
 
-/** Read-only yearly projection: never writes to the study store. */
+const periodKey = "bej.dashboard.monthlyPeriod";
+function savedPeriod(): MonthlyPeriod {
+  try { return parseMonthlyPeriod(localStorage.getItem(periodKey)); }
+  catch { return "12"; }
+}
 export function StudyMonthlyOverview({ data, now, language, allSectionsExpanded, moduleLabel }: { data: StudyData; now: Date; language: StudentLanguage | "all"; allSectionsExpanded?: boolean; moduleLabel: (module: string) => string }) {
   const { t, i18n } = useTranslation();
   const currentYear = now.getFullYear();
-  const [selectedYear, setSelectedYear] = useState(currentYear);
+  const currentMonth = now.getMonth();
+  const [selection, setSelection] = useState(savedPeriod);
+  const chart = useRef<HTMLDivElement>(null);
   const [selectedModule, setSelectedModule] = useState<MonthlyModuleSelection>("all");
   const [open, setOpen] = useState(true);
   const previousAllSectionsExpanded = useRef(allSectionsExpanded);
@@ -40,30 +47,25 @@ export function StudyMonthlyOverview({ data, now, language, allSectionsExpanded,
     previousAllSectionsExpanded.current = allSectionsExpanded;
   }, [allSectionsExpanded]);
   const entries = useMemo(() => studyEntries(data).filter(entry => language === "all" || entry.language === language), [data, language]);
-  const years = useMemo(() => {
-    const available = new Set(entries.map(entry => Number(entry.date.slice(0, 4))));
-    available.add(currentYear);
-    available.add(selectedYear);
-    return [...available].sort((a, b) => b - a);
-  }, [entries, currentYear, selectedYear]);
-  const months = useMemo(() => {
-    const totals = Array.from({ length: 12 }, () => ({ seconds: 0, moduleSeconds: 0 }));
-    for (const entry of entries) {
-      if (Number(entry.date.slice(0, 4)) !== selectedYear) continue;
-      const month = Number(entry.date.slice(5, 7)) - 1;
-      if (month < 0 || month > 11) continue;
-      totals[month].seconds += entry.seconds;
-      if (selectedModule !== "all" && matchesMonthlyModule(entry, selectedModule)) totals[month].moduleSeconds += entry.seconds;
-    }
-    return totals.map((value, month) => ({ month, ...value })).filter(item => item.seconds > 0);
-  }, [entries, selectedYear, selectedModule]);
+  const { months, period, hasPrevious, crossesYear } = useMemo(() =>
+    monthlyOverview(entries, currentYear, currentMonth, selection, entry => matchesMonthlyModule(entry, selectedModule)),
+    [entries, currentYear, currentMonth, selection, selectedModule]);
+  const lastMonth = months.at(-1)?.key;
+  useEffect(() => {
+    if (chart.current) chart.current.scrollLeft = chart.current.scrollWidth;
+  }, [open, period, lastMonth, selectedModule, language]);
+  function changePeriod(value: string) {
+    const next = parseMonthlyPeriod(value);
+    setSelection(next);
+    try { localStorage.setItem(periodKey, next); } catch { /* Keep in-memory preference. */ }
+  }
   const comparing = selectedModule !== "all";
   const selectedLabel = selectedModule.startsWith(EXTRA_MODULE_PREFIX) || selectedModule.startsWith(OTHER_SUBCATEGORY_MODULE_PREFIX) ? `Extras — ${moduleLabel(selectedModule)}` : moduleLabel(selectedModule);
   // Both bars use the same scale; the module bar is part of the total, not additional study time.
   const max = Math.max(1, ...months.map(item => item.seconds));
   const total = months.reduce((sum, item) => sum + item.seconds, 0);
   const moduleTotal = months.reduce((sum, item) => sum + item.moduleSeconds, 0);
-  const monthName = (month: number) => new Date(Date.UTC(selectedYear, month, 1)).toLocaleDateString(i18n.language, { month: "short", timeZone: "UTC" }).replace(".", "");
+  const monthName = (year: number, month: number) => new Date(Date.UTC(year, month, 1)).toLocaleDateString(i18n.language, { month: "short", timeZone: "UTC" }).replace(".", "") + (crossesYear ? "/" + String(year).slice(-2) : "");
   return <section className="study-panel bej-monthly-overview" aria-labelledby="bej-monthly-title">
     <StudyCollapseToggle expanded={open} onToggle={() => setOpen(v => !v)} title={t("bejOverview.monthlyStudyTime")}><h3 id="bej-monthly-title">{t("bejOverview.monthlyStudyTime")}</h3></StudyCollapseToggle>
     {open && <>
@@ -84,21 +86,23 @@ export function StudyMonthlyOverview({ data, now, language, allSectionsExpanded,
             })}
           </select>
         </label>
-        <label className="bej-monthly-year">{t("bejOverview.year")}
-          <select value={selectedYear} onChange={event => setSelectedYear(Number(event.target.value))}>
-            {years.map(year => <option key={year} value={year}>{year}</option>)}
+        <label className="bej-monthly-period">{t("bejOverview.period")}
+          <select value={period} onChange={event => changePeriod(event.target.value)}>
+            <option value="current">{t("bejOverview.currentYear")} ({currentYear})</option>
+            {hasPrevious && <option value="previous">{t("bejOverview.previousYear")} ({currentYear - 1})</option>}
+            {["3", "6", "12"].map(count => <option key={count} value={count}>-{count} M</option>)}
           </select>
         </label>
       </div>
     </div>
-    <div className="bej-monthly-total"><span>{t("bejOverview.yearTotal")}</span><strong>{compactTime(total) || "0min"}</strong></div>
-    {comparing && <div className="bej-monthly-module-total"><span>{selectedLabel} · {t("bejOverview.yearTotal")}</span><strong>{compactTime(moduleTotal) || "0min"}</strong></div>}
+    <div className="bej-monthly-total"><span>{t("bejOverview.periodTotal")}</span><strong>{compactTime(total) || "0min"}</strong></div>
+    {comparing && <div className="bej-monthly-module-total"><span>{selectedLabel} · {t("bejOverview.periodTotal")}</span><strong>{compactTime(moduleTotal) || "0min"}</strong></div>}
     {comparing && <div className="bej-monthly-legend" aria-label={t("bejOverview.monthlyStudyTime")}>
       <span><i className="bej-monthly-legend-total" aria-hidden="true" />{t("bejOverview.allStudyTime")}</span>
       <span><i className="bej-monthly-legend-module" aria-hidden="true" />{selectedLabel}</span>
     </div>}
-    {months.length ? <div className={`bej-month-bars${comparing ? " bej-month-bars-comparison" : ""}`} role="list" aria-label={t("bejOverview.monthlyStudyTime")}>
-      {months.map(({ month, seconds, moduleSeconds }) => <div className="bej-month-column" key={month} role="listitem" aria-label={`${monthName(month)}: ${compactTime(seconds)}${comparing ? `; ${selectedLabel}: ${compactTime(moduleSeconds) || "0min"}` : ""}`}>
+    {months.length ? <div ref={chart} className={`bej-month-bars${comparing ? " bej-month-bars-comparison" : ""}`} role="list" aria-label={t("bejOverview.monthlyStudyTime")}>
+      {months.map(({ key, year, month, seconds, moduleSeconds }) => <div className="bej-month-column" key={key} role="listitem" aria-label={`${monthName(year, month)}: ${compactTime(seconds)}${comparing ? `; ${selectedLabel}: ${compactTime(moduleSeconds) || "0min"}` : ""}`}>
         {comparing ? <>
           <div className="bej-month-paired-values"><span>{compactTime(seconds)}</span><span>{compactTime(moduleSeconds) || "0min"}</span></div>
           <div className="bej-month-bar-space bej-month-bar-pair">
@@ -109,9 +113,9 @@ export function StudyMonthlyOverview({ data, now, language, allSectionsExpanded,
           <div className="bej-month-value">{compactTime(seconds)}</div>
           <div className="bej-month-bar-space"><div className="bej-month-bar-fill" style={{ height: `${Math.max(3, seconds / max * 100)}%` }} /></div>
         </>}
-        <span className="bej-month-name">{monthName(month)}</span>
+        <span className="bej-month-name">{monthName(year, month)}</span>
       </div>)}
-    </div> : <p className="bej-monthly-empty">{t("bejOverview.noMonthlyStudy")}</p>}
+    </div> : <p className="bej-monthly-empty">{t("bejOverview.emptyPeriod")}</p>}
     </>}
   </section>;
 }

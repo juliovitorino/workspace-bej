@@ -1196,6 +1196,11 @@
     "storageError": "Could not save favorites in this browser."
   },
   "bejOverview": {
+    "period": "Period",
+    "currentYear": "Current year",
+    "previousYear": "Previous year",
+    "periodTotal": "Period total",
+    "emptyPeriod": "No study time recorded for this period.",
     "currentWeek": "Current week",
     "consecutiveDays": "consecutive days",
     "weeklyActivity": "Daily activity this week",

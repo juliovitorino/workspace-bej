@@ -1196,6 +1196,11 @@
     "storageError": "No se han podido guardar los favoritos en este navegador."
   },
   "bejOverview": {
+    "period": "Período",
+    "currentYear": "Año actual",
+    "previousYear": "Año anterior",
+    "periodTotal": "Total del período",
+    "emptyPeriod": "No se ha registrado tiempo de estudio en este período.",
     "currentWeek": "Semana actual",
     "consecutiveDays": "días consecutivos",
     "weeklyActivity": "Actividad diaria de esta semana",
