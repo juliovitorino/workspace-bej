@@ -85,9 +85,10 @@ export function todayKey(now:Date) {
   return now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
 }
 
-export function PublicationCalendar({items,takes,historyError,close,edit,updateItem,refreshHistory,reload}:{
+export function PublicationCalendar({reviewId,items,takes,historyError,close,edit,updateItem,refreshHistory,reload}:{
+  reviewId?:number;
   reload:()=>Promise<void>;
-  updateItem: (item:Script,patch:Partial<Pick<Script,"scheduled"|"manualRecordedOn"|"manualEditedOn"|"manualRecordedAt"|"manualEditedAt"|"approvedAt"|"youtubePublishedAt"|"instagramPublishedAt"|"tiktokPublishedAt">>)=>Promise<void>;
+  updateItem: (item:Script,patch:Partial<Pick<Script,"reviewedAt"|"scheduled"|"manualRecordedOn"|"manualEditedOn"|"manualRecordedAt"|"manualEditedAt"|"approvedAt"|"youtubePublishedAt"|"instagramPublishedAt"|"tiktokPublishedAt">>)=>Promise<void>;
   refreshHistory: (takes:Takes)=>void;
   takes: Takes | undefined;
   historyError: boolean;
@@ -100,8 +101,9 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
   useLayoutEffect(() => {
     const element = dialog.current!;
     element.showModal();
+    if (reviewId!==undefined) element.querySelector<HTMLSelectElement>(".rs-unscheduled select")?.focus();
     return () => element.close();
-  },[]);
+  },[reviewId]);
 
   const year = month.getFullYear();
   const index = month.getMonth();
@@ -126,7 +128,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
   const term = searchable(query.trim());
   const matches = rows.filter(row=>(!origin || (row.item.modulo_origem??unknownOrigin)===origin) && (!format || row.format===format) && row.search.includes(term));
   const byDate = new Map<string,typeof rows>();
-  const unavailable = (key:Stage)=>(key==="G" || key==="E") && (historyError || !takes);
+  const unavailable = (key:Stage)=>(key==="R" || key==="G" || key==="E") && (historyError || !takes);
   const selected = unavailable(stage) ? "C" : stage;
   for (const row of matches) {
     if (!(selected in row.marks)) continue;
@@ -142,11 +144,12 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
   const [drag,setDrag] = useState<Script|null>(null);
   const [target,setTarget] = useState("");
   const [saving,setSaving] = useState(false);
-  const [pendingId,setPendingId]=useState("");
+  const [pendingId,setPendingId]=useState(String(reviewId??""));
   const [pendingDate,setPendingDate]=useState("");
   const unscheduled=items.filter(item=>!item.scheduled && item.text.trim() && !published(milestones(item,takes,localDate)) &&
     (!origin || (item.modulo_origem??unknownOrigin)===origin) && (!format || formatOf(item)===format) &&
     searchable([item.title,item.referenceId,item.referenceUuid,item.id].join(" ")).includes(term));
+  const selectedScript=unscheduled.find(row=>String(row.id)===pendingId);
   const [notice,setNotice] = useState("");
   const canMove = (marks:Milestones)=>("R" in marks) && !!takes && !historyError && !saving && !published(marks);
   function cancelDrag() {
@@ -193,11 +196,11 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
     }
   }
 
-  // Temporary shortcuts for initializing historical productions.
+  // Serialize shortcuts so consecutive marks see the previous write.
   const pending = useRef(Promise.resolve());
-  async function initialize(id:number,code:"G"|"E"|"A"|"Y"|"I"|"T") {
+  async function initialize(id:number,code:"R"|"G"|"E"|"A"|"Y"|"I"|"T") {
     if (saving || drag) return;
-    const label = code==="G" ? "Gravação" : code==="E" ? "Edição" : code==="A" ? "Aprovação para upload" : stages[code];
+    const label = code==="R" ? "Revisão" : code==="G" ? "Gravação" : code==="E" ? "Edição" : code==="A" ? "Aprovação para upload" : stages[code];
     try {
       const [scripts,current] = await Promise.all([listScripts(),listTakes()]);
       const item = scripts.find(row=>row.id===id);
@@ -205,7 +208,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
       refreshHistory(current.slice().sort((a,b)=>b.started-a.started));
       const now = Date.now();
       const today = todayKey(new Date(now));
-      const existing = (code==="G" && item.manualRecordedOn && item.manualRecordedAt===undefined && !current.some(t=>belongsTo(t,item))) ||
+      const existing = code==="R" ? (item.reviewedAt!=null ? new Date(item.reviewedAt).toLocaleString("pt-BR") : "") : (code==="G" && item.manualRecordedOn && item.manualRecordedAt===undefined && !current.some(t=>belongsTo(t,item))) ||
         (code==="E" && item.manualEditedOn && item.manualEditedAt===undefined && !current.some(t=>belongsTo(t,item)&&t.editedAt))
         ? "" : milestones(item,current,today)[code];
       if (existing) {
@@ -217,7 +220,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
         setNotice("Não é possível registrar "+label+". Etapa obrigatória pendente: "+missing+".");
         return;
       }
-      const patch = code==="G" ? {manualRecordedAt:now} : code==="E" ? {manualEditedAt:now} : code==="A" ? {approvedAt:now} : code==="Y" ? {youtubePublishedAt:now} : code==="I" ? {instagramPublishedAt:now} : {tiktokPublishedAt:now};
+      const patch = code==="R" ? {reviewedAt:now} : code==="G" ? {manualRecordedAt:now} : code==="E" ? {manualEditedAt:now} : code==="A" ? {approvedAt:now} : code==="Y" ? {youtubePublishedAt:now} : code==="I" ? {instagramPublishedAt:now} : {tiktokPublishedAt:now};
       await updateItem(item,patch);
       setNotice(label+" registrada em "+new Date(now).toLocaleString("pt-BR")+" · "+item.title);
     } catch {
@@ -259,16 +262,27 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
       </select>
       <button type="button" onClick={()=>{setOrigin("");setQuery("");setFormat("");setStage("C");}}>Limpar filtros</button>
     </div>
-    {unscheduled.length>0 && <details className="rs-unscheduled">
+    {unscheduled.length>0 && <details className="rs-unscheduled" open={reviewId!==undefined}>
       <summary>Programar roteiros sem data ({unscheduled.length})</summary>
       <div className="rs-actions rs-plan-filter">
-        <select aria-label="Roteiro sem data" value={pendingId} onChange={e=>setPendingId(e.target.value)}>
+        <select aria-keyshortcuts="R" onKeyDown={event=>{
+          if (!selectedScript || event.key.toUpperCase()!=="R" || event.ctrlKey || event.metaKey || event.altKey || event.nativeEvent.isComposing) return;
+          event.preventDefault();
+          if(!event.repeat) pending.current=pending.current.then(()=>initialize(selectedScript.id,"R"));
+        }} aria-label="Roteiro sem data" value={pendingId} onChange={e=>setPendingId(e.target.value)}>
           <option value="">Escolha um roteiro</option>
           {unscheduled.map(item=><option key={item.id} value={item.id}>{item.revision?"V"+item.revision+" · ":""}{item.title}</option>)}
         </select>
-        <input type="date" aria-label="Previsão de publicação" min={localDate} max="9999-12-31" value={pendingDate} onChange={e=>setPendingDate(e.target.value)}/>
-        <button type="button" disabled={saving || !takes || historyError || !unscheduled.some(row=>String(row.id)===pendingId) || !pendingDate || pendingDate<localDate}
-          onClick={()=>{const item=unscheduled.find(row=>String(row.id)===pendingId);if(item)void drop(pendingDate,item);}}>Programar</button>
+        {selectedScript && <>
+          <button type="button" onClick={()=>edit(selectedScript)}>Editar</button>
+          <button type="button" disabled={saving || selectedScript.reviewedAt!=null}
+            onClick={()=>{pending.current=pending.current.then(()=>initialize(selectedScript.id,"R"));}}>
+            {selectedScript.reviewedAt!=null?"R · Revisado":"R · Marcar como revisado"}
+          </button>
+        </>}
+        <input type="date" disabled={selectedScript?.reviewedAt===null} aria-label="Previsão de publicação" min={localDate} max="9999-12-31" value={pendingDate} onChange={e=>setPendingDate(e.target.value)}/>
+        <button type="button" disabled={saving || !takes || historyError || !selectedScript || selectedScript.reviewedAt===null || !pendingDate || pendingDate<localDate}
+          onClick={()=>{if(selectedScript)void drop(pendingDate,selectedScript);}}>Programar</button>
       </div>
     </details>}
     <div className="rs-plan-counts" role="group" aria-label="Filtrar por estágio">
@@ -302,7 +316,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
         </div>
       </div>
     </> : <>
-    <p role={notice.startsWith("Não é possível") || notice.startsWith("Não foi possível") ? "alert" : "status"} className={"rs-plan-notice"+(notice.startsWith("Não é possível") || notice.startsWith("Não foi possível") ? " rs-plan-notice--alert" : "")}>{notice || "Arraste para hoje ou uma data futura. Um clique seleciona, dois abrem. Sequência obrigatória: C → R → P → G → E → A → Y/I/T. G registra gravação, E registra edição e A aprova para upload; Y, I e T registram publicação com data e hora atuais. Publicações com Y, I ou T ficam bloqueadas para arraste."}</p>
+    <p role={notice.startsWith("Não é possível") || notice.startsWith("Não foi possível") ? "alert" : "status"} className={"rs-plan-notice"+(notice.startsWith("Não é possível") || notice.startsWith("Não foi possível") ? " rs-plan-notice--alert" : "")}>{notice || "Arraste para hoje ou uma data futura. Um clique seleciona, dois abrem. A sequência é C → R → P → G → E → A → Y/I/T. Pressione R para registrar a revisão, G para gravação, E para edição e A para aprovação. Y, I e T registram a publicação com data e hora atuais. Publicações com Y, I ou T ficam bloqueadas para arraste."}</p>
     <div className="rs-plan-grid">
       {weekdays.map(day=><strong key={day}>{day}</strong>)}
       {Array.from({length:days},(_,i)=>{
@@ -325,7 +339,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
             style={originStyle(item)}
             draggable={canMove(marks)}
             aria-pressed={activeId===item.id}
-            aria-keyshortcuts="G E A Y I T Enter"
+            aria-keyshortcuts="R G E A Y I T Enter"
             title={published(marks)?"Já publicado · clique duas vezes para editar":"Clique duas vezes para editar"}
             onDoubleClick={()=>edit(item)}
             onKeyDown={event=>{
@@ -334,7 +348,7 @@ export function PublicationCalendar({items,takes,historyError,close,edit,updateI
               if (key==="ENTER") {
                 event.preventDefault();
                 edit(item);
-              } else if (activeId===item.id && (key==="G" || key==="E" || key==="A" || key==="Y" || key==="I" || key==="T")) {
+              } else if (activeId===item.id && (key==="R" || key==="G" || key==="E" || key==="A" || key==="Y" || key==="I" || key==="T")) {
                 event.preventDefault();
                 pending.current = pending.current.then(()=>initialize(item.id,key));
               }
