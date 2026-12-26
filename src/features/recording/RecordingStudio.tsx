@@ -264,6 +264,37 @@ function message(e:unknown){
   return e instanceof Error?e.message:"Não foi possível concluir a operação.";
 }
 
+function StageFilter({value,change}:{value:Stage[];change:(next:Stage[])=>void}) {
+  const menu=useRef<HTMLDetailsElement>(null);
+  useEffect(()=>{
+    function outside(event:PointerEvent) {
+      if(menu.current && !menu.current.contains(event.target as Node)) menu.current.open=false;
+    }
+    document.addEventListener("pointerdown",outside);
+    return ()=>document.removeEventListener("pointerdown",outside);
+  },[]);
+  return <details className="rs-stage-filter" ref={menu}
+    onBlur={event=>{
+      if(event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open=false;
+    }}
+    onKeyDown={event=>{
+      if(event.key==="Escape") {
+        event.currentTarget.open=false;
+        event.currentTarget.querySelector("summary")?.focus();
+      }
+    }}>
+    <summary>{value.length ? "Estados · "+order.filter(code=>value.includes(code)).join(", ") : "Todos os estados"}</summary>
+    <div role="group" aria-label="Estado atual">
+      <label><input type="checkbox" checked={!value.length} onChange={()=>change([])}/>Todos</label>
+      {order.map(code=><label key={code}>
+        <input type="checkbox" checked={value.includes(code)} onChange={event=>
+          change(event.target.checked ? [...value,code] : value.filter(item=>item!==code))}/>
+        {code} · {stages[code]}
+      </label>)}
+    </div>
+  </details>;
+}
+
 export function RecordingStudio({initial}:{initial?:PracticeRecording}){
   const [origin,setOrigin]=useState("");
   const [recovery,setRecovery]=useState(false);
@@ -332,13 +363,13 @@ export function RecordingStudio({initial}:{initial?:PracticeRecording}){
   },[initial]);
   const query=searchable(search.trim());
   const today=todayKey(new Date());
-  const [stageFilter,setStageFilter]=useState<Stage|"">("");
+  const [stageFilter,setStageFilter]=useState<Stage[]>([]);
   const [onlyDiscard,setOnlyDiscard]=useState(false);
   const reasons=useMemo(()=>discardReasons(items,historyError?undefined:takes,today),[items,takes,historyError,today]);
   const filtered=items.filter(item=>{
-    if (!stageFilter) return true;
+    if (!stageFilter.length) return true;
     const marks=linkedMilestones(item,historyError?[]:(takes??[]).filter(t=>belongsTo(t,item)),today);
-    return currentStage(marks,stageFilter);
+    return stageFilter.some(code=>currentStage(marks,code));
   }).filter(item=>!origin||(item.modulo_origem??unknownOrigin)===origin).filter(item=>!onlyDiscard||reasons.has(item.id)).filter(item=>!query||searchable(item.referenceId??"").includes(query)||item.referenceUuid?.includes(referenceFrom(query)??query)||searchable(item.title+" "+item.text).includes(query));
   const [expandedIds,setExpandedIds]=useState(()=>new Set<number>());
   const allOpen=filtered.length>0 && filtered.every(item=>expandedIds.has(item.id));
@@ -374,7 +405,6 @@ export function RecordingStudio({initial}:{initial?:PracticeRecording}){
     <div className="rs-row">
       <div><div className="rs-brand">BEJ Recording Studio</div><h2>Biblioteca de roteiros</h2></div>
       <div className="rs-actions">
-        <RefreshScripts disabled={busy} refresh={()=>run(reload,"Biblioteca atualizada.",false)}/>
         <button type="button" onClick={()=>setRecovery(true)}>Gravações temporárias</button>
         <button type="button" onClick={()=>setHistory(null)}>Tomadas e publicações</button>
         <button type="button" onClick={()=>setPreview(null)}>Testar câmera e microfone</button>
@@ -391,16 +421,14 @@ export function RecordingStudio({initial}:{initial?:PracticeRecording}){
     <p>Os roteiros ficam neste navegador. Exporte a biblioteca para guardar uma cópia ou levá-la a outro dispositivo.</p>
     <div className="rs-tools">
       <OriginFilter items={items} value={origin} change={setOrigin}/>
-      <select aria-label="Etapa atual" value={stageFilter} onChange={e=>setStageFilter(e.target.value as Stage|"")}>
-        <option value="">Todas as etapas</option>
-        {order.map(code=><option key={code} value={code}>{code} · {stages[code]}</option>)}
-      </select>
+      <StageFilter value={stageFilter} change={setStageFilter}/>
       <div className="rs-search-row">
         <input type="search" aria-label="Buscar roteiros" placeholder="Buscar por título, texto ou ID" value={search} onChange={e=>setSearch(e.target.value)}/>
         <button type="button" className="rs-eye" disabled={!filtered.length} aria-label={toggleLabel}
           title={toggleLabel} aria-expanded={allOpen} onClick={()=>showDetails(filtered,!allOpen)}>
           <EyeIcon expanded={allOpen}/>
         </button>
+        <RefreshScripts disabled={busy} refresh={()=>run(reload,"Biblioteca atualizada.",false)}/>
       </div>
       <input hidden type="file" ref={file} accept=".txt,.json" onChange={async e=>{
         const selected=e.target.files?.[0];
