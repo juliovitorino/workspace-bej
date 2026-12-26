@@ -137,8 +137,8 @@ export function CameraPreview({script,close,autoPreview=false}:{autoPreview?:boo
   },[script,live,rate,setSpeed]);
 
   function record(){
-    if(script && (!script.text.trim() || !script.scheduled)){
-      setError("Preencha o roteiro e programe a publicação no calendário antes de gravar.");
+    if(script && (!script.text.trim() || script.reviewedAt===null || !script.scheduled)){
+      setError("Preencha e revise o roteiro e programe a publicação no calendário antes de gravar.");
       return;
     }
     if(!video.current||!stream.current||recording.current||busy||adjusting)return;
