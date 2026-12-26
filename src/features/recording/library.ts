@@ -57,7 +57,7 @@ export async function preparePracticeRecording(input:PracticeRecording,canUpgrad
         const last=current.reduce((max,row)=>family(row)===family(draft)?Math.max(max,row.revision??1):max,0);
         const reserved=request.result.reduce((max,row)=>row.deleted && row.versionFamily===family(draft)
           ? Math.max(max,row.revision??0) : max,last);
-        insertScript(store,{...draft,reviewedAt:null,revision:reserved+1},Date.now());
+        insertScript(store,{...draft,revision:reserved+1},Date.now());
       }
       done();
     };
