@@ -76,9 +76,7 @@ export function editConflict(original: Script | undefined, draft: ScriptContent,
     return "Não é possível remover a aprovação após a publicação.";
 }
 
-export function currentStage(marks: Milestones, stage: Stage) {
-  // Published platforms are independent and may be combined.
-  if ("Y" in marks || "I" in marks || "T" in marks)
-    return (stage==="Y" || stage==="I" || stage==="T") && stage in marks;
-  return order.filter(code=>code in marks).at(-1) === stage;
+export function matchesStages(marks: Milestones, selected: readonly Stage[]) {
+  // A badge may have no timestamp, particularly on imported scripts.
+  return !selected.length || selected.some(code => code in marks);
 }
