@@ -160,7 +160,7 @@ test("Would You Rather keeps both options independent and reads the unmodified q
   assert.throws(()=>practiceScript({...input,option:"A",text:" "}));
 });
 
-import {order, linkedMilestones, editConflict, missingPrerequisite, currentStage} from "../src/features/recording/scriptWorkflow.ts";
+import {order, linkedMilestones, editConflict, missingPrerequisite, matchesStages} from "../src/features/recording/scriptWorkflow.ts";
 
 const today="2026-12-26";
 const draft={id:4,created:123,updated:456,title:"Ensaio",wpm:130,text:""};
@@ -171,7 +171,7 @@ test("C → R → P and removal of the planned date before recording",()=>{
   assert.deepEqual(order,["C","R","P","G","E","A","Y","I","T"]);
   for(const [row,stage] of [[draft,"C"],[written,"R"],[planned,"P"]]){
     const marks=linkedMilestones(row,[],today);
-    assert(currentStage(marks,stage));
+    assert(matchesStages(marks,[stage]));
     assert.deepEqual(Object.keys(marks),order.slice(0,order.indexOf(stage)+1));
   }
   assert.equal(linkedMilestones(planned,[],today).P,"02/01/2027");
@@ -192,7 +192,7 @@ test("Recording, editing, approval and publication enforce their prerequisites",
   assert(editConflict(planned,written,[{started:1}],today));
   const live={...approved,youtubePublishedAt:4,tiktokPublishedAt:5};
   const marks=linkedMilestones(live,[],today);
-  assert(currentStage(marks,"Y") && currentStage(marks,"T") && !currentStage(marks,"A"));
+  assert(matchesStages(marks,["Y"]) && matchesStages(marks,["T"]) && matchesStages(marks,["A"]));
   assert(editConflict(live,{...live,scheduled:"2027-03-12"},[],today));
   assert(editConflict(live,{...live,approvedAt:undefined},[],today));
 });
@@ -203,4 +203,24 @@ test("Legacy history remains visible without inventing publication dates",()=>{
   assert.equal(editConflict(legacy,{...legacy,title:"Outro título"},[],today),undefined);
   assert.equal(missingPrerequisite("A",legacy,[])[0],"P");
   assert.equal(missingPrerequisite("A",{...legacy,scheduled:today},[]),undefined);
+});
+
+test("Library filters match any visible badge, including earlier production steps",()=>{
+  const cards=[
+    linkedMilestones({...draft,created:undefined},[],today),
+    linkedMilestones(written,[],today),
+    linkedMilestones({...planned,manualRecordedOn:"2026-12-01",manualEditedAt:2},[],today),
+    linkedMilestones({...planned,approvedAt:3,youtubePublishedAt:4},[{started:1,editedAt:2}],today),
+    linkedMilestones({...written,approvedAt:3},[],today)
+  ];
+  const results=(...codes)=>cards.flatMap((marks,i)=>matchesStages(marks,codes)?[i]:[]);
+  assert.deepEqual(results(),[0,1,2,3,4]);
+  assert.deepEqual(results("C"),[0,1,2,3,4]);
+  assert.deepEqual(results("R"),[1,2,3,4]);
+  assert.deepEqual(results("G"),[2,3]);
+  assert.deepEqual(results("A"),[3,4]);
+  assert.deepEqual(results("G","A"),[2,3,4]);
+  assert.deepEqual(results("C","G","A"),[0,1,2,3,4]);
+  assert.deepEqual(results("Y","T"),[3]);
+  assert.deepEqual(results("I"),[]);
 });
