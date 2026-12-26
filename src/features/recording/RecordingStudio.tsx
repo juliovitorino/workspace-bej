@@ -1,6 +1,6 @@
 import {createPortal} from "react-dom";
 import {TeleprompterReader} from "../teleprompter/TeleprompterReader";
-import {editConflict, order, stages, type Stage, currentStage} from "./scriptWorkflow";
+import {editConflict, order, stages, type Stage, matchesStages} from "./scriptWorkflow";
 import {OriginBadge,OriginFilter,originStyle} from "./Origin";
 import {type PracticeRecording,unknownOrigin,originColor,originColors} from "./scripts";
 import {useTextCopy} from "../../components/useTextCopy";
@@ -284,7 +284,7 @@ function StageFilter({value,change}:{value:Stage[];change:(next:Stage[])=>void})
       }
     }}>
     <summary>{value.length ? "Estados · "+order.filter(code=>value.includes(code)).join(", ") : "Todos os estados"}</summary>
-    <div role="group" aria-label="Estado atual">
+    <div role="group" aria-label="Indicadores do cartão">
       <label><input type="checkbox" checked={!value.length} onChange={()=>change([])}/>Todos</label>
       {order.map(code=><label key={code}>
         <input type="checkbox" checked={value.includes(code)} onChange={event=>
@@ -369,7 +369,7 @@ export function RecordingStudio({initial}:{initial?:PracticeRecording}){
   const filtered=items.filter(item=>{
     if (!stageFilter.length) return true;
     const marks=linkedMilestones(item,historyError?[]:(takes??[]).filter(t=>belongsTo(t,item)),today);
-    return stageFilter.some(code=>currentStage(marks,code));
+    return matchesStages(marks,stageFilter);
   }).filter(item=>!origin||(item.modulo_origem??unknownOrigin)===origin).filter(item=>!onlyDiscard||reasons.has(item.id)).filter(item=>!query||searchable(item.referenceId??"").includes(query)||item.referenceUuid?.includes(referenceFrom(query)??query)||searchable(item.title+" "+item.text).includes(query));
   const [expandedIds,setExpandedIds]=useState(()=>new Set<number>());
   const allOpen=filtered.length>0 && filtered.every(item=>expandedIds.has(item.id));
