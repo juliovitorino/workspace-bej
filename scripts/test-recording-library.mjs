@@ -167,15 +167,15 @@ const draft={id:4,created:123,updated:456,title:"Ensaio",wpm:130,text:""};
 const written={...draft,text:"Let's get started."};
 const planned={...written,scheduled:"2027-01-02"};
 
-test("C → P → R and removal of the planned date before recording",()=>{
-  assert.deepEqual(order,["C","P","R","G","E","A","Y","I","T"]);
-  for(const [row,stage] of [[draft,"C"],[{...draft,scheduled:today},"P"],[planned,"R"]]){
+test("C → R → P and removal of the planned date before recording",()=>{
+  assert.deepEqual(order,["C","R","P","G","E","A","Y","I","T"]);
+  for(const [row,stage] of [[draft,"C"],[written,"R"],[planned,"P"]]){
     const marks=linkedMilestones(row,[],today);
     assert(matchesStages(marks,[stage]));
     assert.deepEqual(Object.keys(marks),order.slice(0,order.indexOf(stage)+1));
   }
   assert.equal(linkedMilestones(planned,[],today).P,"02/01/2027");
-  assert.equal(editConflict(draft,{...draft,scheduled:today},[],today),undefined);
+  assert.match(editConflict(draft,{...draft,scheduled:today},[],today),/R — Roteiro/);
   assert.equal(editConflict(planned,written,[],today),undefined);
   assert.match(editConflict(planned,{...planned,scheduled:"2026-12-25"},[],today),/futura/);
   assert.equal(editConflict(written,planned,[],today),undefined);
@@ -184,7 +184,7 @@ test("Recording, editing, approval and publication enforce their prerequisites",
   const recorded={...planned,manualRecordedAt:1};
   const edited={...recorded,manualEditedAt:2};
   const approved={...edited,approvedAt:3};
-  for(const [code,row,expected] of [["R",draft,"P"],["G",written,"P"],["E",planned,"G"],["A",recorded,"E"],["Y",edited,"A"],["I",edited,"A"],["T",edited,"A"]])
+  for(const [code,row,expected] of [["P",draft,"R"],["G",written,"P"],["E",planned,"G"],["A",recorded,"E"],["Y",edited,"A"],["I",edited,"A"],["T",edited,"A"]])
     assert.equal(missingPrerequisite(code,row,[])[0],expected);
   for(const code of ["G","E","A","Y","I","T"])assert.equal(missingPrerequisite(code,approved,[]),undefined);
   assert.equal(missingPrerequisite("A",planned,[{started:1,editedAt:2}]),undefined);
@@ -225,33 +225,31 @@ test("Inclusive filters require every selected badge",()=>{
   assert.deepEqual(results("I"),[]);
 });
 
-test("Hashmap pills can be scheduled before review but recording requires R",()=>{
+test("Hashmap pills start at C until explicit review unlocks scheduling",()=>{
   const pill={...written,modulo_origem:"Pílulas de Inglês",reviewedAt:null};
-  const scheduled={...pill,scheduled:today};
-  const reviewed={...scheduled,reviewedAt:1760000000000};
+  const reviewed={...pill,reviewedAt:1760000000000};
   assert.deepEqual(Object.keys(linkedMilestones(pill,[],today)),["C"]);
-  assert.equal(missingPrerequisite("P",pill,[]),undefined);
-  assert.match(missingPrerequisite("R",pill,[]),/^P/);
-  assert.equal(editConflict(pill,scheduled,[],today),undefined);
-  assert.deepEqual(Object.keys(linkedMilestones(scheduled,[],today)),["C","P"]);
-  assert.match(missingPrerequisite("R",{...scheduled,text:""},[]),/preencha/);
-  assert.equal(missingPrerequisite("R",scheduled,[]),undefined);
-  assert.match(missingPrerequisite("G",scheduled,[]),/^R/);
-  assert.deepEqual(Object.keys(linkedMilestones(reviewed,[],today)),["C","P","R"]);
-  assert.equal(missingPrerequisite("G",reviewed,[]),undefined);
+  assert.equal(missingPrerequisite("R",pill,[]),undefined);
+  assert.match(missingPrerequisite("R",draft,[]),/preencha/);
+  assert.match(missingPrerequisite("P",pill,[]),/revisado/);
+  assert.match(editConflict(pill,{...pill,scheduled:today},[],today),/revisão/);
+  assert.deepEqual(Object.keys(linkedMilestones(reviewed,[],today)),["C","R"]);
+  assert.equal(missingPrerequisite("P",reviewed,[]),undefined);
+  assert.equal(editConflict(reviewed,{...reviewed,scheduled:today},[],today),undefined);
+  assert.equal(missingPrerequisite("G",{...reviewed,scheduled:today},[]),undefined);
   assert.deepEqual(parseScripts("pills.json",serialize([pill,reviewed])).map(x=>x.reviewedAt),[null,reviewed.reviewedAt]);
   assert(!validScript({...pill,reviewedAt:"invalid"}));
 });
 
 test("Todos permits extra badges without relaxing required ones",()=>{
-  const cards=["C","CR","CP","CPR","CPRG","CPRGEA","CPRGEAYIT"];
+  const cards=["C","CR","CP","CRP","CRPG","CRPGEA","CRPGEAYIT"];
   const filter=(selected,inclusive)=>cards.filter(card=>matchesStages(
     Object.fromEntries([...card].map(code=>[code,""])),[...selected],inclusive));
   assert.deepEqual(filter("",true),cards);
   assert.deepEqual(filter("",false),[]);
-  assert.deepEqual(filter("CR",true),["CR","CPR","CPRG","CPRGEA","CPRGEAYIT"]);
+  assert.deepEqual(filter("CR",true),["CR","CRP","CRPG","CRPGEA","CRPGEAYIT"]);
   assert.deepEqual(filter("CR",false),["CR"]);
   assert.deepEqual(filter("CP",false),["CP"]);
-  assert.deepEqual(filter("CPR",false),["CPR"]);
-  assert.deepEqual(filter("CPRGEAY",false),[]);
+  assert.deepEqual(filter("CRP",false),["CRP"]);
+  assert.deepEqual(filter("CRPGEAY",false),[]);
 });
