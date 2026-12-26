@@ -159,3 +159,48 @@ test("Would You Rather keeps both options independent and reads the unmodified q
   }
   assert.throws(()=>practiceScript({...input,option:"A",text:" "}));
 });
+
+import {order, linkedMilestones, editConflict, missingPrerequisite, currentStage} from "../src/features/recording/scriptWorkflow.ts";
+
+const today="2026-12-26";
+const draft={id:4,created:123,updated:456,title:"Ensaio",wpm:130,text:""};
+const written={...draft,text:"Let's get started."};
+const planned={...written,scheduled:"2027-01-02"};
+
+test("C → R → P and removal of the planned date before recording",()=>{
+  assert.deepEqual(order,["C","R","P","G","E","A","Y","I","T"]);
+  for(const [row,stage] of [[draft,"C"],[written,"R"],[planned,"P"]]){
+    const marks=linkedMilestones(row,[],today);
+    assert(currentStage(marks,stage));
+    assert.deepEqual(Object.keys(marks),order.slice(0,order.indexOf(stage)+1));
+  }
+  assert.equal(linkedMilestones(planned,[],today).P,"02/01/2027");
+  assert.match(editConflict(draft,{...draft,scheduled:today},[],today),/R — Roteiro/);
+  assert.equal(editConflict(planned,written,[],today),undefined);
+  assert.match(editConflict(planned,{...planned,scheduled:"2026-12-25"},[],today),/futura/);
+  assert.equal(editConflict(written,planned,[],today),undefined);
+});
+test("Recording, editing, approval and publication enforce their prerequisites",()=>{
+  const recorded={...planned,manualRecordedAt:1};
+  const edited={...recorded,manualEditedAt:2};
+  const approved={...edited,approvedAt:3};
+  for(const [code,row,expected] of [["P",draft,"R"],["G",written,"P"],["E",planned,"G"],["A",recorded,"E"],["Y",edited,"A"],["I",edited,"A"],["T",edited,"A"]])
+    assert.equal(missingPrerequisite(code,row,[])[0],expected);
+  for(const code of ["G","E","A","Y","I","T"])assert.equal(missingPrerequisite(code,approved,[]),undefined);
+  assert.equal(missingPrerequisite("A",planned,[{started:1,editedAt:2}]),undefined);
+  assert(editConflict(recorded,written,[],today));
+  assert(editConflict(planned,written,[{started:1}],today));
+  const live={...approved,youtubePublishedAt:4,tiktokPublishedAt:5};
+  const marks=linkedMilestones(live,[],today);
+  assert(currentStage(marks,"Y") && currentStage(marks,"T") && !currentStage(marks,"A"));
+  assert(editConflict(live,{...live,scheduled:"2027-03-12"},[],today));
+  assert(editConflict(live,{...live,approvedAt:undefined},[],today));
+});
+test("Legacy history remains visible without inventing publication dates",()=>{
+  const legacy=Object.freeze({...written,manualRecordedOn:"2026-09-01",manualEditedOn:"2026-10-01"});
+  const marks=linkedMilestones(legacy,[],today);
+  assert.deepEqual(Object.keys(marks),["C","R","G","E"]);
+  assert.equal(editConflict(legacy,{...legacy,title:"Outro título"},[],today),undefined);
+  assert.equal(missingPrerequisite("A",legacy,[])[0],"P");
+  assert.equal(missingPrerequisite("A",{...legacy,scheduled:today},[]),undefined);
+});
