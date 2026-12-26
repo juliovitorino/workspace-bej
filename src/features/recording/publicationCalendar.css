@@ -88,3 +88,8 @@
   box-shadow:0 0 0 1px color-mix(in srgb,#dc3545 30%,transparent);
   font-weight:650;
 }
+.rs-badge[data-code="P"] {background:#6d39b8;color:white}
+.rs-unscheduled {margin-top:12px}
+.rs-unscheduled summary {cursor:pointer;font-weight:600}
+.rs-unscheduled .rs-actions {margin-top:8px}
+.rs-unscheduled select {min-width:0;max-width:100%;flex:1 1 220px}

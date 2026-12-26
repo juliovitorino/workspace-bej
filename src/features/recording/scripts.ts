@@ -1,4 +1,5 @@
-export type ScriptContent = { modulo_origem?:string; modulo_origem_cor?:string; revision?: number; scheduled?: string; manualRecordedOn?: string; manualEditedOn?: string; manualRecordedAt?: number; manualEditedAt?: number; approvedAt?: number; youtubePublishedAt?: number; instagramPublishedAt?: number; tiktokPublishedAt?: number; title: string; text: string; wpm: number; referenceId?: string; referenceUuid?: string };
+// reviewedAt: null requires explicit review, undefined preserves the legacy text-based milestone.
+export type ScriptContent = { reviewedAt?:number|null; modulo_origem?:string; modulo_origem_cor?:string; revision?: number; scheduled?: string; manualRecordedOn?: string; manualEditedOn?: string; manualRecordedAt?: number; manualEditedAt?: number; approvedAt?: number; youtubePublishedAt?: number; instagramPublishedAt?: number; tiktokPublishedAt?: number; title: string; text: string; wpm: number; referenceId?: string; referenceUuid?: string };
 export type Script = ScriptContent & { id: number; uid?:string; created?: number; clocks?: Partial<Record<"text", number>>; updated: number };
 export const originColors:Readonly<Record<string,string>>={
   "Small Talk":"#3B82F6", "Pílulas de Inglês":"#22C55E", "Would You Rather":"#A855F7",
@@ -37,11 +38,11 @@ export function referenceFrom(value: string): string | undefined {
   if (id.endsWith("-"+uuid) || id.startsWith("video-"+uuid+"-")) return uuid;
 }
 
-export function scriptContent({modulo_origem,modulo_origem_cor,title,text,wpm,revision,scheduled,manualRecordedOn,manualEditedOn,manualRecordedAt,manualEditedAt,approvedAt,youtubePublishedAt,instagramPublishedAt,tiktokPublishedAt,referenceId,referenceUuid}:ScriptContent):ScriptContent {
+export function scriptContent({reviewedAt,modulo_origem,modulo_origem_cor,title,text,wpm,revision,scheduled,manualRecordedOn,manualEditedOn,manualRecordedAt,manualEditedAt,approvedAt,youtubePublishedAt,instagramPublishedAt,tiktokPublishedAt,referenceId,referenceUuid}:ScriptContent):ScriptContent {
   const id=referenceId?.trim();
   const uuid=id ? referenceFrom(id) : referenceUuid?.toLowerCase();
   return {...(modulo_origem?{modulo_origem}:{}),...(modulo_origem_cor?{modulo_origem_cor}:{}),
-    title:title.trim(),text,wpm,...(revision?{revision}:{}),...(scheduled?{scheduled}:{}),
+    title:title.trim(),text,wpm,...(reviewedAt!==undefined?{reviewedAt}:{}),...(revision?{revision}:{}),...(scheduled?{scheduled}:{}),
     ...(manualRecordedOn?{manualRecordedOn}:{}),...(manualEditedOn?{manualEditedOn}:{}),...(manualRecordedAt!==undefined?{manualRecordedAt}:{}),...(manualEditedAt!==undefined?{manualEditedAt}:{}),...(approvedAt!==undefined?{approvedAt}:{}),...(youtubePublishedAt!==undefined?{youtubePublishedAt}:{}),...(instagramPublishedAt!==undefined?{instagramPublishedAt}:{}),...(tiktokPublishedAt!==undefined?{tiktokPublishedAt}:{}),
     ...(id?{referenceId:id}:{}),...(uuid?{referenceUuid:uuid}:{})};
 }
@@ -55,7 +56,7 @@ export function validScript(value: unknown): value is ScriptContent {
     [item.scheduled,item.manualRecordedOn,item.manualEditedOn].every(day=>day===undefined ||
       (typeof day==="string" && /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(Date.parse(day)) &&
         new Date(day).toISOString().slice(0,10)===day)) &&
-    [item.manualRecordedAt,item.manualEditedAt,item.approvedAt,item.youtubePublishedAt,item.instagramPublishedAt,item.tiktokPublishedAt].every(value=>value===undefined || (typeof value==="number" && Number.isSafeInteger(value) && value>=0 && value<=8640000000000000)) &&
+    [item.reviewedAt??undefined,item.manualRecordedAt,item.manualEditedAt,item.approvedAt,item.youtubePublishedAt,item.instagramPublishedAt,item.tiktokPublishedAt].every(value=>value===undefined || (typeof value==="number" && Number.isSafeInteger(value) && value>=0 && value<=8640000000000000)) &&
     (item.referenceUuid===undefined || (typeof item.referenceUuid==="string" && uuidPattern.test(item.referenceUuid))) &&
     (item.referenceId===undefined || (typeof item.referenceId==="string" &&
       !!item.referenceId.trim() && (item.referenceUuid===undefined ||
