@@ -77,7 +77,7 @@ function Editor({original,close,save,focusReference,preparing}:{preparing:boolea
   const referenceUuid=referenceFrom(reference);
   const [origin,setOrigin]=useState(original ? original.modulo_origem??"" : "Manual");
   const [color,setColor]=useState(original ? originColor(original) : originColors.Manual);
-  const draft={modulo_origem:origin||undefined,modulo_origem_cor:color,manualRecordedOn:original?.manualRecordedOn,manualEditedOn:original?.manualEditedOn,
+  const draft={reviewedAt:original?.reviewedAt,modulo_origem:origin||undefined,modulo_origem_cor:color,manualRecordedOn:original?.manualRecordedOn,manualEditedOn:original?.manualEditedOn,
     manualRecordedAt:original?.manualRecordedAt,manualEditedAt:original?.manualEditedAt,
     youtubePublishedAt:original?.youtubePublishedAt,instagramPublishedAt:original?.instagramPublishedAt,tiktokPublishedAt:original?.tiktokPublishedAt,
     title,text:text.trim()?text:"",scheduled:scheduled||undefined,approvedAt:approvalTimestamp(approved),wpm:Number(rate),referenceUuid,referenceId:reference.trim()||undefined};
@@ -181,7 +181,8 @@ function Editor({original,close,save,focusReference,preparing}:{preparing:boolea
       <label>Título<input required autoFocus disabled={saving} value={title} onChange={e=>setTitle(e.target.value)}/></label>
       {preparing && <small>Defina a previsão e salve para abrir a câmera. Sem data, o roteiro permanece na biblioteca.</small>}
       <label>P · Programado no calendário — previsão de publicação
-        <input type="date" max="9999-12-31" value={scheduled} disabled={saving || (!text.trim() && !scheduled)} onChange={e=>setScheduled(e.target.value)}/>
+        {draft.reviewedAt===null && <small>Revisão pendente. Em Planejamento, selecione a pílula em “Programar roteiros sem data” e pressione R.</small>}
+        <input type="date" max="9999-12-31" value={scheduled} disabled={saving || ((!text.trim() || draft.reviewedAt===null) && !scheduled)} onChange={e=>setScheduled(e.target.value)}/>
       </label>
       <fieldset className="rs-approval">
         <legend>A · Aprovado para upload</legend>
@@ -298,7 +299,7 @@ function StageFilter({value,change}:{value:Stage[];change:(next:Stage[])=>void})
 export function RecordingStudio({initial}:{initial?:PracticeRecording}){
   const [origin,setOrigin]=useState("");
   const [recovery,setRecovery]=useState(false);
-  const [planning,setPlanning]=useState(false);
+  const [planning,setPlanning]=useState<boolean|number>(false);
   const [history,setHistory]=useState<Script|null|undefined>();
   const [shortcut,setShortcut]=useState(!!initial);
   const [prepareAfterSave,setPrepareAfterSave]=useState(false);
@@ -490,6 +491,7 @@ export function RecordingStudio({initial}:{initial?:PracticeRecording}){
                   {(item.referenceId||item.referenceUuid)?<span>ID · {item.referenceId??item.referenceUuid}</span>:<><ReferenceIcon/> ID</>}
                 </button>
               <p>{item.text.trim() ? item.text.slice(0,250) : "Ideia cadastrada · roteiro pendente"}</p>
+              {item.reviewedAt!==undefined && <strong>R · Roteiro revisado · {item.reviewedAt===null?"Pendente":new Date(item.reviewedAt).toLocaleString("pt-BR")}</strong>}
               <Metrics {...item}/>
               {item.scheduled&&<strong>P · Publicação prevista · {item.scheduled.split("-").reverse().join("/")}</strong>}
               <strong>Última gravação · {historyError?"Histórico indisponível":latest?new Date(latest.started).toLocaleString("pt-BR"):item.manualRecordedAt!==undefined?new Date(item.manualRecordedAt).toLocaleString("pt-BR"):manualDate(item.manualRecordedOn)}</strong>
@@ -499,9 +501,10 @@ export function RecordingStudio({initial}:{initial?:PracticeRecording}){
               <strong>I · Instagram · {item.instagramPublishedAt!==undefined?new Date(item.instagramPublishedAt).toLocaleString("pt-BR"):"Pendente"}</strong>
               <strong>T · TikTok · {item.tiktokPublishedAt!==undefined?new Date(item.tiktokPublishedAt).toLocaleString("pt-BR"):"Pendente"}</strong>
               <button type="button" className="rs-primary" disabled={busy || !item.text.trim()} onClick={()=>{
+                if(item.reviewedAt===null) {setPlanning(item.id);return;}
                 if(!item.scheduled) {setShortcut(false);setPrepareAfterSave(true);setEditor(item);}
                 else {setShortcut(false);setPreview(item);}
-              }}>{item.scheduled?"Preparar gravação":"Programar antes de gravar"}</button>
+              }}>{item.reviewedAt===null?"Revisar no calendário":item.scheduled?"Preparar gravação":"Programar antes de gravar"}</button>
               <button type="button" onClick={()=>setHistory(item)}>Histórico de tomadas</button>
               <div className="rs-actions">
                 <button disabled={busy} onClick={()=>setEditor(item)}>Editar</button>
@@ -520,7 +523,7 @@ export function RecordingStudio({initial}:{initial?:PracticeRecording}){
     {recovery&&<RecoveryDialog close={()=>setRecovery(false)}/>}
     {history!==undefined&&<TakeHistory scripts={items} script={history} close={()=>setHistory(undefined)}/>}
     {preview!==undefined&&<CameraPreview autoPreview={shortcut && !!preview} script={preview??undefined} close={()=>{setShortcut(false);setPreview(undefined);}}/>}
-    {planning&&<PublicationCalendar reload={async()=>{await reload();}} takes={takes} historyError={historyError} items={items} close={()=>setPlanning(false)} edit={setEditor}
+    {planning!==false&&<PublicationCalendar reviewId={typeof planning==="number"?planning:undefined} reload={async()=>{await reload();}} takes={takes} historyError={historyError} items={items} close={()=>setPlanning(false)} edit={setEditor}
       refreshHistory={setTakes}
       updateItem={async (item,patch)=>setItems(await changeScript(item,{...item,...patch}))}/>}
     {editor!==undefined&&<Editor preparing={prepareAfterSave} focusReference={focusReference} original={editor??undefined} close={()=>{setEditor(undefined);setFocusReference(false);setPrepareAfterSave(false);}} save={async draft=>{
