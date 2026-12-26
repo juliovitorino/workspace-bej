@@ -224,3 +224,19 @@ test("Library filters match any visible badge, including earlier production step
   assert.deepEqual(results("Y","T"),[3]);
   assert.deepEqual(results("I"),[]);
 });
+
+test("Hashmap pills start at C until explicit review unlocks scheduling",()=>{
+  const pill={...written,modulo_origem:"Pílulas de Inglês",reviewedAt:null};
+  const reviewed={...pill,reviewedAt:1760000000000};
+  assert.deepEqual(Object.keys(linkedMilestones(pill,[],today)),["C"]);
+  assert.equal(missingPrerequisite("R",pill,[]),undefined);
+  assert.match(missingPrerequisite("R",draft,[]),/preencha/);
+  assert.match(missingPrerequisite("P",pill,[]),/revisado/);
+  assert.match(editConflict(pill,{...pill,scheduled:today},[],today),/revisão/);
+  assert.deepEqual(Object.keys(linkedMilestones(reviewed,[],today)),["C","R"]);
+  assert.equal(missingPrerequisite("P",reviewed,[]),undefined);
+  assert.equal(editConflict(reviewed,{...reviewed,scheduled:today},[],today),undefined);
+  assert.equal(missingPrerequisite("G",{...reviewed,scheduled:today},[]),undefined);
+  assert.deepEqual(parseScripts("pills.json",serialize([pill,reviewed])).map(x=>x.reviewedAt),[null,reviewed.reviewedAt]);
+  assert(!validScript({...pill,reviewedAt:"invalid"}));
+});
