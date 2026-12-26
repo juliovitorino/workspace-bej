@@ -77,7 +77,7 @@ function Editor({original,close,save,focusReference,preparing}:{preparing:boolea
   const referenceUuid=referenceFrom(reference);
   const [origin,setOrigin]=useState(original ? original.modulo_origem??"" : "Manual");
   const [color,setColor]=useState(original ? originColor(original) : originColors.Manual);
-  const draft={reviewedAt:original?.reviewedAt,modulo_origem:origin||undefined,modulo_origem_cor:color,manualRecordedOn:original?.manualRecordedOn,manualEditedOn:original?.manualEditedOn,
+  const draft={reviewedAt:original?.text.trim() && text.trim() ? original.reviewedAt : null,modulo_origem:origin||undefined,modulo_origem_cor:color,manualRecordedOn:original?.manualRecordedOn,manualEditedOn:original?.manualEditedOn,
     manualRecordedAt:original?.manualRecordedAt,manualEditedAt:original?.manualEditedAt,
     youtubePublishedAt:original?.youtubePublishedAt,instagramPublishedAt:original?.instagramPublishedAt,tiktokPublishedAt:original?.tiktokPublishedAt,
     title,text:text.trim()?text:"",scheduled:scheduled||undefined,approvedAt:approvalTimestamp(approved),wpm:Number(rate),referenceUuid,referenceId:reference.trim()||undefined};
@@ -158,7 +158,7 @@ function Editor({original,close,save,focusReference,preparing}:{preparing:boolea
         const conflict=editConflict(original,draft,linked,todayKey(new Date()));
         if (conflict) {setError(conflict);return;}
         if (draft.approvedAt!==undefined && draft.approvedAt!==original?.approvedAt) {
-          if (!original) {setError("Cadastre o roteiro e conclua R, P, G e E antes de aprovar.");return;}
+          if (!original) {setError("Cadastre o roteiro e conclua P, R, G e E antes de aprovar.");return;}
           const missing=missingPrerequisite("A",{...original,...draft},linked);
           if (missing) {setError("Não é possível aprovar para upload. Etapa obrigatória pendente: "+missing+".");return;}
         }
@@ -181,8 +181,8 @@ function Editor({original,close,save,focusReference,preparing}:{preparing:boolea
       <label>Título<input required autoFocus disabled={saving} value={title} onChange={e=>setTitle(e.target.value)}/></label>
       {preparing && <small>Defina a previsão e salve para abrir a câmera. Sem data, o roteiro permanece na biblioteca.</small>}
       <label>P · Programado no calendário — previsão de publicação
-        {draft.reviewedAt===null && <small>Revisão pendente. Em Planejamento, selecione a pílula em “Programar roteiros sem data” e pressione R.</small>}
-        <input type="date" max="9999-12-31" value={scheduled} disabled={saving || ((!text.trim() || draft.reviewedAt===null) && !scheduled)} onChange={e=>setScheduled(e.target.value)}/>
+        {draft.reviewedAt===null && <small>Após programar, selecione o cartão no calendário e pressione R para registrar a revisão.</small>}
+        <input type="date" max="9999-12-31" value={scheduled} disabled={saving} onChange={e=>setScheduled(e.target.value)}/>
       </label>
       <fieldset className="rs-approval">
         <legend>A · Aprovado para upload</legend>
@@ -265,7 +265,7 @@ function message(e:unknown){
   return e instanceof Error?e.message:"Não foi possível concluir a operação.";
 }
 
-function StageFilter({value,change}:{value:Stage[];change:(next:Stage[])=>void}) {
+function StageFilter({value,change,inclusive,setInclusive}:{inclusive:boolean;setInclusive:(next:boolean)=>void;value:Stage[];change:(next:Stage[])=>void}) {
   const menu=useRef<HTMLDetailsElement>(null);
   useEffect(()=>{
     function outside(event:PointerEvent) {
@@ -284,9 +284,10 @@ function StageFilter({value,change}:{value:Stage[];change:(next:Stage[])=>void})
         event.currentTarget.querySelector("summary")?.focus();
       }
     }}>
-    <summary>{value.length ? "Estados · "+order.filter(code=>value.includes(code)).join(", ") : "Todos os estados"}</summary>
+    <summary>{value.length ? (inclusive?"Inclui · ":"Exatos · ")+order.filter(code=>value.includes(code)).join(", ") : inclusive?"Todos os estados":"Nenhum estado"}</summary>
     <div role="group" aria-label="Indicadores do cartão">
-      <label><input type="checkbox" checked={!value.length} onChange={()=>change([])}/>Todos</label>
+      <label><input type="checkbox" checked={inclusive} onChange={event=>setInclusive(event.target.checked)}/>Todos</label>
+      <small>{inclusive?"Permite outros estados":"Somente os marcados"}</small>
       {order.map(code=><label key={code}>
         <input type="checkbox" checked={value.includes(code)} onChange={event=>
           change(event.target.checked ? [...value,code] : value.filter(item=>item!==code))}/>
@@ -349,7 +350,8 @@ export function RecordingStudio({initial}:{initial?:PracticeRecording}){
         const {rows,script}=await preparePracticeRecording(initial,row=>!!history && !history.some(t=>belongsTo(t,row)));
         if(alive){
           setItems(rows);
-          if(script && !script.scheduled) {setPrepareAfterSave(true);setEditor(script);}
+          if(script?.reviewedAt===null) setPlanning(script.id);
+          else if(script && !script.scheduled) {setPrepareAfterSave(true);setEditor(script);}
           else setPreview(script);
         }
       } else {
@@ -364,13 +366,14 @@ export function RecordingStudio({initial}:{initial?:PracticeRecording}){
   },[initial]);
   const query=searchable(search.trim());
   const today=todayKey(new Date());
+  const [inclusive,setInclusive]=useState(true);
   const [stageFilter,setStageFilter]=useState<Stage[]>([]);
   const [onlyDiscard,setOnlyDiscard]=useState(false);
   const reasons=useMemo(()=>discardReasons(items,historyError?undefined:takes,today),[items,takes,historyError,today]);
   const filtered=items.filter(item=>{
-    if (!stageFilter.length) return true;
+    if (!stageFilter.length) return inclusive;
     const marks=linkedMilestones(item,historyError?[]:(takes??[]).filter(t=>belongsTo(t,item)),today);
-    return matchesStages(marks,stageFilter);
+    return matchesStages(marks,stageFilter,inclusive);
   }).filter(item=>!origin||(item.modulo_origem??unknownOrigin)===origin).filter(item=>!onlyDiscard||reasons.has(item.id)).filter(item=>!query||searchable(item.referenceId??"").includes(query)||item.referenceUuid?.includes(referenceFrom(query)??query)||searchable(item.title+" "+item.text).includes(query));
   const [expandedIds,setExpandedIds]=useState(()=>new Set<number>());
   const allOpen=filtered.length>0 && filtered.every(item=>expandedIds.has(item.id));
@@ -422,7 +425,7 @@ export function RecordingStudio({initial}:{initial?:PracticeRecording}){
     <p>Os roteiros ficam neste navegador. Exporte a biblioteca para guardar uma cópia ou levá-la a outro dispositivo.</p>
     <div className="rs-tools">
       <OriginFilter items={items} value={origin} change={setOrigin}/>
-      <StageFilter value={stageFilter} change={setStageFilter}/>
+      <StageFilter inclusive={inclusive} setInclusive={setInclusive} value={stageFilter} change={setStageFilter}/>
       <div className="rs-search-row">
         <input type="search" aria-label="Buscar roteiros" placeholder="Buscar por título, texto ou ID" value={search} onChange={e=>setSearch(e.target.value)}/>
         <button type="button" className="rs-eye" disabled={!filtered.length} aria-label={toggleLabel}
@@ -500,15 +503,14 @@ export function RecordingStudio({initial}:{initial?:PracticeRecording}){
               <strong>Y · YouTube · {item.youtubePublishedAt!==undefined?new Date(item.youtubePublishedAt).toLocaleString("pt-BR"):"Pendente"}</strong>
               <strong>I · Instagram · {item.instagramPublishedAt!==undefined?new Date(item.instagramPublishedAt).toLocaleString("pt-BR"):"Pendente"}</strong>
               <strong>T · TikTok · {item.tiktokPublishedAt!==undefined?new Date(item.tiktokPublishedAt).toLocaleString("pt-BR"):"Pendente"}</strong>
-              <button type="button" className="rs-primary" disabled={busy || !item.text.trim()} onClick={()=>{
-                if(item.reviewedAt===null) {setPlanning(item.id);return;}
-                if(!item.scheduled) {setShortcut(false);setPrepareAfterSave(true);setEditor(item);}
-                else {setShortcut(false);setPreview(item);}
-              }}>{item.reviewedAt===null?"Revisar no calendário":item.scheduled?"Preparar gravação":"Programar antes de gravar"}</button>
+              <button type="button" className="rs-primary" disabled={busy} onClick={()=>{
+                if(!item.scheduled || item.reviewedAt===null || !item.text.trim()) {setPlanning(item.id);return;}
+                setShortcut(false);setPreview(item);
+              }}>{!item.scheduled?"Programar no calendário":item.reviewedAt===null || !item.text.trim()?"Revisar no calendário":"Preparar gravação"}</button>
               <button type="button" onClick={()=>setHistory(item)}>Histórico de tomadas</button>
               <div className="rs-actions">
                 <button disabled={busy} onClick={()=>setEditor(item)}>Editar</button>
-                <button disabled={busy} onClick={()=>run(()=>addScripts([{...item,manualRecordedOn:undefined,manualEditedOn:undefined,manualRecordedAt:undefined,manualEditedAt:undefined,approvedAt:undefined,youtubePublishedAt:undefined,instagramPublishedAt:undefined,tiktokPublishedAt:undefined,title:item.title+" (cópia)"}]),"Cópia criada.")}>Duplicar</button>
+                <button disabled={busy} onClick={()=>run(()=>addScripts([{...item,reviewedAt:null,scheduled:undefined,manualRecordedOn:undefined,manualEditedOn:undefined,manualRecordedAt:undefined,manualEditedAt:undefined,approvedAt:undefined,youtubePublishedAt:undefined,instagramPublishedAt:undefined,tiktokPublishedAt:undefined,title:item.title+" (cópia)"}]),"Cópia criada.")}>Duplicar</button>
                 <button disabled={busy||!item.text.trim()} aria-label={"Exportar TXT de "+item.title} onClick={()=>download([item],item.title,true)}>TXT</button>
                 <button disabled={busy} aria-label={"Exportar JSON de "+item.title} onClick={()=>download([item],item.title)}>JSON</button>
                 <button disabled={busy} className="rs-delete" onClick={()=>{
