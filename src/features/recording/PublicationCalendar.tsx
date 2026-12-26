@@ -97,15 +97,13 @@ export function PublicationCalendar({reviewId,items,takes,historyError,close,edi
   edit: (item: Script) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [initialDate]=useState(()=>items.find(item=>item.id===reviewId)?.scheduled);
-  const [month,setMonth] = useState(() => initialDate ? new Date(initialDate+"T12:00:00") : new Date());
+  const [month,setMonth] = useState(() => new Date());
   useLayoutEffect(() => {
     const element = dialog.current!;
     element.showModal();
-    if (reviewId!==undefined) element.querySelector<HTMLElement>(initialDate
-      ? '.rs-plan-grid button[aria-pressed="true"]' : ".rs-unscheduled select")?.focus();
+    if (reviewId!==undefined) element.querySelector<HTMLSelectElement>(".rs-unscheduled select")?.focus();
     return () => element.close();
-  },[reviewId,initialDate]);
+  },[reviewId]);
 
   const year = month.getFullYear();
   const index = month.getMonth();
@@ -142,26 +140,18 @@ export function PublicationCalendar({reviewId,items,takes,historyError,close,edi
 
   const visible=[...byDate.keys()].sort().flatMap(date=>byDate.get(date)!);
   const legend=new Map(visible.map(({item})=>[JSON.stringify([item.modulo_origem,originColor(item)]),item]));
-  const focusScheduled = useRef(false);
-  const [activeId,setActiveId] = useState<number|null>(initialDate ? reviewId??null : null);
-  const active=visible.find(row=>row.item.id===activeId)?.item;
+  const [activeId,setActiveId] = useState<number|null>(null);
   const [drag,setDrag] = useState<Script|null>(null);
   const [target,setTarget] = useState("");
   const [saving,setSaving] = useState(false);
-  useLayoutEffect(()=>{
-    if (focusScheduled.current && !saving) {
-      focusScheduled.current=false;
-      dialog.current?.querySelector<HTMLButtonElement>('.rs-plan-grid button[aria-pressed="true"]')?.focus();
-    }
-  },[saving]);
   const [pendingId,setPendingId]=useState(String(reviewId??""));
   const [pendingDate,setPendingDate]=useState("");
-  const unscheduled=items.filter(item=>!item.scheduled && !published(milestones(item,takes,localDate)) &&
+  const unscheduled=items.filter(item=>!item.scheduled && item.text.trim() && !published(milestones(item,takes,localDate)) &&
     (!origin || (item.modulo_origem??unknownOrigin)===origin) && (!format || formatOf(item)===format) &&
     searchable([item.title,item.referenceId,item.referenceUuid,item.id].join(" ")).includes(term));
   const selectedScript=unscheduled.find(row=>String(row.id)===pendingId);
   const [notice,setNotice] = useState("");
-  const canMove = (marks:Milestones)=>!!takes && !historyError && !saving && !published(marks);
+  const canMove = (marks:Milestones)=>("R" in marks) && !!takes && !historyError && !saving && !published(marks);
   function cancelDrag() {
     setDrag(null);
     setTarget("");
@@ -195,8 +185,7 @@ export function PublicationCalendar({reviewId,items,takes,historyError,close,edi
       if (missing) {setNotice("Não é possível programar. Etapa pendente: "+missing+".");return;}
       await updateItem(item,{scheduled:date});
       if (!item.scheduled) {
-        focusScheduled.current=true;
-        setPendingId("");setPendingDate("");setStage("P");setActiveId(item.id);setGantt(false);
+        setPendingId("");setPendingDate("");setStage("P");
         setMonth(new Date(date+"T12:00:00"));
       }
       setNotice((item.scheduled?"Publicação reagendada para ":"Publicação programada para ")+date.split("-").reverse().join("/")+".");
@@ -273,16 +262,26 @@ export function PublicationCalendar({reviewId,items,takes,historyError,close,edi
       </select>
       <button type="button" onClick={()=>{setOrigin("");setQuery("");setFormat("");setStage("C");}}>Limpar filtros</button>
     </div>
-    {unscheduled.length>0 && <details className="rs-unscheduled" open={reviewId!==undefined && !initialDate}>
+    {unscheduled.length>0 && <details className="rs-unscheduled" open={reviewId!==undefined}>
       <summary>Programar roteiros sem data ({unscheduled.length})</summary>
       <div className="rs-actions rs-plan-filter">
-        <select aria-label="Roteiro sem data" value={pendingId} onChange={e=>setPendingId(e.target.value)}>
+        <select aria-keyshortcuts="R" onKeyDown={event=>{
+          if (!selectedScript || event.key.toUpperCase()!=="R" || event.ctrlKey || event.metaKey || event.altKey || event.nativeEvent.isComposing) return;
+          event.preventDefault();
+          if(!event.repeat) pending.current=pending.current.then(()=>initialize(selectedScript.id,"R"));
+        }} aria-label="Roteiro sem data" value={pendingId} onChange={e=>setPendingId(e.target.value)}>
           <option value="">Escolha um roteiro</option>
           {unscheduled.map(item=><option key={item.id} value={item.id}>{item.revision?"V"+item.revision+" · ":""}{item.title}</option>)}
         </select>
-        {selectedScript && <button type="button" onClick={()=>edit(selectedScript)}>Editar</button>}
-        <input type="date" aria-label="Previsão de publicação" min={localDate} max="9999-12-31" value={pendingDate} onChange={e=>setPendingDate(e.target.value)}/>
-        <button type="button" disabled={saving || !takes || historyError || !selectedScript || !pendingDate || pendingDate<localDate}
+        {selectedScript && <>
+          <button type="button" onClick={()=>edit(selectedScript)}>Editar</button>
+          <button type="button" disabled={saving || selectedScript.reviewedAt!=null}
+            onClick={()=>{pending.current=pending.current.then(()=>initialize(selectedScript.id,"R"));}}>
+            {selectedScript.reviewedAt!=null?"R · Revisado":"R · Marcar como revisado"}
+          </button>
+        </>}
+        <input type="date" disabled={selectedScript?.reviewedAt===null} aria-label="Previsão de publicação" min={localDate} max="9999-12-31" value={pendingDate} onChange={e=>setPendingDate(e.target.value)}/>
+        <button type="button" disabled={saving || !takes || historyError || !selectedScript || selectedScript.reviewedAt===null || !pendingDate || pendingDate<localDate}
           onClick={()=>{if(selectedScript)void drop(pendingDate,selectedScript);}}>Programar</button>
       </div>
     </details>}
@@ -317,15 +316,7 @@ export function PublicationCalendar({reviewId,items,takes,historyError,close,edi
         </div>
       </div>
     </> : <>
-    <p role={notice.startsWith("Não é possível") || notice.startsWith("Não foi possível") ? "alert" : "status"} className={"rs-plan-notice"+(notice.startsWith("Não é possível") || notice.startsWith("Não foi possível") ? " rs-plan-notice--alert" : "")}>{notice || "Arraste para hoje ou uma data futura. Um clique seleciona, dois abrem. A sequência é C → P → R → G → E → A → Y/I/T. Pressione R para registrar a revisão, G para gravação, E para edição e A para aprovação. Y, I e T registram a publicação com data e hora atuais. Publicações com Y, I ou T ficam bloqueadas para arraste."}</p>
-    {active && <div className="rs-actions">
-      <strong>{active.title}</strong>
-      <button type="button" onClick={()=>edit(active)}>Editar</button>
-      <button type="button" disabled={saving || active.reviewedAt!=null || !active.text.trim()}
-        onClick={()=>{pending.current=pending.current.then(()=>initialize(active.id,"R"));}}>
-        {active.reviewedAt!=null?"R · Revisado":"R · Marcar como revisado"}
-      </button>
-    </div>}
+    <p role={notice.startsWith("Não é possível") || notice.startsWith("Não foi possível") ? "alert" : "status"} className={"rs-plan-notice"+(notice.startsWith("Não é possível") || notice.startsWith("Não foi possível") ? " rs-plan-notice--alert" : "")}>{notice || "Arraste para hoje ou uma data futura. Um clique seleciona, dois abrem. A sequência é C → R → P → G → E → A → Y/I/T. Pressione R para registrar a revisão, G para gravação, E para edição e A para aprovação. Y, I e T registram a publicação com data e hora atuais. Publicações com Y, I ou T ficam bloqueadas para arraste."}</p>
     <div className="rs-plan-grid">
       {weekdays.map(day=><strong key={day}>{day}</strong>)}
       {Array.from({length:days},(_,i)=>{
