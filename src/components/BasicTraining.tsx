@@ -109,7 +109,7 @@ function renderHighlightedText(
 interface BasicTrainingProps {
   catalog?: readonly MentalIntention[];
   onStudyState?: TrainingStudyReporter;
-  intention: MentalIntention;
+  intention?: MentalIntention;
   language: StudentLanguage;
   sourceLanguage: SourceLanguage;
   onBack: () => void;
@@ -171,14 +171,17 @@ function pickRandom<T>(items: T[]): T | null {
   return items[randomIndex];
 }
 
+const freeWritingTopic: MentalIntention = { id: "free-writing", intention: "Escrita Livre", english: "" };
+
 export function BasicTraining({
   catalog,
   onStudyState,
-  intention,
+  intention = freeWritingTopic,
   language,
   sourceLanguage,
   onBack
 }: BasicTrainingProps) {
+  const freeWriting = intention === freeWritingTopic;
   const { t } = useTranslation();
   const languageName = localizedLanguageName(language).toLowerCase();
   const sourceLanguageName = localizedLanguageName(sourceLanguage).toLowerCase();
@@ -666,6 +669,7 @@ export function BasicTraining({
     try {
       const result = await evaluateTrainingWithAI({
         mode: "basic",
+        freeWriting,
         language,
         sourceLanguage,
         intention,
@@ -885,7 +889,7 @@ export function BasicTraining({
       <div className="training-page-header">
         <p className="eyebrow">{t("common.basicPractice")}</p>
         <h1>{intention.intention}</h1>
-        <p className="detail-english">{intention.targetIntention ?? intention.english}</p>
+        {!freeWriting && <p className="detail-english">{intention.targetIntention ?? intention.english}</p>}
 
         {referenceExample && (
           <section className="training-intention-example">
@@ -934,7 +938,7 @@ export function BasicTraining({
         )}
 
         <p className="training-instruction">
-          {hasEnglishVocabulary
+          {freeWriting ? `Escreva sobre o tema que quiser em ${languageName}.` : hasEnglishVocabulary
             ? t("basicTraining.createASentenceUsingTheCommunicativeIntentionAndTryTo")
             : t("basicTraining.createASentenceInTargetlanguageUsingTheCommunicativeIntentionUse", { targetLanguage: (languageName), sourceLanguage: (sourceLanguageName) })}
         </p>
@@ -1277,7 +1281,7 @@ export function BasicTraining({
             />
             {language === "en-US" && <FrameworkAnalysis catalog={catalog} authorMode={isAuthorMode()} text={studentTextSnapshot} intention={intention} framework="Auto" />}
 
-            {intentionValidation.status !== "empty" && (
+            {!freeWriting && intentionValidation.status !== "empty" && (
               <p
                 role="status"
                 aria-live="polite"
@@ -1433,14 +1437,14 @@ export function BasicTraining({
                   <strong>{evaluation.naturalness}</strong>
                 </div>
 
-                <div>
+                {!freeWriting && <div>
                   <span>{t("common.communicativeIntention")}</span>
                   <strong>
                     {evaluation.intentionUsedCorrectly
                       ? t("common.correct")
                       : t("common.needsImprovement")}
                   </strong>
-                </div>
+                </div>}
 
                 <div>
                   <span>{t("common.selectedVocabulary")}</span>
@@ -1929,7 +1933,7 @@ export function BasicTraining({
         <section className="worksheet-writing">
           <h2 className="worksheet-writing-title">{t("common.myWritingPractice")}</h2>
           <p className="worksheet-writing-instruction">
-            {hasEnglishVocabulary
+            {freeWriting ? `Escreva sobre o tema que quiser em ${languageName}.` : hasEnglishVocabulary
               ? t("basicTraining.createSentencesInEnglishUsingTheCommunicativeIntentionAndTry")
               : t("basicTraining.createSentencesInTargetlanguageUsingTheCommunicativeIntentionShownAbove", { targetLanguage: (languageName) })}
           </p>
