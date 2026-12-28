@@ -6,7 +6,7 @@
     "language": "pt-BR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1475,
+    "totalIntentions": 1476,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -64568,6 +64568,51 @@
           "id": "faa39f4b-ade5-404a-a3ce-48f8fde2cead",
           "exampleItem": "Para aprender a consertar uma moto, você precisa pôr a mão na massa.",
           "intent": "pôr a mão na massa"
+        }
+      ]
+    },
+    {
+      "id": "tinha-tido-7ef5b671-8526-45c2-b478-321d5c8f3301",
+      "intention": "Tinha tido...",
+      "pattern": "sujeito + tinha tido + complemento",
+      "description": "Falar de algo que alguém teve ou vivenciou antes de outro momento no passado. Em inglês, “had had” combina o auxiliar “had” com o particípio de “have”.",
+      "category": "past-perfect",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "tinha tido",
+        "já tinha tido",
+        "nunca tinha tido",
+        "mais-que-perfeito",
+        "had had"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])tinha\\s+tido(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "passado",
+        "past-perfect"
+      ],
+      "related": [
+        "tinha-participio"
+      ],
+      "structure": "Tinha tido + complemento",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "19459c1b-5a61-44ff-b5ee-05fce198caa8",
+          "exampleItem": "Ela estava cansada porque tinha tido um dia difícil.",
+          "intent": "tinha tido"
+        },
+        {
+          "id": "f637c4c0-c5fa-4dbc-a334-1632fb68d9dc",
+          "exampleItem": "Até aquele momento, eu nunca tinha tido a oportunidade de conversar com um americano.",
+          "intent": "tinha tido"
+        },
+        {
+          "id": "092d5aba-727d-4475-8a53-9e1c68acd595",
+          "exampleItem": "Você já tinha tido esse problema antes de atualizar o aplicativo?",
+          "intent": "tinha tido"
         }
       ]
     }
