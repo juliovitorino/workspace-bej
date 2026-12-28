@@ -6,7 +6,7 @@
     "language": "en-US",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1421,
+    "totalIntentions": 1476,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -3459,6 +3459,11 @@
             "cedar": "5c822e2c9a8aef163c7f1d1d8cd6654efde0b5d2284a7a2987fcb7329d5014ad",
             "marin": "5c822e2c9a8aef163c7f1d1d8cd6654efde0b5d2284a7a2987fcb7329d5014ad"
           }
+        },
+        {
+          "id": "7f4d1528-70d1-404f-9ae6-3f900bfc0bd9",
+          "exampleItem": "I wish I had known about this before the meeting.",
+          "intent": "wish I had known"
         }
       ]
     },
@@ -9202,6 +9207,11 @@
             "cedar": "01a4cf8911782662ed4df87956bb77cc00d37ab4b23fa861fa57b8f0ba3919cb",
             "marin": "01a4cf8911782662ed4df87956bb77cc00d37ab4b23fa861fa57b8f0ba3919cb"
           }
+        },
+        {
+          "id": "9d158ac7-c16a-4fb8-9e70-b45c992ec459",
+          "exampleItem": "The older I get, the more I value the simple things in life.",
+          "intent": "The older"
         }
       ]
     },
@@ -10196,6 +10206,11 @@
             "cedar": "de4621e714d468f6c5803cd63e7c2869960ee6731a0bb54f990812175b61aea3",
             "marin": "de4621e714d468f6c5803cd63e7c2869960ee6731a0bb54f990812175b61aea3"
           }
+        },
+        {
+          "id": "986be662-7500-4bf8-8ac9-9e91253b5e7d",
+          "exampleItem": "I think it's not worth arguing over this.",
+          "intent": "it's not worth"
         }
       ]
     },
@@ -56639,6 +56654,11 @@
             "cedar": "4fdeb67e059f4984329c72ec87b9f349cef7dca0db6e3451e415494217790f75",
             "marin": "4fdeb67e059f4984329c72ec87b9f349cef7dca0db6e3451e415494217790f75"
           }
+        },
+        {
+          "id": "a3edb194-245d-4b7d-8174-7b5509e3dd8a",
+          "exampleItem": "In my experience, people feel more comfortable in small groups.",
+          "intent": "In my experience"
         }
       ]
     },
@@ -71075,6 +71095,16 @@
             "cedar": "252bc7cb7597aade9f6f785b2d2398ef5f44100b2ba82e939ce923192cd42259",
             "marin": "252bc7cb7597aade9f6f785b2d2398ef5f44100b2ba82e939ce923192cd42259"
           }
+        },
+        {
+          "id": "2924479c-de1e-4548-b9e7-3f07b8a4401a",
+          "exampleItem": "I've been through this before. I know how hard it is to start over.",
+          "intent": "I've been through this before"
+        },
+        {
+          "id": "e3ac1948-fe60-4a54-b87c-392437d1b13d",
+          "exampleItem": "I was nervous in my first class too. I've been through this before!",
+          "intent": "I've been through this before"
         }
       ]
     },
@@ -73047,6 +73077,11 @@
         {
           "id": "f5c3c0bf-041d-4e70-84bd-769c16cae22e",
           "exampleItem": "It feels like just yesterday that we moved into this house.",
+          "intent": "It feels like just yesterday"
+        },
+        {
+          "id": "90f7b68b-fecd-4ec7-a025-983b0690c3a8",
+          "exampleItem": "It feels like just yesterday that I recorded my first video.",
           "intent": "It feels like just yesterday"
         }
       ]
@@ -86203,6 +86238,2272 @@
           "id": "131b376f-7aee-44d1-bbe0-06ad935f1c7d",
           "exampleItem": "Don't do anything I wouldn't do! Tell me all about it tomorrow.",
           "intent": "Don't do anything I wouldn't do"
+        }
+      ]
+    },
+    {
+      "id": "ha-muito-a-dizer-a-favor-de-fdbb90ec-4a9e-4ff4-9542-bf1c6cff7a0f",
+      "intention": "There's a lot to be said for...",
+      "pattern": "There's a lot to be said for...",
+      "description": "Highlight the advantages of a choice.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "there's a lot to be said for",
+        "opinion"
+      ],
+      "validationPatterns": [
+        "\\bthere's\\s+a\\s+lot\\s+to\\s+be\\s+said\\s+for\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "opinion",
+        "opinion"
+      ],
+      "related": [],
+      "structure": "There's a lot to be said for...",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "f252a96a-3f0b-4c58-a509-bf04a959de11",
+          "exampleItem": "There's a lot to be said for working from home.",
+          "intent": "There's a lot to be said for"
+        },
+        {
+          "id": "6badcb4e-d830-492d-94fd-17cbfb53b53d",
+          "exampleItem": "There's a lot to be said for a simple routine.",
+          "intent": "There's a lot to be said for"
+        },
+        {
+          "id": "3ad884fb-2ace-4cc8-aaed-765c32e22733",
+          "exampleItem": "There's a lot to be said for learning from your mistakes.",
+          "intent": "There's a lot to be said for"
+        }
+      ]
+    },
+    {
+      "id": "foi-so-quando-que-6a1332de-b7e9-460a-9438-d6af8e200f30",
+      "intention": "It wasn't until... that...",
+      "pattern": "It wasn't until... that...",
+      "description": "Emphasize when something finally happened.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "it wasn't until... that",
+        "time"
+      ],
+      "validationPatterns": [
+        "\\bit\\s+wasn't\\s+until\\s+i\\s+started\\s+talking\\s+that\\b",
+        "\\bit\\s+wasn't\\s+until\\s+i\\s+got\\s+home\\s+that\\b",
+        "\\bit\\s+wasn't\\s+until\\s+i\\s+watched\\s+the\\s+video\\s+again\\s+that\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "time",
+        "time"
+      ],
+      "related": [],
+      "structure": "It wasn't until... that...",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "bf9b704a-1bd8-4b9c-8bcb-e95aac26b7a6",
+          "exampleItem": "It wasn't until I started talking that I stopped being afraid of making mistakes.",
+          "intent": "It wasn't until I started talking that"
+        },
+        {
+          "id": "4fc9dadc-2a36-4a78-9766-dec52e2b9fe4",
+          "exampleItem": "It wasn't until I got home that I realized I didn't have my key.",
+          "intent": "It wasn't until I got home that"
+        },
+        {
+          "id": "edaa610d-9be9-4ffe-9d5b-43711404659f",
+          "exampleItem": "It wasn't until I watched the video again that I noticed the mistake.",
+          "intent": "It wasn't until I watched the video again that"
+        }
+      ]
+    },
+    {
+      "id": "uma-coisa-que-admiro-em-346636b5-ca27-43be-b6c4-18d2fec464c1",
+      "intention": "One thing I appreciate about...",
+      "pattern": "One thing I appreciate about...",
+      "description": "Highlight a quality you value.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "one thing i appreciate about",
+        "praise"
+      ],
+      "validationPatterns": [
+        "\\bone\\s+thing\\s+i\\s+appreciate\\s+about\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "praise",
+        "praise"
+      ],
+      "related": [],
+      "structure": "One thing I appreciate about...",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a36a8ac3-77d0-477b-bbc6-d4183d2d373d",
+          "exampleItem": "One thing I appreciate about you is your patience.",
+          "intent": "One thing I appreciate about"
+        },
+        {
+          "id": "a55e059c-8eb1-4d90-acc9-71b3896b9b39",
+          "exampleItem": "One thing I appreciate about my parents is their courage.",
+          "intent": "One thing I appreciate about"
+        },
+        {
+          "id": "5f174724-c0db-4ed5-bb2d-06752850c992",
+          "exampleItem": "One thing I appreciate about people who learn another language is their persistence.",
+          "intent": "One thing I appreciate about"
+        }
+      ]
+    },
+    {
+      "id": "o-que-acho-mais-dificil-ac37de44-afdc-4594-ad63-8d7de540d4af",
+      "intention": "The thing I find most challenging about...",
+      "pattern": "The thing I find most challenging about...",
+      "description": "Identify the greatest difficulty in an activity.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "the thing i find most challenging about",
+        "difficulty"
+      ],
+      "validationPatterns": [
+        "\\bthe\\s+thing\\s+i\\s+find\\s+most\\s+challenging\\s+about\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "difficulty",
+        "difficulty"
+      ],
+      "related": [],
+      "structure": "The thing I find most challenging about...",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "175107db-b891-4f40-9841-ee8b7f40ce45",
+          "exampleItem": "The thing I find most challenging about English is understanding jokes.",
+          "intent": "The thing I find most challenging about"
+        },
+        {
+          "id": "cb3fc770-13ba-4c91-9455-78fdccf79275",
+          "exampleItem": "The thing I find most challenging about working remotely is switching off at the end of the day.",
+          "intent": "The thing I find most challenging about"
+        },
+        {
+          "id": "6440a5ba-894b-494a-8174-c37e8521e0a3",
+          "exampleItem": "The thing I find most challenging about recording videos is acting naturally.",
+          "intent": "The thing I find most challenging about"
+        }
+      ]
+    },
+    {
+      "id": "um-dia-desses-eu-vou-6aa053fa-4e84-4ed8-b140-599d80491bab",
+      "intention": "One of these days I'm going to...",
+      "pattern": "One of these days I'm going to...",
+      "description": "Talk about a plan without a specific date.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "one of these days i'm going to",
+        "plans"
+      ],
+      "validationPatterns": [
+        "\\bone\\s+of\\s+these\\s+days\\s+i'm\\s+going\\s+to\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "plans",
+        "plans"
+      ],
+      "related": [],
+      "structure": "One of these days I'm going to...",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "27552858-7a9d-41f2-8fea-0bc2e592e0c3",
+          "exampleItem": "One of these days I'm going to learn to play the guitar.",
+          "intent": "One of these days I'm going to"
+        },
+        {
+          "id": "1afd61ff-bfcf-47bd-9f8b-ccdc8c948ea5",
+          "exampleItem": "One of these days I'm going to visit you.",
+          "intent": "One of these days I'm going to"
+        },
+        {
+          "id": "e4ad8a59-fe6a-459d-8a05-4afbc88b0547",
+          "exampleItem": "One of these days I'm going to take a motorcycle trip through the countryside.",
+          "intent": "One of these days I'm going to"
+        }
+      ]
+    },
+    {
+      "id": "pelo-que-fiquei-sabendo-f4bb3d8d-940e-484c-af59-4e0fda202520",
+      "intention": "Last I heard...",
+      "pattern": "Last I heard...",
+      "description": "Report the latest news you received without guaranteeing it is still current.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "last i heard",
+        "news"
+      ],
+      "validationPatterns": [
+        "\\blast\\s+i\\s+heard\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "news",
+        "news"
+      ],
+      "related": [],
+      "structure": "Last I heard...",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "50c5f56f-f619-4687-a4ce-089ff049a8fb",
+          "exampleItem": "Last I heard, she was still living in Paris.",
+          "intent": "Last I heard"
+        },
+        {
+          "id": "62884258-0816-414d-8fcb-457ec3d6c984",
+          "exampleItem": "Last I heard, the flight was delayed.",
+          "intent": "Last I heard"
+        },
+        {
+          "id": "0e396899-ad86-4bd6-9e1d-dfe2382fcd77",
+          "exampleItem": "Last I heard, they were still looking for an apartment.",
+          "intent": "Last I heard"
+        }
+      ]
+    },
+    {
+      "id": "por-algum-motivo-79e88a64-2466-46e2-824b-c0aa7bf89fa6",
+      "intention": "For some reason...",
+      "pattern": "For some reason...",
+      "description": "Comment on something whose cause you do not know.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "for some reason",
+        "reason"
+      ],
+      "validationPatterns": [
+        "\\bfor\\s+some\\s+reason\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "reason",
+        "reason"
+      ],
+      "related": [],
+      "structure": "For some reason...",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "11a3a234-9555-469b-afd9-290aaf211652",
+          "exampleItem": "For some reason, I woke up before my alarm.",
+          "intent": "For some reason"
+        },
+        {
+          "id": "2fcc3e18-fd64-4c61-9777-dbcf90967e76",
+          "exampleItem": "For some reason, the audio stopped playing.",
+          "intent": "For some reason"
+        },
+        {
+          "id": "a8468af2-ebf9-4a61-ba3d-365c1daa9f86",
+          "exampleItem": "For some reason, I get nervous when I turn on the camera.",
+          "intent": "For some reason"
+        }
+      ]
+    },
+    {
+      "id": "so-para-deixar-registrado-97644f5d-b070-4aa3-bbfe-4f7fc96e6367",
+      "intention": "For the record...",
+      "pattern": "For the record...",
+      "description": "Clarify your position to avoid misunderstandings.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "for the record",
+        "clarification"
+      ],
+      "validationPatterns": [
+        "\\bfor\\s+the\\s+record\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "clarification",
+        "clarification"
+      ],
+      "related": [],
+      "structure": "For the record...",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "19e32594-7006-472b-a9e5-d5d76f6d5fcd",
+          "exampleItem": "For the record, I voted in favor.",
+          "intent": "For the record"
+        },
+        {
+          "id": "ca44ae0b-49e1-4bac-9bc9-e91b9e3a43d9",
+          "exampleItem": "For the record, it was her idea.",
+          "intent": "For the record"
+        },
+        {
+          "id": "3fb79fed-6479-4491-843e-54665f5f78a1",
+          "exampleItem": "For the record, nobody told me about the change.",
+          "intent": "For the record"
+        }
+      ]
+    },
+    {
+      "id": "para-falar-a-verdade-ef0a26b1-a7d1-415f-81a6-04bab9b50826",
+      "intention": "Truth be told...",
+      "pattern": "Truth be told...",
+      "description": "Make an honest admission.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "truth be told",
+        "honesty"
+      ],
+      "validationPatterns": [
+        "\\btruth\\s+be\\s+told\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "honesty",
+        "honesty"
+      ],
+      "related": [],
+      "structure": "Truth be told...",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "dad1de60-4281-46e1-8a64-d0c20e7ef27f",
+          "exampleItem": "Truth be told, I almost gave up.",
+          "intent": "Truth be told"
+        },
+        {
+          "id": "d5e360bb-b529-4517-b9ad-ea97776c65da",
+          "exampleItem": "Truth be told, I'd rather stay home.",
+          "intent": "Truth be told"
+        },
+        {
+          "id": "34cc709c-684a-4b75-8232-b0f6c68bfda2",
+          "exampleItem": "Truth be told, I was scared too.",
+          "intent": "Truth be told"
+        }
+      ]
+    },
+    {
+      "id": "por-coincidencia-d8edb6d7-1e42-4a2c-af55-2846600a019e",
+      "intention": "As it happens...",
+      "pattern": "As it happens...",
+      "description": "Introduce an unexpected circumstance relevant to the conversation.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "as it happens",
+        "coincidence"
+      ],
+      "validationPatterns": [
+        "\\bas\\s+it\\s+happens\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "coincidence",
+        "coincidence"
+      ],
+      "related": [],
+      "structure": "As it happens...",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "bb394f38-21b2-4f74-947f-104994a1a1e2",
+          "exampleItem": "As it happens, I'll be going that way tomorrow.",
+          "intent": "As it happens"
+        },
+        {
+          "id": "3b159b44-3b84-4980-a76b-c5c58c94b97f",
+          "exampleItem": "As it happens, I have a copy right here.",
+          "intent": "As it happens"
+        },
+        {
+          "id": "6a87b4ed-92de-4e78-af54-c86ca0da400c",
+          "exampleItem": "As it happens, my brother works at that company.",
+          "intent": "As it happens"
+        }
+      ]
+    },
+    {
+      "id": "a-essa-altura-3dddbb27-2c34-440b-9268-4753ba312bce",
+      "intention": "At this point...",
+      "pattern": "At this point...",
+      "description": "Assess the situation at its current stage.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "at this point",
+        "situation"
+      ],
+      "validationPatterns": [
+        "\\bat\\s+this\\s+point\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "situation",
+        "situation"
+      ],
+      "related": [],
+      "structure": "At this point...",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "d13aa2ad-678e-4f74-9b46-74f83f214597",
+          "exampleItem": "At this point, all we can do is wait.",
+          "intent": "At this point"
+        },
+        {
+          "id": "64e3ae6f-a3b3-4bef-9a0b-e63d22d48142",
+          "exampleItem": "At this point, we already know what went wrong.",
+          "intent": "At this point"
+        },
+        {
+          "id": "1c631ad3-2bdb-4966-81ac-8624be5a494c",
+          "exampleItem": "At this point, I'd rather start over.",
+          "intent": "At this point"
+        }
+      ]
+    },
+    {
+      "id": "a-primeira-vista-3b321fd6-4ef9-4b2e-9462-ae32cc200868",
+      "intention": "At first glance...",
+      "pattern": "At first glance...",
+      "description": "Describe an initial impression.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "at first glance",
+        "impression"
+      ],
+      "validationPatterns": [
+        "\\bat\\s+first\\s+glance\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "impression",
+        "impression"
+      ],
+      "related": [],
+      "structure": "At first glance...",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "594be7a5-7826-42f1-ae7e-3e8cdba62113",
+          "exampleItem": "At first glance, the two look the same.",
+          "intent": "At first glance"
+        },
+        {
+          "id": "49d64cba-8ab6-4e71-a050-3a5449ee9a73",
+          "exampleItem": "At first glance, the solution seemed simple.",
+          "intent": "At first glance"
+        },
+        {
+          "id": "74b32f70-2fe5-4cb2-9a33-21325cf7ec5e",
+          "exampleItem": "At first glance, I didn't see anything wrong.",
+          "intent": "At first glance"
+        }
+      ]
+    },
+    {
+      "id": "como-e-que-67b22512-01ce-4920-ab88-a8c6123682ed",
+      "intention": "How come...?",
+      "pattern": "How come...?",
+      "description": "Informally ask why something surprising is the case.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "how come",
+        "curiosity"
+      ],
+      "validationPatterns": [
+        "\\bhow\\s+come\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "curiosity",
+        "curiosity"
+      ],
+      "related": [],
+      "structure": "How come...?",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "76b72ce9-dbe7-416b-9b20-135d16f1be4c",
+          "exampleItem": "How come you speak Portuguese so well?",
+          "intent": "How come"
+        },
+        {
+          "id": "98faa66e-e8b7-4217-b92f-ce618635b6f1",
+          "exampleItem": "How come nobody told me?",
+          "intent": "How come"
+        },
+        {
+          "id": "35ee1c9e-8ef0-4888-a427-d47f2c4b2cb2",
+          "exampleItem": "How come you're already done?",
+          "intent": "How come"
+        }
+      ]
+    },
+    {
+      "id": "o-que-esta-acontecendo-aqui-c6dc46d5-2489-4a09-a395-de1ed59e8c91",
+      "intention": "What gives?",
+      "pattern": "What gives?",
+      "description": "Ask informally for an explanation with surprise or irritation.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "what gives",
+        "surprise"
+      ],
+      "validationPatterns": [
+        "\\bwhat\\s+gives\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "surprise",
+        "surprise"
+      ],
+      "related": [],
+      "structure": "What gives?",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "292c3831-1065-4a2b-af80-6bf969c984c1",
+          "exampleItem": "The price doubled. What gives?",
+          "intent": "What gives"
+        },
+        {
+          "id": "797531c5-b949-49e7-b6ee-8967fe307433",
+          "exampleItem": "Nobody is answering me. What gives?",
+          "intent": "What gives"
+        },
+        {
+          "id": "064b5935-67e6-42a6-9aec-de63bbf8a2b6",
+          "exampleItem": "You changed your mind again. What gives?",
+          "intent": "What gives"
+        }
+      ]
+    },
+    {
+      "id": "e-agora-9a0a796b-2447-4d1e-8671-27a833377e4f",
+      "intention": "Now what?",
+      "pattern": "Now what?",
+      "description": "Ask what to do next after an unexpected problem.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "now what",
+        "unexpected-events"
+      ],
+      "validationPatterns": [
+        "\\bnow\\s+what\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "unexpected-events",
+        "unexpected-events"
+      ],
+      "related": [],
+      "structure": "Now what?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "b44f872d-298f-46c0-95b3-e004771cd946",
+          "exampleItem": "We missed the bus. Now what?",
+          "intent": "Now what"
+        },
+        {
+          "id": "5c94b54e-0549-47d0-bed9-4c544dca9bab",
+          "exampleItem": "The battery died. Now what?",
+          "intent": "Now what"
+        },
+        {
+          "id": "6bf93e62-8e40-421a-9dad-8d2be9820cc4",
+          "exampleItem": "The restaurant is closed. Now what?",
+          "intent": "Now what"
+        }
+      ]
+    },
+    {
+      "id": "entendi-instrucao-recebida-7de31c19-4a48-4e0c-a2a3-ae01495e2f61",
+      "intention": "Got it!",
+      "pattern": "Got it!",
+      "description": "Quickly confirm that you understood an instruction.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "got it",
+        "confirmation"
+      ],
+      "validationPatterns": [
+        "\\bgot\\s+it\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "confirmation",
+        "confirmation"
+      ],
+      "related": [],
+      "structure": "Got it!",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "d9a93971-f7db-42eb-ab9a-cfd16c0b504c",
+          "exampleItem": "Got it! I'll use the other link.",
+          "intent": "Got it"
+        },
+        {
+          "id": "33318ed1-8562-4655-b469-2476c1e7e647",
+          "exampleItem": "Got it! I'll be there at eight.",
+          "intent": "Got it"
+        },
+        {
+          "id": "c4a5f293-350a-4438-b546-3ad0b938b0ea",
+          "exampleItem": "Got it! I'll save a copy first.",
+          "intent": "Got it"
+        }
+      ]
+    },
+    {
+      "id": "tudo-pronto-3a1344a3-6ed2-4766-bf67-ea684f782a8e",
+      "intention": "All set?",
+      "pattern": "All set?",
+      "description": "Check whether the preparations are finished.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "all set",
+        "preparation"
+      ],
+      "validationPatterns": [
+        "\\ball\\s+set\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "preparation",
+        "preparation"
+      ],
+      "related": [],
+      "structure": "All set?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "b70c6c18-e443-4b31-97a3-71f80d16f6ef",
+          "exampleItem": "All set?",
+          "intent": "All set"
+        },
+        {
+          "id": "df226aac-eada-4272-9c0d-ab919a110760",
+          "exampleItem": "Have you packed yet? All set?",
+          "intent": "All set"
+        },
+        {
+          "id": "75f6e2e9-59fd-48f1-a7c5-a3b084f912df",
+          "exampleItem": "All set? Can I turn on the camera?",
+          "intent": "All set"
+        }
+      ]
+    },
+    {
+      "id": "teve-sorte-b8d9d37f-4746-44e2-8375-29f779c1fa23",
+      "intention": "Any luck...?",
+      "pattern": "Any luck...?",
+      "description": "Ask whether an attempt was successful.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "any luck",
+        "results"
+      ],
+      "validationPatterns": [
+        "\\bany\\s+luck\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "results",
+        "results"
+      ],
+      "related": [],
+      "structure": "Any luck...?",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "42a903cc-bde1-4cb7-94b6-1ef9acd0e23a",
+          "exampleItem": "Any luck with the apartment search?",
+          "intent": "Any luck"
+        },
+        {
+          "id": "8e16cc1b-3d64-4541-a9ba-45095ef62554",
+          "exampleItem": "Did you look for the key? Any luck?",
+          "intent": "Any luck"
+        },
+        {
+          "id": "2cc210e9-7d3b-473d-bef3-3964061dbcab",
+          "exampleItem": "Any luck with the interview?",
+          "intent": "Any luck"
+        }
+      ]
+    },
+    {
+      "id": "o-que-houve-95693754-75b0-4edf-bfb9-09df4e98bfbc",
+      "intention": "What's wrong?",
+      "pattern": "What's wrong?",
+      "description": "Ask with concern whether something is wrong.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "what's wrong",
+        "concern"
+      ],
+      "validationPatterns": [
+        "\\bwhat's\\s+wrong\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "concern",
+        "concern"
+      ],
+      "related": [],
+      "structure": "What's wrong?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "65bf255e-9470-424f-8e89-e59a85da7d1d",
+          "exampleItem": "What's wrong? You look sad.",
+          "intent": "What's wrong"
+        },
+        {
+          "id": "f0b9f773-5742-426b-a201-4e02016ce8c7",
+          "exampleItem": "You've gone so quiet. What's wrong?",
+          "intent": "What's wrong"
+        },
+        {
+          "id": "24ab415a-ae58-4aef-a466-a2f8d1bfbb53",
+          "exampleItem": "What's wrong? Are you feeling unwell?",
+          "intent": "What's wrong"
+        }
+      ]
+    },
+    {
+      "id": "e-por-que-isso-fe36ac54-8aa6-4685-b88d-c29b0bca1780",
+      "intention": "Why's that?",
+      "pattern": "Why's that?",
+      "description": "Ask someone to explain the reason for what they just said.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "why's that",
+        "curiosity"
+      ],
+      "validationPatterns": [
+        "\\bwhy's\\s+that\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "curiosity",
+        "curiosity"
+      ],
+      "related": [],
+      "structure": "Why's that?",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "b8edb175-af93-467f-a5fe-8c45ba86d41f",
+          "exampleItem": "You prefer studying at night? Why's that?",
+          "intent": "Why's that"
+        },
+        {
+          "id": "448c7f37-4920-471f-a2db-8b80d38f8b17",
+          "exampleItem": "You changed your mind? Why's that?",
+          "intent": "Why's that"
+        },
+        {
+          "id": "26048ebd-e073-4d46-bade-3aeefba34f68",
+          "exampleItem": "You don't want to travel anymore? Why's that?",
+          "intent": "Why's that"
+        }
+      ]
+    },
+    {
+      "id": "podemos-comecar-763258d2-f9e2-4f33-81f0-2c658a6a068a",
+      "intention": "Good to go?",
+      "pattern": "Good to go?",
+      "description": "Confirm that everything is ready to begin an activity.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "good to go",
+        "preparation"
+      ],
+      "validationPatterns": [
+        "\\bgood\\s+to\\s+go\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "preparation",
+        "preparation"
+      ],
+      "related": [],
+      "structure": "Good to go?",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "dfa524c8-9536-42a5-b6f8-03aa7fae6077",
+          "exampleItem": "The microphone is working. Good to go?",
+          "intent": "Good to go"
+        },
+        {
+          "id": "6be38050-725a-4338-9c89-076650786f31",
+          "exampleItem": "Everyone has joined the call. Good to go?",
+          "intent": "Good to go"
+        },
+        {
+          "id": "cb4aece6-bf2f-41d7-a938-8c51d8149de9",
+          "exampleItem": "Good to go? Everyone is waiting.",
+          "intent": "Good to go"
+        }
+      ]
+    },
+    {
+      "id": "o-que-mudou-d3d48c7c-3d6d-4b6d-8034-438cb96e7ff6",
+      "intention": "What changed?",
+      "pattern": "What changed?",
+      "description": "Ask about a change in circumstances or opinion.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "what changed",
+        "change"
+      ],
+      "validationPatterns": [
+        "\\bwhat\\s+changed\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "change",
+        "change"
+      ],
+      "related": [],
+      "structure": "What changed?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "0bffc74c-2bfb-46e8-b0e4-7d42785af22a",
+          "exampleItem": "You didn't want to go. What changed?",
+          "intent": "What changed"
+        },
+        {
+          "id": "f059c2c6-de9f-4028-bc63-a1d4a4eb50a3",
+          "exampleItem": "It used to work. What changed?",
+          "intent": "What changed"
+        },
+        {
+          "id": "e1a41cd8-618e-41f9-a54a-32f62995fb53",
+          "exampleItem": "What changed? You seem more excited.",
+          "intent": "What changed"
+        }
+      ]
+    },
+    {
+      "id": "daqui-a-quanto-tempo-ea7c8370-888b-40af-8a6c-269e179774ee",
+      "intention": "How soon...?",
+      "pattern": "How soon...?",
+      "description": "Ask how much time remains before something can happen.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "how soon",
+        "time"
+      ],
+      "validationPatterns": [
+        "\\bhow\\s+soon\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "time",
+        "time"
+      ],
+      "related": [],
+      "structure": "How soon...?",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "d3db45b3-5f5c-48fb-bc52-a946b84d7644",
+          "exampleItem": "How soon can you get here?",
+          "intent": "How soon"
+        },
+        {
+          "id": "ce94d145-0d1a-4d34-b78d-3fe5a545797a",
+          "exampleItem": "How soon will we have an answer?",
+          "intent": "How soon"
+        },
+        {
+          "id": "eec81cdb-bffd-4327-920f-c515d1c1fea5",
+          "exampleItem": "How soon can I start training again?",
+          "intent": "How soon"
+        }
+      ]
+    },
+    {
+      "id": "tem-um-minutinho-b1d0464a-d29e-4021-9bd3-d2458eb27c50",
+      "intention": "Got a minute?",
+      "pattern": "Got a minute?",
+      "description": "Ask for a moment of someone's attention.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "got a minute",
+        "availability"
+      ],
+      "validationPatterns": [
+        "\\bgot\\s+a\\s+minute\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "availability",
+        "availability"
+      ],
+      "related": [],
+      "structure": "Got a minute?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "aa4fea2e-bd7b-4cc6-a2a4-ddc7cd486eb9",
+          "exampleItem": "Got a minute? I wanted to show you something.",
+          "intent": "Got a minute"
+        },
+        {
+          "id": "0f2af542-a3f0-491d-8247-56cfbe8f78da",
+          "exampleItem": "Hi, Ana! Got a minute?",
+          "intent": "Got a minute"
+        },
+        {
+          "id": "da657dd3-6046-40e3-9640-5b73b6d6534d",
+          "exampleItem": "Got a minute? I need an opinion.",
+          "intent": "Got a minute"
+        }
+      ]
+    },
+    {
+      "id": "pode-esperar-9a970872-59e6-4259-9a16-b0630692f789",
+      "intention": "Can it wait?",
+      "pattern": "Can it wait?",
+      "description": "Ask whether a matter can be postponed.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "can it wait",
+        "urgency"
+      ],
+      "validationPatterns": [
+        "\\bcan\\s+it\\s+wait\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "urgency",
+        "urgency"
+      ],
+      "related": [],
+      "structure": "Can it wait?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "d33e583a-059c-4f30-8ff0-febce8dbbb75",
+          "exampleItem": "I'm in a meeting. Can it wait?",
+          "intent": "Can it wait"
+        },
+        {
+          "id": "c3502762-ae9a-49f2-ad5c-7625d9a958cc",
+          "exampleItem": "Can it wait? I'm driving.",
+          "intent": "Can it wait"
+        },
+        {
+          "id": "6baa09df-c47c-4f14-8818-d8711db34f58",
+          "exampleItem": "I'm finishing something. Can it wait?",
+          "intent": "Can it wait"
+        }
+      ]
+    },
+    {
+      "id": "precisa-de-uma-maozinha-ae49040b-6bf6-46fc-b6a9-3652cec703ff",
+      "intention": "Need a hand?",
+      "pattern": "Need a hand?",
+      "description": "Offer help informally.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "need a hand",
+        "help"
+      ],
+      "validationPatterns": [
+        "\\bneed\\s+a\\s+hand\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "help",
+        "help"
+      ],
+      "related": [],
+      "structure": "Need a hand?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "95204140-348b-49eb-ad5f-fdb07c10570d",
+          "exampleItem": "Need a hand?",
+          "intent": "Need a hand"
+        },
+        {
+          "id": "c14557b7-b52d-4e05-a37e-6620acb8e023",
+          "exampleItem": "Those boxes look heavy. Need a hand?",
+          "intent": "Need a hand"
+        },
+        {
+          "id": "258bee59-1ec6-4823-8f0b-327789bb6d1e",
+          "exampleItem": "Need a hand? I can hold the door.",
+          "intent": "Need a hand"
+        }
+      ]
+    },
+    {
+      "id": "mais-alguma-coisa-063a1b1a-0ee3-4966-9af9-fe5c190247e7",
+      "intention": "Anything else?",
+      "pattern": "Anything else?",
+      "description": "Check whether someone needs anything more.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "anything else",
+        "customer-service"
+      ],
+      "validationPatterns": [
+        "\\banything\\s+else\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "customer-service",
+        "customer-service"
+      ],
+      "related": [],
+      "structure": "Anything else?",
+      "level": "A1",
+      "examples": [
+        {
+          "id": "2e971fba-2558-4d58-8dfd-a846875ab959",
+          "exampleItem": "Anything else?",
+          "intent": "Anything else"
+        },
+        {
+          "id": "914be669-ad56-4610-9ab0-3f74f1d7e8cf",
+          "exampleItem": "I've written down the address. Anything else?",
+          "intent": "Anything else"
+        },
+        {
+          "id": "def9cf66-2965-433c-ae43-cfe27f904da1",
+          "exampleItem": "Here's your coffee. Anything else?",
+          "intent": "Anything else"
+        }
+      ]
+    },
+    {
+      "id": "sem-estresse-6a4968ff-5656-4cde-b647-cc4d0a0c1d98",
+      "intention": "No biggie!",
+      "pattern": "No biggie!",
+      "description": "Reassure someone who apologized for a small inconvenience.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "no biggie",
+        "reassurance"
+      ],
+      "validationPatterns": [
+        "\\bno\\s+biggie\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "reassurance",
+        "reassurance"
+      ],
+      "related": [],
+      "structure": "No biggie!",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "131a92f8-0418-48e7-9f7d-5a8a439804a5",
+          "exampleItem": "No biggie! I just got here too.",
+          "intent": "No biggie"
+        },
+        {
+          "id": "dd717645-9153-4a87-9688-103d4f513e41",
+          "exampleItem": "You forgot the book? No biggie!",
+          "intent": "No biggie"
+        },
+        {
+          "id": "935696b0-b688-464b-8005-9b70502275e5",
+          "exampleItem": "No biggie! We can reschedule.",
+          "intent": "No biggie"
+        }
+      ]
+    },
+    {
+      "id": "tudo-certo-04aa41d7-8856-4eee-b404-6ee86f6caeac",
+      "intention": "All good!",
+      "pattern": "All good!",
+      "description": "Confirm informally that there is no problem.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "all good",
+        "reassurance"
+      ],
+      "validationPatterns": [
+        "\\ball\\s+good\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "reassurance",
+        "reassurance"
+      ],
+      "related": [],
+      "structure": "All good!",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "e79c8305-da8c-4eca-9d00-f0c8e3983615",
+          "exampleItem": "All good! I've taken care of it.",
+          "intent": "All good"
+        },
+        {
+          "id": "156e5c39-6864-4856-bf11-f561f513af36",
+          "exampleItem": "All good! Nobody got hurt.",
+          "intent": "All good"
+        },
+        {
+          "id": "96febe15-9c6a-4b8e-b615-55ba247053de",
+          "exampleItem": "I managed to get into the room. All good!",
+          "intent": "All good"
+        }
+      ]
+    },
+    {
+      "id": "ainda-nao-e19cad40-d879-4007-832f-78a790e2e321",
+      "intention": "Not yet.",
+      "pattern": "Not yet.",
+      "description": "Say that something expected has not happened yet.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "not yet",
+        "time"
+      ],
+      "validationPatterns": [
+        "\\bnot\\s+yet\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "time",
+        "time"
+      ],
+      "related": [],
+      "structure": "Not yet.",
+      "level": "A1",
+      "examples": [
+        {
+          "id": "64355d90-d0d5-4f1a-ad4e-c5bdd17a08eb",
+          "exampleItem": "Not yet.",
+          "intent": "Not yet"
+        },
+        {
+          "id": "a2474580-f99c-4edc-873d-5bdd0d0126f8",
+          "exampleItem": "Not yet. I'm waiting for confirmation.",
+          "intent": "Not yet"
+        },
+        {
+          "id": "163b66a6-b49b-4386-827d-a02103fa1d3f",
+          "exampleItem": "Not yet. I'll do it after lunch.",
+          "intent": "Not yet"
+        }
+      ]
+    },
+    {
+      "id": "nem-me-faca-comecar-a-falar-disso-f3b4e75b-c19f-4b52-9226-2d71908ab918",
+      "intention": "Don't get me started!",
+      "pattern": "Don't get me started!",
+      "description": "Indicate that you have a lot to complain about on a subject.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "don't get me started",
+        "irritation"
+      ],
+      "validationPatterns": [
+        "\\bdon't\\s+get\\s+me\\s+started\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "irritation",
+        "irritation"
+      ],
+      "related": [],
+      "structure": "Don't get me started!",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "5402ac3e-0860-42a7-ba65-33536de14813",
+          "exampleItem": "Today's traffic? Don't get me started!",
+          "intent": "Don't get me started"
+        },
+        {
+          "id": "7ef9a29e-6358-4bd8-9b0d-2d3ee01575ee",
+          "exampleItem": "Don't get me started! I spent the whole morning in line.",
+          "intent": "Don't get me started"
+        },
+        {
+          "id": "3c813a1b-e249-426d-951b-badfde1215b5",
+          "exampleItem": "Gas prices? Don't get me started!",
+          "intent": "Don't get me started"
+        }
+      ]
+    },
+    {
+      "id": "nao-me-diga-5209558d-20cb-4715-8cfd-bc06431dde7f",
+      "intention": "No kidding!",
+      "pattern": "No kidding!",
+      "description": "React to news with genuine surprise.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "no kidding",
+        "surprise"
+      ],
+      "validationPatterns": [
+        "\\bno\\s+kidding\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "surprise",
+        "surprise"
+      ],
+      "related": [],
+      "structure": "No kidding!",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "02f4ce39-7a3e-42a5-b7db-48de193d6fc4",
+          "exampleItem": "No kidding! You actually won?",
+          "intent": "No kidding"
+        },
+        {
+          "id": "dc7c35df-b747-4fdb-bd50-c09f569af1aa",
+          "exampleItem": "You went to school together? No kidding!",
+          "intent": "No kidding"
+        },
+        {
+          "id": "00fb3907-8b1f-46c9-8823-6993e115f2fd",
+          "exampleItem": "No kidding! I had no idea.",
+          "intent": "No kidding"
+        }
+      ]
+    },
+    {
+      "id": "sei-la-19cd2fae-e008-4f8e-8044-4d42697d2943",
+      "intention": "Beats me!",
+      "pattern": "Beats me!",
+      "description": "Admit informally that you do not know the answer.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "beats me",
+        "uncertainty"
+      ],
+      "validationPatterns": [
+        "\\bbeats\\s+me\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "uncertainty",
+        "uncertainty"
+      ],
+      "related": [],
+      "structure": "Beats me!",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "54a5a5fe-d9c8-451d-8021-5bcae779f1c0",
+          "exampleItem": "Beats me! Ask Jo?o.",
+          "intent": "Beats me"
+        },
+        {
+          "id": "813d9c28-47e2-40ae-9b74-e56f8f4785ce",
+          "exampleItem": "Why did he leave? Beats me!",
+          "intent": "Beats me"
+        },
+        {
+          "id": "9f03a709-f9b8-43aa-ae17-904161577ddb",
+          "exampleItem": "Beats me! I'd like to know too.",
+          "intent": "Beats me"
+        }
+      ]
+    },
+    {
+      "id": "ja-estava-na-hora-2febba4d-7dbb-4110-b08a-6c3ed0a0e513",
+      "intention": "About time!",
+      "pattern": "About time!",
+      "description": "React with relief or impatience to something that took too long.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "about time",
+        "delay"
+      ],
+      "validationPatterns": [
+        "\\babout\\s+time\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "delay",
+        "delay"
+      ],
+      "related": [],
+      "structure": "About time!",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "221af20b-4c51-4931-84b0-c7df87397c2a",
+          "exampleItem": "They finally fixed the elevator. About time!",
+          "intent": "About time"
+        },
+        {
+          "id": "6b844011-c96a-47db-ba85-abcbfcbf71e7",
+          "exampleItem": "The bus is here. About time!",
+          "intent": "About time"
+        },
+        {
+          "id": "aa12f3f5-3d2e-442c-9501-85c55e4cc2d0",
+          "exampleItem": "About time! We've been waiting for an hour.",
+          "intent": "About time"
+        }
+      ]
+    },
+    {
+      "id": "voce-leu-meus-pensamentos-41c26ede-f3ab-4188-85cb-cd4eac5cd479",
+      "intention": "You read my mind!",
+      "pattern": "You read my mind!",
+      "description": "Show that someone suggested exactly what you were thinking.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "you read my mind",
+        "agreement"
+      ],
+      "validationPatterns": [
+        "\\byou\\s+read\\s+my\\s+mind\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "agreement",
+        "agreement"
+      ],
+      "related": [],
+      "structure": "You read my mind!",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "04c91ccd-27c4-4bf0-996f-be2d31683ab8",
+          "exampleItem": "You read my mind! I was about to suggest that.",
+          "intent": "You read my mind"
+        },
+        {
+          "id": "ae2e726a-7fc7-4384-9559-447a3eccf85c",
+          "exampleItem": "Pizza? You read my mind!",
+          "intent": "You read my mind"
+        },
+        {
+          "id": "a35b7d8f-9074-453d-97b1-2a0ea39de3d4",
+          "exampleItem": "You read my mind! I was thinking about taking a break.",
+          "intent": "You read my mind"
+        }
+      ]
+    },
+    {
+      "id": "pode-apostar-f4378b91-8c63-44b4-a37d-7154a88e0705",
+      "intention": "You bet!",
+      "pattern": "You bet!",
+      "description": "Respond affirmatively with enthusiasm.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "you bet",
+        "confirmation"
+      ],
+      "validationPatterns": [
+        "\\byou\\s+bet\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "confirmation",
+        "confirmation"
+      ],
+      "related": [],
+      "structure": "You bet!",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "e27447e7-76c6-4d99-80da-daa48c6f05c5",
+          "exampleItem": "You bet! I'll be there.",
+          "intent": "You bet"
+        },
+        {
+          "id": "0908e709-5cbb-4ec9-8d23-4d38ab065ad2",
+          "exampleItem": "Do I want to go? You bet!",
+          "intent": "You bet"
+        },
+        {
+          "id": "160dc050-bf6c-45fb-a5a8-7e515a4e08b3",
+          "exampleItem": "You bet! I'd do it all over again.",
+          "intent": "You bet"
+        }
+      ]
+    },
+    {
+      "id": "com-o-que-voce-trabalha-564fb2d9-4e32-4dcb-8bfa-48c86bd4903f",
+      "intention": "What do you do?",
+      "pattern": "What do you do?",
+      "description": "Ask someone about their occupation when meeting them.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "what do you do",
+        "occupation"
+      ],
+      "validationPatterns": [
+        "\\bwhat\\s+do\\s+you\\s+do\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "occupation",
+        "occupation"
+      ],
+      "related": [],
+      "structure": "What do you do?",
+      "level": "A1",
+      "examples": [
+        {
+          "id": "18f5e0b6-37f8-44bc-8376-166d0ce64471",
+          "exampleItem": "What do you do?",
+          "intent": "What do you do"
+        },
+        {
+          "id": "432cdd13-86d4-4b35-a4a4-b071ee311185",
+          "exampleItem": "And you? What do you do?",
+          "intent": "What do you do"
+        },
+        {
+          "id": "8ff095c9-7184-4003-bf38-4a0756b1a33a",
+          "exampleItem": "I'm a teacher. What do you do?",
+          "intent": "What do you do"
+        }
+      ]
+    },
+    {
+      "id": "eu-tambem-mesmo-habito-64088d27-72cf-4a91-be0f-937a3c1d7be0",
+      "intention": "So do I!",
+      "pattern": "So do I!",
+      "description": "Agree with a positive statement about a present habit or preference.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "so do i",
+        "agreement"
+      ],
+      "validationPatterns": [
+        "\\bso\\s+do\\s+i\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "agreement",
+        "agreement"
+      ],
+      "related": [],
+      "structure": "So do I!",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "465cf1e4-c7ca-469c-b2d6-ba12aff83b6c",
+          "exampleItem": "You work from home? So do I!",
+          "intent": "So do I"
+        },
+        {
+          "id": "66b95700-fc8d-4569-9934-45c488b5b696",
+          "exampleItem": "You like coffee? So do I!",
+          "intent": "So do I"
+        },
+        {
+          "id": "e0d1c65e-554b-4656-9c5d-58c45dec1fe1",
+          "exampleItem": "You study at night? So do I!",
+          "intent": "So do I"
+        }
+      ]
+    },
+    {
+      "id": "precisamos-colocar-o-papo-em-dia-4a5d3259-681a-4a50-a01e-1c256807bf01",
+      "intention": "We should catch up soon.",
+      "pattern": "We should catch up soon.",
+      "description": "Suggest meeting again without setting a date when saying goodbye.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "we should catch up soon",
+        "farewells"
+      ],
+      "validationPatterns": [
+        "\\bwe\\s+should\\s+catch\\s+up\\s+soon\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "farewells",
+        "farewells"
+      ],
+      "related": [],
+      "structure": "We should catch up soon.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "9f01cf55-e09b-421b-9af8-1773e5694105",
+          "exampleItem": "We should catch up soon.",
+          "intent": "We should catch up soon"
+        },
+        {
+          "id": "122a05b8-6c64-4a1c-bdc7-2450c3cc565f",
+          "exampleItem": "It was great seeing you! We should catch up soon.",
+          "intent": "We should catch up soon"
+        },
+        {
+          "id": "33000cdd-0cda-4886-81ef-d7881982fca0",
+          "exampleItem": "We should catch up soon. It's been a while since we talked.",
+          "intent": "We should catch up soon"
+        }
+      ]
+    },
+    {
+      "id": "pode-deixar-b3f554f6-8d7c-4bbb-a0f2-db58598dcf7e",
+      "intention": "Will do!",
+      "pattern": "Will do!",
+      "description": "Accept a request and commit to carrying it out.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "will do",
+        "commitment"
+      ],
+      "validationPatterns": [
+        "\\bwill\\s+do\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "commitment",
+        "commitment"
+      ],
+      "related": [],
+      "structure": "Will do!",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "8aa01d13-c449-46ff-a7d3-c74bbea0bc92",
+          "exampleItem": "Will do! I'll send you the report today.",
+          "intent": "Will do"
+        },
+        {
+          "id": "44ebed1c-301a-4d2c-918f-b3c5dfaaf7ee",
+          "exampleItem": "Will do! I'll let the team know.",
+          "intent": "Will do"
+        },
+        {
+          "id": "6386eec4-94f7-4cd9-a395-eec04701ca40",
+          "exampleItem": "Will do! I'll call as soon as I arrive.",
+          "intent": "Will do"
+        }
+      ]
+    },
+    {
+      "id": "ta-dentro-0e33728d-b571-42f5-b1a9-bed614cd1004",
+      "intention": "You in?",
+      "pattern": "You in?",
+      "description": "Invite someone to join an informal plan.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "you in",
+        "invitation"
+      ],
+      "validationPatterns": [
+        "\\byou\\s+in\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "invitation",
+        "invitation"
+      ],
+      "related": [],
+      "structure": "You in?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "59a6b255-1869-4903-aa30-08b7893fa85a",
+          "exampleItem": "We're playing tomorrow. You in?",
+          "intent": "You in"
+        },
+        {
+          "id": "2a95d094-4c51-4175-b2f2-4c20e88343e0",
+          "exampleItem": "We're ordering pizza. You in?",
+          "intent": "You in"
+        },
+        {
+          "id": "c455b647-fbfa-4974-a493-95df47fb12e8",
+          "exampleItem": "We're practicing English today. You in?",
+          "intent": "You in"
+        }
+      ]
+    },
+    {
+      "id": "voce-vem-fb528de0-e8e1-40aa-88da-2028dd2792e7",
+      "intention": "You coming?",
+      "pattern": "You coming?",
+      "description": "Confirm whether someone is coming along with the group.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "you coming",
+        "invitation"
+      ],
+      "validationPatterns": [
+        "\\byou\\s+coming\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "invitation",
+        "invitation"
+      ],
+      "related": [],
+      "structure": "You coming?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "d90918bd-699c-47d3-a26d-c0f7fafde92b",
+          "exampleItem": "We're heading out. You coming?",
+          "intent": "You coming"
+        },
+        {
+          "id": "76f4d224-a3bb-4db4-a359-65c8dce4afc4",
+          "exampleItem": "You coming? The taxi is here.",
+          "intent": "You coming"
+        },
+        {
+          "id": "63d30b1d-0f3b-4502-b50c-fe057c8cd061",
+          "exampleItem": "We're going to lunch now. You coming?",
+          "intent": "You coming"
+        }
+      ]
+    },
+    {
+      "id": "e-dai-6965b811-c031-4623-956e-53632b11d02e",
+      "intention": "So what?",
+      "pattern": "So what?",
+      "description": "Challenge the relevance of something in a tone that can sound rude.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "so what",
+        "challenge"
+      ],
+      "validationPatterns": [
+        "\\bso\\s+what\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "challenge",
+        "challenge"
+      ],
+      "related": [],
+      "structure": "So what?",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "e772385b-7b6d-4b81-9e38-5e7235271840",
+          "exampleItem": "I made a mistake. So what?",
+          "intent": "So what"
+        },
+        {
+          "id": "0648aad7-e141-4ee9-8360-07184cc4fb1f",
+          "exampleItem": "So what? Everyone starts somewhere.",
+          "intent": "So what"
+        },
+        {
+          "id": "00fae67d-4492-437f-83fc-570dc89127bf",
+          "exampleItem": "He's younger. So what?",
+          "intent": "So what"
+        }
+      ]
+    },
+    {
+      "id": "como-e-que-e-acf6a009-8712-46e3-bf05-1595eab8bbfe",
+      "intention": "Say what?",
+      "pattern": "Say what?",
+      "description": "Ask someone to repeat something surprising.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "say what",
+        "surprise"
+      ],
+      "validationPatterns": [
+        "\\bsay\\s+what\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "surprise",
+        "surprise"
+      ],
+      "related": [],
+      "structure": "Say what?",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "1ef4fc9d-428a-415f-92f2-be807cddaef8",
+          "exampleItem": "Say what? You sold your motorcycle?",
+          "intent": "Say what"
+        },
+        {
+          "id": "0e726a33-136c-4314-a521-a910ba6594b7",
+          "exampleItem": "Say what? The meeting is already over?",
+          "intent": "Say what"
+        },
+        {
+          "id": "def8e61f-9385-4937-8442-59abffe28301",
+          "exampleItem": "Say what? You're moving where?",
+          "intent": "Say what"
+        }
+      ]
+    },
+    {
+      "id": "ta-ai-7c2f8262-b879-420a-9af0-e6a76416515e",
+      "intention": "You there?",
+      "pattern": "You there?",
+      "description": "Check whether the other person is still in the conversation.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "you there",
+        "contact"
+      ],
+      "validationPatterns": [
+        "\\byou\\s+there\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "contact",
+        "contact"
+      ],
+      "related": [],
+      "structure": "You there?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "b1156d68-01f9-4d99-9334-3f7bc55639c4",
+          "exampleItem": "Hello? You there?",
+          "intent": "You there"
+        },
+        {
+          "id": "fef8ee07-2cbf-4e6e-aca6-bc0155c3059a",
+          "exampleItem": "You there? I can't hear you.",
+          "intent": "You there"
+        },
+        {
+          "id": "09100b69-f2cd-4ee0-b4ea-0358a3e64f75",
+          "exampleItem": "The video froze. You there?",
+          "intent": "You there"
+        }
+      ]
+    },
+    {
+      "id": "o-que-falta-65cb616e-34d7-4cd4-aaea-87356eeaa06f",
+      "intention": "What's left?",
+      "pattern": "What's left?",
+      "description": "Ask what still needs to be done.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "what's left",
+        "tasks"
+      ],
+      "validationPatterns": [
+        "\\bwhat's\\s+left\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "tasks",
+        "tasks"
+      ],
+      "related": [],
+      "structure": "What's left?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "169341b7-682e-4734-81c5-96fb70b3ac0a",
+          "exampleItem": "I've cleaned up the kitchen. What's left?",
+          "intent": "What's left"
+        },
+        {
+          "id": "5bcfdf61-6e04-4976-94c4-42dd7bcbf0e3",
+          "exampleItem": "What's left? I can help.",
+          "intent": "What's left"
+        },
+        {
+          "id": "3dc93782-584e-4a4a-b559-bbce2ee03ae0",
+          "exampleItem": "We've finished the tests. What's left?",
+          "intent": "What's left"
+        }
+      ]
+    },
+    {
+      "id": "pra-onde-1bf62b46-4c33-4ae8-90ef-08ba5b51565a",
+      "intention": "Where to?",
+      "pattern": "Where to?",
+      "description": "Ask about a destination using an abbreviated question.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "where to",
+        "destination"
+      ],
+      "validationPatterns": [
+        "\\bwhere\\s+to\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "destination",
+        "destination"
+      ],
+      "related": [],
+      "structure": "Where to?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "76c19c99-1229-40a7-9145-b766f74eba42",
+          "exampleItem": "We're going out? Where to?",
+          "intent": "Where to"
+        },
+        {
+          "id": "60366bdd-7eba-418d-ad10-2f0118da92cc",
+          "exampleItem": "Where to? I'll drive you.",
+          "intent": "Where to"
+        },
+        {
+          "id": "d50ceb23-4ec1-4d03-b32c-9129e8b0e455",
+          "exampleItem": "A surprise trip? Where to?",
+          "intent": "Where to"
+        }
+      ]
+    },
+    {
+      "id": "tirar-o-cavalinho-da-chuva-a213099a-ccca-4dbb-8d87-109fefa08355",
+      "intention": "You can forget about it.",
+      "pattern": "You can forget about it.",
+      "description": "Firmly reject another person's expectation; this can sound rude.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "you can forget about it",
+        "refusal"
+      ],
+      "validationPatterns": [
+        "\\byou\\s+can\\s+forget\\s+about\\s+it\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "refusal",
+        "refusal",
+        "refusal"
+      ],
+      "related": [],
+      "structure": "You can forget about it.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "078332ac-cde8-444d-96ad-03ccb2d80bdd",
+          "exampleItem": "If you think I'm working on Sunday, you can forget about it.",
+          "intent": "you can forget about it"
+        },
+        {
+          "id": "3f17d58a-7231-4a5b-8ff1-f73627d0295d",
+          "exampleItem": "You want to borrow my motorcycle again? You can forget about it!",
+          "intent": "You can forget about it"
+        },
+        {
+          "id": "f4ac65b8-29e6-471e-b804-6fd308ad782a",
+          "exampleItem": "If you're expecting a bigger discount, you can forget about it.",
+          "intent": "you can forget about it"
+        }
+      ]
+    },
+    {
+      "id": "pisar-na-bola-cometer-um-erro-dc18b62a-5b8f-429b-bf2a-b37e68e98b32",
+      "intention": "Mess up",
+      "pattern": "Mess up",
+      "description": "Acknowledge a personal mistake or an unfortunate action.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "mess up",
+        "mistakes"
+      ],
+      "validationPatterns": [
+        "\\bmessed\\s+up\\b",
+        "\\bmess\\s+up\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "mistakes",
+        "mistakes",
+        "mistakes"
+      ],
+      "related": [],
+      "structure": "Mess up",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "796bd46d-1aeb-4d4a-8431-5e497a22c74c",
+          "exampleItem": "I messed up when I made that joke.",
+          "intent": "messed up"
+        },
+        {
+          "id": "eac02853-aaea-4888-9fa9-daf3fc98fba8",
+          "exampleItem": "She messed up by telling her brother's secret.",
+          "intent": "messed up"
+        },
+        {
+          "id": "da855f06-74c2-414c-8472-82f1dd16e31d",
+          "exampleItem": "Everyone can mess up once in a while.",
+          "intent": "mess up"
+        }
+      ]
+    },
+    {
+      "id": "pisar-na-bola-falhar-numa-responsabilidade-c09f9acd-9795-4603-93e0-4aa98da3c4de",
+      "intention": "Drop the ball",
+      "pattern": "Drop the ball",
+      "description": "Fail to carry out a task or commitment that was your responsibility.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "drop the ball",
+        "responsibility"
+      ],
+      "validationPatterns": [
+        "\\bdropped\\s+the\\s+ball\\b",
+        "\\bdrop\\s+the\\s+ball\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "responsibility",
+        "responsibility",
+        "responsibility"
+      ],
+      "related": [],
+      "structure": "Drop the ball",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "a57ddff1-c2fb-47fb-bcbc-5d756e8561ba",
+          "exampleItem": "I dropped the ball and forgot to confirm the reservation.",
+          "intent": "dropped the ball"
+        },
+        {
+          "id": "d676b1dd-7427-4cb9-8f7f-17a52d56b87d",
+          "exampleItem": "The team dropped the ball and missed the delivery deadline.",
+          "intent": "dropped the ball"
+        },
+        {
+          "id": "51b38a1e-4ce9-4358-a28c-e6f2bb4231a4",
+          "exampleItem": "This time, we can't drop the ball on the customer's order.",
+          "intent": "drop the ball"
+        }
+      ]
+    },
+    {
+      "id": "dar-um-jeito-resolver-um-problema-91c44adc-a1cc-4002-9ff6-f3cd5bc62711",
+      "intention": "Figure something out",
+      "pattern": "Figure something out",
+      "description": "Find a solution even when you do not initially know how to solve the problem.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "figure something out",
+        "solutions"
+      ],
+      "validationPatterns": [
+        "\\bfigure\\s+something\\s+out\\b",
+        "\\bfigured\\s+something\\s+out\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "solutions",
+        "solutions",
+        "solutions"
+      ],
+      "related": [],
+      "structure": "Figure something out",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "77736ad1-42f9-498f-896c-388561063838",
+          "exampleItem": "I don't know how we'll solve this, but we'll figure something out.",
+          "intent": "figure something out"
+        },
+        {
+          "id": "87e9209b-0805-4c4f-a4c2-8fc99877581d",
+          "exampleItem": "The printer broke, but we figured something out.",
+          "intent": "figured something out"
+        },
+        {
+          "id": "d1159a9f-9abc-429d-aaa4-ea0f373f546e",
+          "exampleItem": "If the plan doesn't work, we'll figure something out.",
+          "intent": "figure something out"
+        }
+      ]
+    },
+    {
+      "id": "dar-um-jeito-de-fazer-algo-254ab7dc-170e-49ee-8103-a288dcfe673f",
+      "intention": "Find a way to...",
+      "pattern": "Find a way to...",
+      "description": "Find a way to do something despite an obstacle.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "find a way to",
+        "alternatives"
+      ],
+      "validationPatterns": [
+        "\\bfind\\s+a\\s+way\\s+to\\b",
+        "\\bfound\\s+a\\s+way\\s+to\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "alternatives",
+        "alternatives",
+        "alternatives"
+      ],
+      "related": [],
+      "structure": "Find a way to...",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "f01b260c-b97d-4133-b97f-fa14c186152a",
+          "exampleItem": "I'll find a way to get there on time.",
+          "intent": "find a way to"
+        },
+        {
+          "id": "c176724a-95ed-48a5-8998-eabb0d71c5af",
+          "exampleItem": "Even with her busy schedule, she found a way to study every day.",
+          "intent": "found a way to"
+        },
+        {
+          "id": "2b6cd9ac-2717-4155-96d1-e2c49bb6b728",
+          "exampleItem": "We always find a way to get together during vacation.",
+          "intent": "find a way to"
+        }
+      ]
+    },
+    {
+      "id": "pagar-mico-95eab288-a7de-4bcb-9caf-7540d7d1936f",
+      "intention": "Make a fool of yourself",
+      "pattern": "Make a fool of yourself",
+      "description": "Embarrass yourself by doing something that looks ridiculous in front of others.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "make a fool of yourself",
+        "embarrassment"
+      ],
+      "validationPatterns": [
+        "\\bmade\\s+a\\s+complete\\s+fool\\s+of\\s+myself\\b",
+        "\\bmade\\s+a\\s+fool\\s+of\\s+himself\\b",
+        "\\bmaking\\s+a\\s+fool\\s+of\\s+yourself\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "embarrassment",
+        "embarrassment",
+        "embarrassment"
+      ],
+      "related": [],
+      "structure": "Make a fool of yourself",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "1699acd2-f27c-4fc4-8d7a-a9b573d35f10",
+          "exampleItem": "I made a complete fool of myself in the meeting by calling the boss the wrong name.",
+          "intent": "made a complete fool of myself"
+        },
+        {
+          "id": "dc707d64-eabc-41ab-adb8-30ced43e4a4c",
+          "exampleItem": "He made a fool of himself trying to impress his friends.",
+          "intent": "made a fool of himself"
+        },
+        {
+          "id": "4e8f68eb-3b6f-4361-b63d-3fb2b43d6d56",
+          "exampleItem": "Don't let the fear of making a fool of yourself stop you from speaking English.",
+          "intent": "making a fool of yourself"
+        }
+      ]
+    },
+    {
+      "id": "por-a-mao-na-massa-comecar-o-trabalho-bb5d4004-89cb-43f9-91f0-b33a31c8eaf1",
+      "intention": "Roll up your sleeves",
+      "pattern": "Roll up your sleeves",
+      "description": "Get ready to start work that requires effort.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "roll up your sleeves",
+        "initiative"
+      ],
+      "validationPatterns": [
+        "\\broll\\s+up\\s+our\\s+sleeves\\b",
+        "\\brolled\\s+up\\s+our\\s+sleeves\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "initiative",
+        "initiative",
+        "initiative"
+      ],
+      "related": [],
+      "structure": "Roll up your sleeves",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "54ee54cd-1074-403e-afb2-beeb247c433e",
+          "exampleItem": "Enough planning. Let's roll up our sleeves!",
+          "intent": "roll up our sleeves"
+        },
+        {
+          "id": "c920535e-688e-46ec-87eb-efa18cfe86db",
+          "exampleItem": "When the boxes arrived, we rolled up our sleeves.",
+          "intent": "rolled up our sleeves"
+        },
+        {
+          "id": "b1e0e47f-ed77-451e-9661-2cbdb32adffe",
+          "exampleItem": "Tomorrow it's time to roll up our sleeves and start the renovation.",
+          "intent": "roll up our sleeves"
+        }
+      ]
+    },
+    {
+      "id": "por-a-mao-na-massa-participar-diretamente-3802406f-c1d5-4312-a459-5703b1be81af",
+      "intention": "Get your hands dirty",
+      "pattern": "Get your hands dirty",
+      "description": "Take part personally in practical work, including the difficult parts.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "get your hands dirty",
+        "participation"
+      ],
+      "validationPatterns": [
+        "\\bgot\\s+his\\s+hands\\s+dirty\\b",
+        "\\bgets\\s+his\\s+hands\\s+dirty\\b",
+        "\\bget\\s+your\\s+hands\\s+dirty\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "participation",
+        "participation",
+        "participation"
+      ],
+      "related": [],
+      "structure": "Get your hands dirty",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "fe5fe71b-b8f7-4787-b35a-7c3fb7e90dfe",
+          "exampleItem": "The manager got his hands dirty too and helped unload the truck.",
+          "intent": "got his hands dirty"
+        },
+        {
+          "id": "03d9aa86-09d7-4841-b503-8f46c9702f1d",
+          "exampleItem": "Here, even the owner of the repair shop gets his hands dirty.",
+          "intent": "gets his hands dirty"
+        },
+        {
+          "id": "faa39f4b-ade5-404a-a3ce-48f8fde2cead",
+          "exampleItem": "To learn how to fix a motorcycle, you need to get your hands dirty.",
+          "intent": "get your hands dirty"
         }
       ]
     }

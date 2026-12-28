@@ -6,7 +6,7 @@
     "language": "fr-FR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1421,
+    "totalIntentions": 1476,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -2532,6 +2532,11 @@
           "id": "b509d158-4e98-4b1a-9e89-55f9f02ae25d",
           "exampleItem": "J’aurais aimé être allé avec toi.",
           "intent": "aurais aimé être allé"
+        },
+        {
+          "id": "7f4d1528-70d1-404f-9ae6-3f900bfc0bd9",
+          "exampleItem": "J?aurais aim? le savoir avant la r?union.",
+          "intent": "aurais aim? le savoir"
         }
       ]
     },
@@ -6635,6 +6640,11 @@
           "id": "fa968674-b794-474e-84ba-d93e126c381f",
           "exampleItem": "Plus je parle anglais, plus je prends confiance.",
           "intent": "Plus je parle anglais"
+        },
+        {
+          "id": "9d158ac7-c16a-4fb8-9e70-b45c992ec459",
+          "exampleItem": "Plus je vieillis, plus j?appr?cie les choses simples de la vie.",
+          "intent": "Plus je vieillis, plus"
         }
       ]
     },
@@ -7281,6 +7291,11 @@
           "id": "b4ce253b-8399-4cc2-9f5e-8b943f289de2",
           "exampleItem": "Cela ne vaut pas la peine d’acheter des outils bon marché.",
           "intent": "Cela ne vaut pas la peine d’acheter"
+        },
+        {
+          "id": "986be662-7500-4bf8-8ac9-9e91253b5e7d",
+          "exampleItem": "Je pense que ?a ne vaut pas la peine de se disputer pour ?a.",
+          "intent": "ne vaut pas la peine"
         }
       ]
     },
@@ -36767,6 +36782,11 @@
           "id": "24b3105c-f9ab-4a63-95d4-7cfe245e7062",
           "exampleItem": "D'après mon expérience, s'entraîner tous les jours aide.",
           "intent": "D'après mon expérience"
+        },
+        {
+          "id": "a3edb194-245d-4b7d-8174-7b5509e3dd8a",
+          "exampleItem": "D?apr?s mon exp?rience, les gens se sentent plus ? l?aise en petits groupes.",
+          "intent": "D?apr?s mon exp?rience"
         }
       ]
     },
@@ -48011,6 +48031,16 @@
           "id": "c62b7ff3-c271-4c3b-9768-74230fa9dd10",
           "exampleItem": "Je sais à quel point il est difficile de recommencer. J'ai déjà vécu ça.",
           "intent": "J'ai déjà vécu ça"
+        },
+        {
+          "id": "2924479c-de1e-4548-b9e7-3f07b8a4401a",
+          "exampleItem": "Je suis d?j? pass? par l?. Je sais ? quel point il est difficile de repartir de z?ro.",
+          "intent": "Je suis d?j? pass? par l?"
+        },
+        {
+          "id": "e3ac1948-fe60-4a54-b87c-392437d1b13d",
+          "exampleItem": "Moi aussi, j??tais nerveux au premier cours. Je suis d?j? pass? par l? !",
+          "intent": "Je suis d?j? pass? par l?"
         }
       ]
     },
@@ -49538,6 +49568,11 @@
           "id": "f5c3c0bf-041d-4e70-84bd-769c16cae22e",
           "exampleItem": "J’ai l’impression que c’était hier que nous avons emménagé dans cette maison.",
           "intent": "J’ai l’impression que c’était hier"
+        },
+        {
+          "id": "90f7b68b-fecd-4ec7-a025-983b0690c3a8",
+          "exampleItem": "J?ai l?impression que c??tait hier que j?ai tourn? ma premi?re vid?o.",
+          "intent": "J?ai l?impression que c??tait hier"
         }
       ]
     },
@@ -62872,6 +62907,2271 @@
           "intent": "Ne fais rien que je ne ferais pas"
         }
       ]
+    },
+    {
+      "id": "ha-muito-a-dizer-a-favor-de-fdbb90ec-4a9e-4ff4-9542-bf1c6cff7a0f",
+      "intention": "Il y a beaucoup ? dire en faveur de?",
+      "pattern": "Il y a beaucoup ? dire en faveur de?",
+      "description": "Souligner les avantages d?un choix.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B2",
+      "searchTerms": [
+        "Il y a beaucoup  dire en faveur de",
+        "opinion"
+      ],
+      "examples": [
+        {
+          "id": "f252a96a-3f0b-4c58-a509-bf04a959de11",
+          "exampleItem": "Il y a beaucoup ? dire en faveur du t?l?travail.",
+          "intent": "Il y a beaucoup ? dire en faveur du"
+        },
+        {
+          "id": "6badcb4e-d830-492d-94fd-17cbfb53b53d",
+          "exampleItem": "Il y a beaucoup ? dire en faveur d?une routine simple.",
+          "intent": "Il y a beaucoup ? dire en faveur d?une"
+        },
+        {
+          "id": "3ad884fb-2ace-4cc8-aaed-765c32e22733",
+          "exampleItem": "Il y a beaucoup ? dire en faveur de l?apprentissage par ses erreurs.",
+          "intent": "Il y a beaucoup ? dire en faveur de"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Il\\s+y\\s+a\\s+beaucoup\\s+\\?\\s+dire\\s+en\\s+faveur\\s+du(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Il\\s+y\\s+a\\s+beaucoup\\s+\\?\\s+dire\\s+en\\s+faveur\\s+d\\?une(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Il\\s+y\\s+a\\s+beaucoup\\s+\\?\\s+dire\\s+en\\s+faveur\\s+de(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "opinion"
+      ],
+      "structure": "Il y a beaucoup ? dire en faveur de?"
+    },
+    {
+      "id": "foi-so-quando-que-6a1332de-b7e9-460a-9438-d6af8e200f30",
+      "intention": "Ce n?est que lorsque? que?",
+      "pattern": "Ce n?est que lorsque? que?",
+      "description": "Mettre en relief le moment o? quelque chose s?est enfin produit.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B2",
+      "searchTerms": [
+        "Ce nest que lorsque que",
+        "temps"
+      ],
+      "examples": [
+        {
+          "id": "bf9b704a-1bd8-4b9c-8bcb-e95aac26b7a6",
+          "exampleItem": "Ce n?est que lorsque j?ai commenc? ? discuter que j?ai perdu la peur de me tromper.",
+          "intent": "Ce n?est que lorsque j?ai commenc? ? discuter que"
+        },
+        {
+          "id": "4fc9dadc-2a36-4a78-9766-dec52e2b9fe4",
+          "exampleItem": "Ce n?est que lorsque je suis arriv? chez moi que je me suis rendu compte que je n?avais pas ma cl?.",
+          "intent": "Ce n?est que lorsque je suis arriv? chez moi que"
+        },
+        {
+          "id": "edaa610d-9be9-4ffe-9d5b-43711404659f",
+          "exampleItem": "Ce n?est que lorsque j?ai revu la vid?o que j?ai remarqu? l?erreur.",
+          "intent": "Ce n?est que lorsque j?ai revu la vid?o que"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Ce\\s+n\\?est\\s+que\\s+lorsque\\s+j\\?ai\\s+commenc\\?\\s+\\?\\s+discuter\\s+que(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Ce\\s+n\\?est\\s+que\\s+lorsque\\s+je\\s+suis\\s+arriv\\?\\s+chez\\s+moi\\s+que(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Ce\\s+n\\?est\\s+que\\s+lorsque\\s+j\\?ai\\s+revu\\s+la\\s+vid\\?o\\s+que(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "temps"
+      ],
+      "structure": "Ce n?est que lorsque? que?"
+    },
+    {
+      "id": "uma-coisa-que-admiro-em-346636b5-ca27-43be-b6c4-18d2fec464c1",
+      "intention": "Une chose que j?admire chez?",
+      "pattern": "Une chose que j?admire chez?",
+      "description": "Mettre en valeur une qualit? que l?on appr?cie.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "Une chose que jadmire chez",
+        "compliment"
+      ],
+      "examples": [
+        {
+          "id": "a36a8ac3-77d0-477b-bbc6-d4183d2d373d",
+          "exampleItem": "Une chose que j?admire chez toi, c?est ta patience.",
+          "intent": "Une chose que j?admire chez"
+        },
+        {
+          "id": "a55e059c-8eb1-4d90-acc9-71b3896b9b39",
+          "exampleItem": "Une chose que j?admire chez mes parents, c?est leur courage.",
+          "intent": "Une chose que j?admire chez"
+        },
+        {
+          "id": "5f174724-c0db-4ed5-bb2d-06752850c992",
+          "exampleItem": "Une chose que j?admire chez les personnes qui apprennent une autre langue, c?est leur pers?v?rance.",
+          "intent": "Une chose que j?admire chez"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Une\\s+chose\\s+que\\s+j\\?admire\\s+chez(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "compliment"
+      ],
+      "structure": "Une chose que j?admire chez?"
+    },
+    {
+      "id": "o-que-acho-mais-dificil-ac37de44-afdc-4594-ad63-8d7de540d4af",
+      "intention": "Ce que je trouve le plus difficile?",
+      "pattern": "Ce que je trouve le plus difficile?",
+      "description": "Pr?ciser la principale difficult? d?une activit?.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B2",
+      "searchTerms": [
+        "Ce que je trouve le plus difficile",
+        "difficult?"
+      ],
+      "examples": [
+        {
+          "id": "175107db-b891-4f40-9841-ee8b7f40ce45",
+          "exampleItem": "Ce que je trouve le plus difficile en anglais, c?est de comprendre les blagues.",
+          "intent": "Ce que je trouve le plus difficile"
+        },
+        {
+          "id": "cb3fc770-13ba-4c91-9455-78fdccf79275",
+          "exampleItem": "Ce que je trouve le plus difficile dans le t?l?travail, c?est de d?crocher ? la fin de la journ?e.",
+          "intent": "Ce que je trouve le plus difficile"
+        },
+        {
+          "id": "6440a5ba-894b-494a-8174-c37e8521e0a3",
+          "exampleItem": "Ce que je trouve le plus difficile quand je tourne des vid?os, c?est d??tre naturel.",
+          "intent": "Ce que je trouve le plus difficile"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Ce\\s+que\\s+je\\s+trouve\\s+le\\s+plus\\s+difficile(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "difficult?"
+      ],
+      "structure": "Ce que je trouve le plus difficile?"
+    },
+    {
+      "id": "um-dia-desses-eu-vou-6aa053fa-4e84-4ed8-b140-599d80491bab",
+      "intention": "Un de ces jours, je vais?",
+      "pattern": "Un de ces jours, je vais?",
+      "description": "?voquer un projet sans date pr?cise.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "Un de ces jours, je vais",
+        "projets"
+      ],
+      "examples": [
+        {
+          "id": "27552858-7a9d-41f2-8fea-0bc2e592e0c3",
+          "exampleItem": "Un de ces jours, je vais apprendre ? jouer de la guitare.",
+          "intent": "Un de ces jours, je vais"
+        },
+        {
+          "id": "1afd61ff-bfcf-47bd-9f8b-ccdc8c948ea5",
+          "exampleItem": "Un de ces jours, je vais te rendre visite.",
+          "intent": "Un de ces jours, je vais"
+        },
+        {
+          "id": "e4ad8a59-fe6a-459d-8a05-4afbc88b0547",
+          "exampleItem": "Un de ces jours, je vais faire un voyage ? moto ? travers la campagne.",
+          "intent": "Un de ces jours, je vais"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Un\\s+de\\s+ces\\s+jours,\\s+je\\s+vais(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "projets"
+      ],
+      "structure": "Un de ces jours, je vais?"
+    },
+    {
+      "id": "pelo-que-fiquei-sabendo-f4bb3d8d-940e-484c-af59-4e0fda202520",
+      "intention": "Aux derni?res nouvelles?",
+      "pattern": "Aux derni?res nouvelles?",
+      "description": "Rapporter la derni?re information re?ue sans garantir qu?elle est encore actuelle.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B2",
+      "searchTerms": [
+        "Aux dernires nouvelles",
+        "nouvelles"
+      ],
+      "examples": [
+        {
+          "id": "50c5f56f-f619-4687-a4ce-089ff049a8fb",
+          "exampleItem": "Aux derni?res nouvelles, elle habitait encore ? Paris.",
+          "intent": "Aux derni?res nouvelles"
+        },
+        {
+          "id": "62884258-0816-414d-8fcb-457ec3d6c984",
+          "exampleItem": "Aux derni?res nouvelles, le vol avait du retard.",
+          "intent": "Aux derni?res nouvelles"
+        },
+        {
+          "id": "0e396899-ad86-4bd6-9e1d-dfe2382fcd77",
+          "exampleItem": "Aux derni?res nouvelles, ils cherchaient encore un appartement.",
+          "intent": "Aux derni?res nouvelles"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Aux\\s+derni\\?res\\s+nouvelles(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "nouvelles"
+      ],
+      "structure": "Aux derni?res nouvelles?"
+    },
+    {
+      "id": "por-algum-motivo-79e88a64-2466-46e2-824b-c0aa7bf89fa6",
+      "intention": "Pour une raison ou une autre?",
+      "pattern": "Pour une raison ou une autre?",
+      "description": "Parler d?un fait dont on ignore la cause.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "Pour une raison ou une autre",
+        "cause"
+      ],
+      "examples": [
+        {
+          "id": "11a3a234-9555-469b-afd9-290aaf211652",
+          "exampleItem": "Pour une raison ou une autre, je me suis r?veill? avant le r?veil.",
+          "intent": "Pour une raison ou une autre"
+        },
+        {
+          "id": "2fcc3e18-fd64-4c61-9777-dbcf90967e76",
+          "exampleItem": "Pour une raison ou une autre, la lecture audio s?est arr?t?e.",
+          "intent": "Pour une raison ou une autre"
+        },
+        {
+          "id": "a8468af2-ebf9-4a61-ba3d-365c1daa9f86",
+          "exampleItem": "Pour une raison ou une autre, je suis nerveux quand j?allume la cam?ra.",
+          "intent": "Pour une raison ou une autre"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Pour\\s+une\\s+raison\\s+ou\\s+une\\s+autre(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "cause"
+      ],
+      "structure": "Pour une raison ou une autre?"
+    },
+    {
+      "id": "so-para-deixar-registrado-97644f5d-b070-4aa3-bbfe-4f7fc96e6367",
+      "intention": "Pour que les choses soient claires?",
+      "pattern": "Pour que les choses soient claires?",
+      "description": "Pr?ciser sa position pour ?viter les malentendus.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B2",
+      "searchTerms": [
+        "Pour que les choses soient claires",
+        "clarification"
+      ],
+      "examples": [
+        {
+          "id": "19e32594-7006-472b-a9e5-d5d76f6d5fcd",
+          "exampleItem": "Pour que les choses soient claires, j?ai vot? pour.",
+          "intent": "Pour que les choses soient claires"
+        },
+        {
+          "id": "ca44ae0b-49e1-4bac-9bc9-e91b9e3a43d9",
+          "exampleItem": "Pour que les choses soient claires, c??tait son id?e ? elle.",
+          "intent": "Pour que les choses soient claires"
+        },
+        {
+          "id": "3fb79fed-6479-4491-843e-54665f5f78a1",
+          "exampleItem": "Pour que les choses soient claires, personne ne m?a pr?venu du changement.",
+          "intent": "Pour que les choses soient claires"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Pour\\s+que\\s+les\\s+choses\\s+soient\\s+claires(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "clarification"
+      ],
+      "structure": "Pour que les choses soient claires?"
+    },
+    {
+      "id": "para-falar-a-verdade-ef0a26b1-a7d1-415f-81a6-04bab9b50826",
+      "intention": "? vrai dire?",
+      "pattern": "? vrai dire?",
+      "description": "Faire un aveu sinc?re.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B2",
+      "searchTerms": [
+        "vrai dire",
+        "sinc?rit?"
+      ],
+      "examples": [
+        {
+          "id": "dad1de60-4281-46e1-8a64-d0c20e7ef27f",
+          "exampleItem": "? vrai dire, j?ai failli abandonner.",
+          "intent": "? vrai dire"
+        },
+        {
+          "id": "d5e360bb-b529-4517-b9ad-ea97776c65da",
+          "exampleItem": "? vrai dire, je pr?f?re rester chez moi.",
+          "intent": "? vrai dire"
+        },
+        {
+          "id": "34cc709c-684a-4b75-8232-b0f6c68bfda2",
+          "exampleItem": "? vrai dire, moi aussi, j?avais peur.",
+          "intent": "? vrai dire"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])\\?\\s+vrai\\s+dire(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "sinc?rit?"
+      ],
+      "structure": "? vrai dire?"
+    },
+    {
+      "id": "por-coincidencia-d8edb6d7-1e42-4a2c-af55-2846600a019e",
+      "intention": "?a tombe bien?",
+      "pattern": "?a tombe bien?",
+      "description": "Introduire une circonstance inattendue qui convient ? la situation.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B2",
+      "searchTerms": [
+        "a tombe bien",
+        "co?ncidence"
+      ],
+      "examples": [
+        {
+          "id": "bb394f38-21b2-4f74-947f-104994a1a1e2",
+          "exampleItem": "?a tombe bien, je passe par l? demain.",
+          "intent": "?a tombe bien"
+        },
+        {
+          "id": "3b159b44-3b84-4980-a76b-c5c58c94b97f",
+          "exampleItem": "?a tombe bien, j?ai un exemplaire sur moi.",
+          "intent": "?a tombe bien"
+        },
+        {
+          "id": "6a87b4ed-92de-4e78-af54-c86ca0da400c",
+          "exampleItem": "?a tombe bien, mon fr?re travaille dans cette entreprise.",
+          "intent": "?a tombe bien"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])\\?a\\s+tombe\\s+bien(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "co?ncidence"
+      ],
+      "structure": "?a tombe bien?"
+    },
+    {
+      "id": "a-essa-altura-3dddbb27-2c34-440b-9268-4753ba312bce",
+      "intention": "? ce stade?",
+      "pattern": "? ce stade?",
+      "description": "?valuer la situation au point o? l?on en est.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "ce stade",
+        "situation"
+      ],
+      "examples": [
+        {
+          "id": "d13aa2ad-678e-4f74-9b46-74f83f214597",
+          "exampleItem": "? ce stade, il ne nous reste qu?? attendre.",
+          "intent": "? ce stade"
+        },
+        {
+          "id": "64e3ae6f-a3b3-4bef-9a0b-e63d22d48142",
+          "exampleItem": "? ce stade, nous savons d?j? ce qui n?a pas march?.",
+          "intent": "? ce stade"
+        },
+        {
+          "id": "1c631ad3-2bdb-4966-81ac-8624be5a494c",
+          "exampleItem": "? ce stade, je pr?f?re repartir de z?ro.",
+          "intent": "? ce stade"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])\\?\\s+ce\\s+stade(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "situation"
+      ],
+      "structure": "? ce stade?"
+    },
+    {
+      "id": "a-primeira-vista-3b321fd6-4ef9-4b2e-9462-ae32cc200868",
+      "intention": "? premi?re vue?",
+      "pattern": "? premi?re vue?",
+      "description": "D?crire une premi?re impression.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B2",
+      "searchTerms": [
+        "premire vue",
+        "impression"
+      ],
+      "examples": [
+        {
+          "id": "594be7a5-7826-42f1-ae7e-3e8cdba62113",
+          "exampleItem": "? premi?re vue, les deux se ressemblent.",
+          "intent": "? premi?re vue"
+        },
+        {
+          "id": "49d64cba-8ab6-4e71-a050-3a5449ee9a73",
+          "exampleItem": "? premi?re vue, la solution semblait simple.",
+          "intent": "? premi?re vue"
+        },
+        {
+          "id": "74b32f70-2fe5-4cb2-9a33-21325cf7ec5e",
+          "exampleItem": "? premi?re vue, je n?ai rien vu d?anormal.",
+          "intent": "? premi?re vue"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])\\?\\s+premi\\?re\\s+vue(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "impression"
+      ],
+      "structure": "? premi?re vue?"
+    },
+    {
+      "id": "como-e-que-67b22512-01ce-4920-ab88-a8c6123682ed",
+      "intention": "Comment ?a se fait que? ?",
+      "pattern": "Comment ?a se fait que? ?",
+      "description": "Demander famili?rement la raison d?un fait surprenant.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "Comment a se fait que",
+        "curiosit?"
+      ],
+      "examples": [
+        {
+          "id": "76b72ce9-dbe7-416b-9b20-135d16f1be4c",
+          "exampleItem": "Comment ?a se fait que tu parles si bien portugais ?",
+          "intent": "Comment ?a se fait que"
+        },
+        {
+          "id": "98faa66e-e8b7-4217-b92f-ce618635b6f1",
+          "exampleItem": "Comment ?a se fait que personne ne m?a pr?venu ?",
+          "intent": "Comment ?a se fait que"
+        },
+        {
+          "id": "35ee1c9e-8ef0-4888-a427-d47f2c4b2cb2",
+          "exampleItem": "Comment ?a se fait que tu as d?j? termin? ?",
+          "intent": "Comment ?a se fait que"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Comment\\s+\\?a\\s+se\\s+fait\\s+que(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "curiosit?"
+      ],
+      "structure": "Comment ?a se fait que? ?"
+    },
+    {
+      "id": "o-que-esta-acontecendo-aqui-c6dc46d5-2489-4a09-a395-de1ed59e8c91",
+      "intention": "Qu?est-ce qui se passe ici ?",
+      "pattern": "Qu?est-ce qui se passe ici ?",
+      "description": "Demander une explication avec surprise ou irritation.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B2",
+      "searchTerms": [
+        "Quest-ce qui se passe ici",
+        "surprise"
+      ],
+      "examples": [
+        {
+          "id": "292c3831-1065-4a2b-af80-6bf969c984c1",
+          "exampleItem": "Le prix a doubl?. Qu?est-ce qui se passe ici ?",
+          "intent": "Qu?est-ce qui se passe ici"
+        },
+        {
+          "id": "797531c5-b949-49e7-b6ee-8967fe307433",
+          "exampleItem": "Personne ne me r?pond. Qu?est-ce qui se passe ici ?",
+          "intent": "Qu?est-ce qui se passe ici"
+        },
+        {
+          "id": "064b5935-67e6-42a6-9aec-de63bbf8a2b6",
+          "exampleItem": "Tu as encore chang? d?avis. Qu?est-ce qui se passe ici ?",
+          "intent": "Qu?est-ce qui se passe ici"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Qu\\?est-ce\\s+qui\\s+se\\s+passe\\s+ici(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "surprise"
+      ],
+      "structure": "Qu?est-ce qui se passe ici ?"
+    },
+    {
+      "id": "e-agora-9a0a796b-2447-4d1e-8671-27a833377e4f",
+      "intention": "Et maintenant ?",
+      "pattern": "Et maintenant ?",
+      "description": "Demander quelle est la prochaine ?tape face ? un impr?vu.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "A2",
+      "searchTerms": [
+        "Et maintenant",
+        "impr?vu"
+      ],
+      "examples": [
+        {
+          "id": "b44f872d-298f-46c0-95b3-e004771cd946",
+          "exampleItem": "On a rat? le bus. Et maintenant ?",
+          "intent": "Et maintenant"
+        },
+        {
+          "id": "5c94b54e-0549-47d0-bed9-4c544dca9bab",
+          "exampleItem": "La batterie est ? plat. Et maintenant ?",
+          "intent": "Et maintenant"
+        },
+        {
+          "id": "6bf93e62-8e40-421a-9dad-8d2be9820cc4",
+          "exampleItem": "Le restaurant est ferm?. Et maintenant ?",
+          "intent": "Et maintenant"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Et\\s+maintenant(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "impr?vu"
+      ],
+      "structure": "Et maintenant ?"
+    },
+    {
+      "id": "entendi-instrucao-recebida-7de31c19-4a48-4e0c-a2a3-ae01495e2f61",
+      "intention": "Compris ! (instruction re?ue)",
+      "pattern": "Compris ! (instruction re?ue)",
+      "description": "Confirmer rapidement que l?on a compris une instruction.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "A2",
+      "searchTerms": [
+        "Compris  (instruction reue)",
+        "confirmation"
+      ],
+      "examples": [
+        {
+          "id": "d9a93971-f7db-42eb-ab9a-cfd16c0b504c",
+          "exampleItem": "Compris ! Je vais utiliser l?autre lien.",
+          "intent": "Compris"
+        },
+        {
+          "id": "33318ed1-8562-4655-b469-2476c1e7e647",
+          "exampleItem": "Compris ! J?arrive ? huit heures.",
+          "intent": "Compris"
+        },
+        {
+          "id": "c4a5f293-350a-4438-b546-3ad0b938b0ea",
+          "exampleItem": "Compris ! Je vais d?abord enregistrer une copie.",
+          "intent": "Compris"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Compris(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "confirmation"
+      ],
+      "structure": "Compris ! (instruction re?ue)"
+    },
+    {
+      "id": "tudo-pronto-3a1344a3-6ed2-4766-bf67-ea684f782a8e",
+      "intention": "Tout est pr?t ?",
+      "pattern": "Tout est pr?t ?",
+      "description": "V?rifier que les pr?paratifs sont termin?s.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "A2",
+      "searchTerms": [
+        "Tout est prt",
+        "pr?paration"
+      ],
+      "examples": [
+        {
+          "id": "b70c6c18-e443-4b31-97a3-71f80d16f6ef",
+          "exampleItem": "Tout est pr?t ?",
+          "intent": "Tout est pr?t"
+        },
+        {
+          "id": "df226aac-eada-4272-9c0d-ab919a110760",
+          "exampleItem": "Tu as fait tes valises ? Tout est pr?t ?",
+          "intent": "Tout est pr?t"
+        },
+        {
+          "id": "75f6e2e9-59fd-48f1-a7c5-a3b084f912df",
+          "exampleItem": "Tout est pr?t ? Je peux allumer la cam?ra ?",
+          "intent": "Tout est pr?t"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Tout\\s+est\\s+pr\\?t(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "pr?paration"
+      ],
+      "structure": "Tout est pr?t ?"
+    },
+    {
+      "id": "teve-sorte-b8d9d37f-4746-44e2-8375-29f779c1fa23",
+      "intention": "Tu as eu de la chance? ?",
+      "pattern": "Tu as eu de la chance? ?",
+      "description": "Demander si une tentative a donn? un r?sultat.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "Tu as eu de la chance",
+        "r?sultat"
+      ],
+      "examples": [
+        {
+          "id": "42a903cc-bde1-4cb7-94b6-1ef9acd0e23a",
+          "exampleItem": "Tu as eu de la chance dans ta recherche d?appartement ?",
+          "intent": "Tu as eu de la chance"
+        },
+        {
+          "id": "8e16cc1b-3d64-4541-a9ba-45095ef62554",
+          "exampleItem": "Tu as cherch? la cl? ? Tu as eu de la chance ?",
+          "intent": "Tu as eu de la chance"
+        },
+        {
+          "id": "2cc210e9-7d3b-473d-bef3-3964061dbcab",
+          "exampleItem": "Tu as eu de la chance avec ton entretien ?",
+          "intent": "Tu as eu de la chance"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Tu\\s+as\\s+eu\\s+de\\s+la\\s+chance(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "r?sultat"
+      ],
+      "structure": "Tu as eu de la chance? ?"
+    },
+    {
+      "id": "o-que-houve-95693754-75b0-4edf-bfb9-09df4e98bfbc",
+      "intention": "Qu?est-ce qui ne va pas ?",
+      "pattern": "Qu?est-ce qui ne va pas ?",
+      "description": "Demander avec inqui?tude si quelque chose ne va pas.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "A2",
+      "searchTerms": [
+        "Quest-ce qui ne va pas",
+        "inqui?tude"
+      ],
+      "examples": [
+        {
+          "id": "65bf255e-9470-424f-8e89-e59a85da7d1d",
+          "exampleItem": "Qu?est-ce qui ne va pas ? Tu as l?air triste.",
+          "intent": "Qu?est-ce qui ne va pas"
+        },
+        {
+          "id": "f0b9f773-5742-426b-a201-4e02016ce8c7",
+          "exampleItem": "Tu es devenu bien silencieux. Qu?est-ce qui ne va pas ?",
+          "intent": "Qu?est-ce qui ne va pas"
+        },
+        {
+          "id": "24ab415a-ae58-4aef-a466-a2f8d1bfbb53",
+          "exampleItem": "Qu?est-ce qui ne va pas ? Tu as mal quelque part ?",
+          "intent": "Qu?est-ce qui ne va pas"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Qu\\?est-ce\\s+qui\\s+ne\\s+va\\s+pas(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "inqui?tude"
+      ],
+      "structure": "Qu?est-ce qui ne va pas ?"
+    },
+    {
+      "id": "e-por-que-isso-fe36ac54-8aa6-4685-b88d-c29b0bca1780",
+      "intention": "Et pourquoi ?a ?",
+      "pattern": "Et pourquoi ?a ?",
+      "description": "Demander la raison de ce que quelqu?un vient de dire.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "Et pourquoi a",
+        "curiosit?"
+      ],
+      "examples": [
+        {
+          "id": "b8edb175-af93-467f-a5fe-8c45ba86d41f",
+          "exampleItem": "Tu pr?f?res ?tudier le soir ? Et pourquoi ?a ?",
+          "intent": "Et pourquoi ?a"
+        },
+        {
+          "id": "448c7f37-4920-471f-a2db-8b80d38f8b17",
+          "exampleItem": "Tu as chang? d?avis ? Et pourquoi ?a ?",
+          "intent": "Et pourquoi ?a"
+        },
+        {
+          "id": "26048ebd-e073-4d46-bade-3aeefba34f68",
+          "exampleItem": "Tu ne veux plus voyager ? Et pourquoi ?a ?",
+          "intent": "Et pourquoi ?a"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Et\\s+pourquoi\\s+\\?a(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "curiosit?"
+      ],
+      "structure": "Et pourquoi ?a ?"
+    },
+    {
+      "id": "podemos-comecar-763258d2-f9e2-4f33-81f0-2c658a6a068a",
+      "intention": "On peut commencer ?",
+      "pattern": "On peut commencer ?",
+      "description": "V?rifier que les conditions sont r?unies pour commencer une activit?.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "On peut commencer",
+        "pr?paration"
+      ],
+      "examples": [
+        {
+          "id": "dfa524c8-9536-42a5-b6f8-03aa7fae6077",
+          "exampleItem": "Le micro fonctionne. On peut commencer ?",
+          "intent": "On peut commencer"
+        },
+        {
+          "id": "6be38050-725a-4338-9c89-076650786f31",
+          "exampleItem": "Tout le monde a rejoint l?appel. On peut commencer ?",
+          "intent": "On peut commencer"
+        },
+        {
+          "id": "cb4aece6-bf2f-41d7-a938-8c51d8149de9",
+          "exampleItem": "On peut commencer ? Les autres attendent.",
+          "intent": "On peut commencer"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])On\\s+peut\\s+commencer(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "pr?paration"
+      ],
+      "structure": "On peut commencer ?"
+    },
+    {
+      "id": "o-que-mudou-d3d48c7c-3d6d-4b6d-8034-438cb96e7ff6",
+      "intention": "Qu?est-ce qui a chang? ?",
+      "pattern": "Qu?est-ce qui a chang? ?",
+      "description": "Chercher ? comprendre un changement de situation ou d?avis.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "A2",
+      "searchTerms": [
+        "Quest-ce qui a chang",
+        "changement"
+      ],
+      "examples": [
+        {
+          "id": "0bffc74c-2bfb-46e8-b0e4-7d42785af22a",
+          "exampleItem": "Tu ne voulais pas venir. Qu?est-ce qui a chang? ?",
+          "intent": "Qu?est-ce qui a chang?"
+        },
+        {
+          "id": "f059c2c6-de9f-4028-bc63-a1d4a4eb50a3",
+          "exampleItem": "Avant, ?a marchait. Qu?est-ce qui a chang? ?",
+          "intent": "Qu?est-ce qui a chang?"
+        },
+        {
+          "id": "e1a41cd8-618e-41f9-a54a-32f62995fb53",
+          "exampleItem": "Qu?est-ce qui a chang? ? Tu as l?air plus enthousiaste.",
+          "intent": "Qu?est-ce qui a chang?"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Qu\\?est-ce\\s+qui\\s+a\\s+chang\\?"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "changement"
+      ],
+      "structure": "Qu?est-ce qui a chang? ?"
+    },
+    {
+      "id": "daqui-a-quanto-tempo-ea7c8370-888b-40af-8a6c-269e179774ee",
+      "intention": "Dans combien de temps? ?",
+      "pattern": "Dans combien de temps? ?",
+      "description": "Demander combien de temps il reste avant qu?un ?v?nement soit possible.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "Dans combien de temps",
+        "temps"
+      ],
+      "examples": [
+        {
+          "id": "d3db45b3-5f5c-48fb-bc52-a946b84d7644",
+          "exampleItem": "Dans combien de temps peux-tu arriver ici ?",
+          "intent": "Dans combien de temps"
+        },
+        {
+          "id": "ce94d145-0d1a-4d34-b78d-3fe5a545797a",
+          "exampleItem": "Dans combien de temps aurons-nous une r?ponse ?",
+          "intent": "Dans combien de temps"
+        },
+        {
+          "id": "eec81cdb-bffd-4327-920f-c515d1c1fea5",
+          "exampleItem": "Dans combien de temps pourrai-je reprendre l?entra?nement ?",
+          "intent": "Dans combien de temps"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Dans\\s+combien\\s+de\\s+temps(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "temps"
+      ],
+      "structure": "Dans combien de temps? ?"
+    },
+    {
+      "id": "tem-um-minutinho-b1d0464a-d29e-4021-9bd3-d2458eb27c50",
+      "intention": "Tu as une petite minute ?",
+      "pattern": "Tu as une petite minute ?",
+      "description": "Demander un instant d?attention ? quelqu?un.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "A2",
+      "searchTerms": [
+        "Tu as une petite minute",
+        "disponibilit?"
+      ],
+      "examples": [
+        {
+          "id": "aa4fea2e-bd7b-4cc6-a2a4-ddc7cd486eb9",
+          "exampleItem": "Tu as une petite minute ? Je voudrais te montrer quelque chose.",
+          "intent": "Tu as une petite minute"
+        },
+        {
+          "id": "0f2af542-a3f0-491d-8247-56cfbe8f78da",
+          "exampleItem": "Salut, Ana ! Tu as une petite minute ?",
+          "intent": "Tu as une petite minute"
+        },
+        {
+          "id": "da657dd3-6046-40e3-9640-5b73b6d6534d",
+          "exampleItem": "Tu as une petite minute ? J?ai besoin d?un avis.",
+          "intent": "Tu as une petite minute"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Tu\\s+as\\s+une\\s+petite\\s+minute(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "disponibilit?"
+      ],
+      "structure": "Tu as une petite minute ?"
+    },
+    {
+      "id": "pode-esperar-9a970872-59e6-4259-9a16-b0630692f789",
+      "intention": "?a peut attendre ?",
+      "pattern": "?a peut attendre ?",
+      "description": "Demander si un sujet peut ?tre remis ? plus tard.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "A2",
+      "searchTerms": [
+        "a peut attendre",
+        "urgence"
+      ],
+      "examples": [
+        {
+          "id": "d33e583a-059c-4f30-8ff0-febce8dbbb75",
+          "exampleItem": "Je suis en r?union. ?a peut attendre ?",
+          "intent": "?a peut attendre"
+        },
+        {
+          "id": "c3502762-ae9a-49f2-ad5c-7625d9a958cc",
+          "exampleItem": "?a peut attendre ? Je suis au volant.",
+          "intent": "?a peut attendre"
+        },
+        {
+          "id": "6baa09df-c47c-4f14-8818-d8711db34f58",
+          "exampleItem": "Je suis en train de terminer quelque chose. ?a peut attendre ?",
+          "intent": "?a peut attendre"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])\\?a\\s+peut\\s+attendre(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "urgence"
+      ],
+      "structure": "?a peut attendre ?"
+    },
+    {
+      "id": "precisa-de-uma-maozinha-ae49040b-6bf6-46fc-b6a9-3652cec703ff",
+      "intention": "Besoin d?un coup de main ?",
+      "pattern": "Besoin d?un coup de main ?",
+      "description": "Proposer de l?aide de mani?re famili?re.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "A2",
+      "searchTerms": [
+        "Besoin dun coup de main",
+        "aide"
+      ],
+      "examples": [
+        {
+          "id": "95204140-348b-49eb-ad5f-fdb07c10570d",
+          "exampleItem": "Besoin d?un coup de main ?",
+          "intent": "Besoin d?un coup de main"
+        },
+        {
+          "id": "c14557b7-b52d-4e05-a37e-6620acb8e023",
+          "exampleItem": "Ces cartons ont l?air lourds. Besoin d?un coup de main ?",
+          "intent": "Besoin d?un coup de main"
+        },
+        {
+          "id": "258bee59-1ec6-4823-8f0b-327789bb6d1e",
+          "exampleItem": "Besoin d?un coup de main ? Je peux tenir la porte.",
+          "intent": "Besoin d?un coup de main"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Besoin\\s+d\\?un\\s+coup\\s+de\\s+main(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "aide"
+      ],
+      "structure": "Besoin d?un coup de main ?"
+    },
+    {
+      "id": "mais-alguma-coisa-063a1b1a-0ee3-4966-9af9-fe5c190247e7",
+      "intention": "Autre chose ?",
+      "pattern": "Autre chose ?",
+      "description": "V?rifier si quelqu?un a besoin de quelque chose de plus.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "A1",
+      "searchTerms": [
+        "Autre chose",
+        "service"
+      ],
+      "examples": [
+        {
+          "id": "2e971fba-2558-4d58-8dfd-a846875ab959",
+          "exampleItem": "Autre chose ?",
+          "intent": "Autre chose"
+        },
+        {
+          "id": "914be669-ad56-4610-9ab0-3f74f1d7e8cf",
+          "exampleItem": "J?ai not? l?adresse. Autre chose ?",
+          "intent": "Autre chose"
+        },
+        {
+          "id": "def9cf66-2965-433c-ae43-cfe27f904da1",
+          "exampleItem": "Voici votre caf?. Autre chose ?",
+          "intent": "Autre chose"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Autre\\s+chose(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "service"
+      ],
+      "structure": "Autre chose ?"
+    },
+    {
+      "id": "sem-estresse-6a4968ff-5656-4cde-b647-cc4d0a0c1d98",
+      "intention": "Pas de souci !",
+      "pattern": "Pas de souci !",
+      "description": "Rassurer une personne qui s?excuse pour un petit d?sagr?ment.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "Pas de souci",
+        "s?r?nit?"
+      ],
+      "examples": [
+        {
+          "id": "131a92f8-0418-48e7-9f7d-5a8a439804a5",
+          "exampleItem": "Pas de souci ! Je viens d?arriver aussi.",
+          "intent": "Pas de souci"
+        },
+        {
+          "id": "dd717645-9153-4a87-9688-103d4f513e41",
+          "exampleItem": "Tu as oubli? le livre ? Pas de souci !",
+          "intent": "Pas de souci"
+        },
+        {
+          "id": "935696b0-b688-464b-8005-9b70502275e5",
+          "exampleItem": "Pas de souci ! On remet ?a ? une autre fois.",
+          "intent": "Pas de souci"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Pas\\s+de\\s+souci(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "s?r?nit?"
+      ],
+      "structure": "Pas de souci !"
+    },
+    {
+      "id": "tudo-certo-04aa41d7-8856-4eee-b404-6ee86f6caeac",
+      "intention": "Tout va bien !",
+      "pattern": "Tout va bien !",
+      "description": "Confirmer famili?rement qu?il n?y a pas de probl?me.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "A2",
+      "searchTerms": [
+        "Tout va bien",
+        "s?r?nit?"
+      ],
+      "examples": [
+        {
+          "id": "e79c8305-da8c-4eca-9d00-f0c8e3983615",
+          "exampleItem": "Tout va bien ! J?ai r?gl? le probl?me.",
+          "intent": "Tout va bien"
+        },
+        {
+          "id": "156e5c39-6864-4856-bf11-f561f513af36",
+          "exampleItem": "Tout va bien ! Personne n?a ?t? bless?.",
+          "intent": "Tout va bien"
+        },
+        {
+          "id": "96febe15-9c6a-4b8e-b615-55ba247053de",
+          "exampleItem": "J?ai r?ussi ? entrer dans la salle. Tout va bien !",
+          "intent": "Tout va bien"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Tout\\s+va\\s+bien(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "s?r?nit?"
+      ],
+      "structure": "Tout va bien !"
+    },
+    {
+      "id": "ainda-nao-e19cad40-d879-4007-832f-78a790e2e321",
+      "intention": "Pas encore.",
+      "pattern": "Pas encore.",
+      "description": "R?pondre qu?un ?v?nement attendu ne s?est pas encore produit.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "A1",
+      "searchTerms": [
+        "Pas encore",
+        "temps"
+      ],
+      "examples": [
+        {
+          "id": "64355d90-d0d5-4f1a-ad4e-c5bdd17a08eb",
+          "exampleItem": "Pas encore.",
+          "intent": "Pas encore"
+        },
+        {
+          "id": "a2474580-f99c-4edc-873d-5bdd0d0126f8",
+          "exampleItem": "Pas encore. J?attends la confirmation.",
+          "intent": "Pas encore"
+        },
+        {
+          "id": "163b66a6-b49b-4386-827d-a02103fa1d3f",
+          "exampleItem": "Pas encore. Je le ferai apr?s le d?jeuner.",
+          "intent": "Pas encore"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Pas\\s+encore(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "temps"
+      ],
+      "structure": "Pas encore."
+    },
+    {
+      "id": "nem-me-faca-comecar-a-falar-disso-f3b4e75b-c19f-4b52-9226-2d71908ab918",
+      "intention": "Ne me lance pas l?-dessus !",
+      "pattern": "Ne me lance pas l?-dessus !",
+      "description": "Signaler que l?on a beaucoup de choses ? reprocher ? un sujet.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B2",
+      "searchTerms": [
+        "Ne me lance pas l-dessus",
+        "irritation"
+      ],
+      "examples": [
+        {
+          "id": "5402ac3e-0860-42a7-ba65-33536de14813",
+          "exampleItem": "Les embouteillages aujourd?hui ? Ne me lance pas l?-dessus !",
+          "intent": "Ne me lance pas l?-dessus"
+        },
+        {
+          "id": "7ef9a29e-6358-4bd8-9b0d-2d3ee01575ee",
+          "exampleItem": "Ne me lance pas l?-dessus ! J?ai pass? toute la matin?e dans la queue.",
+          "intent": "Ne me lance pas l?-dessus"
+        },
+        {
+          "id": "3c813a1b-e249-426d-951b-badfde1215b5",
+          "exampleItem": "Le prix de l?essence ? Ne me lance pas l?-dessus !",
+          "intent": "Ne me lance pas l?-dessus"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Ne\\s+me\\s+lance\\s+pas\\s+l\\?-dessus(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "irritation"
+      ],
+      "structure": "Ne me lance pas l?-dessus !"
+    },
+    {
+      "id": "nao-me-diga-5209558d-20cb-4715-8cfd-bc06431dde7f",
+      "intention": "Sans blague !",
+      "pattern": "Sans blague !",
+      "description": "R?agir ? une nouvelle avec une v?ritable surprise.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "Sans blague",
+        "surprise"
+      ],
+      "examples": [
+        {
+          "id": "02f4ce39-7a3e-42a5-b7db-48de193d6fc4",
+          "exampleItem": "Sans blague ! Tu as vraiment gagn? ?",
+          "intent": "Sans blague"
+        },
+        {
+          "id": "dc7c35df-b747-4fdb-bd50-c09f569af1aa",
+          "exampleItem": "Vous avez fait vos ?tudes ensemble ? Sans blague !",
+          "intent": "Sans blague"
+        },
+        {
+          "id": "00fb3907-8b1f-46c9-8823-6993e115f2fd",
+          "exampleItem": "Sans blague ! Je n?en avais aucune id?e.",
+          "intent": "Sans blague"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Sans\\s+blague(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "surprise"
+      ],
+      "structure": "Sans blague !"
+    },
+    {
+      "id": "sei-la-19cd2fae-e008-4f8e-8044-4d42697d2943",
+      "intention": "Aucune id?e !",
+      "pattern": "Aucune id?e !",
+      "description": "Admettre famili?rement que l?on ne conna?t pas la r?ponse.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "Aucune ide",
+        "incertitude"
+      ],
+      "examples": [
+        {
+          "id": "54a5a5fe-d9c8-451d-8021-5bcae779f1c0",
+          "exampleItem": "Aucune id?e ! Demande ? Jo?o.",
+          "intent": "Aucune id?e"
+        },
+        {
+          "id": "813d9c28-47e2-40ae-9b74-e56f8f4785ce",
+          "exampleItem": "Pourquoi est-il parti ? Aucune id?e !",
+          "intent": "Aucune id?e"
+        },
+        {
+          "id": "9f03a709-f9b8-43aa-ae17-904161577ddb",
+          "exampleItem": "Aucune id?e ! J?aimerais bien savoir, moi aussi.",
+          "intent": "Aucune id?e"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Aucune\\s+id\\?e(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "incertitude"
+      ],
+      "structure": "Aucune id?e !"
+    },
+    {
+      "id": "ja-estava-na-hora-2febba4d-7dbb-4110-b08a-6c3ed0a0e513",
+      "intention": "Il ?tait temps !",
+      "pattern": "Il ?tait temps !",
+      "description": "R?agir avec soulagement ou impatience ? quelque chose qui a tard?.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "Il tait temps",
+        "retard"
+      ],
+      "examples": [
+        {
+          "id": "221af20b-4c51-4931-84b0-c7df87397c2a",
+          "exampleItem": "Ils ont enfin r?par? l?ascenseur. Il ?tait temps !",
+          "intent": "Il ?tait temps"
+        },
+        {
+          "id": "6b844011-c96a-47db-ba85-abcbfcbf71e7",
+          "exampleItem": "Le bus est arriv?. Il ?tait temps !",
+          "intent": "Il ?tait temps"
+        },
+        {
+          "id": "aa12f3f5-3d2e-442c-9501-85c55e4cc2d0",
+          "exampleItem": "Il ?tait temps ! ?a fait une heure qu?on attend.",
+          "intent": "Il ?tait temps"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Il\\s+\\?tait\\s+temps(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "retard"
+      ],
+      "structure": "Il ?tait temps !"
+    },
+    {
+      "id": "voce-leu-meus-pensamentos-41c26ede-f3ab-4188-85cb-cd4eac5cd479",
+      "intention": "Tu lis dans mes pens?es !",
+      "pattern": "Tu lis dans mes pens?es !",
+      "description": "Dire que quelqu?un a propos? exactement ce ? quoi l?on pensait.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "Tu lis dans mes penses",
+        "accord"
+      ],
+      "examples": [
+        {
+          "id": "04c91ccd-27c4-4bf0-996f-be2d31683ab8",
+          "exampleItem": "Tu lis dans mes pens?es ! J?allais justement le proposer.",
+          "intent": "Tu lis dans mes pens?es"
+        },
+        {
+          "id": "ae2e726a-7fc7-4384-9559-447a3eccf85c",
+          "exampleItem": "Une pizza ? Tu lis dans mes pens?es !",
+          "intent": "Tu lis dans mes pens?es"
+        },
+        {
+          "id": "a35b7d8f-9074-453d-97b1-2a0ea39de3d4",
+          "exampleItem": "Tu lis dans mes pens?es ! Je pensais justement ? faire une pause.",
+          "intent": "Tu lis dans mes pens?es"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Tu\\s+lis\\s+dans\\s+mes\\s+pens\\?es(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "accord"
+      ],
+      "structure": "Tu lis dans mes pens?es !"
+    },
+    {
+      "id": "pode-apostar-f4378b91-8c63-44b4-a37d-7154a88e0705",
+      "intention": "Tu parles !",
+      "pattern": "Tu parles !",
+      "description": "R?pondre oui avec enthousiasme.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "Tu parles",
+        "confirmation"
+      ],
+      "examples": [
+        {
+          "id": "e27447e7-76c6-4d99-80da-daa48c6f05c5",
+          "exampleItem": "Tu parles ! Je serai l?.",
+          "intent": "Tu parles"
+        },
+        {
+          "id": "0908e709-5cbb-4ec9-8d23-4d38ab065ad2",
+          "exampleItem": "Si j?ai envie de venir ? Tu parles !",
+          "intent": "Tu parles"
+        },
+        {
+          "id": "160dc050-bf6c-45fb-a5a8-7e515a4e08b3",
+          "exampleItem": "Tu parles ! Je recommencerais sans h?siter.",
+          "intent": "Tu parles"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Tu\\s+parles(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "confirmation"
+      ],
+      "structure": "Tu parles !"
+    },
+    {
+      "id": "com-o-que-voce-trabalha-564fb2d9-4e32-4dcb-8bfa-48c86bd4903f",
+      "intention": "Tu fais quoi dans la vie ?",
+      "pattern": "Tu fais quoi dans la vie ?",
+      "description": "Demander son m?tier ? une personne que l?on vient de rencontrer.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "A1",
+      "searchTerms": [
+        "Tu fais quoi dans la vie",
+        "m?tier"
+      ],
+      "examples": [
+        {
+          "id": "18f5e0b6-37f8-44bc-8376-166d0ce64471",
+          "exampleItem": "Tu fais quoi dans la vie ?",
+          "intent": "Tu fais quoi dans la vie"
+        },
+        {
+          "id": "432cdd13-86d4-4b35-a4a4-b071ee311185",
+          "exampleItem": "Et toi ? Tu fais quoi dans la vie ?",
+          "intent": "Tu fais quoi dans la vie"
+        },
+        {
+          "id": "8ff095c9-7184-4003-bf38-4a0756b1a33a",
+          "exampleItem": "Je suis professeur. Tu fais quoi dans la vie ?",
+          "intent": "Tu fais quoi dans la vie"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Tu\\s+fais\\s+quoi\\s+dans\\s+la\\s+vie(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "m?tier"
+      ],
+      "structure": "Tu fais quoi dans la vie ?"
+    },
+    {
+      "id": "eu-tambem-mesmo-habito-64088d27-72cf-4a91-be0f-937a3c1d7be0",
+      "intention": "Moi aussi ! (m?me habitude)",
+      "pattern": "Moi aussi ! (m?me habitude)",
+      "description": "Approuver une affirmation positive sur une habitude ou une pr?f?rence actuelle.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "Moi aussi  (mme habitude)",
+        "accord"
+      ],
+      "examples": [
+        {
+          "id": "465cf1e4-c7ca-469c-b2d6-ba12aff83b6c",
+          "exampleItem": "Tu travailles de chez toi ? Moi aussi !",
+          "intent": "Moi aussi"
+        },
+        {
+          "id": "66b95700-fc8d-4569-9934-45c488b5b696",
+          "exampleItem": "Tu aimes le caf? ? Moi aussi !",
+          "intent": "Moi aussi"
+        },
+        {
+          "id": "e0d1c65e-554b-4656-9c5d-58c45dec1fe1",
+          "exampleItem": "Tu ?tudies le soir ? Moi aussi !",
+          "intent": "Moi aussi"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Moi\\s+aussi(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "accord"
+      ],
+      "structure": "Moi aussi ! (m?me habitude)"
+    },
+    {
+      "id": "precisamos-colocar-o-papo-em-dia-4a5d3259-681a-4a50-a01e-1c256807bf01",
+      "intention": "Il faut qu?on se retrouve pour discuter.",
+      "pattern": "Il faut qu?on se retrouve pour discuter.",
+      "description": "Sugg?rer de se revoir en prenant cong?, sans fixer de date.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "Il faut quon se retrouve pour discuter",
+        "au-revoir"
+      ],
+      "examples": [
+        {
+          "id": "9f01cf55-e09b-421b-9af8-1773e5694105",
+          "exampleItem": "Il faut qu?on se retrouve pour discuter.",
+          "intent": "Il faut qu?on se retrouve pour discuter"
+        },
+        {
+          "id": "122a05b8-6c64-4a1c-bdc7-2450c3cc565f",
+          "exampleItem": "?a m?a fait plaisir de te voir ! Il faut qu?on se retrouve pour discuter.",
+          "intent": "Il faut qu?on se retrouve pour discuter"
+        },
+        {
+          "id": "33000cdd-0cda-4886-81ef-d7881982fca0",
+          "exampleItem": "Il faut qu?on se retrouve pour discuter. ?a fait longtemps qu?on n?a pas parl?.",
+          "intent": "Il faut qu?on se retrouve pour discuter"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Il\\s+faut\\s+qu\\?on\\s+se\\s+retrouve\\s+pour\\s+discuter(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "au-revoir"
+      ],
+      "structure": "Il faut qu?on se retrouve pour discuter."
+    },
+    {
+      "id": "pode-deixar-b3f554f6-8d7c-4bbb-a0f2-db58598dcf7e",
+      "intention": "?a marche !",
+      "pattern": "?a marche !",
+      "description": "Accepter une demande et s?engager ? y donner suite.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "A2",
+      "searchTerms": [
+        "a marche",
+        "engagement"
+      ],
+      "examples": [
+        {
+          "id": "8aa01d13-c449-46ff-a7d3-c74bbea0bc92",
+          "exampleItem": "?a marche ! Je t?envoie le rapport aujourd?hui.",
+          "intent": "?a marche"
+        },
+        {
+          "id": "44ebed1c-301a-4d2c-918f-b3c5dfaaf7ee",
+          "exampleItem": "?a marche ! Je vais pr?venir l??quipe.",
+          "intent": "?a marche"
+        },
+        {
+          "id": "6386eec4-94f7-4cd9-a395-eec04701ca40",
+          "exampleItem": "?a marche ! J?appelle d?s que j?arrive.",
+          "intent": "?a marche"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])\\?a\\s+marche(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "engagement"
+      ],
+      "structure": "?a marche !"
+    },
+    {
+      "id": "ta-dentro-0e33728d-b571-42f5-b1a9-bed614cd1004",
+      "intention": "Tu es partant ?",
+      "pattern": "Tu es partant ?",
+      "description": "Inviter quelqu?un ? participer ? un projet informel.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "A2",
+      "searchTerms": [
+        "Tu es partant",
+        "invitation"
+      ],
+      "examples": [
+        {
+          "id": "59a6b255-1869-4903-aa30-08b7893fa85a",
+          "exampleItem": "On va jouer demain. Tu es partant ?",
+          "intent": "Tu es partant"
+        },
+        {
+          "id": "2a95d094-4c51-4175-b2f2-4c20e88343e0",
+          "exampleItem": "On va commander des pizzas. Tu es partant ?",
+          "intent": "Tu es partant"
+        },
+        {
+          "id": "c455b647-fbfa-4974-a493-95df47fb12e8",
+          "exampleItem": "On pratique l?anglais aujourd?hui. Tu es partant ?",
+          "intent": "Tu es partant"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Tu\\s+es\\s+partant(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "invitation"
+      ],
+      "structure": "Tu es partant ?"
+    },
+    {
+      "id": "voce-vem-fb528de0-e8e1-40aa-88da-2028dd2792e7",
+      "intention": "Tu viens ?",
+      "pattern": "Tu viens ?",
+      "description": "V?rifier si quelqu?un accompagne le groupe.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "A2",
+      "searchTerms": [
+        "Tu viens",
+        "invitation"
+      ],
+      "examples": [
+        {
+          "id": "d90918bd-699c-47d3-a26d-c0f7fafde92b",
+          "exampleItem": "On s?en va. Tu viens ?",
+          "intent": "Tu viens"
+        },
+        {
+          "id": "76f4d224-a3bb-4db4-a359-65c8dce4afc4",
+          "exampleItem": "Tu viens ? Le taxi est arriv?.",
+          "intent": "Tu viens"
+        },
+        {
+          "id": "63d30b1d-0f3b-4502-b50c-fe057c8cd061",
+          "exampleItem": "On va d?jeuner maintenant. Tu viens ?",
+          "intent": "Tu viens"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Tu\\s+viens(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "invitation"
+      ],
+      "structure": "Tu viens ?"
+    },
+    {
+      "id": "e-dai-6965b811-c031-4623-956e-53632b11d02e",
+      "intention": "Et alors ?",
+      "pattern": "Et alors ?",
+      "description": "Contester l?importance d?un fait sur un ton qui peut para?tre brusque.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "Et alors",
+        "contestation"
+      ],
+      "examples": [
+        {
+          "id": "e772385b-7b6d-4b81-9e38-5e7235271840",
+          "exampleItem": "Je me suis tromp?. Et alors ?",
+          "intent": "Et alors"
+        },
+        {
+          "id": "0648aad7-e141-4ee9-8360-07184cc4fb1f",
+          "exampleItem": "Et alors ? Il faut bien commencer quelque part.",
+          "intent": "Et alors"
+        },
+        {
+          "id": "00fae67d-4492-437f-83fc-570dc89127bf",
+          "exampleItem": "Il est plus jeune. Et alors ?",
+          "intent": "Et alors"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Et\\s+alors(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "contestation"
+      ],
+      "structure": "Et alors ?"
+    },
+    {
+      "id": "como-e-que-e-acf6a009-8712-46e3-bf05-1595eab8bbfe",
+      "intention": "Comment ?a ?",
+      "pattern": "Comment ?a ?",
+      "description": "Demander de r?p?ter une information qui a provoqu? de la stupeur.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "Comment a",
+        "surprise"
+      ],
+      "examples": [
+        {
+          "id": "1ef4fc9d-428a-415f-92f2-be807cddaef8",
+          "exampleItem": "Comment ?a ? Tu as vendu la moto ?",
+          "intent": "Comment ?a"
+        },
+        {
+          "id": "0e726a33-136c-4314-a521-a910ba6594b7",
+          "exampleItem": "Comment ?a ? La r?union est d?j? termin?e ?",
+          "intent": "Comment ?a"
+        },
+        {
+          "id": "def8e61f-9385-4937-8442-59abffe28301",
+          "exampleItem": "Comment ?a ? Tu vas habiter o? ?",
+          "intent": "Comment ?a"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Comment\\s+\\?a(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "surprise"
+      ],
+      "structure": "Comment ?a ?"
+    },
+    {
+      "id": "ta-ai-7c2f8262-b879-420a-9af0-e6a76416515e",
+      "intention": "Tu es l? ?",
+      "pattern": "Tu es l? ?",
+      "description": "V?rifier que son interlocuteur est toujours pr?sent dans la conversation.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "A2",
+      "searchTerms": [
+        "Tu es l",
+        "contact"
+      ],
+      "examples": [
+        {
+          "id": "b1156d68-01f9-4d99-9334-3f7bc55639c4",
+          "exampleItem": "All? ? Tu es l? ?",
+          "intent": "Tu es l?"
+        },
+        {
+          "id": "fef8ee07-2cbf-4e6e-aca6-bc0155c3059a",
+          "exampleItem": "Tu es l? ? Je ne t?entends pas.",
+          "intent": "Tu es l?"
+        },
+        {
+          "id": "09100b69-f2cd-4ee0-b4ea-0358a3e64f75",
+          "exampleItem": "L?image s?est fig?e. Tu es l? ?",
+          "intent": "Tu es l?"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Tu\\s+es\\s+l\\?"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "contact"
+      ],
+      "structure": "Tu es l? ?"
+    },
+    {
+      "id": "o-que-falta-65cb616e-34d7-4cd4-aaea-87356eeaa06f",
+      "intention": "Qu?est-ce qu?il reste ? faire ?",
+      "pattern": "Qu?est-ce qu?il reste ? faire ?",
+      "description": "Demander quelles t?ches restent ? accomplir.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "A2",
+      "searchTerms": [
+        "Quest-ce quil reste  faire",
+        "t?ches"
+      ],
+      "examples": [
+        {
+          "id": "169341b7-682e-4734-81c5-96fb70b3ac0a",
+          "exampleItem": "J?ai rang? la cuisine. Qu?est-ce qu?il reste ? faire ?",
+          "intent": "Qu?est-ce qu?il reste ? faire"
+        },
+        {
+          "id": "5bcfdf61-6e04-4976-94c4-42dd7bcbf0e3",
+          "exampleItem": "Qu?est-ce qu?il reste ? faire ? Je peux aider.",
+          "intent": "Qu?est-ce qu?il reste ? faire"
+        },
+        {
+          "id": "3dc93782-584e-4a4a-b559-bbce2ee03ae0",
+          "exampleItem": "On a termin? les tests. Qu?est-ce qu?il reste ? faire ?",
+          "intent": "Qu?est-ce qu?il reste ? faire"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Qu\\?est-ce\\s+qu\\?il\\s+reste\\s+\\?\\s+faire(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "t?ches"
+      ],
+      "structure": "Qu?est-ce qu?il reste ? faire ?"
+    },
+    {
+      "id": "pra-onde-1bf62b46-4c33-4ae8-90ef-08ba5b51565a",
+      "intention": "O? ?a ?",
+      "pattern": "O? ?a ?",
+      "description": "Demander la destination de fa?on abr?g?e.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "A2",
+      "searchTerms": [
+        "O a",
+        "destination"
+      ],
+      "examples": [
+        {
+          "id": "76c19c99-1229-40a7-9145-b766f74eba42",
+          "exampleItem": "On sort ? O? ?a ?",
+          "intent": "O? ?a"
+        },
+        {
+          "id": "60366bdd-7eba-418d-ad10-2f0118da92cc",
+          "exampleItem": "O? ?a ? Je t?emm?ne.",
+          "intent": "O? ?a"
+        },
+        {
+          "id": "d50ceb23-4ec1-4d03-b32c-9129e8b0e455",
+          "exampleItem": "Un voyage surprise ? O? ?a ?",
+          "intent": "O? ?a"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])O\\?\\s+\\?a(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "pr?t-?-l-emploi",
+        "anglais-parl?",
+        "destination"
+      ],
+      "structure": "O? ?a ?"
+    },
+    {
+      "id": "tirar-o-cavalinho-da-chuva-a213099a-ccca-4dbb-8d87-109fefa08355",
+      "intention": "Tu peux toujours courir !",
+      "pattern": "Tu peux toujours courir !",
+      "description": "Rejeter fermement l?attente d?une autre personne, sur un ton parfois brusque.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "Tu peux toujours courir",
+        "refus"
+      ],
+      "examples": [
+        {
+          "id": "078332ac-cde8-444d-96ad-03ccb2d80bdd",
+          "exampleItem": "Si tu crois que je vais travailler dimanche, tu peux toujours courir.",
+          "intent": "tu peux toujours courir"
+        },
+        {
+          "id": "3f17d58a-7231-4a5b-8ff1-f73627d0295d",
+          "exampleItem": "Tu veux encore que je te pr?te la moto ? Tu peux toujours courir !",
+          "intent": "Tu peux toujours courir"
+        },
+        {
+          "id": "f4ac65b8-29e6-471e-b804-6fd308ad782a",
+          "exampleItem": "Si tu esp?res une remise plus importante, tu peux toujours courir.",
+          "intent": "tu peux toujours courir"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])tu\\s+peux\\s+toujours\\s+courir(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Tu\\s+peux\\s+toujours\\s+courir(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "anglais-parl?",
+        "refus"
+      ],
+      "structure": "Tu peux toujours courir !"
+    },
+    {
+      "id": "pisar-na-bola-cometer-um-erro-dc18b62a-5b8f-429b-bf2a-b37e68e98b32",
+      "intention": "Faire une b?tise (commettre une erreur)",
+      "pattern": "Faire une b?tise (commettre une erreur)",
+      "description": "Reconna?tre une erreur personnelle ou un comportement malheureux.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "Faire une btise (commettre une erreur)",
+        "erreur"
+      ],
+      "examples": [
+        {
+          "id": "796bd46d-1aeb-4d4a-8431-5e497a22c74c",
+          "exampleItem": "J?ai fait une b?tise en racontant cette blague.",
+          "intent": "ai fait une b?tise"
+        },
+        {
+          "id": "eac02853-aaea-4888-9fa9-daf3fc98fba8",
+          "exampleItem": "Elle a fait une b?tise en r?v?lant le secret de son fr?re.",
+          "intent": "a fait une b?tise"
+        },
+        {
+          "id": "da855f06-74c2-414c-8472-82f1dd16e31d",
+          "exampleItem": "Tout le monde peut faire une b?tise de temps en temps.",
+          "intent": "faire une b?tise"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])ai\\s+fait\\s+une\\s+b\\?tise(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])a\\s+fait\\s+une\\s+b\\?tise(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])faire\\s+une\\s+b\\?tise(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "anglais-parl?",
+        "erreur"
+      ],
+      "structure": "Faire une b?tise (commettre une erreur)"
+    },
+    {
+      "id": "pisar-na-bola-falhar-numa-responsabilidade-c09f9acd-9795-4603-93e0-4aa98da3c4de",
+      "intention": "Manquer ? ses responsabilit?s",
+      "pattern": "Manquer ? ses responsabilit?s",
+      "description": "Ne pas accomplir une t?che ou tenir un engagement dont on ?tait responsable.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B2",
+      "searchTerms": [
+        "Manquer  ses responsabilits",
+        "responsabilit?"
+      ],
+      "examples": [
+        {
+          "id": "a57ddff1-c2fb-47fb-bcbc-5d756e8561ba",
+          "exampleItem": "J?ai manqu? ? mes responsabilit?s et j?ai oubli? de confirmer la r?servation.",
+          "intent": "ai manqu? ? mes responsabilit?s"
+        },
+        {
+          "id": "d676b1dd-7427-4cb9-8f7f-17a52d56b87d",
+          "exampleItem": "L??quipe a manqu? ? ses responsabilit?s et n?a pas respect? le d?lai de livraison.",
+          "intent": "a manqu? ? ses responsabilit?s"
+        },
+        {
+          "id": "51b38a1e-4ce9-4358-a28c-e6f2bb4231a4",
+          "exampleItem": "Cette fois, nous ne pouvons pas manquer ? nos responsabilit?s concernant la commande du client.",
+          "intent": "manquer ? nos responsabilit?s"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])ai\\s+manqu\\?\\s+\\?\\s+mes\\s+responsabilit\\?s(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])a\\s+manqu\\?\\s+\\?\\s+ses\\s+responsabilit\\?s(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])manquer\\s+\\?\\s+nos\\s+responsabilit\\?s(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "anglais-parl?",
+        "responsabilit?"
+      ],
+      "structure": "Manquer ? ses responsabilit?s"
+    },
+    {
+      "id": "dar-um-jeito-resolver-um-problema-91c44adc-a1cc-4002-9ff6-f3cd5bc62711",
+      "intention": "Trouver une solution",
+      "pattern": "Trouver une solution",
+      "description": "Trouver une solution m?me si l?on ignore au d?part comment r?soudre le probl?me.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "Trouver une solution",
+        "solution"
+      ],
+      "examples": [
+        {
+          "id": "77736ad1-42f9-498f-896c-388561063838",
+          "exampleItem": "Je ne sais pas comment on va r?soudre ?a, mais on va trouver une solution.",
+          "intent": "trouver une solution"
+        },
+        {
+          "id": "87e9209b-0805-4c4f-a4c2-8fc99877581d",
+          "exampleItem": "L?imprimante est tomb?e en panne, mais on a trouv? une solution.",
+          "intent": "a trouv? une solution"
+        },
+        {
+          "id": "d1159a9f-9abc-429d-aaa4-ea0f373f546e",
+          "exampleItem": "Si le plan ne fonctionne pas, on trouvera une solution.",
+          "intent": "trouvera une solution"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])trouver\\s+une\\s+solution(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])a\\s+trouv\\?\\s+une\\s+solution(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])trouvera\\s+une\\s+solution(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "anglais-parl?",
+        "solution"
+      ],
+      "structure": "Trouver une solution"
+    },
+    {
+      "id": "dar-um-jeito-de-fazer-algo-254ab7dc-170e-49ee-8103-a288dcfe673f",
+      "intention": "Trouver un moyen de faire quelque chose",
+      "pattern": "Trouver un moyen de faire quelque chose",
+      "description": "Trouver une mani?re de r?aliser une action malgr? un obstacle.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B1",
+      "searchTerms": [
+        "Trouver un moyen de faire quelque chose",
+        "alternative"
+      ],
+      "examples": [
+        {
+          "id": "f01b260c-b97d-4133-b97f-fa14c186152a",
+          "exampleItem": "Je vais trouver un moyen d?arriver ? l?heure.",
+          "intent": "trouver un moyen d?arriver"
+        },
+        {
+          "id": "c176724a-95ed-48a5-8998-eabb0d71c5af",
+          "exampleItem": "Malgr? son emploi du temps charg?, elle a trouv? un moyen d??tudier tous les jours.",
+          "intent": "a trouv? un moyen d??tudier"
+        },
+        {
+          "id": "2b6cd9ac-2717-4155-96d1-e2c49bb6b728",
+          "exampleItem": "On trouve toujours un moyen de se voir pendant les vacances.",
+          "intent": "trouve toujours un moyen de"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])trouver\\s+un\\s+moyen\\s+d\\?arriver(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])a\\s+trouv\\?\\s+un\\s+moyen\\s+d\\?\\?tudier(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])trouve\\s+toujours\\s+un\\s+moyen\\s+de(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "anglais-parl?",
+        "alternative"
+      ],
+      "structure": "Trouver un moyen de faire quelque chose"
+    },
+    {
+      "id": "pagar-mico-95eab288-a7de-4bcb-9caf-7540d7d1936f",
+      "intention": "Se ridiculiser",
+      "pattern": "Se ridiculiser",
+      "description": "Se couvrir de ridicule devant les autres.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B2",
+      "searchTerms": [
+        "Se ridiculiser",
+        "embarras"
+      ],
+      "examples": [
+        {
+          "id": "1699acd2-f27c-4fc4-8d7a-a9b573d35f10",
+          "exampleItem": "Je me suis compl?tement ridiculis? en r?union en appelant le chef par le mauvais pr?nom.",
+          "intent": "me suis compl?tement ridiculis?"
+        },
+        {
+          "id": "dc707d64-eabc-41ab-adb8-30ced43e4a4c",
+          "exampleItem": "Il s?est ridiculis? en essayant d?impressionner ses amis.",
+          "intent": "s?est ridiculis?"
+        },
+        {
+          "id": "4e8f68eb-3b6f-4361-b63d-3fb2b43d6d56",
+          "exampleItem": "Ne laisse pas la peur de te ridiculiser t?emp?cher de parler anglais.",
+          "intent": "te ridiculiser"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])me\\s+suis\\s+compl\\?tement\\s+ridiculis\\?",
+        "(?<![\\p{L}\\p{N}_])s\\?est\\s+ridiculis\\?",
+        "(?<![\\p{L}\\p{N}_])te\\s+ridiculiser(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "anglais-parl?",
+        "embarras"
+      ],
+      "structure": "Se ridiculiser"
+    },
+    {
+      "id": "por-a-mao-na-massa-comecar-o-trabalho-bb5d4004-89cb-43f9-91f0-b33a31c8eaf1",
+      "intention": "Retrousser ses manches (se mettre au travail)",
+      "pattern": "Retrousser ses manches (se mettre au travail)",
+      "description": "Se pr?parer ? commencer un travail qui demande des efforts.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B2",
+      "searchTerms": [
+        "Retrousser ses manches (se mettre au travail)",
+        "initiative"
+      ],
+      "examples": [
+        {
+          "id": "54ee54cd-1074-403e-afb2-beeb247c433e",
+          "exampleItem": "Assez de planification. On va retrousser nos manches !",
+          "intent": "retrousser nos manches"
+        },
+        {
+          "id": "c920535e-688e-46ec-87eb-efa18cfe86db",
+          "exampleItem": "Quand les cartons sont arriv?s, on a retrouss? nos manches.",
+          "intent": "a retrouss? nos manches"
+        },
+        {
+          "id": "b1e0e47f-ed77-451e-9661-2cbdb32adffe",
+          "exampleItem": "Demain, il faudra retrousser nos manches et commencer les travaux.",
+          "intent": "retrousser nos manches"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])retrousser\\s+nos\\s+manches(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])a\\s+retrouss\\?\\s+nos\\s+manches(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "anglais-parl?",
+        "initiative"
+      ],
+      "structure": "Retrousser ses manches (se mettre au travail)"
+    },
+    {
+      "id": "por-a-mao-na-massa-participar-diretamente-3802406f-c1d5-4312-a459-5703b1be81af",
+      "intention": "Mettre la main ? la p?te (participer directement)",
+      "pattern": "Mettre la main ? la p?te (participer directement)",
+      "description": "Participer personnellement ? l?ex?cution d?une t?che pratique, m?me dans sa partie la plus p?nible.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "related": [],
+      "level": "B2",
+      "searchTerms": [
+        "Mettre la main  la pte (participer directement)",
+        "participation"
+      ],
+      "examples": [
+        {
+          "id": "fe5fe71b-b8f7-4787-b35a-7c3fb7e90dfe",
+          "exampleItem": "Le responsable a aussi mis la main ? la p?te pour aider ? d?charger le camion.",
+          "intent": "a aussi mis la main ? la p?te"
+        },
+        {
+          "id": "03d9aa86-09d7-4841-b503-8f46c9702f1d",
+          "exampleItem": "Ici, m?me le patron du garage met la main ? la p?te.",
+          "intent": "met la main ? la p?te"
+        },
+        {
+          "id": "faa39f4b-ade5-404a-a3ce-48f8fde2cead",
+          "exampleItem": "Pour apprendre ? r?parer une moto, il faut mettre la main ? la p?te.",
+          "intent": "mettre la main ? la p?te"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])a\\s+aussi\\s+mis\\s+la\\s+main\\s+\\?\\s+la\\s+p\\?te(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])met\\s+la\\s+main\\s+\\?\\s+la\\s+p\\?te(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])mettre\\s+la\\s+main\\s+\\?\\s+la\\s+p\\?te(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "anglais-parl?",
+        "participation"
+      ],
+      "structure": "Mettre la main ? la p?te (participer directement)"
     }
   ]
 }
