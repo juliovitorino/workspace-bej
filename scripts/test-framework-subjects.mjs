@@ -138,3 +138,74 @@ test("Snapshot changes only on word boundaries, pasted text or clearing", () => 
     "",
   );
 });
+
+test("Initial address stays separate from the subject in a modal question", () => {
+  for (const text of ["Baby can I hold you tonight?", "Baby, can I hold you tonight?", "Mom, can I go?"]) {
+    const [r] = analyzeEnglish(text);
+    assert.equal(r.framework, "Full");
+    assert.equal(r.kind, "Question");
+    const blocks = fullBlocks(r.parts);
+    assert.deepEqual(blocks.slice(0, 4).map(b => b.label),
+      ["[vocative]", "[modal verb]", "[<Subject>]", "[verb infinitive]"]);
+    assert(blocks.every(b => b.status === "valid"));
+  }
+  assert.equal(analyzeEnglish("Baby is happy.")[0].parts[0].role, "Subject");
+});
+
+test("Free writing: catalog chunk, two objects, conditional and misplaced pronoun", () => {
+  const text = "Baby can I hold you tonight? maybe if I told you the right words, you would be me mine.";
+  const active = { id: "free-writing", intention: "Escrita Livre", english: "" };
+  const catalog = [{ id: "maybe", intention: "Talvez", examples: [{ enIntent: "Maybe" }] }];
+  const [, r] = inspectIntention(text, active, analyzeEnglish(text), undefined, catalog).refined;
+  assert.equal(r.kind, "Second Conditional");
+  assert.equal(r.tense, "Past Simple · Modal");
+  assert.notEqual(r.reason, "Discurso indireto");
+  const blocks = fullBlocks(r.parts);
+  assert.equal(blocks[0].label, "[chunk]");
+  assert.deepEqual(blocks.filter(b => b.text === "you").map(b => b.label),
+    ["<complement | object>", "[<Subject>]"]);
+  assert.equal(blocks.find(b => b.text === "the right words").label, "<complement | object>");
+  assert.deepEqual(blocks.filter(b => b.status !== "valid").map(b => b.text), ["me"]);
+  assert.match(blocks.find(b => b.text === "me").note, /mine/);
+  const corrected = analyzeEnglish(text.replace("me mine", "mine"))[1];
+  assert(fullBlocks(corrected.parts).every(b => b.status === "valid"));
+});
+
+test("Recipients do not trigger reported speech without an embedded clause", () => {
+  for (const text of ["I told you the truth.", "I told him a story.", "I told you that story."]) {
+    const [r] = analyzeEnglish(text);
+    assert.notEqual(r.reason, "Discurso indireto");
+    assert.equal(r.parts[2].role, "Indirect object");
+    assert(!r.parts.some(p => p.role === "Reported speech"));
+  }
+  for (const marker of ["that ", ""]) {
+    const [r] = analyzeEnglish("I told you " + marker + "I was tired.");
+    assert.equal(r.parts.filter(p => p.role === "Subject").length, 2);
+    assert.equal(r.parts.some(p => p.role === "Reported speech"), !!marker);
+    assert(fullBlocks(r.parts).every(b => b.status === "valid"));
+  }
+});
+
+test("Articles cannot fill a verb slot and pronoun checks require a copula", () => {
+  for (const article of ["the", "a", "an"]) {
+    const [r] = analyzeEnglish("I will " + article + " apple.");
+    assert(!r.parts.some(p => p.text === article && p.role === "Main verb"));
+    assert(r.parts.some(p => p.status === "error"));
+  }
+  assert(!analyzeEnglish("She gave me hers.")[0].parts.some(p => p.status === "error"));
+  assert(analyzeEnglish("You would be mine.")[0].parts.every(p => p.status === "valid"));
+});
+
+test("Conditional type depends on both clauses and preserves inversion", () => {
+  for (const [sentence, kind] of [
+    ["If you work, you will win.", "First Conditional"],
+    ["If I were you, I would go.", "Second Conditional"],
+    ["I would go if I had time.", "Second Conditional"],
+    ["If I had known, I would have gone.", "Third Conditional"],
+  ]) {
+    const [r] = analyzeEnglish(sentence);
+    assert.equal(r.kind, kind);
+    assert(!r.parts.some(p => p.status === "error"));
+  }
+  assert(!analyzeEnglish("I wonder if you would help.")[0].kind.includes("Conditional"));
+});

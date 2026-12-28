@@ -17,6 +17,9 @@ export type Part = {
 };
 const words = (list: string) => new Set(list.split(" "));
 const subjects = words("i you he she it we they this that everyone someone");
+const addresses = words("baby honey darling dear sweetheart mom dad mum sir madam guys friends kids folks doctor");
+const recipients = words("me you him her us them");
+const articles = words("the a an");
 const third = words("he she it this that everyone someone");
 const modal = words("can could would should will may might must shall");
 const be = words("am is are was were be been being");
@@ -193,7 +196,7 @@ const advancedPatterns = [
     "Tag question",
   ],
   [
-    /\b(?:said|told|thought|reported|explained)\s+(?:\w+\s+)?(?:that|he|she|they|i|we|you|it)\b/i,
+    /\b(?:(?:said|thought|reported|explained)\s+|(?:tell|tells|told)\s+(?:me|you|him|her|us|them)\s+)(?:that\s+)?(?:he|she|they|i|we|you|it)\s+\w+/i,
     "Discurso indireto",
   ],
   [
@@ -830,6 +833,7 @@ function retryReason(
     )
   )
     return "Oração de grau com how";
+  if (first.parts.some(p => p.role === "Vocative")) return "Vocativo";
   const structure = advancedStructure(sentence);
   if (structure) return structure;
   if (first.parts.some((p) => p.status === "error" || p.status === "hint"))
@@ -965,6 +969,57 @@ function analyzeSentence(sentence: string, mode: FrameworkMode) {
   return { framework: "Full" as const, reason, attempts, tree, ...result };
 }
 
+// Classify only when the two clauses have compatible tense and modal cues.
+// Do not treat embedded questions ("I wonder if ...") as conditions.
+function conditionalKind(sentence: string, result: ClauseResult) {
+  const start = result.parts.findIndex(p => p.text.toLowerCase() === "if");
+  if (start < 0 || result.parts.filter(p => /^Subject\b/.test(p.role)).length < 2)
+    return;
+  const text = sentence.trim().toLowerCase().replace(/^(?:maybe|perhaps)\s*,?\s+/, "");
+  const leading = /^if\s+/.test(text);
+  const clauses = leading
+    ? /^if\s+(.+?),\s*(.+)$/.exec(text)
+    : /^(.+?)\s+if\s+(.+)$/.exec(text);
+  if (!clauses) return;
+  const condition = clauses[leading ? 1 : 2];
+  const consequent = clauses[leading ? 2 : 1];
+  const tenses = result.tense.split(" · ");
+  const tense = tenses[leading ? 0 : tenses.length - 1];
+  if (/^Past Perfect/.test(tense) && /\b(?:would|could|might)\s+(?:not\s+)?have\s+\w+/.test(consequent))
+    return "Third Conditional";
+  if (/^Past (Simple|Continuous)/.test(tense) && /\b(?:would|could|might)\s+\w+/.test(consequent)) {
+    const part = result.parts[start + 2];
+    if (part?.text.toLowerCase() === "were" && part.status === "error" &&
+        /^(?:i|he|she|it)\s+were\b/.test(condition)) {
+      part.status = "valid";
+      delete part.note;
+    }
+    return "Second Conditional";
+  }
+  if (/^Present/.test(tense) && /\bwill\s+\w+/.test(consequent)) return "First Conditional";
+}
+
+function contextualize(sentence: string, result: ClauseResult) {
+  const first = result.parts[0];
+  if (first && /^(maybe|perhaps)$/i.test(first.text) && result.parts[1]?.text.toLowerCase() === "if") {
+    first.role = "Sentence modifier";
+    first.status = "valid";
+  }
+  const kind = conditionalKind(sentence, result);
+  if (kind) result.kind = kind;
+  for (let i = 1; i < result.parts.length; i++) {
+    const part = result.parts[i];
+    if (!be.has(result.parts[i - 1].text.toLowerCase()) ||
+        !/complement|object/i.test(part.role)) continue;
+    const pair = /^(me|you|him|her|us|them) (mine|yours|his|hers|ours|theirs)$/i.exec(part.text);
+    if (!pair) continue;
+    result.parts.splice(i, 1,
+      { text: pair[1], role: "Complement", status: "error",
+        note: `Após o verbo to be, use apenas o pronome possessivo “${pair[2]}”.` },
+      { text: pair[2], role: "Complement", status: "valid" });
+  }
+}
+
 export function selectFramework(sentence: string) {
   const { framework, reason } = analyzeSentence(sentence, "Auto");
   return { framework, reason };
@@ -975,6 +1030,7 @@ export function analyzeEnglish(text: string, mode: FrameworkMode = "Auto") {
     .filter((s) => s.trim())
     .map((sentence) => {
       const result = analyzeSentence(sentence, mode);
+      contextualize(sentence, result);
       labelModifiers(result.parts);
       return result;
     });
@@ -1078,6 +1134,15 @@ function clause(
   if (!w.some((s) => s !== ",")) {
     pending("Aguardando texto.");
     return { parts, kind: "Em análise", tense: "" };
+  }
+  // Without a comma, require inversion to distinguish an address from a subject.
+  const questionStart = w[1] === "," ? 2 : 1;
+  const inverted = auxiliary(w[questionStart]) && isSubject(w[questionStart + 1]);
+  if ((inverted || (questionStart === 2 && isSubject(w[2]))) &&
+      (addresses.has(w[0]) || (questionStart === 2 && !isSubject(w[0]) &&
+        nlp(tokens[0] ?? "").has("#Person")))) {
+    add("Vocative", "valid", "Vocativo. Separe o chamamento com vírgula.");
+    if (w[i] === ",") i++;
   }
   const leadingWH = words("what where when why how which who").has(w[i]);
   if (leadingWH && w[0] !== "who" && !(w[0] === "when" && isSubject(w[1]))) {
@@ -1237,7 +1302,7 @@ function clause(
         tense =
           aux === "been" ? time + " Perfect Continuous" : time + " Continuous";
       } else if (
-        w[i] &&
+        w[i] && w[i] !== "tired" &&
         (forms.get(w[i])?.[3] === w[i] || w[i].endsWith("ed"))
       ) {
         need = "participle";
@@ -1248,6 +1313,11 @@ function clause(
       row = forms.get(v);
     if (!v || v === ",") {
       pending("Aguardando continuação da frase.");
+      continue;
+    }
+    if (need !== "complement" && articles.has(v)) {
+      add("Determiner", lastOpen() ? "pending" : "error",
+        "Um artigo inicia um grupo nominal. Confira o verbo da oração.");
       continue;
     }
     if (need !== "complement") {
@@ -1302,6 +1372,21 @@ function clause(
     }
     tenses.add(tense);
     complete = true;
+    // In "tell someone something" the recipient belongs to the matrix
+    // predicate, even when a separate content clause follows it.
+    const recipient = row?.[0] === "tell" && need !== "complement" &&
+      !be.has(aux) && recipients.has(w[i]);
+    if (recipient) add("Indirect object");
+    const reportedStart = i + Number(w[i] === "that");
+    const report = recipient && relativeSubjects.has(w[reportedStart]) &&
+      !!w[reportedStart + 1] && w[reportedStart + 1] !== "," &&
+      !articles.has(w[reportedStart + 1]);
+    if (report) {
+      if (w[i] === "that") add("Reported speech");
+      contentClause = true;
+      complete = false;
+      continue;
+    }
     // Embedded degree clause: how + adjective + subject + linking verb.
     if (
       full &&
@@ -1465,7 +1550,7 @@ function clause(
         break;
       if (
         full &&
-        ["said", "told", "think", "thought"].includes(v) &&
+        ["said", "think", "thought"].includes(v) &&
         isSubject(w[i])
       )
         break;
@@ -1509,7 +1594,7 @@ function clause(
           ? "Prepositional phrase"
           : be.has(aux) && need === "complement"
             ? "Complement"
-            : "Object / complement",
+            : recipient && start === reportedStart ? "Direct object" : "Object / complement",
         unfinished ? "pending" : uncertain ? "unknown" : "valid",
         unfinished ? "Aguardando complemento." : undefined,
         end - start,
@@ -1543,6 +1628,7 @@ const frequencies = {
 };
 export const fullSlots = [
   "[chunk]",
+  "[vocative]",
   "[connectors]",
   "[if]",
   "[frequency]",
@@ -1638,6 +1724,10 @@ export function fullBlocks(parts: Part[]): FullBlock[] {
       } else if (have.has(aux)) gap("[verb past participle]");
       else if (!aux && !verb) gap(baseBlock);
       else if (!(wh && be.has(aux))) gap(tailBlock);
+      continue;
+    }
+    if (role === "Vocative") {
+      emit("[vocative]");
       continue;
     }
     if (role === "Chunk") {
@@ -1763,10 +1853,11 @@ export function fullBlocks(parts: Part[]): FullBlock[] {
       )
     ) {
       const last = blocks.at(-1);
-      if (last?.label === tailBlock && last.status === p.status)
+      if (last?.label === tailBlock && last.status === p.status && last.source.role !== "Indirect object")
         last.text += " " + p.text;
       else emit(tailBlock);
-    } else emit("Ø", p.text, p.status === "valid" ? "unknown" : p.status);
+    } else if (role === "Determiner") emit(tailBlock);
+    else emit("Ø", p.text, p.status === "valid" ? "unknown" : p.status);
   }
   if (!subject && !verb && aux && blocks.at(-1)?.label !== subjectBlock)
     gap(subjectBlock, true);
