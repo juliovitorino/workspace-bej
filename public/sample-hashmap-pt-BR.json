@@ -6,7 +6,7 @@
     "language": "pt-BR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1476,
+    "totalIntentions": 1477,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -64613,6 +64613,72 @@
           "id": "092d5aba-727d-4475-8a53-9e1c68acd595",
           "exampleItem": "Você já tinha tido esse problema antes de atualizar o aplicativo?",
           "intent": "tinha tido"
+        }
+      ]
+    },
+    {
+      "id": "chegar-a-fazer-algo-pendente-de8252c6-2155-447c-8d30-aaf24448a8c0",
+      "intention": "Chegar a fazer algo pendente / Encontrar tempo para fazer algo / Finalmente conseguir fazer algo",
+      "pattern": "sujeito + chegar a + infinitivo / sujeito + encontrar tempo para + infinitivo / sujeito + finalmente conseguir + infinitivo",
+      "description": "Perguntar ou contar se alguém conseguiu realizar uma tarefa que ficou para depois. Em inglês, use “get around to + verbo em -ing” quando havia uma pendência ou intenção anterior.",
+      "category": "phrasal-verbs",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "chegar a fazer algo pendente",
+        "você chegou a",
+        "eu cheguei a",
+        "não cheguei a",
+        "nunca cheguei a",
+        "encontrar tempo para",
+        "ainda não encontrei tempo para",
+        "finalmente encontrei tempo para",
+        "finalmente conseguir fazer algo",
+        "get around to"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:(?:você\\s+)?chegou|(?:(?:eu|não|nunca)\\s+)?cheguei|chegar)\\s+a(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])(?:(?:ainda\\s+não|finalmente)\\s+)?(?:encontrei|encontrar)\\s+tempo\\s+para(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])finalmente\\s+consegui(?:r|u)?(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "pendências",
+        "tempo"
+      ],
+      "related": [],
+      "structure": "Chegar a / encontrar tempo para / finalmente conseguir + verbo no infinitivo",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "8d3d1eec-6f02-4e1c-a9d9-5e0cc9a9160a",
+          "exampleItem": "Você chegou a revisar o código que te mandei na semana passada?",
+          "intent": "Você chegou a"
+        },
+        {
+          "id": "8aae45c1-18c1-4eb5-97e9-55ac63171264",
+          "exampleItem": "Eu cheguei a ligar para o mecânico, mas ele não atendeu.",
+          "intent": "Eu cheguei a"
+        },
+        {
+          "id": "e9fce411-90c7-45d0-971b-46b12ef395d9",
+          "exampleItem": "Não cheguei a responder ao seu e-mail ontem.",
+          "intent": "Não cheguei a"
+        },
+        {
+          "id": "7dcc588b-0f07-4e83-ac7c-23ed6ce3db27",
+          "exampleItem": "Nunca cheguei a terminar aquele curso que comecei no ano passado.",
+          "intent": "Nunca cheguei a"
+        },
+        {
+          "id": "14def19f-dc24-4824-a659-e32d3745a71d",
+          "exampleItem": "Ainda não encontrei tempo para assistir ao vídeo que você me recomendou.",
+          "intent": "Ainda não encontrei tempo para"
+        },
+        {
+          "id": "cec9eacb-71b4-4a2a-974c-2f20d37dd5d1",
+          "exampleItem": "Finalmente encontrei tempo para editar os vídeos que gravei no mês passado.",
+          "intent": "Finalmente encontrei tempo para"
         }
       ]
     }
