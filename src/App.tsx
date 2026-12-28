@@ -592,13 +592,13 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
             } else {
               setFilterScrollRequest(0);
             }
-            if (view === "recording-studio" || view === "video-studio" || view === "settings" || view === "shadowing" || view === "youtube-shadowing" || view === "youtube-listening" || view === "small-talk" || view === "brain-learning" || view === "would-you-rather" || view === "favorite-chunks" || view === "study-dashboard" || view === "extra-activities" || view === "donation") {
+            if (view === "free-writing" || view === "recording-studio" || view === "video-studio" || view === "settings" || view === "shadowing" || view === "youtube-shadowing" || view === "youtube-listening" || view === "small-talk" || view === "brain-learning" || view === "would-you-rather" || view === "favorite-chunks" || view === "study-dashboard" || view === "extra-activities" || view === "donation") {
               closeTraining();
               setSelected(null);
               window.speechSynthesis?.cancel();
             }
             commitView(view);
-            if (view === "donation" || view === "recording-studio") window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+            if (view === "free-writing" || view === "donation" || view === "recording-studio") window.scrollTo({ top: 0, left: 0, behavior: "instant" });
           };
           if (view === "settings" || view === "study-dashboard") navigate();
           else requestStudyNavigation(navigate);
@@ -836,6 +836,16 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
                   onSelectIntention={setSelected}
                 />
               )}
+            {!loading && data && currentView === "free-writing" && !trainingMode && (
+              <BasicTraining
+                key={`${sourceLanguage}-${language}`}
+                catalog={data.mentalMap}
+                onStudyState={reportStudy}
+                sourceLanguage={sourceLanguage}
+                language={language}
+                onBack={() => setCurrentView("hashmap")}
+              />
+            )}
             {!loading &&
               data &&
               trainingMode === "basic" &&
