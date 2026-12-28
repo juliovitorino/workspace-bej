@@ -6,7 +6,7 @@
     "language": "en-US",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1477,
+    "totalIntentions": 1478,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -88549,6 +88549,66 @@
           "id": "092d5aba-727d-4475-8a53-9e1c68acd595",
           "exampleItem": "Had you already had this problem before updating the app?",
           "intent": "Had you already had"
+        }
+      ]
+    },
+    {
+      "id": "chegar-a-fazer-algo-pendente-de8252c6-2155-447c-8d30-aaf24448a8c0",
+      "intention": "Get around to doing something",
+      "pattern": "subject + get/got/gotten around to + verb in -ing",
+      "description": "Ask or say whether someone found time to complete a task they had put off. Use ?get around to + verb in -ing? when there was a pending task or an earlier intention.",
+      "category": "phrasal-verbs",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "get around to",
+        "got around to",
+        "gotten around to",
+        "find time to",
+        "finally manage to",
+        "pending tasks"
+      ],
+      "validationPatterns": [
+        "\\b(?:get|got|gotten)\\s+around\\s+to\\s+[a-z]+ing\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "spoken-english",
+        "pending-tasks",
+        "time"
+      ],
+      "related": [],
+      "structure": "Get around to + verb in -ing",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "8d3d1eec-6f02-4e1c-a9d9-5e0cc9a9160a",
+          "exampleItem": "Did you get around to reviewing the code I sent you last week?",
+          "intent": "Did you get around to"
+        },
+        {
+          "id": "8aae45c1-18c1-4eb5-97e9-55ac63171264",
+          "exampleItem": "I got around to calling the mechanic, but he didn't answer.",
+          "intent": "I got around to"
+        },
+        {
+          "id": "e9fce411-90c7-45d0-971b-46b12ef395d9",
+          "exampleItem": "I didn't get around to replying to your email yesterday.",
+          "intent": "didn't get around to"
+        },
+        {
+          "id": "7dcc588b-0f07-4e83-ac7c-23ed6ce3db27",
+          "exampleItem": "I never got around to finishing that course I started last year.",
+          "intent": "never got around to"
+        },
+        {
+          "id": "14def19f-dc24-4824-a659-e32d3745a71d",
+          "exampleItem": "I still haven't gotten around to watching the video you recommended.",
+          "intent": "still haven't gotten around to"
+        },
+        {
+          "id": "cec9eacb-71b4-4a2a-974c-2f20d37dd5d1",
+          "exampleItem": "I finally got around to editing the videos I recorded last month.",
+          "intent": "finally got around to"
         }
       ]
     }

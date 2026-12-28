@@ -6,7 +6,7 @@
     "language": "es-ES",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1477,
+    "totalIntentions": 1478,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -64626,6 +64626,72 @@
           "id": "092d5aba-727d-4475-8a53-9e1c68acd595",
           "exampleItem": "¿Ya habías tenido ese problema antes de actualizar la aplicación?",
           "intent": "habías tenido"
+        }
+      ]
+    },
+    {
+      "id": "chegar-a-fazer-algo-pendente-de8252c6-2155-447c-8d30-aaf24448a8c0",
+      "intention": "Llegar a hacer algo pendiente / Encontrar tiempo para hacer algo / Conseguir hacer algo por fin",
+      "pattern": "sujeto + llegar a + infinitivo / sujeto + encontrar tiempo para + infinitivo / sujeto + conseguir por fin + infinitivo",
+      "description": "Preguntar o contar si alguien consiguió realizar una tarea que había dejado para después. En inglés se usa «get around to + verbo en -ing» cuando había algo pendiente o una intención previa.",
+      "category": "phrasal-verbs",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "llegar a hacer algo pendiente",
+        "llegaste a",
+        "llegué a",
+        "no llegué a",
+        "nunca llegué a",
+        "encontrar tiempo para",
+        "todavía no he encontrado tiempo para",
+        "por fin he encontrado tiempo para",
+        "conseguir hacer algo por fin",
+        "get around to"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:llegar|llegaste|llegué)\\s+a(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])(?:encontrar|he\\s+encontrado)\\s+tiempo\\s+para(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])conseguir\\s+(?:hacer\\s+algo\\s+por\\s+fin|por\\s+fin)(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "inglés-hablado",
+        "tareas-pendientes",
+        "tiempo"
+      ],
+      "related": [],
+      "structure": "Llegar a / encontrar tiempo para / conseguir por fin + verbo en infinitivo",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "8d3d1eec-6f02-4e1c-a9d9-5e0cc9a9160a",
+          "exampleItem": "¿Llegaste a revisar el código que te mandé la semana pasada?",
+          "intent": "Llegaste a"
+        },
+        {
+          "id": "8aae45c1-18c1-4eb5-97e9-55ac63171264",
+          "exampleItem": "Llegué a llamar al mecánico, pero no contestó.",
+          "intent": "Llegué a"
+        },
+        {
+          "id": "e9fce411-90c7-45d0-971b-46b12ef395d9",
+          "exampleItem": "No llegué a responder a tu correo ayer.",
+          "intent": "No llegué a"
+        },
+        {
+          "id": "7dcc588b-0f07-4e83-ac7c-23ed6ce3db27",
+          "exampleItem": "Nunca llegué a terminar aquel curso que empecé el año pasado.",
+          "intent": "Nunca llegué a"
+        },
+        {
+          "id": "14def19f-dc24-4824-a659-e32d3745a71d",
+          "exampleItem": "Todavía no he encontrado tiempo para ver el vídeo que me recomendaste.",
+          "intent": "Todavía no he encontrado tiempo para"
+        },
+        {
+          "id": "cec9eacb-71b4-4a2a-974c-2f20d37dd5d1",
+          "exampleItem": "Por fin he encontrado tiempo para editar los vídeos que grabé el mes pasado.",
+          "intent": "Por fin he encontrado tiempo para"
         }
       ]
     }

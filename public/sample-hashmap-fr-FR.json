@@ -6,7 +6,7 @@
     "language": "fr-FR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1477,
+    "totalIntentions": 1478,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -65215,6 +65215,73 @@
           "id": "092d5aba-727d-4475-8a53-9e1c68acd595",
           "exampleItem": "Tu avais déjà eu ce problème avant de mettre à jour l’application ?",
           "intent": "avais déjà eu"
+        }
+      ]
+    },
+    {
+      "id": "chegar-a-fazer-algo-pendente-de8252c6-2155-447c-8d30-aaf24448a8c0",
+      "intention": "Finir par faire quelque chose en attente / Trouver le temps de faire quelque chose / Réussir enfin à faire quelque chose",
+      "pattern": "sujet + finir par + infinitif / sujet + trouver le temps de + infinitif / sujet + réussir enfin à + infinitif",
+      "description": "Demander ou raconter si quelqu’un a pu accomplir une tâche remise à plus tard. En anglais, « get around to + verbe en -ing » s’emploie lorsqu’une tâche était en attente ou qu’il existait une intention préalable.",
+      "category": "phrasal-verbs",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "finir par faire quelque chose",
+        "tu as fini par",
+        "j’ai fini par",
+        "je n’ai pas eu le temps de",
+        "je n’ai jamais terminé",
+        "trouver le temps de",
+        "je n’ai pas encore trouvé le temps de",
+        "j’ai enfin trouvé le temps de",
+        "réussir enfin à faire quelque chose",
+        "get around to"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:as|ai)\\s+fini\\s+par(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])n[’']ai\\s+pas\\s+eu\\s+le\\s+temps\\s+de(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])n[’']ai\\s+jamais\\s+terminé(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])(?:n[’']ai\\s+pas\\s+encore|ai\\s+enfin)\\s+trouvé\\s+le\\s+temps\\s+de(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "anglais-parlé",
+        "tâches-en-attente",
+        "temps"
+      ],
+      "related": [],
+      "structure": "Finir par / trouver le temps de / réussir enfin à + verbe à l’infinitif",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "8d3d1eec-6f02-4e1c-a9d9-5e0cc9a9160a",
+          "exampleItem": "Tu as fini par relire le code que je t’ai envoyé la semaine dernière ?",
+          "intent": "Tu as fini par"
+        },
+        {
+          "id": "8aae45c1-18c1-4eb5-97e9-55ac63171264",
+          "exampleItem": "J’ai fini par appeler le garagiste, mais il n’a pas répondu.",
+          "intent": "J’ai fini par"
+        },
+        {
+          "id": "e9fce411-90c7-45d0-971b-46b12ef395d9",
+          "exampleItem": "Je n’ai pas eu le temps de répondre à ton e-mail hier.",
+          "intent": "n’ai pas eu le temps de"
+        },
+        {
+          "id": "7dcc588b-0f07-4e83-ac7c-23ed6ce3db27",
+          "exampleItem": "Je n’ai jamais terminé ce cours que j’ai commencé l’année dernière.",
+          "intent": "n’ai jamais terminé"
+        },
+        {
+          "id": "14def19f-dc24-4824-a659-e32d3745a71d",
+          "exampleItem": "Je n’ai pas encore trouvé le temps de regarder la vidéo que tu m’as recommandée.",
+          "intent": "n’ai pas encore trouvé le temps de"
+        },
+        {
+          "id": "cec9eacb-71b4-4a2a-974c-2f20d37dd5d1",
+          "exampleItem": "J’ai enfin trouvé le temps de monter les vidéos que j’ai tournées le mois dernier.",
+          "intent": "ai enfin trouvé le temps de"
         }
       ]
     }
