@@ -33,10 +33,12 @@ export function useStudyTracking(view: string, language: StudentLanguage, source
   policy.current = { signal, blocked };
   const refreshPolicy = useRef<(() => void) | null>(null);
   useEffect(() => {
-    const module: StudyModule | null = view === "favorite-chunks" ? "chunk-favorites"
+    const module: StudyModule | null = view === "free-writing" ? "basic-training" : view === "favorite-chunks" ? "chunk-favorites"
       : ["hashmap", "memory-flashcards", "daily-phrases", "chunk-flashcards", "shadowing", "basic-training", "advanced-training", "review-training", "speaking-game", "would-you-rather", "interpretation", "small-talk"].includes(view) ? view as StudyModule : null;
     studyTracker.setExtraView(view === "extra-activities" || view === "interpretation");
-    const context: StudyContext | null = module ? { language, sourceLanguage, module, mode: module === "hashmap" ? "manual" : signal?.mode ?? "manual" } : null;
+    const context: StudyContext | null = view === "free-writing"
+      ? { language, sourceLanguage, module: "basic-training", mode: "manual", category: "writing" }
+      : module ? { language, sourceLanguage, module, mode: module === "hashmap" ? "manual" : signal?.mode ?? "manual" } : null;
     const refresh = () => {
       const { signal: current, blocked } = policy.current;
       const walking = context?.mode === "walking";
