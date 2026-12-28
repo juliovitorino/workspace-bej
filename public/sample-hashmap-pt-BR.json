@@ -6,7 +6,7 @@
     "language": "pt-BR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1467,
+    "totalIntentions": 1475,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -64217,6 +64217,357 @@
           "id": "d50ceb23-4ec1-4d03-b32c-9129e8b0e455",
           "exampleItem": "Uma viagem surpresa? Pra onde?",
           "intent": "Pra onde"
+        }
+      ]
+    },
+    {
+      "id": "tirar-o-cavalinho-da-chuva-a213099a-ccca-4dbb-8d87-109fefa08355",
+      "intention": "Tirar o cavalinho da chuva",
+      "pattern": "«Tirar o cavalinho da chuva»",
+      "description": "Descartar de forma enfática uma expectativa de outra pessoa. Pode soar ríspido. Equivalente em inglês americano: “You can forget about it”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "tirar o cavalinho da chuva",
+        "recusa",
+        "expressão brasileira"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])tirar\\s+o\\s+cavalinho\\s+da\\s+chuva(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "expressões-brasileiras",
+        "recusa"
+      ],
+      "related": [],
+      "structure": "Tirar o cavalinho da chuva",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "078332ac-cde8-444d-96ad-03ccb2d80bdd",
+          "exampleItem": "Se você acha que vou trabalhar no domingo, pode tirar o cavalinho da chuva.",
+          "intent": "tirar o cavalinho da chuva"
+        },
+        {
+          "id": "3f17d58a-7231-4a5b-8ff1-f73627d0295d",
+          "exampleItem": "Quer que eu te empreste a moto de novo? Pode tirar o cavalinho da chuva!",
+          "intent": "tirar o cavalinho da chuva"
+        },
+        {
+          "id": "f4ac65b8-29e6-471e-b804-6fd308ad782a",
+          "exampleItem": "Quem espera um desconto maior pode tirar o cavalinho da chuva.",
+          "intent": "tirar o cavalinho da chuva"
+        }
+      ]
+    },
+    {
+      "id": "pisar-na-bola-cometer-um-erro-dc18b62a-5b8f-429b-bf2a-b37e68e98b32",
+      "intention": "Pisar na bola (cometer um erro)",
+      "pattern": "«Pisar na bola»",
+      "description": "Reconhecer uma falha pessoal ou uma atitude infeliz. Equivalente em inglês americano: “Mess up”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "pisar na bola",
+        "erro",
+        "expressão brasileira"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])pisar\\s+na\\s+bola(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])pisei\\s+na\\s+bola(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])pisou\\s+na\\s+bola(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "expressões-brasileiras",
+        "erro"
+      ],
+      "related": [],
+      "structure": "Pisar na bola",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "796bd46d-1aeb-4d4a-8431-5e497a22c74c",
+          "exampleItem": "Eu pisei na bola quando fiz aquela piada.",
+          "intent": "pisei na bola"
+        },
+        {
+          "id": "eac02853-aaea-4888-9fa9-daf3fc98fba8",
+          "exampleItem": "Ela pisou na bola ao contar o segredo do irmão.",
+          "intent": "pisou na bola"
+        },
+        {
+          "id": "da855f06-74c2-414c-8472-82f1dd16e31d",
+          "exampleItem": "Todo mundo pode pisar na bola de vez em quando.",
+          "intent": "pisar na bola"
+        }
+      ]
+    },
+    {
+      "id": "pisar-na-bola-falhar-numa-responsabilidade-c09f9acd-9795-4603-93e0-4aa98da3c4de",
+      "intention": "Pisar na bola (falhar numa responsabilidade)",
+      "pattern": "«Pisar na bola»",
+      "description": "Deixar de cumprir uma tarefa ou um compromisso que estava sob sua responsabilidade. Equivalente em inglês americano: “Drop the ball”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "pisar na bola",
+        "responsabilidade",
+        "expressão brasileira"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])pisar\\s+na\\s+bola(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])pisei\\s+na\\s+bola(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])pisou\\s+na\\s+bola(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "expressões-brasileiras",
+        "responsabilidade"
+      ],
+      "related": [],
+      "structure": "Pisar na bola",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "a57ddff1-c2fb-47fb-bcbc-5d756e8561ba",
+          "exampleItem": "Eu pisei na bola e esqueci de confirmar a reserva.",
+          "intent": "pisei na bola"
+        },
+        {
+          "id": "d676b1dd-7427-4cb9-8f7f-17a52d56b87d",
+          "exampleItem": "A equipe pisou na bola e perdeu o prazo de entrega.",
+          "intent": "pisou na bola"
+        },
+        {
+          "id": "51b38a1e-4ce9-4358-a28c-e6f2bb4231a4",
+          "exampleItem": "Desta vez, não podemos pisar na bola com o pedido do cliente.",
+          "intent": "pisar na bola"
+        }
+      ]
+    },
+    {
+      "id": "dar-um-jeito-resolver-um-problema-91c44adc-a1cc-4002-9ff6-f3cd5bc62711",
+      "intention": "Dar um jeito (resolver um problema)",
+      "pattern": "«Dar um jeito»",
+      "description": "Encontrar uma solução mesmo sem saber de início como resolver o problema. Equivalente em inglês americano: “Figure something out”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "dar um jeito",
+        "solução",
+        "expressão brasileira"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])dar\\s+um\\s+jeito(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])deu\\s+um\\s+jeito(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])dá\\s+um\\s+jeito(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "expressões-brasileiras",
+        "solucao"
+      ],
+      "related": [],
+      "structure": "Dar um jeito",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "77736ad1-42f9-498f-896c-388561063838",
+          "exampleItem": "Não sei como vamos resolver isso, mas vamos dar um jeito.",
+          "intent": "dar um jeito"
+        },
+        {
+          "id": "87e9209b-0805-4c4f-a4c2-8fc99877581d",
+          "exampleItem": "A impressora quebrou, mas a gente deu um jeito.",
+          "intent": "deu um jeito"
+        },
+        {
+          "id": "d1159a9f-9abc-429d-aaa4-ea0f373f546e",
+          "exampleItem": "Se o plano não funcionar, a gente dá um jeito.",
+          "intent": "dá um jeito"
+        }
+      ]
+    },
+    {
+      "id": "dar-um-jeito-de-fazer-algo-254ab7dc-170e-49ee-8103-a288dcfe673f",
+      "intention": "Dar um jeito de fazer algo",
+      "pattern": "«Dar um jeito de» + verbo no infinitivo",
+      "description": "Encontrar uma maneira de realizar uma ação apesar de um obstáculo. Equivalente em inglês americano: “Find a way to”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "dar um jeito de",
+        "alternativa",
+        "expressão brasileira"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])dar\\s+um\\s+jeito\\s+de(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])deu\\s+um\\s+jeito\\s+de(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])dá\\s+um\\s+jeito\\s+de(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "expressões-brasileiras",
+        "alternativa"
+      ],
+      "related": [],
+      "structure": "Dar um jeito de + verbo no infinitivo",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "f01b260c-b97d-4133-b97f-fa14c186152a",
+          "exampleItem": "Vou dar um jeito de chegar a tempo.",
+          "intent": "dar um jeito de"
+        },
+        {
+          "id": "c176724a-95ed-48a5-8998-eabb0d71c5af",
+          "exampleItem": "Mesmo com a agenda cheia, ela deu um jeito de estudar todos os dias.",
+          "intent": "deu um jeito de"
+        },
+        {
+          "id": "2b6cd9ac-2717-4155-96d1-e2c49bb6b728",
+          "exampleItem": "A gente sempre dá um jeito de se encontrar nas férias.",
+          "intent": "dá um jeito de"
+        }
+      ]
+    },
+    {
+      "id": "pagar-mico-95eab288-a7de-4bcb-9caf-7540d7d1936f",
+      "intention": "Pagar mico",
+      "pattern": "«Pagar mico»",
+      "description": "Passar vergonha por fazer algo que pareça ridículo diante de outras pessoas. Equivalente em inglês americano: “Make a fool of yourself”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "pagar mico",
+        "constrangimento",
+        "expressão brasileira"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])pagar\\s+mico(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])paguei\\s+o\\s+maior\\s+mico(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])pagou\\s+mico(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])paguei\\s+mico(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])pagar\\s+o\\s+maior\\s+mico(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "expressões-brasileiras",
+        "constrangimento"
+      ],
+      "related": [],
+      "structure": "Pagar mico",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "1699acd2-f27c-4fc4-8d7a-a9b573d35f10",
+          "exampleItem": "Eu paguei o maior mico na reunião ao chamar o chefe pelo nome errado.",
+          "intent": "paguei o maior mico"
+        },
+        {
+          "id": "dc707d64-eabc-41ab-adb8-30ced43e4a4c",
+          "exampleItem": "Ele pagou mico tentando impressionar os amigos.",
+          "intent": "pagou mico"
+        },
+        {
+          "id": "4e8f68eb-3b6f-4361-b63d-3fb2b43d6d56",
+          "exampleItem": "Não deixe o medo de pagar mico te impedir de falar inglês.",
+          "intent": "pagar mico"
+        }
+      ]
+    },
+    {
+      "id": "por-a-mao-na-massa-comecar-o-trabalho-bb5d4004-89cb-43f9-91f0-b33a31c8eaf1",
+      "intention": "Pôr a mão na massa (começar o trabalho)",
+      "pattern": "«Pôr a mão na massa»",
+      "description": "Dispor-se a começar um trabalho que exige esforço. Equivalente em inglês americano: “Roll up your sleeves”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "pôr a mão na massa",
+        "iniciativa",
+        "expressão brasileira"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])pôr\\s+a\\s+mão\\s+na\\s+massa(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])pôs\\s+a\\s+mão\\s+na\\s+massa(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "expressões-brasileiras",
+        "iniciativa"
+      ],
+      "related": [],
+      "structure": "Pôr a mão na massa",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "54ee54cd-1074-403e-afb2-beeb247c433e",
+          "exampleItem": "Chega de planejamento. Vamos pôr a mão na massa!",
+          "intent": "pôr a mão na massa"
+        },
+        {
+          "id": "c920535e-688e-46ec-87eb-efa18cfe86db",
+          "exampleItem": "Quando as caixas chegaram, a gente pôs a mão na massa.",
+          "intent": "pôs a mão na massa"
+        },
+        {
+          "id": "b1e0e47f-ed77-451e-9661-2cbdb32adffe",
+          "exampleItem": "Amanhã é dia de pôr a mão na massa e começar a reforma.",
+          "intent": "pôr a mão na massa"
+        }
+      ]
+    },
+    {
+      "id": "por-a-mao-na-massa-participar-diretamente-3802406f-c1d5-4312-a459-5703b1be81af",
+      "intention": "Pôr a mão na massa (participar diretamente)",
+      "pattern": "«Pôr a mão na massa»",
+      "description": "Participar pessoalmente da execução de uma tarefa prática, até mesmo da parte mais trabalhosa. Equivalente em inglês americano: “Get your hands dirty”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "pôr a mão na massa",
+        "participação",
+        "expressão brasileira"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])pôr\\s+a\\s+mão\\s+na\\s+massa(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])pôs\\s+a\\s+mão\\s+na\\s+massa(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])põe\\s+a\\s+mão\\s+na\\s+massa(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "expressões-brasileiras",
+        "participacao"
+      ],
+      "related": [],
+      "structure": "Pôr a mão na massa",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "fe5fe71b-b8f7-4787-b35a-7c3fb7e90dfe",
+          "exampleItem": "O gerente também pôs a mão na massa e ajudou a descarregar o caminhão.",
+          "intent": "pôs a mão na massa"
+        },
+        {
+          "id": "03d9aa86-09d7-4841-b503-8f46c9702f1d",
+          "exampleItem": "Aqui, até o dono da oficina põe a mão na massa.",
+          "intent": "põe a mão na massa"
+        },
+        {
+          "id": "faa39f4b-ade5-404a-a3ce-48f8fde2cead",
+          "exampleItem": "Para aprender a consertar uma moto, você precisa pôr a mão na massa.",
+          "intent": "pôr a mão na massa"
         }
       ]
     }
