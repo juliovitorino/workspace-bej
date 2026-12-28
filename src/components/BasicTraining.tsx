@@ -109,7 +109,7 @@ function renderHighlightedText(
 interface BasicTrainingProps {
   catalog?: readonly MentalIntention[];
   onStudyState?: TrainingStudyReporter;
-  intention: MentalIntention;
+  intention?: MentalIntention;
   language: StudentLanguage;
   sourceLanguage: SourceLanguage;
   onBack: () => void;
@@ -171,14 +171,17 @@ function pickRandom<T>(items: T[]): T | null {
   return items[randomIndex];
 }
 
+const freeWritingTopic: MentalIntention = { id: "free-writing", intention: "Escrita Livre", english: "" };
+
 export function BasicTraining({
   catalog,
   onStudyState,
-  intention,
+  intention = freeWritingTopic,
   language,
   sourceLanguage,
   onBack
 }: BasicTrainingProps) {
+  const freeWriting = intention === freeWritingTopic;
   const { t } = useTranslation();
   const languageName = localizedLanguageName(language).toLowerCase();
   const sourceLanguageName = localizedLanguageName(sourceLanguage).toLowerCase();
@@ -205,6 +208,7 @@ export function BasicTraining({
   // those in-progress edits.
   const answerRef = useRef<HTMLTextAreaElement>(null);
   function setAnswerText(value: string) {
+    setPasteMessage("");
     if (answerRef.current) answerRef.current.value = value;
     setStudentText(value);
     setStudentTextSnapshot(value);
@@ -233,6 +237,7 @@ export function BasicTraining({
     target: "corrected" | "better";
     status: "copied" | "error";
   } | null>(null);
+  const [pasteMessage, setPasteMessage] = useState("");
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle");
   const [dictating, setDictating] = useState(false);
   const showDictationButton = !isMobileDevice();
@@ -510,6 +515,52 @@ export function BasicTraining({
     }
   }
 
+  function onAnswerEdited() {
+    setPasteMessage("");
+    setCopyStatus("idle");
+    setEvaluation(null);
+    setEvaluationCopyStatus(null);
+    setEvaluationError(null);
+    setGoogleTranslation(null);
+    setTranslationError(null);
+    setSpeechError(null);
+    setSpeaking(false);
+    setSpeakingExample(null);
+    setEvaluationSpeaking(null);
+    if ("speechSynthesis" in window) {
+      cancelStudyAudio();
+    }
+    recordStudyActivity();
+  }
+
+  async function handlePasteStudentText() {
+    const field = answerRef.current;
+    if (!field) return;
+    const { value, selectionStart, selectionEnd } = field;
+    let text: string;
+    try {
+      text = await navigator.clipboard.readText();
+    } catch {
+      if (answerRef.current !== field) return;
+      field.focus();
+      setPasteMessage("Acesso à área de transferência indisponível. Use Colar no campo de texto ou Ctrl+V.");
+      return;
+    }
+    if (answerRef.current !== field) return;
+    if (field.value !== value) {
+      setPasteMessage("O texto mudou durante a leitura. Toque em Colar novamente.");
+      return;
+    }
+    if (!text) {
+      setPasteMessage("Não há texto na área de transferência.");
+      return;
+    }
+    field.focus();
+    field.setRangeText(text.replace(/\r\n?/g, "\n"), selectionStart, selectionEnd, "end");
+    setAnswerText(field.value);
+    onAnswerEdited();
+  }
+
   async function handleCopyStudentText() {
     const textToCopy = studentText.trim();
 
@@ -666,6 +717,7 @@ export function BasicTraining({
     try {
       const result = await evaluateTrainingWithAI({
         mode: "basic",
+        freeWriting,
         language,
         sourceLanguage,
         intention,
@@ -885,7 +937,7 @@ export function BasicTraining({
       <div className="training-page-header">
         <p className="eyebrow">{t("common.basicPractice")}</p>
         <h1>{intention.intention}</h1>
-        <p className="detail-english">{intention.targetIntention ?? intention.english}</p>
+        {!freeWriting && <p className="detail-english">{intention.targetIntention ?? intention.english}</p>}
 
         {referenceExample && (
           <section className="training-intention-example">
@@ -934,7 +986,7 @@ export function BasicTraining({
         )}
 
         <p className="training-instruction">
-          {hasEnglishVocabulary
+          {freeWriting ? `Escreva sobre o tema que quiser em ${languageName}.` : hasEnglishVocabulary
             ? t("basicTraining.createASentenceUsingTheCommunicativeIntentionAndTryTo")
             : t("basicTraining.createASentenceInTargetlanguageUsingTheCommunicativeIntentionUse", { targetLanguage: (languageName), sourceLanguage: (sourceLanguageName) })}
         </p>
@@ -1038,6 +1090,7 @@ export function BasicTraining({
                 display: "flex",
                 alignItems: "center",
                 gap: "0.55rem",
+                flexWrap: "wrap",
                 marginBottom: "0.35rem"
               }}
             >
@@ -1185,6 +1238,25 @@ export function BasicTraining({
               <button
                 type="button"
                 className="secondary-button"
+                onClick={handlePasteStudentText}
+                title="Colar texto da área de transferência"
+                aria-label="Colar texto da área de transferência"
+                style={{
+                  width: "2.25rem", minWidth: "2.25rem", height: "2.25rem", minHeight: "2.25rem",
+                  padding: 0, borderRadius: "999px", display: "inline-flex",
+                  alignItems: "center", justifyContent: "center", flexShrink: 0
+                }}
+              >
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="8" y="2" width="8" height="5" rx="2" />
+                  <path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M8 12h8M8 16h5" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                className="secondary-button"
                 onClick={handleOpenGoogleTranslate}
                 disabled={!studentText.trim()}
                 title={t("basicTraining.openInGoogleTranslateTargetlanguageSourcelanguage", { targetLanguage: (languageName), sourceLanguage: (sourceLanguageName) })}
@@ -1258,26 +1330,13 @@ export function BasicTraining({
                 setStudentText(event.target.value);
                 const snapshot = completedInput(event.target.value, event.target.selectionStart, event.nativeEvent as InputEvent);
                 if (snapshot !== undefined) setStudentTextSnapshot(snapshot);
-                setCopyStatus("idle");
-                setEvaluation(null);
-    setEvaluationCopyStatus(null);
-                setEvaluationError(null);
-                setGoogleTranslation(null);
-                setTranslationError(null);
-                setSpeechError(null);
-                setSpeaking(false);
-                setSpeakingExample(null);
-                setEvaluationSpeaking(null);
-
-                if ("speechSynthesis" in window) {
-                  cancelStudyAudio();
-                }
-                recordStudyActivity();
+                onAnswerEdited();
               }}
             />
+            {pasteMessage && <small role="status">{pasteMessage}</small>}
             {language === "en-US" && <FrameworkAnalysis catalog={catalog} authorMode={isAuthorMode()} text={studentTextSnapshot} intention={intention} framework="Auto" />}
 
-            {intentionValidation.status !== "empty" && (
+            {!freeWriting && intentionValidation.status !== "empty" && (
               <p
                 role="status"
                 aria-live="polite"
@@ -1433,14 +1492,14 @@ export function BasicTraining({
                   <strong>{evaluation.naturalness}</strong>
                 </div>
 
-                <div>
+                {!freeWriting && <div>
                   <span>{t("common.communicativeIntention")}</span>
                   <strong>
                     {evaluation.intentionUsedCorrectly
                       ? t("common.correct")
                       : t("common.needsImprovement")}
                   </strong>
-                </div>
+                </div>}
 
                 <div>
                   <span>{t("common.selectedVocabulary")}</span>
@@ -1929,7 +1988,7 @@ export function BasicTraining({
         <section className="worksheet-writing">
           <h2 className="worksheet-writing-title">{t("common.myWritingPractice")}</h2>
           <p className="worksheet-writing-instruction">
-            {hasEnglishVocabulary
+            {freeWriting ? `Escreva sobre o tema que quiser em ${languageName}.` : hasEnglishVocabulary
               ? t("basicTraining.createSentencesInEnglishUsingTheCommunicativeIntentionAndTry")
               : t("basicTraining.createSentencesInTargetlanguageUsingTheCommunicativeIntentionShownAbove", { targetLanguage: (languageName) })}
           </p>

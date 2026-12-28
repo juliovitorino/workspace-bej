@@ -14,6 +14,7 @@ export interface TrainingVocabulary {
 
 export interface AIEvaluationRequest {
   mode: TrainingEvaluationMode;
+  freeWriting?: boolean;
   language?: StudentLanguage;
   sourceLanguage?: SourceLanguage;
   intention: MentalIntention;
@@ -150,12 +151,13 @@ Você é um avaliador de ${LANGUAGES[language].name.toLowerCase()} para um aluno
 Seu objetivo é avaliar a produção do aluno de forma prática, clara,
 encorajadora e rigorosa, sem ser excessivamente acadêmico.
 
-${mode === "basic" ? basicInstructions : advancedInstructions}
+${request.freeWriting ? "O aluno está praticando escrita livre. Avalie o texto respeitando o tema escolhido pelo aluno. Não exija uma intenção específica nem o vocabulário sorteado." :
+  `${mode === "basic" ? basicInstructions : advancedInstructions}
 
 INTENÇÃO MENTAL:
 Idioma de origem (${sourceLanguage}): ${intention.intention}
 Idioma estudado (${language}): ${intention.english}
-Pattern: ${intention.pattern ?? "não informado"}
+Pattern: ${intention.pattern ?? "não informado"}`}
 
 VOCABULÁRIO SORTEADO:
 Verbos: ${formatList(vocabulary?.verbs)}
@@ -169,7 +171,7 @@ ${studentText}
 CRITÉRIOS:
 1. Gramática.
 2. Naturalidade no idioma estudado (${language}).
-3. Uso correto da intenção mental.
+3. ${request.freeWriting ? "Clareza e coerência do texto." : "Uso correto da intenção mental."}
 4. Uso coerente do vocabulário sorteado.
 5. No treino avançado, coerência entre as ideias e os conectores.
 6. Não penalize o aluno apenas por não usar todos os itens sorteados

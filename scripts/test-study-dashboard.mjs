@@ -32,6 +32,33 @@ assert.equal(totalSeconds(readStudyStore(disk).studyData), 0);
 const empty = backupOf(emptyStore());
 assert.equal(totalSeconds(parseStudyBackup(JSON.stringify(empty)).studyData), 0);
 assert.equal(empty.application, 'Brazilian English Journey');
+// Both screens share a clock, but only free writing belongs to Escrita.
+{
+  let id = 0;
+  const clock = new StudyClock(() => `session-free-writing-${++id}`);
+  const now = new Date(2026, 9, 17, 10).getTime();
+  const basic = { module: "basic-training", mode: "manual", language: "en-US", sourceLanguage: "pt-BR" };
+  const writing = { ...basic, category: "writing" };
+  clock.set(writing, true, now);
+  clock.set(writing, false, now + 8000);
+  clock.set(writing, true, now + 13000);
+  const checkpoint = clock.set(basic, true, now + 16000);
+  assert.equal(checkpoint.activeSeconds, 11);
+  const saved = recoverCheckpoint({ ...emptyStore(), activeSession: checkpoint });
+  const stats = studyStats(parseStudyBackup(JSON.stringify(backupOf(saved))).studyData,
+    { language: "all", period: "all", mode: "all", module: "all" });
+  assert.equal(stats.byExtraCategory.writing, 11);
+  assert.equal(stats.total, 11);
+  const bars = moduleChartValues(stats, { module: "all", origin: "all", extraCategory: "all" });
+  assert.equal(bars[EXTRA_MODULE_PREFIX + "writing"], 11);
+  assert.equal(Object.values(bars).reduce((sum, seconds) => sum + seconds, 0), 11);
+  assert.equal(stats.byModule["basic-training"] ?? 0, 0);
+  const normal = clock.finish(now + 19000);
+  assert.equal(normal.module, "basic-training");
+  assert.equal(normal.category, undefined);
+  assert.equal(normal.activeSeconds, 3);
+  console.log("PASS: free writing counts once in Escrita across pause, backup and return to Basic Training.");
+}
 const start = new Date(2026, 9, 17, 10, 0, 0).getTime();
 let sequence = 0;
 const clock = new StudyClock(() => `session-${++sequence}`);
