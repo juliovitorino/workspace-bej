@@ -3,11 +3,11 @@ import { useEffect, useRef, useState } from "react";
 /** Visual-only study clock. Counts foreground time, including card review/editing.
  * Tap-to-enlarge is intrinsic to the component on every screen.
  */
-export function PresentationStudyClock({ active = true, context = "apresentação", enlargeOnTap: _legacyEnlargeOnTap = true }: { active?: boolean; context?: string; enlargeOnTap?: boolean } = {}) {
+export function PresentationStudyClock({ active = true, startLarge = false, context = "apresentação", enlargeOnTap: _legacyEnlargeOnTap = true }: { active?: boolean; startLarge?: boolean; context?: string; enlargeOnTap?: boolean } = {}) {
   // Retain the legacy prop in the type for existing callers, but never gate enlargement on it.
   void _legacyEnlargeOnTap;
   const [seconds, setSeconds] = useState(0);
-  const [fontLevel, setFontLevel] = useState(0);
+  const [fontLevel, setFontLevel] = useState(startLarge ? 2 : 0);
   const elapsedRef = useRef(0);
   const activeSinceRef = useRef<number | null>(null);
   useEffect(() => {
