@@ -6,7 +6,7 @@
     "language": "fr-FR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1476,
+    "totalIntentions": 1477,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -65172,6 +65172,51 @@
         "participation"
       ],
       "structure": "Mettre la main ? la p?te (participer directement)"
+    },
+    {
+      "id": "tinha-tido-7ef5b671-8526-45c2-b478-321d5c8f3301",
+      "intention": "Avait eu…",
+      "pattern": "sujet + avais / avait / avions / aviez / avaient + eu + complément",
+      "description": "Parler de quelque chose que l’on avait possédé ou vécu avant un autre moment du passé. En français, le plus-que-parfait d’avoir se forme avec l’auxiliaire avoir à l’imparfait suivi du participe passé eu.",
+      "category": "past-perfect",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "avait eu",
+        "avais déjà eu",
+        "n’avais jamais eu",
+        "plus-que-parfait",
+        "avoir"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:avais|avait|avions|aviez|avaient)\\s+(?:(?:déjà|jamais)\\s+)?eu(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "passé",
+        "plus-que-parfait"
+      ],
+      "related": [
+        "tinha-participio"
+      ],
+      "structure": "Avoir à l’imparfait + eu + complément",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "19459c1b-5a61-44ff-b5ee-05fce198caa8",
+          "exampleItem": "Elle était fatiguée parce qu’elle avait eu une journée difficile.",
+          "intent": "avait eu"
+        },
+        {
+          "id": "f637c4c0-c5fa-4dbc-a334-1632fb68d9dc",
+          "exampleItem": "Jusqu’à ce moment-là, je n’avais jamais eu l’occasion de discuter avec un Américain.",
+          "intent": "avais jamais eu"
+        },
+        {
+          "id": "092d5aba-727d-4475-8a53-9e1c68acd595",
+          "exampleItem": "Tu avais déjà eu ce problème avant de mettre à jour l’application ?",
+          "intent": "avais déjà eu"
+        }
+      ]
     }
   ]
 }

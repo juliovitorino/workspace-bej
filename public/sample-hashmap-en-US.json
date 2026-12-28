@@ -6,7 +6,7 @@
     "language": "en-US",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1476,
+    "totalIntentions": 1477,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -88504,6 +88504,51 @@
           "id": "faa39f4b-ade5-404a-a3ce-48f8fde2cead",
           "exampleItem": "To learn how to fix a motorcycle, you need to get your hands dirty.",
           "intent": "get your hands dirty"
+        }
+      ]
+    },
+    {
+      "id": "tinha-tido-7ef5b671-8526-45c2-b478-321d5c8f3301",
+      "intention": "Had had...",
+      "pattern": "subject + had had + complement",
+      "description": "Talk about something someone had or experienced before another point in the past. In ?had had,? the first ?had? is the auxiliary and the second is the past participle of ?have.?",
+      "category": "past-perfect",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "had had",
+        "had already had",
+        "had never had",
+        "past perfect"
+      ],
+      "validationPatterns": [
+        "\\bhad\\s+(?:(?:already|never)\\s+)?had\\b",
+        "\\bhad\\s+(?:you|he|she|they|we|I)\\s+(?:already\\s+)?had\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "past",
+        "past-perfect"
+      ],
+      "related": [
+        "tinha-participio"
+      ],
+      "structure": "Had had + complement",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "19459c1b-5a61-44ff-b5ee-05fce198caa8",
+          "exampleItem": "She was tired because she had had a difficult day.",
+          "intent": "had had"
+        },
+        {
+          "id": "f637c4c0-c5fa-4dbc-a334-1632fb68d9dc",
+          "exampleItem": "Until then, I had never had the opportunity to talk to an American.",
+          "intent": "had never had"
+        },
+        {
+          "id": "092d5aba-727d-4475-8a53-9e1c68acd595",
+          "exampleItem": "Had you already had this problem before updating the app?",
+          "intent": "Had you already had"
         }
       ]
     }

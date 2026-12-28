@@ -6,7 +6,7 @@
     "language": "es-ES",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1476,
+    "totalIntentions": 1477,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -64581,6 +64581,52 @@
         "(?<![\\p{L}\\p{N}_])se\\s+remangó(?![\\p{L}\\p{N}_])",
         "(?<![\\p{L}\\p{N}_])se\\s+remanga(?![\\p{L}\\p{N}_])",
         "(?<![\\p{L}\\p{N}_])remangarte(?![\\p{L}\\p{N}_])"
+      ]
+    },
+    {
+      "id": "tinha-tido-7ef5b671-8526-45c2-b478-321d5c8f3301",
+      "intention": "Había tenido...",
+      "pattern": "sujeto + había tenido + complemento",
+      "description": "Hablar de algo que alguien tuvo o experimentó antes de otro momento del pasado. En inglés, «had had» combina el auxiliar «had» con el participio de «have».",
+      "category": "past-perfect",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "había tenido",
+        "ya había tenido",
+        "nunca había tenido",
+        "pretérito pluscuamperfecto",
+        "had had"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])había\\s+tenido(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])habías\\s+tenido(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "pasado",
+        "pretérito-pluscuamperfecto"
+      ],
+      "related": [
+        "tinha-participio"
+      ],
+      "structure": "Había tenido + complemento",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "19459c1b-5a61-44ff-b5ee-05fce198caa8",
+          "exampleItem": "Estaba cansada porque había tenido un día difícil.",
+          "intent": "había tenido"
+        },
+        {
+          "id": "f637c4c0-c5fa-4dbc-a334-1632fb68d9dc",
+          "exampleItem": "Hasta ese momento, nunca había tenido la oportunidad de hablar con un estadounidense.",
+          "intent": "había tenido"
+        },
+        {
+          "id": "092d5aba-727d-4475-8a53-9e1c68acd595",
+          "exampleItem": "¿Ya habías tenido ese problema antes de actualizar la aplicación?",
+          "intent": "habías tenido"
+        }
       ]
     }
   ]
