@@ -777,6 +777,8 @@
     "yourBrowserDoesNotSupportSpeechPlayback": "Seu navegador não oferece reprodução de voz."
   },
   "hashmap": {
+    "showingResults": "Exibindo {{shown}} de {{count}} intenções",
+    "showMoreResults": "Mostrar mais {{count}}",
     "filterByLevel": "Filtrar pelo nível {{level}}",
     "filterByCategory": "Filtrar pela categoria {{category}}",
     "filterByTag": "Filtrar pela tag {{tag}}",

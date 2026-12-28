@@ -777,6 +777,8 @@
     "yourBrowserDoesNotSupportSpeechPlayback": "Your browser does not support speech playback."
   },
   "hashmap": {
+    "showingResults": "Showing {{shown}} of {{count}} intentions",
+    "showMoreResults": "Show {{count}} more",
     "filterByLevel": "Filter by level {{level}}",
     "filterByCategory": "Filter by category {{category}}",
     "filterByTag": "Filter by tag {{tag}}",
