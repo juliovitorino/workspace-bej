@@ -62,10 +62,7 @@ const menuItems: Array<{
     {
       id: "free-writing",
       label: "Escrita Livre",
-      icon: <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
-        <path d="m18 3 3 3-10 10-4 1 1-4zM16 5l3 3"/>
-      </svg>
+      icon: "✍️"
     },
     {
       id: "chunk-flashcards",
