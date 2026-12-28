@@ -208,6 +208,7 @@ export function BasicTraining({
   // those in-progress edits.
   const answerRef = useRef<HTMLTextAreaElement>(null);
   function setAnswerText(value: string) {
+    setPasteMessage("");
     if (answerRef.current) answerRef.current.value = value;
     setStudentText(value);
     setStudentTextSnapshot(value);
@@ -236,6 +237,7 @@ export function BasicTraining({
     target: "corrected" | "better";
     status: "copied" | "error";
   } | null>(null);
+  const [pasteMessage, setPasteMessage] = useState("");
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle");
   const [dictating, setDictating] = useState(false);
   const showDictationButton = !isMobileDevice();
@@ -511,6 +513,52 @@ export function BasicTraining({
     if ("speechSynthesis" in window) {
       cancelStudyAudio();
     }
+  }
+
+  function onAnswerEdited() {
+    setPasteMessage("");
+    setCopyStatus("idle");
+    setEvaluation(null);
+    setEvaluationCopyStatus(null);
+    setEvaluationError(null);
+    setGoogleTranslation(null);
+    setTranslationError(null);
+    setSpeechError(null);
+    setSpeaking(false);
+    setSpeakingExample(null);
+    setEvaluationSpeaking(null);
+    if ("speechSynthesis" in window) {
+      cancelStudyAudio();
+    }
+    recordStudyActivity();
+  }
+
+  async function handlePasteStudentText() {
+    const field = answerRef.current;
+    if (!field) return;
+    const { value, selectionStart, selectionEnd } = field;
+    let text: string;
+    try {
+      text = await navigator.clipboard.readText();
+    } catch {
+      if (answerRef.current !== field) return;
+      field.focus();
+      setPasteMessage("Acesso à área de transferência indisponível. Use Colar no campo de texto ou Ctrl+V.");
+      return;
+    }
+    if (answerRef.current !== field) return;
+    if (field.value !== value) {
+      setPasteMessage("O texto mudou durante a leitura. Toque em Colar novamente.");
+      return;
+    }
+    if (!text) {
+      setPasteMessage("Não há texto na área de transferência.");
+      return;
+    }
+    field.focus();
+    field.setRangeText(text.replace(/\r\n?/g, "\n"), selectionStart, selectionEnd, "end");
+    setAnswerText(field.value);
+    onAnswerEdited();
   }
 
   async function handleCopyStudentText() {
@@ -1042,6 +1090,7 @@ export function BasicTraining({
                 display: "flex",
                 alignItems: "center",
                 gap: "0.55rem",
+                flexWrap: "wrap",
                 marginBottom: "0.35rem"
               }}
             >
@@ -1189,6 +1238,25 @@ export function BasicTraining({
               <button
                 type="button"
                 className="secondary-button"
+                onClick={handlePasteStudentText}
+                title="Colar texto da área de transferência"
+                aria-label="Colar texto da área de transferência"
+                style={{
+                  width: "2.25rem", minWidth: "2.25rem", height: "2.25rem", minHeight: "2.25rem",
+                  padding: 0, borderRadius: "999px", display: "inline-flex",
+                  alignItems: "center", justifyContent: "center", flexShrink: 0
+                }}
+              >
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="8" y="2" width="8" height="5" rx="2" />
+                  <path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M8 12h8M8 16h5" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                className="secondary-button"
                 onClick={handleOpenGoogleTranslate}
                 disabled={!studentText.trim()}
                 title={t("basicTraining.openInGoogleTranslateTargetlanguageSourcelanguage", { targetLanguage: (languageName), sourceLanguage: (sourceLanguageName) })}
@@ -1262,23 +1330,10 @@ export function BasicTraining({
                 setStudentText(event.target.value);
                 const snapshot = completedInput(event.target.value, event.target.selectionStart, event.nativeEvent as InputEvent);
                 if (snapshot !== undefined) setStudentTextSnapshot(snapshot);
-                setCopyStatus("idle");
-                setEvaluation(null);
-    setEvaluationCopyStatus(null);
-                setEvaluationError(null);
-                setGoogleTranslation(null);
-                setTranslationError(null);
-                setSpeechError(null);
-                setSpeaking(false);
-                setSpeakingExample(null);
-                setEvaluationSpeaking(null);
-
-                if ("speechSynthesis" in window) {
-                  cancelStudyAudio();
-                }
-                recordStudyActivity();
+                onAnswerEdited();
               }}
             />
+            {pasteMessage && <small role="status">{pasteMessage}</small>}
             {language === "en-US" && <FrameworkAnalysis catalog={catalog} authorMode={isAuthorMode()} text={studentTextSnapshot} intention={intention} framework="Auto" />}
 
             {!freeWriting && intentionValidation.status !== "empty" && (
