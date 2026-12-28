@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 const SIDEBAR_COLLAPSED_KEY = "bej-sidebar-collapsed";
 import type { ThemePreference } from "../theme";
-export type AppView = "settings" | "study-dashboard" | "extra-activities" | "personal-flashcards" | "memory-flashcards" | "daily-phrases" | "hashmap" | "exercises" | "speaking-game" | "would-you-rather" | "chunk-flashcards" | "favorite-chunks" | "interpretation" | "shadowing" | "youtube-shadowing" | "youtube-listening" | "small-talk" | "brain-learning" | "donation" | "video-studio" | "recording-studio";
+export type AppView = "settings" | "study-dashboard" | "extra-activities" | "personal-flashcards" | "memory-flashcards" | "daily-phrases" | "hashmap" | "exercises" | "free-writing" | "speaking-game" | "would-you-rather" | "chunk-flashcards" | "favorite-chunks" | "interpretation" | "shadowing" | "youtube-shadowing" | "youtube-listening" | "small-talk" | "brain-learning" | "donation" | "video-studio" | "recording-studio";
 interface SidebarProps {
   theme: ThemePreference;
   onThemeChange: (theme: ThemePreference) => void;
@@ -36,7 +36,7 @@ export function Sidebar({
 const menuItems: Array<{
   id: AppView;
   label: string;
-  icon: string;
+  icon: string | React.ReactElement;
 }> = [
     { id: "study-dashboard", label: t("study.title"), icon: "\u{1F4CA}" },
     { id: "extra-activities", label: t("extras.title"), icon: "\u{23F1}" },
@@ -52,12 +52,20 @@ const menuItems: Array<{
       label: t("common.shadowing"),
       icon: "🎧" 
     },
-    { id: "youtube-shadowing", label: "YouTube Shadowing", icon: "/images/youtube-video.png" },
-     { id: "youtube-listening", label: "YouTube Listening", icon: "/images/youtube-video.png" },
+    { id: "youtube-shadowing", label: "YouTube Shadowing", icon: <img src="/images/youtube-video.png" alt="" width="24" height="24" style={{ objectFit: "contain" }} /> },
+     { id: "youtube-listening", label: "YouTube Listening", icon: <img src="/images/youtube-video.png" alt="" width="24" height="24" style={{ objectFit: "contain" }} /> },
     {
       id: "exercises",
       label: t("common.exercises"),
       icon: "✏️"
+    },
+    {
+      id: "free-writing",
+      label: "Escrita Livre",
+      icon: <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
+        <path d="m18 3 3 3-10 10-4 1 1-4zM16 5l3 3"/>
+      </svg>
     },
     {
       id: "chunk-flashcards",
@@ -163,7 +171,7 @@ const menuItems: Array<{
               aria-label={item.label}
               title={collapsed ? item.label : undefined}
             >
-              <span className="sidebar-menu-icon" aria-hidden="true">{(item.id === "youtube-shadowing" || item.id === "youtube-listening") ? <img src={item.icon} alt="" width="24" height="24" style={{ objectFit: "contain" }} /> : item.icon}</span>
+              <span className="sidebar-menu-icon" aria-hidden="true">{item.icon}</span>
               <span className="sidebar-menu-label">{item.label}</span>
             </button>
           );
