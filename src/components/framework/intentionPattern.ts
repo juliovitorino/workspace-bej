@@ -376,6 +376,7 @@ const structuralLabels = new Set([
 function structuralTokens(parts: Part[]) {
   const roles = new Map<Part, string>();
   for (const block of fullBlocks(parts)) {
+    if (block.source.role === "Sentence modifier") continue;
     if (block.label !== "Ø" && block.text !== "Ø" && block.status !== "unknown")
       roles.set(block.source, block.label);
   }
