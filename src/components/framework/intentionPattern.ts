@@ -381,6 +381,7 @@ const structuralLabels = new Set([
   "[even]",
   "[frequency]",
   "[frequency_habit]",
+  "[adverb_addition]",
   "[frequency_window]",
   "[frequency_emphasis]",
 ]);
@@ -394,12 +395,35 @@ function structuralTokens(parts: Part[]) {
   return parts.flatMap((part) => words(part.text).map(() => roles.get(part)));
 }
 
+// Only protect positively identified operator chains. A literal lexical
+// "have" (e.g. have a car) or an ordinary active chunk remains eligible.
+// Normalized word coordinates also cover one-token contractions.
+function perfectOperatorWords(parts: Part[], boundaries: number[]) {
+  const offsets = [0];
+  for (const p of parts) offsets.push(offsets.at(-1)! + words(p.text).length);
+  const protectedWords = new Set<number>();
+  for (let i = 0; i < parts.length; i++) {
+    if (parts[i].role !== "Modal") continue;
+    let j = i + 1;
+    while (/^(?:Negation|Adverb)$/.test(parts[j]?.role ?? "")) j++;
+    if (parts[j]?.role !== "Auxiliary" || parts[j].text.toLowerCase() !== "have") continue;
+    let k = j + 1;
+    while (/^(?:Negation|Adverb)$/.test(parts[k]?.role ?? "")) k++;
+    if (parts[k]?.role !== "Past participle") continue;
+    for (let w = 0; w + 1 < boundaries.length; w++)
+      if (boundaries[w] < offsets[j + 1] && boundaries[w + 1] > offsets[i])
+        protectedWords.add(w);
+  }
+  return protectedWords;
+}
+
 function fillCatalogSpans(
   input: string[],
   spans: Span[],
   catalog: readonly MentalIntention[],
   current: MentalIntention,
   roles: ReturnType<typeof structuralTokens>,
+  protectedWords: ReadonlySet<number>,
 ) {
   const root = catalogIndex(catalog);
   const taken = new Set<number>();
@@ -416,6 +440,7 @@ function fillCatalogSpans(
       node = node.children.get(input[i]);
       if (!node) break;
       if (!node.owners) continue;
+      if (input.slice(start, i + 1).some((_, k) => protectedWords.has(start + k))) continue;
       if (start === i && roles[start]) continue;
       if (
         start !== i &&
@@ -493,6 +518,7 @@ function applyChunks(
     // Project structural roles back onto each original word. A contracted
     // operator may occupy more than one grammatical slot.
     const expandedRoles = structuralTokens(analysis.parts);
+    const protectedWords = perfectOperatorWords(analysis.parts, boundaries);
     const structural = input.map((_, i) => {
       const labels = expandedRoles.slice(boundaries[i], boundaries[i + 1]);
       if (labels.every(l => l === labels[0])) return labels[0];
@@ -533,6 +559,9 @@ function applyChunks(
       }
       if (!length) continue;
       const end = start + length;
+      // Even an active entry that consists only of modal-perfect operators
+      // must not hide their grammar. Lexical chunks can still be practiced.
+      if (input.slice(start, end).every((_, k) => protectedWords.has(start + k))) continue;
       // Keep a complete perfect auxiliary chain visible even in its own
       // exercise. The catalog rule still validates the target independently.
       if (length > 1 && input[end - 1] === "been") {
@@ -556,7 +585,7 @@ function applyChunks(
       start = end - 1;
     }
     if (catalog?.length)
-      fillCatalogSpans(input, spans, catalog, intention, structural);
+      fillCatalogSpans(input, spans, catalog, intention, structural, protectedWords);
     if (!spans.length) return analysis;
     const slice = (a: number, b: number) =>
       sentence.slice(

@@ -14,6 +14,7 @@ export type Part = {
   status: Status;
   note?: string;
   slot?: AdverbSlot;
+  clauseStart?: "embedded";
   chunkOrigins?: { id: string; title: string; active: boolean }[];
 };
 const words = (list: string) => new Set(list.split(" "));
@@ -39,6 +40,7 @@ const adverbGroups = {
   adverb_degree: words(
     "very extremely incredibly almost nearly quite too rather completely totally deeply particularly especially barely hardly",
   ),
+  adverb_addition: words("also additionally furthermore moreover likewise"),
   adverb_manner: words(
     "carefully quickly slowly easily quietly deliberately politely calmly patiently happily successfully",
   ),
@@ -50,6 +52,7 @@ const adverbLabels: Record<AdverbSlot, string> = {
   adverb_emphasis: "Emphasis",
   adverb_degree: "Degree",
   adverb_manner: "Manner",
+  adverb_addition: "Addition",
 };
 function adverbSlot(word: string, next?: string): AdverbSlot | undefined {
   if (
@@ -310,6 +313,12 @@ function advancedStructure(sentence: string): string | undefined {
 
 type ClauseResult = { parts: Part[]; kind: string; tense: string };
 const relativeSubjects = words("i you he she it we they");
+const contentVerbs = words(
+  "know think believe say hope guess assume realize expect remember understand hear see notice imagine suspect mean agree doubt admit explain report promise suggest tell like",
+);
+const legacyCopulaVerbs = words("know think believe say");
+const reportingVerbs = words("say tell report explain");
+const nominalDeterminers = words("that this these those the a an my your our their his her");
 const relativeMarkers = words("that which whom");
 const purposeVerbs = words(
   "pause stop go come leave wait travel run walk return",
@@ -902,6 +911,8 @@ function retryReason(
   )
     return "Oração de grau com how";
   if (first.parts.some(p => p.role === "Vocative")) return "Vocativo";
+  if (first.parts.some(p => p.clauseStart === "embedded"))
+    return "Oração subordinada substantiva";
   const structure = advancedStructure(sentence);
   if (structure) return structure;
   if (first.parts.some((p) => p.status === "error" || p.status === "hint"))
@@ -1129,6 +1140,14 @@ function clause(
   }
   let contentClause = false;
   const tenses = new Set<string>();
+  const tenseSequence: string[] = [];
+  const recordTense = (value: string) => {
+    tenses.add(value);
+    tenseSequence.push(value);
+  };
+  let embeddedMatrixNegative: boolean | undefined;
+  let pendingEmbeddedSubject = false;
+  let matrixCoordinated = false;
   let i = 0,
     subject = "",
     finite = "",
@@ -1156,6 +1175,77 @@ function clause(
     parts.push({ text: "…", role: "Continuation", status: "pending", note });
   const isSubject = (s: string) => subjects.has(s?.split("'")[0]);
   const lastOpen = () => i === w.length - 1 && !/[.!?]\s*$/.test(sentence);
+  // A complement clause needs independent finite-predicate evidence. The
+  // noun phrase itself is not enough (e.g. "I know Jane" / "I know that book").
+  function embeddedSubject(start: number) {
+    if (start >= w.length || w[start] === ",") return;
+    let length = 1;
+    let nominalSubject: NominalSubject | undefined;
+    const predicateAt = (from: number) => {
+      let k = from;
+      while (k < w.length && adverbSlot(w[k], w[k + 1])) k++;
+      return k;
+    };
+    // Expand previously grouped subjects in a temporary suffix only.
+    // This keeps "John and Mary" intact even when Mary was already found
+    // by the outer subject resolver after "and".
+    let end = Math.min(start + 18, w.length);
+    for (let k = start + 1; k < end; k++) {
+      if (w[k] === ",") { end = k; break; }
+    }
+    const tail: string[] = [];
+    const offsets = [0];
+    for (const phrase of tokens.slice(start, end)) {
+      tail.push(...phrase.split(/\s+/));
+      offsets.push(tail.length);
+    }
+    const tagged = classifyTerms(tail.join(" ")).filter(t => t.text.trim());
+    const has = (offset: number, tag: string) => tagged[offset]?.tags.includes(tag);
+    const canBeDeterminer = nominalDeterminers.has(w[start]);
+    const nextRow = resolveVerb(w[start + 1]);
+    const demonstrativeFinite = /^(?:that|this)$/.test(w[start]) &&
+      !!nextRow && nextRow[1] === w[start + 1] && nextRow[0] !== w[start + 1] &&
+      (start + 2 === w.length || w[start + 2] === "," || connector.has(w[start + 2]));
+    const determinerNoun = canBeDeterminer && !demonstrativeFinite &&
+      (has(offsets[1], "Noun") || has(offsets[1], "Adjective")) &&
+      !has(offsets[1], "Pronoun") && !has(offsets[1], "Verb");
+    const pronoun = isSubject(w[start]) && !determinerNoun;
+    let predicate = predicateAt(start + 1);
+    if (!pronoun || (!auxiliary(w[predicate]) &&
+        (!resolveVerb(w[predicate]) || (!has(offsets[predicate - start], "Verb") && !demonstrativeFinite)))) {
+      const n = resolveSubjects(tail, tagged).find(n => n.start === 0);
+      if (!n) return;
+      length = offsets.indexOf(n.length);
+      if (length < 1) return;
+      nominalSubject = { ...n, length };
+      predicate = predicateAt(start + length);
+    }
+    const word = w[predicate];
+    if (!word || connector.has(word)) return;
+    if (!auxiliary(word)) {
+      const row = resolveVerb(word);
+      if (!row || (!row.includes(word) && !nlp(word).has("#Verb"))) return;
+      // A participle/gerund alone is not a finite predicate.
+      if (word === row[4] && word !== row[0]) return;
+      if (word === row[3] && word !== row[2] && word !== row[0]) return;
+      if (!has(offsets[predicate - start], "Verb") && !demonstrativeFinite) return;
+    }
+    return { start, length, predicate, nominalSubject };
+  }
+  function contentBoundary(start: number) {
+    const implicit = embeddedSubject(start);
+    if (w[start] === "that") {
+      const explicit = embeddedSubject(start + 1);
+      // "that decision was..." begins with a demonstrative determiner.
+      // "that Jane was..." or "that she was..." begins with a conjunction.
+      if (explicit && (!implicit || implicit.length === 1 ||
+          isSubject(w[start + 1]) || nominalDeterminers.has(w[start + 1]) ||
+          explicit.nominalSubject?.plural ||
+          nlp(tokens[start + 1] ?? "").has("#ProperNoun")))
+        return { ...explicit, explicit: true };
+    }
+    return implicit && { ...implicit, explicit: false };
+  }
   const readAdverbs = () => {
     while (i < w.length) {
       const word = w[i];
@@ -1264,6 +1354,9 @@ function clause(
       connector.has(w[i]) ||
       (full && w[i] === "that" && isSubject(w[i + 1]))
     ) {
+      if (/^(?:and|but|or|so)$/.test(w[i]) &&
+          (embeddedMatrixNegative === undefined || w[i - 1] === ","))
+        matrixCoordinated = true;
       add(w[i] === "that" ? "Reported speech" : "Connector");
       complete = false;
       if (i === w.length) pending("Aguardando a próxima oração.");
@@ -1302,6 +1395,11 @@ function clause(
           !aux || suffix === "d" ? "unknown" : "valid",
         );
       } else add("Subject");
+      if (pendingEmbeddedSubject) {
+        const part = parts.at(-1)!;
+        part.clauseStart = "embedded";
+        pendingEmbeddedSubject = false;
+      }
     } else if (i < w.length && (forms.get(w[i])?.[0] === w[i] ||
       (i === 0 && resolveVerb(w[i])?.[0] === w[i]))) imperative = true;
     else {
@@ -1450,7 +1548,7 @@ function clause(
       add("Continuation", "pending");
       continue;
     }
-    tenses.add(tense);
+    recordTense(tense);
     complete = true;
     // In "tell someone something" the recipient belongs to the matrix
     // predicate, even when a separate content clause follows it.
@@ -1467,6 +1565,36 @@ function clause(
       complete = false;
       continue;
     }
+    // Finite content clauses can follow a matrix verb with or without
+    // "that": "I think Jane would have liked that". Re-enter the ordinary
+    // clause parser so auxiliary order, agreement and morphology are shared.
+    const boundary = need !== "complement" && contentVerbs.has(row?.[0] ?? "") &&
+      (row?.[0] !== "tell" || recipient || be.has(aux)) ? contentBoundary(i) : undefined;
+    if (boundary) {
+      const head = w[boundary.start];
+      const simpleCopula = ["am", "is", "are", "was", "were"].includes(w[boundary.predicate]);
+      // Preserve the established specialized copula analysis (including
+      // demonstrative subject labels and pending complements).
+      const legacy = legacyCopulaVerbs.has(row?.[0] ?? "") && simpleCopula &&
+        boundary.predicate === boundary.start + boundary.length &&
+        ((boundary.length === 1 && isSubject(head)) ||
+          (boundary.length > 1 && nominalDeterminers.has(head)));
+      if (!legacy) {
+        embeddedMatrixNegative ??= negative;
+        contentClause = true;
+        if (boundary.explicit) add(reportingVerbs.has(row?.[0] ?? "") ? "Reported speech" : "Subordinating conjunction");
+        const n = boundary.nominalSubject;
+        if (n) {
+          const phrase = tokens.slice(i, i + n.length).join(" ");
+          heads.set(phrase, n.head);
+          tokens.splice(i, n.length, phrase);
+          w.splice(i, n.length, n.plural ? "they" : "it");
+        }
+        pendingEmbeddedSubject = true;
+        complete = false;
+        continue;
+      }
+    }
     // Embedded degree clause: how + adjective + subject + linking verb.
     if (
       full &&
@@ -1480,7 +1608,7 @@ function clause(
       add("Subject");
       const copula = w[i],
         expected = agree(copula, embeddedSubject);
-      tenses.add(
+      recordTense(
         ["was", "were"].includes(copula) ? "Past Simple" : "Present Simple",
       );
       add(
@@ -1529,7 +1657,7 @@ function clause(
       );
       if (tail) {
         parts.push(...tail.parts);
-        if (tail.tense) tenses.add(tail.tense);
+        if (tail.tense) recordTense(tail.tense);
         break;
       }
     }
@@ -1595,7 +1723,7 @@ function clause(
             ? undefined
             : "Concordância com o sujeito → " + expected,
         );
-        tenses.add(
+        recordTense(
           ["was", "were"].includes(form) ? "Past Simple" : "Present Simple",
         );
         if (w[i] === "not") add("Negation");
@@ -1624,7 +1752,7 @@ function clause(
     }
     while (i < w.length && w[i] !== ",") {
       if (
-        (connector.has(w[i]) || (full && w[i] === "that")) &&
+        connector.has(w[i]) &&
         (isSubject(w[i + 1]) || i + 1 === w.length)
       )
         break;
@@ -1652,8 +1780,7 @@ function clause(
         w[end] !== "," &&
         !(end === w.length - 1 && adverbSlot(w[end])) &&
         !prep.has(w[end]) &&
-        !connector.has(w[end]) &&
-        !(full && w[end] === "that")
+        !connector.has(w[end])
       )
         end++;
       const unfinished = isPrep && end === start + 1;
@@ -1674,7 +1801,7 @@ function clause(
           ? "Prepositional phrase"
           : be.has(aux) && need === "complement"
             ? "Complement"
-            : recipient && start === reportedStart ? "Direct object" : "Object / complement",
+            : (recipient && start === reportedStart) || (w[start] === "that" && end === start + 1) ? "Direct object" : "Object / complement",
         unfinished ? "pending" : uncertain ? "unknown" : "valid",
         unfinished ? "Aguardando complemento." : undefined,
         end - start,
@@ -1689,10 +1816,14 @@ function clause(
         : negative
           ? "Negative sentence"
           : "Affirmative sentence";
+  const embedded = embeddedMatrixNegative !== undefined;
+  const sentenceKind = embedded && !question && !sentence.trim().endsWith("?")
+    ? matrixCoordinated ? "Compound-complex sentence" : embeddedMatrixNegative ? "Complex negative sentence" : "Complex affirmative sentence"
+    : contentClause ? "Complex " + kind.toLowerCase() : kind;
   return {
     parts,
-    kind: contentClause ? "Complex " + kind.toLowerCase() : kind,
-    tense: complete ? [...tenses].join(" · ") : "",
+    kind: sentenceKind,
+    tense: complete ? (embedded ? tenseSequence : [...tenses]).join(" · ") : "",
   };
 }
 
@@ -1724,6 +1855,7 @@ export const fullSlots = [
   "[being]",
   "[going to]",
   ...Object.values(frequencies),
+  "[adverb_addition]",
   "[been]",
   baseBlock,
   '[verb infinitive + "s"]',
@@ -1870,6 +2002,7 @@ export function fullBlocks(parts: Part[]): FullBlock[] {
       emit("[going to]");
     } else if (word === "even" && parts[i - 1]?.role === "Negation")
       emit("[even]");
+    else if (p.slot === "adverb_addition") emit("[adverb_addition]");
     else if (
       p.slot &&
       !subject &&
