@@ -6,7 +6,7 @@
     "language": "pt-BR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1478,
+    "totalIntentions": 1482,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -63574,26 +63574,35 @@
     },
     {
       "id": "nao-me-diga-5209558d-20cb-4715-8cfd-bc06431dde7f",
-      "intention": "Não me diga!",
-      "pattern": "«Não me diga!»",
-      "description": "Reagir com surpresa genuína a uma notícia. Equivalente em inglês americano: “No kidding”.",
+      "intention": "Não me diga! / É óbvio / Nem me fale",
+      "pattern": "«Não me diga!» / «É óbvio» / «Nem me fale»",
+      "description": "Reagir com surpresa genuína a uma notícia. Equivalente em inglês americano: “No kidding”. Também pode expressar ironia diante de algo evidente (“É óbvio!”) ou concordância enfática com uma observação (“Nem me fale!”). O tom de voz e o contexto distinguem a surpresa genuína da resposta sarcástica ou de concordância.",
       "category": "chunk",
       "allowLanguageChunkPractice": true,
       "searchTerms": [
         "não me diga",
-        "surpresa"
+        "surpresa",
+        "no kidding",
+        "sarcasmo",
+        "concordância enfática",
+        "é óbvio",
+        "nem me fale"
       ],
       "validationPatterns": [
-        "(?<![\\p{L}\\p{N}_])Não\\s+me\\s+diga(?![\\p{L}\\p{N}_])"
+        "(?<![\\p{L}\\p{N}_])Não\\s+me\\s+diga(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])É\\s+óbvio(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))",
+        "(?<![\\p{L}\\p{N}_])Nem\\s+me\\s+fale(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))"
       ],
       "tags": [
         "bloco-de-linguagem",
         "pronto-para-uso",
         "inglês-falado",
-        "surpresa"
+        "surpresa",
+        "sarcasmo",
+        "concordância"
       ],
       "related": [],
-      "structure": "Não me diga!",
+      "structure": "Não me diga! / É óbvio / Nem me fale",
       "level": "B1",
       "examples": [
         {
@@ -63610,6 +63619,26 @@
           "id": "00fb3907-8b1f-46c9-8823-6993e115f2fd",
           "exampleItem": "Não me diga! Eu não fazia ideia.",
           "intent": "Não me diga"
+        },
+        {
+          "id": "355f583d-b838-4229-9d3b-731f3099a771",
+          "exampleItem": "— Se você não dormir direito, vai ficar cansado. — Não me diga! (em tom irônico)",
+          "intent": "Não me diga"
+        },
+        {
+          "id": "f58e5e0f-db15-483a-bf92-c4b708616204",
+          "exampleItem": "— Se não carregar o celular, a bateria vai acabar. — É óbvio!",
+          "intent": "É óbvio"
+        },
+        {
+          "id": "511bb9ed-6571-42a4-800a-70700da1ac8e",
+          "exampleItem": "— O trânsito está cada vez pior. — Nem me fale!",
+          "intent": "Nem me fale"
+        },
+        {
+          "id": "962a3980-d48b-4333-9353-1617a57373b8",
+          "exampleItem": "— Aprender a falar outro idioma exige muita prática. — Nem me fale!",
+          "intent": "Nem me fale"
         }
       ]
     },
@@ -63738,26 +63767,34 @@
     },
     {
       "id": "pode-apostar-f4378b91-8c63-44b4-a37d-7154a88e0705",
-      "intention": "Pode apostar!",
-      "pattern": "«Pode apostar!»",
-      "description": "Responder afirmativamente com entusiasmo. Equivalente em inglês americano: “You bet”.",
+      "intention": "Pode apostar! / De nada / Disponha",
+      "pattern": "«Pode apostar!» / «De nada» / «Disponha»",
+      "description": "Responder afirmativamente com entusiasmo. Equivalente em inglês americano: “You bet”. Também responde informalmente a um agradecimento, especialmente nos Estados Unidos, com o sentido de “De nada!” ou “Disponha!”. Nesse caso, não é uma aposta nem uma afirmação literal; é uma resposta cordial a quem agradeceu.",
       "category": "chunk",
       "allowLanguageChunkPractice": true,
       "searchTerms": [
         "pode apostar",
-        "confirmação"
+        "confirmação",
+        "you bet",
+        "responder agradecimento",
+        "de nada",
+        "disponha"
       ],
       "validationPatterns": [
-        "(?<![\\p{L}\\p{N}_])Pode\\s+apostar(?![\\p{L}\\p{N}_])"
+        "(?<![\\p{L}\\p{N}_])Pode\\s+apostar(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])De\\s+nada(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))",
+        "(?<![\\p{L}\\p{N}_])Disponha(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))"
       ],
       "tags": [
         "bloco-de-linguagem",
         "pronto-para-uso",
         "inglês-falado",
-        "confirmacao"
+        "confirmacao",
+        "agradecimento",
+        "cortesia"
       ],
       "related": [],
-      "structure": "Pode apostar!",
+      "structure": "Pode apostar! / De nada / Disponha",
       "level": "B1",
       "examples": [
         {
@@ -63774,6 +63811,21 @@
           "id": "160dc050-bf6c-45fb-a5a8-7e515a4e08b3",
           "exampleItem": "Pode apostar! Eu faria tudo de novo.",
           "intent": "Pode apostar"
+        },
+        {
+          "id": "a1c75b77-6a13-449f-8f11-55dceec321f3",
+          "exampleItem": "— Obrigado por me ajudar com o código. — De nada!",
+          "intent": "De nada"
+        },
+        {
+          "id": "2a729a5f-0141-4c8e-aede-f28c983a5e73",
+          "exampleItem": "— Valeu por guardar um lugar para mim. — Disponha!",
+          "intent": "Disponha"
+        },
+        {
+          "id": "1cd6e40d-2d3a-4cec-a6ed-b5c4d033642a",
+          "exampleItem": "— Obrigado por me dar uma carona. — De nada!",
+          "intent": "De nada"
         }
       ]
     },
@@ -64756,6 +64808,266 @@
           "id": "663bea9d-aec8-4cc2-9974-e042d58be07a",
           "exampleItem": "Eu estava tão cansado que adormeci, e a próxima coisa de que me lembro é de ter ouvido o despertador.",
           "intent": "a próxima coisa de que me lembro"
+        }
+      ]
+    },
+    {
+      "id": "sem-chance-fat-chance-885f8aa0-7b17-4836-bc5a-5b079a7e4314",
+      "intention": "Sem chance! / Até parece! (descrença sarcástica)",
+      "pattern": "«Sem chance» / «Até parece» / «Nem sonhando» + contexto (quando necessário)",
+      "description": "Expressar que algo é extremamente improvável, geralmente com ironia ou sarcasmo. Em inglês americano, “Fat chance!” é uma resposta curta que significa exatamente o contrário de ter uma grande chance. Ao contrário de “No way, no how”, que pode expressar uma recusa pessoal, o foco aqui é a descrença de que algo vá realmente acontecer.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "sem chance",
+        "até parece",
+        "nem sonhando",
+        "fat chance",
+        "probabilidade quase nula",
+        "descrença sarcástica"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Sem\\s+chance(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))",
+        "(?<![\\p{L}\\p{N}_])Até\\s+parece(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))",
+        "(?<![\\p{L}\\p{N}_])Nem\\s+sonhando(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "sarcasmo",
+        "improbabilidade"
+      ],
+      "related": [
+        "no-way-no-how"
+      ],
+      "structure": "Sem chance / Até parece / Nem sonhando",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "d9a09422-7214-4bda-8630-febbd8245139",
+          "exampleItem": "— Você acha que ele vai pedir desculpas? — Sem chance!",
+          "intent": "Sem chance"
+        },
+        {
+          "id": "e94c5b6b-298f-4895-a702-6406e0a9f948",
+          "exampleItem": "— Será que vão reduzir o preço amanhã? — Até parece!",
+          "intent": "Até parece"
+        },
+        {
+          "id": "9b8bdf92-c0fa-4a88-b649-24dc34393edb",
+          "exampleItem": "— Você acredita que ele vai chegar no horário? — Nem sonhando!",
+          "intent": "Nem sonhando"
+        },
+        {
+          "id": "8e8c0aa1-9e58-44ff-950b-c8d418afdd07",
+          "exampleItem": "— Será que a reunião vai terminar em cinco minutos? — Sem chance!",
+          "intent": "Sem chance"
+        },
+        {
+          "id": "904b4889-d895-47c9-ac26-aa0f9c5ca252",
+          "exampleItem": "— Ele disse que vai devolver o dinheiro hoje. — Até parece!",
+          "intent": "Até parece"
+        },
+        {
+          "id": "2c429cb1-c064-4ccf-bb35-a1fb17f2e9c1",
+          "exampleItem": "— Acha que conseguiremos uma mesa sem reserva hoje? — Sem chance!",
+          "intent": "Sem chance"
+        }
+      ]
+    },
+    {
+      "id": "ja-estive-nessa-been-there-931c09fe-6571-4fbc-a729-bdd17776e3a9",
+      "intention": "Já estive nessa / Já passei por isso também (reação de empatia)",
+      "pattern": "«Já estive nessa» / «Já passei por isso também» + contexto (quando necessário)",
+      "description": "Reconhecer rapidamente uma experiência semelhante à relatada por alguém. Em inglês americano, “Been there.” é a forma elíptica de “I've been there.” e funciona como resposta curta de empatia ou identificação. Aqui se refere à experiência vivida, não a ter visitado um lugar; distingue-se do relato mais explícito “I've been through this before”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "já estive nessa",
+        "já passei por isso também",
+        "been there",
+        "I've been there",
+        "empatia"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Já\\s+estive\\s+nessa(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))",
+        "(?<![\\p{L}\\p{N}_])Já\\s+passei\\s+por\\s+isso\\s+também(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "empatia",
+        "experiência"
+      ],
+      "related": [
+        "cf8c52bf-7d2a-46ac-ace6-21ba9388a6cc",
+        "i-can-relate-48f3c108-d228-402b-8a7f-74ded451b315"
+      ],
+      "structure": "Já estive nessa / Já passei por isso também",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "83fe929c-1de3-444e-a242-243df2fba288",
+          "exampleItem": "— Fiquei travado quando tentei falar inglês. — Já estive nessa!",
+          "intent": "Já estive nessa"
+        },
+        {
+          "id": "d16345e9-51a1-44b3-ac2d-c75feba74d72",
+          "exampleItem": "— Perdi horas tentando encontrar um erro no código. — Já passei por isso também.",
+          "intent": "Já passei por isso também"
+        },
+        {
+          "id": "017b36ae-853a-4368-82ce-dfb0914a4205",
+          "exampleItem": "— Fiquei nervoso no meu primeiro dia de trabalho. — Já estive nessa.",
+          "intent": "Já estive nessa"
+        },
+        {
+          "id": "cf284047-dc77-4bb8-a55f-45a2e08584be",
+          "exampleItem": "— Esqueci o que ia dizer no meio da apresentação. — Já passei por isso também.",
+          "intent": "Já passei por isso também"
+        },
+        {
+          "id": "757f001f-65c5-4c05-84dc-73883c74db8a",
+          "exampleItem": "— Comecei a estudar e senti que não estava progredindo. — Já estive nessa.",
+          "intent": "Já estive nessa"
+        },
+        {
+          "id": "20711ac9-b94a-42df-9756-59dcb3528248",
+          "exampleItem": "— Saí de casa e só percebi depois que tinha esquecido as chaves. — Já passei por isso também!",
+          "intent": "Já passei por isso também"
+        }
+      ]
+    },
+    {
+      "id": "justo-fair-enough-7905711d-1255-4ef9-8f16-216c76d349bc",
+      "intention": "Justo. / É compreensível. (aceitar uma explicação)",
+      "pattern": "«Justo» / «É compreensível» / «Tudo bem, faz sentido» + contexto (quando necessário)",
+      "description": "Aceitar a explicação, decisão ou argumento de alguém como razoável, mesmo sem necessariamente concordar com tudo. Em inglês americano, “Fair enough.” é uma resposta curta e natural. Não é uma tradução literal de justiça, mas um reconhecimento de que a posição do interlocutor é válida.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "justo",
+        "é compreensível",
+        "tudo bem, faz sentido",
+        "fair enough",
+        "aceitação de justificativa"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Justo(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))",
+        "(?<![\\p{L}\\p{N}_])É\\s+compreensível(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))",
+        "(?<![\\p{L}\\p{N}_])Tudo\\s+bem,\\s+faz\\s+sentido(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "aceitação",
+        "compreensão"
+      ],
+      "related": [
+        "estruturas-de-reacao"
+      ],
+      "structure": "Justo / É compreensível / Tudo bem, faz sentido",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "c5307bc5-62a6-42f8-81d1-40674ac19e04",
+          "exampleItem": "— Prefiro conversar amanhã porque estou cansado. — Justo.",
+          "intent": "Justo"
+        },
+        {
+          "id": "1f42ec12-a3c4-4f68-85e5-c1439e519b5e",
+          "exampleItem": "— Não consegui terminar a tarefa porque o sistema caiu. — É compreensível.",
+          "intent": "É compreensível"
+        },
+        {
+          "id": "7d664628-3052-4b87-9a0c-49dc8a7253ee",
+          "exampleItem": "— Não quero decidir agora sem revisar os dados. — Tudo bem, faz sentido.",
+          "intent": "Tudo bem, faz sentido"
+        },
+        {
+          "id": "27d0d053-8328-45d7-aade-5f1eadc5a445",
+          "exampleItem": "— Vou de ônibus porque estacionar lá é complicado. — Justo.",
+          "intent": "Justo"
+        },
+        {
+          "id": "d8febc9b-6d4b-4bbc-8ed7-4a9edaef6166",
+          "exampleItem": "— Não quero sair hoje; preciso descansar. — É compreensível.",
+          "intent": "É compreensível"
+        },
+        {
+          "id": "c923596d-979f-489f-ad0d-f3033c28e563",
+          "exampleItem": "— Prefiro esperar até ter certeza antes de comprar. — Justo.",
+          "intent": "Justo"
+        }
+      ]
+    },
+    {
+      "id": "nao-faco-ideia-i-have-no-idea-68c5da91-4f4d-4683-ba2e-c90d84678934",
+      "intention": "Não faço ideia. / Não tenho a menor ideia. (resposta independente)",
+      "pattern": "«Não faço ideia» / «Não tenho a menor ideia» / «Não tenho ideia» + contexto (quando necessário)",
+      "description": "Expressar que não se sabe a resposta, sem acrescentar uma oração interrogativa. Em inglês americano, “I have no idea.” ou, informalmente, “No idea.” funcionam como respostas independentes. Distingue-se dos padrões “I have no idea what/where/how...” que exigem complemento.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "não faço ideia",
+        "não tenho a menor ideia",
+        "não tenho ideia",
+        "I have no idea",
+        "no idea",
+        "resposta curta"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Não\\s+faço\\s+ideia(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))",
+        "(?<![\\p{L}\\p{N}_])Não\\s+tenho\\s+a\\s+menor\\s+ideia(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))",
+        "(?<![\\p{L}\\p{N}_])Não\\s+tenho\\s+ideia(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "incerteza",
+        "resposta-curta"
+      ],
+      "related": [
+        "nao-faco-ideia-do-que",
+        "nao-faco-ideia-de-onde",
+        "sei-la-19cd2fae-e008-4f8e-8044-4d42697d2943"
+      ],
+      "structure": "Não faço ideia / Não tenho a menor ideia / Não tenho ideia",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "73102f86-36a6-47c6-97da-4a1ccc93c279",
+          "exampleItem": "— Onde está o Carlos? — Não faço ideia.",
+          "intent": "Não faço ideia"
+        },
+        {
+          "id": "c2bbb524-fba6-4baf-a93f-c7d45c179d30",
+          "exampleItem": "— Você sabe por que o servidor parou? — Não tenho a menor ideia.",
+          "intent": "Não tenho a menor ideia"
+        },
+        {
+          "id": "6f1f9b2a-bd80-4c78-9354-d3f6823bdeb1",
+          "exampleItem": "— Quanto vai custar o conserto? — Não tenho ideia.",
+          "intent": "Não tenho ideia"
+        },
+        {
+          "id": "d030cc1d-06b8-4292-b232-59f57ebfa1ac",
+          "exampleItem": "— Quando eles vão chegar? — Não faço ideia.",
+          "intent": "Não faço ideia"
+        },
+        {
+          "id": "c81c6089-e267-4dde-9b67-fd7d69f5e043",
+          "exampleItem": "— Quem deixou essa mensagem? — Não tenho a menor ideia.",
+          "intent": "Não tenho a menor ideia"
+        },
+        {
+          "id": "cc98d769-7d2a-421b-b09e-08df69ec190f",
+          "exampleItem": "— Será que a loja abre amanhã? — Não faço ideia.",
+          "intent": "Não faço ideia"
         }
       ]
     }
