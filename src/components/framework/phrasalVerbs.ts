@@ -1,7 +1,7 @@
 // Presentation and local pronoun-order validation; the structural analyzer
 // and inspector retain their original blocks.
 import nlp from "compromise/two";
-import type { FullBlock } from "./english.ts";
+import { normalizeContractions, type FullBlock } from "./english.ts";
 import type { MentalIntention } from "../../types/hashmap";
 
 type Entry = { name: string; forms: string[]; particles: string[]; separable: boolean; origins?: string[]; catalogOnly?: boolean };
@@ -178,9 +178,9 @@ export function groupPhrasalVerbs(blocks: readonly FullBlock[], sentence: string
     if (first.source.role === "Chunk" && start.length > 2) {
       // Active intention chunks may already include a subject or auxiliary.
       // Keep their original boundary and annotate the phrasal verb inside it.
-      const prefix = /^(?:i|you|he|she|it|we|they|did|do|does|will|would|can|could|may|might|must|have|has|had|not|never|already|just|to|didn't|don't|doesn't)$/i;
+      const prefix = /^(?:i|you|he|she|it|we|they|did|do|does|will|would|shall|should|can|could|may|might|must|have|has|had|not|never|already|just|to|didn't|don't|doesn't)$/i;
       const embedded = lexicon.flatMap(entry => start.flatMap((token, at) => {
-        if (!entry.forms.includes(lower(token)) || !start.slice(0, at).every(t => prefix.test(t))) return [];
+        if (!entry.forms.includes(lower(token)) || !normalizeContractions(start.slice(0, at).join(" ")).text.split(/\s+/).filter(Boolean).every(t => prefix.test(t))) return [];
         const hits: { entry: Entry; at: number; particleAt: number; end: number; match: string; order?: OrderMatch }[] = [];
         const order = wrongPronounOrder(entry, start, at, sentence);
         if (order) hits.push({ entry, at, particleAt: order.particleAt, end: order.end,

@@ -165,6 +165,71 @@ for (const row of [
   const entries = row.split(" ");
   for (const entry of entries) forms.set(entry, entries);
 }
+// Expand auxiliary contractions for both grammar passes. Keep a word-boundary
+// map for consumers which still match the student's original text (chunks).
+// Ordinary n't forms already have first-class support, including inversion.
+export function normalizeContractions(sentence: string) {
+  const tokens = [...sentence.matchAll(/[\p{L}\d]+(?:['’‐-][\p{L}\d]+)*/gu)];
+  const boundaries = [0];
+  let text = "", cursor = 0;
+  for (const [index, token] of tokens.entries()) {
+    const raw = token[0];
+    const lower = raw.toLowerCase().replaceAll("’", "'");
+    const pieces = lower.split("'");
+    const head = pieces[0];
+    let expanded = raw;
+    const modalHave = /^(can|could|may|might|must|shall|should|will|would|couldn't|mightn't|mustn't|shouldn't|wouldn't|shan't|can't|won't)'ve$/i.exec(lower);
+    if (modalHave) {
+      const operator = modalHave[1];
+      const stem = positive(operator);
+      const surface = operator === stem ? raw.slice(0, -3) :
+        raw[0] === raw[0].toUpperCase() ? stem[0].toUpperCase() + stem.slice(1) : stem;
+      expanded = surface + (operator === stem ? " have" : " not have");
+    } else if (/^(?:i|you|he|she|it|we|they|this|that)$/.test(head) && pieces.length > 1) {
+      const suffix = pieces.slice(1).join("'");
+      const fixed: Record<string, string> = {
+        m: "am", re: "are", ve: "have", ll: "will",
+        "d've": "would have", "ll've": "will have",
+      };
+      let aux = fixed[suffix];
+      if ((suffix === "m" && head !== "i") ||
+          (["re", "ve"].includes(suffix) && !["you", "we", "they", ...(suffix === "ve" ? ["i"] : [])].includes(head))) aux = "";
+      // Resolve the ambiguous suffixes against the next non-adverb word,
+      // without crossing a clause boundary. Ordinary words need no POS pass.
+      const following = (suffix === "s" || suffix === "d")
+        ? tokens.slice(index + 1, index + 5).filter(t => {
+            const between = sentence.slice(token.index + raw.length, t.index);
+            return !/[,;:.!?]/.test(between);
+          }).filter(t => !adverbSlot(t[0].toLowerCase()))
+        : [];
+      const next = following[0]?.[0].toLowerCase() ?? "";
+      const after = following[1]?.[0].toLowerCase() ?? "";
+      const row = forms.get(next);
+      const base = !!next && (row ? row[0] === next : nlp(next).has("#Infinitive"));
+      const participle = !!next && (row ? row[3] === next :
+        nlp(next).has("#Participle") || (nlp(next).has("#PastTense") && /ed$/.test(next)));
+      // Do not expand possessive nouns or invent an auxiliary for unresolved 'd.
+      if (suffix === "d") {
+        if (next === "have" || (base && !participle)) aux = "would";
+        else if (participle && !base) aux = "had";
+        else if (next === "better") aux = "had";
+        else if (next === "rather") aux = "would";
+      }
+      if (suffix === "s" && next && /^(?:he|she|it|this|that)$/.test(head)) {
+        // The existing parser distinguishes the perfect from the copula;
+        // clearly copular adjectives (including tired) must stay copular.
+        aux = next === "been" || (participle && !base && next !== "tired" &&
+          (!nlp(next).has("#Adjective") || articles.has(after) || recipients.has(after))) ? "has" : "is";
+      }
+      if (aux) expanded = raw.slice(0, head.length) + " " + aux;
+    }
+    text += sentence.slice(cursor, token.index) + expanded;
+    cursor = token.index + raw.length;
+    boundaries.push(boundaries.at(-1)! + expanded.split(/\s+/).length);
+  }
+  return { text: text + sentence.slice(cursor), boundaries };
+}
+
 const agreement: Record<string, string[]> = {
   do: ["do", "does"],
   have: ["have", "has"],
@@ -1021,7 +1086,7 @@ function contextualize(sentence: string, result: ClauseResult) {
 }
 
 export function selectFramework(sentence: string) {
-  const { framework, reason } = analyzeSentence(sentence, "Auto");
+  const { framework, reason } = analyzeSentence(normalizeContractions(sentence).text, "Auto");
   return { framework, reason };
 }
 
@@ -1029,10 +1094,11 @@ export function analyzeEnglish(text: string, mode: FrameworkMode = "Auto") {
   return (text.match(/[^.!?\n]+[.!?]*/g) ?? [])
     .filter((s) => s.trim())
     .map((sentence) => {
-      const result = analyzeSentence(sentence, mode);
-      contextualize(sentence, result);
+      const normalized = normalizeContractions(sentence);
+      const result = analyzeSentence(normalized.text, mode);
+      contextualize(normalized.text, result);
       labelModifiers(result.parts);
-      return result;
+      return { ...result, wordBoundaries: normalized.boundaries };
     });
 }
 function clause(
@@ -1270,6 +1336,7 @@ function clause(
       } else if (
         w[i] &&
         !depth &&
+        !modal.has(finite) &&
         !forms.has(w[i]) &&
         !/ed$/.test(w[i]) &&
         w[i] !== ","
@@ -1300,13 +1367,15 @@ function clause(
       } else if (w[i]?.endsWith("ing")) {
         need = "ing";
         tense =
-          aux === "been" ? time + " Perfect Continuous" : time + " Continuous";
+          aux === "been"
+            ? (modal.has(finite) ? "Modal" : time) + " Perfect Continuous"
+            : time + " Continuous";
       } else if (
         w[i] && w[i] !== "tired" &&
         (forms.get(w[i])?.[3] === w[i] || w[i].endsWith("ed"))
       ) {
         need = "participle";
-        tense += " · Passive";
+        tense = tense === "Modal Perfect" ? "Modal Perfect Passive" : tense + " · Passive";
       } else need = forms.has(w[i]) && w[i] !== "like" ? "ing" : "complement";
     }
     const v = w[i],
@@ -1356,7 +1425,7 @@ function clause(
       }
       const partial = lastOpen() && (!row || (fix && fix.startsWith(v)));
       add(
-        depth && need === "participle" ? "Past participle" : "Main verb",
+        need === "participle" && (depth || modal.has(finite)) ? "Past participle" : "Main verb",
         partial ? "pending" : !row ? "unknown" : fix ? "error" : "valid",
         partial ? undefined : fix ? rule + " → " + fix : undefined,
       );
@@ -1703,7 +1772,9 @@ export function fullBlocks(parts: Part[]): FullBlock[] {
           ? text
           : raw === "cannot"
             ? text.slice(0, 3)
-            : text.slice(0, -3);
+            : neg.has(raw)
+              ? (text[0] === text[0].toUpperCase() ? aux[0].toUpperCase() + aux.slice(1) : aux)
+              : text.slice(0, -3);
       emit(
         be.has(aux)
           ? "[to be]"
