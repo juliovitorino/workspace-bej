@@ -5,6 +5,7 @@ import {
   type Term,
 } from "./constituents.ts";
 import nlp from "compromise/two";
+import { createVerbMorphology } from "./verbMorphology.ts";
 export type Framework = "Simplified" | "Full";
 type Status = "valid" | "pending" | "unknown" | "error" | "hint";
 export type Part = {
@@ -102,6 +103,9 @@ for (const row of [
   "pause pauses paused paused pausing",
   "stop stops stopped stopped stopping",
   "reconsider reconsiders reconsidered reconsidered reconsidering",
+  // Existing advanced-framework fixtures absent from Compromise’s lexicon.
+  "scrutinize scrutinizes scrutinized scrutinized scrutinizing",
+  "outweigh outweighs outweighed outweighed outweighing",
   "review reviews reviewed reviewed reviewing",
   "return returns returned returned returning",
   "choose chooses chose chosen choosing",
@@ -165,6 +169,8 @@ for (const row of [
   const entries = row.split(" ");
   for (const entry of entries) forms.set(entry, entries);
 }
+const resolveVerb = createVerbMorphology(forms);
+
 // Expand auxiliary contractions for both grammar passes. Keep a word-boundary
 // map for consumers which still match the student's original text (chunks).
 // Ordinary n't forms already have first-class support, including inversion.
@@ -204,7 +210,7 @@ export function normalizeContractions(sentence: string) {
         : [];
       const next = following[0]?.[0].toLowerCase() ?? "";
       const after = following[1]?.[0].toLowerCase() ?? "";
-      const row = forms.get(next);
+      const row = resolveVerb(next);
       const base = !!next && (row ? row[0] === next : nlp(next).has("#Infinitive"));
       const participle = !!next && (row ? row[3] === next :
         nlp(next).has("#Participle") || (nlp(next).has("#PastTense") && /ed$/.test(next)));
@@ -340,7 +346,7 @@ function nestedTail(
   }
   if (w[start] === "to") {
     const verb = w[start + 1];
-    const row = forms.get(verb);
+    const row = resolveVerb(verb);
     if (!row) {
       if (
         !punctuation &&
@@ -352,7 +358,7 @@ function nestedTail(
       }
       return;
     }
-    const purpose = purposeVerbs.has(forms.get(parent)?.[0] ?? parent);
+    const purpose = purposeVerbs.has(resolveVerb(parent)?.[0] ?? parent);
     span(
       start,
       start + 2,
@@ -477,9 +483,9 @@ function invertedPerfect(
       });
   };
   const participle = (j: number) =>
-    !!w[j] && (forms.get(w[j])?.[3] === w[j] || /ed$/.test(w[j]));
+    !!w[j] && resolveVerb(w[j])?.[3] === w[j];
   const pastVerb = (j: number) =>
-    !!w[j] && (forms.get(w[j])?.[2] === w[j] || /ed$/.test(w[j]));
+    !!w[j] && resolveVerb(w[j])?.[2] === w[j];
   const passive = w.indexOf("been", 2);
   const first =
     passive > 1 && passive < comma
@@ -487,7 +493,7 @@ function invertedPerfect(
       : w.findIndex((_, j) => j >= 2 && j < comma && participle(j));
   if (first < 0) return;
   const verb = (j: number) => {
-    const form = forms.get(w[j]);
+    const form = resolveVerb(w[j]);
     add(
       j,
       j + 1,
@@ -637,13 +643,8 @@ function contextualAnalysis(
   };
   // POS inference sometimes treats a past form in isolation as an adjective.
   const knownVerb = (i: number) =>
-    forms.has(w[i]) ||
-    nlp(w[i]).has("#Verb") ||
-    (has(i, "PastTense") &&
-      w[i].endsWith("ed") &&
-      [w[i].slice(0, -1), w[i].slice(0, -2)].some(
-        (base) => base.length > 2 && nlp(base).has("#Infinitive"),
-      ));
+    !!resolveVerb(w[i]) ||
+    (!/ed$/.test(w[i]) && nlp(w[i]).has("#Verb"));
   const subordinates = words(
     "though although because while since when once unless if whenever before after until",
   );
@@ -763,7 +764,7 @@ function contextualAnalysis(
         i++;
       }
       if (i >= b || !has(i, "Verb") || auxiliary(w[i])) return false;
-      const base = forms.get(w[i])?.[0];
+      const base = resolveVerb(w[i])?.[0];
       const valid = base ? base === w[i] : has(i, "Infinitive") && knownVerb(i);
       emit(
         i,
@@ -786,18 +787,20 @@ function contextualAnalysis(
       const agreementSubject =
         pronoun ||
         (simpleSubject ? (plural ? "they" : singular ? "it" : "") : "");
+      const row = resolveVerb(w[i]);
       const expected =
+        !linking && past && row ? row[2] :
         be.has(w[i]) && agreementSubject
           ? agree(w[i], agreementSubject)
           : !past && agreementSubject
-            ? (forms.get(w[i])?.[Number(third.has(agreementSubject))] ?? w[i])
+            ? (resolveVerb(w[i])?.[Number(third.has(agreementSubject))] ?? w[i])
             : w[i];
       emit(
         i,
         i + 1,
         linking ? "Linking verb" : "Main verb",
         expected === w[i] ? "valid" : "error",
-        expected === w[i] ? undefined : "Concordância → " + expected,
+        expected === w[i] ? undefined : (past && !linking ? "Confira a conjugação → " : "Concordância → ") + expected,
       );
       tenses.push(past ? "Past Simple" : "Present Simple");
     }
@@ -812,7 +815,7 @@ function contextualAnalysis(
         emit(i, b, "Infinitive complement", "pending");
         return true;
       }
-      const base = forms.get(w[i + 1])?.[0];
+      const base = resolveVerb(w[i + 1])?.[0];
       const valid = base
         ? base === w[i + 1]
         : has(i + 1, "Infinitive") && knownVerb(i + 1);
@@ -820,7 +823,7 @@ function contextualAnalysis(
         emit(
           i,
           i + 2,
-          purposeVerbs.has(forms.get(w[v])?.[0] ?? w[v])
+          purposeVerbs.has(resolveVerb(w[v])?.[0] ?? w[v])
             ? "Infinitive of purpose"
             : "Infinitive complement",
         );
@@ -947,7 +950,7 @@ function analyzeSentence(sentence: string, mode: FrameworkMode) {
   const run = (framework: Framework) => {
     attempts.push(framework);
     const validation =
-      tree && validateConstituents(tree, terms, framework, forms);
+      tree && validateConstituents(tree, terms, framework, resolveVerb);
     if (tree && !validation) needsFull = true;
     // Only replace a structural tree if coordination is confined to the subject.
     const simpleCoordination =
@@ -966,7 +969,8 @@ function analyzeSentence(sentence: string, mode: FrameworkMode) {
           (p) =>
             p.status === "unknown" ||
             p.role === "Unclassified" ||
-            (p.status === "pending" && p.role !== "Continuation"),
+            (p.status === "pending" &&
+              (p.role !== "Continuation" || /[.!?]\s*$/.test(sentence))),
         )
       )
         return candidate;
@@ -977,7 +981,7 @@ function analyzeSentence(sentence: string, mode: FrameworkMode) {
       candidate &&
       candidate.parts.some((p) => p.role === "Subject") &&
       original.parts.some((p) => p.role === "Unclassified") &&
-      candidate.parts.filter((p) => p.status === "unknown").length <
+      candidate.parts.filter((p) => p.status === "unknown").length <=
         original.parts.filter((p) => p.status === "unknown").length
         ? candidate
         : original;
@@ -1289,7 +1293,7 @@ function clause(
           re: "are",
           ve: "have",
           ll: "will",
-          s: forms.get(w[i + 1])?.[3] === w[i + 1] && w[i + 1] ? "has" : "is",
+          s: resolveVerb(w[i + 1])?.[3] === w[i + 1] && w[i + 1] ? "has" : "is",
           d: "would",
         };
         aux = short[suffix] ?? "";
@@ -1298,7 +1302,8 @@ function clause(
           !aux || suffix === "d" ? "unknown" : "valid",
         );
       } else add("Subject");
-    } else if (i < w.length && forms.get(w[i])?.[0] === w[i]) imperative = true;
+    } else if (i < w.length && (forms.get(w[i])?.[0] === w[i] ||
+      (i === 0 && resolveVerb(w[i])?.[0] === w[i]))) imperative = true;
     else {
       if (i < w.length) add("Unclassified", lastOpen() ? "pending" : "unknown");
       else pending("Aguardando sujeito ou verbo.");
@@ -1338,6 +1343,8 @@ function clause(
         !depth &&
         !modal.has(finite) &&
         !forms.has(w[i]) &&
+        resolveVerb(w[i])?.[2] !== w[i] &&
+        resolveVerb(w[i])?.[3] !== w[i] &&
         !/ed$/.test(w[i]) &&
         w[i] !== ","
       ) {
@@ -1349,7 +1356,7 @@ function clause(
       if (
         w[i] === "going" &&
         w[i + 1] === "to" &&
-        (!w[i + 2] || forms.has(w[i + 2]))
+        (!w[i + 2] || resolveVerb(w[i + 2]))
       ) {
         add("Going to", "valid", undefined, 2);
         need = "base";
@@ -1372,14 +1379,15 @@ function clause(
             : time + " Continuous";
       } else if (
         w[i] && w[i] !== "tired" &&
-        (forms.get(w[i])?.[3] === w[i] || w[i].endsWith("ed"))
+        (resolveVerb(w[i])?.[3] === w[i] ||
+          (w[i].endsWith("ed") && (resolveVerb(w[i]) || !nlp(w[i]).has("#Adjective"))))
       ) {
         need = "participle";
         tense = tense === "Modal Perfect" ? "Modal Perfect Passive" : tense + " · Passive";
       } else need = forms.has(w[i]) && w[i] !== "like" ? "ing" : "complement";
     }
     const v = w[i],
-      row = forms.get(v);
+      row = resolveVerb(v);
     if (!v || v === ",") {
       pending("Aguardando continuação da frase.");
       continue;
@@ -1393,13 +1401,16 @@ function clause(
       let fix = "";
       if (row) {
         if (need === "finite" && !imperative) {
-          const isPast = row[2] === v;
-          if (isPast) tense = "Past Simple";
+          const isPast = row[2] === v || (/ed$/.test(v) && !row.includes(v));
+          if (isPast) {
+            tense = "Past Simple";
+            if (v !== row[2]) fix = row[2];
+          }
           const conjugated = row[Number(third.has(subject))];
           if (!isPast && v !== conjugated) fix = conjugated;
           finite = isPast ? "did" : third.has(subject) ? "does" : "do";
         } else {
-          const target = row[need === "base" ? 0 : need === "ing" ? 4 : 3];
+          const target = row[need === "base" || imperative ? 0 : need === "ing" ? 4 : 3];
           if (target !== v && !(need === "participle" && v === "got"))
             fix = target;
         }
@@ -1482,7 +1493,7 @@ function clause(
           add("Infinitive", "pending");
           continue;
         }
-        const base = forms.get(w[i + 1])?.[0];
+        const base = resolveVerb(w[i + 1])?.[0];
         const particle = [
           "around",
           "up",
@@ -1898,7 +1909,7 @@ export function fullBlocks(parts: Part[]): FullBlock[] {
         role,
       )
     ) {
-      const row = forms.get(word);
+      const row = resolveVerb(word);
       let label = baseBlock;
       if (support.has(aux) || modal.has(aux) || aux === "going to")
         label = baseBlock;

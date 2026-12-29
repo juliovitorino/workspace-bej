@@ -271,7 +271,7 @@ export function validateConstituents(
   root: Constituent,
   tokens: Term[],
   framework: Framework,
-  forms: ReadonlyMap<string, string[]>,
+  resolveVerb: (word: string) => string[] | undefined,
 ) {
   const parts: Part[] = [];
   const tenses: string[] = [];
@@ -319,7 +319,7 @@ export function validateConstituents(
                 ? "are"
                 : "is"
             : node.tense === "Present Simple"
-              ? forms.get(value)?.[plural ? 0 : 1]
+              ? resolveVerb(value)?.[plural ? 0 : 1]
               : undefined;
           if (expected && expected !== value)
             agreement.set(verb.start, expected);
@@ -356,9 +356,15 @@ export function validateConstituents(
         parent.children.some((c) => c.kind === "Modal") &&
         ["Linking verb", "Main verb"].includes(node.kind))
     ) {
-      const base = baseBe.has(word(i)) ? "be" : forms.get(word(i))?.[0];
+      const base = baseBe.has(word(i)) ? "be" : resolveVerb(word(i))?.[0];
       if (base && base !== word(i)) correction("Use a forma base → " + base);
       else if (!base && !has(i, "Infinitive")) part.status = "unknown";
+    }
+    if (node.kind === "Main verb" && /ed$/.test(word(i)) &&
+        !(parent?.kind === "Predicate" && parent.children.some(c => c.kind === "Modal"))) {
+      const row = resolveVerb(word(i));
+      if (!row) part.status = "unknown";
+      else if (row[2] !== word(i)) correction("Confira a conjugação → " + row[2]);
     }
     if (agreement.has(i)) correction("Concordância → " + agreement.get(i));
     if (node.kind === "Correlative conjunction" && word(i) !== "and")

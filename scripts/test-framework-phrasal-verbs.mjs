@@ -47,8 +47,13 @@ test("Avoid false grouping across punctuation, directional phrases and clauses",
 });
 test("Preserve uncertainty and errors instead of certifying a whole expression", () => {
   const result = hit("I turned it off yesterday.");
-  assert.equal(result.block.status, "unknown");
-  assert.equal(result.phrasal.pieces[0].block.status, "unknown");
+  assert.equal(result.block.status, "valid");
+  assert.equal(result.phrasal.pieces[0].block.status, "valid");
+  const uncertain = fullBlocks(analyzeEnglish("I turned it off yesterday.")[0].parts);
+  uncertain.find(b => b.text === "turned").status = "unknown";
+  const grouped = groupPhrasalVerbs(uncertain, "I turned it off yesterday.").find(b => b.phrasal);
+  assert.equal(grouped.block.status, "unknown");
+  assert.equal(grouped.phrasal.pieces[0].block.status, "unknown");
   const blocks = fullBlocks(analyzeEnglish("She gets around to studying.")[0].parts);
   blocks.find(b => b.text === "gets").status = "error";
   assert.equal(groupPhrasalVerbs(blocks, "She gets around to studying.").find(b => b.phrasal).block.status, "error");
