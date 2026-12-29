@@ -6,7 +6,7 @@
     "language": "pt-BR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1488,
+    "totalIntentions": 1489,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -65476,6 +65476,74 @@
           "id": "68bafd5b-5331-4595-9a98-7cb3aab357f3",
           "exampleItem": "Além do trabalho, tenho muitas responsabilidades em casa.",
           "intent": "tenho muitas responsabilidades"
+        }
+      ]
+    },
+    {
+      "id": "pateta-bobao-knucklehead-c88d5290-5158-447a-9ca5-6e524fe04483",
+      "intention": "Pateta / Bobalhão / Cabeção (bronca bem-humorada)",
+      "pattern": "«Seu pateta» / «Seu cabeção» / «Seu bobão» / «Um pateta» / «Um bobalhão» / «Seus patetas» + contexto (conforme a frase)",
+      "description": "Chamar alguém de bobo, atrapalhado ou pouco sensato, geralmente em tom informal, de brincadeira ou de irritação leve. Em inglês americano, “knucklehead” é um substantivo contável, com plural “knuckleheads”; o k inicial é mudo. Pode ser um vocativo direto (You knucklehead!), uma referência a outra pessoa ou uma autocrítica (I was such a knucklehead!). A palavra não implica necessariamente que alguém seja teimoso e pode soar ofensiva dependendo do tom e da relação entre as pessoas. “Goofball” tende a ser mais brincalhão, enquanto “dummy” também pode ser depreciativo.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "knucklehead",
+        "knuckleheads",
+        "pateta",
+        "patetas",
+        "bobo",
+        "bobão",
+        "bobalhão",
+        "cabeção",
+        "cabeça-dura",
+        "sem noção",
+        "bronca bem-humorada"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:seu|sua|seus|suas|um|uma|uns|umas|dois|duas)\\s+(?:patetas?|bobalh(?:ão|ões|ona|onas)|bob(?:ão|ões|ona|onas)|cabeç(?:ão|ões))(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "gíria",
+        "humor",
+        "bronca-leve"
+      ],
+      "related": [
+        "ser-muito-bobo-malucinho-as-daft-as-a-brush-8f2c71a4-6d39-4e85-b120-93a7c54d8e16"
+      ],
+      "structure": "seu / sua + pateta ou bobão (vocativo) / um / uma + pateta ou bobalhão (referência). Em inglês: knucklehead (singular) / knuckleheads (plural).",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "43ef7977-46a6-436a-804a-9d3986ee538a",
+          "exampleItem": "Qual é, seu pateta! Você colocou a tampa ao contrário.",
+          "intent": "seu pateta"
+        },
+        {
+          "id": "bb86a810-8019-46d8-b07a-3da7a5c286bb",
+          "exampleItem": "Parem de discutir, seus patetas! Estamos todos do mesmo lado.",
+          "intent": "seus patetas"
+        },
+        {
+          "id": "2d68a65c-8387-48c0-a2df-277f2dd44c94",
+          "exampleItem": "Fui um bobalhão por esquecer minha carteira em casa.",
+          "intent": "um bobalhão"
+        },
+        {
+          "id": "3b1f4aee-b1b8-427a-be2d-6f18d6b83914",
+          "exampleItem": "Seu cabeção! A chave estava no seu bolso o tempo todo.",
+          "intent": "Seu cabeção"
+        },
+        {
+          "id": "21e3cb62-9765-4cf6-87db-8034ac14b435",
+          "exampleItem": "Eles são dois patetas, mas sempre conseguem fazer todo mundo rir.",
+          "intent": "dois patetas"
+        },
+        {
+          "id": "fddb625f-f3a4-4cf5-8089-b72a78397ee5",
+          "exampleItem": "Seu bobão! Você estava procurando os óculos que já estavam na sua cabeça.",
+          "intent": "Seu bobão"
         }
       ]
     }
