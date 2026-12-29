@@ -6,7 +6,7 @@
     "language": "pt-BR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1482,
+    "totalIntentions": 1489,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -65068,6 +65068,482 @@
           "id": "cc98d769-7d2a-421b-b09e-08df69ec190f",
           "exampleItem": "— Será que a loja abre amanhã? — Não faço ideia.",
           "intent": "Não faço ideia"
+        }
+      ]
+    },
+    {
+      "id": "estar-enrolado-be-tied-up-b8fd1bfe-17dc-4cc9-9361-689f3578ae19",
+      "intention": "Estar enrolado / Estar temporariamente indisponível",
+      "pattern": "«Estou enrolado» / «Estava preso em uma reunião» / «Estou ocupado com» / «Preso no trânsito» / «Acabei me enrolando» + contexto ou complemento (quando necessário)",
+      "description": "Informar que alguém está temporariamente indisponível porque está envolvido em uma tarefa, reunião ou compromisso. Em inglês americano: “be tied up”, frequentemente com “in” para situações e “with” para tarefas, trabalho ou pessoas. Também pode ocorrer sem complemento (I'm tied up right now). Para trânsito, “stuck in traffic” é uma alternativa muito comum. Diferentemente de “swamped”, o foco não está necessariamente na quantidade de tarefas, mas na impossibilidade de atender a outra demanda naquele momento.",
+      "category": "phrasal-verbs",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "estou enrolado",
+        "estava preso em uma reunião",
+        "estou ocupado com",
+        "preso no trânsito",
+        "acabei me enrolando",
+        "be tied up",
+        "tied up in",
+        "tied up with",
+        "estar preso numa reunião",
+        "indisponibilidade temporária",
+        "estar enrolado"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:estou|estava|está|estamos|estavam|estive|fiquei)\\s+(?:muito\\s+|um\\s+pouco\\s+)?enrolad[oa]s?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])enrolad[oa]s?\\s+com(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])(?:estou|estava|está|estamos|estavam)\\s+ocupad[oa]s?\\s+com(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])pres[oa]s?\\s+(?:em\\s+uma|numa|em\\s+um|num|na|no)\\s+(?:reunião|compromisso|trânsito)(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Acabei\\s+me\\s+enrolando(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "indisponibilidade",
+        "agenda",
+        "trabalho"
+      ],
+      "related": [
+        "556da09b-4f7a-4dee-a174-52c18824ab67",
+        "im-short-on-time-d43fd1f3-c8f3-42ca-b84a-86ed9b476082"
+      ],
+      "structure": "estar + enrolado / preso em uma situação / ocupado com uma tarefa. Em inglês: be tied up (+ in / with + complemento)",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "326e2ad5-cef5-47d1-b3bd-7955463f356b",
+          "exampleItem": "Podemos conversar mais tarde? Estou enrolado agora.",
+          "intent": "Estou enrolado"
+        },
+        {
+          "id": "e6a21799-5495-4c7e-b403-2781ffa5dcc2",
+          "exampleItem": "Desculpe por não atender sua ligação. Estava preso em uma reunião.",
+          "intent": "Estava preso em uma reunião"
+        },
+        {
+          "id": "c1a115be-8ff7-40b7-9cba-0996624f6c7b",
+          "exampleItem": "Estou ocupado com um cliente e não consigo responder agora.",
+          "intent": "Estou ocupado com"
+        },
+        {
+          "id": "02546b10-22d0-4ef6-b043-748a6f4798ca",
+          "exampleItem": "Estamos presos no trânsito e vamos chegar dez minutos atrasados.",
+          "intent": "presos no trânsito"
+        },
+        {
+          "id": "f4dfa442-c182-4c04-9aaf-a84d6bcd6d3f",
+          "exampleItem": "Acabei me enrolando no trabalho e não consegui sair no horário.",
+          "intent": "Acabei me enrolando"
+        },
+        {
+          "id": "281c6be3-4bba-4f8b-b58c-8f43cf724a91",
+          "exampleItem": "Passei a tarde inteira enrolado com a revisão do projeto.",
+          "intent": "enrolado com"
+        }
+      ]
+    },
+    {
+      "id": "dinheiro-recursos-comprometidos-be-tied-up-44a3b7fe-f4b3-4d99-97b0-783988331463",
+      "intention": "Ter dinheiro ou recursos comprometidos / Imobilizados",
+      "pattern": "«dinheiro está comprometido» / «dinheiro está preso» / «capital está imobilizado» / «recursos estão comprometidos» + contexto ou complemento (quando necessário)",
+      "description": "Expressar que dinheiro, capital ou outros recursos já estão alocados a um bem, investimento ou projeto e não estão prontamente disponíveis para outro uso. Em inglês: “be tied up in + asset / project”. O sentido é de indisponibilidade de recursos, não de sobrecarga de trabalho ou de amarração física.",
+      "category": "phrasal-verbs",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "dinheiro está comprometido",
+        "dinheiro está preso",
+        "capital está imobilizado",
+        "recursos estão comprometidos",
+        "money is tied up",
+        "capital is tied up",
+        "resources are tied up",
+        "capital imobilizado",
+        "dinheiro preso",
+        "recursos comprometidos"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:dinheiro|capital|orçamento)\\s+(?:está|estava|estará|fica|ficou)\\s+(?:comprometido|preso|imobilizado|alocado)(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])recursos\\s+(?:estão|estavam|estarão|ficam|ficaram)\\s+(?:comprometidos|presos|imobilizados|alocados)(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "dinheiro",
+        "recursos",
+        "indisponibilidade"
+      ],
+      "related": [],
+      "structure": "dinheiro / capital / recursos + estar + comprometido / preso / imobilizado. Em inglês: be tied up in + bem ou projeto",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "2a4adce0-24e5-4382-acdc-17cf099112b9",
+          "exampleItem": "Meu dinheiro está comprometido com a reforma da casa.",
+          "intent": "dinheiro está comprometido"
+        },
+        {
+          "id": "151e7119-5634-4cd6-8fc6-f6d6419e9924",
+          "exampleItem": "Quase todo o meu dinheiro está preso no imóvel que comprei.",
+          "intent": "dinheiro está preso"
+        },
+        {
+          "id": "8382a240-b4ed-496d-9047-0d73ac1e599d",
+          "exampleItem": "O capital está imobilizado em equipamentos e instalações.",
+          "intent": "capital está imobilizado"
+        },
+        {
+          "id": "a977c62d-75c6-46a7-8ac4-e43923fd003e",
+          "exampleItem": "Nossos recursos estão comprometidos com o projeto atual.",
+          "intent": "recursos estão comprometidos"
+        },
+        {
+          "id": "e858348c-0409-41c0-b976-47d283f43281",
+          "exampleItem": "O dinheiro está comprometido com despesas já previstas.",
+          "intent": "dinheiro está comprometido"
+        },
+        {
+          "id": "37293107-4387-4353-bd04-15c18daeb46c",
+          "exampleItem": "O dinheiro estava preso naquele investimento e não podia ser usado naquele momento.",
+          "intent": "dinheiro estava preso"
+        }
+      ]
+    },
+    {
+      "id": "estar-atolado-de-trabalho-be-swamped-03139d2f-d394-42c2-a4ad-bc80c2e70770",
+      "intention": "Estar atolado de trabalho",
+      "pattern": "«atolado de trabalho» / «atolado com tarefas» / «atolada de trabalho» / «atolados de trabalho» + contexto ou complemento (quando necessário)",
+      "description": "Expressar que há tantas tarefas ou demandas que é difícil acompanhar tudo. Em inglês americano: “be swamped”, frequentemente seguido de “with + trabalho ou tarefas”. É uma expressão informal e natural no ambiente profissional; enfatiza o volume de trabalho, e não apenas estar ocupado ou indisponível.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "atolado de trabalho",
+        "atolado com tarefas",
+        "atolada de trabalho",
+        "atolados de trabalho",
+        "be swamped",
+        "swamped with work",
+        "swamped with tasks",
+        "estar atolado de tarefas",
+        "muito trabalho"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])atolad[oa]s?\\s+(?:de|com)\\s+(?:trabalho|tarefas|chamados|serviço|demandas|pedidos)(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "sobrecarga",
+        "trabalho",
+        "agenda"
+      ],
+      "related": [
+        "i-m-overwhelmed-8a674e29-9317-47bc-b48d-3da5988fc2ea",
+        "556da09b-4f7a-4dee-a174-52c18824ab67"
+      ],
+      "structure": "estar + atolado de / com + trabalho ou tarefas. Em inglês: be swamped (+ with + complemento)",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "29f5dd57-88d3-4405-a77a-49a178887e19",
+          "exampleItem": "Estou atolado de trabalho hoje e só vou conseguir responder amanhã.",
+          "intent": "atolado de trabalho"
+        },
+        {
+          "id": "2a3baefa-eda2-4ff1-9e2c-87da0acb1c13",
+          "exampleItem": "Ela está atolada de trabalho desde que o projeto começou.",
+          "intent": "atolada de trabalho"
+        },
+        {
+          "id": "414ee7ad-7e83-43dd-8776-69910d5aa1f2",
+          "exampleItem": "Estamos atolados de trabalho por causa do prazo de entrega.",
+          "intent": "atolados de trabalho"
+        },
+        {
+          "id": "ed945f2a-b29e-47d9-a253-ec37b4355f38",
+          "exampleItem": "Fiquei atolado com tarefas depois que voltei das férias.",
+          "intent": "atolado com tarefas"
+        },
+        {
+          "id": "ac783bb1-e1fa-4d95-aece-7c2435e24377",
+          "exampleItem": "O suporte ficou atolado com chamados durante toda a manhã.",
+          "intent": "atolado com chamados"
+        },
+        {
+          "id": "fcb00b69-ad7c-44b7-88d4-63ecd37fddfb",
+          "exampleItem": "Esta semana estou atolado de tarefas e quase não tenho tempo livre.",
+          "intent": "atolado de tarefas"
+        }
+      ]
+    },
+    {
+      "id": "estar-soterrado-de-tarefas-be-snowed-under-d6411607-0f10-432a-8612-2728d1917d71",
+      "intention": "Estar soterrado de tarefas / Afogado em trabalho",
+      "pattern": "«soterrado de tarefas» / «soterrada de trabalho» / «afogado em trabalho» / «soterrados de trabalho» + contexto ou complemento (quando necessário)",
+      "description": "Expressar que uma quantidade muito grande de tarefas acumuladas impede a pessoa de acompanhar o ritmo normalmente. Em inglês: “be snowed under”, frequentemente com “with + trabalho ou tarefas”. A imagem figurada é a de estar coberto por uma avalanche de trabalho. É semanticamente próxima de “be swamped”; a distinção serve à prática de expressões idiomáticas, não a uma diferença de intensidade rígida.",
+      "category": "phrasal-verbs",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "soterrado de tarefas",
+        "soterrada de trabalho",
+        "afogado em trabalho",
+        "soterrados de trabalho",
+        "be snowed under",
+        "snowed under with work",
+        "snowed under with paperwork",
+        "estar soterrado de trabalho",
+        "avalanche de tarefas",
+        "afogado em tarefas"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])soterrad[oa]s?\\s+(?:de|com)\\s+(?:tarefas|trabalho|papelada|demandas|serviço)(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])afogad[oa]s?\\s+em\\s+(?:trabalho|tarefas|papelada|demandas)(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "sobrecarga",
+        "tarefas-acumuladas",
+        "trabalho"
+      ],
+      "related": [
+        "i-m-overwhelmed-8a674e29-9317-47bc-b48d-3da5988fc2ea"
+      ],
+      "structure": "estar + soterrado de / afogado em + trabalho. Em inglês: be snowed under (+ with + complemento)",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "19c3a01b-b9f8-45cf-8706-aa71fe53a42e",
+          "exampleItem": "Estou soterrado de tarefas desde segunda-feira.",
+          "intent": "soterrado de tarefas"
+        },
+        {
+          "id": "b5ba29c1-a818-4a98-bdbb-5ed413df8186",
+          "exampleItem": "Ela está soterrada de trabalho e precisa reorganizar a agenda.",
+          "intent": "soterrada de trabalho"
+        },
+        {
+          "id": "350d7938-9008-40b4-80cf-ae3454c137ae",
+          "exampleItem": "Estamos soterrados de trabalho depois da última atualização.",
+          "intent": "soterrados de trabalho"
+        },
+        {
+          "id": "1dea78be-b188-4330-bc6e-a4adc6cac21c",
+          "exampleItem": "Fiquei afogado em trabalho quando dois colegas saíram de férias.",
+          "intent": "afogado em trabalho"
+        },
+        {
+          "id": "ec3977d6-7ee0-4f50-a2f8-2dadeb218960",
+          "exampleItem": "Ele está soterrado de papelada desde o início do mês.",
+          "intent": "soterrado de papelada"
+        },
+        {
+          "id": "53764013-687d-4333-a667-d4e18870df8a",
+          "exampleItem": "Depois da reunião, fiquei afogado em tarefas administrativas.",
+          "intent": "afogado em tarefas"
+        }
+      ]
+    },
+    {
+      "id": "estar-no-meio-de-algo-in-the-middle-of-2149b601-50b5-4408-9e42-07c5df7f9b0b",
+      "intention": "Estar no meio de alguma coisa / Estar no meio de uma atividade",
+      "pattern": "«no meio de alguma coisa» / «no meio de uma reunião» / «no meio de uma tarefa» / «no meio de uma conversa» + contexto ou complemento (quando necessário)",
+      "description": "Dizer que uma atividade ainda está em andamento, muitas vezes para explicar por que não se pode interrompê-la ou atender outra pessoa naquele momento. Em inglês americano: “be in the middle of + noun / verb-ing”. Pode aparecer como resposta curta: “I'm in the middle of something”. Distingue-se do sentido espacial de estar no centro físico de um lugar.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "no meio de alguma coisa",
+        "no meio de uma reunião",
+        "no meio de uma tarefa",
+        "no meio de uma conversa",
+        "in the middle of something",
+        "in the middle of",
+        "atividade em andamento",
+        "estar no meio de algo",
+        "no meio da revisão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])no\\s+meio\\s+de\\s+(?:alguma\\s+coisa|uma\\s+(?:reunião|tarefa|conversa|discussão|atividade|apresentação)|um\\s+(?:projeto|trabalho)|(?:revisar|preparar|resolver|escrever|fazer|estudar|arrumar))(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])no\\s+meio\\s+da\\s+revisão(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "em-andamento",
+        "indisponibilidade",
+        "conversação"
+      ],
+      "related": [
+        "556da09b-4f7a-4dee-a174-52c18824ab67"
+      ],
+      "structure": "estar + no meio de + atividade. Em inglês: be in the middle of + substantivo ou verbo em -ing",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "242cd18b-d337-4021-ab86-ddbe7e146d2e",
+          "exampleItem": "Desculpe, estou no meio de alguma coisa. Posso ligar depois?",
+          "intent": "no meio de alguma coisa"
+        },
+        {
+          "id": "9668ee1c-ae70-485e-823e-dc5d8387c8a4",
+          "exampleItem": "Não consegui atender porque estava no meio de uma reunião.",
+          "intent": "no meio de uma reunião"
+        },
+        {
+          "id": "d6ad8a38-3448-42ad-b6da-bacc19341c48",
+          "exampleItem": "Estou no meio de uma tarefa importante agora.",
+          "intent": "no meio de uma tarefa"
+        },
+        {
+          "id": "1d30a02f-2e74-4780-aae8-caab64866b4c",
+          "exampleItem": "Ela estava no meio de uma conversa quando o telefone tocou.",
+          "intent": "no meio de uma conversa"
+        },
+        {
+          "id": "64711b7f-d0eb-4332-a629-695fbf0e635a",
+          "exampleItem": "Estamos no meio de uma discussão sobre o projeto.",
+          "intent": "no meio de uma discussão"
+        },
+        {
+          "id": "5aac1f31-7ac7-481a-b9b9-c469db089406",
+          "exampleItem": "Estou no meio da revisão do código. Podemos falar daqui a pouco?",
+          "intent": "no meio da revisão"
+        }
+      ]
+    },
+    {
+      "id": "ter-muita-coisa-para-dar-conta-a-lot-on-ones-plate-8217e3dc-5ba0-4e1e-9c29-3d1526a83923",
+      "intention": "Ter muita coisa para dar conta / Ter muitas responsabilidades",
+      "pattern": "«Tenho muita coisa para dar conta» / «Tenho muitas responsabilidades» / «Tem muita coisa para resolver» / «Temos muita coisa para cuidar» + contexto ou complemento (quando necessário)",
+      "description": "Expressar que uma pessoa tem muitas obrigações, responsabilidades ou assuntos que exigem sua atenção. Em inglês americano: “have a lot on one's plate”, com o possessivo correspondente ao sujeito (my, your, his, her, our, their). É uma metáfora sobre ter muito para administrar, não necessariamente estar indisponível no instante da fala.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "tenho muita coisa para dar conta",
+        "tenho muitas responsabilidades",
+        "tem muita coisa para resolver",
+        "temos muita coisa para cuidar",
+        "a lot on my plate",
+        "have a lot on one's plate",
+        "have a lot on your plate",
+        "muitas responsabilidades",
+        "ter muita coisa para resolver"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:tenho|tem|temos|têm|tinha|tinham|tínhamos|terei|terá|teremos)\\s+(?:muita\\s+coisa\\s+para\\s+(?:dar\\s+conta|resolver|cuidar)|muitas\\s+responsabilidades)(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "responsabilidades",
+        "planejamento",
+        "sobrecarga"
+      ],
+      "related": [
+        "dar-conta-de-lidar-com-handle",
+        "i-m-overwhelmed-8a674e29-9317-47bc-b48d-3da5988fc2ea"
+      ],
+      "structure": "ter + muita coisa para dar conta / muitas responsabilidades. Em inglês: have a lot on + possessivo + plate",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "df9b0038-7923-4811-aa07-b16ad179fadf",
+          "exampleItem": "Tenho muita coisa para dar conta esta semana, entre o trabalho e os estudos.",
+          "intent": "Tenho muita coisa para dar conta"
+        },
+        {
+          "id": "ba687d8e-71a9-4377-835b-a3e90e6eaf58",
+          "exampleItem": "Eu sei que você tem muita coisa para resolver agora.",
+          "intent": "tem muita coisa para resolver"
+        },
+        {
+          "id": "4502a753-298c-40f0-b3a0-8a2d12680565",
+          "exampleItem": "Ela tem muitas responsabilidades desde que assumiu a nova função.",
+          "intent": "tem muitas responsabilidades"
+        },
+        {
+          "id": "37d9a059-19a3-4395-a7ba-e620a0284d18",
+          "exampleItem": "Temos muita coisa para cuidar antes da próxima entrega.",
+          "intent": "Temos muita coisa para cuidar"
+        },
+        {
+          "id": "1238688a-b125-4b15-995e-8608eb52eb45",
+          "exampleItem": "Ele tinha muita coisa para dar conta naquela época.",
+          "intent": "tinha muita coisa para dar conta"
+        },
+        {
+          "id": "68bafd5b-5331-4595-9a98-7cb3aab357f3",
+          "exampleItem": "Além do trabalho, tenho muitas responsabilidades em casa.",
+          "intent": "tenho muitas responsabilidades"
+        }
+      ]
+    },
+    {
+      "id": "pateta-bobao-knucklehead-c88d5290-5158-447a-9ca5-6e524fe04483",
+      "intention": "Pateta / Bobalhão / Cabeção (bronca bem-humorada)",
+      "pattern": "«Seu pateta» / «Seu cabeção» / «Seu bobão» / «Um pateta» / «Um bobalhão» / «Seus patetas» + contexto (conforme a frase)",
+      "description": "Chamar alguém de bobo, atrapalhado ou pouco sensato, geralmente em tom informal, de brincadeira ou de irritação leve. Em inglês americano, “knucklehead” é um substantivo contável, com plural “knuckleheads”; o k inicial é mudo. Pode ser um vocativo direto (You knucklehead!), uma referência a outra pessoa ou uma autocrítica (I was such a knucklehead!). A palavra não implica necessariamente que alguém seja teimoso e pode soar ofensiva dependendo do tom e da relação entre as pessoas. “Goofball” tende a ser mais brincalhão, enquanto “dummy” também pode ser depreciativo.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "knucklehead",
+        "knuckleheads",
+        "pateta",
+        "patetas",
+        "bobo",
+        "bobão",
+        "bobalhão",
+        "cabeção",
+        "cabeça-dura",
+        "sem noção",
+        "bronca bem-humorada"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:seu|sua|seus|suas|um|uma|uns|umas|dois|duas)\\s+(?:patetas?|bobalh(?:ão|ões|ona|onas)|bob(?:ão|ões|ona|onas)|cabeç(?:ão|ões))(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "gíria",
+        "humor",
+        "bronca-leve"
+      ],
+      "related": [
+        "ser-muito-bobo-malucinho-as-daft-as-a-brush-8f2c71a4-6d39-4e85-b120-93a7c54d8e16"
+      ],
+      "structure": "seu / sua + pateta ou bobão (vocativo) / um / uma + pateta ou bobalhão (referência). Em inglês: knucklehead (singular) / knuckleheads (plural).",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "43ef7977-46a6-436a-804a-9d3986ee538a",
+          "exampleItem": "Qual é, seu pateta! Você colocou a tampa ao contrário.",
+          "intent": "seu pateta"
+        },
+        {
+          "id": "bb86a810-8019-46d8-b07a-3da7a5c286bb",
+          "exampleItem": "Parem de discutir, seus patetas! Estamos todos do mesmo lado.",
+          "intent": "seus patetas"
+        },
+        {
+          "id": "2d68a65c-8387-48c0-a2df-277f2dd44c94",
+          "exampleItem": "Fui um bobalhão por esquecer minha carteira em casa.",
+          "intent": "um bobalhão"
+        },
+        {
+          "id": "3b1f4aee-b1b8-427a-be2d-6f18d6b83914",
+          "exampleItem": "Seu cabeção! A chave estava no seu bolso o tempo todo.",
+          "intent": "Seu cabeção"
+        },
+        {
+          "id": "21e3cb62-9765-4cf6-87db-8034ac14b435",
+          "exampleItem": "Eles são dois patetas, mas sempre conseguem fazer todo mundo rir.",
+          "intent": "dois patetas"
+        },
+        {
+          "id": "fddb625f-f3a4-4cf5-8089-b72a78397ee5",
+          "exampleItem": "Seu bobão! Você estava procurando os óculos que já estavam na sua cabeça.",
+          "intent": "Seu bobão"
         }
       ]
     }

@@ -6,7 +6,7 @@
     "language": "en-US",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1483,
+    "totalIntentions": 1490,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -88959,6 +88959,433 @@
           "id": "cc98d769-7d2a-421b-b09e-08df69ec190f",
           "exampleItem": "? Do you think the store is open tomorrow? ? No idea.",
           "intent": "No idea"
+        }
+      ]
+    },
+    {
+      "id": "estar-enrolado-be-tied-up-b8fd1bfe-17dc-4cc9-9361-689f3578ae19",
+      "intention": "Be tied up",
+      "pattern": "Be tied up (+ in / with + complement)",
+      "description": "Say that someone is temporarily unavailable because they are involved in a task, meeting, or commitment. ?Be tied up? often takes ?in? for situations and ?with? for work, tasks, or people, but can stand alone. ?Stuck in traffic? is also very common for traffic delays. Unlike ?swamped,? the focus is temporary unavailability rather than necessarily having many tasks.",
+      "category": "phrasal-verbs",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "be tied up",
+        "tied up in",
+        "tied up with",
+        "temporarily unavailable"
+      ],
+      "validationPatterns": [
+        "\\btied\\s+up\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "spoken-english",
+        "unavailability",
+        "schedule",
+        "work"
+      ],
+      "related": [
+        "556da09b-4f7a-4dee-a174-52c18824ab67",
+        "im-short-on-time-d43fd1f3-c8f3-42ca-b84a-86ed9b476082"
+      ],
+      "structure": "Be tied up (+ in / with + complement)",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "326e2ad5-cef5-47d1-b3bd-7955463f356b",
+          "exampleItem": "Can we talk later? I'm tied up right now.",
+          "intent": "tied up"
+        },
+        {
+          "id": "e6a21799-5495-4c7e-b403-2781ffa5dcc2",
+          "exampleItem": "Sorry I missed your call. I was tied up in a meeting.",
+          "intent": "tied up in a meeting"
+        },
+        {
+          "id": "c1a115be-8ff7-40b7-9cba-0996624f6c7b",
+          "exampleItem": "I'm tied up with a client and can't respond right now.",
+          "intent": "tied up with"
+        },
+        {
+          "id": "02546b10-22d0-4ef6-b043-748a6f4798ca",
+          "exampleItem": "We're tied up in traffic and will be ten minutes late.",
+          "intent": "tied up in traffic"
+        },
+        {
+          "id": "f4dfa442-c182-4c04-9aaf-a84d6bcd6d3f",
+          "exampleItem": "I got tied up at work and couldn't leave on time.",
+          "intent": "got tied up"
+        },
+        {
+          "id": "281c6be3-4bba-4f8b-b58c-8f43cf724a91",
+          "exampleItem": "I spent the whole afternoon tied up with the project review.",
+          "intent": "tied up with"
+        }
+      ]
+    },
+    {
+      "id": "dinheiro-recursos-comprometidos-be-tied-up-44a3b7fe-f4b3-4d99-97b0-783988331463",
+      "intention": "Have money or resources tied up",
+      "pattern": "Money / capital / resources + be tied up in + asset or project",
+      "description": "Say that money, capital, or other resources are already committed to an asset, investment, or project and are not readily available for another use. Use ?be tied up in + asset / project.? This concerns unavailable resources rather than a heavy workload or physical restraint.",
+      "category": "phrasal-verbs",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "money is tied up",
+        "capital is tied up",
+        "resources are tied up",
+        "committed funds"
+      ],
+      "validationPatterns": [
+        "\\btied\\s+up\\s+in\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "spoken-english",
+        "money",
+        "resources",
+        "unavailability"
+      ],
+      "related": [],
+      "structure": "Money / capital / resources + be tied up in + asset or project",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "2a4adce0-24e5-4382-acdc-17cf099112b9",
+          "exampleItem": "My money is tied up in renovating the house.",
+          "intent": "money is tied up"
+        },
+        {
+          "id": "151e7119-5634-4cd6-8fc6-f6d6419e9924",
+          "exampleItem": "Almost all my money is tied up in the property I bought.",
+          "intent": "money is tied up"
+        },
+        {
+          "id": "8382a240-b4ed-496d-9047-0d73ac1e599d",
+          "exampleItem": "The capital is tied up in equipment and facilities.",
+          "intent": "capital is tied up"
+        },
+        {
+          "id": "a977c62d-75c6-46a7-8ac4-e43923fd003e",
+          "exampleItem": "Our resources are tied up in the current project.",
+          "intent": "resources are tied up"
+        },
+        {
+          "id": "e858348c-0409-41c0-b976-47d283f43281",
+          "exampleItem": "The money is tied up in planned expenses.",
+          "intent": "money is tied up"
+        },
+        {
+          "id": "37293107-4387-4353-bd04-15c18daeb46c",
+          "exampleItem": "The money was tied up in that investment and couldn't be used at the time.",
+          "intent": "money was tied up"
+        }
+      ]
+    },
+    {
+      "id": "estar-atolado-de-trabalho-be-swamped-03139d2f-d394-42c2-a4ad-bc80c2e70770",
+      "intention": "Be swamped with work",
+      "pattern": "Be swamped (+ with + work or tasks)",
+      "description": "Say that there are so many tasks or demands that it is difficult to keep up. ?Be swamped,? often followed by ?with + work / tasks,? is informal and natural at work. It emphasizes workload rather than simply being busy or unavailable.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "be swamped",
+        "swamped with work",
+        "swamped with tasks",
+        "heavy workload"
+      ],
+      "validationPatterns": [
+        "\\bswamped\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "spoken-english",
+        "overload",
+        "work",
+        "schedule"
+      ],
+      "related": [
+        "i-m-overwhelmed-8a674e29-9317-47bc-b48d-3da5988fc2ea",
+        "556da09b-4f7a-4dee-a174-52c18824ab67"
+      ],
+      "structure": "Be swamped (+ with + work or tasks)",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "29f5dd57-88d3-4405-a77a-49a178887e19",
+          "exampleItem": "I'm swamped with work today and won't be able to respond until tomorrow.",
+          "intent": "swamped with work"
+        },
+        {
+          "id": "2a3baefa-eda2-4ff1-9e2c-87da0acb1c13",
+          "exampleItem": "She's been swamped with work since the project started.",
+          "intent": "swamped with work"
+        },
+        {
+          "id": "414ee7ad-7e83-43dd-8776-69910d5aa1f2",
+          "exampleItem": "We're swamped with work because of the deadline.",
+          "intent": "swamped with work"
+        },
+        {
+          "id": "ed945f2a-b29e-47d9-a253-ec37b4355f38",
+          "exampleItem": "I was swamped with tasks after I got back from vacation.",
+          "intent": "swamped with tasks"
+        },
+        {
+          "id": "ac783bb1-e1fa-4d95-aece-7c2435e24377",
+          "exampleItem": "The support team was swamped with tickets all morning.",
+          "intent": "swamped with tickets"
+        },
+        {
+          "id": "fcb00b69-ad7c-44b7-88d4-63ecd37fddfb",
+          "exampleItem": "I'm swamped with tasks this week and barely have any free time.",
+          "intent": "swamped with tasks"
+        }
+      ]
+    },
+    {
+      "id": "estar-soterrado-de-tarefas-be-snowed-under-d6411607-0f10-432a-8612-2728d1917d71",
+      "intention": "Be snowed under",
+      "pattern": "Be snowed under (+ with + work or tasks)",
+      "description": "Say that a large backlog of tasks makes it difficult to keep up. ?Be snowed under? often takes ?with + work / tasks,? evoking an avalanche of work. It is close in meaning to ?be swamped?; the distinction supports idiom practice rather than a fixed difference in intensity.",
+      "category": "phrasal-verbs",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "be snowed under",
+        "snowed under with work",
+        "snowed under with paperwork",
+        "task backlog"
+      ],
+      "validationPatterns": [
+        "\\bsnowed\\s+under\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "spoken-english",
+        "overload",
+        "task-backlog",
+        "work"
+      ],
+      "related": [
+        "i-m-overwhelmed-8a674e29-9317-47bc-b48d-3da5988fc2ea"
+      ],
+      "structure": "Be snowed under (+ with + work or tasks)",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "19c3a01b-b9f8-45cf-8706-aa71fe53a42e",
+          "exampleItem": "I've been snowed under with tasks since Monday.",
+          "intent": "snowed under with tasks"
+        },
+        {
+          "id": "b5ba29c1-a818-4a98-bdbb-5ed413df8186",
+          "exampleItem": "She's snowed under with work and needs to reorganize her schedule.",
+          "intent": "snowed under with work"
+        },
+        {
+          "id": "350d7938-9008-40b4-80cf-ae3454c137ae",
+          "exampleItem": "We're snowed under with work after the latest update.",
+          "intent": "snowed under with work"
+        },
+        {
+          "id": "1dea78be-b188-4330-bc6e-a4adc6cac21c",
+          "exampleItem": "I was snowed under with work when two coworkers went on vacation.",
+          "intent": "snowed under with work"
+        },
+        {
+          "id": "ec3977d6-7ee0-4f50-a2f8-2dadeb218960",
+          "exampleItem": "He's been snowed under with paperwork since the beginning of the month.",
+          "intent": "snowed under with paperwork"
+        },
+        {
+          "id": "53764013-687d-4333-a667-d4e18870df8a",
+          "exampleItem": "After the meeting, I was snowed under with administrative tasks.",
+          "intent": "snowed under with administrative tasks"
+        }
+      ]
+    },
+    {
+      "id": "estar-no-meio-de-algo-in-the-middle-of-2149b601-50b5-4408-9e42-07c5df7f9b0b",
+      "intention": "Be in the middle of something",
+      "pattern": "Be in the middle of + noun or verb in -ing",
+      "description": "Say that an activity is still in progress, often to explain why you cannot interrupt it or help someone at that moment. Use ?be in the middle of + noun / verb in -ing.? ?I'm in the middle of something? works as a short response. This is distinct from being physically in the center of a place.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "in the middle of something",
+        "in the middle of a meeting",
+        "activity in progress"
+      ],
+      "validationPatterns": [
+        "\\bin\\s+the\\s+middle\\s+of\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "spoken-english",
+        "in-progress",
+        "unavailability",
+        "conversation"
+      ],
+      "related": [
+        "556da09b-4f7a-4dee-a174-52c18824ab67"
+      ],
+      "structure": "Be in the middle of + noun or verb in -ing",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "242cd18b-d337-4021-ab86-ddbe7e146d2e",
+          "exampleItem": "Sorry, I'm in the middle of something. Can I call you back later?",
+          "intent": "in the middle of something"
+        },
+        {
+          "id": "9668ee1c-ae70-485e-823e-dc5d8387c8a4",
+          "exampleItem": "I couldn't answer because I was in the middle of a meeting.",
+          "intent": "in the middle of a meeting"
+        },
+        {
+          "id": "d6ad8a38-3448-42ad-b6da-bacc19341c48",
+          "exampleItem": "I'm in the middle of an important task right now.",
+          "intent": "in the middle of an important task"
+        },
+        {
+          "id": "1d30a02f-2e74-4780-aae8-caab64866b4c",
+          "exampleItem": "She was in the middle of a conversation when the phone rang.",
+          "intent": "in the middle of a conversation"
+        },
+        {
+          "id": "64711b7f-d0eb-4332-a629-695fbf0e635a",
+          "exampleItem": "We're in the middle of a discussion about the project.",
+          "intent": "in the middle of a discussion"
+        },
+        {
+          "id": "5aac1f31-7ac7-481a-b9b9-c469db089406",
+          "exampleItem": "I'm in the middle of reviewing the code. Can we talk in a bit?",
+          "intent": "in the middle of reviewing"
+        }
+      ]
+    },
+    {
+      "id": "ter-muita-coisa-para-dar-conta-a-lot-on-ones-plate-8217e3dc-5ba0-4e1e-9c29-3d1526a83923",
+      "intention": "Have a lot on one's plate",
+      "pattern": "Have / has / had a lot on + possessive + plate",
+      "description": "Say that someone has many obligations, responsibilities, or matters requiring attention. Match the possessive to the subject: my, your, his, her, our, or their. This metaphor means having a lot to manage and does not necessarily imply being unavailable at the moment.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "a lot on my plate",
+        "have a lot on one's plate",
+        "a lot on your plate",
+        "many responsibilities"
+      ],
+      "validationPatterns": [
+        "\\b(?:have|has|had)\\s+a\\s+lot\\s+on\\s+(?:my|your|his|her|our|their)\\s+plate\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "spoken-english",
+        "responsibilities",
+        "planning",
+        "overload"
+      ],
+      "related": [
+        "dar-conta-de-lidar-com-handle",
+        "i-m-overwhelmed-8a674e29-9317-47bc-b48d-3da5988fc2ea"
+      ],
+      "structure": "Have / has / had a lot on + possessive + plate",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "df9b0038-7923-4811-aa07-b16ad179fadf",
+          "exampleItem": "I have a lot on my plate this week, between work and studying.",
+          "intent": "have a lot on my plate"
+        },
+        {
+          "id": "ba687d8e-71a9-4377-835b-a3e90e6eaf58",
+          "exampleItem": "I know you have a lot on your plate right now.",
+          "intent": "have a lot on your plate"
+        },
+        {
+          "id": "4502a753-298c-40f0-b3a0-8a2d12680565",
+          "exampleItem": "She has a lot on her plate since taking on the new role.",
+          "intent": "has a lot on her plate"
+        },
+        {
+          "id": "37d9a059-19a3-4395-a7ba-e620a0284d18",
+          "exampleItem": "We have a lot on our plate before the next delivery.",
+          "intent": "have a lot on our plate"
+        },
+        {
+          "id": "1238688a-b125-4b15-995e-8608eb52eb45",
+          "exampleItem": "He had a lot on his plate back then.",
+          "intent": "had a lot on his plate"
+        },
+        {
+          "id": "68bafd5b-5331-4595-9a98-7cb3aab357f3",
+          "exampleItem": "Besides work, I have a lot on my plate at home.",
+          "intent": "have a lot on my plate"
+        }
+      ]
+    },
+    {
+      "id": "pateta-bobao-knucklehead-c88d5290-5158-447a-9ca5-6e524fe04483",
+      "intention": "Knucklehead",
+      "pattern": "You knucklehead! / a knucklehead / knuckleheads (plural)",
+      "description": "Call someone foolish, clumsy, or unwise, usually informally, playfully, or with mild irritation. ?Knucklehead? is a countable noun with plural ?knuckleheads?; the initial k is silent. It can address someone directly, describe another person, or express self-criticism. It does not necessarily mean stubborn and may be offensive depending on tone and relationship. ?Goofball? tends to be more playful, while ?dummy? can also be derogatory.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "knucklehead",
+        "knuckleheads",
+        "foolish person",
+        "playful scolding"
+      ],
+      "validationPatterns": [
+        "\\bknuckleheads?\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "spoken-english",
+        "slang",
+        "humor",
+        "mild-scolding"
+      ],
+      "related": [
+        "ser-muito-bobo-malucinho-as-daft-as-a-brush-8f2c71a4-6d39-4e85-b120-93a7c54d8e16"
+      ],
+      "structure": "You knucklehead! / a knucklehead / knuckleheads (plural)",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "43ef7977-46a6-436a-804a-9d3986ee538a",
+          "exampleItem": "Come on, you knucklehead! You put the lid on backward.",
+          "intent": "you knucklehead"
+        },
+        {
+          "id": "bb86a810-8019-46d8-b07a-3da7a5c286bb",
+          "exampleItem": "Stop arguing, you knuckleheads! We're all on the same side.",
+          "intent": "you knuckleheads"
+        },
+        {
+          "id": "2d68a65c-8387-48c0-a2df-277f2dd44c94",
+          "exampleItem": "I was such a knucklehead for leaving my wallet at home.",
+          "intent": "a knucklehead"
+        },
+        {
+          "id": "3b1f4aee-b1b8-427a-be2d-6f18d6b83914",
+          "exampleItem": "You knucklehead! The key was in your pocket the whole time.",
+          "intent": "You knucklehead"
+        },
+        {
+          "id": "21e3cb62-9765-4cf6-87db-8034ac14b435",
+          "exampleItem": "They're two knuckleheads, but they always manage to make everyone laugh.",
+          "intent": "two knuckleheads"
+        },
+        {
+          "id": "fddb625f-f3a4-4cf5-8089-b72a78397ee5",
+          "exampleItem": "You knucklehead! You were looking for the glasses that were already on your head.",
+          "intent": "You knucklehead"
         }
       ]
     }

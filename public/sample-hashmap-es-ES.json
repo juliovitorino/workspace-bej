@@ -6,7 +6,7 @@
     "language": "es-ES",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1483,
+    "totalIntentions": 1490,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -65058,6 +65058,506 @@
           "exampleItem": "— ¿Crees que la tienda abre mañana? — No tengo ni idea.",
           "intent": "No tengo ni idea"
         }
+      ]
+    },
+    {
+      "id": "estar-enrolado-be-tied-up-b8fd1bfe-17dc-4cc9-9361-689f3578ae19",
+      "intention": "Estar liado / No estar disponible temporalmente",
+      "pattern": "«Estoy liado» / «Estaba en una reunión» / «Estoy ocupado con» / «Atrapados en un atasco» / «Acabé liándome» + contexto o complemento (cuando sea necesario)",
+      "description": "Indicar que alguien no está disponible temporalmente porque está ocupado con una tarea, reunión o compromiso. En inglés americano: «be tied up», a menudo con «in» para situaciones y «with» para tareas, trabajo o personas. También puede aparecer sin complemento (I'm tied up right now). Para el tráfico, «stuck in traffic» es una alternativa muy habitual. A diferencia de «swamped», el foco no está necesariamente en la cantidad de tareas, sino en la imposibilidad de atender otra petición en ese momento.",
+      "searchTerms": [
+        "estoy liado",
+        "estaba en una reunión",
+        "estoy ocupado con",
+        "atrapados en un atasco",
+        "acabé liándome",
+        "be tied up",
+        "tied up in",
+        "tied up with",
+        "estar ocupado en una reunión",
+        "indisponibilidad temporal",
+        "estar liado"
+      ],
+      "structure": "Estar liado / estar ocupado con / estar en una reunión. En inglés: be tied up (+ in / with + complemento).",
+      "category": "phrasal-verbs",
+      "related": [
+        "556da09b-4f7a-4dee-a174-52c18824ab67",
+        "im-short-on-time-d43fd1f3-c8f3-42ca-b84a-86ed9b476082"
+      ],
+      "level": "B2",
+      "allowLanguageChunkPractice": true,
+      "tags": [
+        "bloque-de-lenguaje",
+        "inglés-hablado",
+        "indisponibilidad",
+        "agenda",
+        "trabajo"
+      ],
+      "examples": [
+        {
+          "id": "326e2ad5-cef5-47d1-b3bd-7955463f356b",
+          "exampleItem": "¿Podemos hablar más tarde? Estoy liado ahora.",
+          "intent": "Estoy liado"
+        },
+        {
+          "id": "e6a21799-5495-4c7e-b403-2781ffa5dcc2",
+          "exampleItem": "Perdona por no contestar a tu llamada. Estaba en una reunión.",
+          "intent": "Estaba en una reunión"
+        },
+        {
+          "id": "c1a115be-8ff7-40b7-9cba-0996624f6c7b",
+          "exampleItem": "Estoy ocupado con un cliente y no puedo responder ahora.",
+          "intent": "Estoy ocupado con"
+        },
+        {
+          "id": "02546b10-22d0-4ef6-b043-748a6f4798ca",
+          "exampleItem": "Estamos atrapados en un atasco y llegaremos diez minutos tarde.",
+          "intent": "atrapados en un atasco"
+        },
+        {
+          "id": "f4dfa442-c182-4c04-9aaf-a84d6bcd6d3f",
+          "exampleItem": "Acabé liándome en el trabajo y no pude salir a mi hora.",
+          "intent": "Acabé liándome"
+        },
+        {
+          "id": "281c6be3-4bba-4f8b-b58c-8f43cf724a91",
+          "exampleItem": "Me pasé toda la tarde liado con la revisión del proyecto.",
+          "intent": "liado con"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])estoy\\s+liado(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])estaba\\s+en\\s+una\\s+reunión(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])estoy\\s+ocupado\\s+con(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])atrapados\\s+en\\s+un\\s+atasco(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])acabé\\s+liándome(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])liado\\s+con(?![\\p{L}\\p{N}_])"
+      ]
+    },
+    {
+      "id": "dinheiro-recursos-comprometidos-be-tied-up-44a3b7fe-f4b3-4d99-97b0-783988331463",
+      "intention": "Tener dinero o recursos comprometidos / Inmovilizados",
+      "pattern": "«dinero está comprometido» / «dinero está inmovilizado» / «capital está inmovilizado» / «recursos están comprometidos» + contexto o complemento (cuando sea necesario)",
+      "description": "Expresar que el dinero, el capital u otros recursos ya están destinados a un bien, una inversión o un proyecto y no están disponibles de inmediato para otro uso. En inglés: «be tied up in + bien / proyecto». El sentido es la indisponibilidad de recursos, no la sobrecarga de trabajo ni una atadura física.",
+      "searchTerms": [
+        "dinero está comprometido",
+        "dinero está inmovilizado",
+        "capital está inmovilizado",
+        "recursos están comprometidos",
+        "money is tied up",
+        "capital is tied up",
+        "resources are tied up",
+        "capital inmovilizado",
+        "dinero inmovilizado",
+        "recursos comprometidos"
+      ],
+      "structure": "dinero / capital / recursos + estar + comprometido / inmovilizado. En inglés: be tied up in + bien o proyecto.",
+      "category": "phrasal-verbs",
+      "related": [],
+      "level": "B2",
+      "allowLanguageChunkPractice": true,
+      "tags": [
+        "bloque-de-lenguaje",
+        "inglés-hablado",
+        "dinero",
+        "recursos",
+        "indisponibilidad"
+      ],
+      "examples": [
+        {
+          "id": "2a4adce0-24e5-4382-acdc-17cf099112b9",
+          "exampleItem": "Mi dinero está comprometido con la reforma de la casa.",
+          "intent": "dinero está comprometido"
+        },
+        {
+          "id": "151e7119-5634-4cd6-8fc6-f6d6419e9924",
+          "exampleItem": "Casi todo mi dinero está inmovilizado en el inmueble que compré.",
+          "intent": "dinero está inmovilizado"
+        },
+        {
+          "id": "8382a240-b4ed-496d-9047-0d73ac1e599d",
+          "exampleItem": "El capital está inmovilizado en equipos e instalaciones.",
+          "intent": "capital está inmovilizado"
+        },
+        {
+          "id": "a977c62d-75c6-46a7-8ac4-e43923fd003e",
+          "exampleItem": "Nuestros recursos están comprometidos con el proyecto actual.",
+          "intent": "recursos están comprometidos"
+        },
+        {
+          "id": "e858348c-0409-41c0-b976-47d283f43281",
+          "exampleItem": "El dinero está comprometido con gastos ya previstos.",
+          "intent": "dinero está comprometido"
+        },
+        {
+          "id": "37293107-4387-4353-bd04-15c18daeb46c",
+          "exampleItem": "El dinero estaba inmovilizado en aquella inversión y no se podía utilizar en ese momento.",
+          "intent": "dinero estaba inmovilizado"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])dinero\\s+está\\s+comprometido(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])dinero\\s+está\\s+inmovilizado(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])capital\\s+está\\s+inmovilizado(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])recursos\\s+están\\s+comprometidos(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])dinero\\s+estaba\\s+inmovilizado(?![\\p{L}\\p{N}_])"
+      ]
+    },
+    {
+      "id": "estar-atolado-de-trabalho-be-swamped-03139d2f-d394-42c2-a4ad-bc80c2e70770",
+      "intention": "Estar hasta arriba de trabajo",
+      "pattern": "«hasta arriba de trabajo» / «hasta arriba de tareas» / «desbordado de tareas» / «desbordado de incidencias» + contexto o complemento (cuando sea necesario)",
+      "description": "Expresar que hay tantas tareas o peticiones que resulta difícil atenderlo todo. En inglés americano: «be swamped», a menudo seguido de «with + trabajo o tareas». Es una expresión informal y natural en el entorno profesional; enfatiza el volumen de trabajo y no solo el hecho de estar ocupado o no disponible.",
+      "searchTerms": [
+        "hasta arriba de trabajo",
+        "hasta arriba de tareas",
+        "desbordado de tareas",
+        "desbordado de incidencias",
+        "be swamped",
+        "swamped with work",
+        "swamped with tasks",
+        "estar hasta arriba de tareas",
+        "mucho trabajo"
+      ],
+      "structure": "estar + hasta arriba de / desbordado de + trabajo o tareas. En inglés: be swamped (+ with + complemento).",
+      "category": "chunk",
+      "related": [
+        "i-m-overwhelmed-8a674e29-9317-47bc-b48d-3da5988fc2ea",
+        "556da09b-4f7a-4dee-a174-52c18824ab67"
+      ],
+      "level": "B2",
+      "allowLanguageChunkPractice": true,
+      "tags": [
+        "bloque-de-lenguaje",
+        "inglés-hablado",
+        "sobrecarga",
+        "trabajo",
+        "agenda"
+      ],
+      "examples": [
+        {
+          "id": "29f5dd57-88d3-4405-a77a-49a178887e19",
+          "exampleItem": "Hoy estoy hasta arriba de trabajo y no podré responder hasta mañana.",
+          "intent": "hasta arriba de trabajo"
+        },
+        {
+          "id": "2a3baefa-eda2-4ff1-9e2c-87da0acb1c13",
+          "exampleItem": "Está hasta arriba de trabajo desde que empezó el proyecto.",
+          "intent": "hasta arriba de trabajo"
+        },
+        {
+          "id": "414ee7ad-7e83-43dd-8776-69910d5aa1f2",
+          "exampleItem": "Estamos hasta arriba de trabajo por el plazo de entrega.",
+          "intent": "hasta arriba de trabajo"
+        },
+        {
+          "id": "ed945f2a-b29e-47d9-a253-ec37b4355f38",
+          "exampleItem": "Me vi desbordado de tareas después de volver de vacaciones.",
+          "intent": "desbordado de tareas"
+        },
+        {
+          "id": "ac783bb1-e1fa-4d95-aece-7c2435e24377",
+          "exampleItem": "El equipo de soporte estuvo desbordado de incidencias durante toda la mañana.",
+          "intent": "desbordado de incidencias"
+        },
+        {
+          "id": "fcb00b69-ad7c-44b7-88d4-63ecd37fddfb",
+          "exampleItem": "Esta semana estoy hasta arriba de tareas y apenas tengo tiempo libre.",
+          "intent": "hasta arriba de tareas"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])hasta\\s+arriba\\s+de\\s+trabajo(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])desbordado\\s+de\\s+tareas(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])desbordado\\s+de\\s+incidencias(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])hasta\\s+arriba\\s+de\\s+tareas(?![\\p{L}\\p{N}_])"
+      ]
+    },
+    {
+      "id": "estar-soterrado-de-tarefas-be-snowed-under-d6411607-0f10-432a-8612-2728d1917d71",
+      "intention": "Estar sepultado bajo una montaña de tareas / Estar ahogado de trabajo",
+      "pattern": "«sepultado bajo una montaña de tareas» / «sepultada bajo una montaña de trabajo» / «ahogado de trabajo» + contexto o complemento (cuando sea necesario)",
+      "description": "Expresar que una enorme cantidad de tareas acumuladas impide mantener el ritmo habitual. En inglés: «be snowed under», a menudo con «with + trabajo o tareas». La imagen figurada es la de estar cubierto por una avalancha de trabajo. Su significado es cercano al de «be swamped»; la distinción sirve para practicar expresiones idiomáticas y no implica una diferencia rígida de intensidad.",
+      "searchTerms": [
+        "sepultado bajo una montaña de tareas",
+        "sepultada bajo una montaña de trabajo",
+        "ahogado de trabajo",
+        "sepultados bajo una montaña de trabajo",
+        "be snowed under",
+        "snowed under with work",
+        "snowed under with paperwork",
+        "estar sepultado bajo una montaña de trabajo",
+        "avalancha de tareas",
+        "ahogado de tareas"
+      ],
+      "structure": "estar + sepultado bajo una montaña de / ahogado de + trabajo. En inglés: be snowed under (+ with + complemento).",
+      "category": "phrasal-verbs",
+      "related": [
+        "i-m-overwhelmed-8a674e29-9317-47bc-b48d-3da5988fc2ea"
+      ],
+      "level": "B2",
+      "allowLanguageChunkPractice": true,
+      "tags": [
+        "bloque-de-lenguaje",
+        "inglés-hablado",
+        "sobrecarga",
+        "tareas-acumuladas",
+        "trabajo"
+      ],
+      "examples": [
+        {
+          "id": "19c3a01b-b9f8-45cf-8706-aa71fe53a42e",
+          "exampleItem": "Estoy sepultado bajo una montaña de tareas desde el lunes.",
+          "intent": "sepultado bajo una montaña de tareas"
+        },
+        {
+          "id": "b5ba29c1-a818-4a98-bdbb-5ed413df8186",
+          "exampleItem": "Está sepultada bajo una montaña de trabajo y necesita reorganizar la agenda.",
+          "intent": "sepultada bajo una montaña de trabajo"
+        },
+        {
+          "id": "350d7938-9008-40b4-80cf-ae3454c137ae",
+          "exampleItem": "Estamos sepultados bajo una montaña de trabajo desde la última actualización.",
+          "intent": "sepultados bajo una montaña de trabajo"
+        },
+        {
+          "id": "1dea78be-b188-4330-bc6e-a4adc6cac21c",
+          "exampleItem": "Me quedé ahogado de trabajo cuando dos compañeros se fueron de vacaciones.",
+          "intent": "ahogado de trabajo"
+        },
+        {
+          "id": "ec3977d6-7ee0-4f50-a2f8-2dadeb218960",
+          "exampleItem": "Está sepultado bajo una montaña de papeleo desde principios de mes.",
+          "intent": "sepultado bajo una montaña de papeleo"
+        },
+        {
+          "id": "53764013-687d-4333-a667-d4e18870df8a",
+          "exampleItem": "Después de la reunión, me quedé ahogado de tareas administrativas.",
+          "intent": "ahogado de tareas"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])sepultado\\s+bajo\\s+una\\s+montaña\\s+de\\s+tareas(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])sepultada\\s+bajo\\s+una\\s+montaña\\s+de\\s+trabajo(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])sepultados\\s+bajo\\s+una\\s+montaña\\s+de\\s+trabajo(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])ahogado\\s+de\\s+trabajo(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])sepultado\\s+bajo\\s+una\\s+montaña\\s+de\\s+papeleo(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])ahogado\\s+de\\s+tareas(?![\\p{L}\\p{N}_])"
+      ]
+    },
+    {
+      "id": "estar-no-meio-de-algo-in-the-middle-of-2149b601-50b5-4408-9e42-07c5df7f9b0b",
+      "intention": "Estar en medio de algo / Estar en plena actividad",
+      "pattern": "«en medio de algo» / «en medio de una reunión» / «en medio de una tarea» / «en medio de una conversación» + contexto o complemento (cuando sea necesario)",
+      "description": "Decir que una actividad sigue en curso, a menudo para explicar por qué no se puede interrumpir o atender a otra persona en ese momento. En inglés americano: «be in the middle of + sustantivo / verbo en -ing». Puede aparecer como respuesta breve: «I'm in the middle of something». Se distingue del sentido espacial de estar en el centro físico de un lugar.",
+      "searchTerms": [
+        "en medio de algo",
+        "en medio de una reunión",
+        "en medio de una tarea",
+        "en medio de una conversación",
+        "in the middle of something",
+        "in the middle of",
+        "actividad en curso",
+        "estar en medio de algo",
+        "en plena revisión"
+      ],
+      "structure": "estar + en medio de + actividad. En inglés: be in the middle of + sustantivo o verbo en -ing.",
+      "category": "chunk",
+      "related": [
+        "556da09b-4f7a-4dee-a174-52c18824ab67"
+      ],
+      "level": "B1",
+      "allowLanguageChunkPractice": true,
+      "tags": [
+        "bloque-de-lenguaje",
+        "inglés-hablado",
+        "en-curso",
+        "indisponibilidad",
+        "conversación"
+      ],
+      "examples": [
+        {
+          "id": "242cd18b-d337-4021-ab86-ddbe7e146d2e",
+          "exampleItem": "Perdona, estoy en medio de algo. ¿Puedo llamar después?",
+          "intent": "en medio de algo"
+        },
+        {
+          "id": "9668ee1c-ae70-485e-823e-dc5d8387c8a4",
+          "exampleItem": "No pude contestar porque estaba en medio de una reunión.",
+          "intent": "en medio de una reunión"
+        },
+        {
+          "id": "d6ad8a38-3448-42ad-b6da-bacc19341c48",
+          "exampleItem": "Ahora estoy en medio de una tarea importante.",
+          "intent": "en medio de una tarea"
+        },
+        {
+          "id": "1d30a02f-2e74-4780-aae8-caab64866b4c",
+          "exampleItem": "Estaba en medio de una conversación cuando sonó el teléfono.",
+          "intent": "en medio de una conversación"
+        },
+        {
+          "id": "64711b7f-d0eb-4332-a629-695fbf0e635a",
+          "exampleItem": "Estamos en medio de una discusión sobre el proyecto.",
+          "intent": "en medio de una discusión"
+        },
+        {
+          "id": "5aac1f31-7ac7-481a-b9b9-c469db089406",
+          "exampleItem": "Estoy en plena revisión del código. ¿Podemos hablar dentro de un rato?",
+          "intent": "en plena revisión"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])en\\s+medio\\s+de\\s+algo(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])en\\s+medio\\s+de\\s+una\\s+reunión(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])en\\s+medio\\s+de\\s+una\\s+tarea(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])en\\s+medio\\s+de\\s+una\\s+conversación(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])en\\s+medio\\s+de\\s+una\\s+discusión(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])en\\s+plena\\s+revisión(?![\\p{L}\\p{N}_])"
+      ]
+    },
+    {
+      "id": "ter-muita-coisa-para-dar-conta-a-lot-on-ones-plate-8217e3dc-5ba0-4e1e-9c29-3d1526a83923",
+      "intention": "Tener muchas cosas de las que ocuparse / Tener muchas responsabilidades",
+      "pattern": "«Tengo muchas cosas de las que ocuparme» / «Tengo muchas responsabilidades» / «Tienes muchas cosas que resolver» / «Tenemos muchas cosas de las que ocuparnos» + contexto o complemento (cuando sea necesario)",
+      "description": "Expresar que una persona tiene muchas obligaciones, responsabilidades o asuntos que requieren su atención. En inglés americano: «have a lot on one's plate», con el posesivo correspondiente al sujeto (my, your, his, her, our, their). Es una metáfora sobre tener mucho que gestionar y no implica necesariamente no estar disponible en el momento de hablar.",
+      "searchTerms": [
+        "tengo muchas cosas de las que ocuparme",
+        "tengo muchas responsabilidades",
+        "tienes muchas cosas que resolver",
+        "tenemos muchas cosas de las que ocuparnos",
+        "a lot on my plate",
+        "have a lot on one's plate",
+        "have a lot on your plate",
+        "muchas responsabilidades",
+        "tener muchas cosas que resolver"
+      ],
+      "structure": "tener + muchas cosas de las que ocuparse / muchas responsabilidades. En inglés: have a lot on + posesivo + plate.",
+      "category": "chunk",
+      "related": [
+        "dar-conta-de-lidar-com-handle",
+        "i-m-overwhelmed-8a674e29-9317-47bc-b48d-3da5988fc2ea"
+      ],
+      "level": "B2",
+      "allowLanguageChunkPractice": true,
+      "tags": [
+        "bloque-de-lenguaje",
+        "inglés-hablado",
+        "responsabilidades",
+        "planificación",
+        "sobrecarga"
+      ],
+      "examples": [
+        {
+          "id": "df9b0038-7923-4811-aa07-b16ad179fadf",
+          "exampleItem": "Tengo muchas cosas de las que ocuparme esta semana, entre el trabajo y los estudios.",
+          "intent": "Tengo muchas cosas de las que ocuparme"
+        },
+        {
+          "id": "ba687d8e-71a9-4377-835b-a3e90e6eaf58",
+          "exampleItem": "Sé que tienes muchas cosas que resolver ahora.",
+          "intent": "tienes muchas cosas que resolver"
+        },
+        {
+          "id": "4502a753-298c-40f0-b3a0-8a2d12680565",
+          "exampleItem": "Tiene muchas responsabilidades desde que asumió su nuevo puesto.",
+          "intent": "Tiene muchas responsabilidades"
+        },
+        {
+          "id": "37d9a059-19a3-4395-a7ba-e620a0284d18",
+          "exampleItem": "Tenemos muchas cosas de las que ocuparnos antes de la próxima entrega.",
+          "intent": "Tenemos muchas cosas de las que ocuparnos"
+        },
+        {
+          "id": "1238688a-b125-4b15-995e-8608eb52eb45",
+          "exampleItem": "Tenía muchas cosas de las que ocuparse en aquella época.",
+          "intent": "Tenía muchas cosas de las que ocuparse"
+        },
+        {
+          "id": "68bafd5b-5331-4595-9a98-7cb3aab357f3",
+          "exampleItem": "Además del trabajo, tengo muchas responsabilidades en casa.",
+          "intent": "tengo muchas responsabilidades"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])tengo\\s+muchas\\s+cosas\\s+de\\s+las\\s+que\\s+ocuparme(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])tienes\\s+muchas\\s+cosas\\s+que\\s+resolver(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])tiene\\s+muchas\\s+responsabilidades(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])tenemos\\s+muchas\\s+cosas\\s+de\\s+las\\s+que\\s+ocuparnos(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])tenía\\s+muchas\\s+cosas\\s+de\\s+las\\s+que\\s+ocuparse(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])tengo\\s+muchas\\s+responsabilidades(?![\\p{L}\\p{N}_])"
+      ]
+    },
+    {
+      "id": "pateta-bobao-knucklehead-c88d5290-5158-447a-9ca5-6e524fe04483",
+      "intention": "Bobo / Zoquete / Tontorrón (reprimenda en tono de broma)",
+      "pattern": "«Bobo» / «Bobos» / «Un zoquete» / «So zoquete» / «Dos bobos» / «Tontorrón» + contexto (según la frase)",
+      "description": "Llamar a alguien bobo, torpe o poco sensato, normalmente en un tono informal, de broma o de leve irritación. En inglés americano, «knucklehead» es un sustantivo contable cuyo plural es «knuckleheads»; la k inicial es muda. Puede usarse como vocativo directo (You knucklehead!), para referirse a otra persona o como autocrítica (I was such a knucklehead!). La palabra no implica necesariamente que alguien sea terco y puede resultar ofensiva según el tono y la relación entre las personas. «Goofball» suele ser más bromista, mientras que «dummy» también puede ser despectivo.",
+      "searchTerms": [
+        "knucklehead",
+        "knuckleheads",
+        "bobo",
+        "bobos",
+        "zoquete",
+        "tontorrón",
+        "torpe",
+        "cabezota",
+        "poco sensato",
+        "reprimenda en broma"
+      ],
+      "structure": "bobo / zoquete / tontorrón (vocativo) / un / una + bobo / boba / zoquete (referencia). En inglés: knucklehead (singular) / knuckleheads (plural).",
+      "category": "chunk",
+      "related": [
+        "ser-muito-bobo-malucinho-as-daft-as-a-brush-8f2c71a4-6d39-4e85-b120-93a7c54d8e16"
+      ],
+      "level": "B2",
+      "allowLanguageChunkPractice": true,
+      "tags": [
+        "bloque-de-lenguaje",
+        "inglés-hablado",
+        "jerga",
+        "humor",
+        "reprimenda-leve"
+      ],
+      "examples": [
+        {
+          "id": "43ef7977-46a6-436a-804a-9d3986ee538a",
+          "exampleItem": "¡Vamos, bobo! Has puesto la tapa al revés.",
+          "intent": "bobo"
+        },
+        {
+          "id": "bb86a810-8019-46d8-b07a-3da7a5c286bb",
+          "exampleItem": "¡Dejad de discutir, bobos! Estamos todos en el mismo bando.",
+          "intent": "bobos"
+        },
+        {
+          "id": "2d68a65c-8387-48c0-a2df-277f2dd44c94",
+          "exampleItem": "Fui un zoquete por dejarme la cartera en casa.",
+          "intent": "un zoquete"
+        },
+        {
+          "id": "3b1f4aee-b1b8-427a-be2d-6f18d6b83914",
+          "exampleItem": "¡So zoquete! La llave estaba en tu bolsillo todo el rato.",
+          "intent": "So zoquete"
+        },
+        {
+          "id": "21e3cb62-9765-4cf6-87db-8034ac14b435",
+          "exampleItem": "Son dos bobos, pero siempre consiguen hacer reír a todo el mundo.",
+          "intent": "dos bobos"
+        },
+        {
+          "id": "fddb625f-f3a4-4cf5-8089-b72a78397ee5",
+          "exampleItem": "¡Tontorrón! Estabas buscando las gafas que ya llevabas en la cabeza.",
+          "intent": "Tontorrón"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])bobo(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])bobos(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])un\\s+zoquete(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])so\\s+zoquete(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])dos\\s+bobos(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])tontorrón(?![\\p{L}\\p{N}_])"
       ]
     }
   ]
