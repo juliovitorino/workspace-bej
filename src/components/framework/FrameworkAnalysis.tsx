@@ -5,6 +5,7 @@ import { IntentionPattern } from "./IntentionPatternPanel";
 import { FrameworkInspector } from "./FrameworkInspector";
 import { memo, useEffect, useState, useMemo } from "react";
 import { analyzeEnglish, fullBlocks, type FrameworkMode } from "./english";
+import { groupPhrasalVerbs } from "./phrasalVerbs";
 import "./framework.css";
 
 const marks = {
@@ -91,6 +92,7 @@ export const FrameworkAnalysis = memo(function FrameworkAnalysis({
     [intention, text, grammar, validation, catalog],
   );
   const results = intentionResult?.refined ?? grammar;
+  const sentences = (text.match(/[^.!?\n]+[.!?]*/g) ?? []).filter((s) => s.trim());
   if (!text.trim()) return null;
   return (
     <details
@@ -173,6 +175,7 @@ export const FrameworkAnalysis = memo(function FrameworkAnalysis({
           index,
         ) => {
           const blocks = fullBlocks(parts);
+          const display = groupPhrasalVerbs(blocks, sentences[index] ?? "", catalog);
           const status = (
             ["error", "missing", "hint", "unknown", "pending"] as const
           ).find((s) => blocks.some((p) => p.status === s));
@@ -201,13 +204,14 @@ export const FrameworkAnalysis = memo(function FrameworkAnalysis({
               </div>
               <strong>Blocos gramaticais · Full Framework</strong>
               <div className="bej-framework-parts">
-                {blocks.map((p, n) => {
+                {display.map(({ block: p, phrasal }, n) => {
                   const id = index + "-" + n;
                   return (
                     <button
                       type="button"
                       key={id}
                       aria-pressed={selected === id}
+                      className={phrasal ? "bej-phrasal-verb" : undefined}
                       title={p.label}
                       aria-label={
                         p.text + " · " + p.label + " · " + labels[p.status]
@@ -218,18 +222,40 @@ export const FrameworkAnalysis = memo(function FrameworkAnalysis({
                       <span aria-hidden="true">{marks[p.status]}</span>
                       <span style={{ display: "grid", textAlign: "left" }}>
                         <code>{p.label}</code>
-                        <span>{p.text}</span>
+                        {phrasal?.separated ? (
+                          <span className="bej-phrasal-pieces">
+                            {phrasal.embedded?.before && <span>{phrasal.embedded.before}</span>}
+                            {phrasal.pieces.map((piece, k) => (
+                              <span key={k} className={piece.role === "object" ? "bej-phrasal-object" : ""}>
+                                <span>{piece.text}</span>
+                                <small>{piece.role === "object" ? "Object" : piece.role === "verb" ? "Verb" : "Particle"}</small>
+                              </span>
+                            ))}
+                            {phrasal.embedded?.after && <span>{phrasal.embedded.after}</span>}
+                          </span>
+                        ) : phrasal?.embedded ? (
+                          <span>{phrasal.embedded.before && phrasal.embedded.before + " "}<strong className="bej-phrasal-highlight">{phrasal.embedded.match}</strong>{phrasal.embedded.after && " " + phrasal.embedded.after}</span>
+                        ) : <span>{p.text}</span>}
                       </span>
                     </button>
                   );
                 })}
               </div>
-              {blocks.map(
-                (p, n) =>
+              {display.map(
+                ({ block: p, phrasal }, n) =>
                   selected === index + "-" + n && (
                     <div key={n}>
                       <b>{p.text}</b> · {p.label} · {labels[p.status]}
-                      {p.source.chunkOrigins?.map((origin) => (
+                      {phrasal && (
+                        <div>
+                          {phrasal.pieces.map((piece, k) => (
+                            <div key={k}>{piece.text} · {piece.role} · {piece.block.label} · {labels[piece.block.status]}</div>
+                          ))}
+                        </div>
+                      )}
+                      {(phrasal
+                        ? [...new Map(phrasal.pieces.flatMap(piece => piece.block.source.chunkOrigins ?? []).map(origin => [origin.id, origin])).values()]
+                        : p.source.chunkOrigins)?.map((origin) => (
                         <div key={origin.id}>
                           <strong>
                             {origin.active ? "Intenção atual" : "Catálogo BEJ"}
@@ -237,6 +263,9 @@ export const FrameworkAnalysis = memo(function FrameworkAnalysis({
                           {" · "}
                           {origin.title} · ID <code>{origin.id}</code>
                         </div>
+                      ))}
+                      {phrasal?.origins.map(id => (
+                        <div key={id}><strong>Catálogo BEJ</strong> · ID <code>{id}</code></div>
                       ))}
                     </div>
                   ),
