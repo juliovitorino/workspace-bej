@@ -2,11 +2,11 @@
   "metadata": {
     "name": "Mental Hashmap",
     "version": "1.0.0",
-    "updatedAt": "2026-12-28",
+    "updatedAt": "2026-12-29",
     "language": "pt-BR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1477,
+    "totalIntentions": 1478,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -64679,6 +64679,75 @@
           "id": "cec9eacb-71b4-4a2a-974c-2f20d37dd5d1",
           "exampleItem": "Finalmente encontrei tempo para editar os vídeos que gravei no mês passado.",
           "intent": "Finalmente encontrei tempo para"
+        }
+      ]
+    },
+    {
+      "id": "quando-dei-por-mim-the-next-thing-i-knew-fe3b67d7-4068-400d-b71c-05b95ac8a33f",
+      "intention": "Quando dei por mim...",
+      "pattern": "«Quando dei por mim» / «Quando vi» / «Quando me dei conta» + oração que apresenta uma situação inesperada no passado",
+      "description": "Narrar uma transição inesperada ou tão rápida que não se percebeu o intervalo entre dois acontecimentos. Em inglês americano falado, use “The next thing I knew, + oração”. A expressão cria a sensação de um corte de cena: o narrador passa diretamente ao resultado. Diferentemente de “When I realized”, que destaca a tomada de consciência, e de “Before I knew it”, que enfatiza a rapidez, esse chunk destaca a surpresa na transição.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "quando dei por mim",
+        "quando vi",
+        "quando me dei conta",
+        "quando percebi, já",
+        "e de repente",
+        "sem mais nem menos",
+        "a próxima coisa de que me lembro",
+        "the next thing I knew",
+        "storytelling"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])quando\\s+(?:eu\\s+)?dei\\s+por\\s+mim(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])quando\\s+(?:eu\\s+)?(?:vi|me\\s+dei\\s+conta|percebi)(?=\\s*,\\s+já(?![\\p{L}\\p{N}_]))",
+        "(?<![\\p{L}\\p{N}_])a\\s+próxima\\s+coisa\\s+de\\s+que\\s+me\\s+lembro(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "narrativa",
+        "surpresa",
+        "passado"
+      ],
+      "related": [
+        "quando-aconteceu-ja-tinha-acontecido-by-the-time",
+        "cair-a-ficha-de-repente-7b02f5c3-8d46-4e91-8a37-b9f84d16e253"
+      ],
+      "structure": "Quando dei por mim + oração no passado. Em inglês: The next thing I knew, + Simple Past / Past Continuous / Past Perfect, conforme a situação.",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "61aaf96f-e74b-4db1-b589-aa83e08998ab",
+          "exampleItem": "Fechei os olhos por um instante no sofá e, quando dei por mim, já era de manhã.",
+          "intent": "quando dei por mim"
+        },
+        {
+          "id": "ae7b270d-7338-4e06-9a2c-c6e1eb92ed26",
+          "exampleItem": "Comecei a praticar inglês e, quando dei por mim, estava conversando com pessoas do mundo inteiro.",
+          "intent": "quando dei por mim"
+        },
+        {
+          "id": "e9e13d0c-cc40-4702-8dec-00e3316620e6",
+          "exampleItem": "Abri o BEJ para praticar por dez minutos e, quando dei por mim, uma hora inteira já tinha passado.",
+          "intent": "quando dei por mim"
+        },
+        {
+          "id": "29b4b74a-3091-43ce-bd23-8615011c22a9",
+          "exampleItem": "Estávamos tendo uma conversa normal e, quando vi, já estava todo mundo rindo.",
+          "intent": "quando vi"
+        },
+        {
+          "id": "7f596746-464c-45cd-86cb-f61350e26c6d",
+          "exampleItem": "Comecei a revisar o código depois do jantar e, quando me dei conta, já era meia-noite.",
+          "intent": "quando me dei conta"
+        },
+        {
+          "id": "663bea9d-aec8-4cc2-9974-e042d58be07a",
+          "exampleItem": "Eu estava tão cansado que adormeci, e a próxima coisa de que me lembro é de ter ouvido o despertador.",
+          "intent": "a próxima coisa de que me lembro"
         }
       ]
     }

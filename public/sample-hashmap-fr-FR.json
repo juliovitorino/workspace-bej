@@ -6,7 +6,7 @@
     "language": "fr-FR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1478,
+    "totalIntentions": 1479,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -65282,6 +65282,74 @@
           "id": "cec9eacb-71b4-4a2a-974c-2f20d37dd5d1",
           "exampleItem": "J’ai enfin trouvé le temps de monter les vidéos que j’ai tournées le mois dernier.",
           "intent": "ai enfin trouvé le temps de"
+        }
+      ]
+    },
+    {
+      "id": "quando-dei-por-mim-the-next-thing-i-knew-fe3b67d7-4068-400d-b71c-05b95ac8a33f",
+      "intention": "Et l’instant d’après…",
+      "pattern": "« Et l’instant d’après » / « Quand je m’en suis rendu compte » / « La première chose dont je me souviens ensuite » + proposition décrivant une situation inattendue dans le passé",
+      "description": "Raconter une transition inattendue, ou si rapide que l’on n’a pas perçu ce qui s’est passé entre deux événements. En anglais américain parlé, « The next thing I knew, + proposition » produit un effet de changement de scène : le narrateur passe directement au résultat. À la différence de « When I realized », qui souligne la prise de conscience, et de « Before I knew it », qui insiste sur la rapidité, cette expression met l’accent sur la surprise de la transition.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "et l’instant d’après",
+        "l’instant d’après",
+        "quand je m’en suis rendu compte",
+        "sans m’en rendre compte",
+        "et tout à coup",
+        "la première chose dont je me souviens ensuite",
+        "the next thing I knew",
+        "récit"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])l[’']instant\\s+d[’']après(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])quand\\s+je\\s+m[’']en\\s+suis\\s+rendu\\s+compte(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])la\\s+première\\s+chose\\s+dont\\s+je\\s+me\\s+souviens\\s+ensuite(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "anglais-parlé",
+        "récit",
+        "surprise",
+        "passé"
+      ],
+      "related": [
+        "quando-aconteceu-ja-tinha-acontecido-by-the-time",
+        "cair-a-ficha-de-repente-7b02f5c3-8d46-4e91-8a37-b9f84d16e253"
+      ],
+      "structure": "Et l’instant d’après + proposition au passé. En anglais : The next thing I knew, + prétérit simple / prétérit en be + -ing / past perfect, selon la situation.",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "61aaf96f-e74b-4db1-b589-aa83e08998ab",
+          "exampleItem": "J’ai fermé les yeux un instant sur le canapé et, l’instant d’après, c’était déjà le matin.",
+          "intent": "l’instant d’après"
+        },
+        {
+          "id": "ae7b270d-7338-4e06-9a2c-c6e1eb92ed26",
+          "exampleItem": "J’ai commencé à pratiquer l’anglais et, l’instant d’après, je discutais avec des gens du monde entier.",
+          "intent": "l’instant d’après"
+        },
+        {
+          "id": "e9e13d0c-cc40-4702-8dec-00e3316620e6",
+          "exampleItem": "J’ai ouvert BEJ pour pratiquer dix minutes et, quand je m’en suis rendu compte, une heure entière s’était déjà écoulée.",
+          "intent": "quand je m’en suis rendu compte"
+        },
+        {
+          "id": "29b4b74a-3091-43ce-bd23-8615011c22a9",
+          "exampleItem": "On discutait normalement et, l’instant d’après, tout le monde riait.",
+          "intent": "l’instant d’après"
+        },
+        {
+          "id": "7f596746-464c-45cd-86cb-f61350e26c6d",
+          "exampleItem": "J’ai commencé à relire le code après le dîner et, quand je m’en suis rendu compte, il était déjà minuit.",
+          "intent": "quand je m’en suis rendu compte"
+        },
+        {
+          "id": "663bea9d-aec8-4cc2-9974-e042d58be07a",
+          "exampleItem": "J’étais tellement fatigué que je me suis endormi, et la première chose dont je me souviens ensuite, c’est la sonnerie du réveil.",
+          "intent": "la première chose dont je me souviens ensuite"
         }
       ]
     }
