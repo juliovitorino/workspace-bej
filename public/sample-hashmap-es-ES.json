@@ -6,7 +6,7 @@
     "language": "es-ES",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1478,
+    "totalIntentions": 1479,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -64692,6 +64692,76 @@
           "id": "cec9eacb-71b4-4a2a-974c-2f20d37dd5d1",
           "exampleItem": "Por fin he encontrado tiempo para editar los vídeos que grabé el mes pasado.",
           "intent": "Por fin he encontrado tiempo para"
+        }
+      ]
+    },
+    {
+      "id": "quando-dei-por-mim-the-next-thing-i-knew-fe3b67d7-4068-400d-b71c-05b95ac8a33f",
+      "intention": "Cuando quise darme cuenta...",
+      "pattern": "«Cuando quise darme cuenta» / «De repente» / «Cuando me di cuenta» + oración que presenta una situación inesperada en el pasado",
+      "description": "Narrar una transición inesperada o tan rápida que no se percibió el intervalo entre dos acontecimientos. En el inglés americano hablado se usa «The next thing I knew, + oración». La expresión produce la sensación de un cambio de escena: el narrador pasa directamente al resultado. A diferencia de «When I realized», que destaca la toma de conciencia, y de «Before I knew it», que enfatiza la rapidez, este bloque destaca la sorpresa de la transición.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "cuando quise darme cuenta",
+        "de repente",
+        "cuando me di cuenta",
+        "cuando me di cuenta, ya",
+        "de pronto",
+        "sin más",
+        "lo siguiente que recuerdo",
+        "the next thing I knew",
+        "narración de historias"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])cuando\\s+quise\\s+darme\\s+cuenta(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])de\\s+repente(?=\\s*,\\s+ya(?![\\p{L}\\p{N}_]))",
+        "(?<![\\p{L}\\p{N}_])cuando\\s+me\\s+di\\s+cuenta(?=\\s*,\\s+ya(?![\\p{L}\\p{N}_]))",
+        "(?<![\\p{L}\\p{N}_])lo\\s+siguiente\\s+que\\s+recuerdo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "inglés-hablado",
+        "narración",
+        "sorpresa",
+        "pasado"
+      ],
+      "related": [
+        "quando-aconteceu-ja-tinha-acontecido-by-the-time",
+        "cair-a-ficha-de-repente-7b02f5c3-8d46-4e91-8a37-b9f84d16e253"
+      ],
+      "structure": "Cuando quise darme cuenta + oración en pasado. En inglés: The next thing I knew, + pasado simple / pasado continuo / pretérito pluscuamperfecto, según la situación.",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "61aaf96f-e74b-4db1-b589-aa83e08998ab",
+          "exampleItem": "Cerré los ojos un instante en el sofá y, cuando quise darme cuenta, ya era de día.",
+          "intent": "cuando quise darme cuenta"
+        },
+        {
+          "id": "ae7b270d-7338-4e06-9a2c-c6e1eb92ed26",
+          "exampleItem": "Empecé a practicar inglés y, cuando quise darme cuenta, estaba hablando con gente de todo el mundo.",
+          "intent": "cuando quise darme cuenta"
+        },
+        {
+          "id": "e9e13d0c-cc40-4702-8dec-00e3316620e6",
+          "exampleItem": "Abrí BEJ para practicar diez minutos y, cuando quise darme cuenta, ya había pasado una hora entera.",
+          "intent": "cuando quise darme cuenta"
+        },
+        {
+          "id": "29b4b74a-3091-43ce-bd23-8615011c22a9",
+          "exampleItem": "Estábamos teniendo una conversación normal y, de repente, ya estaba todo el mundo riéndose.",
+          "intent": "de repente"
+        },
+        {
+          "id": "7f596746-464c-45cd-86cb-f61350e26c6d",
+          "exampleItem": "Empecé a revisar el código después de cenar y, cuando me di cuenta, ya era medianoche.",
+          "intent": "cuando me di cuenta"
+        },
+        {
+          "id": "663bea9d-aec8-4cc2-9974-e042d58be07a",
+          "exampleItem": "Estaba tan cansado que me quedé dormido, y lo siguiente que recuerdo es haber oído el despertador.",
+          "intent": "lo siguiente que recuerdo"
         }
       ]
     }
