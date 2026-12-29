@@ -347,8 +347,9 @@ test("Auto: retry keeps corrections and uncertainty visible", () => {
 test("Auto: wait for continuation, retry unknown verbs even before punctuation", () => {
   assert.deepEqual(analyzeEnglish("I have been")[0].attempts, ["Simplified"]);
   const [r] = analyzeEnglish("I swim");
-  assert.deepEqual(r.attempts, ["Simplified", "Full"]);
+  assert.deepEqual(r.attempts, ["Simplified"]);
   assert.ok(r.parts.every((p) => p.status === "valid"));
+  assert.deepEqual(analyzeEnglish("I xyz")[0].attempts, ["Simplified", "Full"]);
   assert.deepEqual(analyzeEnglish("I have been.")[0].attempts, [
     "Simplified",
     "Full",
