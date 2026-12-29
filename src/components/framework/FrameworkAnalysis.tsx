@@ -178,7 +178,7 @@ export const FrameworkAnalysis = memo(function FrameworkAnalysis({
           const display = groupPhrasalVerbs(blocks, sentences[index] ?? "", catalog);
           const status = (
             ["error", "missing", "hint", "unknown", "pending"] as const
-          ).find((s) => blocks.some((p) => p.status === s));
+          ).find((s) => blocks.some((p) => p.status === s) || display.some(({ block }) => block.status === s));
           const messages = {
             missing: "Complete os blocos em vermelho.",
             error: "Revise os trechos em vermelho.",
@@ -211,7 +211,7 @@ export const FrameworkAnalysis = memo(function FrameworkAnalysis({
                       type="button"
                       key={id}
                       aria-pressed={selected === id}
-                      className={phrasal ? "bej-phrasal-verb" : undefined}
+                      className={phrasal ? "bej-phrasal-verb" + (phrasal.issue ? " bej-phrasal-error" : "") : undefined}
                       title={p.label}
                       aria-label={
                         p.text + " · " + p.label + " · " + labels[p.status]
@@ -222,7 +222,7 @@ export const FrameworkAnalysis = memo(function FrameworkAnalysis({
                       <span aria-hidden="true">{marks[p.status]}</span>
                       <span style={{ display: "grid", textAlign: "left" }}>
                         <code>{p.label}</code>
-                        {phrasal?.separated ? (
+                        {phrasal && (phrasal.separated || phrasal.issue) ? (
                           <span className="bej-phrasal-pieces">
                             {phrasal.embedded?.before && <span>{phrasal.embedded.before}</span>}
                             {phrasal.pieces.map((piece, k) => (
@@ -273,6 +273,12 @@ export const FrameworkAnalysis = memo(function FrameworkAnalysis({
               <div role="status">
                 {status ? marks[status] : "✅"} {messages[status ?? "valid"]}
               </div>
+              {display.map(({ phrasal }, n) => phrasal?.issue && (
+                <div className="bej-phrasal-feedback" key={n}>
+                  <div><span aria-hidden="true">🔴 </span>{phrasal.issue.message}</div>
+                  <div><strong>Sugestão:</strong> {phrasal.issue.suggestion}</div>
+                </div>
+              ))}
               {blocks.map(
                 (p, n) =>
                   p.note &&
