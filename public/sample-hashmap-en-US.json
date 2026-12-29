@@ -6,7 +6,7 @@
     "language": "en-US",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1479,
+    "totalIntentions": 1483,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -87560,6 +87560,26 @@
           "id": "00fb3907-8b1f-46c9-8823-6993e115f2fd",
           "exampleItem": "No kidding! I had no idea.",
           "intent": "No kidding"
+        },
+        {
+          "id": "355f583d-b838-4229-9d3b-731f3099a771",
+          "exampleItem": "? If you don't sleep well, you'll be tired. ? No kidding! (sarcastically)",
+          "intent": "No kidding"
+        },
+        {
+          "id": "f58e5e0f-db15-483a-bf92-c4b708616204",
+          "exampleItem": "? If you don't charge your phone, the battery will die. ? No kidding!",
+          "intent": "No kidding"
+        },
+        {
+          "id": "511bb9ed-6571-42a4-800a-70700da1ac8e",
+          "exampleItem": "? Traffic keeps getting worse. ? No kidding!",
+          "intent": "No kidding"
+        },
+        {
+          "id": "962a3980-d48b-4333-9353-1617a57373b8",
+          "exampleItem": "? Learning to speak another language takes a lot of practice. ? No kidding!",
+          "intent": "No kidding"
         }
       ]
     },
@@ -87723,6 +87743,21 @@
         {
           "id": "160dc050-bf6c-45fb-a5a8-7e515a4e08b3",
           "exampleItem": "You bet! I'd do it all over again.",
+          "intent": "You bet"
+        },
+        {
+          "id": "a1c75b77-6a13-449f-8f11-55dceec321f3",
+          "exampleItem": "? Thanks for helping me with the code. ? You bet!",
+          "intent": "You bet"
+        },
+        {
+          "id": "2a729a5f-0141-4c8e-aede-f28c983a5e73",
+          "exampleItem": "? Thanks for saving me a seat. ? You bet!",
+          "intent": "You bet"
+        },
+        {
+          "id": "1cd6e40d-2d3a-4cec-a6ed-b5c4d033642a",
+          "exampleItem": "? Thanks for giving me a ride. ? You bet!",
           "intent": "You bet"
         }
       ]
@@ -88680,6 +88715,250 @@
           "id": "663bea9d-aec8-4cc2-9974-e042d58be07a",
           "exampleItem": "I was so tired that I fell asleep, and the next thing I knew, I heard the alarm go off.",
           "intent": "the next thing I knew"
+        }
+      ]
+    },
+    {
+      "id": "sem-chance-fat-chance-885f8aa0-7b17-4836-bc5a-5b079a7e4314",
+      "intention": "Fat chance!",
+      "pattern": "Fat chance!",
+      "description": "Express extreme improbability, usually with irony or sarcasm. ?Fat chance!? means almost no chance at all. Unlike a personal refusal such as ?No way, no how,? it expresses disbelief that something will actually happen.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "fat chance",
+        "almost no chance",
+        "sarcastic disbelief"
+      ],
+      "validationPatterns": [
+        "\\bfat\\s+chance\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "spoken-english",
+        "sarcasm",
+        "improbability"
+      ],
+      "related": [
+        "no-way-no-how"
+      ],
+      "structure": "Fat chance!",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "d9a09422-7214-4bda-8630-febbd8245139",
+          "exampleItem": "? Do you think he'll apologize? ? Fat chance!",
+          "intent": "Fat chance"
+        },
+        {
+          "id": "e94c5b6b-298f-4895-a702-6406e0a9f948",
+          "exampleItem": "? Do you think they'll lower the price tomorrow? ? Fat chance!",
+          "intent": "Fat chance"
+        },
+        {
+          "id": "9b8bdf92-c0fa-4a88-b649-24dc34393edb",
+          "exampleItem": "? Do you believe he'll arrive on time? ? Fat chance!",
+          "intent": "Fat chance"
+        },
+        {
+          "id": "8e8c0aa1-9e58-44ff-950b-c8d418afdd07",
+          "exampleItem": "? Do you think the meeting will end in five minutes? ? Fat chance!",
+          "intent": "Fat chance"
+        },
+        {
+          "id": "904b4889-d895-47c9-ac26-aa0f9c5ca252",
+          "exampleItem": "? He said he'll pay the money back today. ? Fat chance!",
+          "intent": "Fat chance"
+        },
+        {
+          "id": "2c429cb1-c064-4ccf-bb35-a1fb17f2e9c1",
+          "exampleItem": "? Think we'll get a table without a reservation today? ? Fat chance!",
+          "intent": "Fat chance"
+        }
+      ]
+    },
+    {
+      "id": "ja-estive-nessa-been-there-931c09fe-6571-4fbc-a729-bdd17776e3a9",
+      "intention": "Been there.",
+      "pattern": "Been there.",
+      "description": "Briefly acknowledge an experience similar to the one someone describes. ?Been there? is an elliptical form of ?I've been there,? expressing empathy or recognition. It refers to lived experience rather than visiting a place and is briefer than ?I've been through this before.?",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "been there",
+        "I've been there",
+        "empathy",
+        "shared experience"
+      ],
+      "validationPatterns": [
+        "\\b(?:I['?]ve\\s+)?been\\s+there\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "spoken-english",
+        "empathy",
+        "experience"
+      ],
+      "related": [
+        "cf8c52bf-7d2a-46ac-ace6-21ba9388a6cc",
+        "i-can-relate-48f3c108-d228-402b-8a7f-74ded451b315"
+      ],
+      "structure": "Been there.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "83fe929c-1de3-444e-a242-243df2fba288",
+          "exampleItem": "? I froze when I tried to speak English. ? Been there!",
+          "intent": "Been there"
+        },
+        {
+          "id": "d16345e9-51a1-44b3-ac2d-c75feba74d72",
+          "exampleItem": "? I spent hours trying to find a bug in the code. ? Been there.",
+          "intent": "Been there"
+        },
+        {
+          "id": "017b36ae-853a-4368-82ce-dfb0914a4205",
+          "exampleItem": "? I was nervous on my first day at work. ? Been there.",
+          "intent": "Been there"
+        },
+        {
+          "id": "cf284047-dc77-4bb8-a55f-45a2e08584be",
+          "exampleItem": "? I forgot what I was going to say halfway through the presentation. ? Been there.",
+          "intent": "Been there"
+        },
+        {
+          "id": "757f001f-65c5-4c05-84dc-73883c74db8a",
+          "exampleItem": "? I started studying and felt like I wasn't making progress. ? Been there.",
+          "intent": "Been there"
+        },
+        {
+          "id": "20711ac9-b94a-42df-9756-59dcb3528248",
+          "exampleItem": "? I left home and only realized afterward that I'd forgotten my keys. ? Been there!",
+          "intent": "Been there"
+        }
+      ]
+    },
+    {
+      "id": "justo-fair-enough-7905711d-1255-4ef9-8f16-216c76d349bc",
+      "intention": "Fair enough.",
+      "pattern": "Fair enough.",
+      "description": "Accept someone's explanation, decision, or argument as reasonable without necessarily agreeing with everything. This short response acknowledges that the other person has a valid point rather than referring literally to justice.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "fair enough",
+        "reasonable explanation",
+        "acceptance"
+      ],
+      "validationPatterns": [
+        "\\bfair\\s+enough\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "spoken-english",
+        "acceptance",
+        "understanding"
+      ],
+      "related": [
+        "estruturas-de-reacao"
+      ],
+      "structure": "Fair enough.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "c5307bc5-62a6-42f8-81d1-40674ac19e04",
+          "exampleItem": "? I'd rather talk tomorrow because I'm tired. ? Fair enough.",
+          "intent": "Fair enough"
+        },
+        {
+          "id": "1f42ec12-a3c4-4f68-85e5-c1439e519b5e",
+          "exampleItem": "? I couldn't finish the task because the system went down. ? Fair enough.",
+          "intent": "Fair enough"
+        },
+        {
+          "id": "7d664628-3052-4b87-9a0c-49dc8a7253ee",
+          "exampleItem": "? I don't want to decide now without reviewing the data. ? Fair enough.",
+          "intent": "Fair enough"
+        },
+        {
+          "id": "27d0d053-8328-45d7-aade-5f1eadc5a445",
+          "exampleItem": "? I'm taking the bus because parking there is difficult. ? Fair enough.",
+          "intent": "Fair enough"
+        },
+        {
+          "id": "d8febc9b-6d4b-4bbc-8ed7-4a9edaef6166",
+          "exampleItem": "? I don't want to go out today; I need to rest. ? Fair enough.",
+          "intent": "Fair enough"
+        },
+        {
+          "id": "c923596d-979f-489f-ad0d-f3033c28e563",
+          "exampleItem": "? I'd rather wait until I'm sure before buying it. ? Fair enough.",
+          "intent": "Fair enough"
+        }
+      ]
+    },
+    {
+      "id": "nao-faco-ideia-i-have-no-idea-68c5da91-4f4d-4683-ba2e-c90d84678934",
+      "intention": "I have no idea. / No idea.",
+      "pattern": "I have no idea. / No idea.",
+      "description": "Say that you do not know the answer without adding an embedded question. ?I have no idea? and the informal ?No idea? work as standalone replies, unlike patterns such as ?I have no idea what/where/how...? that require a complement.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "I have no idea",
+        "no idea",
+        "standalone reply"
+      ],
+      "validationPatterns": [
+        "\\b(?:I\\s+have\\s+)?no\\s+idea\\b(?=\\s*(?:[.!??]|$))"
+      ],
+      "tags": [
+        "language-chunk",
+        "ready-to-use",
+        "spoken-english",
+        "uncertainty",
+        "short-answer"
+      ],
+      "related": [
+        "nao-faco-ideia-do-que",
+        "nao-faco-ideia-de-onde",
+        "sei-la-19cd2fae-e008-4f8e-8044-4d42697d2943"
+      ],
+      "structure": "I have no idea. / No idea.",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "73102f86-36a6-47c6-97da-4a1ccc93c279",
+          "exampleItem": "? Where's Carlos? ? I have no idea.",
+          "intent": "I have no idea"
+        },
+        {
+          "id": "c2bbb524-fba6-4baf-a93f-c7d45c179d30",
+          "exampleItem": "? Do you know why the server stopped working? ? I have no idea.",
+          "intent": "I have no idea"
+        },
+        {
+          "id": "6f1f9b2a-bd80-4c78-9354-d3f6823bdeb1",
+          "exampleItem": "? How much will the repair cost? ? No idea.",
+          "intent": "No idea"
+        },
+        {
+          "id": "d030cc1d-06b8-4292-b232-59f57ebfa1ac",
+          "exampleItem": "? When are they arriving? ? I have no idea.",
+          "intent": "I have no idea"
+        },
+        {
+          "id": "c81c6089-e267-4dde-9b67-fd7d69f5e043",
+          "exampleItem": "? Who left this message? ? I have no idea.",
+          "intent": "I have no idea"
+        },
+        {
+          "id": "cc98d769-7d2a-421b-b09e-08df69ec190f",
+          "exampleItem": "? Do you think the store is open tomorrow? ? No idea.",
+          "intent": "No idea"
         }
       ]
     }
