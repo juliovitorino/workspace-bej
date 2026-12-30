@@ -1,10 +1,10 @@
-import { newStudyId, readExtraActivity, STUDY_CHANGED, isStudyStorageKey, StudyError, updateStudyStore, type StudyMode, type StudyModule, type StudySession, type StudyStore } from "./studyStorage";
+import { historySession, newStudyId, readExtraActivity, STUDY_CHANGED, isStudyStorageKey, StudyError, updateStudyStore, type StudyMode, type StudyModule, type StudySession, type StudyStore } from "./studyStorage";
 import { advanceExtra, recoverExtra } from "./extraActivityTime";
 import type { StudentLanguage } from "../../config/languages";
 import { StudyLease } from "./studyLease";
 import { readResetGenerations } from "./studyStorage";
 
-export interface StudyContext { language: StudentLanguage; sourceLanguage?: StudentLanguage; module: StudyModule; mode: StudyMode }
+export interface StudyContext { language: StudentLanguage; sourceLanguage?: StudentLanguage; module: StudyModule; mode: StudyMode; category?: "writing" }
 export interface StudyReading { seconds: number; state: "waiting" | "active" | "idle" | "unavailable" }
 export const IDLE_MS = 3 * 60 * 1000;
 export const CONTROL_RETRY_MS = 15000;
@@ -52,7 +52,7 @@ export class StudyClock {
     this.media = playing;
   }
   set(context: StudyContext | null, active: boolean, now: number, _until = Infinity): StudySession | null {
-    const same = context && this.current && context.language === this.current.language && context.sourceLanguage === this.current.sourceLanguage && context.module === this.current.module && context.mode === this.current.mode;
+    const same = context && this.current && context.language === this.current.language && context.sourceLanguage === this.current.sourceLanguage && context.module === this.current.module && context.category === this.current.category && context.mode === this.current.mode;
     if (same) {
       if (active !== this.enabled) { this.commit(now); this.enabled = active; }
       return null;
@@ -67,6 +67,7 @@ export class StudyClock {
 
 function append(store: StudyStore, item: StudySession | null): StudyStore {
   if (!item || item.activeSeconds === 0) return store;
+  item = historySession(item);
   const previous = store.studyData.sessions.find(s => s.id === item.id);
   if (previous && JSON.stringify(previous) !== JSON.stringify(item)) throw new StudyError("conflict");
   return previous ? store : { ...store, studyData: { ...store.studyData, sessions: [...store.studyData.sessions, item] } };

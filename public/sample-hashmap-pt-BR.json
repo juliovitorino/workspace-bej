@@ -2,11 +2,11 @@
   "metadata": {
     "name": "Mental Hashmap",
     "version": "1.0.0",
-    "updatedAt": "2026-12-22",
+    "updatedAt": "2026-12-29",
     "language": "pt-BR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1470,
+    "totalIntentions": 1489,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -2715,6 +2715,11 @@
           "id": "b509d158-4e98-4b1a-9e89-55f9f02ae25d",
           "exampleItem": "Eu queria ter ido com você.",
           "intent": "queria ter"
+        },
+        {
+          "id": "7f4d1528-70d1-404f-9ae6-3f900bfc0bd9",
+          "exampleItem": "Eu queria ter sabido disso antes da reunião.",
+          "intent": "queria ter sabido"
         }
       ]
     },
@@ -4896,6 +4901,7 @@
       "pattern": "«Ainda bem que» + complemento ou contexto (quando necessário)",
       "description": "Alívio após risco evitado.",
       "category": "reactions",
+      "youtubeShort": "https://youtube.com/shorts/9AKksRlKKis?feature=share",
       "searchTerms": [
         "Ainda bem que"
       ],
@@ -6779,6 +6785,11 @@
           "id": "fa968674-b794-474e-84ba-d93e126c381f",
           "exampleItem": "Quanto mais eu falo inglês, mais confiante fico.",
           "intent": "Quanto mais"
+        },
+        {
+          "id": "9d158ac7-c16a-4fb8-9e70-b45c992ec459",
+          "exampleItem": "Quanto mais velho fico, mais valorizo as coisas simples da vida.",
+          "intent": "Quanto mais"
         }
       ]
     },
@@ -7398,6 +7409,11 @@
           "id": "b4ce253b-8399-4cc2-9f5e-8b943f289de2",
           "exampleItem": "Não vale a pena comprar ferramentas baratas.",
           "intent": "Não vale a pena"
+        },
+        {
+          "id": "986be662-7500-4bf8-8ac9-9e91253b5e7d",
+          "exampleItem": "Acho que não vale a pena discutir por causa disso.",
+          "intent": "não vale a pena"
         }
       ]
     },
@@ -17854,6 +17870,7 @@
       "pattern": "«de uma vez por todas» + complemento ou contexto (quando necessário)",
       "description": "Usado quando queremos fazer, resolver, decidir ou encerrar algo definitivamente, para que não seja necessário lidar com aquilo novamente. 'Once and for all' corresponde naturalmente à intenção brasileira 'de uma vez por todas'.",
       "category": "time",
+      "youtubeShort": "https://youtube.com/shorts/JXE-fPgjD5Q?feature=share",
       "searchTerms": [
         "de uma vez por todas"
       ],
@@ -25661,6 +25678,7 @@
       "pattern": "«Quanto tempo você levou para» / «Quanto tempo demorou para você» + contexto ou complemento (conforme a frase)",
       "description": "Usado para perguntar quanto tempo uma pessoa levou para realizar ou concluir alguma coisa no passado. Em português brasileiro, a intenção pode surgir naturalmente como 'Quanto tempo você levou para...?' ou 'Quanto tempo demorou para você...?'.",
       "category": "question",
+      "youtubeShort": "https://youtube.com/shorts/GkYhow6Kjrg?feature=share",
       "searchTerms": [
         "quanto tempo",
         "quanto tempo você levou",
@@ -25787,6 +25805,7 @@
       "pattern": "«Aposto que» / «É quase certo que» + contexto ou complemento (conforme a frase)",
       "description": "Usado para dizer que alguma coisa é muito provável. A ideia original vem de uma probabilidade de dez contra um. Em português brasileiro, pode surgir naturalmente como 'aposto que...', 'é quase certo que...' ou 'quer apostar que...?'.",
       "category": "idiom",
+      "youtubeShort": "https://youtube.com/shorts/BsJfPyIfXOY?feature=share",
       "searchTerms": [
         "aposto que",
         "é quase certo",
@@ -27948,6 +27967,7 @@
       "pattern": "«Eu ouvi dizer que» / «Ouvi dizer que» / «Já ouvi falar que» / «Fiquei sabendo que» + contexto ou complemento (conforme a frase)",
       "description": "Chunk conversacional usado para compartilhar informações recebidas de outras pessoas, notícias ou comentários, sem necessariamente afirmar que foram confirmados. 'I heard that...' utiliza o simple past e frequentemente se refere a algo que a pessoa ouviu em determinado momento. 'I've heard that...' utiliza o present perfect e enfatiza uma informação conhecida até o presente, sendo especialmente natural ao falar de experiências, lugares, costumes e reputações. O conectivo 'that' é opcional. A estrutura permite construir frases afirmativas, negativas e perguntas indiretas, utilizando diferentes sujeitos e tempos verbais na oração seguinte. Não confundir 'I heard that' com 'I was told that', que enfatiza que alguém informou algo diretamente.",
       "category": "chunk",
+      "youtubeShort": "https://youtube.com/shorts/Oy3Us_6x3Ds?feature=share",
       "searchTerms": [
         "eu ouvi dizer que",
         "ouvi dizer que",
@@ -35190,6 +35210,7 @@
       "pattern": "«acabei me esquecendo» + complemento ou contexto (quando necessário)",
       "description": "Expressa a intenção comunicativa \"Acabei me esquecendo\". Use em situações cotidianas ou profissionais, respeitando o contexto e o tom da conversa.",
       "category": "idiom",
+      "youtubeShort": "https://youtube.com/shorts/io-LOoUTDO8?feature=share",
       "searchTerms": [
         "Acabei me esquecendo"
       ],
@@ -37364,14 +37385,16 @@
     {
       "id": "in-my-experience-94d603a7-0d17-46c5-a426-3dab5f8af1d4",
       "intention": "Pela minha experiência",
-      "pattern": "«Pela minha experiência» + complemento ou contexto (quando necessário)",
+      "pattern": "«Pela minha experiência» + complemento ou contexto (quando necessário) / «Minha experiência tem sido que»",
       "description": "Expressão de uso cotidiano para comunicar a intenção: pela minha experiência.",
       "category": "language-chunks",
       "searchTerms": [
-        "Pela minha experiência"
+        "Pela minha experiência",
+        "minha experiência tem sido que"
       ],
       "validationPatterns": [
-        "(?<![\\p{L}\\p{N}_])Pela\\s+minha\\s+experiência(?![\\p{L}\\p{N}_])"
+        "(?<![\\p{L}\\p{N}_])Pela\\s+minha\\s+experiência(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Minha\\s+experiência\\s+tem\\s+sido\\s+que(?![\\p{L}\\p{N}_])"
       ],
       "tags": [
         "chunk",
@@ -37379,7 +37402,7 @@
         "high-frequency"
       ],
       "related": [],
-      "structure": "Pela minha experiência",
+      "structure": "Pela minha experiência / Minha experiência tem sido que",
       "level": "B1",
       "examples": [
         {
@@ -37391,6 +37414,11 @@
           "id": "24b3105c-f9ab-4a63-95d4-7cfe245e7062",
           "exampleItem": "Pela minha experiência, praticar diariamente ajuda.",
           "intent": "Pela minha experiência"
+        },
+        {
+          "id": "a3edb194-245d-4b7d-8174-7b5509e3dd8a",
+          "exampleItem": "Minha experiência tem sido que as pessoas ficam mais à vontade em grupos pequenos.",
+          "intent": "Minha experiência tem sido que"
         }
       ]
     },
@@ -41643,6 +41671,7 @@
       "pattern": "«Acho difícil» / «Tenho dificuldade para» / «Achei difícil» + contexto ou complemento (conforme a frase)",
       "description": "Expressa que uma pessoa considera difícil realizar determinada ação. A estrutura FIND IT HARD TO é muito natural no inglês conversacional e permite falar sobre dificuldades pessoais, profissionais ou emocionais. O verbo FIND pode variar conforme o sujeito e o tempo verbal. Também é possível usar DIFFICULT no lugar de HARD. Exige um verbo no infinitivo sem TO adicional após a estrutura.",
       "category": "chunk",
+      "youtubeVideo": "https://youtu.be/3miCxlQIrC4",
       "searchTerms": [
         "acho difícil",
         "tenho dificuldade para",
@@ -47534,14 +47563,16 @@
     {
       "id": "cf8c52bf-7d2a-46ac-ace6-21ba9388a6cc",
       "intention": "Já passei por isso antes.",
-      "pattern": "Expressão completa: «Já passei por isso antes»",
+      "pattern": "Expressão completa: «Já passei por isso antes» / «Já passei por isso»",
       "description": "Chunk completo e independente, utilizável diretamente em uma conversa.",
       "category": "language-chunks",
       "searchTerms": [
-        "já passei por isso antes"
+        "já passei por isso antes",
+        "já passei por isso"
       ],
       "validationPatterns": [
-        "(?<![\\p{L}\\p{N}_])Já\\s+passei\\s+por\\s+isso\\s+antes(?![\\p{L}\\p{N}_])"
+        "(?<![\\p{L}\\p{N}_])Já\\s+passei\\s+por\\s+isso\\s+antes(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Já\\s+passei\\s+por\\s+isso(?![\\p{L}\\p{N}_])"
       ],
       "tags": [
         "chunk",
@@ -47550,13 +47581,23 @@
       ],
       "related": [],
       "allowLanguageChunkPractice": true,
-      "structure": "Já passei por isso antes",
+      "structure": "Já passei por isso antes / Já passei por isso",
       "level": "B1",
       "examples": [
         {
           "id": "dc9bd3e3-3f10-41f7-959a-ec9fe283bc47",
           "exampleItem": "Já passei por isso antes.",
           "intent": "Já passei por isso antes"
+        },
+        {
+          "id": "2924479c-de1e-4548-b9e7-3f07b8a4401a",
+          "exampleItem": "Já passei por isso. Sei como é difícil recomeçar.",
+          "intent": "Já passei por isso"
+        },
+        {
+          "id": "e3ac1948-fe60-4a54-b87c-392437d1b13d",
+          "exampleItem": "Também fiquei nervoso na primeira aula. Já passei por isso!",
+          "intent": "Já passei por isso"
         }
       ]
     },
@@ -48723,6 +48764,7 @@
       "pattern": "antigamente / naquela época + oração",
       "description": "Introduz lembranças ou comparações com um período distante do passado, frequentemente com tom nostálgico.",
       "category": "time",
+      "youtubeShort": "https://youtube.com/shorts/Spcwd6CcW00?feature=share",
       "searchTerms": [
         "antigamente / naquela época",
         "antigamente naquela epoca",
@@ -48892,6 +48934,11 @@
         {
           "id": "f5c3c0bf-041d-4e70-84bd-769c16cae22e",
           "exampleItem": "Parece que foi ontem que nos mudamos para esta casa.",
+          "intent": "Parece que foi ontem"
+        },
+        {
+          "id": "90f7b68b-fecd-4ec7-a025-983b0690c3a8",
+          "exampleItem": "Parece que foi ontem que gravei meu primeiro vídeo.",
           "intent": "Parece que foi ontem"
         }
       ]
@@ -62251,6 +62298,3252 @@
           "id": "131b376f-7aee-44d1-bbe0-06ad935f1c7d",
           "exampleItem": "Não faça nada que eu não faria! Amanhã você me conta tudo.",
           "intent": "Não faça nada que eu não faria"
+        }
+      ]
+    },
+    {
+      "id": "ha-muito-a-dizer-a-favor-de-fdbb90ec-4a9e-4ff4-9542-bf1c6cff7a0f",
+      "intention": "Há muito a dizer a favor de...",
+      "pattern": "Há muito a dizer a favor de...",
+      "description": "Destacar as vantagens de uma escolha. Equivalente em inglês americano: “There's a lot to be said for”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "há muito a dizer a favor de",
+        "opinião"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Há\\s+muito\\s+a\\s+dizer\\s+a\\s+favor\\s+de(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "opiniao"
+      ],
+      "related": [],
+      "structure": "Há muito a dizer a favor de...",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "f252a96a-3f0b-4c58-a509-bf04a959de11",
+          "exampleItem": "Há muito a dizer a favor de trabalhar de casa.",
+          "intent": "Há muito a dizer a favor de"
+        },
+        {
+          "id": "6badcb4e-d830-492d-94fd-17cbfb53b53d",
+          "exampleItem": "Há muito a dizer a favor de uma rotina simples.",
+          "intent": "Há muito a dizer a favor de"
+        },
+        {
+          "id": "3ad884fb-2ace-4cc8-aaed-765c32e22733",
+          "exampleItem": "Há muito a dizer a favor de aprender com os próprios erros.",
+          "intent": "Há muito a dizer a favor de"
+        }
+      ]
+    },
+    {
+      "id": "foi-so-quando-que-6a1332de-b7e9-460a-9438-d6af8e200f30",
+      "intention": "Foi só quando... que...",
+      "pattern": "Foi só quando... que...",
+      "description": "Destacar o momento em que algo finalmente aconteceu. Equivalente em inglês americano: “It wasn't until... that”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "foi só quando",
+        "tempo"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Foi\\s+só\\s+quando(?![\\p{L}\\p{N}_])[^.!?]+\\bque\\b"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "tempo"
+      ],
+      "related": [],
+      "structure": "Foi só quando... que...",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "bf9b704a-1bd8-4b9c-8bcb-e95aac26b7a6",
+          "exampleItem": "Foi só quando comecei a conversar que perdi o medo de errar.",
+          "intent": "Foi só quando comecei a conversar que"
+        },
+        {
+          "id": "4fc9dadc-2a36-4a78-9766-dec52e2b9fe4",
+          "exampleItem": "Foi só quando cheguei em casa que percebi que estava sem a chave.",
+          "intent": "Foi só quando cheguei em casa que"
+        },
+        {
+          "id": "edaa610d-9be9-4ffe-9d5b-43711404659f",
+          "exampleItem": "Foi só quando revi o vídeo que notei o erro.",
+          "intent": "Foi só quando revi o vídeo que"
+        }
+      ]
+    },
+    {
+      "id": "uma-coisa-que-admiro-em-346636b5-ca27-43be-b6c4-18d2fec464c1",
+      "intention": "Uma coisa que admiro em...",
+      "pattern": "Uma coisa que admiro em...",
+      "description": "Destacar uma qualidade que se valoriza. Equivalente em inglês americano: “One thing I appreciate about”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "uma coisa que admiro em",
+        "elogio"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Uma\\s+coisa\\s+que\\s+admiro\\s+em(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "elogio"
+      ],
+      "related": [],
+      "structure": "Uma coisa que admiro em...",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a36a8ac3-77d0-477b-bbc6-d4183d2d373d",
+          "exampleItem": "Uma coisa que admiro em você é a sua paciência.",
+          "intent": "Uma coisa que admiro em"
+        },
+        {
+          "id": "a55e059c-8eb1-4d90-acc9-71b3896b9b39",
+          "exampleItem": "Uma coisa que admiro em meus pais é a coragem deles.",
+          "intent": "Uma coisa que admiro em"
+        },
+        {
+          "id": "5f174724-c0db-4ed5-bb2d-06752850c992",
+          "exampleItem": "Uma coisa que admiro em quem aprende outro idioma é a persistência.",
+          "intent": "Uma coisa que admiro em"
+        }
+      ]
+    },
+    {
+      "id": "o-que-acho-mais-dificil-ac37de44-afdc-4594-ad63-8d7de540d4af",
+      "intention": "O que acho mais difícil...",
+      "pattern": "O que acho mais difícil...",
+      "description": "Identificar a maior dificuldade em uma atividade. Equivalente em inglês americano: “The thing I find most challenging about”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "o que acho mais difícil",
+        "dificuldade"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])O\\s+que\\s+acho\\s+mais\\s+difícil(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "dificuldade"
+      ],
+      "related": [],
+      "structure": "O que acho mais difícil...",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "175107db-b891-4f40-9841-ee8b7f40ce45",
+          "exampleItem": "O que acho mais difícil no inglês é entender as piadas.",
+          "intent": "O que acho mais difícil"
+        },
+        {
+          "id": "cb3fc770-13ba-4c91-9455-78fdccf79275",
+          "exampleItem": "O que acho mais difícil no trabalho remoto é desligar no fim do dia.",
+          "intent": "O que acho mais difícil"
+        },
+        {
+          "id": "6440a5ba-894b-494a-8174-c37e8521e0a3",
+          "exampleItem": "O que acho mais difícil em gravar vídeos é agir com naturalidade.",
+          "intent": "O que acho mais difícil"
+        }
+      ]
+    },
+    {
+      "id": "um-dia-desses-eu-vou-6aa053fa-4e84-4ed8-b140-599d80491bab",
+      "intention": "Um dia desses eu vou...",
+      "pattern": "Um dia desses eu vou...",
+      "description": "Falar de um plano sem data definida. Equivalente em inglês americano: “One of these days I'm going to”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "um dia desses eu vou",
+        "planos"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Um\\s+dia\\s+desses\\s+eu\\s+vou(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "planos"
+      ],
+      "related": [],
+      "structure": "Um dia desses eu vou...",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "27552858-7a9d-41f2-8fea-0bc2e592e0c3",
+          "exampleItem": "Um dia desses eu vou aprender a tocar violão.",
+          "intent": "Um dia desses eu vou"
+        },
+        {
+          "id": "1afd61ff-bfcf-47bd-9f8b-ccdc8c948ea5",
+          "exampleItem": "Um dia desses eu vou te visitar.",
+          "intent": "Um dia desses eu vou"
+        },
+        {
+          "id": "e4ad8a59-fe6a-459d-8a05-4afbc88b0547",
+          "exampleItem": "Um dia desses eu vou fazer uma viagem de moto pelo interior.",
+          "intent": "Um dia desses eu vou"
+        }
+      ]
+    },
+    {
+      "id": "pelo-que-fiquei-sabendo-f4bb3d8d-940e-484c-af59-4e0fda202520",
+      "intention": "Pelo que fiquei sabendo...",
+      "pattern": "Pelo que fiquei sabendo...",
+      "description": "Relatar a última notícia recebida sem garantir que ainda seja atual. Equivalente em inglês americano: “Last I heard”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "pelo que fiquei sabendo",
+        "notícias"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Pelo\\s+que\\s+fiquei\\s+sabendo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "noticias"
+      ],
+      "related": [],
+      "structure": "Pelo que fiquei sabendo...",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "50c5f56f-f619-4687-a4ce-089ff049a8fb",
+          "exampleItem": "Pelo que fiquei sabendo, ela ainda morava em Paris.",
+          "intent": "Pelo que fiquei sabendo"
+        },
+        {
+          "id": "62884258-0816-414d-8fcb-457ec3d6c984",
+          "exampleItem": "Pelo que fiquei sabendo, o voo estava atrasado.",
+          "intent": "Pelo que fiquei sabendo"
+        },
+        {
+          "id": "0e396899-ad86-4bd6-9e1d-dfe2382fcd77",
+          "exampleItem": "Pelo que fiquei sabendo, eles ainda estavam procurando um apartamento.",
+          "intent": "Pelo que fiquei sabendo"
+        }
+      ]
+    },
+    {
+      "id": "por-algum-motivo-79e88a64-2466-46e2-824b-c0aa7bf89fa6",
+      "intention": "Por algum motivo...",
+      "pattern": "Por algum motivo...",
+      "description": "Comentar algo cuja causa se desconhece. Equivalente em inglês americano: “For some reason”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "por algum motivo",
+        "motivo"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Por\\s+algum\\s+motivo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "motivo"
+      ],
+      "related": [],
+      "structure": "Por algum motivo...",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "11a3a234-9555-469b-afd9-290aaf211652",
+          "exampleItem": "Por algum motivo, acordei antes do despertador.",
+          "intent": "Por algum motivo"
+        },
+        {
+          "id": "2fcc3e18-fd64-4c61-9777-dbcf90967e76",
+          "exampleItem": "Por algum motivo, o áudio parou de tocar.",
+          "intent": "Por algum motivo"
+        },
+        {
+          "id": "a8468af2-ebf9-4a61-ba3d-365c1daa9f86",
+          "exampleItem": "Por algum motivo, fico nervoso quando ligo a câmera.",
+          "intent": "Por algum motivo"
+        }
+      ]
+    },
+    {
+      "id": "so-para-deixar-registrado-97644f5d-b070-4aa3-bbfe-4f7fc96e6367",
+      "intention": "Só para deixar registrado...",
+      "pattern": "Só para deixar registrado...",
+      "description": "Esclarecer uma posição para evitar mal-entendidos. Equivalente em inglês americano: “For the record”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "só para deixar registrado",
+        "esclarecimento"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Só\\s+para\\s+deixar\\s+registrado(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "esclarecimento"
+      ],
+      "related": [],
+      "structure": "Só para deixar registrado...",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "19e32594-7006-472b-a9e5-d5d76f6d5fcd",
+          "exampleItem": "Só para deixar registrado, eu votei a favor.",
+          "intent": "Só para deixar registrado"
+        },
+        {
+          "id": "ca44ae0b-49e1-4bac-9bc9-e91b9e3a43d9",
+          "exampleItem": "Só para deixar registrado, a ideia foi dela.",
+          "intent": "Só para deixar registrado"
+        },
+        {
+          "id": "3fb79fed-6479-4491-843e-54665f5f78a1",
+          "exampleItem": "Só para deixar registrado, ninguém me avisou da mudança.",
+          "intent": "Só para deixar registrado"
+        }
+      ]
+    },
+    {
+      "id": "para-falar-a-verdade-ef0a26b1-a7d1-415f-81a6-04bab9b50826",
+      "intention": "Para falar a verdade...",
+      "pattern": "Para falar a verdade...",
+      "description": "Fazer uma admissão sincera. Equivalente em inglês americano: “Truth be told”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "para falar a verdade",
+        "sinceridade"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Para\\s+falar\\s+a\\s+verdade(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "sinceridade"
+      ],
+      "related": [],
+      "structure": "Para falar a verdade...",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "dad1de60-4281-46e1-8a64-d0c20e7ef27f",
+          "exampleItem": "Para falar a verdade, eu quase desisti.",
+          "intent": "Para falar a verdade"
+        },
+        {
+          "id": "d5e360bb-b529-4517-b9ad-ea97776c65da",
+          "exampleItem": "Para falar a verdade, prefiro ficar em casa.",
+          "intent": "Para falar a verdade"
+        },
+        {
+          "id": "34cc709c-684a-4b75-8232-b0f6c68bfda2",
+          "exampleItem": "Para falar a verdade, eu também estava com medo.",
+          "intent": "Para falar a verdade"
+        }
+      ]
+    },
+    {
+      "id": "por-coincidencia-d8edb6d7-1e42-4a2c-af55-2846600a019e",
+      "intention": "Por coincidência...",
+      "pattern": "Por coincidência...",
+      "description": "Introduzir uma circunstância inesperada que vem ao caso. Equivalente em inglês americano: “As it happens”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "por coincidência",
+        "coincidência"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Por\\s+coincidência(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "coincidencia"
+      ],
+      "related": [],
+      "structure": "Por coincidência...",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "bb394f38-21b2-4f74-947f-104994a1a1e2",
+          "exampleItem": "Por coincidência, vou passar por lá amanhã.",
+          "intent": "Por coincidência"
+        },
+        {
+          "id": "3b159b44-3b84-4980-a76b-c5c58c94b97f",
+          "exampleItem": "Por coincidência, tenho uma cópia aqui comigo.",
+          "intent": "Por coincidência"
+        },
+        {
+          "id": "6a87b4ed-92de-4e78-af54-c86ca0da400c",
+          "exampleItem": "Por coincidência, meu irmão trabalha nessa empresa.",
+          "intent": "Por coincidência"
+        }
+      ]
+    },
+    {
+      "id": "a-essa-altura-3dddbb27-2c34-440b-9268-4753ba312bce",
+      "intention": "A essa altura...",
+      "pattern": "A essa altura...",
+      "description": "Avaliar a situação no estágio atual. Equivalente em inglês americano: “At this point”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "a essa altura",
+        "situação"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])A\\s+essa\\s+altura(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "situacao"
+      ],
+      "related": [],
+      "structure": "A essa altura...",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "d13aa2ad-678e-4f74-9b46-74f83f214597",
+          "exampleItem": "A essa altura, só nos resta esperar.",
+          "intent": "A essa altura"
+        },
+        {
+          "id": "64e3ae6f-a3b3-4bef-9a0b-e63d22d48142",
+          "exampleItem": "A essa altura, já sabemos o que deu errado.",
+          "intent": "A essa altura"
+        },
+        {
+          "id": "1c631ad3-2bdb-4966-81ac-8624be5a494c",
+          "exampleItem": "A essa altura, prefiro começar de novo.",
+          "intent": "A essa altura"
+        }
+      ]
+    },
+    {
+      "id": "a-primeira-vista-3b321fd6-4ef9-4b2e-9462-ae32cc200868",
+      "intention": "À primeira vista...",
+      "pattern": "À primeira vista...",
+      "description": "Descrever uma impressão inicial. Equivalente em inglês americano: “At first glance”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "à primeira vista",
+        "impressão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])À\\s+primeira\\s+vista(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "impressao"
+      ],
+      "related": [],
+      "structure": "À primeira vista...",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "594be7a5-7826-42f1-ae7e-3e8cdba62113",
+          "exampleItem": "À primeira vista, os dois parecem iguais.",
+          "intent": "À primeira vista"
+        },
+        {
+          "id": "49d64cba-8ab6-4e71-a050-3a5449ee9a73",
+          "exampleItem": "À primeira vista, a solução parecia simples.",
+          "intent": "À primeira vista"
+        },
+        {
+          "id": "74b32f70-2fe5-4cb2-9a33-21325cf7ec5e",
+          "exampleItem": "À primeira vista, não vi nada de errado.",
+          "intent": "À primeira vista"
+        }
+      ]
+    },
+    {
+      "id": "como-e-que-67b22512-01ce-4920-ab88-a8c6123682ed",
+      "intention": "Como é que...?",
+      "pattern": "Como é que...?",
+      "description": "Perguntar informalmente o motivo de algo surpreendente. Equivalente em inglês americano: “How come”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "como é que",
+        "curiosidade"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Como\\s+é\\s+que(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "curiosidade"
+      ],
+      "related": [],
+      "structure": "Como é que...?",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "76b72ce9-dbe7-416b-9b20-135d16f1be4c",
+          "exampleItem": "Como é que você fala português tão bem?",
+          "intent": "Como é que"
+        },
+        {
+          "id": "98faa66e-e8b7-4217-b92f-ce618635b6f1",
+          "exampleItem": "Como é que ninguém me avisou?",
+          "intent": "Como é que"
+        },
+        {
+          "id": "35ee1c9e-8ef0-4888-a427-d47f2c4b2cb2",
+          "exampleItem": "Como é que você já terminou?",
+          "intent": "Como é que"
+        }
+      ]
+    },
+    {
+      "id": "o-que-esta-acontecendo-aqui-c6dc46d5-2489-4a09-a395-de1ed59e8c91",
+      "intention": "O que está acontecendo aqui?",
+      "pattern": "«O que está acontecendo aqui?»",
+      "description": "Cobrar informalmente uma explicação com surpresa ou irritação. Equivalente em inglês americano: “What gives”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "o que está acontecendo aqui",
+        "surpresa"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])O\\s+que\\s+está\\s+acontecendo\\s+aqui(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "surpresa"
+      ],
+      "related": [],
+      "structure": "O que está acontecendo aqui?",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "292c3831-1065-4a2b-af80-6bf969c984c1",
+          "exampleItem": "O preço dobrou. O que está acontecendo aqui?",
+          "intent": "O que está acontecendo aqui"
+        },
+        {
+          "id": "797531c5-b949-49e7-b6ee-8967fe307433",
+          "exampleItem": "Ninguém me responde. O que está acontecendo aqui?",
+          "intent": "O que está acontecendo aqui"
+        },
+        {
+          "id": "064b5935-67e6-42a6-9aec-de63bbf8a2b6",
+          "exampleItem": "Você mudou de ideia de novo. O que está acontecendo aqui?",
+          "intent": "O que está acontecendo aqui"
+        }
+      ]
+    },
+    {
+      "id": "e-agora-9a0a796b-2447-4d1e-8671-27a833377e4f",
+      "intention": "E agora?",
+      "pattern": "«E agora?»",
+      "description": "Perguntar o próximo passo diante de um imprevisto. Equivalente em inglês americano: “Now what”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "e agora",
+        "imprevisto"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])E\\s+agora(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "imprevisto"
+      ],
+      "related": [],
+      "structure": "E agora?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "b44f872d-298f-46c0-95b3-e004771cd946",
+          "exampleItem": "Perdemos o ônibus. E agora?",
+          "intent": "E agora"
+        },
+        {
+          "id": "5c94b54e-0549-47d0-bed9-4c544dca9bab",
+          "exampleItem": "A bateria acabou. E agora?",
+          "intent": "E agora"
+        },
+        {
+          "id": "6bf93e62-8e40-421a-9dad-8d2be9820cc4",
+          "exampleItem": "O restaurante está fechado. E agora?",
+          "intent": "E agora"
+        }
+      ]
+    },
+    {
+      "id": "entendi-instrucao-recebida-7de31c19-4a48-4e0c-a2a3-ae01495e2f61",
+      "intention": "Entendi! (instrução recebida)",
+      "pattern": "«Entendi!»",
+      "description": "Confirmar rapidamente que entendeu uma instrução. Equivalente em inglês americano: “Got it”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "entendi",
+        "confirmação"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Entendi(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "confirmacao"
+      ],
+      "related": [],
+      "structure": "Entendi!",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "d9a93971-f7db-42eb-ab9a-cfd16c0b504c",
+          "exampleItem": "Entendi! Vou usar o outro link.",
+          "intent": "Entendi"
+        },
+        {
+          "id": "33318ed1-8562-4655-b469-2476c1e7e647",
+          "exampleItem": "Entendi! Chego às oito.",
+          "intent": "Entendi"
+        },
+        {
+          "id": "c4a5f293-350a-4438-b546-3ad0b938b0ea",
+          "exampleItem": "Entendi! Vou salvar uma cópia primeiro.",
+          "intent": "Entendi"
+        }
+      ]
+    },
+    {
+      "id": "tudo-pronto-3a1344a3-6ed2-4766-bf67-ea684f782a8e",
+      "intention": "Tudo pronto?",
+      "pattern": "«Tudo pronto?»",
+      "description": "Conferir se os preparativos terminaram. Equivalente em inglês americano: “All set”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "tudo pronto",
+        "preparação"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Tudo\\s+pronto(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "preparacao"
+      ],
+      "related": [],
+      "structure": "Tudo pronto?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "b70c6c18-e443-4b31-97a3-71f80d16f6ef",
+          "exampleItem": "Tudo pronto?",
+          "intent": "Tudo pronto"
+        },
+        {
+          "id": "df226aac-eada-4272-9c0d-ab919a110760",
+          "exampleItem": "Já fez as malas? Tudo pronto?",
+          "intent": "Tudo pronto"
+        },
+        {
+          "id": "75f6e2e9-59fd-48f1-a7c5-a3b084f912df",
+          "exampleItem": "Tudo pronto? Posso ligar a câmera?",
+          "intent": "Tudo pronto"
+        }
+      ]
+    },
+    {
+      "id": "teve-sorte-b8d9d37f-4746-44e2-8375-29f779c1fa23",
+      "intention": "Teve sorte...?",
+      "pattern": "Teve sorte...?",
+      "description": "Perguntar se uma tentativa deu resultado. Equivalente em inglês americano: “Any luck”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "teve sorte",
+        "resultado"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Teve\\s+sorte(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "resultado"
+      ],
+      "related": [],
+      "structure": "Teve sorte...?",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "42a903cc-bde1-4cb7-94b6-1ef9acd0e23a",
+          "exampleItem": "Teve sorte com a busca pelo apartamento?",
+          "intent": "Teve sorte"
+        },
+        {
+          "id": "8e16cc1b-3d64-4541-a9ba-45095ef62554",
+          "exampleItem": "Você procurou a chave? Teve sorte?",
+          "intent": "Teve sorte"
+        },
+        {
+          "id": "2cc210e9-7d3b-473d-bef3-3964061dbcab",
+          "exampleItem": "Teve sorte com a entrevista?",
+          "intent": "Teve sorte"
+        }
+      ]
+    },
+    {
+      "id": "o-que-houve-95693754-75b0-4edf-bfb9-09df4e98bfbc",
+      "intention": "O que houve?",
+      "pattern": "«O que houve?»",
+      "description": "Perguntar com preocupação se algo está errado. Equivalente em inglês americano: “What's wrong”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "o que houve",
+        "preocupação"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])O\\s+que\\s+houve(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "preocupacao"
+      ],
+      "related": [],
+      "structure": "O que houve?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "65bf255e-9470-424f-8e89-e59a85da7d1d",
+          "exampleItem": "O que houve? Você parece triste.",
+          "intent": "O que houve"
+        },
+        {
+          "id": "f0b9f773-5742-426b-a201-4e02016ce8c7",
+          "exampleItem": "Você ficou tão quieto. O que houve?",
+          "intent": "O que houve"
+        },
+        {
+          "id": "24ab415a-ae58-4aef-a466-a2f8d1bfbb53",
+          "exampleItem": "O que houve? Está sentindo alguma coisa?",
+          "intent": "O que houve"
+        }
+      ]
+    },
+    {
+      "id": "e-por-que-isso-fe36ac54-8aa6-4685-b88d-c29b0bca1780",
+      "intention": "E por que isso?",
+      "pattern": "«E por que isso?»",
+      "description": "Pedir que alguém explique o motivo do que acabou de dizer. Equivalente em inglês americano: “Why's that”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "e por que isso",
+        "curiosidade"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])E\\s+por\\s+que\\s+isso(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "curiosidade"
+      ],
+      "related": [],
+      "structure": "E por que isso?",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "b8edb175-af93-467f-a5fe-8c45ba86d41f",
+          "exampleItem": "Você prefere estudar à noite? E por que isso?",
+          "intent": "E por que isso"
+        },
+        {
+          "id": "448c7f37-4920-471f-a2db-8b80d38f8b17",
+          "exampleItem": "Você mudou de ideia? E por que isso?",
+          "intent": "E por que isso"
+        },
+        {
+          "id": "26048ebd-e073-4d46-bade-3aeefba34f68",
+          "exampleItem": "Não quer mais viajar? E por que isso?",
+          "intent": "E por que isso"
+        }
+      ]
+    },
+    {
+      "id": "podemos-comecar-763258d2-f9e2-4f33-81f0-2c658a6a068a",
+      "intention": "Podemos começar?",
+      "pattern": "«Podemos começar?»",
+      "description": "Confirmar se já há condições de iniciar uma atividade. Equivalente em inglês americano: “Good to go”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "podemos começar",
+        "preparação"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Podemos\\s+começar(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "preparacao"
+      ],
+      "related": [],
+      "structure": "Podemos começar?",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "dfa524c8-9536-42a5-b6f8-03aa7fae6077",
+          "exampleItem": "O microfone está funcionando. Podemos começar?",
+          "intent": "Podemos começar"
+        },
+        {
+          "id": "6be38050-725a-4338-9c89-076650786f31",
+          "exampleItem": "Todos já entraram na chamada. Podemos começar?",
+          "intent": "Podemos começar"
+        },
+        {
+          "id": "cb4aece6-bf2f-41d7-a938-8c51d8149de9",
+          "exampleItem": "Podemos começar? O pessoal está esperando.",
+          "intent": "Podemos começar"
+        }
+      ]
+    },
+    {
+      "id": "o-que-mudou-d3d48c7c-3d6d-4b6d-8034-438cb96e7ff6",
+      "intention": "O que mudou?",
+      "pattern": "«O que mudou?»",
+      "description": "Investigar uma mudança de situação ou opinião. Equivalente em inglês americano: “What changed”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "o que mudou",
+        "mudança"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])O\\s+que\\s+mudou(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "mudanca"
+      ],
+      "related": [],
+      "structure": "O que mudou?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "0bffc74c-2bfb-46e8-b0e4-7d42785af22a",
+          "exampleItem": "Você não queria ir. O que mudou?",
+          "intent": "O que mudou"
+        },
+        {
+          "id": "f059c2c6-de9f-4028-bc63-a1d4a4eb50a3",
+          "exampleItem": "Antes funcionava. O que mudou?",
+          "intent": "O que mudou"
+        },
+        {
+          "id": "e1a41cd8-618e-41f9-a54a-32f62995fb53",
+          "exampleItem": "O que mudou? Você parece mais animado.",
+          "intent": "O que mudou"
+        }
+      ]
+    },
+    {
+      "id": "daqui-a-quanto-tempo-ea7c8370-888b-40af-8a6c-269e179774ee",
+      "intention": "Daqui a quanto tempo...?",
+      "pattern": "Daqui a quanto tempo...?",
+      "description": "Perguntar quanto falta até algo poder acontecer. Equivalente em inglês americano: “How soon”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "daqui a quanto tempo",
+        "tempo"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Daqui\\s+a\\s+quanto\\s+tempo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "tempo"
+      ],
+      "related": [],
+      "structure": "Daqui a quanto tempo...?",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "d3db45b3-5f5c-48fb-bc52-a946b84d7644",
+          "exampleItem": "Daqui a quanto tempo você pode chegar aqui?",
+          "intent": "Daqui a quanto tempo"
+        },
+        {
+          "id": "ce94d145-0d1a-4d34-b78d-3fe5a545797a",
+          "exampleItem": "Daqui a quanto tempo teremos uma resposta?",
+          "intent": "Daqui a quanto tempo"
+        },
+        {
+          "id": "eec81cdb-bffd-4327-920f-c515d1c1fea5",
+          "exampleItem": "Daqui a quanto tempo posso voltar a treinar?",
+          "intent": "Daqui a quanto tempo"
+        }
+      ]
+    },
+    {
+      "id": "tem-um-minutinho-b1d0464a-d29e-4021-9bd3-d2458eb27c50",
+      "intention": "Tem um minutinho?",
+      "pattern": "«Tem um minutinho?»",
+      "description": "Pedir um instante da atenção de alguém. Equivalente em inglês americano: “Got a minute”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "tem um minutinho",
+        "disponibilidade"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Tem\\s+um\\s+minutinho(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "disponibilidade"
+      ],
+      "related": [],
+      "structure": "Tem um minutinho?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "aa4fea2e-bd7b-4cc6-a2a4-ddc7cd486eb9",
+          "exampleItem": "Tem um minutinho? Queria te mostrar uma coisa.",
+          "intent": "Tem um minutinho"
+        },
+        {
+          "id": "0f2af542-a3f0-491d-8247-56cfbe8f78da",
+          "exampleItem": "Oi, Ana! Tem um minutinho?",
+          "intent": "Tem um minutinho"
+        },
+        {
+          "id": "da657dd3-6046-40e3-9640-5b73b6d6534d",
+          "exampleItem": "Tem um minutinho? Preciso de uma opinião.",
+          "intent": "Tem um minutinho"
+        }
+      ]
+    },
+    {
+      "id": "pode-esperar-9a970872-59e6-4259-9a16-b0630692f789",
+      "intention": "Pode esperar?",
+      "pattern": "«Pode esperar?»",
+      "description": "Perguntar se um assunto pode ser adiado. Equivalente em inglês americano: “Can it wait”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "pode esperar",
+        "urgência"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Pode\\s+esperar(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "urgencia"
+      ],
+      "related": [],
+      "structure": "Pode esperar?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "d33e583a-059c-4f30-8ff0-febce8dbbb75",
+          "exampleItem": "Estou em reunião. Pode esperar?",
+          "intent": "Pode esperar"
+        },
+        {
+          "id": "c3502762-ae9a-49f2-ad5c-7625d9a958cc",
+          "exampleItem": "Pode esperar? Estou dirigindo.",
+          "intent": "Pode esperar"
+        },
+        {
+          "id": "6baa09df-c47c-4f14-8818-d8711db34f58",
+          "exampleItem": "Estou terminando uma coisa. Pode esperar?",
+          "intent": "Pode esperar"
+        }
+      ]
+    },
+    {
+      "id": "precisa-de-uma-maozinha-ae49040b-6bf6-46fc-b6a9-3652cec703ff",
+      "intention": "Precisa de uma mãozinha?",
+      "pattern": "«Precisa de uma mãozinha?»",
+      "description": "Oferecer ajuda de maneira informal. Equivalente em inglês americano: “Need a hand”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "precisa de uma mãozinha",
+        "ajuda"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Precisa\\s+de\\s+uma\\s+mãozinha(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "ajuda"
+      ],
+      "related": [],
+      "structure": "Precisa de uma mãozinha?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "95204140-348b-49eb-ad5f-fdb07c10570d",
+          "exampleItem": "Precisa de uma mãozinha?",
+          "intent": "Precisa de uma mãozinha"
+        },
+        {
+          "id": "c14557b7-b52d-4e05-a37e-6620acb8e023",
+          "exampleItem": "Essas caixas parecem pesadas. Precisa de uma mãozinha?",
+          "intent": "Precisa de uma mãozinha"
+        },
+        {
+          "id": "258bee59-1ec6-4823-8f0b-327789bb6d1e",
+          "exampleItem": "Precisa de uma mãozinha? Posso segurar a porta.",
+          "intent": "Precisa de uma mãozinha"
+        }
+      ]
+    },
+    {
+      "id": "mais-alguma-coisa-063a1b1a-0ee3-4966-9af9-fe5c190247e7",
+      "intention": "Mais alguma coisa?",
+      "pattern": "«Mais alguma coisa?»",
+      "description": "Verificar se alguém precisa de algo mais. Equivalente em inglês americano: “Anything else”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "mais alguma coisa",
+        "atendimento"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Mais\\s+alguma\\s+coisa(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "atendimento"
+      ],
+      "related": [],
+      "structure": "Mais alguma coisa?",
+      "level": "A1",
+      "examples": [
+        {
+          "id": "2e971fba-2558-4d58-8dfd-a846875ab959",
+          "exampleItem": "Mais alguma coisa?",
+          "intent": "Mais alguma coisa"
+        },
+        {
+          "id": "914be669-ad56-4610-9ab0-3f74f1d7e8cf",
+          "exampleItem": "Já anotei o endereço. Mais alguma coisa?",
+          "intent": "Mais alguma coisa"
+        },
+        {
+          "id": "def9cf66-2965-433c-ae43-cfe27f904da1",
+          "exampleItem": "Aqui está o seu café. Mais alguma coisa?",
+          "intent": "Mais alguma coisa"
+        }
+      ]
+    },
+    {
+      "id": "sem-estresse-6a4968ff-5656-4cde-b647-cc4d0a0c1d98",
+      "intention": "Sem estresse!",
+      "pattern": "«Sem estresse!»",
+      "description": "Tranquilizar alguém que se desculpou por um pequeno inconveniente. Equivalente em inglês americano: “No biggie”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "sem estresse",
+        "tranquilidade"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Sem\\s+estresse(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "tranquilidade"
+      ],
+      "related": [],
+      "structure": "Sem estresse!",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "131a92f8-0418-48e7-9f7d-5a8a439804a5",
+          "exampleItem": "Sem estresse! Eu também acabei de chegar.",
+          "intent": "Sem estresse"
+        },
+        {
+          "id": "dd717645-9153-4a87-9688-103d4f513e41",
+          "exampleItem": "Esqueceu o livro? Sem estresse!",
+          "intent": "Sem estresse"
+        },
+        {
+          "id": "935696b0-b688-464b-8005-9b70502275e5",
+          "exampleItem": "Sem estresse! A gente remarca.",
+          "intent": "Sem estresse"
+        }
+      ]
+    },
+    {
+      "id": "tudo-certo-04aa41d7-8856-4eee-b404-6ee86f6caeac",
+      "intention": "Tudo certo!",
+      "pattern": "«Tudo certo!»",
+      "description": "Confirmar informalmente que não há problema. Equivalente em inglês americano: “All good”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "tudo certo",
+        "tranquilidade"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Tudo\\s+certo(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "tranquilidade"
+      ],
+      "related": [],
+      "structure": "Tudo certo!",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "e79c8305-da8c-4eca-9d00-f0c8e3983615",
+          "exampleItem": "Tudo certo! Já resolvi.",
+          "intent": "Tudo certo"
+        },
+        {
+          "id": "156e5c39-6864-4856-bf11-f561f513af36",
+          "exampleItem": "Tudo certo! Ninguém se machucou.",
+          "intent": "Tudo certo"
+        },
+        {
+          "id": "96febe15-9c6a-4b8e-b615-55ba247053de",
+          "exampleItem": "Consegui entrar na sala. Tudo certo!",
+          "intent": "Tudo certo"
+        }
+      ]
+    },
+    {
+      "id": "ainda-nao-e19cad40-d879-4007-832f-78a790e2e321",
+      "intention": "Ainda não.",
+      "pattern": "«Ainda não.»",
+      "description": "Responder que algo esperado ainda não aconteceu. Equivalente em inglês americano: “Not yet”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "ainda não",
+        "tempo"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Ainda\\s+não(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "tempo"
+      ],
+      "related": [],
+      "structure": "Ainda não.",
+      "level": "A1",
+      "examples": [
+        {
+          "id": "64355d90-d0d5-4f1a-ad4e-c5bdd17a08eb",
+          "exampleItem": "Ainda não.",
+          "intent": "Ainda não"
+        },
+        {
+          "id": "a2474580-f99c-4edc-873d-5bdd0d0126f8",
+          "exampleItem": "Ainda não. Estou esperando a confirmação.",
+          "intent": "Ainda não"
+        },
+        {
+          "id": "163b66a6-b49b-4386-827d-a02103fa1d3f",
+          "exampleItem": "Ainda não. Vou fazer isso depois do almoço.",
+          "intent": "Ainda não"
+        }
+      ]
+    },
+    {
+      "id": "nem-me-faca-comecar-a-falar-disso-f3b4e75b-c19f-4b52-9226-2d71908ab918",
+      "intention": "Nem me faça começar a falar disso!",
+      "pattern": "«Nem me faça começar a falar disso!»",
+      "description": "Indicar que se tem muito a reclamar sobre um assunto. Equivalente em inglês americano: “Don't get me started”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "nem me faça começar a falar disso",
+        "irritação"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Nem\\s+me\\s+faça\\s+começar\\s+a\\s+falar\\s+disso(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "irritacao"
+      ],
+      "related": [],
+      "structure": "Nem me faça começar a falar disso!",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "5402ac3e-0860-42a7-ba65-33536de14813",
+          "exampleItem": "O trânsito de hoje? Nem me faça começar a falar disso!",
+          "intent": "Nem me faça começar a falar disso"
+        },
+        {
+          "id": "7ef9a29e-6358-4bd8-9b0d-2d3ee01575ee",
+          "exampleItem": "Nem me faça começar a falar disso! Perdi a manhã inteira na fila.",
+          "intent": "Nem me faça começar a falar disso"
+        },
+        {
+          "id": "3c813a1b-e249-426d-951b-badfde1215b5",
+          "exampleItem": "O preço da gasolina? Nem me faça começar a falar disso!",
+          "intent": "Nem me faça começar a falar disso"
+        }
+      ]
+    },
+    {
+      "id": "nao-me-diga-5209558d-20cb-4715-8cfd-bc06431dde7f",
+      "intention": "Não me diga! / É óbvio / Nem me fale",
+      "pattern": "«Não me diga!» / «É óbvio» / «Nem me fale»",
+      "description": "Reagir com surpresa genuína a uma notícia. Equivalente em inglês americano: “No kidding”. Também pode expressar ironia diante de algo evidente (“É óbvio!”) ou concordância enfática com uma observação (“Nem me fale!”). O tom de voz e o contexto distinguem a surpresa genuína da resposta sarcástica ou de concordância.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "não me diga",
+        "surpresa",
+        "no kidding",
+        "sarcasmo",
+        "concordância enfática",
+        "é óbvio",
+        "nem me fale"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Não\\s+me\\s+diga(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])É\\s+óbvio(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))",
+        "(?<![\\p{L}\\p{N}_])Nem\\s+me\\s+fale(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "surpresa",
+        "sarcasmo",
+        "concordância"
+      ],
+      "related": [],
+      "structure": "Não me diga! / É óbvio / Nem me fale",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "02f4ce39-7a3e-42a5-b7db-48de193d6fc4",
+          "exampleItem": "Não me diga! Você ganhou mesmo?",
+          "intent": "Não me diga"
+        },
+        {
+          "id": "dc7c35df-b747-4fdb-bd50-c09f569af1aa",
+          "exampleItem": "Vocês estudaram juntos? Não me diga!",
+          "intent": "Não me diga"
+        },
+        {
+          "id": "00fb3907-8b1f-46c9-8823-6993e115f2fd",
+          "exampleItem": "Não me diga! Eu não fazia ideia.",
+          "intent": "Não me diga"
+        },
+        {
+          "id": "355f583d-b838-4229-9d3b-731f3099a771",
+          "exampleItem": "— Se você não dormir direito, vai ficar cansado. — Não me diga! (em tom irônico)",
+          "intent": "Não me diga"
+        },
+        {
+          "id": "f58e5e0f-db15-483a-bf92-c4b708616204",
+          "exampleItem": "— Se não carregar o celular, a bateria vai acabar. — É óbvio!",
+          "intent": "É óbvio"
+        },
+        {
+          "id": "511bb9ed-6571-42a4-800a-70700da1ac8e",
+          "exampleItem": "— O trânsito está cada vez pior. — Nem me fale!",
+          "intent": "Nem me fale"
+        },
+        {
+          "id": "962a3980-d48b-4333-9353-1617a57373b8",
+          "exampleItem": "— Aprender a falar outro idioma exige muita prática. — Nem me fale!",
+          "intent": "Nem me fale"
+        }
+      ]
+    },
+    {
+      "id": "sei-la-19cd2fae-e008-4f8e-8044-4d42697d2943",
+      "intention": "Sei lá!",
+      "pattern": "«Sei lá!»",
+      "description": "Admitir informalmente que não se sabe a resposta. Equivalente em inglês americano: “Beats me”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "sei lá",
+        "incerteza"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Sei\\s+lá(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "incerteza"
+      ],
+      "related": [],
+      "structure": "Sei lá!",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "54a5a5fe-d9c8-451d-8021-5bcae779f1c0",
+          "exampleItem": "Sei lá! Pergunta ao João.",
+          "intent": "Sei lá"
+        },
+        {
+          "id": "813d9c28-47e2-40ae-9b74-e56f8f4785ce",
+          "exampleItem": "Por que ele saiu? Sei lá!",
+          "intent": "Sei lá"
+        },
+        {
+          "id": "9f03a709-f9b8-43aa-ae17-904161577ddb",
+          "exampleItem": "Sei lá! Também queria saber.",
+          "intent": "Sei lá"
+        }
+      ]
+    },
+    {
+      "id": "ja-estava-na-hora-2febba4d-7dbb-4110-b08a-6c3ed0a0e513",
+      "intention": "Já estava na hora!",
+      "pattern": "«Já estava na hora!»",
+      "description": "Reagir com alívio ou impaciência a algo que demorou. Equivalente em inglês americano: “About time”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "já estava na hora",
+        "demora"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Já\\s+estava\\s+na\\s+hora(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "demora"
+      ],
+      "related": [],
+      "structure": "Já estava na hora!",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "221af20b-4c51-4931-84b0-c7df87397c2a",
+          "exampleItem": "Finalmente consertaram o elevador. Já estava na hora!",
+          "intent": "Já estava na hora"
+        },
+        {
+          "id": "6b844011-c96a-47db-ba85-abcbfcbf71e7",
+          "exampleItem": "O ônibus chegou. Já estava na hora!",
+          "intent": "Já estava na hora"
+        },
+        {
+          "id": "aa12f3f5-3d2e-442c-9501-85c55e4cc2d0",
+          "exampleItem": "Já estava na hora! Estamos esperando há uma hora.",
+          "intent": "Já estava na hora"
+        }
+      ]
+    },
+    {
+      "id": "voce-leu-meus-pensamentos-41c26ede-f3ab-4188-85cb-cd4eac5cd479",
+      "intention": "Você leu meus pensamentos!",
+      "pattern": "«Você leu meus pensamentos!»",
+      "description": "Mostrar que alguém sugeriu exatamente o que se pensava. Equivalente em inglês americano: “You read my mind”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "você leu meus pensamentos",
+        "concordância"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Você\\s+leu\\s+meus\\s+pensamentos(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "concordancia"
+      ],
+      "related": [],
+      "structure": "Você leu meus pensamentos!",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "04c91ccd-27c4-4bf0-996f-be2d31683ab8",
+          "exampleItem": "Você leu meus pensamentos! Eu ia sugerir isso.",
+          "intent": "Você leu meus pensamentos"
+        },
+        {
+          "id": "ae2e726a-7fc7-4384-9559-447a3eccf85c",
+          "exampleItem": "Pizza? Você leu meus pensamentos!",
+          "intent": "Você leu meus pensamentos"
+        },
+        {
+          "id": "a35b7d8f-9074-453d-97b1-2a0ea39de3d4",
+          "exampleItem": "Você leu meus pensamentos! Estava pensando em fazer uma pausa.",
+          "intent": "Você leu meus pensamentos"
+        }
+      ]
+    },
+    {
+      "id": "pode-apostar-f4378b91-8c63-44b4-a37d-7154a88e0705",
+      "intention": "Pode apostar! / De nada / Disponha",
+      "pattern": "«Pode apostar!» / «De nada» / «Disponha»",
+      "description": "Responder afirmativamente com entusiasmo. Equivalente em inglês americano: “You bet”. Também responde informalmente a um agradecimento, especialmente nos Estados Unidos, com o sentido de “De nada!” ou “Disponha!”. Nesse caso, não é uma aposta nem uma afirmação literal; é uma resposta cordial a quem agradeceu.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "pode apostar",
+        "confirmação",
+        "you bet",
+        "responder agradecimento",
+        "de nada",
+        "disponha"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Pode\\s+apostar(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])De\\s+nada(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))",
+        "(?<![\\p{L}\\p{N}_])Disponha(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "confirmacao",
+        "agradecimento",
+        "cortesia"
+      ],
+      "related": [],
+      "structure": "Pode apostar! / De nada / Disponha",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "e27447e7-76c6-4d99-80da-daa48c6f05c5",
+          "exampleItem": "Pode apostar! Estarei lá.",
+          "intent": "Pode apostar"
+        },
+        {
+          "id": "0908e709-5cbb-4ec9-8d23-4d38ab065ad2",
+          "exampleItem": "Se eu quero ir? Pode apostar!",
+          "intent": "Pode apostar"
+        },
+        {
+          "id": "160dc050-bf6c-45fb-a5a8-7e515a4e08b3",
+          "exampleItem": "Pode apostar! Eu faria tudo de novo.",
+          "intent": "Pode apostar"
+        },
+        {
+          "id": "a1c75b77-6a13-449f-8f11-55dceec321f3",
+          "exampleItem": "— Obrigado por me ajudar com o código. — De nada!",
+          "intent": "De nada"
+        },
+        {
+          "id": "2a729a5f-0141-4c8e-aede-f28c983a5e73",
+          "exampleItem": "— Valeu por guardar um lugar para mim. — Disponha!",
+          "intent": "Disponha"
+        },
+        {
+          "id": "1cd6e40d-2d3a-4cec-a6ed-b5c4d033642a",
+          "exampleItem": "— Obrigado por me dar uma carona. — De nada!",
+          "intent": "De nada"
+        }
+      ]
+    },
+    {
+      "id": "com-o-que-voce-trabalha-564fb2d9-4e32-4dcb-8bfa-48c86bd4903f",
+      "intention": "Com o que você trabalha?",
+      "pattern": "«Com o que você trabalha?»",
+      "description": "Perguntar a profissão de alguém ao conhecê-lo. Equivalente em inglês americano: “What do you do”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "com o que você trabalha",
+        "profissão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Com\\s+o\\s+que\\s+você\\s+trabalha(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "profissao"
+      ],
+      "related": [],
+      "structure": "Com o que você trabalha?",
+      "level": "A1",
+      "examples": [
+        {
+          "id": "18f5e0b6-37f8-44bc-8376-166d0ce64471",
+          "exampleItem": "Com o que você trabalha?",
+          "intent": "Com o que você trabalha"
+        },
+        {
+          "id": "432cdd13-86d4-4b35-a4a4-b071ee311185",
+          "exampleItem": "E você? Com o que você trabalha?",
+          "intent": "Com o que você trabalha"
+        },
+        {
+          "id": "8ff095c9-7184-4003-bf38-4a0756b1a33a",
+          "exampleItem": "Sou professor. Com o que você trabalha?",
+          "intent": "Com o que você trabalha"
+        }
+      ]
+    },
+    {
+      "id": "eu-tambem-mesmo-habito-64088d27-72cf-4a91-be0f-937a3c1d7be0",
+      "intention": "Eu também! (mesmo hábito)",
+      "pattern": "«Eu também!»",
+      "description": "Concordar com uma afirmação positiva sobre um hábito ou preferência no presente. Equivalente em inglês americano: “So do I”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "eu também",
+        "concordância"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Eu\\s+também(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "concordancia"
+      ],
+      "related": [],
+      "structure": "Eu também!",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "465cf1e4-c7ca-469c-b2d6-ba12aff83b6c",
+          "exampleItem": "Você trabalha de casa? Eu também!",
+          "intent": "Eu também"
+        },
+        {
+          "id": "66b95700-fc8d-4569-9934-45c488b5b696",
+          "exampleItem": "Você gosta de café? Eu também!",
+          "intent": "Eu também"
+        },
+        {
+          "id": "e0d1c65e-554b-4656-9c5d-58c45dec1fe1",
+          "exampleItem": "Você estuda à noite? Eu também!",
+          "intent": "Eu também"
+        }
+      ]
+    },
+    {
+      "id": "precisamos-colocar-o-papo-em-dia-4a5d3259-681a-4a50-a01e-1c256807bf01",
+      "intention": "Precisamos colocar o papo em dia.",
+      "pattern": "«Precisamos colocar o papo em dia.»",
+      "description": "Sugerir um reencontro sem marcar data ao se despedir. Equivalente em inglês americano: “We should catch up soon”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "precisamos colocar o papo em dia",
+        "despedida"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Precisamos\\s+colocar\\s+o\\s+papo\\s+em\\s+dia(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "despedida"
+      ],
+      "related": [],
+      "structure": "Precisamos colocar o papo em dia.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "9f01cf55-e09b-421b-9af8-1773e5694105",
+          "exampleItem": "Precisamos colocar o papo em dia.",
+          "intent": "Precisamos colocar o papo em dia"
+        },
+        {
+          "id": "122a05b8-6c64-4a1c-bdc7-2450c3cc565f",
+          "exampleItem": "Foi ótimo te ver! Precisamos colocar o papo em dia.",
+          "intent": "Precisamos colocar o papo em dia"
+        },
+        {
+          "id": "33000cdd-0cda-4886-81ef-d7881982fca0",
+          "exampleItem": "Precisamos colocar o papo em dia. Faz tempo que não conversamos.",
+          "intent": "Precisamos colocar o papo em dia"
+        }
+      ]
+    },
+    {
+      "id": "pode-deixar-b3f554f6-8d7c-4bbb-a0f2-db58598dcf7e",
+      "intention": "Pode deixar!",
+      "pattern": "«Pode deixar!»",
+      "description": "Aceitar um pedido e se comprometer a cumpri-lo. Equivalente em inglês americano: “Will do”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "pode deixar",
+        "compromisso"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Pode\\s+deixar(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "compromisso"
+      ],
+      "related": [],
+      "structure": "Pode deixar!",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "8aa01d13-c449-46ff-a7d3-c74bbea0bc92",
+          "exampleItem": "Pode deixar! Te mando o relatório hoje.",
+          "intent": "Pode deixar"
+        },
+        {
+          "id": "44ebed1c-301a-4d2c-918f-b3c5dfaaf7ee",
+          "exampleItem": "Pode deixar! Vou avisar a equipe.",
+          "intent": "Pode deixar"
+        },
+        {
+          "id": "6386eec4-94f7-4cd9-a395-eec04701ca40",
+          "exampleItem": "Pode deixar! Ligo assim que chegar.",
+          "intent": "Pode deixar"
+        }
+      ]
+    },
+    {
+      "id": "ta-dentro-0e33728d-b571-42f5-b1a9-bed614cd1004",
+      "intention": "Tá dentro?",
+      "pattern": "«Tá dentro?»",
+      "description": "Convidar alguém a participar de um plano informal. Equivalente em inglês americano: “You in”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "tá dentro",
+        "convite"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Tá\\s+dentro(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "convite"
+      ],
+      "related": [],
+      "structure": "Tá dentro?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "59a6b255-1869-4903-aa30-08b7893fa85a",
+          "exampleItem": "Vamos jogar amanhã. Tá dentro?",
+          "intent": "Tá dentro"
+        },
+        {
+          "id": "2a95d094-4c51-4175-b2f2-4c20e88343e0",
+          "exampleItem": "A gente vai pedir pizza. Tá dentro?",
+          "intent": "Tá dentro"
+        },
+        {
+          "id": "c455b647-fbfa-4974-a493-95df47fb12e8",
+          "exampleItem": "Vamos praticar inglês hoje. Tá dentro?",
+          "intent": "Tá dentro"
+        }
+      ]
+    },
+    {
+      "id": "voce-vem-fb528de0-e8e1-40aa-88da-2028dd2792e7",
+      "intention": "Você vem?",
+      "pattern": "«Você vem?»",
+      "description": "Confirmar se alguém vai acompanhar o grupo. Equivalente em inglês americano: “You coming”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "você vem",
+        "convite"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Você\\s+vem(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "convite"
+      ],
+      "related": [],
+      "structure": "Você vem?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "d90918bd-699c-47d3-a26d-c0f7fafde92b",
+          "exampleItem": "Estamos saindo. Você vem?",
+          "intent": "Você vem"
+        },
+        {
+          "id": "76f4d224-a3bb-4db4-a359-65c8dce4afc4",
+          "exampleItem": "Você vem? O táxi chegou.",
+          "intent": "Você vem"
+        },
+        {
+          "id": "63d30b1d-0f3b-4502-b50c-fe057c8cd061",
+          "exampleItem": "Vamos almoçar agora. Você vem?",
+          "intent": "Você vem"
+        }
+      ]
+    },
+    {
+      "id": "e-dai-6965b811-c031-4623-956e-53632b11d02e",
+      "intention": "E daí?",
+      "pattern": "«E daí?»",
+      "description": "Contestar a relevância de algo em tom que pode soar ríspido. Equivalente em inglês americano: “So what”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "e daí",
+        "contestação"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])E\\s+daí(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "contestacao"
+      ],
+      "related": [],
+      "structure": "E daí?",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "e772385b-7b6d-4b81-9e38-5e7235271840",
+          "exampleItem": "Eu errei. E daí?",
+          "intent": "E daí"
+        },
+        {
+          "id": "0648aad7-e141-4ee9-8360-07184cc4fb1f",
+          "exampleItem": "E daí? Todo mundo começa de algum lugar.",
+          "intent": "E daí"
+        },
+        {
+          "id": "00fae67d-4492-437f-83fc-570dc89127bf",
+          "exampleItem": "Ele é mais novo. E daí?",
+          "intent": "E daí"
+        }
+      ]
+    },
+    {
+      "id": "como-e-que-e-acf6a009-8712-46e3-bf05-1595eab8bbfe",
+      "intention": "Como é que é?",
+      "pattern": "«Como é que é?»",
+      "description": "Pedir que alguém repita algo que causou espanto. Equivalente em inglês americano: “Say what”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "como é que é",
+        "surpresa"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Como\\s+é\\s+que\\s+é(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "surpresa"
+      ],
+      "related": [],
+      "structure": "Como é que é?",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "1ef4fc9d-428a-415f-92f2-be807cddaef8",
+          "exampleItem": "Como é que é? Você vendeu a moto?",
+          "intent": "Como é que é"
+        },
+        {
+          "id": "0e726a33-136c-4314-a521-a910ba6594b7",
+          "exampleItem": "Como é que é? A reunião já acabou?",
+          "intent": "Como é que é"
+        },
+        {
+          "id": "def8e61f-9385-4937-8442-59abffe28301",
+          "exampleItem": "Como é que é? Você vai morar onde?",
+          "intent": "Como é que é"
+        }
+      ]
+    },
+    {
+      "id": "ta-ai-7c2f8262-b879-420a-9af0-e6a76416515e",
+      "intention": "Tá aí?",
+      "pattern": "«Tá aí?»",
+      "description": "Verificar se a outra pessoa continua na conversa. Equivalente em inglês americano: “You there”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "tá aí",
+        "contato"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Tá\\s+aí(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "contato"
+      ],
+      "related": [],
+      "structure": "Tá aí?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "b1156d68-01f9-4d99-9334-3f7bc55639c4",
+          "exampleItem": "Alô? Tá aí?",
+          "intent": "Tá aí"
+        },
+        {
+          "id": "fef8ee07-2cbf-4e6e-aca6-bc0155c3059a",
+          "exampleItem": "Tá aí? Não estou te ouvindo.",
+          "intent": "Tá aí"
+        },
+        {
+          "id": "09100b69-f2cd-4ee0-b4ea-0358a3e64f75",
+          "exampleItem": "A imagem travou. Tá aí?",
+          "intent": "Tá aí"
+        }
+      ]
+    },
+    {
+      "id": "o-que-falta-65cb616e-34d7-4cd4-aaea-87356eeaa06f",
+      "intention": "O que falta?",
+      "pattern": "«O que falta?»",
+      "description": "Perguntar o que ainda resta fazer. Equivalente em inglês americano: “What's left”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "o que falta",
+        "tarefas"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])O\\s+que\\s+falta(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "tarefas"
+      ],
+      "related": [],
+      "structure": "O que falta?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "169341b7-682e-4734-81c5-96fb70b3ac0a",
+          "exampleItem": "Já arrumei a cozinha. O que falta?",
+          "intent": "O que falta"
+        },
+        {
+          "id": "5bcfdf61-6e04-4976-94c4-42dd7bcbf0e3",
+          "exampleItem": "O que falta? Posso ajudar.",
+          "intent": "O que falta"
+        },
+        {
+          "id": "3dc93782-584e-4a4a-b559-bbce2ee03ae0",
+          "exampleItem": "Terminamos os testes. O que falta?",
+          "intent": "O que falta"
+        }
+      ]
+    },
+    {
+      "id": "pra-onde-1bf62b46-4c33-4ae8-90ef-08ba5b51565a",
+      "intention": "Pra onde?",
+      "pattern": "«Pra onde?»",
+      "description": "Perguntar o destino de forma abreviada. Equivalente em inglês americano: “Where to”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "pra onde",
+        "destino"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Pra\\s+onde(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "destino"
+      ],
+      "related": [],
+      "structure": "Pra onde?",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "76c19c99-1229-40a7-9145-b766f74eba42",
+          "exampleItem": "Vamos sair? Pra onde?",
+          "intent": "Pra onde"
+        },
+        {
+          "id": "60366bdd-7eba-418d-ad10-2f0118da92cc",
+          "exampleItem": "Pra onde? Eu te levo.",
+          "intent": "Pra onde"
+        },
+        {
+          "id": "d50ceb23-4ec1-4d03-b32c-9129e8b0e455",
+          "exampleItem": "Uma viagem surpresa? Pra onde?",
+          "intent": "Pra onde"
+        }
+      ]
+    },
+    {
+      "id": "tirar-o-cavalinho-da-chuva-a213099a-ccca-4dbb-8d87-109fefa08355",
+      "intention": "Tirar o cavalinho da chuva",
+      "pattern": "«Tirar o cavalinho da chuva»",
+      "description": "Descartar de forma enfática uma expectativa de outra pessoa. Pode soar ríspido. Equivalente em inglês americano: “You can forget about it”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "tirar o cavalinho da chuva",
+        "recusa",
+        "expressão brasileira"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])tirar\\s+o\\s+cavalinho\\s+da\\s+chuva(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "expressões-brasileiras",
+        "recusa"
+      ],
+      "related": [],
+      "structure": "Tirar o cavalinho da chuva",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "078332ac-cde8-444d-96ad-03ccb2d80bdd",
+          "exampleItem": "Se você acha que vou trabalhar no domingo, pode tirar o cavalinho da chuva.",
+          "intent": "tirar o cavalinho da chuva"
+        },
+        {
+          "id": "3f17d58a-7231-4a5b-8ff1-f73627d0295d",
+          "exampleItem": "Quer que eu te empreste a moto de novo? Pode tirar o cavalinho da chuva!",
+          "intent": "tirar o cavalinho da chuva"
+        },
+        {
+          "id": "f4ac65b8-29e6-471e-b804-6fd308ad782a",
+          "exampleItem": "Quem espera um desconto maior pode tirar o cavalinho da chuva.",
+          "intent": "tirar o cavalinho da chuva"
+        }
+      ]
+    },
+    {
+      "id": "pisar-na-bola-cometer-um-erro-dc18b62a-5b8f-429b-bf2a-b37e68e98b32",
+      "intention": "Pisar na bola (cometer um erro)",
+      "pattern": "«Pisar na bola»",
+      "description": "Reconhecer uma falha pessoal ou uma atitude infeliz. Equivalente em inglês americano: “Mess up”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "pisar na bola",
+        "erro",
+        "expressão brasileira"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])pisar\\s+na\\s+bola(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])pisei\\s+na\\s+bola(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])pisou\\s+na\\s+bola(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "expressões-brasileiras",
+        "erro"
+      ],
+      "related": [],
+      "structure": "Pisar na bola",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "796bd46d-1aeb-4d4a-8431-5e497a22c74c",
+          "exampleItem": "Eu pisei na bola quando fiz aquela piada.",
+          "intent": "pisei na bola"
+        },
+        {
+          "id": "eac02853-aaea-4888-9fa9-daf3fc98fba8",
+          "exampleItem": "Ela pisou na bola ao contar o segredo do irmão.",
+          "intent": "pisou na bola"
+        },
+        {
+          "id": "da855f06-74c2-414c-8472-82f1dd16e31d",
+          "exampleItem": "Todo mundo pode pisar na bola de vez em quando.",
+          "intent": "pisar na bola"
+        }
+      ]
+    },
+    {
+      "id": "pisar-na-bola-falhar-numa-responsabilidade-c09f9acd-9795-4603-93e0-4aa98da3c4de",
+      "intention": "Pisar na bola (falhar numa responsabilidade)",
+      "pattern": "«Pisar na bola»",
+      "description": "Deixar de cumprir uma tarefa ou um compromisso que estava sob sua responsabilidade. Equivalente em inglês americano: “Drop the ball”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "pisar na bola",
+        "responsabilidade",
+        "expressão brasileira"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])pisar\\s+na\\s+bola(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])pisei\\s+na\\s+bola(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])pisou\\s+na\\s+bola(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "expressões-brasileiras",
+        "responsabilidade"
+      ],
+      "related": [],
+      "structure": "Pisar na bola",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "a57ddff1-c2fb-47fb-bcbc-5d756e8561ba",
+          "exampleItem": "Eu pisei na bola e esqueci de confirmar a reserva.",
+          "intent": "pisei na bola"
+        },
+        {
+          "id": "d676b1dd-7427-4cb9-8f7f-17a52d56b87d",
+          "exampleItem": "A equipe pisou na bola e perdeu o prazo de entrega.",
+          "intent": "pisou na bola"
+        },
+        {
+          "id": "51b38a1e-4ce9-4358-a28c-e6f2bb4231a4",
+          "exampleItem": "Desta vez, não podemos pisar na bola com o pedido do cliente.",
+          "intent": "pisar na bola"
+        }
+      ]
+    },
+    {
+      "id": "dar-um-jeito-resolver-um-problema-91c44adc-a1cc-4002-9ff6-f3cd5bc62711",
+      "intention": "Dar um jeito (resolver um problema)",
+      "pattern": "«Dar um jeito»",
+      "description": "Encontrar uma solução mesmo sem saber de início como resolver o problema. Equivalente em inglês americano: “Figure something out”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "dar um jeito",
+        "solução",
+        "expressão brasileira"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])dar\\s+um\\s+jeito(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])deu\\s+um\\s+jeito(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])dá\\s+um\\s+jeito(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "expressões-brasileiras",
+        "solucao"
+      ],
+      "related": [],
+      "structure": "Dar um jeito",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "77736ad1-42f9-498f-896c-388561063838",
+          "exampleItem": "Não sei como vamos resolver isso, mas vamos dar um jeito.",
+          "intent": "dar um jeito"
+        },
+        {
+          "id": "87e9209b-0805-4c4f-a4c2-8fc99877581d",
+          "exampleItem": "A impressora quebrou, mas a gente deu um jeito.",
+          "intent": "deu um jeito"
+        },
+        {
+          "id": "d1159a9f-9abc-429d-aaa4-ea0f373f546e",
+          "exampleItem": "Se o plano não funcionar, a gente dá um jeito.",
+          "intent": "dá um jeito"
+        }
+      ]
+    },
+    {
+      "id": "dar-um-jeito-de-fazer-algo-254ab7dc-170e-49ee-8103-a288dcfe673f",
+      "intention": "Dar um jeito de fazer algo",
+      "pattern": "«Dar um jeito de» + verbo no infinitivo",
+      "description": "Encontrar uma maneira de realizar uma ação apesar de um obstáculo. Equivalente em inglês americano: “Find a way to”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "dar um jeito de",
+        "alternativa",
+        "expressão brasileira"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])dar\\s+um\\s+jeito\\s+de(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])deu\\s+um\\s+jeito\\s+de(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])dá\\s+um\\s+jeito\\s+de(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "expressões-brasileiras",
+        "alternativa"
+      ],
+      "related": [],
+      "structure": "Dar um jeito de + verbo no infinitivo",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "f01b260c-b97d-4133-b97f-fa14c186152a",
+          "exampleItem": "Vou dar um jeito de chegar a tempo.",
+          "intent": "dar um jeito de"
+        },
+        {
+          "id": "c176724a-95ed-48a5-8998-eabb0d71c5af",
+          "exampleItem": "Mesmo com a agenda cheia, ela deu um jeito de estudar todos os dias.",
+          "intent": "deu um jeito de"
+        },
+        {
+          "id": "2b6cd9ac-2717-4155-96d1-e2c49bb6b728",
+          "exampleItem": "A gente sempre dá um jeito de se encontrar nas férias.",
+          "intent": "dá um jeito de"
+        }
+      ]
+    },
+    {
+      "id": "pagar-mico-95eab288-a7de-4bcb-9caf-7540d7d1936f",
+      "intention": "Pagar mico",
+      "pattern": "«Pagar mico»",
+      "description": "Passar vergonha por fazer algo que pareça ridículo diante de outras pessoas. Equivalente em inglês americano: “Make a fool of yourself”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "pagar mico",
+        "constrangimento",
+        "expressão brasileira"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])pagar\\s+mico(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])paguei\\s+o\\s+maior\\s+mico(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])pagou\\s+mico(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])paguei\\s+mico(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])pagar\\s+o\\s+maior\\s+mico(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "expressões-brasileiras",
+        "constrangimento"
+      ],
+      "related": [],
+      "structure": "Pagar mico",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "1699acd2-f27c-4fc4-8d7a-a9b573d35f10",
+          "exampleItem": "Eu paguei o maior mico na reunião ao chamar o chefe pelo nome errado.",
+          "intent": "paguei o maior mico"
+        },
+        {
+          "id": "dc707d64-eabc-41ab-adb8-30ced43e4a4c",
+          "exampleItem": "Ele pagou mico tentando impressionar os amigos.",
+          "intent": "pagou mico"
+        },
+        {
+          "id": "4e8f68eb-3b6f-4361-b63d-3fb2b43d6d56",
+          "exampleItem": "Não deixe o medo de pagar mico te impedir de falar inglês.",
+          "intent": "pagar mico"
+        }
+      ]
+    },
+    {
+      "id": "por-a-mao-na-massa-comecar-o-trabalho-bb5d4004-89cb-43f9-91f0-b33a31c8eaf1",
+      "intention": "Pôr a mão na massa (começar o trabalho)",
+      "pattern": "«Pôr a mão na massa»",
+      "description": "Dispor-se a começar um trabalho que exige esforço. Equivalente em inglês americano: “Roll up your sleeves”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "pôr a mão na massa",
+        "iniciativa",
+        "expressão brasileira"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])pôr\\s+a\\s+mão\\s+na\\s+massa(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])pôs\\s+a\\s+mão\\s+na\\s+massa(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "expressões-brasileiras",
+        "iniciativa"
+      ],
+      "related": [],
+      "structure": "Pôr a mão na massa",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "54ee54cd-1074-403e-afb2-beeb247c433e",
+          "exampleItem": "Chega de planejamento. Vamos pôr a mão na massa!",
+          "intent": "pôr a mão na massa"
+        },
+        {
+          "id": "c920535e-688e-46ec-87eb-efa18cfe86db",
+          "exampleItem": "Quando as caixas chegaram, a gente pôs a mão na massa.",
+          "intent": "pôs a mão na massa"
+        },
+        {
+          "id": "b1e0e47f-ed77-451e-9661-2cbdb32adffe",
+          "exampleItem": "Amanhã é dia de pôr a mão na massa e começar a reforma.",
+          "intent": "pôr a mão na massa"
+        }
+      ]
+    },
+    {
+      "id": "por-a-mao-na-massa-participar-diretamente-3802406f-c1d5-4312-a459-5703b1be81af",
+      "intention": "Pôr a mão na massa (participar diretamente)",
+      "pattern": "«Pôr a mão na massa»",
+      "description": "Participar pessoalmente da execução de uma tarefa prática, até mesmo da parte mais trabalhosa. Equivalente em inglês americano: “Get your hands dirty”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "pôr a mão na massa",
+        "participação",
+        "expressão brasileira"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])pôr\\s+a\\s+mão\\s+na\\s+massa(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])pôs\\s+a\\s+mão\\s+na\\s+massa(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])põe\\s+a\\s+mão\\s+na\\s+massa(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "expressões-brasileiras",
+        "participacao"
+      ],
+      "related": [],
+      "structure": "Pôr a mão na massa",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "fe5fe71b-b8f7-4787-b35a-7c3fb7e90dfe",
+          "exampleItem": "O gerente também pôs a mão na massa e ajudou a descarregar o caminhão.",
+          "intent": "pôs a mão na massa"
+        },
+        {
+          "id": "03d9aa86-09d7-4841-b503-8f46c9702f1d",
+          "exampleItem": "Aqui, até o dono da oficina põe a mão na massa.",
+          "intent": "põe a mão na massa"
+        },
+        {
+          "id": "faa39f4b-ade5-404a-a3ce-48f8fde2cead",
+          "exampleItem": "Para aprender a consertar uma moto, você precisa pôr a mão na massa.",
+          "intent": "pôr a mão na massa"
+        }
+      ]
+    },
+    {
+      "id": "tinha-tido-7ef5b671-8526-45c2-b478-321d5c8f3301",
+      "intention": "Tinha tido...",
+      "pattern": "sujeito + tinha tido + complemento",
+      "description": "Falar de algo que alguém teve ou vivenciou antes de outro momento no passado. Em inglês, “had had” combina o auxiliar “had” com o particípio de “have”.",
+      "category": "past-perfect",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "tinha tido",
+        "já tinha tido",
+        "nunca tinha tido",
+        "mais-que-perfeito",
+        "had had"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])tinha\\s+tido(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "passado",
+        "past-perfect"
+      ],
+      "related": [
+        "tinha-participio"
+      ],
+      "structure": "Tinha tido + complemento",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "19459c1b-5a61-44ff-b5ee-05fce198caa8",
+          "exampleItem": "Ela estava cansada porque tinha tido um dia difícil.",
+          "intent": "tinha tido"
+        },
+        {
+          "id": "f637c4c0-c5fa-4dbc-a334-1632fb68d9dc",
+          "exampleItem": "Até aquele momento, eu nunca tinha tido a oportunidade de conversar com um americano.",
+          "intent": "tinha tido"
+        },
+        {
+          "id": "092d5aba-727d-4475-8a53-9e1c68acd595",
+          "exampleItem": "Você já tinha tido esse problema antes de atualizar o aplicativo?",
+          "intent": "tinha tido"
+        }
+      ]
+    },
+    {
+      "id": "chegar-a-fazer-algo-pendente-de8252c6-2155-447c-8d30-aaf24448a8c0",
+      "intention": "Chegar a fazer algo pendente / Encontrar tempo para fazer algo / Finalmente conseguir fazer algo",
+      "pattern": "sujeito + chegar a + infinitivo / sujeito + encontrar tempo para + infinitivo / sujeito + finalmente conseguir + infinitivo",
+      "description": "Perguntar ou contar se alguém conseguiu realizar uma tarefa que ficou para depois. Em inglês, use “get around to + verbo em -ing” quando havia uma pendência ou intenção anterior.",
+      "category": "phrasal-verbs",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "chegar a fazer algo pendente",
+        "você chegou a",
+        "eu cheguei a",
+        "não cheguei a",
+        "nunca cheguei a",
+        "encontrar tempo para",
+        "ainda não encontrei tempo para",
+        "finalmente encontrei tempo para",
+        "finalmente conseguir fazer algo",
+        "get around to"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:(?:você\\s+)?chegou|(?:(?:eu|não|nunca)\\s+)?cheguei|chegar)\\s+a(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])(?:(?:ainda\\s+não|finalmente)\\s+)?(?:encontrei|encontrar)\\s+tempo\\s+para(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])finalmente\\s+consegui(?:r|u)?(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "pendências",
+        "tempo"
+      ],
+      "related": [],
+      "structure": "Chegar a / encontrar tempo para / finalmente conseguir + verbo no infinitivo",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "8d3d1eec-6f02-4e1c-a9d9-5e0cc9a9160a",
+          "exampleItem": "Você chegou a revisar o código que te mandei na semana passada?",
+          "intent": "Você chegou a"
+        },
+        {
+          "id": "8aae45c1-18c1-4eb5-97e9-55ac63171264",
+          "exampleItem": "Eu cheguei a ligar para o mecânico, mas ele não atendeu.",
+          "intent": "Eu cheguei a"
+        },
+        {
+          "id": "e9fce411-90c7-45d0-971b-46b12ef395d9",
+          "exampleItem": "Não cheguei a responder ao seu e-mail ontem.",
+          "intent": "Não cheguei a"
+        },
+        {
+          "id": "7dcc588b-0f07-4e83-ac7c-23ed6ce3db27",
+          "exampleItem": "Nunca cheguei a terminar aquele curso que comecei no ano passado.",
+          "intent": "Nunca cheguei a"
+        },
+        {
+          "id": "14def19f-dc24-4824-a659-e32d3745a71d",
+          "exampleItem": "Ainda não encontrei tempo para assistir ao vídeo que você me recomendou.",
+          "intent": "Ainda não encontrei tempo para"
+        },
+        {
+          "id": "cec9eacb-71b4-4a2a-974c-2f20d37dd5d1",
+          "exampleItem": "Finalmente encontrei tempo para editar os vídeos que gravei no mês passado.",
+          "intent": "Finalmente encontrei tempo para"
+        }
+      ]
+    },
+    {
+      "id": "quando-dei-por-mim-the-next-thing-i-knew-fe3b67d7-4068-400d-b71c-05b95ac8a33f",
+      "intention": "Quando dei por mim...",
+      "pattern": "«Quando dei por mim» / «Quando vi» / «Quando me dei conta» + oração que apresenta uma situação inesperada no passado",
+      "description": "Narrar uma transição inesperada ou tão rápida que não se percebeu o intervalo entre dois acontecimentos. Em inglês americano falado, use “The next thing I knew, + oração”. A expressão cria a sensação de um corte de cena: o narrador passa diretamente ao resultado. Diferentemente de “When I realized”, que destaca a tomada de consciência, e de “Before I knew it”, que enfatiza a rapidez, esse chunk destaca a surpresa na transição.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "quando dei por mim",
+        "quando vi",
+        "quando me dei conta",
+        "quando percebi, já",
+        "e de repente",
+        "sem mais nem menos",
+        "a próxima coisa de que me lembro",
+        "the next thing I knew",
+        "storytelling"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])quando\\s+(?:eu\\s+)?dei\\s+por\\s+mim(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])quando\\s+(?:eu\\s+)?(?:vi|me\\s+dei\\s+conta|percebi)(?=\\s*,\\s+já(?![\\p{L}\\p{N}_]))",
+        "(?<![\\p{L}\\p{N}_])a\\s+próxima\\s+coisa\\s+de\\s+que\\s+me\\s+lembro(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "narrativa",
+        "surpresa",
+        "passado"
+      ],
+      "related": [
+        "quando-aconteceu-ja-tinha-acontecido-by-the-time",
+        "cair-a-ficha-de-repente-7b02f5c3-8d46-4e91-8a37-b9f84d16e253"
+      ],
+      "structure": "Quando dei por mim + oração no passado. Em inglês: The next thing I knew, + Simple Past / Past Continuous / Past Perfect, conforme a situação.",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "61aaf96f-e74b-4db1-b589-aa83e08998ab",
+          "exampleItem": "Fechei os olhos por um instante no sofá e, quando dei por mim, já era de manhã.",
+          "intent": "quando dei por mim"
+        },
+        {
+          "id": "ae7b270d-7338-4e06-9a2c-c6e1eb92ed26",
+          "exampleItem": "Comecei a praticar inglês e, quando dei por mim, estava conversando com pessoas do mundo inteiro.",
+          "intent": "quando dei por mim"
+        },
+        {
+          "id": "e9e13d0c-cc40-4702-8dec-00e3316620e6",
+          "exampleItem": "Abri o BEJ para praticar por dez minutos e, quando dei por mim, uma hora inteira já tinha passado.",
+          "intent": "quando dei por mim"
+        },
+        {
+          "id": "29b4b74a-3091-43ce-bd23-8615011c22a9",
+          "exampleItem": "Estávamos tendo uma conversa normal e, quando vi, já estava todo mundo rindo.",
+          "intent": "quando vi"
+        },
+        {
+          "id": "7f596746-464c-45cd-86cb-f61350e26c6d",
+          "exampleItem": "Comecei a revisar o código depois do jantar e, quando me dei conta, já era meia-noite.",
+          "intent": "quando me dei conta"
+        },
+        {
+          "id": "663bea9d-aec8-4cc2-9974-e042d58be07a",
+          "exampleItem": "Eu estava tão cansado que adormeci, e a próxima coisa de que me lembro é de ter ouvido o despertador.",
+          "intent": "a próxima coisa de que me lembro"
+        }
+      ]
+    },
+    {
+      "id": "sem-chance-fat-chance-885f8aa0-7b17-4836-bc5a-5b079a7e4314",
+      "intention": "Sem chance! / Até parece! (descrença sarcástica)",
+      "pattern": "«Sem chance» / «Até parece» / «Nem sonhando» + contexto (quando necessário)",
+      "description": "Expressar que algo é extremamente improvável, geralmente com ironia ou sarcasmo. Em inglês americano, “Fat chance!” é uma resposta curta que significa exatamente o contrário de ter uma grande chance. Ao contrário de “No way, no how”, que pode expressar uma recusa pessoal, o foco aqui é a descrença de que algo vá realmente acontecer.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "sem chance",
+        "até parece",
+        "nem sonhando",
+        "fat chance",
+        "probabilidade quase nula",
+        "descrença sarcástica"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Sem\\s+chance(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))",
+        "(?<![\\p{L}\\p{N}_])Até\\s+parece(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))",
+        "(?<![\\p{L}\\p{N}_])Nem\\s+sonhando(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "sarcasmo",
+        "improbabilidade"
+      ],
+      "related": [
+        "no-way-no-how"
+      ],
+      "structure": "Sem chance / Até parece / Nem sonhando",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "d9a09422-7214-4bda-8630-febbd8245139",
+          "exampleItem": "— Você acha que ele vai pedir desculpas? — Sem chance!",
+          "intent": "Sem chance"
+        },
+        {
+          "id": "e94c5b6b-298f-4895-a702-6406e0a9f948",
+          "exampleItem": "— Será que vão reduzir o preço amanhã? — Até parece!",
+          "intent": "Até parece"
+        },
+        {
+          "id": "9b8bdf92-c0fa-4a88-b649-24dc34393edb",
+          "exampleItem": "— Você acredita que ele vai chegar no horário? — Nem sonhando!",
+          "intent": "Nem sonhando"
+        },
+        {
+          "id": "8e8c0aa1-9e58-44ff-950b-c8d418afdd07",
+          "exampleItem": "— Será que a reunião vai terminar em cinco minutos? — Sem chance!",
+          "intent": "Sem chance"
+        },
+        {
+          "id": "904b4889-d895-47c9-ac26-aa0f9c5ca252",
+          "exampleItem": "— Ele disse que vai devolver o dinheiro hoje. — Até parece!",
+          "intent": "Até parece"
+        },
+        {
+          "id": "2c429cb1-c064-4ccf-bb35-a1fb17f2e9c1",
+          "exampleItem": "— Acha que conseguiremos uma mesa sem reserva hoje? — Sem chance!",
+          "intent": "Sem chance"
+        }
+      ]
+    },
+    {
+      "id": "ja-estive-nessa-been-there-931c09fe-6571-4fbc-a729-bdd17776e3a9",
+      "intention": "Já estive nessa / Já passei por isso também (reação de empatia)",
+      "pattern": "«Já estive nessa» / «Já passei por isso também» + contexto (quando necessário)",
+      "description": "Reconhecer rapidamente uma experiência semelhante à relatada por alguém. Em inglês americano, “Been there.” é a forma elíptica de “I've been there.” e funciona como resposta curta de empatia ou identificação. Aqui se refere à experiência vivida, não a ter visitado um lugar; distingue-se do relato mais explícito “I've been through this before”.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "já estive nessa",
+        "já passei por isso também",
+        "been there",
+        "I've been there",
+        "empatia"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Já\\s+estive\\s+nessa(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))",
+        "(?<![\\p{L}\\p{N}_])Já\\s+passei\\s+por\\s+isso\\s+também(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "empatia",
+        "experiência"
+      ],
+      "related": [
+        "cf8c52bf-7d2a-46ac-ace6-21ba9388a6cc",
+        "i-can-relate-48f3c108-d228-402b-8a7f-74ded451b315"
+      ],
+      "structure": "Já estive nessa / Já passei por isso também",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "83fe929c-1de3-444e-a242-243df2fba288",
+          "exampleItem": "— Fiquei travado quando tentei falar inglês. — Já estive nessa!",
+          "intent": "Já estive nessa"
+        },
+        {
+          "id": "d16345e9-51a1-44b3-ac2d-c75feba74d72",
+          "exampleItem": "— Perdi horas tentando encontrar um erro no código. — Já passei por isso também.",
+          "intent": "Já passei por isso também"
+        },
+        {
+          "id": "017b36ae-853a-4368-82ce-dfb0914a4205",
+          "exampleItem": "— Fiquei nervoso no meu primeiro dia de trabalho. — Já estive nessa.",
+          "intent": "Já estive nessa"
+        },
+        {
+          "id": "cf284047-dc77-4bb8-a55f-45a2e08584be",
+          "exampleItem": "— Esqueci o que ia dizer no meio da apresentação. — Já passei por isso também.",
+          "intent": "Já passei por isso também"
+        },
+        {
+          "id": "757f001f-65c5-4c05-84dc-73883c74db8a",
+          "exampleItem": "— Comecei a estudar e senti que não estava progredindo. — Já estive nessa.",
+          "intent": "Já estive nessa"
+        },
+        {
+          "id": "20711ac9-b94a-42df-9756-59dcb3528248",
+          "exampleItem": "— Saí de casa e só percebi depois que tinha esquecido as chaves. — Já passei por isso também!",
+          "intent": "Já passei por isso também"
+        }
+      ]
+    },
+    {
+      "id": "justo-fair-enough-7905711d-1255-4ef9-8f16-216c76d349bc",
+      "intention": "Justo. / É compreensível. (aceitar uma explicação)",
+      "pattern": "«Justo» / «É compreensível» / «Tudo bem, faz sentido» + contexto (quando necessário)",
+      "description": "Aceitar a explicação, decisão ou argumento de alguém como razoável, mesmo sem necessariamente concordar com tudo. Em inglês americano, “Fair enough.” é uma resposta curta e natural. Não é uma tradução literal de justiça, mas um reconhecimento de que a posição do interlocutor é válida.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "justo",
+        "é compreensível",
+        "tudo bem, faz sentido",
+        "fair enough",
+        "aceitação de justificativa"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Justo(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))",
+        "(?<![\\p{L}\\p{N}_])É\\s+compreensível(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))",
+        "(?<![\\p{L}\\p{N}_])Tudo\\s+bem,\\s+faz\\s+sentido(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "aceitação",
+        "compreensão"
+      ],
+      "related": [
+        "estruturas-de-reacao"
+      ],
+      "structure": "Justo / É compreensível / Tudo bem, faz sentido",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "c5307bc5-62a6-42f8-81d1-40674ac19e04",
+          "exampleItem": "— Prefiro conversar amanhã porque estou cansado. — Justo.",
+          "intent": "Justo"
+        },
+        {
+          "id": "1f42ec12-a3c4-4f68-85e5-c1439e519b5e",
+          "exampleItem": "— Não consegui terminar a tarefa porque o sistema caiu. — É compreensível.",
+          "intent": "É compreensível"
+        },
+        {
+          "id": "7d664628-3052-4b87-9a0c-49dc8a7253ee",
+          "exampleItem": "— Não quero decidir agora sem revisar os dados. — Tudo bem, faz sentido.",
+          "intent": "Tudo bem, faz sentido"
+        },
+        {
+          "id": "27d0d053-8328-45d7-aade-5f1eadc5a445",
+          "exampleItem": "— Vou de ônibus porque estacionar lá é complicado. — Justo.",
+          "intent": "Justo"
+        },
+        {
+          "id": "d8febc9b-6d4b-4bbc-8ed7-4a9edaef6166",
+          "exampleItem": "— Não quero sair hoje; preciso descansar. — É compreensível.",
+          "intent": "É compreensível"
+        },
+        {
+          "id": "c923596d-979f-489f-ad0d-f3033c28e563",
+          "exampleItem": "— Prefiro esperar até ter certeza antes de comprar. — Justo.",
+          "intent": "Justo"
+        }
+      ]
+    },
+    {
+      "id": "nao-faco-ideia-i-have-no-idea-68c5da91-4f4d-4683-ba2e-c90d84678934",
+      "intention": "Não faço ideia. / Não tenho a menor ideia. (resposta independente)",
+      "pattern": "«Não faço ideia» / «Não tenho a menor ideia» / «Não tenho ideia» + contexto (quando necessário)",
+      "description": "Expressar que não se sabe a resposta, sem acrescentar uma oração interrogativa. Em inglês americano, “I have no idea.” ou, informalmente, “No idea.” funcionam como respostas independentes. Distingue-se dos padrões “I have no idea what/where/how...” que exigem complemento.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "não faço ideia",
+        "não tenho a menor ideia",
+        "não tenho ideia",
+        "I have no idea",
+        "no idea",
+        "resposta curta"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Não\\s+faço\\s+ideia(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))",
+        "(?<![\\p{L}\\p{N}_])Não\\s+tenho\\s+a\\s+menor\\s+ideia(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))",
+        "(?<![\\p{L}\\p{N}_])Não\\s+tenho\\s+ideia(?![\\p{L}\\p{N}_])(?=\\s*(?:[.!?…]|$))"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "pronto-para-uso",
+        "inglês-falado",
+        "incerteza",
+        "resposta-curta"
+      ],
+      "related": [
+        "nao-faco-ideia-do-que",
+        "nao-faco-ideia-de-onde",
+        "sei-la-19cd2fae-e008-4f8e-8044-4d42697d2943"
+      ],
+      "structure": "Não faço ideia / Não tenho a menor ideia / Não tenho ideia",
+      "level": "A2",
+      "examples": [
+        {
+          "id": "73102f86-36a6-47c6-97da-4a1ccc93c279",
+          "exampleItem": "— Onde está o Carlos? — Não faço ideia.",
+          "intent": "Não faço ideia"
+        },
+        {
+          "id": "c2bbb524-fba6-4baf-a93f-c7d45c179d30",
+          "exampleItem": "— Você sabe por que o servidor parou? — Não tenho a menor ideia.",
+          "intent": "Não tenho a menor ideia"
+        },
+        {
+          "id": "6f1f9b2a-bd80-4c78-9354-d3f6823bdeb1",
+          "exampleItem": "— Quanto vai custar o conserto? — Não tenho ideia.",
+          "intent": "Não tenho ideia"
+        },
+        {
+          "id": "d030cc1d-06b8-4292-b232-59f57ebfa1ac",
+          "exampleItem": "— Quando eles vão chegar? — Não faço ideia.",
+          "intent": "Não faço ideia"
+        },
+        {
+          "id": "c81c6089-e267-4dde-9b67-fd7d69f5e043",
+          "exampleItem": "— Quem deixou essa mensagem? — Não tenho a menor ideia.",
+          "intent": "Não tenho a menor ideia"
+        },
+        {
+          "id": "cc98d769-7d2a-421b-b09e-08df69ec190f",
+          "exampleItem": "— Será que a loja abre amanhã? — Não faço ideia.",
+          "intent": "Não faço ideia"
+        }
+      ]
+    },
+    {
+      "id": "estar-enrolado-be-tied-up-b8fd1bfe-17dc-4cc9-9361-689f3578ae19",
+      "intention": "Estar enrolado / Estar temporariamente indisponível",
+      "pattern": "«Estou enrolado» / «Estava preso em uma reunião» / «Estou ocupado com» / «Preso no trânsito» / «Acabei me enrolando» + contexto ou complemento (quando necessário)",
+      "description": "Informar que alguém está temporariamente indisponível porque está envolvido em uma tarefa, reunião ou compromisso. Em inglês americano: “be tied up”, frequentemente com “in” para situações e “with” para tarefas, trabalho ou pessoas. Também pode ocorrer sem complemento (I'm tied up right now). Para trânsito, “stuck in traffic” é uma alternativa muito comum. Diferentemente de “swamped”, o foco não está necessariamente na quantidade de tarefas, mas na impossibilidade de atender a outra demanda naquele momento.",
+      "category": "phrasal-verbs",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "estou enrolado",
+        "estava preso em uma reunião",
+        "estou ocupado com",
+        "preso no trânsito",
+        "acabei me enrolando",
+        "be tied up",
+        "tied up in",
+        "tied up with",
+        "estar preso numa reunião",
+        "indisponibilidade temporária",
+        "estar enrolado"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:estou|estava|está|estamos|estavam|estive|fiquei)\\s+(?:muito\\s+|um\\s+pouco\\s+)?enrolad[oa]s?(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])enrolad[oa]s?\\s+com(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])(?:estou|estava|está|estamos|estavam)\\s+ocupad[oa]s?\\s+com(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])pres[oa]s?\\s+(?:em\\s+uma|numa|em\\s+um|num|na|no)\\s+(?:reunião|compromisso|trânsito)(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Acabei\\s+me\\s+enrolando(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "indisponibilidade",
+        "agenda",
+        "trabalho"
+      ],
+      "related": [
+        "556da09b-4f7a-4dee-a174-52c18824ab67",
+        "im-short-on-time-d43fd1f3-c8f3-42ca-b84a-86ed9b476082"
+      ],
+      "structure": "estar + enrolado / preso em uma situação / ocupado com uma tarefa. Em inglês: be tied up (+ in / with + complemento)",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "326e2ad5-cef5-47d1-b3bd-7955463f356b",
+          "exampleItem": "Podemos conversar mais tarde? Estou enrolado agora.",
+          "intent": "Estou enrolado"
+        },
+        {
+          "id": "e6a21799-5495-4c7e-b403-2781ffa5dcc2",
+          "exampleItem": "Desculpe por não atender sua ligação. Estava preso em uma reunião.",
+          "intent": "Estava preso em uma reunião"
+        },
+        {
+          "id": "c1a115be-8ff7-40b7-9cba-0996624f6c7b",
+          "exampleItem": "Estou ocupado com um cliente e não consigo responder agora.",
+          "intent": "Estou ocupado com"
+        },
+        {
+          "id": "02546b10-22d0-4ef6-b043-748a6f4798ca",
+          "exampleItem": "Estamos presos no trânsito e vamos chegar dez minutos atrasados.",
+          "intent": "presos no trânsito"
+        },
+        {
+          "id": "f4dfa442-c182-4c04-9aaf-a84d6bcd6d3f",
+          "exampleItem": "Acabei me enrolando no trabalho e não consegui sair no horário.",
+          "intent": "Acabei me enrolando"
+        },
+        {
+          "id": "281c6be3-4bba-4f8b-b58c-8f43cf724a91",
+          "exampleItem": "Passei a tarde inteira enrolado com a revisão do projeto.",
+          "intent": "enrolado com"
+        }
+      ]
+    },
+    {
+      "id": "dinheiro-recursos-comprometidos-be-tied-up-44a3b7fe-f4b3-4d99-97b0-783988331463",
+      "intention": "Ter dinheiro ou recursos comprometidos / Imobilizados",
+      "pattern": "«dinheiro está comprometido» / «dinheiro está preso» / «capital está imobilizado» / «recursos estão comprometidos» + contexto ou complemento (quando necessário)",
+      "description": "Expressar que dinheiro, capital ou outros recursos já estão alocados a um bem, investimento ou projeto e não estão prontamente disponíveis para outro uso. Em inglês: “be tied up in + asset / project”. O sentido é de indisponibilidade de recursos, não de sobrecarga de trabalho ou de amarração física.",
+      "category": "phrasal-verbs",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "dinheiro está comprometido",
+        "dinheiro está preso",
+        "capital está imobilizado",
+        "recursos estão comprometidos",
+        "money is tied up",
+        "capital is tied up",
+        "resources are tied up",
+        "capital imobilizado",
+        "dinheiro preso",
+        "recursos comprometidos"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:dinheiro|capital|orçamento)\\s+(?:está|estava|estará|fica|ficou)\\s+(?:comprometido|preso|imobilizado|alocado)(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])recursos\\s+(?:estão|estavam|estarão|ficam|ficaram)\\s+(?:comprometidos|presos|imobilizados|alocados)(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "dinheiro",
+        "recursos",
+        "indisponibilidade"
+      ],
+      "related": [],
+      "structure": "dinheiro / capital / recursos + estar + comprometido / preso / imobilizado. Em inglês: be tied up in + bem ou projeto",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "2a4adce0-24e5-4382-acdc-17cf099112b9",
+          "exampleItem": "Meu dinheiro está comprometido com a reforma da casa.",
+          "intent": "dinheiro está comprometido"
+        },
+        {
+          "id": "151e7119-5634-4cd6-8fc6-f6d6419e9924",
+          "exampleItem": "Quase todo o meu dinheiro está preso no imóvel que comprei.",
+          "intent": "dinheiro está preso"
+        },
+        {
+          "id": "8382a240-b4ed-496d-9047-0d73ac1e599d",
+          "exampleItem": "O capital está imobilizado em equipamentos e instalações.",
+          "intent": "capital está imobilizado"
+        },
+        {
+          "id": "a977c62d-75c6-46a7-8ac4-e43923fd003e",
+          "exampleItem": "Nossos recursos estão comprometidos com o projeto atual.",
+          "intent": "recursos estão comprometidos"
+        },
+        {
+          "id": "e858348c-0409-41c0-b976-47d283f43281",
+          "exampleItem": "O dinheiro está comprometido com despesas já previstas.",
+          "intent": "dinheiro está comprometido"
+        },
+        {
+          "id": "37293107-4387-4353-bd04-15c18daeb46c",
+          "exampleItem": "O dinheiro estava preso naquele investimento e não podia ser usado naquele momento.",
+          "intent": "dinheiro estava preso"
+        }
+      ]
+    },
+    {
+      "id": "estar-atolado-de-trabalho-be-swamped-03139d2f-d394-42c2-a4ad-bc80c2e70770",
+      "intention": "Estar atolado de trabalho",
+      "pattern": "«atolado de trabalho» / «atolado com tarefas» / «atolada de trabalho» / «atolados de trabalho» + contexto ou complemento (quando necessário)",
+      "description": "Expressar que há tantas tarefas ou demandas que é difícil acompanhar tudo. Em inglês americano: “be swamped”, frequentemente seguido de “with + trabalho ou tarefas”. É uma expressão informal e natural no ambiente profissional; enfatiza o volume de trabalho, e não apenas estar ocupado ou indisponível.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "atolado de trabalho",
+        "atolado com tarefas",
+        "atolada de trabalho",
+        "atolados de trabalho",
+        "be swamped",
+        "swamped with work",
+        "swamped with tasks",
+        "estar atolado de tarefas",
+        "muito trabalho"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])atolad[oa]s?\\s+(?:de|com)\\s+(?:trabalho|tarefas|chamados|serviço|demandas|pedidos)(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "sobrecarga",
+        "trabalho",
+        "agenda"
+      ],
+      "related": [
+        "i-m-overwhelmed-8a674e29-9317-47bc-b48d-3da5988fc2ea",
+        "556da09b-4f7a-4dee-a174-52c18824ab67"
+      ],
+      "structure": "estar + atolado de / com + trabalho ou tarefas. Em inglês: be swamped (+ with + complemento)",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "29f5dd57-88d3-4405-a77a-49a178887e19",
+          "exampleItem": "Estou atolado de trabalho hoje e só vou conseguir responder amanhã.",
+          "intent": "atolado de trabalho"
+        },
+        {
+          "id": "2a3baefa-eda2-4ff1-9e2c-87da0acb1c13",
+          "exampleItem": "Ela está atolada de trabalho desde que o projeto começou.",
+          "intent": "atolada de trabalho"
+        },
+        {
+          "id": "414ee7ad-7e83-43dd-8776-69910d5aa1f2",
+          "exampleItem": "Estamos atolados de trabalho por causa do prazo de entrega.",
+          "intent": "atolados de trabalho"
+        },
+        {
+          "id": "ed945f2a-b29e-47d9-a253-ec37b4355f38",
+          "exampleItem": "Fiquei atolado com tarefas depois que voltei das férias.",
+          "intent": "atolado com tarefas"
+        },
+        {
+          "id": "ac783bb1-e1fa-4d95-aece-7c2435e24377",
+          "exampleItem": "O suporte ficou atolado com chamados durante toda a manhã.",
+          "intent": "atolado com chamados"
+        },
+        {
+          "id": "fcb00b69-ad7c-44b7-88d4-63ecd37fddfb",
+          "exampleItem": "Esta semana estou atolado de tarefas e quase não tenho tempo livre.",
+          "intent": "atolado de tarefas"
+        }
+      ]
+    },
+    {
+      "id": "estar-soterrado-de-tarefas-be-snowed-under-d6411607-0f10-432a-8612-2728d1917d71",
+      "intention": "Estar soterrado de tarefas / Afogado em trabalho",
+      "pattern": "«soterrado de tarefas» / «soterrada de trabalho» / «afogado em trabalho» / «soterrados de trabalho» + contexto ou complemento (quando necessário)",
+      "description": "Expressar que uma quantidade muito grande de tarefas acumuladas impede a pessoa de acompanhar o ritmo normalmente. Em inglês: “be snowed under”, frequentemente com “with + trabalho ou tarefas”. A imagem figurada é a de estar coberto por uma avalanche de trabalho. É semanticamente próxima de “be swamped”; a distinção serve à prática de expressões idiomáticas, não a uma diferença de intensidade rígida.",
+      "category": "phrasal-verbs",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "soterrado de tarefas",
+        "soterrada de trabalho",
+        "afogado em trabalho",
+        "soterrados de trabalho",
+        "be snowed under",
+        "snowed under with work",
+        "snowed under with paperwork",
+        "estar soterrado de trabalho",
+        "avalanche de tarefas",
+        "afogado em tarefas"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])soterrad[oa]s?\\s+(?:de|com)\\s+(?:tarefas|trabalho|papelada|demandas|serviço)(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])afogad[oa]s?\\s+em\\s+(?:trabalho|tarefas|papelada|demandas)(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "sobrecarga",
+        "tarefas-acumuladas",
+        "trabalho"
+      ],
+      "related": [
+        "i-m-overwhelmed-8a674e29-9317-47bc-b48d-3da5988fc2ea"
+      ],
+      "structure": "estar + soterrado de / afogado em + trabalho. Em inglês: be snowed under (+ with + complemento)",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "19c3a01b-b9f8-45cf-8706-aa71fe53a42e",
+          "exampleItem": "Estou soterrado de tarefas desde segunda-feira.",
+          "intent": "soterrado de tarefas"
+        },
+        {
+          "id": "b5ba29c1-a818-4a98-bdbb-5ed413df8186",
+          "exampleItem": "Ela está soterrada de trabalho e precisa reorganizar a agenda.",
+          "intent": "soterrada de trabalho"
+        },
+        {
+          "id": "350d7938-9008-40b4-80cf-ae3454c137ae",
+          "exampleItem": "Estamos soterrados de trabalho depois da última atualização.",
+          "intent": "soterrados de trabalho"
+        },
+        {
+          "id": "1dea78be-b188-4330-bc6e-a4adc6cac21c",
+          "exampleItem": "Fiquei afogado em trabalho quando dois colegas saíram de férias.",
+          "intent": "afogado em trabalho"
+        },
+        {
+          "id": "ec3977d6-7ee0-4f50-a2f8-2dadeb218960",
+          "exampleItem": "Ele está soterrado de papelada desde o início do mês.",
+          "intent": "soterrado de papelada"
+        },
+        {
+          "id": "53764013-687d-4333-a667-d4e18870df8a",
+          "exampleItem": "Depois da reunião, fiquei afogado em tarefas administrativas.",
+          "intent": "afogado em tarefas"
+        }
+      ]
+    },
+    {
+      "id": "estar-no-meio-de-algo-in-the-middle-of-2149b601-50b5-4408-9e42-07c5df7f9b0b",
+      "intention": "Estar no meio de alguma coisa / Estar no meio de uma atividade",
+      "pattern": "«no meio de alguma coisa» / «no meio de uma reunião» / «no meio de uma tarefa» / «no meio de uma conversa» + contexto ou complemento (quando necessário)",
+      "description": "Dizer que uma atividade ainda está em andamento, muitas vezes para explicar por que não se pode interrompê-la ou atender outra pessoa naquele momento. Em inglês americano: “be in the middle of + noun / verb-ing”. Pode aparecer como resposta curta: “I'm in the middle of something”. Distingue-se do sentido espacial de estar no centro físico de um lugar.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "no meio de alguma coisa",
+        "no meio de uma reunião",
+        "no meio de uma tarefa",
+        "no meio de uma conversa",
+        "in the middle of something",
+        "in the middle of",
+        "atividade em andamento",
+        "estar no meio de algo",
+        "no meio da revisão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])no\\s+meio\\s+de\\s+(?:alguma\\s+coisa|uma\\s+(?:reunião|tarefa|conversa|discussão|atividade|apresentação)|um\\s+(?:projeto|trabalho)|(?:revisar|preparar|resolver|escrever|fazer|estudar|arrumar))(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])no\\s+meio\\s+da\\s+revisão(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "em-andamento",
+        "indisponibilidade",
+        "conversação"
+      ],
+      "related": [
+        "556da09b-4f7a-4dee-a174-52c18824ab67"
+      ],
+      "structure": "estar + no meio de + atividade. Em inglês: be in the middle of + substantivo ou verbo em -ing",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "242cd18b-d337-4021-ab86-ddbe7e146d2e",
+          "exampleItem": "Desculpe, estou no meio de alguma coisa. Posso ligar depois?",
+          "intent": "no meio de alguma coisa"
+        },
+        {
+          "id": "9668ee1c-ae70-485e-823e-dc5d8387c8a4",
+          "exampleItem": "Não consegui atender porque estava no meio de uma reunião.",
+          "intent": "no meio de uma reunião"
+        },
+        {
+          "id": "d6ad8a38-3448-42ad-b6da-bacc19341c48",
+          "exampleItem": "Estou no meio de uma tarefa importante agora.",
+          "intent": "no meio de uma tarefa"
+        },
+        {
+          "id": "1d30a02f-2e74-4780-aae8-caab64866b4c",
+          "exampleItem": "Ela estava no meio de uma conversa quando o telefone tocou.",
+          "intent": "no meio de uma conversa"
+        },
+        {
+          "id": "64711b7f-d0eb-4332-a629-695fbf0e635a",
+          "exampleItem": "Estamos no meio de uma discussão sobre o projeto.",
+          "intent": "no meio de uma discussão"
+        },
+        {
+          "id": "5aac1f31-7ac7-481a-b9b9-c469db089406",
+          "exampleItem": "Estou no meio da revisão do código. Podemos falar daqui a pouco?",
+          "intent": "no meio da revisão"
+        }
+      ]
+    },
+    {
+      "id": "ter-muita-coisa-para-dar-conta-a-lot-on-ones-plate-8217e3dc-5ba0-4e1e-9c29-3d1526a83923",
+      "intention": "Ter muita coisa para dar conta / Ter muitas responsabilidades",
+      "pattern": "«Tenho muita coisa para dar conta» / «Tenho muitas responsabilidades» / «Tem muita coisa para resolver» / «Temos muita coisa para cuidar» + contexto ou complemento (quando necessário)",
+      "description": "Expressar que uma pessoa tem muitas obrigações, responsabilidades ou assuntos que exigem sua atenção. Em inglês americano: “have a lot on one's plate”, com o possessivo correspondente ao sujeito (my, your, his, her, our, their). É uma metáfora sobre ter muito para administrar, não necessariamente estar indisponível no instante da fala.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "tenho muita coisa para dar conta",
+        "tenho muitas responsabilidades",
+        "tem muita coisa para resolver",
+        "temos muita coisa para cuidar",
+        "a lot on my plate",
+        "have a lot on one's plate",
+        "have a lot on your plate",
+        "muitas responsabilidades",
+        "ter muita coisa para resolver"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:tenho|tem|temos|têm|tinha|tinham|tínhamos|terei|terá|teremos)\\s+(?:muita\\s+coisa\\s+para\\s+(?:dar\\s+conta|resolver|cuidar)|muitas\\s+responsabilidades)(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "responsabilidades",
+        "planejamento",
+        "sobrecarga"
+      ],
+      "related": [
+        "dar-conta-de-lidar-com-handle",
+        "i-m-overwhelmed-8a674e29-9317-47bc-b48d-3da5988fc2ea"
+      ],
+      "structure": "ter + muita coisa para dar conta / muitas responsabilidades. Em inglês: have a lot on + possessivo + plate",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "df9b0038-7923-4811-aa07-b16ad179fadf",
+          "exampleItem": "Tenho muita coisa para dar conta esta semana, entre o trabalho e os estudos.",
+          "intent": "Tenho muita coisa para dar conta"
+        },
+        {
+          "id": "ba687d8e-71a9-4377-835b-a3e90e6eaf58",
+          "exampleItem": "Eu sei que você tem muita coisa para resolver agora.",
+          "intent": "tem muita coisa para resolver"
+        },
+        {
+          "id": "4502a753-298c-40f0-b3a0-8a2d12680565",
+          "exampleItem": "Ela tem muitas responsabilidades desde que assumiu a nova função.",
+          "intent": "tem muitas responsabilidades"
+        },
+        {
+          "id": "37d9a059-19a3-4395-a7ba-e620a0284d18",
+          "exampleItem": "Temos muita coisa para cuidar antes da próxima entrega.",
+          "intent": "Temos muita coisa para cuidar"
+        },
+        {
+          "id": "1238688a-b125-4b15-995e-8608eb52eb45",
+          "exampleItem": "Ele tinha muita coisa para dar conta naquela época.",
+          "intent": "tinha muita coisa para dar conta"
+        },
+        {
+          "id": "68bafd5b-5331-4595-9a98-7cb3aab357f3",
+          "exampleItem": "Além do trabalho, tenho muitas responsabilidades em casa.",
+          "intent": "tenho muitas responsabilidades"
+        }
+      ]
+    },
+    {
+      "id": "pateta-bobao-knucklehead-c88d5290-5158-447a-9ca5-6e524fe04483",
+      "intention": "Pateta / Bobalhão / Cabeção (bronca bem-humorada)",
+      "pattern": "«Seu pateta» / «Seu cabeção» / «Seu bobão» / «Um pateta» / «Um bobalhão» / «Seus patetas» + contexto (conforme a frase)",
+      "description": "Chamar alguém de bobo, atrapalhado ou pouco sensato, geralmente em tom informal, de brincadeira ou de irritação leve. Em inglês americano, “knucklehead” é um substantivo contável, com plural “knuckleheads”; o k inicial é mudo. Pode ser um vocativo direto (You knucklehead!), uma referência a outra pessoa ou uma autocrítica (I was such a knucklehead!). A palavra não implica necessariamente que alguém seja teimoso e pode soar ofensiva dependendo do tom e da relação entre as pessoas. “Goofball” tende a ser mais brincalhão, enquanto “dummy” também pode ser depreciativo.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "knucklehead",
+        "knuckleheads",
+        "pateta",
+        "patetas",
+        "bobo",
+        "bobão",
+        "bobalhão",
+        "cabeção",
+        "cabeça-dura",
+        "sem noção",
+        "bronca bem-humorada"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:seu|sua|seus|suas|um|uma|uns|umas|dois|duas)\\s+(?:patetas?|bobalh(?:ão|ões|ona|onas)|bob(?:ão|ões|ona|onas)|cabeç(?:ão|ões))(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "gíria",
+        "humor",
+        "bronca-leve"
+      ],
+      "related": [
+        "ser-muito-bobo-malucinho-as-daft-as-a-brush-8f2c71a4-6d39-4e85-b120-93a7c54d8e16"
+      ],
+      "structure": "seu / sua + pateta ou bobão (vocativo) / um / uma + pateta ou bobalhão (referência). Em inglês: knucklehead (singular) / knuckleheads (plural).",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "43ef7977-46a6-436a-804a-9d3986ee538a",
+          "exampleItem": "Qual é, seu pateta! Você colocou a tampa ao contrário.",
+          "intent": "seu pateta"
+        },
+        {
+          "id": "bb86a810-8019-46d8-b07a-3da7a5c286bb",
+          "exampleItem": "Parem de discutir, seus patetas! Estamos todos do mesmo lado.",
+          "intent": "seus patetas"
+        },
+        {
+          "id": "2d68a65c-8387-48c0-a2df-277f2dd44c94",
+          "exampleItem": "Fui um bobalhão por esquecer minha carteira em casa.",
+          "intent": "um bobalhão"
+        },
+        {
+          "id": "3b1f4aee-b1b8-427a-be2d-6f18d6b83914",
+          "exampleItem": "Seu cabeção! A chave estava no seu bolso o tempo todo.",
+          "intent": "Seu cabeção"
+        },
+        {
+          "id": "21e3cb62-9765-4cf6-87db-8034ac14b435",
+          "exampleItem": "Eles são dois patetas, mas sempre conseguem fazer todo mundo rir.",
+          "intent": "dois patetas"
+        },
+        {
+          "id": "fddb625f-f3a4-4cf5-8089-b72a78397ee5",
+          "exampleItem": "Seu bobão! Você estava procurando os óculos que já estavam na sua cabeça.",
+          "intent": "Seu bobão"
         }
       ]
     },

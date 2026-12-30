@@ -159,7 +159,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
   const resetChunkAudio = presentationKind === "chunks" && (durationKey === "chunk-favorites" || durationKey === "chunk-flashcards");
   const [chunkSlideRevision, setChunkSlideRevision] = useState(0);
   const [index, setIndex] = useState(initialIndex % cards.length);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(true);
   const [slideLocked, setSlideLocked] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
   const [remaining, setRemaining] = useState(slideDurationMs);
@@ -167,9 +167,10 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
   const [celebrationMessage, setCelebrationMessage] = useState<{ title: string; description: string } | null>(null);
   const messageQueueRef = useRef<number[]>([]);
   const lastMessageRef = useRef<number | null>(null);
-  const [audioEnabled, setAudioEnabled] = useState(true);
+  const [audioEnabled, setAudioEnabled] = useState(false);
   const [audioPlaybackError, setAudioPlaybackError] = useState(false);
   const [authorMode, setAuthorMode] = useState(isAuthorMode);
+  const [curationOpen, setCurationOpen] = useState(false);
   const [curationIds, setCurationIds] = useState<string[]>(readCurationIds);
   const [curationFeedback, setCurationFeedback] = useState<"marked" | "unmarked" | "copied" | "error" | "cleared" | null>(null);
   const curationFeedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -249,12 +250,13 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
     try { localStorage.setItem(storageKey, JSON.stringify({ count: progress.count, seen: [...progress.seen] })); } catch { /* Storage unavailable */ }
   };
 
-  const [largeOriginFont, setLargeOriginFont] = useState(false);
+  const [fontMode, setFontMode] = useState<"origin" | "normal" | "both">("origin");
+  const largeOriginFont = fontMode !== "normal";
   const audioStartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const audioRequestRef = useRef(0);
   const deadlineRef = useRef<number | null>(null);
   const remainingRef = useRef(slideDurationMs);
-  const pausedRef = useRef(false);
+  const pausedRef = useRef(paused);
   const slideLockedRef = useRef(false);
   const audioSourceRef = useRef({ cards, language, audioEnabled, presentationMedia, resetChunkAudio });
   const celebrationRef = useRef(false);
@@ -561,6 +563,7 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
       if (event.key === "Escape") onClose(indexRef.current);
       else if (event.key === "ArrowRight") { event.preventDefault(); advance(); }
       else if (event.key === "ArrowLeft") { event.preventDefault(); previous(); }
@@ -583,20 +586,29 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
         </div>
       </div>
       <div className="daily-presentation-slide">
-        <div className="bej-presentation-clock-position"><PresentationStudyClock /></div>
+        <div className="bej-presentation-clock-position"><PresentationStudyClock startLarge active={!paused && !celebrating} /></div>
         {authorMode && !card.storyParagraph && (
           <div className="daily-presentation-curation" aria-label="Fila de curadoria do Author">
-            <button type="button" className={curationIds.includes(card.intentionId) ? "is-marked" : ""} onClick={() => toggleCuration(card.intentionId)} aria-pressed={curationIds.includes(card.intentionId)} aria-label={curationIds.includes(card.intentionId) ? "Remover intenção da fila de curadoria" : "Adicionar intenção à fila de curadoria"} title="Marcar ou desmarcar intenção para curadoria">
-              <PresentationIcon name={curationFeedback === "marked" || curationFeedback === "unmarked" ? "check" : "trash"} />
-              <span className="daily-presentation-curation-count">{curationIds.length}</span>
+            <button type="button" aria-expanded={curationOpen} onClick={() => setCurationOpen(open => !open)}
+              aria-label={curationOpen ? "Ocultar curadoria" : "Mostrar curadoria"}>
+              <PresentationIcon name={curationOpen ? "eyeOff" : "eye"} />
             </button>
-            <button type="button" disabled={!curationIds.length} onClick={() => { void copyCuration(); }} aria-label="Copiar IDs da fila de curadoria" title="Copiar IDs da curadoria em JSON"><PresentationIcon name={curationFeedback === "copied" ? "check" : "copy"} /></button>
-            <button type="button" disabled={!curationIds.length} onClick={clearCuration} aria-label="Limpar fila de curadoria após concluir revisão" title="Limpar lista após concluir a curadoria (com confirmação)"><PresentationIcon name="clear" /></button>
-            <span className="daily-presentation-curation-feedback" role="status" aria-live="polite">{curationFeedback === "marked" ? "Adicionada" : curationFeedback === "unmarked" ? "Removida" : curationFeedback === "copied" ? "Copiada" : curationFeedback === "cleared" ? "Lista limpa" : curationFeedback === "error" ? "Não foi possível salvar ou copiar" : ""}</span>
+            {curationOpen && <>
+              <button type="button" className={curationIds.includes(card.intentionId) ? "is-marked" : ""} onClick={() => toggleCuration(card.intentionId)} aria-pressed={curationIds.includes(card.intentionId)} aria-label={curationIds.includes(card.intentionId) ? "Remover intenção da fila de curadoria" : "Adicionar intenção à fila de curadoria"} title="Marcar ou desmarcar intenção para curadoria">
+                <PresentationIcon name={curationFeedback === "marked" || curationFeedback === "unmarked" ? "check" : "trash"} />
+                <span className="daily-presentation-curation-count">{curationIds.length}</span>
+              </button>
+              <button type="button" disabled={!curationIds.length} onClick={() => { void copyCuration(); }} aria-label="Copiar IDs da fila de curadoria" title="Copiar IDs da curadoria em JSON"><PresentationIcon name={curationFeedback === "copied" ? "check" : "copy"} /></button>
+              <button type="button" disabled={!curationIds.length} onClick={clearCuration} aria-label="Limpar fila de curadoria após concluir revisão" title="Limpar lista após concluir a curadoria (com confirmação)"><PresentationIcon name="clear" /></button>
+              <span className="daily-presentation-curation-feedback" role="status" aria-live="polite">{curationFeedback === "marked" ? "Adicionada" : curationFeedback === "unmarked" ? "Removida" : curationFeedback === "copied" ? "Copiada" : curationFeedback === "cleared" ? "Lista limpa" : curationFeedback === "error" ? "Não foi possível salvar ou copiar" : ""}</span>
+            </>}
           </div>
         )}
+        <div className="daily-presentation-progress" aria-hidden="true">
+          <div style={{ width: `${(1 - remaining / (slideDurationMs)) * 100}%` }} />
+        </div>
         <span className="daily-presentation-caption">{LANGUAGES[language].flag} IDIOMA ESTUDADO</span>
-        <h2 lang={language} className={largeOriginFont ? "is-large-studied-font" : undefined}>{card.target}</h2>
+        <h2 lang={language} className={fontMode === "both" ? "is-large-studied-font" : undefined}>{card.target}</h2>
         <div className="daily-presentation-divider" />
         <span className="daily-presentation-caption daily-presentation-origin">{LANGUAGES[sourceLanguage].flag} IDIOMA DE ORIGEM</span>
         <p lang={sourceLanguage} className={largeOriginFont ? "is-large-origin-font" : undefined}>{card.source}</p>
@@ -633,22 +645,19 @@ export function DailyPhrasesPresentation({ cards, initialIndex, progressScope, l
         <span className="daily-presentation-count">{index + 1} / {cards.length}</span>
         <div className="daily-presentation-buttons">
           <button type="button" onClick={previous} aria-label="Slide anterior" title="Anterior"><PresentationIcon name="previous" /></button>
-          <button type="button" onClick={togglePause} aria-label={paused ? "Continuar" : "Pausar"} title={paused ? "Continuar" : "Pausar"}><PresentationIcon name={paused ? "play" : "pause"} /></button>
+          <button type="button" onClick={togglePause} aria-label={paused ? "Reproduzir" : "Pausar"} title={paused ? "Reproduzir" : "Pausar"}><PresentationIcon name={paused ? "play" : "pause"} /></button>
           <button type="button" onClick={advance} aria-label="Próximo slide" title="Próximo"><PresentationIcon name="next" /></button>
           <button type="button" className={slideLocked ? "is-slide-locked" : ""} onClick={toggleSlideLock} aria-label={slideLocked ? "Destravar frase e retomar avanço automático" : "Travar frase atual"} aria-pressed={slideLocked} title={slideLocked ? "Frase travada · destravar" : "Travar frase"}><PresentationIcon name={slideLocked ? "lockClosed" : "lockOpen"} /></button>
           <button type="button" onClick={() => { setAudioEnabled(v => !v); stopAudio(); setAudioPlaybackError(false); }} aria-label={audioEnabled ? "Desativar áudio automático" : "Ativar áudio automático"} aria-pressed={audioEnabled} title="Áudio automático"><PresentationIcon name={audioEnabled ? "volume" : "muted"} /></button>
           {audioEnabled && audioPlaybackError && <button type="button" onClick={() => speak()} aria-label="Tentar reproduzir o áudio novamente" title="Reproduzir áudio novamente"><PresentationIcon name="volume" /></button>}
           <button type="button" className={noRepeat ? "is-shuffle-active" : ""} onClick={toggleNoRepeat} aria-label={noRepeat ? "Desativar não repetir" : "Ativar não repetir"} aria-pressed={noRepeat} title={noRepeat ? "Não repetir ligado" : "Permitir repetições"}><PresentationIcon name="noRepeat" /></button>
           <button type="button" className={shuffle ? "is-shuffle-active" : ""} onClick={toggleShuffle} aria-label={shuffle ? "Desativar modo aleatório" : "Ativar modo aleatório"} aria-pressed={shuffle} title={shuffle ? "Modo aleatório ligado" : "Modo aleatório desligado"}><ShuffleIcon /></button>
-          <button type="button" className={`daily-font-toggle${largeOriginFont ? " is-font-active" : ""}`} onClick={() => setLargeOriginFont(value => !value)} aria-label={largeOriginFont ? "Restaurar tamanho das duas frases" : "Ampliar tamanho das duas frases"} aria-pressed={largeOriginFont} title={largeOriginFont ? "Restaurar fontes" : "Ampliar as duas frases"}><PresentationIcon name="fontSize" /></button>
+          <button type="button" className={`daily-font-toggle${largeOriginFont ? " is-font-active" : ""}`} onClick={() => setFontMode(mode => mode === "normal" ? "both" : "normal")} aria-label={largeOriginFont ? "Restaurar tamanho das frases" : "Ampliar tamanho das duas frases"} aria-pressed={largeOriginFont} title={largeOriginFont ? "Restaurar fontes" : "Ampliar as duas frases"}><PresentationIcon name="fontSize" /></button>
           <button type="button" onClick={() => setControlsVisible(false)} aria-label="Ocultar controles" title="Ocultar controles"><PresentationIcon name="eyeOff" /></button>
           <button type="button" onClick={() => onClose(indexRef.current)} aria-label="Sair da apresentação" title="Sair da apresentação"><PresentationIcon name="exit" /></button>
         </div>
         {audioEnabled && audioPlaybackError && <span role="status" className="daily-presentation-time">Áudio não iniciado · toque no alto-falante para tentar novamente</span>}
         <span className="daily-presentation-time">{paused ? "Pausado" : celebrating ? "Parabéns!" : `${Math.ceil(remaining / 1000)}s`}</span>
-      </div>
-      <div className="daily-presentation-progress" aria-hidden="true">
-        <div style={{ width: `${(1 - remaining / (slideDurationMs)) * 100}%` }} />
       </div>
       {controlsVisible ? <button className="daily-presentation-exit is-visible" type="button" onClick={() => onClose(indexRef.current)} aria-label="Fechar apresentação" title="Fechar apresentação"><PresentationIcon name="close" /></button> : <button className="daily-presentation-show-controls" type="button" onClick={() => setControlsVisible(true)} aria-label="Mostrar controles" title="Mostrar controles"><PresentationIcon name="eye" /></button>}
     </div>

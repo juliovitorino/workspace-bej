@@ -82,7 +82,7 @@ export function addScripts(items: ScriptContent[]) {
 
 // Check and write in one transaction so simultaneous clicks in two tabs cannot duplicate the pill.
 export async function saveYoutubePill(referenceId:string, intention:string, text:string, confirmed?:number) {
-  const pill=scriptContent({modulo_origem:"Pílulas de Inglês",modulo_origem_cor:originColors["Pílulas de Inglês"],title:"Pílula de Inglês — "+intention.trim(),referenceId,text,wpm:defaultWpm});
+  const pill=scriptContent({reviewedAt:null,modulo_origem:"Pílulas de Inglês",modulo_origem_cor:originColors["Pílulas de Inglês"],title:"Pílula de Inglês — "+intention.trim(),referenceId,text,wpm:defaultWpm});
   if (!pill.referenceId || !text.trim() || !validScript(pill)) throw Error("Pílula inválida.");
   let message="";
   let proposed:number|undefined;
@@ -100,7 +100,7 @@ export async function saveYoutubePill(referenceId:string, intention:string, text
       } else if (matches.length===1 && !matches[0].text.trim() && confirmed===undefined) {
         const row=matches[0];
         const updated=Math.max(Date.now(),row.updated+1);
-        const next=scriptContent({...row,text,referenceId:pill.referenceId,modulo_origem:pill.modulo_origem,modulo_origem_cor:row.modulo_origem_cor??pill.modulo_origem_cor});
+        const next=scriptContent({...row,reviewedAt:null,text,referenceId:pill.referenceId,modulo_origem:pill.modulo_origem,modulo_origem_cor:row.modulo_origem_cor??pill.modulo_origem_cor});
         const clocks=changedClocks(scriptContent(row),next,scriptFields,row.clocks,updated);
         store.put({...row,...next,uid:row.uid??recordingId(),created:row.created??row.updated,updated,clocks});
         message="Roteiro adicionado à ideia já planejada.";

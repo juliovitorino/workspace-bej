@@ -131,3 +131,45 @@
   font-size: 0.85rem;
   opacity: 0.85;
 }
+.bej-framework .bej-framework-parts button.bej-phrasal-verb {
+  border: 1px solid color-mix(in srgb, #16a34a 70%, transparent);
+  border-radius: 0.5rem;
+  padding: 0.25rem 0.4rem;
+  background: color-mix(in srgb, #16a34a 9%, transparent);
+}
+.bej-phrasal-pieces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: start;
+}
+.bej-phrasal-pieces > span {
+  display: grid;
+  align-content: start;
+}
+.bej-phrasal-pieces small {
+  font-size: 0.72rem;
+  opacity: 0.8;
+}
+.bej-phrasal-object {
+  padding-inline: 0.3rem;
+  border-radius: 0.3rem;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.bej-phrasal-highlight {
+  text-decoration: underline;
+  text-decoration-color: #16a34a;
+  text-underline-offset: 0.18em;
+}
+.bej-framework .bej-framework-parts button.bej-phrasal-error {
+  border-color: #dc2626;
+  background: color-mix(in srgb, #dc2626 11%, transparent);
+}
+.bej-phrasal-feedback {
+  margin-block: 0.35rem;
+  border-inline-start: 3px solid #dc2626;
+  padding-inline-start: 0.55rem;
+}
+.bej-phrasal-feedback strong {
+  color: inherit;
+}

@@ -4,7 +4,7 @@ import {
   type IntentionValidationResult,
 } from "../../services/intentionValidator.ts";
 import type { MentalIntention } from "../../types/hashmap";
-import { analyzeEnglish, fullBlocks, type Part } from "./english.ts";
+import { analyzeEnglish, fullBlocks, normalizeContractions, type Part } from "./english.ts";
 import type { Analysis } from "./inspection.ts";
 
 type Slot = {
@@ -221,6 +221,17 @@ export function inspectIntention(
       ? words(text.slice(0, index)).length
       : -1;
   const spanEnd = complete ? end : spanStart + words(matched).length;
+  // The catalog and its validator still see the original tokens. Convert
+  // their boundaries to the expanded grammar token coordinates.
+  const grammarBoundaries = [0];
+  for (const analysis of analyses) {
+    const offset = grammarBoundaries.at(-1)!;
+    grammarBoundaries.push(...analysis.wordBoundaries.slice(1).map(n => n + offset));
+  }
+  const grammarStart = grammarBoundaries[spanStart] ?? -1;
+  const grammarEnd = grammarBoundaries[spanEnd] ?? -1;
+  const grammarLength = grammarBoundaries.at(-1);
+  const alignedGrammar = grammarBoundaries.length === input.length + 1;
   let cursor = 0;
   const overlap = analyses
     .flatMap((a) => a.parts)
@@ -228,13 +239,13 @@ export function inspectIntention(
       const from = cursor;
       cursor += words(part.text).length;
       return (
-        spanStart >= 0 &&
-        from < spanEnd &&
-        cursor > spanStart &&
+        grammarStart >= 0 &&
+        from < grammarEnd &&
+        cursor > grammarStart &&
         from !== cursor
       );
     });
-  const relatedParts = cursor === input.length ? overlap : [];
+  const relatedParts = alignedGrammar && cursor === grammarLength ? overlap : [];
   // Narrow only the aligned generic prepositional block. Never override
   // explicit grammatical diagnostics, unrelated phrases or another sentence.
   const last = rows.at(-1);
@@ -247,7 +258,7 @@ export function inspectIntention(
   if (
     infinitive &&
     last &&
-    cursor === input.length &&
+    alignedGrammar && cursor === grammarLength &&
     (last.state === "wrong" || (complete && rule.status === "found"))
   ) {
     let offset = 0;
@@ -257,7 +268,7 @@ export function inspectIntention(
         const start = offset;
         offset += words(part.text).length;
         if (
-          start !== end - 2 ||
+          start !== grammarBoundaries[end - 2] ||
           part.role !== "Prepositional phrase" ||
           part.status !== "valid"
         )
@@ -370,16 +381,40 @@ const structuralLabels = new Set([
   "[even]",
   "[frequency]",
   "[frequency_habit]",
+  "[adverb_addition]",
   "[frequency_window]",
   "[frequency_emphasis]",
 ]);
 function structuralTokens(parts: Part[]) {
   const roles = new Map<Part, string>();
   for (const block of fullBlocks(parts)) {
+    if (block.source.role === "Sentence modifier") continue;
     if (block.label !== "Ø" && block.text !== "Ø" && block.status !== "unknown")
       roles.set(block.source, block.label);
   }
   return parts.flatMap((part) => words(part.text).map(() => roles.get(part)));
+}
+
+// Only protect positively identified operator chains. A literal lexical
+// "have" (e.g. have a car) or an ordinary active chunk remains eligible.
+// Normalized word coordinates also cover one-token contractions.
+function perfectOperatorWords(parts: Part[], boundaries: number[]) {
+  const offsets = [0];
+  for (const p of parts) offsets.push(offsets.at(-1)! + words(p.text).length);
+  const protectedWords = new Set<number>();
+  for (let i = 0; i < parts.length; i++) {
+    if (parts[i].role !== "Modal") continue;
+    let j = i + 1;
+    while (/^(?:Negation|Adverb)$/.test(parts[j]?.role ?? "")) j++;
+    if (parts[j]?.role !== "Auxiliary" || parts[j].text.toLowerCase() !== "have") continue;
+    let k = j + 1;
+    while (/^(?:Negation|Adverb)$/.test(parts[k]?.role ?? "")) k++;
+    if (parts[k]?.role !== "Past participle") continue;
+    for (let w = 0; w + 1 < boundaries.length; w++)
+      if (boundaries[w] < offsets[j + 1] && boundaries[w + 1] > offsets[i])
+        protectedWords.add(w);
+  }
+  return protectedWords;
 }
 
 function fillCatalogSpans(
@@ -387,9 +422,9 @@ function fillCatalogSpans(
   spans: Span[],
   catalog: readonly MentalIntention[],
   current: MentalIntention,
-  parts: Part[],
+  roles: ReturnType<typeof structuralTokens>,
+  protectedWords: ReadonlySet<number>,
 ) {
-  const roles = structuralTokens(parts);
   const root = catalogIndex(catalog);
   const taken = new Set<number>();
   const requiredVerbs = new Set<number>();
@@ -405,6 +440,7 @@ function fillCatalogSpans(
       node = node.children.get(input[i]);
       if (!node) break;
       if (!node.owners) continue;
+      if (input.slice(start, i + 1).some((_, k) => protectedWords.has(start + k))) continue;
       if (start === i && roles[start]) continue;
       if (
         start !== i &&
@@ -476,7 +512,19 @@ function applyChunks(
     const tokens = [...sentence.matchAll(/[\p{L}\d]+(?:['’‐-][\p{L}\d]+)*/gu)];
     const input = tokens.map((t) => normalize(t[0]));
     const spans: Span[] = [];
-    let structural: ReturnType<typeof structuralTokens> | undefined;
+    const boundaries = analysis.wordBoundaries;
+    const expandedWords = words(normalizeContractions(sentence).text);
+    if (boundaries.length !== input.length + 1 || boundaries.at(-1) !== expandedWords.length) return analysis;
+    // Project structural roles back onto each original word. A contracted
+    // operator may occupy more than one grammatical slot.
+    const expandedRoles = structuralTokens(analysis.parts);
+    const protectedWords = perfectOperatorWords(analysis.parts, boundaries);
+    const structural = input.map((_, i) => {
+      const labels = expandedRoles.slice(boundaries[i], boundaries[i + 1]);
+      if (labels.every(l => l === labels[0])) return labels[0];
+      if (labels.every(l => l && structuralLabels.has(l))) return labels[0];
+      return undefined;
+    });
     for (let start = 0; start < input.length; start++) {
       let length = candidates.find((c) =>
         c.every((word, k) => input[start + k] === word),
@@ -511,10 +559,12 @@ function applyChunks(
       }
       if (!length) continue;
       const end = start + length;
+      // Even an active entry that consists only of modal-perfect operators
+      // must not hide their grammar. Lexical chunks can still be practiced.
+      if (input.slice(start, end).every((_, k) => protectedWords.has(start + k))) continue;
       // Keep a complete perfect auxiliary chain visible even in its own
       // exercise. The catalog rule still validates the target independently.
       if (length > 1 && input[end - 1] === "been") {
-        structural ??= structuralTokens(analysis.parts);
         const labels = structural.slice(start, end);
         if (
           labels.at(-1) === "[been]" &&
@@ -535,7 +585,7 @@ function applyChunks(
       start = end - 1;
     }
     if (catalog?.length)
-      fillCatalogSpans(input, spans, catalog, intention, analysis.parts);
+      fillCatalogSpans(input, spans, catalog, intention, structural, protectedWords);
     if (!spans.length) return analysis;
     const slice = (a: number, b: number) =>
       sentence.slice(
@@ -563,7 +613,7 @@ function applyChunks(
         const boundary = outside?.parts.findIndex((p) => {
           const before = count;
           count += words(p.text).length;
-          return before === first.start;
+          return before === boundaries[first.start];
         });
         if (outside && boundary >= 0) {
           const parts = outside.parts.slice();
@@ -583,9 +633,11 @@ function applyChunks(
       cursor += words(p.text).length;
       return { start, end: cursor, p };
     });
-    if (cursor !== input.length) return analysis;
+    if (cursor !== expandedWords.length) return analysis;
     const parts: Part[] = [];
     function keep(a: number, b: number) {
+      a = boundaries[a];
+      b = boundaries[b];
       if (a >= b) return;
       for (const { start, end, p } of ranges) {
         if (start >= b || end <= a) continue;
@@ -593,7 +645,7 @@ function applyChunks(
         else
           parts.push({
             ...p,
-            text: slice(Math.max(a, start), Math.min(b, end)),
+            text: expandedWords.slice(Math.max(a, start), Math.min(b, end)).join(" "),
           });
       }
     }
@@ -606,8 +658,8 @@ function applyChunks(
         span.end === span.start + 1
           ? ranges.find(
               (r) =>
-                r.start === span.start &&
-                r.end === span.end &&
+                r.start === boundaries[span.start] &&
+                r.end === boundaries[span.end] &&
                 r.p.status === "error",
             )?.p
           : undefined;
@@ -682,6 +734,7 @@ function applyChunks(
     const alone = parts.every((p) => p.role === "Chunk");
     return {
       ...info,
+      wordBoundaries: analysis.wordBoundaries,
       parts,
       tree: undefined,
       ...(alone ? { tense: "", kind: "[chunk]", reason: undefined } : {}),

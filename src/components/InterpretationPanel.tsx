@@ -1,6 +1,7 @@
 import { SmallTalkIcon } from "../features/small-talk/SmallTalkIcon";
 import { StoryTeleprompter } from "./StoryTeleprompter";
 import { speakStudyAudio, cancelStudyAudio } from "../features/study/studyAudio";
+import { playStoryAudio, scrollToSpokenParagraph, storyAudioSegments } from "../features/study/storyAudioPlayback";
 import { t, languageName as localizedLanguageName } from "../i18n";
 import { useTranslation } from "react-i18next";
 import { isAuthorMode } from "../utils/authorMode";
@@ -219,6 +220,7 @@ export function InterpretationPanel({
   const [languageNotice, setLanguageNotice] = useState<string | null>(null);
   const previousLanguage = useRef(language);
   const speechRevision = useRef(0);
+  const previousSpeechSource = useRef(sourceLanguage);
   const [selectedIntentions, setSelectedIntentions] = useState<
     MentalIntention[]
   >([]);
@@ -349,6 +351,7 @@ export function InterpretationPanel({
   const [copiedParagraphIndex, setCopiedParagraphIndex] = useState<number | null>(null);
   const [copyParagraphErrorIndex, setCopyParagraphErrorIndex] = useState<number | null>(null);
   const [speaking, setSpeaking] = useState(false);
+  const targetParagraphs = useRef(new Map<number, HTMLParagraphElement>());
   const [speakingParagraphIndex, setSpeakingParagraphIndex] =
     useState<number | null>(null);
   const [speechError, setSpeechError] = useState<string | null>(null);
@@ -403,7 +406,15 @@ export function InterpretationPanel({
   function cancelSpeech() {
     speechRevision.current++;
     cancelStudyAudio();
+    setSpeaking(false);
+    setSpeakingParagraphIndex(null);
   }
+
+  useEffect(() => {
+    if (previousSpeechSource.current === sourceLanguage) return;
+    previousSpeechSource.current = sourceLanguage;
+    cancelSpeech();
+  }, [sourceLanguage]);
 
   function cancelGeneration() {
     generationController.current?.abort();
@@ -440,7 +451,8 @@ export function InterpretationPanel({
   useEffect(() => {
     return () => {
       if ("speechSynthesis" in window) {
-        cancelSpeech();
+        speechRevision.current++;
+        cancelStudyAudio();
       }
     };
   }, []);
@@ -704,18 +716,11 @@ export function InterpretationPanel({
   }
 
   function handleToggleTarget() {
-    setShowTarget((current) => {
-      const nextValue = !current;
-
-      if (!nextValue && "speechSynthesis" in window) {
-        cancelSpeech();
-        setSpeaking(false);
-        setSpeakingParagraphIndex(null);
-        setSpeechError(null);
-      }
-
-      return nextValue;
-    });
+    if (showTarget && "speechSynthesis" in window) {
+      cancelSpeech();
+      setSpeechError(null);
+    }
+    setShowTarget(!showTarget);
   }
 
   function openGoogleTranslate(text: string) {
@@ -736,68 +741,58 @@ export function InterpretationPanel({
   }
 
   function handleSpeakStory() {
-    if (!story) {
+    if (speaking) {
+      cancelSpeech();
       return;
     }
+    if (!story) return;
 
-    const targetText = [
-      story.title,
-      ...story.paragraphs.map((paragraph) => paragraph.text)
-    ]
-      .filter(Boolean)
-      .join(". ")
-      .trim();
-
-    if (!targetText) {
-      setSpeechError(t("stories.thereIsNoTextInTargetlanguageToPlay", { targetLanguage: (languageName) }));
+    const segments = storyAudioSegments(story.title, story.paragraphs);
+    if (!segments.length) {
+      setSpeechError(t("stories.thereIsNoTextInTargetlanguageToPlay", { targetLanguage: languageName }));
       return;
     }
-
     if (!("speechSynthesis" in window)) {
-      setSpeechError(
-        t("common.speechPlaybackIsUnavailableInThisBrowser")
-      );
+      setSpeechError(t("common.speechPlaybackIsUnavailableInThisBrowser"));
       return;
     }
 
     cancelSpeech();
     setSpeechError(null);
-    setSpeakingParagraphIndex(null);
-
+    setSpeaking(true);
     const revision = speechRevision.current;
-    const utterance = new SpeechSynthesisUtterance(targetText);
-    const voices = window.speechSynthesis.getVoices();
-    const targetVoice = voices.find(
-      (voice) => voice.lang.toLowerCase() === language.toLowerCase()
+    const targetVoice = window.speechSynthesis.getVoices().find(
+      voice => voice.lang.toLowerCase() === language.toLowerCase()
     );
-
-    if (targetVoice) {
-      utterance.voice = targetVoice;
-    }
-
-    utterance.lang = language;
-    utterance.rate = 0.9;
-    utterance.pitch = 1;
-
-    utterance.onstart = () => {
-      if (revision !== speechRevision.current) return;
-      setSpeaking(true);
-    };
-
-    utterance.onend = () => {
-      if (revision !== speechRevision.current) return;
+    const finish = () => {
       setSpeaking(false);
       setSpeakingParagraphIndex(null);
     };
 
-    utterance.onerror = () => {
-      if (revision !== speechRevision.current) return;
-      setSpeaking(false);
-      setSpeakingParagraphIndex(null);
-      setSpeechError(t("stories.couldNotPlayTheStoryInTargetlanguage", { targetLanguage: (languageName) }));
-    };
-
-    speakStudyAudio(utterance);
+    playStoryAudio({
+      segments,
+      isCurrent: () => revision === speechRevision.current,
+      createUtterance: text => {
+        const utterance = new SpeechSynthesisUtterance(text);
+        if (targetVoice) utterance.voice = targetVoice;
+        utterance.lang = language;
+        utterance.rate = 0.9;
+        utterance.pitch = 1;
+        return utterance;
+      },
+      speak: (utterance, onCancelled) => speakStudyAudio(utterance, false, onCancelled),
+      onParagraphStart: index => {
+        setSpeakingParagraphIndex(index);
+        const paragraph = targetParagraphs.current.get(index);
+        if (paragraph) scrollToSpokenParagraph(paragraph);
+      },
+      onParagraphEnd: () => setSpeakingParagraphIndex(null),
+      onFinish: finish,
+      onError: () => {
+        finish();
+        setSpeechError(t("stories.couldNotPlayTheStoryInTargetlanguage", { targetLanguage: languageName }));
+      }
+    });
   }
 
   async function handleCopyParagraph(text: string, index: number) {
@@ -2126,12 +2121,12 @@ export function InterpretationPanel({
                   type="button"
                   className="secondary-button"
                   style={storyButtonStyle}
-                  aria-label={speaking ? t("common.playing") : t("stories.listenToTheFullStoryInTargetlanguage", { targetLanguage: languageName })}
+                  aria-label={speaking ? t("common.stop") : t("stories.listenToTheFullStoryInTargetlanguage", { targetLanguage: languageName })}
                   onClick={handleSpeakStory}
-                  disabled={speaking}
-                  title={t("stories.listenToTheFullStoryInTargetlanguage", { targetLanguage: (languageName) })}
+                  aria-pressed={speaking}
+                  title={speaking ? t("common.stop") : t("stories.listenToTheFullStoryInTargetlanguage", { targetLanguage: languageName })}
                 >
-                  <SmallTalkIcon name="volume" />
+                  <SmallTalkIcon name={speaking ? "stop" : "volume"} />
                 </button>
               )}
 
@@ -2231,9 +2226,20 @@ export function InterpretationPanel({
                     }}
                   >
                     <p
+                      ref={element => {
+                        if (element) targetParagraphs.current.set(index, element);
+                        else targetParagraphs.current.delete(index);
+                      }}
                       lang={language}
+                      aria-current={speaking && speakingParagraphIndex === index ? "true" : undefined}
                       className="english interpretation-en"
-                      style={{ width: "100%", marginBottom: 0, fontSize: storyFont }}
+                      style={{
+                        width: "100%", marginBottom: 0, fontSize: storyFont,
+                        scrollMarginBlockStart: "5rem",
+                        ...(speaking && speakingParagraphIndex === index ? {
+                          outline: "2px solid #16a34a", outlineOffset: "4px", borderRadius: "4px"
+                        } : {})
+                      }}
                     >
                       {renderHighlightedText(
                         paragraph.text,

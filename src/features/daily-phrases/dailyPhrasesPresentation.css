@@ -24,7 +24,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   text-align: center;
   padding: clamp(20px, 5vw, 64px);
   overflow-y: auto;
@@ -44,7 +44,8 @@
   appearance: none; border: 0; background: transparent; color: #f8fafc; font-size: 1.35rem; border-radius: 9px; min-height: 44px; min-width: 40px; cursor: pointer;
 }
 .daily-presentation-buttons button:hover, .daily-presentation-buttons button:focus-visible, .daily-presentation-exit:hover { background: #334155; }
-.daily-presentation-progress { height: 4px; width: 100%; background: #334155; border-radius: 4px; overflow: hidden; flex-shrink: 0; }
+.daily-presentation-slide > p { margin-bottom: auto; }
+.daily-presentation-progress { margin-top: auto; height: 4px; width: 100%; background: #334155; border-radius: 4px; overflow: hidden; flex-shrink: 0; }
 .daily-presentation-progress > div { height: 100%; background: #60a5fa; transition: width .1s linear; }
 .daily-presentation-exit { position: absolute; right: max(14px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); opacity: 0; pointer-events: none; font-size: 1.1rem; }
 .daily-presentation-exit.is-visible { opacity: 1; pointer-events: auto; }
@@ -166,7 +167,7 @@
 .daily-presentation-buttons button.is-slide-locked:focus-visible { background: #475569; }
 
 /* Author-only curation tools live inside the card, never in the crowded mobile toolbar. */
-.daily-presentation-slide { position: relative; }
+.daily-presentation-slide { position: relative; padding-top: 76px; }
 .daily-presentation-curation {
   position: absolute;
   z-index: 2;
@@ -209,9 +210,20 @@
 }
 .daily-presentation-curation-feedback:empty { display: none; }
 @media (max-width: 550px) {
-  .daily-presentation-slide { padding-top: 72px; }
+
   .daily-presentation-curation { top: 8px; right: 8px; gap: 4px; }
   .daily-presentation-curation button { min-width: 36px; min-height: 36px; padding: 5px; }
+}
+
+@media (max-width: 760px) {
+  .daily-presentation-curation:has(button[aria-expanded="true"]) {
+    position: relative;
+    inset: auto;
+    align-self: flex-end;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
+  }
 }
 
 /* Chunk presentation: same touch-friendly SVG toolbar as daily phrases. */

@@ -18,6 +18,7 @@ const catalog = [
   "adverb_emphasis",
   "adverb_degree",
   "adverb_manner",
+  "adverb_addition",
   "Past participle",
   "Main verb",
   "Infinitive",
@@ -124,11 +125,12 @@ export function inspect(result: Analysis) {
       ) {
         groups.push({
           title:
-            part.role === "Degree construction" ? "Oração subordinada" : "",
+            part.role === "Degree construction" || part.clauseStart === "embedded" ? "Oração subordinada" : "",
           parts: [],
         });
         predicate = false;
       }
+      if (part.clauseStart === "embedded") groups[groups.length - 1].title = "Oração subordinada";
       groups[groups.length - 1].parts.push(part);
       if (
         /Main verb|Linking verb|Past participle|Simple Past|Auxiliary|Tag question/.test(
