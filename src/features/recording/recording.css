@@ -125,3 +125,31 @@
   .rs-stage-filter {width:100%}
   .rs-stage-filter>div {width:100%}
 }
+
+/* Expanded script only: one vertical track, using the shared milestone badges. */
+.rs-milestone-tracking {
+  list-style:none;margin:0;padding:8px 0;
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  display:flex;flex-direction:column;
+}
+.rs-milestone-tracking>li {
+  position:relative;display:grid;grid-template-columns:28px minmax(0,1fr) 17px;
+  align-items:start;gap:10px;min-height:44px;padding:5px 0;
+}
+.rs-milestone-tracking>li:not(:last-child)::before {
+  content:"";position:absolute;left:13px;top:19px;bottom:-19px;width:2px;
+  background:var(--border-strong);
+}
+.rs-milestone-tracking>li[data-connected="true"]::before {background:var(--good)}
+.rs-milestone-tracking .rs-badge {
+  position:relative;z-index:1;width:28px;height:28px;font-size:.8rem;
+}
+.rs-milestone-tracking>li:not([data-state="completed"]) .rs-badge {
+  opacity:.65;filter:saturate(.55);
+}
+.rs-tracking-detail {min-width:0;display:flex;flex-direction:column;gap:1px;overflow-wrap:anywhere}
+.rs-tracking-detail strong {font-size:.88rem;line-height:1.25}
+.rs-tracking-detail small {font-size:.8rem;line-height:1.35;font-variant-numeric:tabular-nums}
+.rs-milestone-tracking>li:not([data-state="completed"]) .rs-tracking-detail strong,
+.rs-milestone-tracking>li:not([data-state="completed"]) .rs-tracking-detail small {color:var(--muted)}
+.rs-tracking-check {align-self:center;color:var(--good)}
