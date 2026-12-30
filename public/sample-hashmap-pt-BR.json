@@ -6,7 +6,7 @@
     "language": "pt-BR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1489,
+    "totalIntentions": 1491,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -65544,6 +65544,156 @@
           "id": "fddb625f-f3a4-4cf5-8089-b72a78397ee5",
           "exampleItem": "Seu bobão! Você estava procurando os óculos que já estavam na sua cabeça.",
           "intent": "Seu bobão"
+        }
+      ]
+    },
+    {
+      "id": "me-pego-fazendo-find-oneself-ing-50de011b-8c05-4969-a3d5-75d6a1915c7f",
+      "intention": "Me pego fazendo algo / Me peguei fazendo algo sem perceber",
+      "pattern": "me pego / me peguei / se pega / se pegou / nos pegamos + verbo no gerúndio",
+      "description": "Expressa a percepção de que já estamos fazendo, pensando ou sentindo algo, muitas vezes de maneira espontânea, habitual ou inesperada. Em inglês americano: find oneself + verbo com -ing. No presente (I find myself thinking about her), pode indicar um hábito que ocorre sem intenção consciente; no passado (I found myself smiling), descreve uma ação percebida em uma situação específica. Não exige que a ação seja totalmente involuntária: o destaque é perceber-se fazendo algo. Diferentemente de end up + -ing, que enfatiza o resultado final, find oneself + -ing enfatiza a percepção da própria ação.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "me pego fazendo",
+        "me peguei fazendo",
+        "me pego pensando",
+        "me peguei pensando",
+        "se pega fazendo",
+        "se pegou fazendo",
+        "nos pegamos fazendo",
+        "dou por mim fazendo",
+        "dei por mim fazendo",
+        "acabo fazendo sem perceber",
+        "find myself",
+        "find myself doing",
+        "found myself doing",
+        "find oneself",
+        "finds herself",
+        "found ourselves"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:me\\s+(?:pego|peguei)|se\\s+(?:pega|pegou|pegam|pegaram)|nos\\s+pegamos)\\s+[\\p{L}]+(?:ando|endo|indo)(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])(?:dou|dei)\\s+por\\s+mim\\s+[\\p{L}]+(?:ando|endo|indo)(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])(?:acabo|acabei|acaba|acabou|acabamos|acabam|acabaram)\\s+[\\p{L}]+(?:ando|endo|indo)(?:\\s+[\\p{L}\\p{N}_'’-]+){0,8}\\s+sem\\s+(?:nem\\s+)?perceber(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "hábitos",
+        "autopercepção",
+        "gerúndio",
+        "pronomes-reflexivos"
+      ],
+      "related": [
+        "me-vejo-em-uma-situacao-find-oneself-764db478-3eb8-4a16-92d0-6a0c5e07d7b6",
+        "acabar-fazendo-end-up",
+        "quando-dei-por-mim-the-next-thing-i-knew-fe3b67d7-4068-400d-b71c-05b95ac8a33f"
+      ],
+      "structure": "Em inglês: sujeito + find/finds (presente) ou found (passado) + pronome reflexivo correspondente + verbo com -ing. I find myself; you find yourself; he finds himself; she finds herself; we find ourselves; they find themselves; you find yourselves (plural). No passado, found para todas as pessoas. O reflexivo concorda com o sujeito. Um advérbio de frequência pode vir antes de find: I often find myself checking my phone. Em fala conectada, o d final de find/found pode ficar pouco audível antes de myself, sem que seja obrigatório omiti-lo.",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "5f503c9a-2f10-4c85-a7f7-d9a30f0d925e",
+          "exampleItem": "Às vezes me pego pensando nela.",
+          "intent": "me pego pensando"
+        },
+        {
+          "id": "170ec3ee-d464-499d-99e6-772d4d209d82",
+          "exampleItem": "Frequentemente me pego checando o celular sem necessidade.",
+          "intent": "me pego checando"
+        },
+        {
+          "id": "452da957-92d2-4a69-85cb-7b8889eb004c",
+          "exampleItem": "Durante a reunião, me peguei sorrindo.",
+          "intent": "me peguei sorrindo"
+        },
+        {
+          "id": "e6c7ed76-e64c-47e4-9564-8509f5987b62",
+          "exampleItem": "Ela se pega traduzindo tudo mentalmente quando fala inglês.",
+          "intent": "se pega traduzindo"
+        },
+        {
+          "id": "35a51022-b91f-4a38-ad51-83d568c76d4c",
+          "exampleItem": "Ontem nos pegamos rindo de uma lembrança antiga.",
+          "intent": "nos pegamos rindo"
+        },
+        {
+          "id": "020f1788-806a-46c9-9d1e-427106d5623c",
+          "exampleItem": "À noite, acabo revisando o código sem perceber.",
+          "intent": "acabo revisando o código sem perceber"
+        }
+      ]
+    },
+    {
+      "id": "me-vejo-em-uma-situacao-find-oneself-764db478-3eb8-4a16-92d0-6a0c5e07d7b6",
+      "intention": "Me vejo em uma situação / Me vi em uma situação ou estado inesperado",
+      "pattern": "me vejo / me vi / se vê / se viu / nos vemos / nos vimos + situação, lugar ou estado",
+      "description": "Expressa perceber-se em determinada circunstância, condição ou lugar, frequentemente não planejado. Em inglês americano: find oneself + complemento de lugar, situação ou estado, sem exigir verbo com -ing. I found myself in a tough situation significa Eu me vi em uma situação difícil. I often find myself alone on Sundays significa Muitas vezes me vejo sozinho aos domingos. O sentido depende do contexto e não é o de encontrar fisicamente a si mesmo. O foco é reconhecer a situação em que se está, e não necessariamente o resultado final de uma série de eventos.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "me vejo em uma situação",
+        "me vi em uma situação",
+        "me vejo sozinho",
+        "me vi sozinha",
+        "se viu em uma situação",
+        "nos vimos em uma situação",
+        "me encontrei numa situação",
+        "dar por si em uma situação",
+        "find myself in",
+        "found myself in",
+        "find myself alone",
+        "find oneself in",
+        "found ourselves"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:me\\s+(?:vejo|vi|encontrei)|se\\s+(?:vê|viu|veem|viram|encontrou)|nos\\s+(?:vemos|vimos|encontramos))\\s+(?:em\\s+(?:uma?|outr[oa]|meio\\s+a)|numa?|sozinh[oa]s?|perdid[oa]s?|pres[oa]s?|cercad[oa]s?|sem\\s+(?:saída|opç[ãõ](?:o|es)|companhia))(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloco-de-linguagem",
+        "inglês-falado",
+        "situações",
+        "autopercepção",
+        "pronomes-reflexivos"
+      ],
+      "related": [
+        "me-pego-fazendo-find-oneself-ing-50de011b-8c05-4969-a3d5-75d6a1915c7f",
+        "acabar-fazendo-end-up",
+        "quando-dei-por-mim-the-next-thing-i-knew-fe3b67d7-4068-400d-b71c-05b95ac8a33f"
+      ],
+      "structure": "Em inglês: sujeito + find/finds/found + pronome reflexivo + expressão preposicional de lugar/situação (in a tough situation, at the station) ou adjetivo/estado (alone, lost, surrounded by friends). O presente pode expressar recorrência; found indica passado. Ex.: She found herself in an unfamiliar city; We found ourselves without any options. Não confundir com find oneself + verbo com -ing, que enfatiza perceber-se realizando uma ação.",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "c7f2b07a-2af4-4df1-ab3a-f24f672195cb",
+          "exampleItem": "De repente me vi em uma situação difícil.",
+          "intent": "me vi em uma situação difícil"
+        },
+        {
+          "id": "41900256-ee53-487d-aea7-2dd0562a0c98",
+          "exampleItem": "Muitas vezes me vejo sozinho aos domingos.",
+          "intent": "me vejo sozinho"
+        },
+        {
+          "id": "9b061577-6f53-4cc1-95af-3656f3de9717",
+          "exampleItem": "Ela se viu numa cidade desconhecida depois de perder o ônibus.",
+          "intent": "se viu numa cidade desconhecida"
+        },
+        {
+          "id": "4e3e4ad4-bc58-4568-a53d-4afae1637181",
+          "exampleItem": "Depois da mudança de planos, nos vimos sem saída.",
+          "intent": "nos vimos sem saída"
+        },
+        {
+          "id": "b3bc7d0e-f773-4547-a824-4f67879eefe6",
+          "exampleItem": "No novo trabalho, me vi cercado de pessoas que falavam inglês.",
+          "intent": "me vi cercado"
+        },
+        {
+          "id": "31e97a58-be6b-4758-815c-02c60190061d",
+          "exampleItem": "Às vezes eles se veem em uma situação complicada quando precisam decidir rapidamente.",
+          "intent": "se veem em uma situação complicada"
         }
       ]
     }
