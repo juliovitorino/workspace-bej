@@ -6,7 +6,7 @@
     "language": "en-US",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1491,
+    "totalIntentions": 1541,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -89451,6 +89451,2004 @@
           "id": "31bf89d3-184f-459e-9e0d-2efc75d00ca8",
           "exampleItem": "This one, by far!",
           "intent": "by far"
+        }
+      ]
+    },
+    {
+      "id": "porra-fuck-a0027eba-1b93-4da4-950d-84277bca055c",
+      "intention": "Fuck",
+      "pattern": "Fuck",
+      "description": "React immediately to a shock or setback without addressing anyone.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "fuck"
+      ],
+      "validationPatterns": [
+        "\\bFuck\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "vulgar-language",
+        "language-chunk",
+        "ready-to-use",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "Fuck",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "9d86aeb7-f695-4172-9ed6-8b6efd45b296",
+          "exampleItem": "Fuck!",
+          "intent": "Fuck"
+        },
+        {
+          "id": "ee300be0-b45a-439d-8f8e-a9848d2c3bcb",
+          "exampleItem": "Fuck! I missed my flight!",
+          "intent": "Fuck"
+        },
+        {
+          "id": "86318c72-b994-4a8a-9753-3373b230f826",
+          "exampleItem": "Fuck! The screen broke!",
+          "intent": "Fuck"
+        }
+      ]
+    },
+    {
+      "id": "que-porra-e-essa-what-the-fuck-386f1404-6d1c-4fd0-bf5d-c661e601ae20",
+      "intention": "What the fuck",
+      "pattern": "What the fuck",
+      "description": "Express shock or outrage at something unexpected.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "what the fuck"
+      ],
+      "validationPatterns": [
+        "\\bWhat\\s+the\\s+fuck\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "vulgar-language",
+        "language-chunk",
+        "ready-to-use",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "What the fuck",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "20851cb4-1ba4-4d0f-b00f-9a8007657b1f",
+          "exampleItem": "What the fuck?",
+          "intent": "What the fuck"
+        },
+        {
+          "id": "233c7739-a700-45ae-9d59-3fcb327ca45d",
+          "exampleItem": "What the fuck? Who messed with my stuff?",
+          "intent": "What the fuck"
+        },
+        {
+          "id": "72faf547-7f4c-4916-9a73-5b88c27c8145",
+          "exampleItem": "What the fuck? I didn't order this!",
+          "intent": "What the fuck"
+        }
+      ]
+    },
+    {
+      "id": "vai-se-foder-fuck-you-b2616f43-87c5-4737-9a6a-43893d54ebc9",
+      "intention": "Fuck you",
+      "pattern": "Fuck you",
+      "description": "Direct an aggressive rejection at the person you are addressing.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "fuck you"
+      ],
+      "validationPatterns": [
+        "\\bFuck\\s+you\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "insults",
+        "language-chunk",
+        "ready-to-use",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "Fuck you",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "e4269b60-8224-49a7-a097-437dc670cc9a",
+          "exampleItem": "Fuck you!",
+          "intent": "Fuck you"
+        },
+        {
+          "id": "8cf4f2ce-a87f-4944-bafb-24b58fffd428",
+          "exampleItem": "Fuck you! Enough is enough!",
+          "intent": "Fuck you"
+        },
+        {
+          "id": "b6d05cbc-5b67-4d3d-82c8-55855999efea",
+          "exampleItem": "Fuck you! I don't want to see you anymore.",
+          "intent": "Fuck you"
+        }
+      ]
+    },
+    {
+      "id": "fiz-merda-i-fucked-up-f4c1a230-014a-4f0d-b85b-f8ddbef696c5",
+      "intention": "I fucked up",
+      "pattern": "I fucked up",
+      "description": "Admit a serious mistake in very informal language.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "i fucked up"
+      ],
+      "validationPatterns": [
+        "\\bI\\s+fucked\\s+up\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "vulgar-language",
+        "language-chunk",
+        "ready-to-use",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "I fucked up",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "b44ebaac-12b1-4536-bb2c-84cca7357a38",
+          "exampleItem": "I fucked up.",
+          "intent": "I fucked up"
+        },
+        {
+          "id": "cc6b8875-42e1-4ec0-b47e-9a5c682c01e5",
+          "exampleItem": "I fucked up. I deleted the wrong file.",
+          "intent": "I fucked up"
+        },
+        {
+          "id": "830c4e1f-5967-4f50-916c-d9185c3c2295",
+          "exampleItem": "I fucked up. I should have listened to you.",
+          "intent": "I fucked up"
+        }
+      ]
+    },
+    {
+      "id": "ah-merda-oh-shit-6688f7c2-29ca-45f7-911e-3572a7b2cb14",
+      "intention": "Oh, shit",
+      "pattern": "Oh, shit",
+      "description": "React upon realizing something went wrong.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "oh, shit"
+      ],
+      "validationPatterns": [
+        "\\bOh,\\s+shit\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "vulgar-language",
+        "language-chunk",
+        "ready-to-use",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "Oh, shit",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "1cef111e-9c0c-4353-8aaa-3794bd37c737",
+          "exampleItem": "Oh, shit!",
+          "intent": "Oh, shit"
+        },
+        {
+          "id": "ceec8116-f3c1-4636-aca6-ca8b36470170",
+          "exampleItem": "Oh, shit! I left the key in the car.",
+          "intent": "Oh, shit"
+        },
+        {
+          "id": "3ad31b95-b420-46ea-83b9-55fac83f5aa4",
+          "exampleItem": "Oh, shit! The exam was today!",
+          "intent": "Oh, shit"
+        }
+      ]
+    },
+    {
+      "id": "arruma-tuas-tralhas-pack-your-shit-6ff1cc10-480f-4863-bad2-537c5c2a6f91",
+      "intention": "Pack your shit",
+      "pattern": "Pack your shit",
+      "description": "Rudely tell someone to gather their belongings.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "pack your shit"
+      ],
+      "validationPatterns": [
+        "\\bPack\\s+your\\s+shit\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "vulgar-language",
+        "language-chunk",
+        "ready-to-use",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "Pack your shit",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "da53d305-9bb1-4880-9e43-885dd92ff808",
+          "exampleItem": "Pack your shit!",
+          "intent": "Pack your shit"
+        },
+        {
+          "id": "47fb8422-8035-40d1-9478-d6e20fc3d781",
+          "exampleItem": "Pack your shit! We're leaving now.",
+          "intent": "Pack your shit"
+        },
+        {
+          "id": "01c78e25-8ed6-4a7e-b6ed-1e01f1730b2e",
+          "exampleItem": "Pack your shit! The taxi is here.",
+          "intent": "Pack your shit"
+        }
+      ]
+    },
+    {
+      "id": "conversa-fiada-bullshit-4462512f-e4ea-4244-9196-940a6045f12e",
+      "intention": "Bullshit",
+      "pattern": "Bullshit",
+      "description": "Reject a statement as a lie. This expression is ruder than the Portuguese equivalent.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "bullshit"
+      ],
+      "validationPatterns": [
+        "\\bBullshit\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "vulgar-language",
+        "language-chunk",
+        "ready-to-use",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "Bullshit",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "4e27b6ce-5934-420f-a9bc-1bca24b7bbc5",
+          "exampleItem": "Bullshit!",
+          "intent": "Bullshit"
+        },
+        {
+          "id": "4a85cb3b-8470-4694-b92e-a50df3206dd6",
+          "exampleItem": "Bullshit! I saw what happened.",
+          "intent": "Bullshit"
+        },
+        {
+          "id": "d3012958-6e15-4039-987f-1e334c892235",
+          "exampleItem": "Bullshit! Nobody believes that excuse.",
+          "intent": "Bullshit"
+        }
+      ]
+    },
+    {
+      "id": "filho-da-puta-motherfucker-e44fc18b-f4b4-438d-afde-80b874dc34c6",
+      "intention": "Motherfucker",
+      "pattern": "Motherfucker",
+      "description": "A strong one-word insult. Playful use depends on closeness and tone.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "motherfucker"
+      ],
+      "validationPatterns": [
+        "\\bMotherfucker\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "insults",
+        "language-chunk",
+        "ready-to-use",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "Motherfucker",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "76fe2139-813c-4ec5-a18f-d9d402c759d0",
+          "exampleItem": "Motherfucker!",
+          "intent": "Motherfucker"
+        },
+        {
+          "id": "13e8708c-4ea5-4ec2-add3-252d2c6d3cb9",
+          "exampleItem": "Motherfucker! He stole my money!",
+          "intent": "Motherfucker"
+        },
+        {
+          "id": "b813edd4-252f-43e2-8797-3f4bce908718",
+          "exampleItem": "Motherfucker! He did that on purpose!",
+          "intent": "Motherfucker"
+        }
+      ]
+    },
+    {
+      "id": "que-pessoa-escrota-cunt-f16eea2b-43a1-46e5-a848-d20e337e6485",
+      "intention": "What a cunt",
+      "pattern": "What a cunt",
+      "description": "An extremely offensive insult in the US, often misogynistic. The Portuguese equivalent softens its aggression. Prioritize comprehension.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "what a cunt"
+      ],
+      "validationPatterns": [
+        "\\bWhat\\s+a\\s+cunt\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "insults",
+        "language-chunk",
+        "ready-to-use",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "What a cunt",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "e7c76713-3df9-4749-8e0b-69ed9534595f",
+          "exampleItem": "What a cunt!",
+          "intent": "What a cunt"
+        },
+        {
+          "id": "85f78417-42c8-400d-a07b-a8ada09df80b",
+          "exampleItem": "What a cunt! They humiliated the waiter in front of everyone.",
+          "intent": "What a cunt"
+        },
+        {
+          "id": "7962de93-175c-47a8-8a7b-64701f3d40ae",
+          "exampleItem": "What a cunt! He laughed when I fell.",
+          "intent": "What a cunt"
+        }
+      ]
+    },
+    {
+      "id": "vadia-bitch-48311109-5e57-47a6-a4fb-06298e373dd9",
+      "intention": "Bitch",
+      "pattern": "Bitch",
+      "description": "A derogatory insult that may be misogynistic. Avoid directing it at someone.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "bitch"
+      ],
+      "validationPatterns": [
+        "\\bBitch\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "insults",
+        "language-chunk",
+        "ready-to-use",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "Bitch",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "a13e7ff3-93ff-413e-ae80-339e282f6b0c",
+          "exampleItem": "Bitch!",
+          "intent": "Bitch"
+        },
+        {
+          "id": "1f66c717-b699-4161-a155-991ea7a3b6e0",
+          "exampleItem": "She yelled \"Bitch!\" in the street.",
+          "intent": "Bitch"
+        },
+        {
+          "id": "ac4aab24-523d-4d46-a87a-240e837a09ad",
+          "exampleItem": "He wrote \"Bitch!\" on the note.",
+          "intent": "Bitch"
+        }
+      ]
+    },
+    {
+      "id": "para-de-reclamar-stop-bitching-798f9d5b-2bce-435e-8933-e86854ba1287",
+      "intention": "Stop bitching",
+      "pattern": "Stop bitching",
+      "description": "Tell someone to stop complaining. The verb is vulgar.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "stop bitching"
+      ],
+      "validationPatterns": [
+        "\\bStop\\s+bitching\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "vulgar-language",
+        "language-chunk",
+        "ready-to-use",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "Stop bitching",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "57143c95-480f-4410-aabd-556952b6d681",
+          "exampleItem": "Stop bitching!",
+          "intent": "Stop bitching"
+        },
+        {
+          "id": "327d0a02-1fdb-469f-aa35-f9a8eb7bfa55",
+          "exampleItem": "Stop bitching! Let's fix this.",
+          "intent": "Stop bitching"
+        },
+        {
+          "id": "622c042f-06e4-4e43-a07e-8ddea8938f27",
+          "exampleItem": "Stop bitching! You've said that three times already.",
+          "intent": "Stop bitching"
+        }
+      ]
+    },
+    {
+      "id": "aquela-prova-foi-um-inferno-that-test-was-a-bitch-8456d9cd-947a-4270-8488-00243aa101d8",
+      "intention": "That test was a bitch",
+      "pattern": "That test was a bitch",
+      "description": "Say that a test was very difficult without insulting a person.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "that test was a bitch"
+      ],
+      "validationPatterns": [
+        "\\bThat\\s+test\\s+was\\s+a\\s+bitch\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "vulgar-language",
+        "language-chunk",
+        "ready-to-use",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "That test was a bitch",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "2a43c329-592b-4dd3-8481-ae955f646caa",
+          "exampleItem": "That test was a bitch!",
+          "intent": "That test was a bitch"
+        },
+        {
+          "id": "61ffd673-646f-4f71-953b-c33fce7a3b2b",
+          "exampleItem": "That test was a bitch! I couldn't finish.",
+          "intent": "That test was a bitch"
+        },
+        {
+          "id": "7b07840d-bb8f-4d83-9a98-3c1d78aafac2",
+          "exampleItem": "That test was a bitch! Even the first question was hard.",
+          "intent": "That test was a bitch"
+        }
+      ]
+    },
+    {
+      "id": "que-babaca-asshole-4dc7d6a0-aef9-4c64-94a4-934be80c447f",
+      "intention": "What an asshole",
+      "pattern": "What an asshole",
+      "description": "Rudely criticize selfish or disrespectful behavior.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "what an asshole"
+      ],
+      "validationPatterns": [
+        "\\bWhat\\s+an\\s+asshole\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "insults",
+        "language-chunk",
+        "ready-to-use",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "What an asshole",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "e9233af9-f03a-46ba-bdc8-a92a485c4faa",
+          "exampleItem": "What an asshole!",
+          "intent": "What an asshole"
+        },
+        {
+          "id": "b65ca855-9c2a-47c0-93b0-e96365d79b66",
+          "exampleItem": "What an asshole! He cut in line.",
+          "intent": "What an asshole"
+        },
+        {
+          "id": "27fef37b-3590-47a8-8eaa-2928a230d199",
+          "exampleItem": "What an asshole! He cut me off on purpose.",
+          "intent": "What an asshole"
+        }
+      ]
+    },
+    {
+      "id": "que-otario-dick-f62323d5-8dcf-4b67-84a7-c5bb54a3510b",
+      "intention": "What a dick",
+      "pattern": "What a dick",
+      "description": "A vulgar insult for someone who behaves obnoxiously.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "what a dick"
+      ],
+      "validationPatterns": [
+        "\\bWhat\\s+a\\s+dick\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "insults",
+        "language-chunk",
+        "ready-to-use",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "What a dick",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "a3031172-f42a-4608-9b0e-5490b85a391d",
+          "exampleItem": "What a dick!",
+          "intent": "What a dick"
+        },
+        {
+          "id": "09a255b5-6818-43fb-9baa-da916b93122d",
+          "exampleItem": "What a dick! He made fun of the new guy.",
+          "intent": "What a dick"
+        },
+        {
+          "id": "200ef1e8-916b-4e16-a6af-8619d7f22281",
+          "exampleItem": "What a dick! He hid my backpack.",
+          "intent": "What a dick"
+        }
+      ]
+    },
+    {
+      "id": "seu-idiota-dickhead-ec685f6e-8d98-4178-90a1-381dacd152f6",
+      "intention": "You dickhead",
+      "pattern": "You dickhead",
+      "description": "Directly insult someone for doing something stupid. The term is vulgar.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "you dickhead"
+      ],
+      "validationPatterns": [
+        "\\bYou\\s+dickhead\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "insults",
+        "language-chunk",
+        "ready-to-use",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "You dickhead",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "ee41fa6a-3e2f-46a5-a13a-9cde5543e6e0",
+          "exampleItem": "You dickhead!",
+          "intent": "You dickhead"
+        },
+        {
+          "id": "8ebc20f2-2563-4d1d-8427-d7cabb7d9bbf",
+          "exampleItem": "You dickhead! Watch where you're going!",
+          "intent": "You dickhead"
+        },
+        {
+          "id": "588e17e9-dbaf-42c3-b32d-250c793eaa28",
+          "exampleItem": "You dickhead! You almost knocked me over!",
+          "intent": "You dickhead"
+        }
+      ]
+    },
+    {
+      "id": "seu-canalha-bastard-af8740bd-9941-461a-bdd3-8d36334506cb",
+      "intention": "You bastard",
+      "pattern": "You bastard",
+      "description": "Condemn someone for disloyalty or cruelty.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "you bastard"
+      ],
+      "validationPatterns": [
+        "\\bYou\\s+bastard\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "insults",
+        "language-chunk",
+        "ready-to-use",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "You bastard",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "5185e55c-c2e5-40c2-83a7-800aa338e01b",
+          "exampleItem": "You bastard!",
+          "intent": "You bastard"
+        },
+        {
+          "id": "b76b2f4c-96bc-4969-8f2b-328173b0d2e1",
+          "exampleItem": "You bastard! You lied to me!",
+          "intent": "You bastard"
+        },
+        {
+          "id": "3946f144-a28f-4e66-8dd5-981624cd1e7f",
+          "exampleItem": "You bastard! I trusted you!",
+          "intent": "You bastard"
+        }
+      ]
+    },
+    {
+      "id": "seu-filho-da-puta-son-of-a-bitch-58d81358-69e5-41d0-9136-b85a722728bd",
+      "intention": "You son of a bitch",
+      "pattern": "You son of a bitch",
+      "description": "A direct, aggressive insult referring to the person's mother.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "you son of a bitch"
+      ],
+      "validationPatterns": [
+        "\\bYou\\s+son\\s+of\\s+a\\s+bitch\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "insults",
+        "language-chunk",
+        "ready-to-use",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "You son of a bitch",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "36910d26-873c-49c0-96bf-4bc9b1e9b7db",
+          "exampleItem": "You son of a bitch!",
+          "intent": "You son of a bitch"
+        },
+        {
+          "id": "c23deb62-5a19-49df-9dfd-293d55b8e0fe",
+          "exampleItem": "You son of a bitch! You tricked me!",
+          "intent": "You son of a bitch"
+        },
+        {
+          "id": "02966981-31ba-4573-9118-b409affdf299",
+          "exampleItem": "You son of a bitch! Give me back my money!",
+          "intent": "You son of a bitch"
+        }
+      ]
+    },
+    {
+      "id": "droga-damn-5d217665-078a-47f5-93d6-cd0c59871498",
+      "intention": "Damn",
+      "pattern": "Damn",
+      "description": "Exclaim in irritation at a setback.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "damn"
+      ],
+      "validationPatterns": [
+        "\\bDamn\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "informal-language",
+        "language-chunk",
+        "ready-to-use"
+      ],
+      "related": [],
+      "structure": "Damn",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "0aefccb3-afd9-454c-b003-b33cb071ff03",
+          "exampleItem": "Damn!",
+          "intent": "Damn"
+        },
+        {
+          "id": "86e5d0ba-2223-41d5-b4b9-e0eaa5b8442d",
+          "exampleItem": "Damn! The bus already left.",
+          "intent": "Damn"
+        },
+        {
+          "id": "aecdd119-16ee-4005-a0c8-4c082199db32",
+          "exampleItem": "Damn! I got it wrong again.",
+          "intent": "Damn"
+        }
+      ]
+    },
+    {
+      "id": "droga-esqueci-minhas-chaves-damn-i-forgot-my-keys-1b08913a-eead-4dc3-b908-5e73b40bc1ea",
+      "intention": "Damn, I forgot my keys",
+      "pattern": "Damn, I forgot my keys",
+      "description": "React upon realizing an everyday lapse of memory.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "damn, i forgot my keys"
+      ],
+      "validationPatterns": [
+        "\\bDamn,\\s+I\\s+forgot\\s+my\\s+keys\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "informal-language",
+        "language-chunk",
+        "ready-to-use"
+      ],
+      "related": [],
+      "structure": "Damn, I forgot my keys",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "626999a2-218f-40bd-9af2-26c62574c511",
+          "exampleItem": "Damn, I forgot my keys!",
+          "intent": "Damn, I forgot my keys"
+        },
+        {
+          "id": "462ac531-4721-4cef-8100-f74a10a23c55",
+          "exampleItem": "Damn, I forgot my keys! I'll have to go back.",
+          "intent": "Damn, I forgot my keys"
+        },
+        {
+          "id": "e65a2ada-5f16-4e01-b87b-bce75b6f2d4d",
+          "exampleItem": "Damn, I forgot my keys! Do you have a spare?",
+          "intent": "Damn, I forgot my keys"
+        }
+      ]
+    },
+    {
+      "id": "esse-cafe-e-bom-pra-caramba-damn-good-coffee-9406c12b-4c1b-4300-bf39-1053aed8ed5b",
+      "intention": "This is damn good coffee",
+      "pattern": "This is damn good coffee",
+      "description": "Use an informal intensifier to praise coffee.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "this is damn good coffee"
+      ],
+      "validationPatterns": [
+        "\\bThis\\s+is\\s+damn\\s+good\\s+coffee\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "informal-language",
+        "language-chunk",
+        "ready-to-use"
+      ],
+      "related": [],
+      "structure": "This is damn good coffee",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "7b241282-9071-4111-9fe2-f4c9881bce48",
+          "exampleItem": "This is damn good coffee!",
+          "intent": "This is damn good coffee"
+        },
+        {
+          "id": "a3126a2b-e44e-45af-9285-d41788de6b17",
+          "exampleItem": "This is damn good coffee! Where did you buy it?",
+          "intent": "This is damn good coffee"
+        },
+        {
+          "id": "8f515c1e-5c31-41ed-a323-d8c493985ee0",
+          "exampleItem": "This is damn good coffee! I want another cup.",
+          "intent": "This is damn good coffee"
+        }
+      ]
+    },
+    {
+      "id": "que-diabos-e-isso-what-the-hell-7a5fc1c2-5e58-4659-a528-f9380e2d0112",
+      "intention": "What the hell",
+      "pattern": "What the hell",
+      "description": "Show surprise with an impatient tone that may sound rude.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "what the hell"
+      ],
+      "validationPatterns": [
+        "\\bWhat\\s+the\\s+hell\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "informal-language",
+        "language-chunk",
+        "ready-to-use"
+      ],
+      "related": [],
+      "structure": "What the hell",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "3f383488-6d7f-4fc9-a696-f6c4611d7df6",
+          "exampleItem": "What the hell?",
+          "intent": "What the hell"
+        },
+        {
+          "id": "b99c8e55-266b-4f7e-b951-ac94386b88b6",
+          "exampleItem": "What the hell? There's something in my shoe.",
+          "intent": "What the hell"
+        },
+        {
+          "id": "6b1bcf9e-6820-41f4-9250-4c4d65f930c2",
+          "exampleItem": "What the hell? I've never seen anything like it.",
+          "intent": "What the hell"
+        }
+      ]
+    },
+    {
+      "id": "vai-pro-inferno-go-to-hell-e9a48d1f-8ec1-4642-93ec-d8403c40d1d0",
+      "intention": "Go to hell",
+      "pattern": "Go to hell",
+      "description": "Tell someone to go away in a hostile way.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "go to hell"
+      ],
+      "validationPatterns": [
+        "\\bGo\\s+to\\s+hell\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "insults",
+        "language-chunk",
+        "ready-to-use",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "Go to hell",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "508f141c-2138-4161-b447-2692be684147",
+          "exampleItem": "Go to hell!",
+          "intent": "Go to hell"
+        },
+        {
+          "id": "662fb670-e52f-479a-96e7-8e6406de07df",
+          "exampleItem": "Go to hell! Leave me alone!",
+          "intent": "Go to hell"
+        },
+        {
+          "id": "f9898ec7-b166-4339-8a5a-3830f6ad39e3",
+          "exampleItem": "Go to hell! I'm sick of your lies.",
+          "intent": "Go to hell"
+        }
+      ]
+    },
+    {
+      "id": "seu-preguicoso-do-caramba-lazy-ass-2c6337b5-bf25-4922-8c78-c67d90843bdb",
+      "intention": "You lazy ass",
+      "pattern": "You lazy ass",
+      "description": "Criticize someone for making no effort. It may sound humiliating.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "you lazy ass"
+      ],
+      "validationPatterns": [
+        "\\bYou\\s+lazy\\s+ass\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "insults",
+        "language-chunk",
+        "ready-to-use",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "You lazy ass",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "9b8d0e05-50d5-4376-bd6d-570d9828de8c",
+          "exampleItem": "You lazy ass!",
+          "intent": "You lazy ass"
+        },
+        {
+          "id": "3a6ed569-432e-456e-b76d-2c28f3307c82",
+          "exampleItem": "You lazy ass! Get off that couch!",
+          "intent": "You lazy ass"
+        },
+        {
+          "id": "967d12a6-abe5-4ea1-a1e5-49214d443b73",
+          "exampleItem": "You lazy ass! Do your part!",
+          "intent": "You lazy ass"
+        }
+      ]
+    },
+    {
+      "id": "olha-so-o-espertinho-smartass-362893e6-9c1d-460e-9bf9-cc33b88168f7",
+      "intention": "What a smartass",
+      "pattern": "What a smartass",
+      "description": "Mock someone who makes provocative comments to sound clever.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "what a smartass"
+      ],
+      "validationPatterns": [
+        "\\bWhat\\s+a\\s+smartass\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "insults",
+        "language-chunk",
+        "ready-to-use",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "What a smartass",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "f0dc8ad8-bb1e-4e38-b964-d80e855096bc",
+          "exampleItem": "What a smartass!",
+          "intent": "What a smartass"
+        },
+        {
+          "id": "cda45e97-8afe-4bc8-92e1-291d6a00f7a6",
+          "exampleItem": "What a smartass! You've got an answer for everything, huh?",
+          "intent": "What a smartass"
+        },
+        {
+          "id": "c90b5119-412e-4793-af19-77b4f2cc20f7",
+          "exampleItem": "What a smartass! Let's see you solve this.",
+          "intent": "What a smartass"
+        }
+      ]
+    },
+    {
+      "id": "ela-e-muito-foda-badass-9b4d7124-7f30-4da3-b4d8-a4b0219e7a8d",
+      "intention": "She's a badass",
+      "pattern": "She's a badass",
+      "description": "Informally praise someone's courage or competence.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "she's a badass"
+      ],
+      "validationPatterns": [
+        "\\bShe's\\s+a\\s+badass\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "vulgar-language",
+        "language-chunk",
+        "ready-to-use",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "She's a badass",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "3076b018-3bd5-4350-8a52-7510584bb01e",
+          "exampleItem": "She's a badass!",
+          "intent": "She's a badass"
+        },
+        {
+          "id": "d11648f4-ca80-428e-8865-cd4a8ddeb846",
+          "exampleItem": "She's a badass! She took on the champion.",
+          "intent": "She's a badass"
+        },
+        {
+          "id": "4111d3c3-e3fe-48c2-8c81-3e7bbd0de982",
+          "exampleItem": "She's a badass! She fixed everything herself.",
+          "intent": "She's a badass"
+        }
+      ]
+    },
+    {
+      "id": "puxa-vida-fudge-dd5648d2-b584-4d58-9e32-b1f44bdf8d10",
+      "intention": "Fudge",
+      "pattern": "Fudge",
+      "description": "Replace a strong exclamation with a harmless word when making a mistake.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "fudge"
+      ],
+      "validationPatterns": [
+        "\\bFudge\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "minced-oath",
+        "language-chunk",
+        "ready-to-use"
+      ],
+      "related": [],
+      "structure": "Fudge",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "cc13cea5-2692-4f12-abe0-329fe3fd0bb5",
+          "exampleItem": "Fudge!",
+          "intent": "Fudge"
+        },
+        {
+          "id": "f8e47d7c-e130-4dc5-8f08-445e7b87089e",
+          "exampleItem": "Fudge! I spilled the juice.",
+          "intent": "Fudge"
+        },
+        {
+          "id": "08010867-af61-4c46-b3fd-3d67d3380324",
+          "exampleItem": "Fudge! I forgot the password again.",
+          "intent": "Fudge"
+        }
+      ]
+    },
+    {
+      "id": "que-saco-frick-89d4b333-fc76-4150-b767-e9189f1cd2f7",
+      "intention": "Frick",
+      "pattern": "Frick",
+      "description": "Express irritation with a softened version of a strong swear word.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "frick"
+      ],
+      "validationPatterns": [
+        "\\bFrick\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "minced-oath",
+        "language-chunk",
+        "ready-to-use"
+      ],
+      "related": [],
+      "structure": "Frick",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "cd0e0275-a9d9-42b2-87cd-cc3b65062b4c",
+          "exampleItem": "Frick!",
+          "intent": "Frick"
+        },
+        {
+          "id": "bc911d4d-47f5-442c-b8b9-621805785811",
+          "exampleItem": "Frick! The app froze.",
+          "intent": "Frick"
+        },
+        {
+          "id": "b7af4436-8a8b-4278-9acd-90d7aabc93d9",
+          "exampleItem": "Frick! Here comes the rain again.",
+          "intent": "Frick"
+        }
+      ]
+    },
+    {
+      "id": "voce-so-pode-estar-de-brincadeira-comigo-are-you-freaking-kidding-me-1bda6111-d513-4d8b-a538-42d41b842894",
+      "intention": "Are you freaking kidding me",
+      "pattern": "Are you freaking kidding me",
+      "description": "Intensify disbelief without using the original swear word. The tone can still be aggressive.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "are you freaking kidding me"
+      ],
+      "validationPatterns": [
+        "\\bAre\\s+you\\s+freaking\\s+kidding\\s+me\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "minced-oath",
+        "language-chunk",
+        "ready-to-use"
+      ],
+      "related": [],
+      "structure": "Are you freaking kidding me",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "2fde30b1-cdb0-4616-89e7-9fe2da2cff75",
+          "exampleItem": "Are you freaking kidding me?",
+          "intent": "Are you freaking kidding me"
+        },
+        {
+          "id": "25371a79-af4d-4200-b6f0-0cce1a0e5afa",
+          "exampleItem": "Are you freaking kidding me? Another meeting now?",
+          "intent": "Are you freaking kidding me"
+        },
+        {
+          "id": "d9ee1036-c670-4691-bf34-a5851114f18c",
+          "exampleItem": "Are you freaking kidding me? They're charging us again?",
+          "intent": "Are you freaking kidding me"
+        }
+      ]
+    },
+    {
+      "id": "ah-droga-oh-shoot-f27f71c7-b558-4303-b4b4-f1fd3f96442c",
+      "intention": "Oh, shoot",
+      "pattern": "Oh, shoot",
+      "description": "React to a small mistake with a softened interjection.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "oh, shoot"
+      ],
+      "validationPatterns": [
+        "\\bOh,\\s+shoot\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "minced-oath",
+        "language-chunk",
+        "ready-to-use"
+      ],
+      "related": [],
+      "structure": "Oh, shoot",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "10c4a5ed-6e5f-40e9-bb9e-9a04f4e98047",
+          "exampleItem": "Oh, shoot!",
+          "intent": "Oh, shoot"
+        },
+        {
+          "id": "f359bf80-ff1f-40ce-b2f6-2d8918067072",
+          "exampleItem": "Oh, shoot! I overslept.",
+          "intent": "Oh, shoot"
+        },
+        {
+          "id": "f3066f17-eda2-48e6-beb0-f4e52dd7b04e",
+          "exampleItem": "Oh, shoot! I sent the message without the attachment.",
+          "intent": "Oh, shoot"
+        }
+      ]
+    },
+    {
+      "id": "ai-caramba-sugar-c979ff5d-7af3-442b-9ae8-0cea699a4f67",
+      "intention": "Sugar",
+      "pattern": "Sugar",
+      "description": "Disguise a swear word when reacting to a setback. This use is less common in American English.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "sugar"
+      ],
+      "validationPatterns": [
+        "\\bSugar\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "minced-oath",
+        "language-chunk",
+        "ready-to-use"
+      ],
+      "related": [],
+      "structure": "Sugar",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "9e892470-8f6f-41d4-a916-13d3c91a7404",
+          "exampleItem": "Sugar!",
+          "intent": "Sugar"
+        },
+        {
+          "id": "d7015c53-6ac6-4ea1-a837-f120986dc46e",
+          "exampleItem": "Sugar! I stained my shirt.",
+          "intent": "Sugar"
+        },
+        {
+          "id": "87df4b51-5805-4eef-9727-08bcef154c1b",
+          "exampleItem": "Sugar! I let the cake burn.",
+          "intent": "Sugar"
+        }
+      ]
+    },
+    {
+      "id": "que-porcaria-crap-a428edc9-05c2-432b-b8f8-0b53364de050",
+      "intention": "Crap",
+      "pattern": "Crap",
+      "description": "Express displeasure with a term that can still sound rude.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "crap"
+      ],
+      "validationPatterns": [
+        "\\bCrap\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "informal-language",
+        "language-chunk",
+        "ready-to-use"
+      ],
+      "related": [],
+      "structure": "Crap",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "6e34c3fc-a735-4de1-994b-17b2adfacbd8",
+          "exampleItem": "Crap!",
+          "intent": "Crap"
+        },
+        {
+          "id": "b2005fb8-20f7-4aaa-b3e0-c0910e038ba9",
+          "exampleItem": "Crap! This arrived broken.",
+          "intent": "Crap"
+        },
+        {
+          "id": "4d4118df-8fbf-40bd-97d8-72024751b2af",
+          "exampleItem": "Crap! The screen went blank again.",
+          "intent": "Crap"
+        }
+      ]
+    },
+    {
+      "id": "poxa-darn-3adb75ce-6e0b-4565-8e41-13e5275986c6",
+      "intention": "Darn",
+      "pattern": "Darn",
+      "description": "Express disappointment without using a stronger exclamation.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "darn"
+      ],
+      "validationPatterns": [
+        "\\bDarn\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "minced-oath",
+        "language-chunk",
+        "ready-to-use"
+      ],
+      "related": [],
+      "structure": "Darn",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "c4b84cad-1c17-4b19-b3e4-6d82bcf6df10",
+          "exampleItem": "Darn!",
+          "intent": "Darn"
+        },
+        {
+          "id": "6532d783-9883-41ec-b1a1-e96a8ea7d2b8",
+          "exampleItem": "Darn! I wanted to go so badly.",
+          "intent": "Darn"
+        },
+        {
+          "id": "26f522c1-82bb-41bf-9c00-a646d85a27bc",
+          "exampleItem": "Darn! The tickets sold out.",
+          "intent": "Darn"
+        }
+      ]
+    },
+    {
+      "id": "mas-que-droga-dang-it-deffc69d-bdb5-45d3-9bba-1612f1614dd8",
+      "intention": "Dang it",
+      "pattern": "Dang it",
+      "description": "Show irritation with a milder exclamation.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "dang it"
+      ],
+      "validationPatterns": [
+        "\\bDang\\s+it\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "minced-oath",
+        "language-chunk",
+        "ready-to-use"
+      ],
+      "related": [],
+      "structure": "Dang it",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "98999046-f72f-499c-aa3d-26adc29c87ae",
+          "exampleItem": "Dang it!",
+          "intent": "Dang it"
+        },
+        {
+          "id": "3e6741f1-f8a3-4d51-bf61-9a1260ebcee7",
+          "exampleItem": "Dang it! I forgot to save.",
+          "intent": "Dang it"
+        },
+        {
+          "id": "68beaf77-052a-4ecd-91af-da49e94afc83",
+          "exampleItem": "Dang it! I lost by one point!",
+          "intent": "Dang it"
+        }
+      ]
+    },
+    {
+      "id": "que-raios-e-isso-what-the-heck-94db5ec1-1833-467c-9399-9e6e514dca69",
+      "intention": "What the heck",
+      "pattern": "What the heck",
+      "description": "Express surprise with a milder alternative to a harsh question.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "what the heck"
+      ],
+      "validationPatterns": [
+        "\\bWhat\\s+the\\s+heck\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "minced-oath",
+        "language-chunk",
+        "ready-to-use"
+      ],
+      "related": [],
+      "structure": "What the heck",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "bebe8e53-8f0a-48f3-8f97-9f6cc87a6f8e",
+          "exampleItem": "What the heck?",
+          "intent": "What the heck"
+        },
+        {
+          "id": "905e92ef-e763-45fe-8869-563a22db4efc",
+          "exampleItem": "What the heck? Where did that noise come from?",
+          "intent": "What the heck"
+        },
+        {
+          "id": "8ac57880-c90b-4054-ac02-8b60b31dd09d",
+          "exampleItem": "What the heck? Something is flashing over there.",
+          "intent": "What the heck"
+        }
+      ]
+    },
+    {
+      "id": "fazer-merda-fuck-up-05fe3242-3e5e-410c-a381-0eda56e26a86",
+      "intention": "fuck up",
+      "pattern": "fuck up",
+      "description": "Admit or anticipate a serious mistake in vulgar language.",
+      "category": "expressions",
+      "searchTerms": [
+        "fuck up"
+      ],
+      "validationPatterns": [
+        "\\bfuck\\s+up\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "vulgar-language",
+        "language-chunk",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "fuck up",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "9c2d15c7-b3db-4204-b4d0-d8628b2ba080",
+          "exampleItem": "I might fuck up if I rush.",
+          "intent": "fuck up"
+        },
+        {
+          "id": "91e74ea3-ce0c-4c7e-af89-df4c44552336",
+          "exampleItem": "I don't want to fuck up again.",
+          "intent": "fuck up"
+        },
+        {
+          "id": "ac22b924-c0e5-4471-9213-bcec7ff6b3c3",
+          "exampleItem": "I'm afraid I'll fuck up in the interview.",
+          "intent": "fuck up"
+        }
+      ]
+    },
+    {
+      "id": "que-diabos-what-the-hell-982c7f0e-a820-45a2-a170-c926531f14a5",
+      "intention": "What the hell",
+      "pattern": "What the hell",
+      "description": "Ask for an explanation with surprise or irritation.",
+      "category": "expressions",
+      "searchTerms": [
+        "what the hell"
+      ],
+      "validationPatterns": [
+        "\\bWhat\\s+the\\s+hell\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "informal-language",
+        "language-chunk"
+      ],
+      "related": [],
+      "structure": "What the hell",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "05a53aa1-b864-4026-b2da-0f327dcf5418",
+          "exampleItem": "What the hell are you doing?",
+          "intent": "What the hell"
+        },
+        {
+          "id": "0719ffb6-5b94-4600-bacb-090e1cd5e074",
+          "exampleItem": "What the hell happened here?",
+          "intent": "What the hell"
+        },
+        {
+          "id": "64e3d3df-d286-4f87-bbb8-1a2762f9327b",
+          "exampleItem": "What the hell did he mean?",
+          "intent": "What the hell"
+        }
+      ]
+    },
+    {
+      "id": "que-raios-what-the-heck-abf63683-10c7-42f2-a6e7-e8254e5ddacb",
+      "intention": "What the heck",
+      "pattern": "What the heck",
+      "description": "Ask a surprised question using a softened expression.",
+      "category": "expressions",
+      "searchTerms": [
+        "what the heck"
+      ],
+      "validationPatterns": [
+        "\\bWhat\\s+the\\s+heck\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "minced-oath",
+        "language-chunk"
+      ],
+      "related": [],
+      "structure": "What the heck",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "c98ad77e-7772-4fa2-927f-3a648605e868",
+          "exampleItem": "What the heck did you find in the drawer?",
+          "intent": "What the heck"
+        },
+        {
+          "id": "c401c5f3-735b-47a5-881a-027ed2a6a14f",
+          "exampleItem": "What the heck is happening outside?",
+          "intent": "What the heck"
+        },
+        {
+          "id": "fe1f1c33-d8a9-4cda-bc90-5dc603f83002",
+          "exampleItem": "What the heck are they waiting for?",
+          "intent": "What the heck"
+        }
+      ]
+    },
+    {
+      "id": "estou-cansado-pra-caralho-de-im-fucking-tired-of-54683d9c-2a06-4256-aea5-6b6e51115f91",
+      "intention": "I'm fucking tired of",
+      "pattern": "I'm fucking tired of",
+      "description": "Express extreme exhaustion or irritation at a recurring situation.",
+      "category": "expressions",
+      "searchTerms": [
+        "i'm fucking tired of"
+      ],
+      "validationPatterns": [
+        "\\bI'm\\s+fucking\\s+tired\\s+of\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "vulgar-language",
+        "language-chunk",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "I'm fucking tired of",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "07508391-4d02-40ab-82b1-a77c112919ba",
+          "exampleItem": "I'm fucking tired of waiting for an answer.",
+          "intent": "I'm fucking tired of"
+        },
+        {
+          "id": "cb71c19b-f4c8-48a6-b729-d798cfc61cf0",
+          "exampleItem": "I'm fucking tired of hearing that excuse.",
+          "intent": "I'm fucking tired of"
+        },
+        {
+          "id": "8106d00f-76da-45bb-b162-b57751dabd44",
+          "exampleItem": "I'm fucking tired of all this red tape.",
+          "intent": "I'm fucking tired of"
+        }
+      ]
+    },
+    {
+      "id": "para-de-reclamar-de-stop-bitching-about-75f19c6c-718e-4247-855e-863e745cdfad",
+      "intention": "Stop bitching about",
+      "pattern": "Stop bitching about",
+      "description": "Harshly reprimand someone who keeps complaining about something.",
+      "category": "expressions",
+      "searchTerms": [
+        "stop bitching about"
+      ],
+      "validationPatterns": [
+        "\\bStop\\s+bitching\\s+about\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "vulgar-language",
+        "language-chunk",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "Stop bitching about",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "9ca6d701-fa55-4a67-bbef-3aeb3ecf4b6e",
+          "exampleItem": "Stop bitching about everything.",
+          "intent": "Stop bitching about"
+        },
+        {
+          "id": "69f58459-6b09-4fa6-9fe6-da209ff68ed2",
+          "exampleItem": "Stop bitching about me behind my back.",
+          "intent": "Stop bitching about"
+        },
+        {
+          "id": "37580379-d80c-45c5-966e-9589c94e46f7",
+          "exampleItem": "Stop bitching about such little things.",
+          "intent": "Stop bitching about"
+        }
+      ]
+    },
+    {
+      "id": "nao-sou-obrigado-a-aguentar-dont-have-to-put-up-with-a379e3db-1e1a-4cb9-b4d6-10cce9de9c2f",
+      "intention": "I don't have to put up with",
+      "pattern": "I don't have to put up with",
+      "description": "Set a boundary against something unacceptable. This construction contains no swear words.",
+      "category": "expressions",
+      "searchTerms": [
+        "i don't have to put up with"
+      ],
+      "validationPatterns": [
+        "\\bI\\s+don't\\s+have\\s+to\\s+put\\s+up\\s+with\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "informal-language",
+        "language-chunk"
+      ],
+      "related": [],
+      "structure": "I don't have to put up with",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "c3ba3ca2-e508-4599-84d7-f15e2e5e3579",
+          "exampleItem": "I don't have to put up with this.",
+          "intent": "I don't have to put up with"
+        },
+        {
+          "id": "a5e4ad69-5fb3-469f-ad54-31741024df39",
+          "exampleItem": "I don't have to put up with your yelling.",
+          "intent": "I don't have to put up with"
+        },
+        {
+          "id": "77758948-ee99-459d-bc43-11c300d70ef1",
+          "exampleItem": "I don't have to put up with this kind of comment.",
+          "intent": "I don't have to put up with"
+        }
+      ]
+    },
+    {
+      "id": "que-merda-de-what-a-shitty-085596ec-a835-46b4-b519-b689a7baa39d",
+      "intention": "What a shitty",
+      "pattern": "What a shitty",
+      "description": "Evaluate something very negatively.",
+      "category": "expressions",
+      "searchTerms": [
+        "what a shitty"
+      ],
+      "validationPatterns": [
+        "\\bWhat\\s+a\\s+shitty\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "vulgar-language",
+        "language-chunk",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "What a shitty",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "4f754058-8a01-412e-b4ad-6b37b1b7b6db",
+          "exampleItem": "What a shitty day!",
+          "intent": "What a shitty"
+        },
+        {
+          "id": "981a0f15-0cc6-4915-923b-1e59ea2c8663",
+          "exampleItem": "What a shitty movie!",
+          "intent": "What a shitty"
+        },
+        {
+          "id": "a3ee5dff-dbf6-4159-a8c4-540fc1cee628",
+          "exampleItem": "What a shitty excuse!",
+          "intent": "What a shitty"
+        }
+      ]
+    },
+    {
+      "id": "que-porra-de-what-the-fuck-8689ca52-5408-45fc-8001-ab002b47cd79",
+      "intention": "What the fuck",
+      "pattern": "What the fuck",
+      "description": "Question something with explicit outrage.",
+      "category": "expressions",
+      "searchTerms": [
+        "what the fuck"
+      ],
+      "validationPatterns": [
+        "\\bWhat\\s+the\\s+fuck\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "vulgar-language",
+        "language-chunk",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "What the fuck",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "5bdad36b-5dd2-4e9b-80c4-0a2b355cdd4f",
+          "exampleItem": "What the fuck is that noise?",
+          "intent": "What the fuck"
+        },
+        {
+          "id": "c27ca2a4-de6c-4628-aeeb-f3f58a048101",
+          "exampleItem": "What the fuck is this place?",
+          "intent": "What the fuck"
+        },
+        {
+          "id": "a829c286-0ab9-42c5-b8d2-468e1de155ac",
+          "exampleItem": "What the fuck is this story about?",
+          "intent": "What the fuck"
+        }
+      ]
+    },
+    {
+      "id": "quem-diabos-who-the-hell-9dab7e51-d652-4dbe-a670-a7bfa5912724",
+      "intention": "Who the hell",
+      "pattern": "Who the hell",
+      "description": "Use an emphatic question to identify someone. It may sound hostile.",
+      "category": "expressions",
+      "searchTerms": [
+        "who the hell"
+      ],
+      "validationPatterns": [
+        "\\bWho\\s+the\\s+hell\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "informal-language",
+        "language-chunk"
+      ],
+      "related": [],
+      "structure": "Who the hell",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a451b5bd-7109-4a6f-94f3-44ab35f4fdf4",
+          "exampleItem": "Who the hell told you that?",
+          "intent": "Who the hell"
+        },
+        {
+          "id": "db6c4929-a8f0-4fdc-a35c-a1b90ec5bce9",
+          "exampleItem": "Who the hell left the door open?",
+          "intent": "Who the hell"
+        },
+        {
+          "id": "153639de-3c61-4a33-ac1e-4b208769a9cb",
+          "exampleItem": "Who the hell came up with that rule?",
+          "intent": "Who the hell"
+        }
+      ]
+    },
+    {
+      "id": "quem-caralhos-who-the-fuck-73c9d96d-92e1-4eee-9391-fa8ed70e909e",
+      "intention": "Who the fuck",
+      "pattern": "Who the fuck",
+      "description": "Use a very vulgar question to identify someone. It may sound hostile.",
+      "category": "expressions",
+      "searchTerms": [
+        "who the fuck"
+      ],
+      "validationPatterns": [
+        "\\bWho\\s+the\\s+fuck\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "vulgar-language",
+        "language-chunk",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "Who the fuck",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "2c8ad7bf-3794-46b3-930f-d8cfb7e7a891",
+          "exampleItem": "Who the fuck told you that?",
+          "intent": "Who the fuck"
+        },
+        {
+          "id": "5eaaf901-4bbe-4c1f-802a-a05b5f8285ec",
+          "exampleItem": "Who the fuck left the door open?",
+          "intent": "Who the fuck"
+        },
+        {
+          "id": "37ee57e6-3746-4718-bdf0-8bbf263a6ae1",
+          "exampleItem": "Who the fuck came up with that rule?",
+          "intent": "Who the fuck"
+        }
+      ]
+    },
+    {
+      "id": "onde-diabos-where-the-hell-f317ad50-afa7-4d17-8e90-fd1f7ea44bad",
+      "intention": "Where the hell",
+      "pattern": "Where the hell",
+      "description": "Use an emphatic question to locate something or someone. It may sound hostile.",
+      "category": "expressions",
+      "searchTerms": [
+        "where the hell"
+      ],
+      "validationPatterns": [
+        "\\bWhere\\s+the\\s+hell\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "informal-language",
+        "language-chunk"
+      ],
+      "related": [],
+      "structure": "Where the hell",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "c92a440b-0eab-42b2-ae96-b405be6b46f3",
+          "exampleItem": "Where the hell is my phone?",
+          "intent": "Where the hell"
+        },
+        {
+          "id": "61523f9e-d6e0-4080-801f-00497e4772be",
+          "exampleItem": "Where the hell have you been?",
+          "intent": "Where the hell"
+        },
+        {
+          "id": "09fc8aad-6df0-4cad-af5f-cfa1199e23cb",
+          "exampleItem": "Where the hell did I leave the keys?",
+          "intent": "Where the hell"
+        }
+      ]
+    },
+    {
+      "id": "onde-caralhos-where-the-fuck-7220d727-6e5e-4afa-bdff-402ddad4ef91",
+      "intention": "Where the fuck",
+      "pattern": "Where the fuck",
+      "description": "Use a very vulgar question to locate something or someone. It may sound hostile.",
+      "category": "expressions",
+      "searchTerms": [
+        "where the fuck"
+      ],
+      "validationPatterns": [
+        "\\bWhere\\s+the\\s+fuck\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "vulgar-language",
+        "language-chunk",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "Where the fuck",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "0bddf48c-5ab6-415e-95b0-54ff2572d86a",
+          "exampleItem": "Where the fuck is my phone?",
+          "intent": "Where the fuck"
+        },
+        {
+          "id": "2efe97e5-8efc-4fa7-8393-382ba7fa032f",
+          "exampleItem": "Where the fuck have you been?",
+          "intent": "Where the fuck"
+        },
+        {
+          "id": "14d6bb89-defe-4503-accb-6a019b64d62c",
+          "exampleItem": "Where the fuck did I leave the keys?",
+          "intent": "Where the fuck"
+        }
+      ]
+    },
+    {
+      "id": "por-que-diabos-why-the-hell-ade9851c-b628-4202-88e9-4a2f4c11e3c0",
+      "intention": "Why the hell",
+      "pattern": "Why the hell",
+      "description": "Use an emphatic question to ask about a reason. It may sound hostile.",
+      "category": "expressions",
+      "searchTerms": [
+        "why the hell"
+      ],
+      "validationPatterns": [
+        "\\bWhy\\s+the\\s+hell\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "informal-language",
+        "language-chunk"
+      ],
+      "related": [],
+      "structure": "Why the hell",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "91f859a4-cf30-438d-88bb-354e272753b0",
+          "exampleItem": "Why the hell did you do that?",
+          "intent": "Why the hell"
+        },
+        {
+          "id": "9f500ba8-c393-45c8-a092-27418a601205",
+          "exampleItem": "Why the hell didn't anyone tell me?",
+          "intent": "Why the hell"
+        },
+        {
+          "id": "9e7d549e-3877-4bff-901e-483198aa4a44",
+          "exampleItem": "Why the hell are we still here?",
+          "intent": "Why the hell"
+        }
+      ]
+    },
+    {
+      "id": "por-que-caralhos-why-the-fuck-f78ce099-4d36-436d-afdb-52b7c27f2ecb",
+      "intention": "Why the fuck",
+      "pattern": "Why the fuck",
+      "description": "Use a very vulgar question to ask about a reason. It may sound hostile.",
+      "category": "expressions",
+      "searchTerms": [
+        "why the fuck"
+      ],
+      "validationPatterns": [
+        "\\bWhy\\s+the\\s+fuck\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "vulgar-language",
+        "language-chunk",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "Why the fuck",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "535c7052-2467-4925-ada0-8d7be56e5c76",
+          "exampleItem": "Why the fuck did you do that?",
+          "intent": "Why the fuck"
+        },
+        {
+          "id": "55add486-3079-4205-bfa5-b28c5a5b6e0b",
+          "exampleItem": "Why the fuck didn't anyone tell me?",
+          "intent": "Why the fuck"
+        },
+        {
+          "id": "696b2316-f9bf-4632-8135-37e97f7f0eb5",
+          "exampleItem": "Why the fuck are we still here?",
+          "intent": "Why the fuck"
+        }
+      ]
+    },
+    {
+      "id": "como-diabos-how-the-hell-ed3c575b-810d-460b-a8f0-c2d01c793846",
+      "intention": "How the hell",
+      "pattern": "How the hell",
+      "description": "Use an emphatic question to understand how something was possible. It may sound hostile.",
+      "category": "expressions",
+      "searchTerms": [
+        "how the hell"
+      ],
+      "validationPatterns": [
+        "\\bHow\\s+the\\s+hell\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "informal-language",
+        "language-chunk"
+      ],
+      "related": [],
+      "structure": "How the hell",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "a1b695a5-197e-4e3e-a5d6-99c90b1a3739",
+          "exampleItem": "How the hell did you get in?",
+          "intent": "How the hell"
+        },
+        {
+          "id": "4b04f061-8d95-4f6b-9402-a5ef95f8a6f6",
+          "exampleItem": "How the hell did this happen?",
+          "intent": "How the hell"
+        },
+        {
+          "id": "72b0f241-4357-4c6a-bc26-a1ef501f94b1",
+          "exampleItem": "How the hell am I going to explain this?",
+          "intent": "How the hell"
+        }
+      ]
+    },
+    {
+      "id": "como-caralhos-how-the-fuck-66ee811c-e561-4c32-845a-0686b06ad9bf",
+      "intention": "How the fuck",
+      "pattern": "How the fuck",
+      "description": "Use a very vulgar question to understand how something was possible. It may sound hostile.",
+      "category": "expressions",
+      "searchTerms": [
+        "how the fuck"
+      ],
+      "validationPatterns": [
+        "\\bHow\\s+the\\s+fuck\\b"
+      ],
+      "tags": [
+        "spoken-english",
+        "vulgar-language",
+        "language-chunk",
+        "swear-words"
+      ],
+      "related": [],
+      "structure": "How the fuck",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "c2bdbeb5-8339-40f5-96b5-6ad64f631083",
+          "exampleItem": "How the fuck did you get in?",
+          "intent": "How the fuck"
+        },
+        {
+          "id": "0f634cfb-3ce8-42ca-86d4-e796e2be0c33",
+          "exampleItem": "How the fuck did this happen?",
+          "intent": "How the fuck"
+        },
+        {
+          "id": "dcd24ee6-aa33-4f92-a1d3-67f2b0b80798",
+          "exampleItem": "How the fuck am I going to explain this?",
+          "intent": "How the fuck"
         }
       ]
     }
