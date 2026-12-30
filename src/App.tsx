@@ -64,6 +64,8 @@ import { favoriteStudyItems } from "./utils/favoriteStudyItems";
 
 type TrainingMode = "basic" | "advanced" | "review" | null;
 
+const INTENTION_PAGE_SIZE = 100;
+
 function App() {
   // Load maintenance policy before mounting the application, so locked sessions
   // never mount study modules, navigation, background study effects or dialogs.
@@ -470,6 +472,20 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
   ]);
 
 
+  // Only paginate the cards. Search and collection export use the complete result.
+  const [expandedResults, setExpandedResults] = useState<{
+    items: MentalIntention[];
+    limit: number;
+  } | null>(null);
+  const visibleLimit = expandedResults?.items === filteredItems
+    ? expandedResults.limit
+    : INTENTION_PAGE_SIZE;
+  const visibleItems = useMemo(
+    () => filteredItems.slice(0, visibleLimit),
+    [filteredItems, visibleLimit]
+  );
+  const nextBatchSize = Math.min(INTENTION_PAGE_SIZE, filteredItems.length - visibleItems.length);
+
   useEffect(() => { setCollectionCopyStatus("idle"); }, [filteredItems, language]);
   async function retry() {
     const version = ++requestVersion.current;
@@ -593,13 +609,13 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
             } else {
               setFilterScrollRequest(0);
             }
-            if (view === "recording-studio" || view === "first-steps" || view === "video-studio" || view === "settings" || view === "shadowing" || view === "youtube-shadowing" || view === "youtube-listening" || view === "small-talk" || view === "brain-learning" || view === "would-you-rather" || view === "favorite-chunks" || view === "study-dashboard" || view === "extra-activities" || view === "donation") {
+            if (view === "free-writing" || view === "recording-studio" || view === "first-steps" || view === "video-studio" || view === "settings" || view === "shadowing" || view === "youtube-shadowing" || view === "youtube-listening" || view === "small-talk" || view === "brain-learning" || view === "would-you-rather" || view === "favorite-chunks" || view === "study-dashboard" || view === "extra-activities" || view === "donation") {
               closeTraining();
               setSelected(null);
               window.speechSynthesis?.cancel();
             }
             commitView(view);
-            if (view === "donation" || view === "recording-studio") window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+            if (view === "free-writing" || view === "donation" || view === "recording-studio") window.scrollTo({ top: 0, left: 0, behavior: "instant" });
           };
           if (view === "settings" || view === "study-dashboard") navigate();
           else requestStudyNavigation(navigate);
@@ -719,8 +735,10 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
             <section ref={resultsRef} className="results-header hashmap-results-header">
               <div>
                 <p className="eyebrow">{t("app.results")}</p>
-                <h2>
-                  {t("hashmap.results", { count: filteredItems.length })}
+                <h2 aria-live="polite" aria-atomic="true">
+                  {filteredItems.length > INTENTION_PAGE_SIZE
+                    ? t("hashmap.showingResults", { shown: visibleItems.length, count: filteredItems.length })
+                    : t("hashmap.results", { count: filteredItems.length })}
                 </h2>
               </div>
 
@@ -757,7 +775,7 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
             </section>
 
                 <IntentionList
-                  items={filteredItems}
+                  items={visibleItems}
                   filters={{ englishLevelSearch, categorySearch, selectedTags,
                     onLevelToggle: level => setEnglishLevelSearch(current => normalizeText(current) === normalizeText(level) ? "" : level),
                     onCategoryToggle: category => setCategorySearch(current => normalizeText(current) === normalizeText(category) ? "" : category),
@@ -770,6 +788,20 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
                   language={language}
                   onSelect={setSelected}
                 />
+                {nextBatchSize > 0 && (
+                  <div style={{ display: "flex", justifyContent: "center", marginBlock: "1.5rem" }}>
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => setExpandedResults({
+                        items: filteredItems,
+                        limit: visibleItems.length + nextBatchSize
+                      })}
+                    >
+                      {t("hashmap.showMoreResults", { count: nextBatchSize })}
+                    </button>
+                  </div>
+                )}
               </>
             )}
 
@@ -838,6 +870,16 @@ function BejApp({ maintenanceConfig }: { maintenanceConfig: MaintenanceConfig })
                   onSelectIntention={setSelected}
                 />
               )}
+            {!loading && data && currentView === "free-writing" && !trainingMode && (
+              <BasicTraining
+                key={`${sourceLanguage}-${language}`}
+                catalog={data.mentalMap}
+                onStudyState={reportStudy}
+                sourceLanguage={sourceLanguage}
+                language={language}
+                onBack={() => setCurrentView("hashmap")}
+              />
+            )}
             {!loading &&
               data &&
               trainingMode === "basic" &&

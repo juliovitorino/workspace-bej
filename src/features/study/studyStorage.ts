@@ -454,6 +454,13 @@ export function readStudyStore(storage: StorageLike = localStorage, module?: Stu
     throw new StudyError("storage");
   }
 }
+// Free writing shares the Basic Training timer and its checkpoint slot.
+// The extra-activities slot is reserved for a manually controlled draft.
+export function historySession(item: StudySession): StudySession {
+  return item.module === "basic-training" && item.category === "writing"
+    ? { ...item, module: "extra-activities" } : item;
+}
+
 // Confirmed checkpoints are visible progress, but remain separate from completed
 // history and backups. Never estimate wall time for internal activity here.
 export function readStudyCheckpoints(storage: StorageLike = localStorage): StudySession[] {
@@ -466,7 +473,7 @@ export function readStudyCheckpoints(storage: StorageLike = localStorage): Study
       if (raw === null) continue;
       const item = session(raw);
       if (item.module !== module) return invalid();
-      if (item.activeSeconds > 0) checkpoints.push(item);
+      if (item.activeSeconds > 0) checkpoints.push(historySession(item));
     }
     const extra = readExtraActivity(storage, excluded);
     if (extra && extra.accumulatedMs >= 1000) {
@@ -518,8 +525,8 @@ export async function reconcileOrphanedCheckpoints(): Promise<{ sessions: number
         return;
       }
       await updateStudyStore(store => {
-        const checkpoint = store.activeSession;
-        if (!checkpoint) return store;
+        if (!store.activeSession) return store;
+        const checkpoint = historySession(store.activeSession);
         const existing = store.studyData.sessions.find(item => item.id === checkpoint.id);
         if (existing && JSON.stringify(existing) !== JSON.stringify(checkpoint))
           throw new StudyError("conflict");

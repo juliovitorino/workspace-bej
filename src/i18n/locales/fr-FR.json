@@ -777,6 +777,8 @@
     "yourBrowserDoesNotSupportSpeechPlayback": "Votre navigateur ne prend pas en charge la lecture vocale."
   },
   "hashmap": {
+    "showingResults": "{{shown}} intentions affichées sur {{count}}",
+    "showMoreResults": "Afficher {{count}} de plus",
     "filterByLevel": "Filtrer par niveau {{level}}",
     "filterByCategory": "Filtrer par catégorie {{category}}",
     "filterByTag": "Filtrer par étiquette {{tag}}",

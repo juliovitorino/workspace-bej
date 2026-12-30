@@ -3,12 +3,12 @@ import { cancelNeuralExampleAudio } from "./neuralExampleAudio";
 
 // Preserve existing player handlers and UI. Only real synthesis lifecycle events
 // prove playback; queuing an utterance or clicking Play does not prove speech.
-const tracked = new Map<SpeechSynthesisUtterance, string>();
+const tracked = new Map<SpeechSynthesisUtterance, { token: string; onCancelled?: () => void }>();
 let sequence = 0;
-export function speakStudyAudio(utterance: SpeechSynthesisUtterance, neuralFallback = false) {
+export function speakStudyAudio(utterance: SpeechSynthesisUtterance, neuralFallback = false, onCancelled?: () => void) {
   if (!neuralFallback) cancelStudyAudio();
   const token = `speech-${++sequence}`;
-  tracked.set(utterance, token);
+  tracked.set(utterance, { token, onCancelled });
   const start = utterance.onstart, pause = utterance.onpause, resume = utterance.onresume;
   const end = utterance.onend, error = utterance.onerror;
   const stop = () => {
@@ -31,7 +31,10 @@ export function speakStudyAudio(utterance: SpeechSynthesisUtterance, neuralFallb
 }
 export function cancelStudyAudio() {
   cancelNeuralExampleAudio();
-  const tokens = [...tracked.values()]; tracked.clear();
-  for (const token of tokens) studyTracker.media(token, false);
+  const entries = [...tracked.values()]; tracked.clear();
+  for (const { token, onCancelled } of entries) {
+    studyTracker.media(token, false);
+    onCancelled?.();
+  }
   window.speechSynthesis?.cancel();
 }

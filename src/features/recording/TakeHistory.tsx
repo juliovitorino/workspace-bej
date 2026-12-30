@@ -1,3 +1,4 @@
+import {missingPrerequisite} from "./scriptWorkflow";
 import {openRecordingStore} from "./recordingStore";
 import {recordingId,changedClocks,dateFields} from "./recordingSync";
 import {listScripts} from "./library";
@@ -97,7 +98,8 @@ export async function markEdited(id:string,editedAt:number,project:string){
   }
 }
 
-function Publication({entry,scheduled,revision}:{entry:Entry;scheduled?:string;revision?:number}){
+function Publication({entry,script}:{entry:Entry;script?:Script}){
+  const {scheduled,revision}=script??{};
   const [dates,setDates]=useState(entry.dates);
   const saved=useRef(entry.dates);
   const [status,setStatus]=useState("");
@@ -107,6 +109,14 @@ function Publication({entry,scheduled,revision}:{entry:Entry;scheduled?:string;r
     e.preventDefault();
     setSaving(true);
     try{
+      const publishing=(["youtube","instagram","tiktok"] as const).some(key=>dates[key] && dates[key]!==saved.current[key]);
+      if (script && publishing) {
+        const [scripts,takes]=await Promise.all([listScripts(),listTakes()]);
+        const current=scripts.find(item=>item.id===script.id);
+        if (!current) throw Error("Roteiro indisponível");
+        const missing=missingPrerequisite("Y",current,takes.filter(t=>belongsTo(t,current)));
+        if (missing) {setStatus("Etapa obrigatória pendente: "+missing+".");return;}
+      }
       await historyTransaction<void>(true,(store,done)=>{
         const req=store.get(entry.id);
         req.onsuccess=()=>{
@@ -200,7 +210,7 @@ export function TakeHistory({script,scripts,close}:{script:Script|null;scripts:S
     {entries.map(entry=>{
       const linked=script??scripts.find(item=>item.id===entry.scriptId&&belongsTo(entry,item))
         ??scripts.find(item=>belongsTo(entry,item));
-      return <Publication key={entry.id} entry={entry} revision={linked?.revision} scheduled={linked?.scheduled}/>;
+      return <Publication key={entry.id} entry={entry} script={linked}/>;
     })}
   </dialog>;
 }
