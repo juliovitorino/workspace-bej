@@ -6,7 +6,7 @@
     "language": "en-US",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1490,
+    "totalIntentions": 1491,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -89386,6 +89386,71 @@
           "id": "fddb625f-f3a4-4cf5-8089-b72a78397ee5",
           "exampleItem": "You knucklehead! You were looking for the glasses that were already on your head.",
           "intent": "You knucklehead"
+        }
+      ]
+    },
+    {
+      "id": "de-longe-by-far-fc7daddc-39d8-46aa-b7a9-c2a7c933f7d5",
+      "intention": "By far / By a wide margin",
+      "pattern": "by far + superlative / superlative + by far / by far (short response)",
+      "description": "Emphasize that someone or something surpasses the others by a considerable margin, for better or worse. In American English, ?by far? mainly intensifies superlatives such as the best, the worst, the most experienced, and the least expensive. It may appear between commas as an emphatic comment, directly before a superlative, or at the end for emphasis. In short replies, ?This one, by far!? expresses a clear preference. Do not confuse this with physical distance, expressed by ?from afar? or ?from a distance.? With ordinary comparatives, ?much better? or ?a lot better? generally sounds more natural than ?by far better?; prefer ?by far the best? when comparing one option with an entire group.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "by far",
+        "by a wide margin",
+        "by far the best",
+        "by far the worst",
+        "by far the most",
+        "by far the least",
+        "the best by far"
+      ],
+      "validationPatterns": [
+        "\\bby\\s+far\\b"
+      ],
+      "tags": [
+        "language-chunk",
+        "spoken-english",
+        "emphasis",
+        "comparison",
+        "superlative",
+        "preference"
+      ],
+      "related": [
+        "muito-bem-comparativo-much-a-lot"
+      ],
+      "structure": "By far + the + superlative (by far the best, by far the most useful); or the + superlative + by far (the best trip of my life, by far). It can also be inserted parenthetically: It is, by far, the best option. Standalone reply: This one, by far! With ordinary comparatives, prefer much / a lot + comparative (much better, a lot more experienced). By far can also reinforce a comparative, especially in constructions such as the better option by far, but is more characteristic of superlatives.",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "e3bda937-7c90-4f79-be71-cf646e96723b",
+          "exampleItem": "This is, by far, the best.",
+          "intent": "by far"
+        },
+        {
+          "id": "065e4481-bb45-4b69-bb32-e7578c48b90b",
+          "exampleItem": "This is, by far, the hardest part of the project.",
+          "intent": "by far"
+        },
+        {
+          "id": "f3a08d52-2571-4429-a2e5-e67d8dece083",
+          "exampleItem": "That was the best trip of my life, by far.",
+          "intent": "by far"
+        },
+        {
+          "id": "206036db-4e0e-4b90-9937-5ada802ed117",
+          "exampleItem": "Friday is, by far, the worst day to drive.",
+          "intent": "by far"
+        },
+        {
+          "id": "e652d788-78db-4bb0-a065-b915a7baac25",
+          "exampleItem": "She is, by far, the most experienced candidate.",
+          "intent": "by far"
+        },
+        {
+          "id": "31bf89d3-184f-459e-9e0d-2efc75d00ca8",
+          "exampleItem": "This one, by far!",
+          "intent": "by far"
         }
       ]
     }
