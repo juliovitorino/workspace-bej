@@ -6,7 +6,7 @@
     "language": "es-ES",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1490,
+    "totalIntentions": 1491,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -65558,6 +65558,82 @@
         "(?<![\\p{L}\\p{N}_])so\\s+zoquete(?![\\p{L}\\p{N}_])",
         "(?<![\\p{L}\\p{N}_])dos\\s+bobos(?![\\p{L}\\p{N}_])",
         "(?<![\\p{L}\\p{N}_])tontorrón(?![\\p{L}\\p{N}_])"
+      ]
+    },
+    {
+      "id": "de-longe-by-far-fc7daddc-39d8-46aa-b7a9-c2a7c933f7d5",
+      "intention": "Con diferencia / Con amplia ventaja (énfasis en la comparación)",
+      "pattern": "con diferencia + superlativo / superlativo + con diferencia / con diferencia (respuesta breve)",
+      "description": "Expresa que algo o alguien supera a los demás por un margen considerable, para bien o para mal. En inglés americano, «by far» intensifica principalmente los superlativos, como the best, the worst, the most experienced y the least expensive. Puede aparecer entre comas como comentario enfático, antes del superlativo sin comas o al final como remate. En respuestas breves, «This one, by far!» indica una preferencia clara. No debe confundirse con el sentido físico de distancia (from afar, from a distance). Con comparativos comunes, much better o a lot better suelen sonar más naturales que by far better; es preferible by far the best cuando se expresa superioridad respecto a todo un grupo.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "con diferencia",
+        "con amplia ventaja",
+        "con gran ventaja",
+        "de largo",
+        "con diferencia el mejor",
+        "con diferencia el peor",
+        "con diferencia el más",
+        "con diferencia la más",
+        "by far",
+        "by far the best",
+        "by far the worst",
+        "by far the most",
+        "by far the least",
+        "the best by far"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])con\\s+diferencia\\s*,?\\s+(?:(?:el|la|los|las|un|una|unos|unas)\\s+)?(?:[\\p{L}\\p{N}_-]+\\s+){0,4}(?:mejor(?:es)?|peor(?:es)?|mayor(?:es)?|menor(?:es)?|más|menos)(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])(?:mejor(?:es)?|peor(?:es)?|mayor(?:es)?|menor(?:es)?|más|menos)(?:\\s+[\\p{L}\\p{N}_-]+){0,12}\\s*,?\\s+con\\s+diferencia(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])(?:este|esta|estos|estas|ese|esa|esos|esas|aquel|aquella|aquellos|aquellas|eso)(?:\\s+(?:de\\s+)?(?:aquí|ahí|allí))?\\s*,\\s+con\\s+diferencia(?![\\p{L}\\p{N}_])",
+        "^\\s*con\\s+diferencia\\s*[.!?]*\\s*$",
+        "(?<![\\p{L}\\p{N}_])con\\s+(?:amplia|gran)\\s+ventaja(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "bloque-de-lenguaje",
+        "inglés-hablado",
+        "énfasis",
+        "comparación",
+        "superlativo",
+        "preferencia"
+      ],
+      "related": [
+        "muito-bem-comparativo-much-a-lot"
+      ],
+      "structure": "En inglés: by far + the + superlativo (by far the best, by far the most useful); o the + superlativo + by far (the best trip of my life, by far). También puede intercalarse: It is, by far, the best option. En respuestas independientes: This one, by far! Con comparativos comunes, es preferible much / a lot + comparativo (much better, a lot more experienced). By far también puede reforzar un comparativo, especialmente en construcciones como the better option by far, pero es más característico con superlativos.",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "e3bda937-7c90-4f79-be71-cf646e96723b",
+          "exampleItem": "Este es, con diferencia, el mejor.",
+          "intent": "con diferencia"
+        },
+        {
+          "id": "065e4481-bb45-4b69-bb32-e7578c48b90b",
+          "exampleItem": "Esta es, con diferencia, la parte más difícil del proyecto.",
+          "intent": "con diferencia"
+        },
+        {
+          "id": "f3a08d52-2571-4429-a2e5-e67d8dece083",
+          "exampleItem": "Aquel fue el mejor viaje de mi vida, con diferencia.",
+          "intent": "con diferencia"
+        },
+        {
+          "id": "206036db-4e0e-4b90-9937-5ada802ed117",
+          "exampleItem": "El viernes es, con diferencia, el peor día para conducir.",
+          "intent": "con diferencia"
+        },
+        {
+          "id": "e652d788-78db-4bb0-a065-b915a7baac25",
+          "exampleItem": "Ella es, con diferencia, la candidata más experimentada.",
+          "intent": "con diferencia"
+        },
+        {
+          "id": "31bf89d3-184f-459e-9e0d-2efc75d00ca8",
+          "exampleItem": "¡Este de aquí, con diferencia!",
+          "intent": "con diferencia"
+        }
       ]
     }
   ]
