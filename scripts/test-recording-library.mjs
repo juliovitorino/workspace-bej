@@ -100,10 +100,10 @@ test("manual A upload approval preserves exact date and time in JSON",()=>{
  assert.equal(validScript({...script,approvedAt}),true);
 });
 
-test("Y I T publication timestamps survive export and reject invalid values",()=>{
- const published={...script,youtubePublishedAt:1797876000000,instagramPublishedAt:1797876300000,tiktokPublishedAt:1797876600000};
+test("Y I T F publication timestamps survive export and reject invalid values",()=>{
+ const published={...script,youtubePublishedAt:1797876000000,instagramPublishedAt:1797876300000,tiktokPublishedAt:1797876600000,facebookPublishedAt:1797876900123};
  assert.deepEqual(parseScripts("publicacoes.json",serialize([published])),[published]);
- for(const key of ["youtubePublishedAt","instagramPublishedAt","tiktokPublishedAt"]){
+ for(const key of ["youtubePublishedAt","instagramPublishedAt","tiktokPublishedAt","facebookPublishedAt"]){
   assert.equal(validScript({...published,[key]:"2026-12-21"}),false);
   assert.equal(validScript({...published,[key]:-1}),false);
  }
@@ -160,7 +160,7 @@ test("Would You Rather keeps both options independent and reads the unmodified q
   assert.throws(()=>practiceScript({...input,option:"A",text:" "}));
 });
 
-import {order, linkedMilestones, editConflict, missingPrerequisite, matchesStages} from "../src/features/recording/scriptWorkflow.ts";
+import {order, linkedMilestones, editConflict, missingPrerequisite, matchesStages, hasPublication, isManualStage, manualMilestonePatch, publicationStages} from "../src/features/recording/scriptWorkflow.ts";
 
 const today="2026-12-26";
 const draft={id:4,created:123,updated:456,title:"Ensaio",wpm:130,text:""};
@@ -168,7 +168,7 @@ const written={...draft,text:"Let's get started."};
 const planned={...written,scheduled:"2027-01-02"};
 
 test("C → R → P and removal of the planned date before recording",()=>{
-  assert.deepEqual(order,["C","R","P","G","E","A","Y","I","T"]);
+  assert.deepEqual(order,["C","R","P","G","E","A","Y","I","T","F"]);
   for(const [row,stage] of [[draft,"C"],[written,"R"],[planned,"P"]]){
     const marks=linkedMilestones(row,[],today);
     assert(matchesStages(marks,[stage]));
@@ -184,9 +184,9 @@ test("Recording, editing, approval and publication enforce their prerequisites",
   const recorded={...planned,manualRecordedAt:1};
   const edited={...recorded,manualEditedAt:2};
   const approved={...edited,approvedAt:3};
-  for(const [code,row,expected] of [["P",draft,"R"],["G",written,"P"],["E",planned,"G"],["A",recorded,"E"],["Y",edited,"A"],["I",edited,"A"],["T",edited,"A"]])
+  for(const [code,row,expected] of [["P",draft,"R"],["G",written,"P"],["E",planned,"G"],["A",recorded,"E"],["Y",edited,"A"],["I",edited,"A"],["T",edited,"A"],["F",edited,"A"]])
     assert.equal(missingPrerequisite(code,row,[])[0],expected);
-  for(const code of ["G","E","A","Y","I","T"])assert.equal(missingPrerequisite(code,approved,[]),undefined);
+  for(const code of ["G","E","A","Y","I","T","F"])assert.equal(missingPrerequisite(code,approved,[]),undefined);
   assert.equal(missingPrerequisite("A",planned,[{started:1,editedAt:2}]),undefined);
   assert(editConflict(recorded,written,[],today));
   assert(editConflict(planned,written,[{started:1}],today));
@@ -252,4 +252,116 @@ test("Todos permits extra badges without relaxing required ones",()=>{
   assert.deepEqual(filter("CP",false),["CP"]);
   assert.deepEqual(filter("CRP",false),["CRP"]);
   assert.deepEqual(filter("CRPGEAY",false),[]);
+});
+
+test("F is a separate publication shortcut, with every prerequisite enforced",()=>{
+  const recorded={...planned,manualRecordedAt:1};
+  const edited={...recorded,manualEditedAt:2};
+  const approved={...edited,approvedAt:3};
+  for(const [row,required] of [[draft,"R"],[{...written,reviewedAt:null},"R"],[written,"P"],[planned,"G"],[recorded,"E"],[edited,"A"]]){
+    assert.equal(missingPrerequisite("F",row,[])[0],required);
+  }
+  assert.equal(missingPrerequisite("F",approved,[]),undefined);
+  assert.deepEqual(publicationStages,["Y","I","T","F"]);
+  assert.equal(isManualStage("F"),true);
+  for(const key of ["C","P","X","Enter"])assert.equal(isManualStage(key),false);
+  const now=1798658400123;
+  for(const [code,field] of [["R","reviewedAt"],["G","manualRecordedAt"],["E","manualEditedAt"],["A","approvedAt"],
+    ["Y","youtubePublishedAt"],["I","instagramPublishedAt"],["T","tiktokPublishedAt"],["F","facebookPublishedAt"]])
+    assert.deepEqual(manualMilestonePatch(code,now),{[field]:now});
+  const facebook={...approved,...manualMilestonePatch("F",now)};
+  const marks=linkedMilestones(facebook,[],today);
+  assert.equal(marks.F,new Date(now).toLocaleString("pt-BR"));
+  assert.deepEqual(Object.keys(marks),["C","R","P","G","E","A","F"]);
+  assert.equal(hasPublication(marks),true);
+  assert.equal(hasPublication(linkedMilestones(approved,[],today)),false);
+  assert.equal(missingPrerequisite("Y",facebook,[]),undefined);
+  for(const change of [{scheduled:"2027-03-12"},{scheduled:undefined},{approvedAt:undefined},{text:""}])
+    assert.ok(editConflict(facebook,{...facebook,...change},[],today));
+  assert.equal(editConflict(facebook,{...facebook,title:"Novo título"},[],today),undefined);
+  assert.ok(matchesStages(marks,["F"]));
+  assert.ok(matchesStages(marks,["C","R","P","G","E","A","F"],false));
+  assert.equal(matchesStages(marks,["C","R","P","G","E","A"],false),false);
+  assert.equal(matchesStages(marks,["Y","F"]),false);
+  const all=linkedMilestones({...facebook,youtubePublishedAt:now+1,instagramPublishedAt:now+2,tiktokPublishedAt:now+3},[],today);
+  assert.ok(matchesStages(all,["Y","I","T","F"]));
+  assert.ok(matchesStages(all,order,false));
+});
+
+import {changedClocks,emptyRecording,mergeRecording,scriptFields,validateRecording} from "../src/features/recording/recordingSync.ts";
+
+test("Facebook timestamp survives sync validation and merges independently from other platforms and edits",()=>{
+  const original={uid:"43000c5c-4017-48ab-981f-c22ecbc9fd85",title:"Pílula",text:"Hello",wpm:130,created:10,updated:10,clocks:{}};
+  const base={...emptyRecording(),scripts:[original]};
+  const facebookPublishedAt=1798658400123;
+  const facebook={...original,facebookPublishedAt,updated:facebookPublishedAt,
+    clocks:changedClocks(original,{...original,facebookPublishedAt},scriptFields,{},facebookPublishedAt)};
+  const remote={...original,title:"Roteiro atualizado",youtubePublishedAt:facebookPublishedAt+1,updated:facebookPublishedAt+1,
+    clocks:{title:facebookPublishedAt+1,youtubePublishedAt:facebookPublishedAt+1}};
+  const a={...base,scripts:[facebook]};
+  const b={...base,scripts:[remote]};
+  assert.deepEqual(facebook.clocks,{facebookPublishedAt});
+  assert.equal(validateRecording(a).scripts[0].facebookPublishedAt,facebookPublishedAt);
+  assert.equal(validateRecording(base).scripts[0].facebookPublishedAt,undefined);
+  assert.throws(()=>validateRecording({...base,scripts:[{...facebook,facebookPublishedAt:"2026-12-30"}]}));
+  assert.throws(()=>validateRecording({...base,scripts:[{...facebook,clocks:{facebookPublishedAt:-1}}]}));
+  const merged=mergeRecording(a,b);
+  assert.deepEqual(merged,mergeRecording(b,a));
+  assert.deepEqual(merged,mergeRecording(merged,merged));
+  assert.equal(merged.scripts[0].title,remote.title);
+  assert.equal(merged.scripts[0].facebookPublishedAt,facebookPublishedAt);
+  assert.equal(merged.scripts[0].youtubePublishedAt,remote.youtubePublishedAt);
+  assert.equal(merged.scripts[0].clocks.facebookPublishedAt,facebookPublishedAt);
+  assert.equal(mergeRecording(merged,base).scripts[0].facebookPublishedAt,facebookPublishedAt);
+  assert.deepEqual(validateRecording(JSON.parse(JSON.stringify(merged))),merged);
+});
+
+import {trackingRows} from "../src/features/recording/scriptTracking.ts";
+
+test("expanded tracking shows all stages in workflow order, with the same recorded dates as the badges",()=>{
+  const row={...planned,created:1798650000123,reviewedAt:1798650100123};
+  const marks=linkedMilestones(row,[],today);
+  const track=trackingRows(marks);
+  assert.deepEqual(track.map(x=>x.code),order);
+  assert.deepEqual(track.filter(x=>x.status==="completed").map(x=>x.code),["C","R","P"]);
+  assert.equal(track.find(x=>x.code==="C").detail,new Date(row.created).toLocaleString("pt-BR"));
+  assert.equal(track.find(x=>x.code==="R").detail,new Date(row.reviewedAt).toLocaleString("pt-BR"));
+  assert.equal(track.find(x=>x.code==="P").detail,"02/01/2027");
+  assert.equal(track.find(x=>x.code==="F").label,"Facebook");
+  for(const step of track.slice(3)) {
+    assert.equal(step.status,"pending");
+    assert.equal(step.detail,"Pendente");
+  }
+});
+
+test("expanded tracking preserves exact manual times, legacy take dates and independent Facebook publication",()=>{
+  const recordedAt=1798650200123;
+  const editedAt=1798650300123;
+  const facebookPublishedAt=1798650400123;
+  const row={...planned,manualRecordedAt:recordedAt,manualEditedAt:editedAt,approvedAt:editedAt+1000,facebookPublishedAt};
+  const marks=linkedMilestones(row,[{started:recordedAt-1000,editedAt:editedAt-1000,dates:{youtube:"2026-12-20",instagram:"2027-01-01"}}],today);
+  const steps=Object.fromEntries(trackingRows(marks).map(x=>[x.code,x]));
+  for(const [code,time] of [["G",recordedAt],["E",editedAt],["A",row.approvedAt],["F",facebookPublishedAt]]) {
+    assert.equal(steps[code].status,"completed");
+    assert.equal(steps[code].detail,new Date(time).toLocaleString("pt-BR"));
+  }
+  assert.deepEqual([steps.Y.status,steps.Y.detail],["completed","20/12/2026"]);
+  assert.equal(steps.I.status,"pending"); // A future take date is not a completed publication.
+  assert.equal(steps.T.status,"pending");
+});
+
+test("expanded tracking distinguishes legacy completion without a date from pending and unavailable history",()=>{
+  const legacy=linkedMilestones({...written,created:undefined},[],today);
+  for(const status of ["loading","unavailable","ready"]){
+    const steps=Object.fromEntries(trackingRows({...legacy,F:"30/12/2026, 12:00:00"},status).map(x=>[x.code,x]));
+    for(const code of ["C","R"]) {
+      assert.deepEqual([steps[code].status,steps[code].detail],["completed","Data não registrada"]);
+    }
+    for(const code of ["P","A"])assert.equal(steps[code].status,"pending");
+    assert.deepEqual([steps.F.status,steps.F.detail],["completed","30/12/2026, 12:00:00"]);
+    for(const code of ["G","E","Y","I","T"]){
+      assert.equal(steps[code].status,status==="ready"?"pending":"unknown");
+      assert.equal(steps[code].detail,status==="ready"?"Pendente":status==="loading"?"Carregando histórico…":"Histórico indisponível");
+    }
+  }
 });

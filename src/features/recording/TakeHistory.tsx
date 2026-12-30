@@ -141,6 +141,9 @@ function Publication({entry,script}:{entry:Entry;script?:Script}){
     <label>Data da edição do vídeo
       <input readOnly value={entry.editedAt?new Date(entry.editedAt).toLocaleString("pt-BR"):"Ainda não registrada"}/>
     </label>
+    {script && <label>F · Facebook (registro no calendário)
+      <input readOnly value={script.facebookPublishedAt!==undefined?new Date(script.facebookPublishedAt).toLocaleString("pt-BR"):"Ainda não registrado"}/>
+    </label>}
     <div className="rs-dates">
       {(Object.keys(fields) as (keyof Dates)[]).map(key=><label key={key}>
         {key==="scheduled"?fields[key]:"Publicado · "+fields[key]}

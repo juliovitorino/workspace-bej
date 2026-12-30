@@ -45,6 +45,7 @@
 .rs-badge[data-code="Y"] {background:#ce1425}
 .rs-badge[data-code="I"] {background:#8334ba}
 .rs-badge[data-code="T"] {background:black;outline:1px solid #808898}
+.rs-badge[data-code="F"] {background:#1877F2;color:white}
 .rs-plan-counts button[aria-pressed="true"] {outline:2px solid var(--accent)}
 .rs-plan-counts b {display:block;font-size:1.3rem}
 .rs-plan-grid small {display:block;font-size:.74rem;margin-bottom:4px}

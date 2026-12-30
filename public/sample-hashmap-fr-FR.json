@@ -6,7 +6,7 @@
     "language": "fr-FR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1490,
+    "totalIntentions": 1491,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -66137,6 +66137,79 @@
         "(?<![\\p{L}\\p{N}_])Espèce\\s+d’andouille(?![\\p{L}\\p{N}_])",
         "(?<![\\p{L}\\p{N}_])deux\\s+andouilles(?![\\p{L}\\p{N}_])",
         "(?<![\\p{L}\\p{N}_])Grand\\s+bêta(?![\\p{L}\\p{N}_])"
+      ]
+    },
+    {
+      "id": "de-longe-by-far-fc7daddc-39d8-46aa-b7a9-c2a7c933f7d5",
+      "intention": "De loin / Très largement (insistance dans une comparaison)",
+      "pattern": "de loin + superlatif / superlatif + de loin / de loin (réponse courte)",
+      "description": "Indiquer qu’une personne ou une chose dépasse les autres avec une marge importante, en bien ou en mal. En anglais américain, « by far » renforce surtout les superlatifs : the best, the worst, the most experienced ou the least expensive. Il peut être placé entre virgules, avant le superlatif ou en fin de phrase. Dans une réponse courte, « This one, by far! » marque une préférence nette. Ne pas confondre ce sens avec la distance physique, exprimée en anglais par from afar ou from a distance. Avec un comparatif ordinaire, much better ou a lot better est généralement plus naturel que by far better ; pour une supériorité sur tout un groupe, préférer by far the best.",
+      "category": "chunk",
+      "allowLanguageChunkPractice": true,
+      "searchTerms": [
+        "de loin",
+        "très largement",
+        "avec une nette avance",
+        "de loin le meilleur",
+        "de loin le pire",
+        "de loin la plus",
+        "by far",
+        "by far the best",
+        "by far the worst",
+        "by far the most",
+        "by far the least",
+        "the best by far"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])de\\s+loin(?![\\p{L}\\p{N}_])\\s*,?\\s+(?:le|la|les)\\s+(?:(?:[\\p{L}\\p{N}_-]+)\\s+){0,4}(?:meilleur(?:e)?s?|pire(?:s)?|plus|moins)(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])(?:meilleur(?:e)?s?|pire(?:s)?|plus|moins)(?:\\s+[\\p{L}\\p{N}_’'-]+){0,14}\\s*,?\\s+de\\s+loin(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])celui-ci\\s*,\\s+de\\s+loin(?![\\p{L}\\p{N}_])",
+        "^\\s*de\\s+loin\\s*[.!?]*\\s*$"
+      ],
+      "tags": [
+        "bloc-de-langage",
+        "anglais-parlé",
+        "insistance",
+        "comparaison",
+        "superlatif",
+        "préférence"
+      ],
+      "related": [
+        "muito-bem-comparativo-much-a-lot"
+      ],
+      "structure": "En anglais : by far + the + superlatif (by far the best, by far the most useful), ou the + superlatif + by far (the best trip of my life, by far). L’expression peut aussi être intercalée : It is, by far, the best option. Réponse autonome : This one, by far! Avec un comparatif ordinaire, préférer much / a lot + comparatif. By far peut aussi renforcer certains comparatifs, notamment the better option by far, mais s’emploie plus couramment avec les superlatifs.",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "e3bda937-7c90-4f79-be71-cf646e96723b",
+          "exampleItem": "C’est, de loin, le meilleur.",
+          "intent": "de loin"
+        },
+        {
+          "id": "065e4481-bb45-4b69-bb32-e7578c48b90b",
+          "exampleItem": "C’est, de loin, la partie la plus difficile du projet.",
+          "intent": "de loin"
+        },
+        {
+          "id": "f3a08d52-2571-4429-a2e5-e67d8dece083",
+          "exampleItem": "C’était le meilleur voyage de ma vie, de loin.",
+          "intent": "de loin"
+        },
+        {
+          "id": "206036db-4e0e-4b90-9937-5ada802ed117",
+          "exampleItem": "Le vendredi est, de loin, le pire jour pour conduire.",
+          "intent": "de loin"
+        },
+        {
+          "id": "e652d788-78db-4bb0-a065-b915a7baac25",
+          "exampleItem": "Elle est, de loin, la candidate la plus expérimentée.",
+          "intent": "de loin"
+        },
+        {
+          "id": "31bf89d3-184f-459e-9e0d-2efc75d00ca8",
+          "exampleItem": "Celui-ci, de loin !",
+          "intent": "de loin"
+        }
       ]
     }
   ]
