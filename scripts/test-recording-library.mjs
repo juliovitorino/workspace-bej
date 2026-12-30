@@ -315,3 +315,53 @@ test("Facebook timestamp survives sync validation and merges independently from 
   assert.equal(mergeRecording(merged,base).scripts[0].facebookPublishedAt,facebookPublishedAt);
   assert.deepEqual(validateRecording(JSON.parse(JSON.stringify(merged))),merged);
 });
+
+import {trackingRows} from "../src/features/recording/scriptTracking.ts";
+
+test("expanded tracking shows all stages in workflow order, with the same recorded dates as the badges",()=>{
+  const row={...planned,created:1798650000123,reviewedAt:1798650100123};
+  const marks=linkedMilestones(row,[],today);
+  const track=trackingRows(marks);
+  assert.deepEqual(track.map(x=>x.code),order);
+  assert.deepEqual(track.filter(x=>x.status==="completed").map(x=>x.code),["C","R","P"]);
+  assert.equal(track.find(x=>x.code==="C").detail,new Date(row.created).toLocaleString("pt-BR"));
+  assert.equal(track.find(x=>x.code==="R").detail,new Date(row.reviewedAt).toLocaleString("pt-BR"));
+  assert.equal(track.find(x=>x.code==="P").detail,"02/01/2027");
+  assert.equal(track.find(x=>x.code==="F").label,"Facebook");
+  for(const step of track.slice(3)) {
+    assert.equal(step.status,"pending");
+    assert.equal(step.detail,"Pendente");
+  }
+});
+
+test("expanded tracking preserves exact manual times, legacy take dates and independent Facebook publication",()=>{
+  const recordedAt=1798650200123;
+  const editedAt=1798650300123;
+  const facebookPublishedAt=1798650400123;
+  const row={...planned,manualRecordedAt:recordedAt,manualEditedAt:editedAt,approvedAt:editedAt+1000,facebookPublishedAt};
+  const marks=linkedMilestones(row,[{started:recordedAt-1000,editedAt:editedAt-1000,dates:{youtube:"2026-12-20",instagram:"2027-01-01"}}],today);
+  const steps=Object.fromEntries(trackingRows(marks).map(x=>[x.code,x]));
+  for(const [code,time] of [["G",recordedAt],["E",editedAt],["A",row.approvedAt],["F",facebookPublishedAt]]) {
+    assert.equal(steps[code].status,"completed");
+    assert.equal(steps[code].detail,new Date(time).toLocaleString("pt-BR"));
+  }
+  assert.deepEqual([steps.Y.status,steps.Y.detail],["completed","20/12/2026"]);
+  assert.equal(steps.I.status,"pending"); // A future take date is not a completed publication.
+  assert.equal(steps.T.status,"pending");
+});
+
+test("expanded tracking distinguishes legacy completion without a date from pending and unavailable history",()=>{
+  const legacy=linkedMilestones({...written,created:undefined},[],today);
+  for(const status of ["loading","unavailable","ready"]){
+    const steps=Object.fromEntries(trackingRows({...legacy,F:"30/12/2026, 12:00:00"},status).map(x=>[x.code,x]));
+    for(const code of ["C","R"]) {
+      assert.deepEqual([steps[code].status,steps[code].detail],["completed","Data não registrada"]);
+    }
+    for(const code of ["P","A"])assert.equal(steps[code].status,"pending");
+    assert.deepEqual([steps.F.status,steps.F.detail],["completed","30/12/2026, 12:00:00"]);
+    for(const code of ["G","E","Y","I","T"]){
+      assert.equal(steps[code].status,status==="ready"?"pending":"unknown");
+      assert.equal(steps[code].detail,status==="ready"?"Pendente":status==="loading"?"Carregando histórico…":"Histórico indisponível");
+    }
+  }
+});

@@ -5,12 +5,13 @@ import {OriginBadge,OriginFilter,originStyle} from "./Origin";
 import {type PracticeRecording,unknownOrigin,originColor,originColors} from "./scripts";
 import {useTextCopy} from "../../components/useTextCopy";
 import {RefreshScripts, PublicationCalendar, todayKey, discardReasons, VersionLabel, linkedMilestones, missingPrerequisite, MilestoneBadges} from "./PublicationCalendar";
+import {ScriptMilestoneTracking} from "./ScriptMilestoneTracking";
 import {RecoveryDialog} from "./RecoveryDialog";
 import {TakeHistory,listTakes,belongsTo} from "./TakeHistory";
 import {CameraPreview} from "./CameraPreview";
 import {useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {preparePracticeRecording,addScripts, changeScript, listScripts} from "./library";
-import {manualDate, referenceFrom, defaultWpm, measure, parseScripts, searchable, serialize, validScript, type Script, type ScriptContent} from "./scripts";
+import {referenceFrom, defaultWpm, measure, parseScripts, searchable, serialize, validScript, type Script, type ScriptContent} from "./scripts";
 import "./recording.css";
 
 function download(items: Script[], name: string, plain=false) {
@@ -456,8 +457,7 @@ export function RecordingStudio({initial}:{initial?:PracticeRecording}){
     <div className="rs-grid">
       {filtered.map(item=>{
         const linked=(takes??[]).filter(row=>belongsTo(row,item));
-        const latest=linked[0];
-        const edited=linked.reduce((date,row)=>Math.max(date,row.editedAt??0),0);
+        const marks=linkedMilestones(item,historyError?[]:linked,today);
         const open=expandedIds.has(item.id);
         const label=open?"Ocultar detalhes":"Mostrar detalhes";
         const duration=item.text.trim()?measure(item.text,item.wpm).duration.replace(/^00:/,""):"";
@@ -481,11 +481,10 @@ export function RecordingStudio({initial}:{initial?:PracticeRecording}){
           {!open && <div className="rs-summary">
             <small>{item.scheduled ? <time dateTime={item.scheduled}>Prevista em {item.scheduled.split("-").reverse().join("/")}</time> : "Sem data"}
               {duration ? " · ≈ "+duration : " · Ideia"}</small>
-            <MilestoneBadges marks={linkedMilestones(item,historyError?[]:linked,today)}/>
+            <MilestoneBadges marks={marks}/>
           </div>}
           <div className="rs-details" id={"rs-details-"+item.id} aria-hidden={!open}>
             <div className="rs-details-body">
-              <MilestoneBadges marks={linkedMilestones(item,historyError?[]:linked,today)}/>
               <small>Roteiro atualizado em {new Date(item.updated).toLocaleString("pt-BR")} · {item.wpm} palavras/min</small>
               <button className="rs-link" disabled={busy} title="ID de referência"
                   aria-label={((item.referenceId||item.referenceUuid)?"Editar":"Adicionar")+" ID de referência de "+item.title}
@@ -493,16 +492,8 @@ export function RecordingStudio({initial}:{initial?:PracticeRecording}){
                   {(item.referenceId||item.referenceUuid)?<span>ID · {item.referenceId??item.referenceUuid}</span>:<><ReferenceIcon/> ID</>}
                 </button>
               <p>{item.text.trim() ? item.text.slice(0,250) : "Ideia cadastrada · roteiro pendente"}</p>
-              {item.reviewedAt!==undefined && <strong>R · Roteiro revisado · {item.reviewedAt===null?"Pendente":new Date(item.reviewedAt).toLocaleString("pt-BR")}</strong>}
               <Metrics {...item}/>
-              {item.scheduled&&<strong>P · Publicação prevista · {item.scheduled.split("-").reverse().join("/")}</strong>}
-              <strong>Última gravação · {historyError?"Histórico indisponível":latest?new Date(latest.started).toLocaleString("pt-BR"):item.manualRecordedAt!==undefined?new Date(item.manualRecordedAt).toLocaleString("pt-BR"):manualDate(item.manualRecordedOn)}</strong>
-              <strong>Última edição do vídeo · {historyError?"Histórico indisponível":edited?new Date(edited).toLocaleString("pt-BR"):item.manualEditedAt!==undefined?new Date(item.manualEditedAt).toLocaleString("pt-BR"):manualDate(item.manualEditedOn)}</strong>
-              <strong>A · Aprovado para upload · {item.approvedAt!==undefined?new Date(item.approvedAt).toLocaleString("pt-BR"):"Pendente"}</strong>
-              <strong>Y · YouTube · {item.youtubePublishedAt!==undefined?new Date(item.youtubePublishedAt).toLocaleString("pt-BR"):"Pendente"}</strong>
-              <strong>I · Instagram · {item.instagramPublishedAt!==undefined?new Date(item.instagramPublishedAt).toLocaleString("pt-BR"):"Pendente"}</strong>
-              <strong>T · TikTok · {item.tiktokPublishedAt!==undefined?new Date(item.tiktokPublishedAt).toLocaleString("pt-BR"):"Pendente"}</strong>
-              <strong>F · Facebook · {item.facebookPublishedAt!==undefined?new Date(item.facebookPublishedAt).toLocaleString("pt-BR"):"Pendente"}</strong>
+              <ScriptMilestoneTracking marks={marks} history={historyError?"unavailable":takes===undefined?"loading":"ready"}/>
               <button type="button" className="rs-primary" disabled={busy || !item.text.trim()} onClick={()=>{
                 if(item.reviewedAt===null) {setPlanning(item.id);return;}
                 if(!item.scheduled) {setShortcut(false);setPrepareAfterSave(true);setEditor(item);}
