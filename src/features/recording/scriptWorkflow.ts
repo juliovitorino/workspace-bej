@@ -6,13 +6,29 @@ type Takes = ReadonlyArray<{
   dates?: Partial<Record<"youtube" | "instagram" | "tiktok", string>>;
 }>;
 
-export const stages = {C:"Cadastrado", R:"Roteiro revisado", P:"Programado no calendário", G:"Gravado", E:"Editado", A:"Aprovado para upload", Y:"YouTube", I:"Instagram", T:"TikTok"};
+export const stages = {C:"Cadastrado", R:"Roteiro revisado", P:"Programado no calendário", G:"Gravado", E:"Editado", A:"Aprovado para upload", Y:"YouTube", I:"Instagram", T:"TikTok", F:"Facebook"};
 export type Stage = keyof typeof stages;
 export const order = Object.keys(stages) as Stage[];
 export type Milestones = Partial<Record<Stage,string>>;
+export const publicationStages = ["Y","I","T","F"] as const;
+
+const manualMilestoneFields = {
+  R:"reviewedAt", G:"manualRecordedAt", E:"manualEditedAt", A:"approvedAt",
+  Y:"youtubePublishedAt", I:"instagramPublishedAt", T:"tiktokPublishedAt", F:"facebookPublishedAt"
+} as const;
+export type ManualStage = keyof typeof manualMilestoneFields;
+export function isManualStage(code:string):code is ManualStage {
+  return Object.hasOwn(manualMilestoneFields,code);
+}
+export function manualMilestonePatch(code:ManualStage,now:number):Partial<Pick<ScriptContent,typeof manualMilestoneFields[ManualStage]>> {
+  return {[manualMilestoneFields[code]]:now};
+}
+export function hasPublication(marks:Milestones) {
+  return publicationStages.some(code=>code in marks);
+}
 
 export function linkedMilestones(item:Script, linked:Takes, today:string) {
-  const date = (time?:number)=>time ? new Date(time).toLocaleString("pt-BR") : "";
+  const date = (time?:number)=>time!==undefined ? new Date(time).toLocaleString("pt-BR") : "";
   const result:Milestones = {C:date(item.created)};
   if (item.text.trim() && item.reviewedAt!==null)
     result.R = item.reviewedAt!==undefined ? date(item.reviewedAt) :
@@ -26,6 +42,7 @@ export function linkedMilestones(item:Script, linked:Takes, today:string) {
   if (item.youtubePublishedAt!==undefined) result.Y = date(item.youtubePublishedAt);
   if (item.instagramPublishedAt!==undefined) result.I = date(item.instagramPublishedAt);
   if (item.tiktokPublishedAt!==undefined) result.T = date(item.tiktokPublishedAt);
+  if (item.facebookPublishedAt!==undefined) result.F = date(item.facebookPublishedAt);
   if (!linked.length) return result;
   if (item.manualRecordedAt===undefined) result.G = date(linked[0].started);
   const edited = linked.reduce((last,take)=>Math.max(last,take.editedAt??0),0);
@@ -44,7 +61,7 @@ export function linkedMilestones(item:Script, linked:Takes, today:string) {
 
 // Validate the production workflow before accepting a manual milestone.
 // Existing historical records are never rewritten by this check.
-export function missingPrerequisite(code:"R"|"P"|"G"|"E"|"A"|"Y"|"I"|"T",item:Script,linked:Takes):string|undefined {
+export function missingPrerequisite(code:ManualStage|"P",item:Script,linked:Takes):string|undefined {
   if (!item.text.trim()) return "R — Roteiro (preencha o texto)";
   if (code==="R") return;
   if (item.reviewedAt===null) return "R — Roteiro revisado (selecione a pílula no calendário e pressione R)";
@@ -70,7 +87,7 @@ export function editConflict(original: Script | undefined, draft: ScriptContent,
     return "Conclua R — Roteiro antes de programar a publicação.";
   if (!original) return;
   const marks = linkedMilestones(original, linked, today);
-  const published = "Y" in marks || "I" in marks || "T" in marks;
+  const published = hasPublication(marks);
   const produced = published || "G" in marks || "E" in marks || "A" in marks;
   if (original.text.trim() && !draft.text.trim() && produced)
     return "Não é possível remover o texto de um roteiro já produzido.";

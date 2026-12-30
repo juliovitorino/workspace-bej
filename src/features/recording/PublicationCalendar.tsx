@@ -10,7 +10,7 @@ const months = new Intl.DateTimeFormat("pt-BR", {month:"long", year:"numeric"});
 const weekdays = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
 const pad = (value:number) => String(value).padStart(2,"0");
 
-import { stages, order, type Stage, type Milestones, linkedMilestones, missingPrerequisite } from "./scriptWorkflow";
+import { stages, order, type Stage, type Milestones, linkedMilestones, missingPrerequisite, hasPublication, publicationStages, isManualStage, manualMilestonePatch, type ManualStage } from "./scriptWorkflow";
 export { linkedMilestones, missingPrerequisite } from "./scriptWorkflow";
 
 export function RefreshScripts({disabled,refresh}:{disabled:boolean;refresh:()=>void}) {
@@ -47,7 +47,7 @@ function milestones(item:Script, takes:Takes|undefined, today:string) {
 }
 
 function published(marks:Milestones) {
-  return !!(marks.Y || marks.I || marks.T);
+  return hasPublication(marks);
 }
 
 // Include unscheduled versions and other months, even when the calendar is filtered.
@@ -62,7 +62,7 @@ export function discardReasons(items:Script[],takes:Takes|undefined,today:string
     const marks=milestones(item,takes,today);
     if (!published(marks)) continue;
     publishedIds.add(item.id);
-    const networks=(["Y","I","T"] as const).filter(code=>marks[code]).map(code=>stages[code]);
+    const networks=publicationStages.filter(code=>code in marks).map(code=>stages[code]);
     publishedByFamily.set(key,"V"+(item.revision??1)+" já publicada em "+networks.join(", ")+".");
   }
   for (const item of items) {
@@ -88,7 +88,7 @@ export function todayKey(now:Date) {
 export function PublicationCalendar({reviewId,items,takes,historyError,close,edit,updateItem,refreshHistory,reload}:{
   reviewId?:number;
   reload:()=>Promise<void>;
-  updateItem: (item:Script,patch:Partial<Pick<Script,"reviewedAt"|"scheduled"|"manualRecordedOn"|"manualEditedOn"|"manualRecordedAt"|"manualEditedAt"|"approvedAt"|"youtubePublishedAt"|"instagramPublishedAt"|"tiktokPublishedAt">>)=>Promise<void>;
+  updateItem: (item:Script,patch:Partial<Pick<Script,"reviewedAt"|"scheduled"|"manualRecordedOn"|"manualEditedOn"|"manualRecordedAt"|"manualEditedAt"|"approvedAt"|"youtubePublishedAt"|"instagramPublishedAt"|"tiktokPublishedAt"|"facebookPublishedAt">>)=>Promise<void>;
   refreshHistory: (takes:Takes)=>void;
   takes: Takes | undefined;
   historyError: boolean;
@@ -198,7 +198,7 @@ export function PublicationCalendar({reviewId,items,takes,historyError,close,edi
 
   // Serialize shortcuts so consecutive marks see the previous write.
   const pending = useRef(Promise.resolve());
-  async function initialize(id:number,code:"R"|"G"|"E"|"A"|"Y"|"I"|"T") {
+  async function initialize(id:number,code:ManualStage) {
     if (saving || drag) return;
     const label = code==="R" ? "Revisão" : code==="G" ? "Gravação" : code==="E" ? "Edição" : code==="A" ? "Aprovação para upload" : stages[code];
     try {
@@ -220,7 +220,7 @@ export function PublicationCalendar({reviewId,items,takes,historyError,close,edi
         setNotice("Não é possível registrar "+label+". Etapa obrigatória pendente: "+missing+".");
         return;
       }
-      const patch = code==="R" ? {reviewedAt:now} : code==="G" ? {manualRecordedAt:now} : code==="E" ? {manualEditedAt:now} : code==="A" ? {approvedAt:now} : code==="Y" ? {youtubePublishedAt:now} : code==="I" ? {instagramPublishedAt:now} : {tiktokPublishedAt:now};
+      const patch = manualMilestonePatch(code,now);
       await updateItem(item,patch);
       setNotice(label+" registrada em "+new Date(now).toLocaleString("pt-BR")+" · "+item.title);
     } catch {
@@ -316,7 +316,7 @@ export function PublicationCalendar({reviewId,items,takes,historyError,close,edi
         </div>
       </div>
     </> : <>
-    <p role={notice.startsWith("Não é possível") || notice.startsWith("Não foi possível") ? "alert" : "status"} className={"rs-plan-notice"+(notice.startsWith("Não é possível") || notice.startsWith("Não foi possível") ? " rs-plan-notice--alert" : "")}>{notice || "Arraste para hoje ou uma data futura. Um clique seleciona, dois abrem. A sequência é C → R → P → G → E → A → Y/I/T. Pressione R para registrar a revisão, G para gravação, E para edição e A para aprovação. Y, I e T registram a publicação com data e hora atuais. Publicações com Y, I ou T ficam bloqueadas para arraste."}</p>
+    <p role={notice.startsWith("Não é possível") || notice.startsWith("Não foi possível") ? "alert" : "status"} className={"rs-plan-notice"+(notice.startsWith("Não é possível") || notice.startsWith("Não foi possível") ? " rs-plan-notice--alert" : "")}>{notice || "Arraste para hoje ou uma data futura. Um clique seleciona, dois abrem. A sequência é C → R → P → G → E → A → Y/I/T/F. Pressione R para registrar a revisão, G para gravação, E para edição e A para aprovação. Y, I, T e F registram a publicação com data e hora atuais. Publicações com Y, I, T ou F ficam bloqueadas para arraste."}</p>
     <div className="rs-plan-grid">
       {weekdays.map(day=><strong key={day}>{day}</strong>)}
       {Array.from({length:days},(_,i)=>{
@@ -339,7 +339,7 @@ export function PublicationCalendar({reviewId,items,takes,historyError,close,edi
             style={originStyle(item)}
             draggable={canMove(marks)}
             aria-pressed={activeId===item.id}
-            aria-keyshortcuts="R G E A Y I T Enter"
+            aria-keyshortcuts="R G E A Y I T F Enter"
             title={published(marks)?"Já publicado · clique duas vezes para editar":"Clique duas vezes para editar"}
             onDoubleClick={()=>edit(item)}
             onKeyDown={event=>{
@@ -348,7 +348,7 @@ export function PublicationCalendar({reviewId,items,takes,historyError,close,edi
               if (key==="ENTER") {
                 event.preventDefault();
                 edit(item);
-              } else if (activeId===item.id && (key==="R" || key==="G" || key==="E" || key==="A" || key==="Y" || key==="I" || key==="T")) {
+              } else if (activeId===item.id && isManualStage(key)) {
                 event.preventDefault();
                 pending.current = pending.current.then(()=>initialize(item.id,key));
               }

@@ -454,7 +454,8 @@ try {
   const take={uid:takeId,scriptUid:uid,started:15,name:"video.mp4",title:"Pílula",dates:{},clocks:{}};
   const a={version:1,deleted:[],scripts:[{...script,text:"New text",updated:40,clocks:{text:40}}],
     takes:[{...take,editedAt:60,dates:{youtube:"2026-12-20"},clocks:{youtube:70}}]};
-  const b={version:1,deleted:[],scripts:[{...script,scheduled:"2026-12-25",updated:50,clocks:{scheduled:50}}],
+  const facebookPublishedAt=1798658400123;
+  const b={version:1,deleted:[],scripts:[{...script,scheduled:"2026-12-25",facebookPublishedAt,updated:facebookPublishedAt,clocks:{scheduled:50,facebookPublishedAt}}],
     takes:[{...take,dates:{instagram:"2026-12-23"},clocks:{instagram:80}}]};
   const local={...mobileSnapshot,recording:a},remote={...desktopSnapshot,recording:b};
   try{
@@ -473,6 +474,8 @@ try {
   assert.deepEqual(studio.mergeRecording(result,result),result);
   assert.equal(result.scripts[0].text,"New text");
   assert.equal(result.scripts[0].scheduled,"2026-12-25");
+  assert.equal(result.scripts[0].facebookPublishedAt,facebookPublishedAt);
+  assert.equal(result.scripts[0].clocks.facebookPublishedAt,facebookPublishedAt);
   assert.equal(result.takes[0].editedAt,60);
   assert.deepEqual(result.takes[0].dates,{youtube:"2026-12-20",instagram:"2026-12-23"});
   const clear=structuredClone(result);

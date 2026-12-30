@@ -45,7 +45,7 @@ export async function preparePracticeRecording(input:PracticeRecording,canUpgrad
         const legacy=!input.option && current.find(row=>sameQuestion(row) &&
           (row.text===answer || row.text===draft.title+"\n\n"+answer) && canUpgrade(row) &&
           !row.manualRecordedOn && !row.manualRecordedAt && !row.manualEditedOn && !row.manualEditedAt &&
-          !row.approvedAt && !row.youtubePublishedAt && !row.instagramPublishedAt && !row.tiktokPublishedAt);
+          !row.approvedAt && !row.youtubePublishedAt && !row.instagramPublishedAt && !row.tiktokPublishedAt && row.facebookPublishedAt===undefined);
         if (legacy) {
           const updated=Math.max(Date.now(),legacy.updated+1);
           const next={...legacy,text:draft.text};

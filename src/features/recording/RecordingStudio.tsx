@@ -79,7 +79,7 @@ function Editor({original,close,save,focusReference,preparing}:{preparing:boolea
   const [color,setColor]=useState(original ? originColor(original) : originColors.Manual);
   const draft={reviewedAt:original?.reviewedAt,modulo_origem:origin||undefined,modulo_origem_cor:color,manualRecordedOn:original?.manualRecordedOn,manualEditedOn:original?.manualEditedOn,
     manualRecordedAt:original?.manualRecordedAt,manualEditedAt:original?.manualEditedAt,
-    youtubePublishedAt:original?.youtubePublishedAt,instagramPublishedAt:original?.instagramPublishedAt,tiktokPublishedAt:original?.tiktokPublishedAt,
+    youtubePublishedAt:original?.youtubePublishedAt,instagramPublishedAt:original?.instagramPublishedAt,tiktokPublishedAt:original?.tiktokPublishedAt,facebookPublishedAt:original?.facebookPublishedAt,
     title,text:text.trim()?text:"",scheduled:scheduled||undefined,approvedAt:approvalTimestamp(approved),wpm:Number(rate),referenceUuid,referenceId:reference.trim()||undefined};
   function updateReference(value:string){
     setReference(value);
@@ -502,6 +502,7 @@ export function RecordingStudio({initial}:{initial?:PracticeRecording}){
               <strong>Y · YouTube · {item.youtubePublishedAt!==undefined?new Date(item.youtubePublishedAt).toLocaleString("pt-BR"):"Pendente"}</strong>
               <strong>I · Instagram · {item.instagramPublishedAt!==undefined?new Date(item.instagramPublishedAt).toLocaleString("pt-BR"):"Pendente"}</strong>
               <strong>T · TikTok · {item.tiktokPublishedAt!==undefined?new Date(item.tiktokPublishedAt).toLocaleString("pt-BR"):"Pendente"}</strong>
+              <strong>F · Facebook · {item.facebookPublishedAt!==undefined?new Date(item.facebookPublishedAt).toLocaleString("pt-BR"):"Pendente"}</strong>
               <button type="button" className="rs-primary" disabled={busy || !item.text.trim()} onClick={()=>{
                 if(item.reviewedAt===null) {setPlanning(item.id);return;}
                 if(!item.scheduled) {setShortcut(false);setPrepareAfterSave(true);setEditor(item);}
@@ -510,7 +511,7 @@ export function RecordingStudio({initial}:{initial?:PracticeRecording}){
               <button type="button" onClick={()=>setHistory(item)}>Histórico de tomadas</button>
               <div className="rs-actions">
                 <button disabled={busy} onClick={()=>setEditor(item)}>Editar</button>
-                <button disabled={busy} onClick={()=>run(()=>addScripts([{...item,manualRecordedOn:undefined,manualEditedOn:undefined,manualRecordedAt:undefined,manualEditedAt:undefined,approvedAt:undefined,youtubePublishedAt:undefined,instagramPublishedAt:undefined,tiktokPublishedAt:undefined,title:item.title+" (cópia)"}]),"Cópia criada.")}>Duplicar</button>
+                <button disabled={busy} onClick={()=>run(()=>addScripts([{...item,manualRecordedOn:undefined,manualEditedOn:undefined,manualRecordedAt:undefined,manualEditedAt:undefined,approvedAt:undefined,youtubePublishedAt:undefined,instagramPublishedAt:undefined,tiktokPublishedAt:undefined,facebookPublishedAt:undefined,title:item.title+" (cópia)"}]),"Cópia criada.")}>Duplicar</button>
                 <button disabled={busy||!item.text.trim()} aria-label={"Exportar TXT de "+item.title} onClick={()=>download([item],item.title,true)}>TXT</button>
                 <button disabled={busy} aria-label={"Exportar JSON de "+item.title} onClick={()=>download([item],item.title)}>JSON</button>
                 <button disabled={busy} className="rs-delete" onClick={()=>{
