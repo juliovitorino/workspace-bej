@@ -14,7 +14,7 @@ const auxiliary =
 const connector =
   /^(?:and|but|or|so|because|although|when|while|if|unless|since)$/i;
 const modifier =
-  /^(?:the|a|an|my|your|his|her|its|our|their|this|that|these|those|many|some|few|several|every|each|all|any|no)$/i;
+  /^(?:the|a|an|my|your|his|her|its|our|their|this|that|these|those|many|much|some|few|several|every|each|all|any|no)$/i;
 
 // Consume a subject only at a clause boundary. Keep the head of the first
 // noun phrase when extending it with a prepositional or relative modifier.
@@ -52,15 +52,43 @@ export function resolveSubjects(
     return i;
   }
   const found: NominalSubject[] = [];
+  const pronoun = (i: number) => /^(?:i|you|he|she|it|we|they|this|that|everyone|someone)$/.test(words[i]);
+  const independentSubject = (i: number) =>
+    pronoun(i) || (noun(i) !== undefined && !has(i, "Verb"));
+
   for (let pos = 0; pos < words.length; pos++) {
     if (pos && !connector.test(words[pos - 1]) && words[pos - 1] !== ",")
       continue;
     let start = pos;
-    if (
-      /^(?:why|where|when|how|what|which)$/.test(words[start]) &&
-      auxiliary.test(words[start + 1])
-    )
-      start++;
+    if (/^(?:why|where|when|how|what|which|who|whom)$/.test(words[start])) {
+      // WH objects can contain nominal/degree modifiers before the finite
+      // operator. Stop at a boundary or a genuine predicate, not at a noun.
+      const wh = words[start];
+      let operator = start + 1;
+      if (/^(?:how|what|which)$/.test(wh)) {
+        while (operator < words.length && !auxiliary.test(words[operator]) &&
+          words[operator] !== "," && !connector.test(words[operator]) &&
+          !has(operator, "Verb") && (!has(operator, "Pronoun") || has(operator, "Possessive")))
+          operator++;
+      }
+      if (auxiliary.test(words[operator])) {
+        if (independentSubject(operator + 1)) start = operator;
+        else if (/^(?:what|which|how)$/.test(wh)) {
+          // A WH nominal can itself be the subject: "Which students have
+          // arrived?" Unlike an object question, there is no second subject.
+          const head = operator === pos + 1 && wh !== "how" ? pos :
+            noun(pos + (words[pos + 1] === "of" ? 2 : 1));
+          if (head !== undefined && head === operator - 1 &&
+              (wh !== "how" || /^(?:many|much)$/.test(words[pos + 1]))) {
+            found.push({ start: pos, length: operator - pos, head: tokens[head],
+              plural: head !== pos && nlp("the " + words[head]).has("#Plural"),
+              coordinated: false });
+            pos = operator - 1;
+            continue;
+          }
+        }
+      }
+    }
     const inverted = auxiliary.test(words[start]);
     if (inverted) start++;
     const gerund = has(start, "Gerund");

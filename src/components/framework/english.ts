@@ -1195,13 +1195,18 @@ function analyzeSentence(sentence: string, mode: FrameworkMode, purposeDepth = 0
       candidate = clause(sentence, framework, 0, nominal);
       if (
         candidate.parts.some((p) => p.role === "Subject") &&
+        // Once a nominal subject is independently resolved after the finite
+        // operator, a pending or unknown predicate must not undo inversion.
+        (candidate.kind === "Question" && candidate.parts.some((p, index, list) =>
+          p.role === "Subject" && nominal.some(n => tokens.slice(n.start, n.start + n.length).join(" ") === p.text) &&
+          /^(Auxiliary|Modal)$/.test(list[index - 1]?.role ?? "")) ||
         !candidate.parts.some(
           (p) =>
             p.status === "unknown" ||
             p.role === "Unclassified" ||
             (p.status === "pending" &&
               (p.role !== "Continuation" || /[.!?]\s*$/.test(sentence))),
-        )
+        ))
       )
         return candidate;
     }
@@ -1544,20 +1549,26 @@ function clause(
     add("Vocative", "valid", "Vocativo. Separe o chamamento com vírgula.");
     if (w[i] === ",") i++;
   }
-  const leadingWH = words("what where when why how which who").has(w[i]);
-  if (leadingWH && w[0] !== "who" && !(w[0] === "when" && isSubject(w[1]))) {
+  const whWord = w[i];
+  const leadingWH = words("what where when why how which who whom").has(whWord);
+  // Who can be the subject ("Who has arrived?") or the fronted object
+  // ("Who have your friends invited?"). Require an independent subject
+  // after the operator before interpreting who as an object.
+  const whObject = whWord !== "who" ||
+    (auxiliary(w[i + 1]) && isSubject(w[i + 2]));
+  if (leadingWH && whObject && !(whWord === "when" && isSubject(w[i + 1]))) {
     question = true;
     add("WH");
     // Only how, what and which can introduce the optional WH extension.
-    if (["how", "what", "which"].includes(w[0])) {
+    if (["how", "what", "which"].includes(whWord)) {
       const end = w.findIndex(
         (word, n) =>
-          n > 0 && (auxiliary(word) || isSubject(word) || word === ","),
+          n >= i && (auxiliary(word) || isSubject(word) || word === ","),
       );
-      if (end > i && auxiliary(w[end]))
+      if (end > i && auxiliary(w[end]) && isSubject(w[end + 1]))
         add("object:optional", "valid", undefined, end - i);
       else if (
-        w[0] === "how" &&
+        whWord === "how" &&
         ["long", "often", "much", "many", "far"].includes(w[i])
       )
         add("object:optional");
@@ -1613,7 +1624,8 @@ function clause(
       add("Auxiliary", "pending");
       break;
     }
-    if (auxiliary(w[i]) && isSubject(w[i + 1])) {
+    const inverted = auxiliary(w[i]) && isSubject(w[i + 1]);
+    if (inverted) {
       question = true;
       aux = readAux(w[i + 1]);
     }
@@ -1680,7 +1692,7 @@ function clause(
     if (have.has(aux)) {
       if (full) while (perfectAdverbs.has(w[i])) add("Adverb");
       need = "participle";
-      tense = modal.has(finite) ? "Modal Perfect" : time + " Perfect";
+      tense = modal.has(finite) && finite !== "will" ? "Modal Perfect" : time + " Perfect";
       if (w[i] === "been") {
         add("Past participle");
         readAdverbs();
@@ -1718,24 +1730,40 @@ function clause(
           }
           if (need === "complement" && w[i]?.endsWith("ing")) need = "ing";
         }
+      } else if (w[i] === "being" && w[i + 1] &&
+        resolveVerb(w[i + 1])?.[3] === w[i + 1]) {
+        add("Auxiliary");
+        need = "participle";
+        tense = aux === "been"
+          ? (modal.has(finite) && finite !== "will" ? "Modal" : time) + " Perfect Continuous Passive"
+          : (modal.has(finite) && finite !== "will" ? "Modal" : time) + " Continuous Passive";
+        aux = "being";
       } else if (w[i]?.endsWith("ing")) {
         need = "ing";
         tense =
           aux === "been"
-            ? (modal.has(finite) ? "Modal" : time) + " Perfect Continuous"
-            : time + " Continuous";
+            ? (modal.has(finite) && finite !== "will" ? "Modal" : time) + " Perfect Continuous"
+            : (modal.has(finite) && finite !== "will" ? "Modal" : time) + " Continuous";
       } else if (
         w[i] && w[i] !== "tired" &&
         (resolveVerb(w[i])?.[3] === w[i] ||
           (w[i].endsWith("ed") && (resolveVerb(w[i]) || !nlp(w[i]).has("#Adjective"))))
       ) {
         need = "participle";
-        tense = tense === "Modal Perfect" ? "Modal Perfect Passive" : tense + " · Passive";
+        tense = / Perfect$/.test(tense) ? tense + " Passive" : tense + " · Passive";
       } else need = forms.has(w[i]) && w[i] !== "like" ? "ing" : "complement";
     }
     const v = w[i],
       row = resolveVerb(v);
     if (!v || v === ",") {
+      const frontedComplement = inverted && be.has(aux) && need === "complement" &&
+        /^(?:what|which|where|how|who|whom)$/.test(whWord) &&
+        parts.some(p => p.role === "WH") && /\?\s*$/.test(sentence) && !v;
+      if (frontedComplement) {
+        recordTense(tense);
+        complete = true;
+        break;
+      }
       pending("Aguardando continuação da frase.");
       continue;
     }
@@ -1784,7 +1812,7 @@ function clause(
       const partial = lastOpen() && (!row || (fix && fix.startsWith(v)));
       const lexicalObligation = row?.[0] === "have" && need === "base" && w[i + 1] === "to";
       add(
-        lexicalObligation ? "Obligation" : aux === "obligation" ? "Infinitive verb" : need === "participle" && (depth || modal.has(finite)) ? "Past participle" : "Main verb",
+        lexicalObligation ? "Obligation" : aux === "obligation" ? "Infinitive verb" : need === "participle" && (depth || modal.has(finite) || inverted) ? "Past participle" : "Main verb",
         partial ? "pending" : !row ? "unknown" : fix ? "error" : "valid",
         partial ? undefined : fix ? rule + " → " + fix : undefined,
         lexicalObligation ? 2 : 1,
@@ -2058,7 +2086,13 @@ function clause(
         !connector.has(w[end])
       )
         end++;
-      const unfinished = isPrep && end === start + 1;
+      // In a WH question the complement of a stranded preposition can
+      // appear at the front ("What have they been working on?").
+      const stranded = inverted && end === w.length && /\?\s*$/.test(sentence) &&
+        /^(?:what|which|who|whom|where|when)$/.test(whWord) &&
+        parts.some(p => p.role === "WH") &&
+        !(w[start] === "to" && toGovernors.has(resolveVerb(w[start - 1])?.[0] ?? ""));
+      const unfinished = isPrep && end === start + 1 && !stranded;
       const timeAdjunct = parts.some(p => p.role === "Gerund complement" || p.role === "Obligation" || p.role === "Infinitive verb") &&
         /^(?:at|on|in|before|after)\s+(?:\d+(?:\s+(?:am|pm))?|night|noon|midnight|the morning|the evening|monday|tuesday|wednesday|thursday|friday|saturday|sunday)$/i.test(tokens.slice(start,end).join(" "));
       const uncertain = w
@@ -2240,7 +2274,7 @@ export function fullBlocks(parts: Part[]): FullBlock[] {
         gap(tailBlock);
       } else if (have.has(aux)) gap("[verb past participle]");
       else if (!aux && !verb) gap(baseBlock);
-      else if (!(wh && be.has(aux))) gap(tailBlock);
+      else if (!(wh && be.has(aux)) || aux === "been") gap(tailBlock);
       continue;
     }
     if (role === "Vocative") {
@@ -2298,7 +2332,10 @@ export function fullBlocks(parts: Part[]): FullBlock[] {
     } else if (
       /auxiliary|linking verb|^modal|conditional inversion/i.test(role)
     ) {
-      auxiliaryBlock(word, p.text);
+      if (word === "being" && be.has(aux)) {
+        emit("[being]");
+        aux = word;
+      } else auxiliaryBlock(word, p.text);
     } else if (role === "Negation") emit("[not]");
     else if (role === "Going to") {
       aux = "going to";
@@ -2334,7 +2371,12 @@ export function fullBlocks(parts: Part[]): FullBlock[] {
     } else if (role === "Adverb" || role === "Frequency" || role === "Emphasis") emit("[adverb]");
     else if (role === "Tag question") emit("[, tag question ?]");
     else if (word === "been" && have.has(aux)) {
-      emit("[been]");
+      // An inverted copular question can end at its lexical participle.
+      // Retain the dedicated [been] slot when another predicate follows.
+      const terminal = p.role === "Past participle" && wh && subject &&
+        parts.slice(i + 1).every(part => /^(Adverb|Negation)$/.test(part.role));
+      emit(terminal ? "[verb past participle]" : "[been]");
+      if (terminal) verb = true;
       aux = word;
     } else if (word === "being" && be.has(aux)) {
       emit("[being]");

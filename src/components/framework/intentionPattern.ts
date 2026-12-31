@@ -114,8 +114,20 @@ export function inspectIntention(
     offset += words(s).length;
     boundaries.add(offset);
   }
+  // A subject slot may correspond to several original tokens. Use the
+  // parser's complete nominal span; never cross the sentence boundary.
+  const subjectPhrases = [...subjects].map(s => words(s)).filter(s => s.length > 1)
+    .sort((a, b) => b.length - a.length);
+  function matchLength(slot: Slot, at: number, start: number) {
+    if (slot.type === "subject") {
+      const phrase = subjectPhrases.find(p => p.every((w, k) =>
+        input[at + k] === w && (at + k === start || !boundaries.has(at + k))));
+      if (phrase) return phrase.length;
+    }
+    return matches(slot, input[at], subjects) ? 1 : 0;
+  }
   for (let start = 0; slots.length && start < input.length; start++) {
-    if (!matches(slots[0], input[start], subjects)) continue;
+    if (!matchLength(slots[0], start, start)) continue;
     let j = start,
       skipped = false;
     const rows: Row[] = [];
@@ -130,8 +142,10 @@ export function inspectIntention(
         });
         continue;
       }
-      if (matches(slot, value, subjects)) {
-        rows.push({ expected, actual: original[j++], state: "hit" });
+      const length = matchLength(slot, j, start);
+      if (length) {
+        rows.push({ expected, actual: original.slice(j, j + length).join(" "), state: "hit" });
+        j += length;
         continue;
       }
       if (
@@ -404,7 +418,33 @@ function perfectOperatorWords(parts: Part[], boundaries: number[]) {
   const offsets = [0];
   for (const p of parts) offsets.push(offsets.at(-1)! + words(p.text).length);
   const protectedWords = new Set<number>();
+  const protect = (from: number, to: number) => {
+    for (let w = 0; w + 1 < boundaries.length; w++)
+      if (boundaries[w] < offsets[to] && boundaries[w + 1] > offsets[from])
+        protectedWords.add(w);
+  };
   for (let i = 0; i < parts.length; i++) {
+    // Inverted chains are split by a subject (and possibly adverbs).
+    // Protect only their identified grammatical slots, not lexical chunks
+    // such as "taken advantage of" following the operator chain.
+    if (/^(?:Auxiliary|Modal)$/.test(parts[i].role) && parts[i + 1]?.role === "Subject") {
+      let end = i + 2;
+      while (/^(?:Auxiliary|Modal|Negation|Adverb)$/.test(parts[end]?.role ?? "") ||
+        (parts[end]?.role === "Past participle" && parts[end].text.toLowerCase() === "been"))
+        end++;
+      // Do not disable ordinary complete conversational chunks (e.g. a
+      // simple copular or lexical question). Require evidence of a perfect
+      // chain, not merely an inverted auxiliary before a subject.
+      const perfect = [parts[i], ...parts.slice(i + 2, end)].some(p =>
+        p.role === "Auxiliary" && /^(?:have|has|had)(?:n't)?$/i.test(normalize(p.text))) &&
+        (parts[end]?.role === "Past participle" ||
+          parts.slice(i + 2, end).some(p => p.role === "Past participle" && p.text.toLowerCase() === "been"));
+      if (perfect) {
+        let from = i;
+        while (/^(?:WH|object:optional)$/.test(parts[from - 1]?.role ?? "")) from--;
+        protect(from, end);
+      }
+    }
     if (parts[i].role !== "Modal") continue;
     let j = i + 1;
     while (/^(?:Negation|Adverb)$/.test(parts[j]?.role ?? "")) j++;
@@ -412,9 +452,7 @@ function perfectOperatorWords(parts: Part[], boundaries: number[]) {
     let k = j + 1;
     while (/^(?:Negation|Adverb)$/.test(parts[k]?.role ?? "")) k++;
     if (parts[k]?.role !== "Past participle") continue;
-    for (let w = 0; w + 1 < boundaries.length; w++)
-      if (boundaries[w] < offsets[j + 1] && boundaries[w + 1] > offsets[i])
-        protectedWords.add(w);
+    protect(i, j + 1);
   }
   return protectedWords;
 }
