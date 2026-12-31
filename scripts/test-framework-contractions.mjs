@@ -18,7 +18,7 @@ for (const mode of ["Auto", "Full", "Simplified"]) {
         const short = "You " + modal + apostrophe + "ve remembered to close the store.";
         assert.deepEqual(snapshot(short, mode), snapshot(full, mode), short);
         const a = snapshot(short, mode);
-        assert.equal(a.tense, "Modal Perfect");
+        assert.equal(a.tense, modal === "will" ? "Future Perfect" : "Modal Perfect");
         assert.deepEqual(a.blocks.map(b => b.text), ["You", modal, "have", "remembered", "to close the store"]);
         assert.equal(a.blocks[3].label, "[verb past participle]");
         assert(a.blocks.every(b => b.status === "valid"));

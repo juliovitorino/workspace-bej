@@ -80,7 +80,9 @@ export function createVerbMorphology(manual: ReadonlyMap<string, Paradigm>) {
     if (explicit?.[0] === base) return explicit;
     if (lemmas.has(base)) return lemmas.get(base);
     if (!alpha.test(base) || !lexicalEntry(base)) return remember(lemmas, base, undefined);
-    const c = conjugation(base);
+    // Some independently registered lemmas are tagged adjective/noun in
+    // isolation (e.g. complete). A contextual infinitive may disambiguate them.
+    const c = conjugation(base) ?? conjugation("to " + base);
     if (!c || c.Infinitive !== base || !c.PresentTense || !c.PastTense || !c.Gerund ||
         ![c.PresentTense, c.PastTense, c.Participle ?? c.PastTense, c.Gerund].every(v => alpha.test(v)))
       return remember(lemmas, base, undefined);
