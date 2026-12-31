@@ -35861,25 +35861,47 @@
     },
     {
       "id": "as-far-as-i-can-tell-7051f260-c309-4181-ae0c-aca16409e5e8",
-      "intention": "Pelo que consigo perceber / Até onde posso avaliar",
-      "pattern": "«Pelo que consigo perceber» / «Até onde posso avaliar» + contexto ou complemento (conforme a frase)",
-      "description": "Expressa uma conclusão provisória baseada nas informações ou evidências disponíveis.",
+      "intention": "Pelo que consigo perceber / Pelo que posso perceber / Até onde posso avaliar",
+      "pattern": "«Pelo que (eu) consigo/posso/pude perceber» / «Pelo que dá para ver» / «Até onde posso avaliar» / «Até onde (eu) sei» + oração, ou oração + expressão",
+      "description": "Expressa uma conclusão provisória a partir do que se observa ou das evidências disponíveis, sem garantir certeza absoluta. Em inglês americano falado, “as far as I can tell” pode aparecer no início da oração, geralmente seguido de vírgula, ou no final como comentário sobre a conclusão. Equivale a “pelo que consigo perceber”, “pelo que posso perceber”, “pelo que dá para ver” ou, dependendo do contexto, “até onde eu sei”. Diferencia-se de “as far as I know”, que enfatiza o conhecimento disponível em vez da avaliação de indícios. Na fala encadeada, as palavras as e can frequentemente recebem formas fracas.",
       "category": "discourse",
       "searchTerms": [
         "Pelo que consigo perceber",
-        "Até onde posso avaliar"
+        "Até onde posso avaliar",
+        "Pelo que posso perceber",
+        "Pelo que eu posso perceber",
+        "Pelo que pude perceber",
+        "Pelo que eu pude perceber",
+        "Pelo que percebo",
+        "Pelo que dá para ver",
+        "Pelo que dá pra ver",
+        "Até onde sei",
+        "Até onde eu sei",
+        "as far as I can tell",
+        "conclusão provisória",
+        "evidências disponíveis"
       ],
       "validationPatterns": [
-        "(?<![\\p{L}\\p{N}_])Pelo\\s+que\\s+consigo\\s+perceber(?![\\p{L}\\p{N}_])",
-        "(?<![\\p{L}\\p{N}_])Até\\s+onde\\s+posso\\s+avaliar(?![\\p{L}\\p{N}_])"
+        "(?<![\\p{L}\\p{N}_])pelo\\s+que\\s+(?:eu\\s+)?(?:consigo|posso|pude|consegui)\\s+(?:perceber|ver|avaliar)(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])pelo\\s+que\\s+(?:eu\\s+)?(?:percebo|vejo|percebi)(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])pelo\\s+que\\s+dá\\s+(?:para|pra)\\s+ver(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])até\\s+onde\\s+(?:eu\\s+)?(?:(?:posso|consigo)\\s+(?:avaliar|perceber|ver)|sei)(?![\\p{L}\\p{N}_])"
       ],
       "tags": [
-        "chunk",
-        "spoken-english",
-        "discourse"
+        "bloco-de-linguagem",
+        "ingles-falado",
+        "marcador-discursivo",
+        "conclusao-provisoria",
+        "evidencias",
+        "incerteza"
       ],
-      "related": [],
-      "structure": "Pelo que consigo perceber / Até onde posso avaliar",
+      "related": [
+        "aparentemente-pelo-que-parece",
+        "hedging-profissional",
+        "to-the-best-of-my-knowledge-12202e34-14ca-44ff-be1d-d2a91906fe43",
+        "pelo-que-eu-entendi-f137a3f4-805d-425a-92c6-557cd03285a1"
+      ],
+      "structure": "Em inglês: As far as I can tell, + oração; ou oração + , as far as I can tell. O comentário delimita a certeza da afirmação e normalmente não funciona como uma resposta independente completa.",
       "level": "B2",
       "examples": [
         {
@@ -35891,6 +35913,26 @@
           "id": "85156393-0301-48b8-a245-110aad1b72b3",
           "exampleItem": "Até onde posso avaliar, não houve perda de dados.",
           "intent": "Até onde posso avaliar"
+        },
+        {
+          "id": "2dc34683-34b5-42df-b667-9a558f1f746e",
+          "exampleItem": "Pelo que eu pude perceber, o bug já foi corrigido.",
+          "intent": "Pelo que eu pude perceber"
+        },
+        {
+          "id": "1f61df2e-b2b3-4238-b392-d25fade07b56",
+          "exampleItem": "Pelo que dá para ver, não tem ninguém em casa.",
+          "intent": "Pelo que dá para ver"
+        },
+        {
+          "id": "6c26a258-3825-48ba-9c90-529d3e0b77b2",
+          "exampleItem": "Ela está feliz com o novo emprego, até onde eu sei.",
+          "intent": "até onde eu sei"
+        },
+        {
+          "id": "1db8bbe9-2940-4e1b-be97-df20aaf9b6e3",
+          "exampleItem": "A reunião continua marcada para amanhã, pelo que posso perceber.",
+          "intent": "pelo que posso perceber"
         }
       ]
     },
