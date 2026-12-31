@@ -154,7 +154,7 @@ function nominalObject(tokens: string[]) {
       !t.tags.some(tag => ["Verb", "Conjunction", "Preposition", "Adverb"].includes(tag)) &&
       t.tags.some(tag => ["Noun", "Adjective", "Determiner", "Value", "Possessive"].includes(tag)));
 }
-const verbBlock = (b: FullBlock) => /main verb|simple past|present participle|gerund|past participle|^verb\b|^irregular verb/i.test(b.source.role);
+const verbBlock = (b: FullBlock) => (b.label === "[verb infinitive]" && /infinitive/i.test(b.source.role)) || /main verb|infinitive verb|simple past|present participle|gerund|past participle|^verb\b|^irregular verb/i.test(b.source.role);
 const tailBlock = (b: FullBlock) => b.label === "<complement | object>" || /^(Unclassified|Determiner)$/.test(b.source.role);
 const rank = ["valid","pending","unknown","hint","missing","error"] as const;
 function aggregate(pieces: Piece[]): FullBlock["status"] {

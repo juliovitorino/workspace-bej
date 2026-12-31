@@ -14,7 +14,7 @@ export type Part = {
   status: Status;
   note?: string;
   slot?: AdverbSlot;
-  clauseStart?: "embedded";
+  clauseStart?: "embedded" | "purpose" | "matrix";
   chunkOrigins?: { id: string; title: string; active: boolean }[];
 };
 const words = (list: string) => new Set(list.split(" "));
@@ -274,7 +274,7 @@ const advancedPatterns = [
     "Discurso indireto",
   ],
   [
-    /\b(?:might|must|would|should|could|may|will|can)(?:n['’]t)?\s+(?:(?:not|well|\w+ly)\s+)*have\b/i,
+    /\b(?:might|must|would|should|could|may|will|can)(?:n['’]t)?\s+(?:(?:not|well|\w+ly)\s+)*have\b(?!\s+to\b)/i,
     "Modal + perfect",
   ],
   [
@@ -897,6 +897,222 @@ function contextualAnalysis(
   };
 }
 
+
+// Non-finite complements have their own form constraints, but never add a
+// tense. Only lexical governors with known valency enter this path.
+const ingGovernors = words("start begin continue keep finish avoid enjoy practice practise consider suggest mind admit deny stop risk imagine miss postpone quit");
+const toGovernors = words("start begin continue decide want need hope plan intend agree refuse promise offer try learn manage expect choose prefer afford attempt seem appear");
+const strictlyIng = words("avoid keep enjoy practice practise consider mind admit deny risk postpone quit");
+const tailPrepositions = words("at in on from with by about of after before for since into through over under near without to");
+const objectPronouns = words("me you him her it us them");
+const subjectPronouns = words("i he she we they");
+
+// Bounded noun groups: determiners and adjectival modifiers belong to
+// their head, even when Compromise gives a noun a second, verbal reading.
+function nominalPhrase(tokens: string[]): boolean {
+  if (!tokens.length || tokens.length > 24) return false;
+  const tagged = classifyTerms(tokens.join(" "));
+  const head = tagged.at(-1);
+  if (!head || tagged.length !== tokens.length) return false;
+  const w = tokens.map(t => t.toLowerCase());
+  if (tokens.length === 1 && (objectPronouns.has(w[0]) || subjects.has(w[0]))) return true;
+  if (!head.tags.includes("Noun") && !head.tags.includes("Pronoun") &&
+      !(nominalDeterminers.has(w[0]) && nlp("the " + w.at(-1)).has("#Noun"))) return false;
+  return tagged.slice(0, -1).every((t, i) =>
+    nominalDeterminers.has(w[i]) || t.tags.some(tag =>
+      ["Determiner", "Possessive", "Adjective", "Noun", "Value", "Ordinal", "Adverb"].includes(tag)) &&
+      !connector.has(w[i]) && !auxiliary(w[i]) && !tailPrepositions.has(w[i]));
+}
+
+function nonfiniteTail(tokens: string[], start: number, parent: string, closed: boolean) {
+  const parts: Part[] = [];
+  const w = tokens.map(t => t.toLowerCase());
+  let i = start;
+  let governor = parent;
+  let depth = 0;
+  // The initial verb has already been consumed by the caller.
+  while (i < w.length) {
+    const base = resolveVerb(governor)?.[0] ?? governor;
+    const wrongTo = w[i] === "to" && strictlyIng.has(base) && !!resolveVerb(w[i+1]);
+    const to = w[i] === "to" && (toGovernors.has(base) || wrongTo);
+    const next = resolveVerb(w[i + Number(to)]);
+    const ing = !to && ingGovernors.has(base) &&
+      (!!next && (w[i] === next[4] || (next.includes(w[i]) && w[i] !== next[0] && w[i] !== next[1])) ||
+        /ing$/.test(w[i]) && nlp(w[i]).has("#Gerund"));
+    if (!to && !ing) break;
+    if (depth++ >= 12) {
+      parts.push({text: tokens.slice(i).join(" "), role:"Nested clause", status:"unknown",note:"Limite de encaixamento verbal."});
+      return {parts,end:tokens.length};
+    }
+    const at = i + Number(to);
+    if (!w[at]) {
+      parts.push({text: tokens[i], role:"Infinitive marker", status:closed ? "error" : "pending",
+        note:"Aguardando verbo na forma base."});
+      i++;
+      break;
+    }
+    // "to the office" is a prepositional phrase, not a verbal complement.
+    if (to && !next && (nominalDeterminers.has(w[at]) || objectPronouns.has(w[at]))) break;
+    if (to) parts.push({text:tokens[i++],role:"Infinitive marker",status:wrongTo?"error":"valid",
+      note:wrongTo?"Após "+base+", use a forma em -ing, sem to.":undefined});
+    const expected = next?.[to && !wrongTo ? 0 : 4];
+    parts.push({text:tokens[i],role:to && !wrongTo ? "Infinitive verb" : "Gerund complement",
+      status:expected === w[i] ? "valid" : expected ? "error" : (closed ? "unknown" : "pending"),
+      note:expected && expected !== w[i] ? (to && !wrongTo ? "Após to, use a forma base → " : "Use a forma em -ing → ") + expected : undefined});
+    governor=w[i++];
+  }
+  return {parts,end:i};
+}
+
+// Preserve order and leave ambiguous spans as complements rather than
+// inventing a finite predicate inside an infinitival purpose clause.
+function nonfiniteObjects(tokens: string[], start: number): Part[] {
+  const parts: Part[] = [];
+  const w=tokens.map(t=>t.toLowerCase());
+  for(let i=start;i<tokens.length;) {
+    const prep=tailPrepositions.has(w[i]);
+    let end=i+1;
+    while(end<tokens.length && !tailPrepositions.has(w[end])) end++;
+    const text=tokens.slice(i,end).join(" ");
+    const time=prep && /^(?:at|on|in|before|after)\s+(?:\d+(?:\s+(?:am|pm))?|night|noon|midnight|the morning|the evening|monday|tuesday|wednesday|thursday|friday|saturday|sunday)$/i.test(text);
+    parts.push({text,role:time ? "Time adjunct" : prep ? "Prepositional phrase" :
+      nominalPhrase(tokens.slice(i,end)) ? "Direct object" : "Object / complement",
+      status:prep && end===i+1 ? "pending" : "valid"});
+    i=end;
+  }
+  return parts;
+}
+
+type PurposeMarker = {start:number; end:number; type:"infinitive"|"finite"|"for"};
+function purposeMarker(w:string[], at:number):PurposeMarker | undefined {
+  const match=(...tokens:string[])=>tokens.every((t,i)=>w[at+i]===t);
+  for(const [key,type] of [
+    ["in order not to","infinitive"], ["so as not to","infinitive"],
+    ["in order to","infinitive"], ["so as to","infinitive"],
+    ["in order for","for"], ["so that","finite"],
+  ] as const) {
+    const tokens=key.split(" ");
+    if(match(...tokens)) return {start:at,end:at+tokens.length,type};
+  }
+  // Bare to is only unambiguously a purpose marker at the beginning of
+  // a fronted clause; ordinary infinitive complements are handled above.
+  if(at===0 && w[0]==="to" && w.includes(",") && resolveVerb(w[1])) return {start:0,end:1,type:"infinitive"};
+}
+
+function purposeAnalysis(sentence:string, framework:Framework, depth:number):ClauseResult | undefined {
+  if(depth>=8) return;
+  const tokens=sentence.match(/[\p{L}\d]+(?:['’-][\p{L}]+)*|,/gu)??[];
+  const w=tokens.map(t=>t.toLowerCase());
+  const closed=/[.!?]\s*$/.test(sentence);
+  const markers=w.map((_,i)=>purposeMarker(w,i)).filter((m):m is PurposeMarker=>!!m);
+  let marker=markers[0];
+  if (!marker && depth === 0 && w.includes("to") && w.some(t => purposeVerbs.has(resolveVerb(t)?.[0] ?? ""))) {
+    // Postposed bare purpose after motion/cessation, including intervening
+    // complements: "She went to the shop to buy milk". Exclude likely
+    // destinations and embedded clauses with more than one finite head.
+    for(let at=2;at<Math.min(w.length-1,60);at++){
+      if(w[at]!=="to" || !resolveVerb(w[at+1]) ||
+         /^(?:work|school|home|bed|church|college|town|class)$/.test(w[at+1]) ||
+         w.slice(0,at).some(t=>t===","||connector.has(t))) continue;
+      const left=analyzeSentence(tokens.slice(0,at).join(" ")+".",framework,depth+1);
+      const predicate=left.parts.filter(p=>/^(Main verb|Simple Past|Infinitive verb|Gerund complement|Infinitive complement|To-infinitive)$/.test(p.role));
+      if(left.tense && predicate.length===1 && purposeVerbs.has(resolveVerb(predicate[0].text.toLowerCase())?.[0]??"") &&
+          left.parts.every(p=>p.status==="valid")) {
+        marker={start:at,end:at+1,type:"infinitive"};
+        break;
+      }
+    }
+  }
+  if(!marker) return;
+  const leading=marker.start===0;
+  const comma=w.indexOf(",",marker.end);
+  // A fronted infinitive without the matrix clause is still in progress.
+  // Do not force a discourse marker (To be honest, ...) into purpose.
+  if(leading && marker.end===1 && /^(?:to be (?:honest|fair|frank|clear)|to tell the truth)\b/i.test(sentence)) return;
+  if(leading && marker.type==="finite" && comma<0) return;
+  let clauseEnd=leading && comma>=0 ? comma : tokens.length;
+  let continuation: ClauseResult | undefined;
+  let continuationConnector: string | undefined;
+  if (!leading && marker.type !== "finite") {
+    for (let j=marker.end+1;j<tokens.length-1;j++) {
+      const coordinated = /^(?:and|but|or|so)$/.test(w[j]);
+      if (!coordinated && w[j] !== ",") continue;
+      let next=j+1;
+      if(w[j]==="," && /^(?:and|but|or|so)$/.test(w[next])) next++;
+      const colon=next-1;
+      const suffix=tokens.slice(next).join(" ");
+      const child=analyzeSentence(suffix + (closed?".":""),framework,depth+1);
+      if (!child.tense || !child.parts.some(p=>/^Subject/.test(p.role)) ||
+          !child.parts.some(p=>/^(Main verb|Linking verb|Auxiliary|Modal|Obligation)/.test(p.role))) continue;
+      clauseEnd=j;
+      continuation=child;
+      if (/^(?:and|but|or|so)$/.test(w[colon])) continuationConnector=tokens[colon];
+      break;
+    }
+  }
+  const matrixTokens=leading ? tokens.slice(clauseEnd+1) :
+    tokens.slice(0,marker.start).filter((t,i,a)=>i!==a.length-1 || t!==",");
+  const punctuation=sentence.trim().match(/[.!?]$/)?.[0]??"";
+  const matrix=matrixTokens.length ? analyzeSentence(matrixTokens.join(" ")+
+    (leading ? punctuation : "."),framework,depth+1) : undefined;
+  // A trailing marker needs an independently recognized matrix predicate.
+  if(!leading && (!matrix?.tense || !matrix.parts.some(p=>/^Subject/.test(p.role) || p.role==="Main verb"))) return;
+  const parts:Part[]=[{text:tokens.slice(marker.start,marker.end).join(" "),role:"Purpose marker",
+    clauseStart:"purpose",status:"valid"}];
+  let purposeTense="";
+  let at=marker.end;
+  if(marker.type==="finite"){
+    if(at>=clauseEnd) parts.push({text:"…",role:"Continuation",status:closed?"error":"pending",note:"Aguardando oração de finalidade."});
+    else {
+      const finite=analyzeSentence(tokens.slice(at,clauseEnd).join(" ")+(leading?"":punctuation),framework,depth+1);
+      // A finite purpose needs a subject, not a guessed imperative.
+      if(!finite.parts.some(p=>/^Subject/.test(p.role))) return;
+      parts.push(...finite.parts);purposeTense=finite.tense;
+    }
+  } else {
+    if(marker.type==="for"){
+      const to=w.indexOf("to",at);
+      if(to<at || to>=clauseEnd) {
+        parts.push({text:tokens.slice(at,clauseEnd).join(" ")||"…",role:"Continuation",status:closed?"error":"pending",note:"Aguardando sujeito do infinitivo e to."});
+        at=clauseEnd;
+      } else {
+        const subject=tokens.slice(at,to);
+        const bad=subject.length===1 && subjectPronouns.has(w[at]);
+        const correction:Record<string,string>={i:"me",he:"him",she:"her",we:"us",they:"them"};
+        parts.push({text:subject.join(" ")||"…",role:"Subject · infinitive",status:bad?"error":nominalPhrase(subject)?"valid":"unknown",
+          note:bad?"Após for, use a forma de objeto → "+correction[w[at]]:undefined});
+        parts.push({text:tokens[to],role:"Infinitive marker",status:"valid"});
+        at=to+1;
+      }
+    }
+    if(w[at]==="not"){parts.push({text:tokens[at++],role:"Negation",status:"valid"});}
+    if(at>=clauseEnd){
+      if(parts.at(-1)?.role!=="Continuation")parts.push({text:"…",role:"Continuation",status:closed?"error":"pending",note:"Aguardando verbo na forma base."});
+    } else {
+      const row=resolveVerb(w[at]);
+      parts.push({text:tokens[at],role:"Infinitive verb",status:row?.[0]===w[at]?"valid":row?"error":closed?"unknown":"pending",
+        note:row && row[0]!==w[at]?"Após to, use a forma base → "+row[0]:undefined});
+      const tail=tokens.slice(0,clauseEnd);
+      const chain=nonfiniteTail(tail,at+1,w[at],closed);
+      parts.push(...chain.parts,...nonfiniteObjects(tail,chain.end));
+    }
+  }
+  if(!matrix){
+    parts.push({text:"…",role:"Continuation",clauseStart:"matrix",status:closed?"error":"pending",note:"Aguardando oração principal."});
+    return {parts,tense:purposeTense,kind:"Complex sentence · Purpose"};
+  }
+  const matrixParts=matrix.parts.map((p,i)=>i===0?{...p,clauseStart:"matrix" as const}:p);
+  const tense=[...(leading?[purposeTense,matrix.tense]:[matrix.tense,purposeTense]),continuation?.tense].filter(Boolean).join(" · ");
+  const all=leading?[...parts,...matrixParts]:[...matrixParts,...parts];
+  if(continuation){
+    if(continuationConnector) all.push({text:continuationConnector,role:"Connector",status:"valid",clauseStart:"matrix"});
+    all.push(...continuation.parts);
+  }
+  return {parts:all,tense,
+    kind:matrix.kind==="Question"?"Question":continuation?"Compound-complex sentence":matrix.kind==="Imperative"?"Complex imperative sentence":
+      /negative/i.test(matrix.kind)?"Complex negative sentence":"Complex affirmative sentence"};
+}
+
 // Decide only after the Simplified parser has attempted the whole sentence.
 // A catch-all complement may hide a clause even if every token was consumed.
 function retryReason(
@@ -910,6 +1126,7 @@ function retryReason(
     )
   )
     return "Oração de grau com how";
+  if (first.parts.some(p => p.role === "Purpose marker")) return "Oração de finalidade";
   if (first.parts.some(p => p.role === "Vocative")) return "Vocativo";
   if (first.parts.some(p => p.clauseStart === "embedded"))
     return "Oração subordinada substantiva";
@@ -936,7 +1153,7 @@ function retryReason(
   return undefined;
 }
 
-function analyzeSentence(sentence: string, mode: FrameworkMode) {
+function analyzeSentence(sentence: string, mode: FrameworkMode, purposeDepth = 0): ClauseResult & { framework: Framework; reason?: string; attempts: Framework[]; tree?: ReturnType<typeof buildConstituents> } {
   // Build the contextual candidate once, before either grammar pass.
   const terms = classifyTerms(sentence);
   const tokens = sentence.match(/[\p{L}\d]+(?:['’-][\p{L}]+)*|,/gu) ?? [];
@@ -958,8 +1175,10 @@ function analyzeSentence(sentence: string, mode: FrameworkMode) {
   );
   const attempts: Framework[] = [];
   let needsFull = false;
-  const run = (framework: Framework) => {
+  const runRaw = (framework: Framework) => {
     attempts.push(framework);
+    const purpose = purposeAnalysis(sentence, framework, purposeDepth);
+    if (purpose) return purpose;
     const validation =
       tree && validateConstituents(tree, terms, framework, resolveVerb);
     if (tree && !validation) needsFull = true;
@@ -1030,10 +1249,31 @@ function analyzeSentence(sentence: string, mode: FrameworkMode) {
       return context;
     return parsed;
   };
+  const run = (framework: Framework) => {
+    const result = runRaw(framework);
+    // Tree/context candidates may already represent a to-complement as a
+    // single part. Apply the same lexical constraint regardless of path.
+    for (let i=1;i<result.parts.length;i++) {
+      const part=result.parts[i];
+      const prior=resolveVerb(result.parts[i-1].text.toLowerCase())?.[0] ?? "";
+      if (!strictlyIng.has(prior) || !/^(?:Infinitive complement|To-infinitive)$/.test(part.role)) continue;
+      const match=/^to ([\p{L}]+)$/iu.exec(part.text);
+      const row=match && resolveVerb(match[1].toLowerCase());
+      if (match && row && row[0] === match[1].toLowerCase()) {
+        result.parts.splice(i,1,{text:part.text.slice(0,2),role:"Infinitive marker",status:"error",
+          note:"Após "+prior+", use a forma em -ing, sem to."},
+          {text:match[1],role:"Gerund complement",status:"error",note:"Use a forma em -ing → "+row[4]});
+        i++;
+      }
+    }
+    return result;
+  };
   const first = mode === "Full" ? undefined : run("Simplified");
   const reason =
     mode === "Auto" && first
-      ? nested || needsFull
+      ? first.parts.some(p => p.role === "Purpose marker")
+        ? "Oração de finalidade"
+        : nested || needsFull
         ? "Estrutura de orações"
         : retryReason(sentence, first)
       : undefined;
@@ -1042,11 +1282,11 @@ function analyzeSentence(sentence: string, mode: FrameworkMode) {
       framework: "Simplified" as const,
       reason,
       attempts,
-      tree,
+      tree: first.parts.some(p => p.clauseStart === "purpose") ? undefined : tree,
       ...first,
     };
   const result = run("Full");
-  return { framework: "Full" as const, reason, attempts, tree, ...result };
+  return { framework: "Full" as const, reason, attempts, tree: result.parts.some(p => p.clauseStart === "purpose") ? undefined : tree, ...result };
 }
 
 // Classify only when the two clauses have compatible tense and modal cues.
@@ -1428,6 +1668,15 @@ function clause(
       add("Auxiliary");
       readAdverbs();
     }
+    if (have.has(aux) && w[i] === "to" && parts.at(-1)?.role === "Auxiliary" &&
+        have.has(parts.at(-1)!.text.toLowerCase())) {
+      const obligation = parts.pop()!;
+      parts.push({ ...obligation, text: obligation.text + " " + tokens[i++], role: "Obligation" });
+      aux = "obligation";
+      need = "base";
+      // The finite have/has/had—not the following infinitive—sets tense.
+      tense = modal.has(finite) ? (finite === "will" ? "Future Simple" : "Modal") : time + " Simple";
+    }
     if (have.has(aux)) {
       if (full) while (perfectAdverbs.has(w[i])) add("Adverb");
       need = "participle";
@@ -1533,11 +1782,26 @@ function clause(
         continue;
       }
       const partial = lastOpen() && (!row || (fix && fix.startsWith(v)));
+      const lexicalObligation = row?.[0] === "have" && need === "base" && w[i + 1] === "to";
       add(
-        need === "participle" && (depth || modal.has(finite)) ? "Past participle" : "Main verb",
+        lexicalObligation ? "Obligation" : aux === "obligation" ? "Infinitive verb" : need === "participle" && (depth || modal.has(finite)) ? "Past participle" : "Main verb",
         partial ? "pending" : !row ? "unknown" : fix ? "error" : "valid",
         partial ? undefined : fix ? rule + " → " + fix : undefined,
+        lexicalObligation ? 2 : 1,
       );
+      if (lexicalObligation) {
+        const target = resolveVerb(w[i]);
+        if (w[i] && w[i] !== ",") {
+          const valid = target?.[0] === w[i];
+          const lexical = w[i];
+          add("Infinitive verb", valid ? "valid" : target ? "error" : lastOpen() ? "pending" : "unknown",
+            target && !valid ? "Após to, use a forma base → " + target[0] : undefined);
+          const chain = nonfiniteTail(tokens, i, lexical, /[.!?]\s*$/.test(sentence));
+          parts.push(...chain.parts);
+          i = chain.end;
+        } else pending("Aguardando verbo na forma base.");
+        // The rest is a complement of the lexical verb, not another clause.
+      }
     }
     if (
       need === "complement" &&
@@ -1550,6 +1814,17 @@ function clause(
     }
     recordTense(tense);
     complete = true;
+    if (need !== "complement" && row) {
+      // Retain the existing relative/infinitive parser when it owns a nested
+      // finite clause. Refine purely verbal chains without stealing objects.
+      const chain = nonfiniteTail(tokens, i, v, /[.!?]\s*$/.test(sentence));
+      const hasGerund = chain.parts.some(p => p.role === "Gerund complement");
+      const nestedChain = chain.parts.filter(p => p.role === "Infinitive verb").length > 1;
+      if (hasGerund || nestedChain || chain.parts.some(p => p.status === "error" && p.role === "Infinitive marker")) {
+        parts.push(...chain.parts);
+        i = chain.end;
+      }
+    }
     // In "tell someone something" the recipient belongs to the matrix
     // predicate, even when a separate content clause follows it.
     const recipient = row?.[0] === "tell" && need !== "complement" &&
@@ -1784,6 +2059,8 @@ function clause(
       )
         end++;
       const unfinished = isPrep && end === start + 1;
+      const timeAdjunct = parts.some(p => p.role === "Gerund complement" || p.role === "Obligation" || p.role === "Infinitive verb") &&
+        /^(?:at|on|in|before|after)\s+(?:\d+(?:\s+(?:am|pm))?|night|noon|midnight|the morning|the evening|monday|tuesday|wednesday|thursday|friday|saturday|sunday)$/i.test(tokens.slice(start,end).join(" "));
       const uncertain = w
         .slice(start, end)
         .some(
@@ -1797,7 +2074,7 @@ function clause(
         );
       // Group complements for display without declaring embedded clauses correct.
       add(
-        isPrep
+        timeAdjunct ? "Time adjunct" : isPrep
           ? "Prepositional phrase"
           : be.has(aux) && need === "complement"
             ? "Complement"
@@ -1840,6 +2117,11 @@ const frequencies = {
 export const fullSlots = [
   "[chunk]",
   "[vocative]",
+  "[purpose marker]",
+  "[infinitive marker]",
+  "[have to]",
+  "[time adjunct]",
+  "[adverb]",
   "[connectors]",
   "[if]",
   "[frequency]",
@@ -1930,7 +2212,28 @@ export function fullBlocks(parts: Part[]): FullBlock[] {
       );
       if (aux !== raw) emit("[not]", raw === "cannot" ? "not" : "n't");
     }
+    if (p.clauseStart === "matrix") reset();
+    if (role === "Purpose marker") { reset(); emit("[purpose marker]"); continue; }
+    if (role === "Infinitive marker") { emit("[infinitive marker]"); continue; }
+    // Keep the original compound part for intention matching/inspection;
+    // display its marker and non-finite verb separately for known governors.
+    if (/^(Infinitive complement|To-infinitive|Infinitive of purpose)$/.test(role) && /^to [\p{L}]+$/iu.test(p.text)) {
+      const prior = resolveVerb(parts[i-1]?.text.toLowerCase() ?? "")?.[0] ?? "";
+      if (toGovernors.has(prior) || purposeVerbs.has(prior)) {
+        const [marker, lexical] = p.text.split(" ");
+        emit(role === "Infinitive of purpose" ? "[purpose marker]" : "[infinitive marker]", marker);
+        emit(baseBlock, lexical); verb = true; continue;
+      }
+    }
+    if (role === "Obligation") { emit("[have to]"); verb = true; aux = ""; continue; }
+    if (role === "Infinitive verb" || role === "Gerund complement") {
+      emit(role === "Infinitive verb" ? baseBlock : "[verb ING]"); verb = true; continue;
+    }
+    if (role === "Time adjunct") { emit("[time adjunct]"); continue; }
     if (role === "Continuation") {
+      if (p.status === "error") { emit(p.clauseStart === "matrix" ? subjectBlock : baseBlock, "Ø", "error"); continue; }
+      if (parts[i-1]?.role === "Purpose marker" || parts[i-1]?.role === "Obligation" ||
+          parts[i-1]?.role === "Infinitive marker") { gap(baseBlock, true); continue; }
       if (!subject && !verb) gap(subjectBlock);
       else if (support.has(aux) || modal.has(aux) || aux === "going to") {
         gap(baseBlock, true);
@@ -2028,7 +2331,8 @@ export function fullBlocks(parts: Part[]): FullBlock[] {
             "Máximo de dois blocos de frequência. frequency_emphasis é exclusivo.";
         }
       }
-    } else if (role === "Tag question") emit("[, tag question ?]");
+    } else if (role === "Adverb" || role === "Frequency" || role === "Emphasis") emit("[adverb]");
+    else if (role === "Tag question") emit("[, tag question ?]");
     else if (word === "been" && have.has(aux)) {
       emit("[been]");
       aux = word;

@@ -382,6 +382,8 @@ const structuralLabels = new Set([
   "[frequency]",
   "[frequency_habit]",
   "[adverb_addition]",
+  "[purpose marker]",
+  "[infinitive marker]",
   "[frequency_window]",
   "[frequency_emphasis]",
 ]);
@@ -663,6 +665,10 @@ function applyChunks(
                 r.p.status === "error",
             )?.p
           : undefined;
+      const covered = ranges.filter(r => r.start < boundaries[span.end] && r.end > boundaries[span.start]);
+      const structuralError = covered.find(r => r.p.status === "error" &&
+        /^(Infinitive verb|Gerund complement|Infinitive marker|Obligation|Subject · infinitive)$/.test(r.p.role))?.p;
+      const clauseStart = covered.find(r => r.start === boundaries[span.start])?.p.clauseStart;
       const previous = spans[n - 1];
       const needsBase = previous?.base && previous.end === span.start;
       const badBase = needsBase && !nlp(input[span.start]).has("#Infinitive");
@@ -670,9 +676,10 @@ function applyChunks(
         role: "Chunk",
         chunkOrigins: span.origins,
         text: slice(span.start, span.end),
-        status: local || badBase ? "error" : "valid",
+        ...(clauseStart ? {clauseStart} : {}),
+        status: local || structuralError || badBase ? "error" : "valid",
         note:
-          local?.note ??
+          structuralError?.note ?? local?.note ??
           (badBase ? "Após to, use o verbo na forma base." : undefined),
       });
       cursor = span.end;
@@ -686,6 +693,8 @@ function applyChunks(
             status: "pending",
           });
         } else {
+          const parsed = ranges.find(r => r.start === boundaries[cursor] && r.end === boundaries[cursor+1] &&
+            r.p.role === "Infinitive verb")?.p;
           const term = nlp(input[cursor]);
           const valid = term.has("#Infinitive");
           const unfinished =
@@ -693,22 +702,23 @@ function applyChunks(
           parts.push({
             role: "Chunk continuation",
             text: tokens[cursor][0],
-            status: valid
+            status: parsed?.status ?? (valid
               ? "valid"
               : unfinished
                 ? "pending"
                 : term.has("#Verb")
                   ? "error"
-                  : "unknown",
+                  : "unknown"),
             note:
-              valid || unfinished
+              parsed?.note ?? (valid || unfinished
                 ? undefined
-                : "Após to, use o verbo na forma base.",
+                : "Após to, use o verbo na forma base."),
           });
           cursor++;
         }
       } else if (
         span.start === 0 &&
+        !analysis.parts.some(p => p.clauseStart === "purpose") &&
         cursor < limit &&
         (/[,;:—]/.test(
           sentence.slice(tokens[cursor - 1].index, tokens[cursor].index),
