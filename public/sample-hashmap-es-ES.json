@@ -6,7 +6,7 @@
     "language": "es-ES",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1541,
+    "totalIntentions": 1543,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -67731,6 +67731,162 @@
           "id": "dcd24ee6-aa33-4f92-a1d3-67f2b0b80798",
           "exampleItem": "¿Cómo coño voy a explicar esto?",
           "intent": "Cómo coño"
+        }
+      ]
+    },
+    {
+      "id": "querer-precisar-muito-so-bad-c8498466-b1da-484c-9b2e-7609fa60a3d1",
+      "intention": "Querer muchísimo / Necesitar muchísimo / Morirse de ganas (intensidad coloquial no vulgar)",
+      "pattern": "querer / necesitar + muchísimo + complemento; tener muchísimas ganas de / morirse de ganas de + infinitivo; echar muchísimo de menos + persona",
+      "description": "Expresa un deseo intenso, una necesidad urgente o añoranza. En inglés americano coloquial, so bad (también so badly, más cercano a la norma escrita) intensifica un verbo o una situación, a menudo al final: I have to pee so bad (Me muero de ganas de hacer pis), I want it so bad (Lo quiero muchísimo) o I miss you so bad (Te echo muchísimo de menos). No contiene ningún taco, pero el uso adverbial de so bad es informal; en contextos formales es preferible so badly o very much, según el sentido. No debe confundirse con bad como adjetivo en It is so bad (Es tan malo), ni con be dying to, que enfatiza el entusiasmo o la expectación.",
+      "searchTerms": [
+        "so bad",
+        "so badly",
+        "want it so bad",
+        "need it so bad",
+        "have to pee so bad",
+        "miss you so bad",
+        "quiero muchísimo",
+        "lo quiero con todas mis fuerzas",
+        "necesito muchísimo",
+        "lo necesito muchísimo",
+        "muchísimas ganas",
+        "morirse de ganas",
+        "echar mucho de menos",
+        "echar muchísimo de menos",
+        "urgencia",
+        "deseo intenso"
+      ],
+      "structure": "En inglés: sujeto + want / need / miss + objeto + so bad; sujeto + have to / need to + verbo en forma base + so bad. También se usa con wanted/needed/missed y otros tiempos verbales. So bad equivale a muchísimo, con gran intensidad. La variante so badly es la forma adverbial estándar. Ejemplos: I want to see you so bad; I needed a break so bad.",
+      "category": "intensifiers",
+      "related": [
+        "querer-precisar-pra-caralho-so-fucking-bad-b1aaa2aa-c537-4cde-8c92-e20b6115d52e",
+        "morrendo-de-vontade-de-7c29e4a1-6b83-4f50-9d12-a5e74c08b396"
+      ],
+      "level": "B1",
+      "validationPatterns": [
+        "^(?!.*(?<![\\p{L}\\p{N}_])(?:joder|coño|cojones|hostia|puta|puto|mierda|fucking)(?![\\p{L}\\p{N}_])).*?(?<![\\p{L}\\p{N}_])(?:me\\s+muero\\s+de\\s+ganas\\s+de|(?:tengo|tenemos|tenía|teníamos)\\s+muchísimas\\s+ganas\\s+de)(?![\\p{L}\\p{N}_])",
+        "^(?!.*(?<![\\p{L}\\p{N}_])(?:joder|coño|cojones|hostia|puta|puto|mierda|fucking)(?![\\p{L}\\p{N}_])).*?(?<![\\p{L}\\p{N}_])(?:necesito|necesitamos|necesitaba|quiero|queremos)\\s+muchísimo(?![\\p{L}\\p{N}_])",
+        "^(?!.*(?<![\\p{L}\\p{N}_])(?:joder|coño|cojones|hostia|puta|puto|mierda|fucking)(?![\\p{L}\\p{N}_])).*?(?<![\\p{L}\\p{N}_])(?:quiero|quería|queremos)(?:\\s+[\\p{L}\\p{N}_-]+){1,9}\\s+con\\s+todas\\s+mis\\s+fuerzas(?![\\p{L}\\p{N}_])",
+        "^(?!.*(?<![\\p{L}\\p{N}_])(?:joder|coño|cojones|hostia|puta|puto|mierda|fucking)(?![\\p{L}\\p{N}_])).*?(?<![\\p{L}\\p{N}_])(?:te|lo|la|os|los|las)\\s+echo\\s+muchísimo\\s+de\\s+menos(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "intensificadores",
+        "énfasis",
+        "deseo",
+        "necesidad",
+        "añoranza",
+        "urgencia",
+        "lenguaje-coloquial",
+        "inglés-hablado"
+      ],
+      "examples": [
+        {
+          "id": "c6689bb3-9475-4b5c-94e2-839ab1c1bf41",
+          "exampleItem": "Me muero de ganas de hacer pis.",
+          "intent": "Me muero de ganas de hacer pis"
+        },
+        {
+          "id": "65743ff0-0d79-4f5b-863c-2abec2744819",
+          "exampleItem": "Tengo muchísimas ganas de volver a verte.",
+          "intent": "Tengo muchísimas ganas de volver a verte"
+        },
+        {
+          "id": "f0c1d651-3921-4c51-9ca0-86e5b7f6f0e2",
+          "exampleItem": "Necesito muchísimo dormir una noche entera.",
+          "intent": "Necesito muchísimo dormir una noche entera"
+        },
+        {
+          "id": "932fb3ba-76c0-48dd-9ff7-994166c58d6d",
+          "exampleItem": "Quería ese trabajo con todas mis fuerzas.",
+          "intent": "Quería ese trabajo con todas mis fuerzas"
+        },
+        {
+          "id": "c9d04495-80e0-41e9-9c90-765d83454b0e",
+          "exampleItem": "Te echo muchísimo de menos.",
+          "intent": "Te echo muchísimo de menos"
+        },
+        {
+          "id": "92b8ca82-2faf-4563-84fa-b35159a9a81e",
+          "exampleItem": "Tenemos muchísimas ganas de cogernos unos días de vacaciones.",
+          "intent": "Tenemos muchísimas ganas de cogernos unos días de vacaciones"
+        }
+      ]
+    },
+    {
+      "id": "querer-precisar-pra-caralho-so-fucking-bad-b1aaa2aa-c537-4cde-8c92-e20b6115d52e",
+      "intention": "Querer / Necesitar muchísimo, joder / Tener unas ganas de la hostia (intensidad vulgar)",
+      "pattern": "tener unas ganas de la hostia de + infinitivo; hacer una falta de la hostia + infinitivo; echar de menos de cojones + persona",
+      "description": "Expresa deseo, necesidad, añoranza o urgencia con un énfasis emocional muy fuerte. En inglés americano, so fucking bad intensifica la construcción coloquial so bad con un taco explícito: I have to pee so fucking bad (Tengo unas ganas de la hostia de mear), I want it so fucking bad (Lo quiero muchísimo, joder). La expresión no indica necesariamente enfado, pero puede resultar agresiva o inapropiada incluso entre conocidos; se reserva para contextos informales en los que se acepta el lenguaje vulgar. No debe confundirse con fucking antes de un verbo o adjetivo, ni con so fucking bad en función adjetival para expresar una valoración negativa.",
+      "searchTerms": [
+        "so fucking bad",
+        "so fucking badly",
+        "want it so fucking bad",
+        "need it so fucking bad",
+        "have to pee so fucking bad",
+        "miss you so fucking bad",
+        "ganas de la hostia",
+        "lo quiero muchísimo, joder",
+        "lo necesito muchísimo, joder",
+        "querer algo con ganas de la hostia",
+        "echar de menos de cojones",
+        "urgencia extrema",
+        "intensificación vulgar",
+        "taco"
+      ],
+      "structure": "En inglés: sujeto + want / need / miss + objeto + so fucking bad; sujeto + have to / need to + verbo en forma base + so fucking bad. So fucking badly también es posible. Fucking aparece entre so y bad/badly y funciona como intensificador vulgar. Ejemplos: I want to see you so fucking bad; I needed a break so fucking bad. La alternativa sin tacos es so bad / so badly.",
+      "category": "intensifiers",
+      "related": [
+        "querer-precisar-muito-so-bad-c8498466-b1da-484c-9b2e-7609fa60a3d1",
+        "verbo-intensificado-pra-caralho-fucking"
+      ],
+      "level": "B2",
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:tengo|tenemos|tenía|teníamos|tienen)\\s+unas\\s+ganas\\s+de\\s+la\\s+hostia\\s+de(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])(?:me|te|le|nos|os|les)\\s+hace\\s+una\\s+falta\\s+de\\s+la\\s+hostia(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])(?:te|lo|la|os|los|las)\\s+echo\\s+de\\s+menos\\s+de\\s+cojones(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "intensificadores",
+        "énfasis",
+        "deseo",
+        "necesidad",
+        "añoranza",
+        "urgencia",
+        "lenguaje-vulgar",
+        "tacos",
+        "inglés-hablado"
+      ],
+      "examples": [
+        {
+          "id": "25a68e36-8a7c-455f-9a7b-b3ffb9cda32f",
+          "exampleItem": "Tengo unas ganas de la hostia de mear.",
+          "intent": "Tengo unas ganas de la hostia de mear"
+        },
+        {
+          "id": "d2da9d9a-500d-41b7-b6b1-0d89a7736538",
+          "exampleItem": "Tengo unas ganas de la hostia de volver a verte.",
+          "intent": "Tengo unas ganas de la hostia de volver a verte"
+        },
+        {
+          "id": "4a20f358-c16a-40d4-bbf9-745a98302c2e",
+          "exampleItem": "Me hace una falta de la hostia dormir una noche entera.",
+          "intent": "Me hace una falta de la hostia dormir una noche entera"
+        },
+        {
+          "id": "1cbce5f4-4240-48f8-96e4-e286438acd53",
+          "exampleItem": "Tenía unas ganas de la hostia de conseguir ese trabajo.",
+          "intent": "Tenía unas ganas de la hostia de conseguir ese trabajo"
+        },
+        {
+          "id": "40037248-1720-4023-8b08-df793d1917e2",
+          "exampleItem": "Te echo de menos de cojones.",
+          "intent": "Te echo de menos de cojones"
+        },
+        {
+          "id": "7993c223-9254-4fdf-8f2e-6217e5c8338a",
+          "exampleItem": "Tenemos unas ganas de la hostia de cogernos unos días de vacaciones.",
+          "intent": "Tenemos unas ganas de la hostia de cogernos unos días de vacaciones"
         }
       ]
     }

@@ -6,7 +6,7 @@
     "language": "fr-FR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1541,
+    "totalIntentions": 1543,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -68309,6 +68309,161 @@
       ],
       "validationPatterns": [
         "(?<![\\p{L}\\p{N}_])Comment\\s+[^.!?]+,\\s*putain(?![\\p{L}\\p{N}_])"
+      ]
+    },
+    {
+      "id": "querer-precisar-muito-so-bad-c8498466-b1da-484c-9b2e-7609fa60a3d1",
+      "intention": "Avoir très envie / Vraiment besoin / Quelqu’un nous manque énormément (intensité familière sans vulgarité)",
+      "pattern": "avoir tellement envie de + infinitif / avoir vraiment besoin de + nom / vouloir tellement + complément / quelqu’un nous manque tellement",
+      "description": "Exprimer un désir intense, un besoin urgent ou le manque d’une personne. En anglais américain familier, so bad, ou so badly dans un registre plus proche de la norme écrite, renforce un verbe ou une situation, souvent en fin de phrase : I have to pee so bad, I want it so bad ou I miss you so bad. L’expression ne contient pas de gros mot, mais l’emploi adverbial de so bad est familier ; dans un contexte formel, préférer so badly ou very much selon le sens. Ne pas confondre avec bad adjectif dans It is so bad, ni avec be dying to, qui souligne l’enthousiasme ou l’impatience.",
+      "category": "intensifiers",
+      "related": [
+        "querer-precisar-pra-caralho-so-fucking-bad-b1aaa2aa-c537-4cde-8c92-e20b6115d52e",
+        "morrendo-de-vontade-de-7c29e4a1-6b83-4f50-9d12-a5e74c08b396"
+      ],
+      "level": "B1",
+      "searchTerms": [
+        "so bad",
+        "so badly",
+        "want it so bad",
+        "need it so bad",
+        "have to pee so bad",
+        "miss you so bad",
+        "avoir très envie",
+        "vouloir tellement",
+        "avoir vraiment besoin",
+        "manquer énormément",
+        "urgence",
+        "désir intense"
+      ],
+      "tags": [
+        "intensifs",
+        "insistance",
+        "désir",
+        "besoin",
+        "manque-affectif",
+        "urgence",
+        "langage-familier",
+        "anglais-parlé"
+      ],
+      "structure": "En anglais : sujet + want / need / miss + complément + so bad ; sujet + have to / need to + verbe à la base verbale + so bad. Les temps wanted, needed ou missed sont également possibles. So bad exprime une forte intensité ; so badly est la variante adverbiale standard. Exemples : I want to see you so bad ; I needed a break so bad.",
+      "examples": [
+        {
+          "id": "c6689bb3-9475-4b5c-94e2-839ab1c1bf41",
+          "exampleItem": "J’ai terriblement envie de faire pipi.",
+          "intent": "J’ai terriblement envie de faire pipi"
+        },
+        {
+          "id": "65743ff0-0d79-4f5b-863c-2abec2744819",
+          "exampleItem": "J’ai tellement envie de te revoir.",
+          "intent": "J’ai tellement envie de te revoir"
+        },
+        {
+          "id": "f0c1d651-3921-4c51-9ca0-86e5b7f6f0e2",
+          "exampleItem": "J’ai vraiment besoin d’une bonne nuit de sommeil.",
+          "intent": "J’ai vraiment besoin d’une bonne nuit de sommeil"
+        },
+        {
+          "id": "932fb3ba-76c0-48dd-9ff7-994166c58d6d",
+          "exampleItem": "Je voulais tellement ce poste.",
+          "intent": "Je voulais tellement ce poste"
+        },
+        {
+          "id": "c9d04495-80e0-41e9-9c90-765d83454b0e",
+          "exampleItem": "Tu me manques tellement.",
+          "intent": "Tu me manques tellement"
+        },
+        {
+          "id": "92b8ca82-2faf-4563-84fa-b35159a9a81e",
+          "exampleItem": "On a vraiment envie de prendre quelques jours de vacances.",
+          "intent": "On a vraiment envie de prendre quelques jours de vacances"
+        }
+      ],
+      "validationPatterns": [
+        "^(?!.*(?<![\\p{L}\\p{N}_])(?:putain|merde|bordel|foutre)(?![\\p{L}\\p{N}_])).*?J’ai\\s+terriblement\\s+envie\\s+de\\s+faire\\s+pipi(?![\\p{L}\\p{N}_])",
+        "^(?!.*(?<![\\p{L}\\p{N}_])(?:putain|merde|bordel|foutre)(?![\\p{L}\\p{N}_])).*?J’ai\\s+tellement\\s+envie\\s+de\\s+te\\s+revoir(?![\\p{L}\\p{N}_])",
+        "^(?!.*(?<![\\p{L}\\p{N}_])(?:putain|merde|bordel|foutre)(?![\\p{L}\\p{N}_])).*?J’ai\\s+vraiment\\s+besoin\\s+d’une\\s+bonne\\s+nuit\\s+de\\s+sommeil(?![\\p{L}\\p{N}_])",
+        "^(?!.*(?<![\\p{L}\\p{N}_])(?:putain|merde|bordel|foutre)(?![\\p{L}\\p{N}_])).*?Je\\s+voulais\\s+tellement\\s+ce\\s+poste(?![\\p{L}\\p{N}_])",
+        "^(?!.*(?<![\\p{L}\\p{N}_])(?:putain|merde|bordel|foutre)(?![\\p{L}\\p{N}_])).*?Tu\\s+me\\s+manques\\s+tellement(?![\\p{L}\\p{N}_])",
+        "^(?!.*(?<![\\p{L}\\p{N}_])(?:putain|merde|bordel|foutre)(?![\\p{L}\\p{N}_])).*?On\\s+a\\s+vraiment\\s+envie\\s+de\\s+prendre\\s+quelques\\s+jours\\s+de\\s+vacances(?![\\p{L}\\p{N}_])"
+      ]
+    },
+    {
+      "id": "querer-precisar-pra-caralho-so-fucking-bad-b1aaa2aa-c537-4cde-8c92-e20b6115d52e",
+      "intention": "Putain, j’en ai tellement envie / J’en ai vraiment besoin ! (intensité vulgaire)",
+      "pattern": "« Putain » + expression d’un désir, d’un besoin ou d’un manque très intense",
+      "description": "Exprimer un désir, un besoin, un manque affectif ou une urgence avec une très forte intensité émotionnelle. En anglais américain, so fucking bad renforce la construction familière so bad par un gros mot explicite : I have to pee so fucking bad ou I want it so fucking bad. Il ne s’agit pas nécessairement de colère, mais l’expression peut paraître agressive ou déplacée, même entre proches ; elle convient aux contextes familiers acceptant la vulgarité. Ne pas confondre avec fucking placé devant un verbe ou un adjectif, ni avec so fucking bad employé comme jugement négatif adjectival.",
+      "category": "intensifiers",
+      "related": [
+        "querer-precisar-muito-so-bad-c8498466-b1da-484c-9b2e-7609fa60a3d1",
+        "verbo-intensificado-pra-caralho-fucking"
+      ],
+      "level": "B2",
+      "searchTerms": [
+        "so fucking bad",
+        "so fucking badly",
+        "want it so fucking bad",
+        "need it so fucking bad",
+        "have to pee so fucking bad",
+        "miss you so fucking bad",
+        "putain j’ai tellement envie",
+        "putain j’ai vraiment besoin",
+        "putain tu me manques",
+        "urgence extrême",
+        "intensification vulgaire",
+        "gros mot"
+      ],
+      "tags": [
+        "intensifs",
+        "insistance",
+        "désir",
+        "besoin",
+        "manque-affectif",
+        "urgence",
+        "langage-vulgaire",
+        "gros-mots",
+        "anglais-parlé"
+      ],
+      "structure": "En anglais : sujet + want / need / miss + complément + so fucking bad ; sujet + have to / need to + base verbale + so fucking bad. So fucking badly est également possible. Fucking s’insère entre so et bad ou badly en tant qu’intensif vulgaire. Exemples : I want to see you so fucking bad ; I needed a break so fucking bad. Sans gros mot : so bad / so badly.",
+      "examples": [
+        {
+          "id": "25a68e36-8a7c-455f-9a7b-b3ffb9cda32f",
+          "exampleItem": "Putain, j’ai trop envie de pisser.",
+          "intent": "Putain, j’ai trop envie de pisser"
+        },
+        {
+          "id": "d2da9d9a-500d-41b7-b6b1-0d89a7736538",
+          "exampleItem": "Putain, j’ai tellement envie de te revoir.",
+          "intent": "Putain, j’ai tellement envie de te revoir"
+        },
+        {
+          "id": "4a20f358-c16a-40d4-bbf9-745a98302c2e",
+          "exampleItem": "Putain, j’ai vraiment besoin d’une bonne nuit de sommeil.",
+          "intent": "Putain, j’ai vraiment besoin d’une bonne nuit de sommeil"
+        },
+        {
+          "id": "1cbce5f4-4240-48f8-96e4-e286438acd53",
+          "exampleItem": "Putain, je voulais tellement ce poste.",
+          "intent": "Putain, je voulais tellement ce poste"
+        },
+        {
+          "id": "40037248-1720-4023-8b08-df793d1917e2",
+          "exampleItem": "Putain, tu me manques tellement.",
+          "intent": "Putain, tu me manques tellement"
+        },
+        {
+          "id": "7993c223-9254-4fdf-8f2e-6217e5c8338a",
+          "exampleItem": "Putain, on a vraiment envie de prendre quelques jours de vacances.",
+          "intent": "Putain, on a vraiment envie de prendre quelques jours de vacances"
+        }
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])Putain,\\s+j’ai\\s+trop\\s+envie\\s+de\\s+pisser(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Putain,\\s+j’ai\\s+tellement\\s+envie\\s+de\\s+te\\s+revoir(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Putain,\\s+j’ai\\s+vraiment\\s+besoin\\s+d’une\\s+bonne\\s+nuit\\s+de\\s+sommeil(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Putain,\\s+je\\s+voulais\\s+tellement\\s+ce\\s+poste(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Putain,\\s+tu\\s+me\\s+manques\\s+tellement(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])Putain,\\s+on\\s+a\\s+vraiment\\s+envie\\s+de\\s+prendre\\s+quelques\\s+jours\\s+de\\s+vacances(?![\\p{L}\\p{N}_])"
       ]
     }
   ]
