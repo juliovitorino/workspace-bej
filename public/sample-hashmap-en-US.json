@@ -6,7 +6,7 @@
     "language": "en-US",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1541,
+    "totalIntentions": 1544,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -91449,6 +91449,205 @@
           "id": "dcd24ee6-aa33-4f92-a1d3-67f2b0b80798",
           "exampleItem": "How the fuck am I going to explain this?",
           "intent": "How the fuck"
+        }
+      ]
+    },
+    {
+      "id": "querer-precisar-muito-so-bad-c8498466-b1da-484c-9b2e-7609fa60a3d1",
+      "intention": "Want / Need / Miss someone so bad (nonvulgar colloquial emphasis)",
+      "pattern": "subject + want / need / miss + object + so bad; subject + have to / need to + base verb + so bad",
+      "description": "Express intense desire, urgent need, or longing. In colloquial American English, ?so bad? intensifies a verb or situation, often at the end: I have to pee so bad; I want it so bad; I miss you so bad. It contains no swear word, but this adverbial use is informal. In formal contexts, prefer ?so badly? or ?very much,? depending on meaning. Distinguish it from adjectival ?bad? in ?It is so bad? and from ?be dying to,? which emphasizes enthusiasm or anticipation.",
+      "category": "intensifiers",
+      "searchTerms": [
+        "so bad",
+        "so badly",
+        "want it so bad",
+        "need it so bad",
+        "have to pee so bad",
+        "miss you so bad",
+        "intense desire",
+        "urgency"
+      ],
+      "validationPatterns": [
+        "^(?!.*\\bfucking\\b).*?\\b(?:want(?:ed|s)?|need(?:ed|s)?|miss(?:ed|es)?|have\\s+to|has\\s+to|had\\s+to)\\b[^.!?]*\\bso\\s+bad(?:ly)?\\b"
+      ],
+      "tags": [
+        "intensifiers",
+        "emphasis",
+        "desire",
+        "need",
+        "longing",
+        "urgency",
+        "colloquial-language",
+        "spoken-english"
+      ],
+      "related": [
+        "querer-precisar-pra-caralho-so-fucking-bad-b1aaa2aa-c537-4cde-8c92-e20b6115d52e",
+        "morrendo-de-vontade-de-7c29e4a1-6b83-4f50-9d12-a5e74c08b396"
+      ],
+      "structure": "Subject + want / need / miss + object + so bad; subject + have to / need to + base verb + so bad. Past and other tenses are also possible. ?So bad? means very much or with great intensity; ?so badly? is the standard adverbial variant.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "c6689bb3-9475-4b5c-94e2-839ab1c1bf41",
+          "exampleItem": "I have to pee so bad.",
+          "intent": "I have to pee so bad"
+        },
+        {
+          "id": "65743ff0-0d79-4f5b-863c-2abec2744819",
+          "exampleItem": "I want to see you again so bad.",
+          "intent": "I want to see you again so bad"
+        },
+        {
+          "id": "f0c1d651-3921-4c51-9ca0-86e5b7f6f0e2",
+          "exampleItem": "I need a full night's sleep so bad.",
+          "intent": "I need a full night's sleep so bad"
+        },
+        {
+          "id": "932fb3ba-76c0-48dd-9ff7-994166c58d6d",
+          "exampleItem": "I wanted that job so bad.",
+          "intent": "I wanted that job so bad"
+        },
+        {
+          "id": "c9d04495-80e0-41e9-9c90-765d83454b0e",
+          "exampleItem": "I miss you so bad.",
+          "intent": "I miss you so bad"
+        },
+        {
+          "id": "92b8ca82-2faf-4563-84fa-b35159a9a81e",
+          "exampleItem": "We want to take a few days off so bad.",
+          "intent": "We want to take a few days off so bad"
+        }
+      ]
+    },
+    {
+      "id": "querer-precisar-pra-caralho-so-fucking-bad-b1aaa2aa-c537-4cde-8c92-e20b6115d52e",
+      "intention": "Want / Need / Miss someone so fucking bad (vulgar emphasis)",
+      "pattern": "subject + want / need / miss + object + so fucking bad; subject + have to / need to + base verb + so fucking bad",
+      "description": "Express desire, need, longing, or urgency with very strong emotional emphasis. In American English, ?so fucking bad? intensifies the colloquial ?so bad? with an explicit swear word. It does not necessarily express anger but may sound aggressive or inappropriate even among acquaintances; use it only in informal settings where vulgar language is accepted. Distinguish it from ?fucking? before a verb or adjective and from adjectival ?so fucking bad? expressing a negative evaluation.",
+      "category": "intensifiers",
+      "searchTerms": [
+        "so fucking bad",
+        "so fucking badly",
+        "want it so fucking bad",
+        "need it so fucking bad",
+        "have to pee so fucking bad",
+        "miss you so fucking bad",
+        "intense desire",
+        "urgency"
+      ],
+      "validationPatterns": [
+        "\\b(?:want(?:ed|s)?|need(?:ed|s)?|miss(?:ed|es)?|have\\s+to|has\\s+to|had\\s+to)\\b[^.!?]*\\bso\\s+fucking\\s+bad(?:ly)?\\b"
+      ],
+      "tags": [
+        "intensifiers",
+        "emphasis",
+        "desire",
+        "need",
+        "longing",
+        "urgency",
+        "vulgar-language",
+        "swear-words",
+        "spoken-english"
+      ],
+      "related": [
+        "querer-precisar-muito-so-bad-c8498466-b1da-484c-9b2e-7609fa60a3d1",
+        "verbo-intensificado-pra-caralho-fucking"
+      ],
+      "structure": "Subject + want / need / miss + object + so fucking bad; subject + have to / need to + base verb + so fucking bad. Past and other tenses are also possible. ?Fucking? comes between ?so? and ?bad/badly? as a vulgar intensifier. The nonprofane alternative is ?so bad / so badly.?",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "25a68e36-8a7c-455f-9a7b-b3ffb9cda32f",
+          "exampleItem": "I have to pee so fucking bad.",
+          "intent": "I have to pee so fucking bad"
+        },
+        {
+          "id": "d2da9d9a-500d-41b7-b6b1-0d89a7736538",
+          "exampleItem": "I want to see you again so fucking bad.",
+          "intent": "I want to see you again so fucking bad"
+        },
+        {
+          "id": "4a20f358-c16a-40d4-bbf9-745a98302c2e",
+          "exampleItem": "I need a full night's sleep so fucking bad.",
+          "intent": "I need a full night's sleep so fucking bad"
+        },
+        {
+          "id": "1cbce5f4-4240-48f8-96e4-e286438acd53",
+          "exampleItem": "I wanted that job so fucking bad.",
+          "intent": "I wanted that job so fucking bad"
+        },
+        {
+          "id": "40037248-1720-4023-8b08-df793d1917e2",
+          "exampleItem": "I miss you so fucking bad.",
+          "intent": "I miss you so fucking bad"
+        },
+        {
+          "id": "7993c223-9254-4fdf-8f2e-6217e5c8338a",
+          "exampleItem": "We want to take a few days off so fucking bad.",
+          "intent": "We want to take a few days off so fucking bad"
+        }
+      ]
+    },
+    {
+      "id": "eu-duvido-que-i-doubt-that-8d92b185-ca2e-48fa-83cc-127f26819007",
+      "intention": "I doubt (that)...",
+      "pattern": "I doubt (that) + subject + verb / modal + complement",
+      "description": "Express skepticism or low confidence that a situation is true, possible, or likely to happen. Use ?I doubt (that) + clause?; ?that? is optional in speech, and the verb follows ordinary English rules rather than requiring the subjunctive because of ?doubt.? ?I doubt it? is a complete response, while ?I doubt (that)? introduces the content of the doubt. Do not confuse it with ?I don't doubt,? which means you have no doubt.",
+      "category": "reactions-and-opinions",
+      "searchTerms": [
+        "I doubt that",
+        "I doubt",
+        "skepticism",
+        "disbelief",
+        "unlikely"
+      ],
+      "validationPatterns": [
+        "\\bI\\s+doubt\\s+(?:that\\s+)?(?!(?:it|that)\\s*(?:[.!?]|$))(?=[a-z])"
+      ],
+      "tags": [
+        "chunk",
+        "mother-chunk",
+        "spoken-english",
+        "reactions-and-opinions",
+        "doubt"
+      ],
+      "related": [
+        "i-doubt-it-06f260aa-14ff-44bb-bddc-c7623c4ee576",
+        "27238f73-85bd-4c7b-8a5d-00f2967f45c5"
+      ],
+      "structure": "I doubt (that) + subject + verb / modal + complement. Examples: I doubt he will come today; I doubt we can finish by Friday; I doubt she knows the answer; I doubt it will work; I doubt he has already read the book; I doubt they will accept the proposal.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "64f3d666-80a6-42d6-bc12-bbbe8e8acbcf",
+          "exampleItem": "I doubt he'll come today.",
+          "intent": "I doubt"
+        },
+        {
+          "id": "ee5da581-c77b-42b9-b06b-847c2425fc8d",
+          "exampleItem": "I doubt that we can finish the project by Friday.",
+          "intent": "I doubt that"
+        },
+        {
+          "id": "c0f34d45-d66e-4e0b-b408-7d07f742be58",
+          "exampleItem": "I doubt she knows the answer.",
+          "intent": "I doubt"
+        },
+        {
+          "id": "59d12345-be4e-4a3d-863d-040967f6176d",
+          "exampleItem": "I doubt it'll work.",
+          "intent": "I doubt"
+        },
+        {
+          "id": "d393f407-9dde-4df7-ba27-cb705a736ed1",
+          "exampleItem": "I doubt that he's already read the book.",
+          "intent": "I doubt that"
+        },
+        {
+          "id": "b900de54-ac2b-422c-ba37-d3a8cefc74c8",
+          "exampleItem": "I doubt they'll accept that proposal.",
+          "intent": "I doubt"
         }
       ]
     }

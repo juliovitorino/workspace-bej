@@ -2,11 +2,11 @@
   "metadata": {
     "name": "Mental Hashmap",
     "version": "1.0.0",
-    "updatedAt": "2026-12-30",
+    "updatedAt": "2026-12-31",
     "language": "pt-BR",
     "source": "HASHMAP MENTAL DE CÓDIGO LINGUÍSTICO - 45th EDITION",
     "sourceBuild": "v.46.32.9.20261006.1753",
-    "totalIntentions": 1540,
+    "totalIntentions": 1543,
     "schemaVersion": "4.0.0",
     "integrity": {
       "algorithm": "SHA-256",
@@ -67718,6 +67718,226 @@
           "id": "dcd24ee6-aa33-4f92-a1d3-67f2b0b80798",
           "exampleItem": "Como caralhos eu vou explicar isso?",
           "intent": "Como caralhos"
+        }
+      ]
+    },
+    {
+      "id": "querer-precisar-muito-so-bad-c8498466-b1da-484c-9b2e-7609fa60a3d1",
+      "intention": "Querer muito / Precisar muito / Estar morrendo de vontade (intensidade coloquial não vulgar)",
+      "pattern": "querer / precisar + muito ou demais + complemento; estar com muita vontade de / morrendo de vontade de + verbo; sentir muita falta de + pessoa",
+      "description": "Expressa desejo intenso, necessidade urgente ou saudade. Em inglês americano coloquial, so bad (também so badly, mais próximo da norma escrita) intensifica um verbo ou uma situação, frequentemente no final: I have to pee so bad (Tô morrendo de vontade de fazer xixi), I want it so bad (Eu quero muito isso) ou I miss you so bad (Sinto tanta falta de você). Não contém palavrão, mas a forma adverbial so bad é informal; em contextos formais prefira so badly ou very much conforme o sentido. Não confundir com bad como adjetivo em It is so bad (É tão ruim), nem com be dying to, que enfatiza o entusiasmo ou a expectativa.",
+      "category": "intensifiers",
+      "searchTerms": [
+        "so bad",
+        "so badly",
+        "want it so bad",
+        "need it so bad",
+        "have to pee so bad",
+        "miss you so bad",
+        "quero muito",
+        "quero demais",
+        "preciso muito",
+        "preciso demais",
+        "muita vontade",
+        "morrendo de vontade",
+        "sentir muita falta",
+        "sentir tanta falta",
+        "urgência",
+        "desejo intenso"
+      ],
+      "validationPatterns": [
+        "^(?!.*(?<![\\p{L}\\p{N}_])(?:caralho|porra|foda|cacete|merda|fucking)(?![\\p{L}\\p{N}_])).*?(?<![\\p{L}\\p{N}_])(?:quero|queria|queremos|querem|quis|preciso|precisava|precisamos|precisam|necessito|desejo|desejava)\\s+(?:muito|demais)(?![\\p{L}\\p{N}_])",
+        "^(?!.*(?<![\\p{L}\\p{N}_])(?:caralho|porra|foda|cacete|merda|fucking)(?![\\p{L}\\p{N}_])).*?(?<![\\p{L}\\p{N}_])(?:quero|queria|queremos|querem|quis|preciso|precisava|precisamos|precisam|necessito|desejo|desejava)(?:\\s+[\\p{L}\\p{N}_'-]+){1,9}\\s+(?:muito|demais)(?![\\p{L}\\p{N}_])",
+        "^(?!.*(?<![\\p{L}\\p{N}_])(?:caralho|porra|foda|cacete|merda|fucking)(?![\\p{L}\\p{N}_])).*?(?<![\\p{L}\\p{N}_])(?:estou|tô|está|tá|estamos|estava|estávamos|estão|estavam)\\s+(?:com\\s+muita\\s+vontade|morrendo\\s+de\\s+vontade)\\s+de(?![\\p{L}\\p{N}_])",
+        "^(?!.*(?<![\\p{L}\\p{N}_])(?:caralho|porra|foda|cacete|merda|fucking)(?![\\p{L}\\p{N}_])).*?(?<![\\p{L}\\p{N}_])(?:sinto|sentia|sentimos|sentem)\\s+(?:muita|tanta)\\s+falta\\s+de(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "intensificadores",
+        "ênfase",
+        "desejo",
+        "necessidade",
+        "saudade",
+        "urgência",
+        "linguagem-coloquial",
+        "inglês-falado"
+      ],
+      "related": [
+        "querer-precisar-pra-caralho-so-fucking-bad-b1aaa2aa-c537-4cde-8c92-e20b6115d52e",
+        "morrendo-de-vontade-de-7c29e4a1-6b83-4f50-9d12-a5e74c08b396"
+      ],
+      "structure": "Em inglês: sujeito + want / need / miss + objeto + so bad; sujeito + have to / need to + verbo na forma base + so bad. Também se usa com wanted/needed/missed e outros tempos. So bad equivale a muito, demais, com muita intensidade. A variante so badly é adverbial padrão. Ex.: I want to see you so bad; I needed a break so bad.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "c6689bb3-9475-4b5c-94e2-839ab1c1bf41",
+          "exampleItem": "Tô morrendo de vontade de fazer xixi.",
+          "intent": "Tô morrendo de vontade de fazer xixi"
+        },
+        {
+          "id": "65743ff0-0d79-4f5b-863c-2abec2744819",
+          "exampleItem": "Eu quero muito ver você de novo.",
+          "intent": "quero muito ver você de novo"
+        },
+        {
+          "id": "f0c1d651-3921-4c51-9ca0-86e5b7f6f0e2",
+          "exampleItem": "Preciso muito de uma noite inteira de sono.",
+          "intent": "Preciso muito de uma noite inteira de sono"
+        },
+        {
+          "id": "932fb3ba-76c0-48dd-9ff7-994166c58d6d",
+          "exampleItem": "Eu queria aquele emprego demais.",
+          "intent": "queria aquele emprego demais"
+        },
+        {
+          "id": "c9d04495-80e0-41e9-9c90-765d83454b0e",
+          "exampleItem": "Sinto tanta falta de você.",
+          "intent": "Sinto tanta falta de você"
+        },
+        {
+          "id": "92b8ca82-2faf-4563-84fa-b35159a9a81e",
+          "exampleItem": "Estamos com muita vontade de tirar uns dias de férias.",
+          "intent": "Estamos com muita vontade de tirar uns dias de férias"
+        }
+      ]
+    },
+    {
+      "id": "querer-precisar-pra-caralho-so-fucking-bad-b1aaa2aa-c537-4cde-8c92-e20b6115d52e",
+      "intention": "Querer / Precisar pra caralho / Estar com uma vontade do caralho (intensidade vulgar)",
+      "pattern": "querer / precisar + complemento + pra caralho; estar com uma vontade do caralho de + verbo; sentir uma falta do caralho de + pessoa",
+      "description": "Expressa desejo, necessidade, saudade ou urgência com ênfase emocional muito forte. Em inglês americano, so fucking bad intensifica a construção coloquial so bad com um palavrão explícito: I have to pee so fucking bad (Tô com uma vontade do caralho de mijar), I want it so fucking bad (Eu quero isso pra caralho). A expressão não indica necessariamente raiva, mas pode soar agressiva ou inadequada mesmo entre conhecidos; reserve para contextos informais em que a linguagem vulgar seja aceita. Não confundir com fucking antes de um verbo ou adjetivo, nem com so fucking bad na função adjetival de uma avaliação negativa.",
+      "category": "intensifiers",
+      "searchTerms": [
+        "so fucking bad",
+        "so fucking badly",
+        "want it so fucking bad",
+        "need it so fucking bad",
+        "have to pee so fucking bad",
+        "miss you so fucking bad",
+        "vontade do caralho",
+        "quero pra caralho",
+        "preciso pra caralho",
+        "querer muito pra caralho",
+        "falta do caralho",
+        "urgência extrema",
+        "intensificação vulgar",
+        "palavrão"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?:quero|queria|queremos|querem|quis|preciso|precisava|precisamos|precisam|necessito|desejo|desejava)(?:\\s+[\\p{L}\\p{N}_'-]+){0,10}\\s+(?:pra|para)\\s+caralho(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])(?:estou|tô|está|tá|estamos|estava|estávamos|estão|estavam)\\s+com\\s+uma\\s+vontade\\s+do\\s+caralho\\s+de(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_])(?:sinto|sentia|sentimos|sentem)\\s+uma\\s+falta\\s+do\\s+caralho\\s+de(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "intensificadores",
+        "ênfase",
+        "desejo",
+        "necessidade",
+        "saudade",
+        "urgência",
+        "linguagem-vulgar",
+        "palavrões",
+        "inglês-falado"
+      ],
+      "related": [
+        "querer-precisar-muito-so-bad-c8498466-b1da-484c-9b2e-7609fa60a3d1",
+        "verbo-intensificado-pra-caralho-fucking"
+      ],
+      "structure": "Em inglês: sujeito + want / need / miss + objeto + so fucking bad; sujeito + have to / need to + verbo na forma base + so fucking bad. So fucking badly também é possível. O fucking vem entre so e bad/badly, com função de intensificador vulgar. Ex.: I want to see you so fucking bad; I needed a break so fucking bad. A alternativa sem palavrão é so bad / so badly.",
+      "level": "B2",
+      "examples": [
+        {
+          "id": "25a68e36-8a7c-455f-9a7b-b3ffb9cda32f",
+          "exampleItem": "Tô com uma vontade do caralho de mijar.",
+          "intent": "Tô com uma vontade do caralho de mijar"
+        },
+        {
+          "id": "d2da9d9a-500d-41b7-b6b1-0d89a7736538",
+          "exampleItem": "Quero ver você de novo pra caralho.",
+          "intent": "Quero ver você de novo pra caralho"
+        },
+        {
+          "id": "4a20f358-c16a-40d4-bbf9-745a98302c2e",
+          "exampleItem": "Preciso de uma noite inteira de sono pra caralho.",
+          "intent": "Preciso de uma noite inteira de sono pra caralho"
+        },
+        {
+          "id": "1cbce5f4-4240-48f8-96e4-e286438acd53",
+          "exampleItem": "Eu queria aquele emprego pra caralho.",
+          "intent": "queria aquele emprego pra caralho"
+        },
+        {
+          "id": "40037248-1720-4023-8b08-df793d1917e2",
+          "exampleItem": "Sinto uma falta do caralho de você.",
+          "intent": "Sinto uma falta do caralho de você"
+        },
+        {
+          "id": "7993c223-9254-4fdf-8f2e-6217e5c8338a",
+          "exampleItem": "Estamos com uma vontade do caralho de tirar uns dias de férias.",
+          "intent": "Estamos com uma vontade do caralho de tirar uns dias de férias"
+        }
+      ]
+    },
+    {
+      "id": "eu-duvido-que-i-doubt-that-8d92b185-ca2e-48fa-83cc-127f26819007",
+      "intention": "Eu duvido que... / Duvido que...",
+      "pattern": "(Eu) duvido que + sujeito + verbo no subjuntivo",
+      "description": "Expressa ceticismo ou baixa confiança de que uma situação seja verdadeira, possível ou venha a acontecer. Em inglês, I doubt (that) + oração: o that é opcional na fala e o verbo segue as regras normais do inglês, sem exigir subjuntivo por causa de doubt. I doubt it é uma resposta completa (Duvido), enquanto I doubt (that) introduz o conteúdo da dúvida. Não confundir com I don’t doubt (Não duvido).",
+      "category": "reactions-and-opinions",
+      "searchTerms": [
+        "eu duvido que",
+        "duvido que",
+        "I doubt that",
+        "I doubt",
+        "ceticismo",
+        "descrença",
+        "acho improvável"
+      ],
+      "validationPatterns": [
+        "(?<![\\p{L}\\p{N}_])(?<!não\\s+)(?<!nao\\s+)(?:eu\\s+)?duvido\\s+que(?![\\p{L}\\p{N}_])"
+      ],
+      "tags": [
+        "chunk",
+        "mother-chunk",
+        "spoken-english",
+        "reactions-and-opinions",
+        "doubt"
+      ],
+      "related": [
+        "i-doubt-it-06f260aa-14ff-44bb-bddc-c7623c4ee576",
+        "27238f73-85bd-4c7b-8a5d-00f2967f45c5"
+      ],
+      "structure": "Em inglês: I doubt (that) + sujeito + verbo/modal + complemento. Exemplos: I doubt he’ll come today; I doubt we can finish by Friday; I doubt she knows the answer; I doubt it’ll work; I doubt he’s already read the book; I doubt they’ll accept the proposal.",
+      "level": "B1",
+      "examples": [
+        {
+          "id": "64f3d666-80a6-42d6-bc12-bbbe8e8acbcf",
+          "exampleItem": "Eu duvido que ele venha hoje.",
+          "intent": "Eu duvido que"
+        },
+        {
+          "id": "ee5da581-c77b-42b9-b06b-847c2425fc8d",
+          "exampleItem": "Duvido que consigamos terminar o projeto até sexta-feira.",
+          "intent": "Duvido que"
+        },
+        {
+          "id": "c0f34d45-d66e-4e0b-b408-7d07f742be58",
+          "exampleItem": "Eu duvido que ela saiba a resposta.",
+          "intent": "Eu duvido que"
+        },
+        {
+          "id": "59d12345-be4e-4a3d-863d-040967f6176d",
+          "exampleItem": "Duvido que isso funcione.",
+          "intent": "Duvido que"
+        },
+        {
+          "id": "d393f407-9dde-4df7-ba27-cb705a736ed1",
+          "exampleItem": "Eu duvido que ele já tenha lido o livro.",
+          "intent": "Eu duvido que"
+        },
+        {
+          "id": "b900de54-ac2b-422c-ba37-d3a8cefc74c8",
+          "exampleItem": "Duvido que eles aceitem essa proposta.",
+          "intent": "Duvido que"
         }
       ]
     }
