@@ -5,6 +5,11 @@ export type Analysis = ReturnType<typeof analyzeEnglish>[number];
 type Group = { parts: Part[]; tense?: string; title: string };
 const catalog = [
   "Connector",
+  "Purpose marker",
+  "Infinitive marker",
+  "Obligation",
+  "Gerund complement",
+  "Time adjunct",
   "If",
   "WH",
   "Subject",
@@ -102,7 +107,7 @@ function treeGroups(tree: Constituent, parts: Part[]) {
     : undefined;
 }
 export function inspect(result: Analysis) {
-  const ast = result.tree && treeGroups(result.tree, result.parts);
+  const ast = !result.parts.some(p => p.clauseStart === "purpose") && result.tree ? treeGroups(result.tree, result.parts) : undefined;
   const groups: Group[] = ast ?? [];
   if (!ast) {
     let predicate = false;
@@ -121,10 +126,12 @@ export function inspect(result: Analysis) {
         );
       if (
         !groups.length ||
+        part.clauseStart === "purpose" || part.clauseStart === "matrix" ||
         (predicate && (boundary || (subject && !inverted)))
       ) {
         groups.push({
           title:
+            part.clauseStart === "purpose" ? "Oração de finalidade" : part.clauseStart === "matrix" ? "Oração principal" :
             part.role === "Degree construction" || part.clauseStart === "embedded" ? "Oração subordinada" : "",
           parts: [],
         });
@@ -133,7 +140,7 @@ export function inspect(result: Analysis) {
       if (part.clauseStart === "embedded") groups[groups.length - 1].title = "Oração subordinada";
       groups[groups.length - 1].parts.push(part);
       if (
-        /Main verb|Linking verb|Past participle|Simple Past|Auxiliary|Tag question/.test(
+        /Main verb|Infinitive verb|Gerund complement|Obligation|Linking verb|Past participle|Simple Past|Auxiliary|Tag question/.test(
           part.role,
         )
       )
